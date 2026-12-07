@@ -28,7 +28,7 @@ happen now, at no cost. Applying it is the owner's decision.
     (`log_statement` none, `log_min_duration_statement` -1). Connections are logged with
     `log_connections` = `receipt,authentication,authorization`: PostgreSQL 18 turned the boolean
     into a list, and RDS documents that list as the old `1`. CI and `compose.yaml` run the same
-    major (`postgres:18.6`, pinned by digest), and a test keeps the RDS major, the parameter group
+    major (`postgres:18.7`, pinned by digest), and a test keeps the RDS major, the parameter group
     family and the image major equal. Backups are kept 14 days in dev and 35 in prod; prod is
     Multi-AZ. The database roles follow `bootstrap.sql` (`atesta_owner` for migrations,
     `atesta_app` for runtime). A one-off `bootstrap` task (API image, `python -m atesta_api.platform.db_bootstrap`) runs
