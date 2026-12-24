@@ -57,7 +57,7 @@ function Profile({ supplier: s, orgId, canEdit }: { supplier: Supplier; orgId: s
     {editing ? <SupplierForm supplier={s} pending={update.isPending} error={update.error} submitLabel={t("save")}
       onSubmit={(body) => update.mutate(body, { onSuccess: () => { setEditing(false); announce(t("saved")); } })}
       cancel={<button type="button" className="dashboard-button" onClick={() => { update.reset(); setEditing(false); }}>{t("cancel")}</button>} />
-      : <dl className="dossier-facts supplier-facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
+      : <dl className="dossier-facts record-facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
   </Panel></div>;
 }
 
@@ -135,7 +135,7 @@ function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string })
       <span className="routine-form-wide"><label htmlFor={`${id}-scope`}>{t("scope")}</label><input id={`${id}-scope`} name="scope" maxLength={1000} /></span>
       {kind === "contract" ? <fieldset className="routine-form-wide" aria-describedby={`${id}-terms-help`}><legend>{t("termsLegend")}</legend>
         <p id={`${id}-terms-help`} className="text-sm text-muted">{t("termsHelp")}</p>
-        <div className="supplier-terms">{TERMS.map((k) => <span key={k} className="checkbox-row"><input id={`${id}-${k}`} name="terms" value={k} type="checkbox" /><label htmlFor={`${id}-${k}`}>{t(`termLabels.${k}`)}</label></span>)}</div>
+        <div className="choice-grid">{TERMS.map((k) => <span key={k} className="checkbox-row"><input id={`${id}-${k}`} name="terms" value={k} type="checkbox" /><label htmlFor={`${id}-${k}`}>{t(`termLabels.${k}`)}</label></span>)}</div>
       </fieldset> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addDocumentAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}

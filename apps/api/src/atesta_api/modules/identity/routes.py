@@ -14,6 +14,7 @@ from atesta_api.modules.identity.api_tokens import router as api_tokens_router
 from atesta_api.modules.identity.closure import erase_after
 from atesta_api.modules.identity.closure import router as closure_router
 from atesta_api.modules.identity.cognito import IdentityProvider
+from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
 from atesta_api.modules.identity.context import ContextReason, enter_org_context
 from atesta_api.modules.identity.deps import (
     CurrentCaller,
@@ -58,6 +59,7 @@ class MeOut(BaseModel):
     id: uuid.UUID
     email: str
     email_verified: bool
+    sign_in: SignInMethod  # how this account signs in (company-sign-in spec)
     locale: str
     memberships: list[MembershipOut]
 
@@ -100,6 +102,7 @@ def me(
         id=user.id,
         email=user.email,
         email_verified=user.email_verified,
+        sign_in=sign_in_method(user.cognito_sub),
         locale=user.locale,
         memberships=[
             MembershipOut(

@@ -953,3 +953,280 @@ class SupplierReview(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+# --- Internal audits (internal-audits spec). Append-only except a finding, updated once. --------
+
+FINDING_KINDS = ("major", "minor", "observation")
+
+
+class InternalAudit(TenantMixin, Base):
+    """An internal audit's identity; its plan is in its versions and its outcome in its report."""
+
+    __tablename__ = "internal_audits"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def _of_audit() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", "audit_id"],
+        ["internal_audits.organization_id", "internal_audits.id"],
+        ondelete="RESTRICT",
+    )
+
+
+class InternalAuditVersion(TenantMixin, Base):
+    """Append-only: the whole plan at one moment; the latest row is the current one."""
+
+    __tablename__ = "internal_audit_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_audit(),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(scope)) BETWEEN 1 AND 2000", name="scope_length"),
+        CheckConstraint("length(btrim(criteria)) BETWEEN 1 AND 2000", name="criteria_length"),
+        CheckConstraint("length(auditor) <= 200", name="auditor_length"),
+        CheckConstraint("length(cancelled_reason) <= 1000", name="cancelled_reason_length"),
+        Index("ix_internal_audit_versions_latest", "organization_id", "audit_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    title: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(Text)
+    criteria: Mapped[str] = mapped_column(Text)
+    frameworks: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=_EMPTY_ARRAY)
+    auditor: Mapped[str] = mapped_column(Text, server_default="")
+    planned_on: Mapped[date] = mapped_column(Date)
+    cancelled_reason: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class InternalAuditFinding(TenantMixin, Base):
+    """What an audit found. Updated once: to withdraw it, or to name its corrective action."""
+
+    __tablename__ = "internal_audit_findings"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "action_id"),
+        _of_audit(),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(f"kind IN ({_sql_list(FINDING_KINDS)})", name="kind"),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(detail)) BETWEEN 1 AND 2000", name="detail_length"),
+        CheckConstraint(
+            "(withdrawn_at IS NULL) = (withdrawn_by IS NULL)", name="withdrawn_together"
+        ),
+        CheckConstraint("withdrawn_at IS NULL OR action_id IS NULL", name="withdrawn_or_actioned"),
+        Index("ix_internal_audit_findings_audit", "organization_id", "audit_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text)
+    action_id: Mapped[uuid.UUID | None]
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_by: Mapped[uuid.UUID | None]
+
+
+class InternalAuditReport(TenantMixin, Base):
+    """Append-only, one per audit: who audited, why they are independent, and the conclusion.
+    A person states it; Atesta never grades an audit or an auditor (ADR-005)."""
+
+    __tablename__ = "internal_audit_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "audit_id"),
+        _of_audit(),
+        CheckConstraint("length(btrim(auditor)) BETWEEN 1 AND 200", name="auditor_length"),
+        CheckConstraint(
+            "length(btrim(independence)) BETWEEN 1 AND 1000", name="independence_length"
+        ),
+        CheckConstraint("length(btrim(conclusion)) BETWEEN 1 AND 3000", name="conclusion_length"),
+        CheckConstraint(
+            "report_url IS NULL"
+            " OR (left(report_url, 8) = 'https://' AND length(report_url) <= 2000)",
+            name="report_https",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    finished_on: Mapped[date] = mapped_column(Date)
+    auditor: Mapped[str] = mapped_column(Text)
+    independence: Mapped[str] = mapped_column(Text)
+    conclusion: Mapped[str] = mapped_column(Text)
+    report_url: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+# --- Business continuity (business-continuity spec). Append-only. -------------------------------
+
+IMPACTS = ("none", "low", "moderate", "severe")
+CONTINUITY_TESTS = ("restore", "switch", "desk")
+TEST_OUTCOMES = ("worked", "with_problems", "failed")
+YEAR_MINUTES = 527040  # 366 days
+
+
+class ContinuityService(TenantMixin, Base):
+    """A service's identity; its impact analysis and its plan are in its versions."""
+
+    __tablename__ = "continuity_services"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def _of_service_version() -> ForeignKeyConstraint:
+    """The version and its service together, so an approval or a test cannot mix two services."""
+    return ForeignKeyConstraint(
+        ["organization_id", "service_id", "version_id"],
+        [
+            "continuity_service_versions.organization_id",
+            "continuity_service_versions.service_id",
+            "continuity_service_versions.id",
+        ],
+        ondelete="RESTRICT",
+    )
+
+
+class ContinuityServiceVersion(TenantMixin, Base):
+    """The impact analysis and the plan at one moment; the latest row is the current one."""
+
+    __tablename__ = "continuity_service_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "service_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "service_id"],
+            ["continuity_services.organization_id", "continuity_services.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(btrim(purpose)) BETWEEN 1 AND 1000", name="purpose_length"),
+        *(
+            CheckConstraint(f"{column} IN ({_sql_list(IMPACTS)})", name=column)
+            for column in ("impact_4h", "impact_1d", "impact_3d", "impact_1w")
+        ),
+        CheckConstraint(f"tolerated_minutes BETWEEN 0 AND {YEAR_MINUTES}", name="tolerated"),
+        CheckConstraint("rto_minutes BETWEEN 0 AND tolerated_minutes", name="rto"),
+        CheckConstraint(f"rpo_minutes BETWEEN 0 AND {YEAR_MINUTES}", name="rpo"),
+        CheckConstraint("length(depends_on) <= 2000", name="depends_on_length"),
+        CheckConstraint("length(btrim(leader)) BETWEEN 1 AND 200", name="leader_length"),
+        CheckConstraint("length(btrim(plan)) BETWEEN 1 AND 4000", name="plan_length"),
+        CheckConstraint(
+            "plan_url IS NULL OR (left(plan_url, 8) = 'https://' AND length(plan_url) <= 2000)",
+            name="plan_https",
+        ),
+        CheckConstraint("review_months BETWEEN 1 AND 36", name="review_months"),
+        CheckConstraint("test_months BETWEEN 1 AND 36", name="test_months"),
+        Index(
+            "ix_continuity_service_versions_latest", "organization_id", "service_id", "recorded_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    service_id: Mapped[uuid.UUID]
+    name: Mapped[str] = mapped_column(Text)
+    purpose: Mapped[str] = mapped_column(Text)
+    impact_4h: Mapped[str] = mapped_column(Text)
+    impact_1d: Mapped[str] = mapped_column(Text)
+    impact_3d: Mapped[str] = mapped_column(Text)
+    impact_1w: Mapped[str] = mapped_column(Text)
+    tolerated_minutes: Mapped[int]
+    rto_minutes: Mapped[int]
+    rpo_minutes: Mapped[int]
+    depends_on: Mapped[str] = mapped_column(Text, server_default="")
+    leader: Mapped[str] = mapped_column(Text)
+    plan: Mapped[str] = mapped_column(Text)
+    plan_url: Mapped[str | None] = mapped_column(Text)
+    review_months: Mapped[int]
+    test_months: Mapped[int]
+    ended_on: Mapped[date | None] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ContinuityApproval(TenantMixin, Base):
+    """Who approved a version of the analysis and the plan; a periodic review approves again."""
+
+    __tablename__ = "continuity_approvals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_service_version(),
+        CheckConstraint("length(btrim(approver_name)) BETWEEN 1 AND 200", name="approver_length"),
+        Index("ix_continuity_approvals_service", "organization_id", "service_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    service_id: Mapped[uuid.UUID]
+    version_id: Mapped[uuid.UUID]
+    approver_name: Mapped[str] = mapped_column(Text)
+    approved_on: Mapped[date] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class ContinuityTest(TenantMixin, Base):
+    """A test of the plan as it stood then. A person chooses the outcome (ADR-005)."""
+
+    __tablename__ = "continuity_tests"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_service_version(),
+        CheckConstraint(f"kind IN ({_sql_list(CONTINUITY_TESTS)})", name="kind"),
+        CheckConstraint(f"outcome IN ({_sql_list(TEST_OUTCOMES)})", name="outcome"),
+        CheckConstraint("length(btrim(scenario)) BETWEEN 1 AND 2000", name="scenario_length"),
+        CheckConstraint(f"recovery_minutes BETWEEN 0 AND {YEAR_MINUTES}", name="recovery"),
+        CheckConstraint(f"data_loss_minutes BETWEEN 0 AND {YEAR_MINUTES}", name="data_loss"),
+        CheckConstraint(
+            "kind = 'desk' OR num_nulls(recovery_minutes, data_loss_minutes) = 0",
+            name="measured_unless_desk",
+        ),
+        CheckConstraint("length(improvements) <= 2000", name="improvements_length"),
+        CheckConstraint(
+            "outcome = 'worked' OR btrim(improvements) <> ''", name="improvements_when_needed"
+        ),
+        Index("ix_continuity_tests_latest", "organization_id", "service_id", "tested_on"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    service_id: Mapped[uuid.UUID]
+    version_id: Mapped[uuid.UUID]
+    tested_on: Mapped[date] = mapped_column(Date)
+    kind: Mapped[str] = mapped_column(Text)
+    scenario: Mapped[str] = mapped_column(Text)
+    outcome: Mapped[str] = mapped_column(Text)
+    recovery_minutes: Mapped[int | None]
+    data_loss_minutes: Mapped[int | None]
+    improvements: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

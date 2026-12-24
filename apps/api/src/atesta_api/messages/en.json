@@ -79,6 +79,33 @@
       "not_acceptable": "not acceptable"
     }
   },
+  "internal_audits": {
+    "title": "Internal audit: {title}",
+    "concluded": "Internal audit “{title}”, finished on {date}; recorded by {email}.",
+    "scope": "Scope: {text}",
+    "criteria": "Criteria: {text}",
+    "auditor": "Audited by {name}. Independence: {independence}",
+    "findings": "Major nonconformities: {major}; minor nonconformities: {minor}; observations: {observations}.",
+    "conclusion": "Conclusion: {text}"
+  },
+  "continuity": {
+    "approval_title": "Continuity: analysis and plan of {name}",
+    "test_title": "Continuity: test of {name}",
+    "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {email}.",
+    "objectives": "Longest interruption tolerated: {tolerated}. Recovery time objective: {rto}. Longest data loss: {rpo}.",
+    "leader": "Leads the plan: {text}",
+    "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {email}. Kind: {kind}. Outcome: {outcome}.",
+    "scenario": "What was tested: {text}",
+    "recovery": "Recovery time measured: {real} (objective: {goal}).",
+    "data_loss": "Data loss measured: {real} (objective: {goal}).",
+    "improvements": "What has to improve: {text}",
+    "restore": "restore of a backup",
+    "switch": "switch to alternate means",
+    "desk": "desk exercise",
+    "worked": "worked",
+    "with_problems": "worked with problems",
+    "failed": "did not work"
+  },
   "api_token": {
     "invalid": "The API key is not valid, has been revoked or has expired.",
     "scope": "This API key does not have the {scope} permission. Create a key with that permission in Integrations.",
@@ -110,6 +137,13 @@
       "subject": "Atesta: file blocked as possible malware",
       "body": "{org}: the malware scan found a possible threat in an evidence file uploaded to Atesta. Atesta has blocked it, and nobody can download it. Find out who uploaded it and where it came from, check that computer and, if the evidence is still needed, upload a clean copy. The file is not deleted: it stays blocked for its retention period."
     },
+    "control_worsened": {
+      "subject": "Atesta: some controls got worse",
+      "body": {
+        "one": "{org}: in the latest scan of {provider}, 1 control that passed its check no longer does. “Now” shows which one and the measure that depends on it.",
+        "many": "{org}: in the latest scan of {provider}, {count} controls that passed their checks no longer do. “Now” shows which ones and the measures that depend on them."
+      }
+    },
     "scan_problem": {
       "subject": "Atesta: a scan did not finish",
       "body": "{org}: a {provider} scan did not finish after its retries. That connection's automated evidence is not refreshed until it is fixed."
@@ -133,7 +167,10 @@
       "assignment": "Measure {title}: deadline on {date}",
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
-      "supplier_document": "Supplier document “{title}”: ends on {date}"
+      "supplier_document": "Supplier document “{title}”: ends on {date}",
+      "internal_audit": "Internal audit “{title}”: planned for {date}",
+      "continuity_review": "Continuity of “{title}”: review on {date}",
+      "continuity_test": "Continuity of “{title}”: test on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

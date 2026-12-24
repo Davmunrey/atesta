@@ -126,6 +126,21 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/documents/{{document_id}}/withdraw"),
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/reviews"),
     ("PUT", f"{ORG}/suppliers/{{supplier_id}}"),
+    # internal audits and continuity: no scope yet, as suppliers
+    ("GET", f"{ORG}/continuity"),
+    ("GET", f"{ORG}/continuity/{{service_id}}"),
+    ("GET", f"{ORG}/internal-audits"),
+    ("GET", f"{ORG}/internal-audits/{{audit_id}}"),
+    ("POST", f"{ORG}/continuity"),
+    ("POST", f"{ORG}/continuity/{{service_id}}/approvals"),
+    ("POST", f"{ORG}/continuity/{{service_id}}/tests"),
+    ("POST", f"{ORG}/internal-audits"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/conclude"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/action"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/withdraw"),
+    ("PUT", f"{ORG}/continuity/{{service_id}}"),
+    ("PUT", f"{ORG}/internal-audits/{{audit_id}}"),
     # spreadsheet import: a person reads the preview and confirms each row
     ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),
@@ -192,6 +207,9 @@ PUBLIC = {
     ("GET", "/auth/login"),
     ("GET", "/auth/callback"),
     ("GET", "/auth/logout"),
+    # Which company sign-ins there are, and their return address (company-sign-in spec).
+    ("GET", "/auth/providers"),
+    ("GET", "/auth/callback/{provider}"),
     ("POST", "/api/v1/training/link"),
     ("POST", "/api/v1/training/acknowledge"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).

@@ -79,6 +79,33 @@
       "not_acceptable": "no aceptable"
     }
   },
+  "internal_audits": {
+    "title": "Auditoría interna: {title}",
+    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
+    "scope": "Alcance: {text}",
+    "criteria": "Criterios: {text}",
+    "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
+    "findings": "No conformidades mayores: {major}; no conformidades menores: {minor}; observaciones: {observations}.",
+    "conclusion": "Conclusión: {text}"
+  },
+  "continuity": {
+    "approval_title": "Continuidad: análisis y plan de {name}",
+    "test_title": "Continuidad: prueba de {name}",
+    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {email}.",
+    "objectives": "Interrupción máxima tolerada: {tolerated}. Tiempo de recuperación objetivo: {rto}. Pérdida de datos máxima: {rpo}.",
+    "leader": "Dirige el plan: {text}",
+    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {email}. Tipo: {kind}. Resultado: {outcome}.",
+    "scenario": "Qué se probó: {text}",
+    "recovery": "Tiempo de recuperación medido: {real} (objetivo: {goal}).",
+    "data_loss": "Pérdida de datos medida: {real} (objetivo: {goal}).",
+    "improvements": "Qué hay que mejorar: {text}",
+    "restore": "restauración de una copia",
+    "switch": "paso a medios alternativos",
+    "desk": "ejercicio de mesa",
+    "worked": "funcionó",
+    "with_problems": "funcionó con problemas",
+    "failed": "no funcionó"
+  },
   "api_token": {
     "invalid": "La clave de API no es válida, se ha revocado o ha caducado.",
     "scope": "Esta clave de API no tiene el permiso {scope}. Crea una clave con ese permiso en Integraciones.",
@@ -110,6 +137,13 @@
       "subject": "Atesta: archivo bloqueado por posible malware",
       "body": "{org}: el análisis antimalware ha encontrado una posible amenaza en un archivo de evidencia subido a Atesta. Atesta lo ha bloqueado y nadie puede descargarlo. Averigua quién lo subió y de dónde salió, revisa ese equipo y, si la evidencia sigue haciendo falta, sube una copia limpia. El archivo no se borra: queda bloqueado durante su periodo de retención."
     },
+    "control_worsened": {
+      "subject": "Atesta: hay controles que han empeorado",
+      "body": {
+        "one": "{org}: en el último escaneo de {provider}, 1 control que pasaba la comprobación ha dejado de pasarla. En «Ahora» está cuál es y qué medida depende de él.",
+        "many": "{org}: en el último escaneo de {provider}, {count} controles que pasaban la comprobación han dejado de pasarla. En «Ahora» están cuáles son y qué medidas dependen de ellos."
+      }
+    },
     "scan_problem": {
       "subject": "Atesta: un escaneo no ha terminado",
       "body": "{org}: un escaneo de {provider} no ha terminado tras sus reintentos. Las evidencias automáticas de esa conexión no se actualizan hasta que se resuelva."
@@ -133,7 +167,10 @@
       "assignment": "Medida {title}: fecha límite el {date}",
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
-      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
+      "continuity_review": "Continuidad de «{title}»: revisión el {date}",
+      "continuity_test": "Continuidad de «{title}»: prueba el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",

@@ -1,8 +1,8 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
-The same rules as Rutinas (policies, access reviews and suppliers), Mi trabajo (assigned
-measures) and manual control reviews (valid_until), read once for the daily digest and the
-weekly summary.
+The same rules as Rutinas (policies, access reviews, suppliers, internal audits and continuity), Mi
+trabajo (assigned measures) and manual control reviews (valid_until), read once for the daily
+digest and the weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
@@ -15,6 +15,8 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -188,6 +190,36 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="internal_audit",
+            title_es=a.title,
+            title_en=None,
+            due_on=a.due_on,
+            owner_user_id=None,
+            path=f"/app/audit?org={org}&id={a.audit_id}",
+        )
+        for a in audit_dues(session, org)
+        if a.due_on is not None
+    ]
+
+
+def _continuity(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=c.kind,
+            title_es=c.name,
+            title_en=None,
+            due_on=c.due_on,
+            owner_user_id=None,
+            path=f"/app/continuity-service?org={org}&id={c.service_id}",
+        )
+        for c in continuity_dues(session, org)
+        if c.kind in ("continuity_review", "continuity_test") and c.due_on is not None
+    ]
+
+
 def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         *_control_reviews(session, org),
@@ -196,6 +228,8 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_assignments(session, org),
         *_corrective_actions(session, org),
         *_suppliers(session, org),
+        *_internal_audits(session, org),
+        *_continuity(session, org),
     ]
 
 

@@ -21,10 +21,10 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from atesta_api.platform.db import Base, TenantMixin
 
-OPTIONAL_SQL = "kind IN ('scan_problem', 'due_digest', 'weekly_summary')"
+OPTIONAL_SQL = "kind IN ('control_worsened', 'scan_problem', 'due_digest', 'weekly_summary')"
 KIND_SQL = (
-    "kind IN ('connection_alert', 'evidence_malware', 'incident_clock', 'scan_problem',"
-    " 'due_digest', 'weekly_summary', 'service_notice')"
+    "kind IN ('connection_alert', 'evidence_malware', 'incident_clock', 'control_worsened',"
+    " 'scan_problem', 'due_digest', 'weekly_summary', 'service_notice')"
 )
 SERVICE_NOTICE_KINDS_SQL = (
     "kind IN ('organization_suspended', 'organization_reactivated', 'export_requested',"

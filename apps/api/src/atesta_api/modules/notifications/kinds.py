@@ -9,6 +9,7 @@ class Kind(StrEnum):
     CONNECTION_ALERT = "connection_alert"
     EVIDENCE_MALWARE = "evidence_malware"
     INCIDENT_CLOCK = "incident_clock"
+    CONTROL_WORSENED = "control_worsened"
     SCAN_PROBLEM = "scan_problem"
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"
