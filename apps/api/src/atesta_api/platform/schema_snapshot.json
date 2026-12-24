@@ -406,6 +406,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "policy_retirements",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "policy_texts",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "requirement_assessments",
    "tenant_isolation",
    "ALL",
@@ -769,6 +787,18 @@
   ],
   [
    "policy_approvals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "policy_retirements",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "policy_texts",
    "",
    "atesta_app",
    "INSERT,SELECT"

@@ -4,6 +4,7 @@ Admins and owners only. Returns action, target, actor email and time, never even
 """
 
 import uuid
+from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
@@ -59,6 +60,13 @@ def person(session: Session, user_id: uuid.UUID) -> tuple[str, str]:
     """A signed-in person's email and language, for records written in their name (api.py)."""
     row = session.execute(select(User.email, User.locale).where(User.id == user_id)).one()
     return str(row.email), str(row.locale)
+
+
+def current_emails(session: Session, user_ids: Iterable[uuid.UUID]) -> dict[uuid.UUID, str]:
+    """Emails of those who are still members. Row-level security hides a person who left, so they
+    are absent here: a record names them as someone no longer in the organization."""
+    rows = session.execute(select(User.id, User.email).where(User.id.in_(set(user_ids))))
+    return {row.id: str(row.email) for row in rows}
 
 
 def _actor_kind(event: AuditEvent) -> Literal["member", "system", "atesta"]:

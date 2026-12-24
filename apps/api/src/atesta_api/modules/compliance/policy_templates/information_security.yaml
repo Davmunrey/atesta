@@ -1,0 +1,106 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: information_security
+order: 1
+review_months: 12
+reviewed_by: null
+controls: []
+es:
+  title: Política de seguridad de la información
+  purpose: Qué protege la organización, quién decide y con qué reglas. Es la primera que pide cualquier auditoría.
+  body: |
+    ## Objetivo
+
+    {{organization}} depende de la información y de los sistemas que la tratan para prestar sus servicios. Esta política fija cómo se protegen y quién responde de ello.
+
+    ## Alcance
+
+    Se aplica a [[Servicios y sistemas incluidos]], a todas las personas que trabajan en {{organization}} y a los terceros que acceden a su información.
+
+    ## Compromiso de la dirección
+
+    La dirección aprueba esta política, asigna los medios para cumplirla y revisa sus resultados al menos una vez al año.
+
+    ## Principios
+
+    - La seguridad se decide según el riesgo: primero se protege lo que más daño haría perder.
+    - Cada persona tiene solo los accesos que necesita para su trabajo.
+    - Los sistemas se protegen con varias medidas, de forma que el fallo de una no baste para causar un daño.
+    - Lo que ocurre en los sistemas queda registrado, se vigila y se investiga cuando hace falta.
+    - La seguridad se tiene en cuenta al contratar, diseñar y cambiar un servicio, no solo al final.
+    - Los datos personales se tratan según la normativa de protección de datos.
+
+    ## Responsabilidades
+
+    - **Dirección:** [[Órgano que aprueba las políticas]] aprueba las políticas y acepta los riesgos que quedan.
+    - **Responsable de seguridad:** [[Responsable de seguridad]] propone las medidas, comprueba que se cumplen e informa a la dirección.
+    - **Responsable de los sistemas:** [[Responsable de los sistemas]] los opera y aplica las medidas acordadas.
+    - **Responsables de cada servicio:** deciden qué necesita el servicio y qué impacto tendría perderlo.
+    - **Todas las personas:** cumplen las normas y comunican lo que no funciona o parece extraño.
+
+    Quien comprueba la seguridad no depende de quien opera los sistemas. Si por tamaño no es posible, se deja constancia y se compensa con una revisión externa.
+
+    ## Desarrollo de esta política
+
+    Las normas y los procedimientos concretan esta política. No pueden contradecirla. Los desacuerdos sobre su aplicación los resuelve [[Órgano que aprueba las políticas]].
+
+    ## Riesgos
+
+    El análisis de riesgos se hace al menos una vez al año, y también cuando cambian los servicios, aparece una amenaza importante o hay un incidente grave.
+
+    ## Incumplimiento
+
+    Incumplir esta política puede tener consecuencias disciplinarias o contractuales, según la normativa aplicable.
+
+    ## Revisión y difusión
+
+    La política se revisa cada año y cuando hay un cambio importante. Todas las personas la reciben al incorporarse y cada vez que cambia. Está disponible en [[Dónde se publican las políticas]].
+en:
+  title: Information security policy
+  purpose: What the organization protects, who decides and by which rules. It is the first one any audit asks for.
+  body: |
+    ## Purpose
+
+    {{organization}} depends on information, and on the systems that process it, to deliver its services. This policy sets how they are protected and who answers for it.
+
+    ## Scope
+
+    It applies to [[Services and systems included]], to everyone who works at {{organization}} and to third parties with access to its information.
+
+    ## Management commitment
+
+    Management approves this policy, provides the means to follow it and reviews its results at least once a year.
+
+    ## Principles
+
+    - Security follows risk: what would do the most harm if lost is protected first.
+    - Each person has only the access their work needs.
+    - Systems are protected by several measures, so that one failing is not enough to cause harm.
+    - What happens on the systems is recorded, monitored and investigated when needed.
+    - Security is considered when contracting, designing and changing a service, not only at the end.
+    - Personal data is processed under data protection law.
+
+    ## Responsibilities
+
+    - **Management:** [[Body that approves policies]] approves the policies and accepts the risks that remain.
+    - **Security officer:** [[Security officer]] proposes the measures, checks that they are followed and reports to management.
+    - **Systems manager:** [[Systems manager]] operates the systems and applies the agreed measures.
+    - **Service owners:** decide what each service needs and what losing it would mean.
+    - **Everyone:** follows the rules and reports what does not work or looks strange.
+
+    Whoever checks security does not report to whoever operates the systems. If the organization is too small for that, it is written down and compensated with an external review.
+
+    ## How this policy is developed
+
+    Standards and procedures make this policy concrete. They may not contradict it. Disagreements about how to apply it are settled by [[Body that approves policies]].
+
+    ## Risk
+
+    The risk analysis is done at least once a year, and also when services change, a major threat appears or a serious incident happens.
+
+    ## Non-compliance
+
+    Breaking this policy may have disciplinary or contractual consequences, under the applicable law.
+
+    ## Review and communication
+
+    The policy is reviewed every year and whenever there is a major change. Everyone receives it when they join and each time it changes. It is available at [[Where policies are published]].

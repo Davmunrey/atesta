@@ -24,8 +24,9 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/access-review": "/app/access-reviews",
   "/app/training-campaign": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
+  "/app/policy": "/app/policies",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
