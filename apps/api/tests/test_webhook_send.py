@@ -148,7 +148,7 @@ def test_a_public_answer_is_used_ipv4_first(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def _certificate(folder: Path, name: str) -> Path:
-    key = ec.generate_private_key(ec.SECP256R1())
+    key = ec.generate_private_key(ec.SECP384R1())
     subject = x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, name)])
     now = dt.datetime.now(dt.UTC)
     certificate = (
