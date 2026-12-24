@@ -1,5 +1,7 @@
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { AuditSummary } from "@/lib/api/audits";
+import type { ContinuitySummary } from "@/lib/api/continuity";
 import type { SupplierSummary } from "@/lib/api/suppliers";
 
 /**
@@ -42,6 +44,28 @@ export function supplierSummary(suppliers: SupplierSummary[], today: string) {
     overdue: active.filter((s) => s.next_review_on && s.next_review_on < today).length,
     expired: active.reduce((n, s) => n + s.expired, 0),
     uncovered: active.filter((s) => s.criticality === "critical" && s.contracts === 0).length,
+  };
+}
+
+/** Internal audits: those still to be done, and nonconformities of concluded ones that nobody answered. */
+export function auditSummary(audits: AuditSummary[], today: string) {
+  const planned = audits.filter((a) => !a.report && !a.cancelled_reason);
+  return {
+    planned: planned.length,
+    overdue: planned.filter((a) => a.planned_on < today).length,
+    unanswered: audits.reduce((n, a) => n + (a.report ? a.without_action : 0), 0),
+  };
+}
+
+/** Business continuity: what each service that has not ended still needs. An unapproved plan is not asked for a first test. */
+export function continuitySummary(services: ContinuitySummary[], today: string) {
+  const active = services.filter((s) => !s.ended_on);
+  return {
+    active: active.length,
+    unapproved: active.filter((s) => !s.approval).length,
+    reviews: active.filter((s) => s.next_review_on !== null && s.next_review_on < today).length,
+    untested: active.filter((s) => s.approval && !s.last_test).length,
+    tests: active.filter((s) => s.next_test_on !== null && s.next_test_on < today).length,
   };
 }
 

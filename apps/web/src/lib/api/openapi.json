@@ -1207,6 +1207,465 @@
         "title": "AssignmentsOut",
         "type": "object"
       },
+      "AuditChangeIn": {
+        "properties": {
+          "auditor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "planned_on",
+          "version_id"
+        ],
+        "title": "AuditChangeIn",
+        "type": "object"
+      },
+      "AuditFindingAction": {
+        "description": "The corrective action a finding opened, as it stands in its framework.",
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "status",
+          "owner_user_id",
+          "due_on"
+        ],
+        "title": "AuditFindingAction",
+        "type": "object"
+      },
+      "AuditFindingActionIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "maxLength": 100,
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          }
+        },
+        "required": [
+          "framework_key"
+        ],
+        "title": "AuditFindingActionIn",
+        "type": "object"
+      },
+      "AuditFindingIn": {
+        "properties": {
+          "detail": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditFindingKind"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "detail"
+        ],
+        "title": "AuditFindingIn",
+        "type": "object"
+      },
+      "AuditFindingKind": {
+        "enum": [
+          "major",
+          "minor",
+          "observation"
+        ],
+        "type": "string"
+      },
+      "AuditFindingOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditFindingAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditFindingKind"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "detail",
+          "recorded_at",
+          "withdrawn_at",
+          "action"
+        ],
+        "title": "AuditFindingOut",
+        "type": "object"
+      },
+      "AuditPlanIn": {
+        "properties": {
+          "auditor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "planned_on"
+        ],
+        "title": "AuditPlanIn",
+        "type": "object"
+      },
+      "AuditReportIn": {
+        "properties": {
+          "auditor": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "conclusion": {
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "independence": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Independence",
+            "type": "string"
+          },
+          "report_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Url"
+          }
+        },
+        "required": [
+          "finished_on",
+          "auditor",
+          "independence",
+          "conclusion"
+        ],
+        "title": "AuditReportIn",
+        "type": "object"
+      },
+      "AuditReportOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "conclusion": {
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "independence": {
+            "title": "Independence",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "report_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Url"
+          }
+        },
+        "required": [
+          "finished_on",
+          "auditor",
+          "independence",
+          "conclusion",
+          "report_url",
+          "recorded_at"
+        ],
+        "title": "AuditReportOut",
+        "type": "object"
+      },
+      "AuditVersionOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "recorded_at"
+        ],
+        "title": "AuditVersionOut",
+        "type": "object"
+      },
       "Authority": {
         "additionalProperties": false,
         "description": "A competent authority or CSIRT, only as an official source names it.",
@@ -2024,6 +2483,907 @@
           "primary_domain"
         ],
         "title": "ConnectionOut",
+        "type": "object"
+      },
+      "ContinuityApprovalIn": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "approver_name",
+          "approved_on"
+        ],
+        "title": "ContinuityApprovalIn",
+        "type": "object"
+      },
+      "ContinuityApprovalOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version_id",
+          "approver_name",
+          "approved_on",
+          "recorded_at"
+        ],
+        "title": "ContinuityApprovalOut",
+        "type": "object"
+      },
+      "ContinuityChangeIn": {
+        "properties": {
+          "depends_on": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "rpo_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "rto_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "test_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "tolerated_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "leader",
+          "plan",
+          "review_months",
+          "test_months",
+          "version_id"
+        ],
+        "title": "ContinuityChangeIn",
+        "type": "object"
+      },
+      "ContinuityImpact": {
+        "enum": [
+          "none",
+          "low",
+          "moderate",
+          "severe"
+        ],
+        "type": "string"
+      },
+      "ContinuityIn": {
+        "properties": {
+          "depends_on": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "rpo_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "rto_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "test_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "tolerated_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "leader",
+          "plan",
+          "review_months",
+          "test_months"
+        ],
+        "title": "ContinuityIn",
+        "type": "object"
+      },
+      "ContinuityOut": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityApprovalOut"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "next_test_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Test On"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityTestOut"
+            },
+            "title": "Tests",
+            "type": "array"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "version_id",
+          "created_at",
+          "approval",
+          "next_review_on",
+          "last_test",
+          "next_test_on",
+          "versions",
+          "approvals",
+          "tests"
+        ],
+        "title": "ContinuityOut",
+        "type": "object"
+      },
+      "ContinuitySummary": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "next_test_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Test On"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "version_id",
+          "created_at",
+          "approval",
+          "next_review_on",
+          "last_test",
+          "next_test_on"
+        ],
+        "title": "ContinuitySummary",
+        "type": "object"
+      },
+      "ContinuityTestIn": {
+        "properties": {
+          "data_loss_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minutes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "improvements": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContinuityTestKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ContinuityTestOutcome"
+          },
+          "recovery_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minutes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scenario",
+            "type": "string"
+          },
+          "tested_on": {
+            "format": "date",
+            "title": "Tested On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tested_on",
+          "kind",
+          "scenario",
+          "outcome"
+        ],
+        "title": "ContinuityTestIn",
+        "type": "object"
+      },
+      "ContinuityTestKind": {
+        "enum": [
+          "restore",
+          "switch",
+          "desk"
+        ],
+        "type": "string"
+      },
+      "ContinuityTestOut": {
+        "properties": {
+          "data_loss_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Loss Minutes"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "improvements": {
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContinuityTestKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ContinuityTestOutcome"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recovery_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Minutes"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "tested_on": {
+            "format": "date",
+            "title": "Tested On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tested_on",
+          "kind",
+          "scenario",
+          "outcome",
+          "recovery_minutes",
+          "data_loss_minutes",
+          "improvements",
+          "rto_minutes",
+          "rpo_minutes",
+          "recorded_at"
+        ],
+        "title": "ContinuityTestOut",
+        "type": "object"
+      },
+      "ContinuityTestOutcome": {
+        "enum": [
+          "worked",
+          "with_problems",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "ContinuityVersionOut": {
+        "properties": {
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "recorded_at"
+        ],
+        "title": "ContinuityVersionOut",
         "type": "object"
       },
       "ControlDetail": {
@@ -2947,6 +4307,14 @@
             "title": "Assessments Reviewed",
             "type": "integer"
           },
+          "audits_concluded": {
+            "title": "Audits Concluded",
+            "type": "integer"
+          },
+          "continuity_tests": {
+            "title": "Continuity Tests",
+            "type": "integer"
+          },
           "deadlines_met": {
             "title": "Deadlines Met",
             "type": "integer"
@@ -3000,6 +4368,8 @@
           "incidents_closed",
           "deadlines_met",
           "suppliers_reviewed",
+          "audits_concluded",
+          "continuity_tests",
           "people_joined"
         ],
         "title": "Done",
@@ -3247,6 +4617,20 @@
             "title": "Access Reviews",
             "type": "array"
           },
+          "audits": {
+            "items": {
+              "$ref": "#/components/schemas/InternalAuditSummary"
+            },
+            "title": "Audits",
+            "type": "array"
+          },
+          "continuity": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuitySummary"
+            },
+            "title": "Continuity",
+            "type": "array"
+          },
           "incidents": {
             "items": {
               "$ref": "#/components/schemas/IncidentSummary"
@@ -3281,7 +4665,9 @@
           "access_reviews",
           "trainings",
           "incidents",
-          "suppliers"
+          "suppliers",
+          "audits",
+          "continuity"
         ],
         "title": "DossierRoutines",
         "type": "object"
@@ -3340,6 +4726,18 @@
               }
             ]
           },
+          "detected_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected On"
+          },
           "due_at": {
             "anyOf": [
               {
@@ -3363,6 +4761,17 @@
               }
             ],
             "title": "Due On"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
           },
           "id": {
             "format": "uuid",
@@ -3390,7 +4799,14 @@
               "incident_clock",
               "supplier_unreviewed",
               "supplier_review",
-              "supplier_document"
+              "supplier_document",
+              "internal_audit",
+              "audit_finding",
+              "continuity_unapproved",
+              "continuity_review",
+              "continuity_untested",
+              "continuity_test",
+              "control_worsened"
             ],
             "title": "Kind",
             "type": "string"
@@ -3399,9 +4815,31 @@
             "title": "Overdue",
             "type": "boolean"
           },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
           }
         },
         "required": [
@@ -5190,6 +6628,214 @@
         "title": "Ingested",
         "type": "object"
       },
+      "InternalAuditOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "minor": {
+            "title": "Minor",
+            "type": "integer"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/AuditVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          },
+          "without_action": {
+            "title": "Without Action",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "id",
+          "version_id",
+          "created_at",
+          "report",
+          "major",
+          "minor",
+          "observations",
+          "without_action",
+          "findings",
+          "versions"
+        ],
+        "title": "InternalAuditOut",
+        "type": "object"
+      },
+      "InternalAuditSummary": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "minor": {
+            "title": "Minor",
+            "type": "integer"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "without_action": {
+            "title": "Without Action",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "id",
+          "version_id",
+          "created_at",
+          "report",
+          "major",
+          "minor",
+          "observations",
+          "without_action"
+        ],
+        "title": "InternalAuditSummary",
+        "type": "object"
+      },
       "InvitationIn": {
         "properties": {
           "access_expires_on": {
@@ -5303,6 +6949,7 @@
           "connection_alert",
           "evidence_malware",
           "incident_clock",
+          "control_worsened",
           "scan_problem",
           "due_digest",
           "weekly_summary",
@@ -6179,6 +7826,16 @@
         ],
         "title": "MembershipOut",
         "type": "object"
+      },
+      "Minutes": {
+        "maximum": 527040.0,
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "Months": {
+        "maximum": 36.0,
+        "minimum": 1.0,
+        "type": "integer"
       },
       "MyAction": {
         "properties": {
@@ -8280,6 +9937,30 @@
             "title": "Access Reviews Overdue",
             "type": "integer"
           },
+          "audit_findings_without_action": {
+            "title": "Audit Findings Without Action",
+            "type": "integer"
+          },
+          "audits_due": {
+            "title": "Audits Due",
+            "type": "integer"
+          },
+          "continuity_reviews_due": {
+            "title": "Continuity Reviews Due",
+            "type": "integer"
+          },
+          "continuity_tests_due": {
+            "title": "Continuity Tests Due",
+            "type": "integer"
+          },
+          "continuity_unapproved": {
+            "title": "Continuity Unapproved",
+            "type": "integer"
+          },
+          "continuity_untested": {
+            "title": "Continuity Untested",
+            "type": "integer"
+          },
           "incident_clocks_overdue": {
             "title": "Incident Clocks Overdue",
             "type": "integer"
@@ -8317,7 +9998,13 @@
           "incident_clocks_overdue",
           "suppliers_due",
           "suppliers_unreviewed",
-          "supplier_documents_due"
+          "supplier_documents_due",
+          "audits_due",
+          "audit_findings_without_action",
+          "continuity_unapproved",
+          "continuity_reviews_due",
+          "continuity_untested",
+          "continuity_tests_due"
         ],
         "title": "RoutineState",
         "type": "object"
@@ -12785,6 +14472,375 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/continuity": {
+      "get": {
+        "operationId": "list_continuity_api_v1_orgs__org_id__continuity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContinuitySummary"
+                  },
+                  "title": "Response List Continuity Api V1 Orgs  Org Id  Continuity Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Continuity",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_continuity_api_v1_orgs__org_id__continuity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}": {
+      "get": {
+        "operationId": "read_continuity_api_v1_orgs__org_id__continuity__service_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Continuity",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole analysis and plan, as a new version; saving without a change records nothing.",
+        "operationId": "change_continuity_api_v1_orgs__org_id__continuity__service_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/approvals": {
+      "post": {
+        "operationId": "approve_continuity_api_v1_orgs__org_id__continuity__service_id__approvals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/tests": {
+      "post": {
+        "operationId": "record_continuity_test_api_v1_orgs__org_id__continuity__service_id__tests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Continuity Test",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/controls/{control_key}/evidence": {
       "get": {
         "operationId": "list_evidence_api_v1_orgs__org_id__controls__control_key__evidence_get",
@@ -15269,6 +17325,522 @@
           }
         ],
         "summary": "Add Update",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits": {
+      "get": {
+        "operationId": "list_internal_audits_api_v1_orgs__org_id__internal_audits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InternalAuditSummary"
+                  },
+                  "title": "Response List Internal Audits Api V1 Orgs  Org Id  Internal Audits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Internal Audits",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "plan_internal_audit_api_v1_orgs__org_id__internal_audits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}": {
+      "get": {
+        "operationId": "read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole plan, as a new version; saving without a change records nothing.",
+        "operationId": "change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
+      "post": {
+        "operationId": "conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conclude Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings": {
+      "post": {
+        "operationId": "record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditFindingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Finding",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/action": {
+      "post": {
+        "description": "Before or after the conclusion: the follow-up outlives the audit.",
+        "operationId": "open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditFindingActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Finding Action",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Finding",
         "tags": [
           "compliance"
         ]

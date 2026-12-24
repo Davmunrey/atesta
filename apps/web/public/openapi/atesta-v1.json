@@ -826,6 +826,14 @@
             "title": "Assessments Reviewed",
             "type": "integer"
           },
+          "audits_concluded": {
+            "title": "Audits Concluded",
+            "type": "integer"
+          },
+          "continuity_tests": {
+            "title": "Continuity Tests",
+            "type": "integer"
+          },
           "deadlines_met": {
             "title": "Deadlines Met",
             "type": "integer"
@@ -879,6 +887,8 @@
           "incidents_closed",
           "deadlines_met",
           "suppliers_reviewed",
+          "audits_concluded",
+          "continuity_tests",
           "people_joined"
         ],
         "title": "Done",
@@ -895,6 +905,18 @@
                 "type": "null"
               }
             ]
+          },
+          "detected_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected On"
           },
           "due_at": {
             "anyOf": [
@@ -919,6 +941,17 @@
               }
             ],
             "title": "Due On"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
           },
           "id": {
             "format": "uuid",
@@ -946,7 +979,14 @@
               "incident_clock",
               "supplier_unreviewed",
               "supplier_review",
-              "supplier_document"
+              "supplier_document",
+              "internal_audit",
+              "audit_finding",
+              "continuity_unapproved",
+              "continuity_review",
+              "continuity_untested",
+              "continuity_test",
+              "control_worsened"
             ],
             "title": "Kind",
             "type": "string"
@@ -955,9 +995,31 @@
             "title": "Overdue",
             "type": "boolean"
           },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
           }
         },
         "required": [

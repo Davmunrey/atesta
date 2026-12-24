@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The whole console on synthetic data, for the verify skill: throwaway Postgres, fake Cognito,
 # API, static web export and the demo organization. Local only; it never touches port 5432.
+# ATESTA_VERIFY_POSTGRES_IMAGE names another Postgres image, for where Docker Hub is not reachable.
 # Usage: stack.sh up | down | status. COMPANY_SIGN_IN=1 stack.sh up adds a stand-in for Microsoft and
 # Google sign-in on port 9002.
 set -euo pipefail
@@ -10,7 +11,7 @@ STATE="$ROOT/.atesta-dev/verify"
 CONTAINER=atesta-verify-postgres
 PG_PORT=55432
 ADMIN="postgresql+psycopg://postgres@127.0.0.1:$PG_PORT"
-IMAGE=$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' "$ROOT/compose.yaml")
+IMAGE=${ATESTA_VERIFY_POSTGRES_IMAGE:-$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' "$ROOT/compose.yaml")}
 
 down() {
   for name in web api company cognito; do

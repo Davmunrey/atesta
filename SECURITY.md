@@ -34,6 +34,20 @@ The failures that matter most, in order: one organization reading another's data
 gaining write access to a customer system; a leaked credential or token; customer content steering
 AI output (prompt injection); customer data processed outside the EU.
 
+### Who might attack, and how
+
+This list is inferred from what Atesta stores and connects to; no attack has been seen, because the
+service is not deployed. Each row names what stands in the way; the tables below say what holds it.
+
+| Who | What they would try | What stands in the way |
+| --- | --- | --- |
+| A signed-in user of another organization | Read or change this one's data by its identifiers | Row-level security on every tenant table, on top of the membership check |
+| A member with a limited role, or an auditor whose access ended | Do what only an administrator may | Roles checked in the API on every write; an auditor's access has an end date |
+| A criminal who wants the customers' tenants | Steal the connector's credential and use it against many customers | Read-only grants, checked before every scan; secrets never reach the scanner logs |
+| Whoever steals a session or an API key | Act as that person or tool | Sealed HttpOnly cookies and the origin check; keys have scopes and an end date, are stored hashed and can be revoked |
+| Whoever writes a document, a finding or a supplier's text | Run code in a reader's browser, or steer an AI answer | Text is rendered as text under a strict Content Security Policy; content is data, never instructions (rule 5) |
+| Whoever compromises a dependency or a CI action | Ship their code inside Atesta | Locked and cooled-down versions, actions pinned by commit, a reviewed pull request for every change |
+
 ## Controls and what holds them
 
 | Control | Rule | Held by |

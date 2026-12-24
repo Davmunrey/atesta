@@ -18,6 +18,8 @@ from sqlalchemy import ColumnElement, Subquery, func, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -26,9 +28,10 @@ from atesta_api.modules.compliance.models import (
     Policy,
     PolicyApproval,
 )
-from atesta_api.modules.compliance.suppliers import supplier_dues
+from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
+from atesta_api.modules.compliance.worsened import worsened_controls
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
@@ -563,14 +566,25 @@ class DueItem(BaseModel):
         "supplier_unreviewed",
         "supplier_review",
         "supplier_document",
+        "internal_audit",
+        "audit_finding",
+        "continuity_unapproved",
+        "continuity_review",
+        "continuity_untested",
+        "continuity_test",
+        "control_worsened",
     ]
     id: uuid.UUID
-    item_id: uuid.UUID | None = None  # the document, when a supplier's document ends
+    item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
     title: str
     due_on: date | None
     overdue: bool
     due_at: datetime | None = None  # incident clocks run to the minute
     clock: ClockLabel | None = None
+    title_en: str | None = None  # a control's title, from the catalog
+    detected_on: date | None = None  # when a control stopped passing
+    framework_key: str | None = None  # a measure that control supports
+    requirement_code: str | None = None
 
 
 @router.get("/routines/due")
@@ -642,6 +656,43 @@ def due_items(
         )
         for d in supplier_dues(session, org)
         if d.due_on is None or d.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind=a.kind,
+            id=a.audit_id,
+            item_id=a.finding_id,
+            title=a.title,
+            due_on=a.due_on,
+            overdue=a.due_on is not None and a.due_on < today,
+        )
+        for a in audit_dues(session, org)
+        if a.due_on is None or a.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind=c.kind,
+            id=c.service_id,
+            title=c.name,
+            due_on=c.due_on,
+            overdue=c.due_on is not None and c.due_on < today,
+        )
+        for c in continuity_dues(session, org)
+        if c.due_on is None or c.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind="control_worsened",
+            id=w.id,
+            title=w.title_es,
+            title_en=w.title_en,
+            due_on=None,
+            overdue=False,
+            detected_on=w.detected_at.astimezone(MADRID).date(),
+            framework_key=w.framework_key,
+            requirement_code=w.requirement_code,
+        )
+        for w in worsened_controls(session, org)
     ]
     for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:

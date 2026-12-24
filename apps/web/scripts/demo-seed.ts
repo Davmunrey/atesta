@@ -89,6 +89,22 @@ for (const s of demo.suppliers) {
   if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
 }
 
+for (const a of demo.audits) {
+  const audit = await call(api, "POST", `${o}/internal-audits`, { ...a.plan, planned_on: daysFromNow(a.planned_in_days), frameworks: [FRAMEWORK] });
+  const url = `${o}/internal-audits/${audit.id}`;
+  for (const { action_in_days, ...finding } of a.findings) {
+    const { findings } = await call(api, "POST", `${url}/findings`, finding);
+    if (action_in_days) await call(api, "POST", `${url}/findings/${findings.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+  }
+  if (a.report) await call(api, "POST", `${url}/conclude`, { ...a.report, finished_on: today });
+}
+
+for (const c of demo.continuity) {
+  const service = await call(api, "POST", `${o}/continuity`, c.service);
+  if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
+  for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
+}
+
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });
 if (![200, 201, 422].includes(ingest.status())) throw new Error(`ingest -> ${ingest.status()}`);

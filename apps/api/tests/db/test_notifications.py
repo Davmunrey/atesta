@@ -61,6 +61,7 @@ def test_owners_and_admins_get_every_type_on_and_only_optional_ones_can_be_turne
         "connection_alert": (True, False),
         "evidence_malware": (True, False),  # evidence-malware-scanning spec: critical
         "incident_clock": (True, False),
+        "control_worsened": (True, True),
         "scan_problem": (True, True),
         "due_digest": (True, True),
         "weekly_summary": (True, True),
