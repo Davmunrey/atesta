@@ -10,8 +10,9 @@ export type ImportRow = Schemas["ImportRow"];
 export type ImportField = Schemas["ImportFieldOut"];
 export type ImportResult = Schemas["ImportResult"];
 
-/** Where the rows go (spreadsheet-import spec): a framework's self-assessment or the suppliers. */
-export type ImportTarget = { kind: "register"; framework: string } | { kind: "suppliers" };
+/** Where the rows go (spreadsheet-import spec): a framework's self-assessment, the suppliers or
+ *  the assets of a risk analysis. */
+export type ImportTarget = { kind: "register"; framework: string } | { kind: "suppliers" } | { kind: "assets"; analysis: string };
 
 /** What the person chose. Absent, the API recognises it. */
 export type ImportOptions = {
@@ -43,7 +44,9 @@ export function usePreviewImport(orgId: string, target: ImportTarget, lang: stri
       const sent = multipart(file, { ...options, lang });
       return target.kind === "register"
         ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/preview", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
-        : unwrap(api.POST("/api/v1/orgs/{org_id}/suppliers/import/preview", { params: { path: { org_id: orgId } }, ...sent }));
+        : target.kind === "assets"
+          ? unwrap(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/preview", { params: { path: { org_id: orgId, analysis_id: target.analysis } }, ...sent }))
+          : unwrap(api.POST("/api/v1/orgs/{org_id}/suppliers/import/preview", { params: { path: { org_id: orgId } }, ...sent }));
     },
   });
 }
@@ -56,7 +59,9 @@ export function useApplyImport(orgId: string, target: ImportTarget, lang: string
       const sent = multipart(file, { ...options, lang });
       return target.kind === "register"
         ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/apply", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
-        : unwrap(api.POST("/api/v1/orgs/{org_id}/suppliers/import/apply", { params: { path: { org_id: orgId } }, ...sent }));
+        : target.kind === "assets"
+          ? unwrap(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/apply", { params: { path: { org_id: orgId, analysis_id: target.analysis } }, ...sent }))
+          : unwrap(api.POST("/api/v1/orgs/{org_id}/suppliers/import/apply", { params: { path: { org_id: orgId } }, ...sent }));
     },
     onSuccess: () => client.invalidateQueries(), // the home, the register and what falls due all read these rows
   });
@@ -65,6 +70,6 @@ export function useApplyImport(orgId: string, target: ImportTarget, lang: string
 /** A same-origin link; the session cookie authenticates it. */
 export function importTemplateUrl(orgId: string, target: ImportTarget, lang: string): string {
   const org = `/api/v1/orgs/${encodeURIComponent(orgId)}`;
-  const base = target.kind === "register" ? `${org}/frameworks/${encodeURIComponent(target.framework)}` : `${org}/suppliers`;
+  const base = target.kind === "register" ? `${org}/frameworks/${encodeURIComponent(target.framework)}` : target.kind === "assets" ? `${org}/risk-analyses/${encodeURIComponent(target.analysis)}/assets` : `${org}/suppliers`;
   return `${base}/import/template.xlsx?lang=${encodeURIComponent(lang)}`;
 }

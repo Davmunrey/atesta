@@ -275,6 +275,9 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/start/answers"),
     ("POST", f"{ORG}/start/frameworks"),
     ("PUT", f"{ORG}/brand"),
+    ("GET", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/template.xlsx"),
+    ("POST", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/preview"),
+    ("POST", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/apply"),
     # access
     ("GET", f"{ORG}/members"),
     ("PATCH", f"{ORG}/members/{{user_id}}"),

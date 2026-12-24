@@ -1,6 +1,6 @@
 """Risk tables and accumulated value (risk-analysis spec)."""
 
-from atesta_core.risk import Exposure, Tables, accumulated, exposure, has_cycle, worst
+from atesta_core.risk import Exposure, Tables, accumulated, exposure, has_cycle, in_cycles, worst
 
 TABLES = Tables(
     levels=("low", "high"),
@@ -39,6 +39,20 @@ def test_cycles_are_found_and_diamonds_are_not() -> None:
     assert has_cycle({"a": ["b"], "b": ["c"], "c": ["a"]})
     assert has_cycle({"a": ["a"]})
     assert not has_cycle({"a": ["b", "c"], "b": ["d"], "c": ["d"]})
+
+
+def test_only_the_assets_of_a_circle_are_in_it() -> None:
+    # "between" hangs from one circle and leads to another, and is in neither.
+    links = {
+        "a": ["b"],
+        "b": ["a", "between"],
+        "between": ["c", "gone"],
+        "c": ["d"],
+        "d": ["c", "end"],
+        "end": [],
+        "self": ["self"],
+    }
+    assert in_cycles(links) == {"a", "b", "c", "d", "self"}
 
 
 def test_exposure_per_dimension_and_the_worst_of_them() -> None:

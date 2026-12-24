@@ -448,7 +448,12 @@
       "contradiction": "The applicability and the implementation level contradict each other.",
       "maturity_not_applicable": "A measure that does not apply has no maturity level.",
       "supplier_ambiguous": "Several recorded suppliers have this name. Change it on their page.",
-      "evidence_gone": "An evidence item linked to this measure no longer exists. Update the measure on its page."
+      "evidence_gone": "An evidence item linked to this measure no longer exists. Update the measure on its page.",
+      "asset_ambiguous": "Several assets are called “{name}” in the analysis. Rename one of them there.",
+      "dependency_unknown": "It depends on “{name}”, which is neither in the analysis nor among the rows that can be imported. Separate names with semicolons.",
+      "dependency_unclear": "“{name}” can be read as one asset or as several, because a name holds a semicolon. Change that name in the analysis.",
+      "dependency_cycle": "Its dependencies form a circle: the asset ends up depending on itself.",
+      "asset_limit": "An analysis holds {max} assets at most."
     },
     "template": {
       "sheet": "Data",
@@ -461,7 +466,18 @@
       "empty_cells": "An empty cell never erases what is already recorded in Atesta.",
       "title": "Measure (official title)",
       "register_file": "self-assessment",
-      "supplier_file": "suppliers"
+      "supplier_file": "suppliers",
+      "asset_file": "assets"
+    },
+    "asset": {
+      "name": "Asset name",
+      "name_names": "Asset|Name|Item",
+      "asset_type": "Asset type",
+      "asset_type_names": "Type|Category|Class",
+      "owner": "Owner",
+      "owner_names": "Responsible|Asset owner|Person responsible",
+      "depends_on": "Depends on",
+      "depends_on_names": "Dependencies|Depends on assets|Dependency"
     }
   },
   "privacy": {

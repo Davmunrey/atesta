@@ -57,7 +57,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
       <li><div className="step-figure"><span className="step-label">{t("step.assess")}</span>
         <span className="step-value">{t("step.ofMeasures", { rated: progress.assessed, count: progress.total })}</span>
         <progress max={progress.total} value={progress.assessed} aria-label={t("progressLabel")} />
-        {isContributor(role) ? <Link className="text-link underline text-sm" href={orgImport(ctx.orgId, ctx.frameworkKey)}>{t("import")}</Link> : null}</div></li>
+        {isContributor(role) ? <Link className="text-link underline text-sm" href={orgImport(ctx.orgId, { framework: ctx.frameworkKey })}>{t("import")}</Link> : null}</div></li>
       {step("review", register.review ? format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) : t("step.notReviewed"), Boolean(register.review))}
       {register.maturity_scale ? step("maturity", !maturity ? "—" : maturity.rated < maturity.total || maturity.value === null
         ? t("step.ofMeasures", { rated: maturity.rated, count: maturity.total }) : percent(locale, maturity.value)) : null}

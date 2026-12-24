@@ -37,7 +37,48 @@ def below[Id: Hashable](depends_on: Graph[Id], start: Id) -> set[Id]:
 
 
 def has_cycle[Id: Hashable](depends_on: Graph[Id]) -> bool:
-    return any(node in below(depends_on, node) for node in depends_on)
+    return bool(in_cycles(depends_on))
+
+
+def in_cycles[Id: Hashable](depends_on: Graph[Id]) -> set[Id]:
+    """The assets that end up depending on themselves, in one pass over the links (Kosaraju):
+    those that share a strongly connected component, or name themselves."""
+    users: dict[Id, list[Id]] = {}
+    for node, lowers in depends_on.items():
+        for lower in lowers:
+            users.setdefault(lower, []).append(node)
+    finished: list[Id] = []
+    seen: set[Id] = set()
+    for root in depends_on:
+        if root in seen:
+            continue
+        seen.add(root)
+        path = [(root, iter(depends_on[root]))]
+        while path:
+            node, lowers_left = path[-1]
+            step = next((n for n in lowers_left if n not in seen), None)
+            if step is None:
+                finished.append(node)
+                path.pop()
+            else:
+                seen.add(step)
+                path.append((step, iter(depends_on.get(step, ()))))
+    out: set[Id] = set()
+    placed: set[Id] = set()
+    for root in reversed(finished):
+        if root in placed:
+            continue
+        placed.add(root)
+        group, pending = [root], [root]
+        while pending:
+            for user in users.get(pending.pop(), ()):
+                if user not in placed:
+                    placed.add(user)
+                    group.append(user)
+                    pending.append(user)
+        if len(group) > 1 or root in users.get(root, ()):
+            out.update(group)
+    return out
 
 
 def accumulated[Id: Hashable](

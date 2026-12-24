@@ -75,8 +75,8 @@ export const orgContinuity = (orgId: string): string => `/app/continuity?org=${e
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 /** Where a spreadsheet comes in: a framework's self-assessment, or the suppliers without one. */
-export const orgImport = (orgId: string, framework?: string): string =>
-  `/app/import?org=${encodeURIComponent(orgId)}${framework ? `&framework=${encodeURIComponent(framework)}` : ""}`;
+export const orgImport = (orgId: string, into: { framework?: string; analysis?: string } = {}): string =>
+  `/app/import?${new URLSearchParams({ org: orgId, ...into })}`;
 export const orgPrivacy = (orgId: string): string => `/app/privacy?org=${encodeURIComponent(orgId)}`;
 export const orgPrivacyRegister = (orgId: string): string => `/app/privacy-register?org=${encodeURIComponent(orgId)}`;
 /** One processing activity; without an id, the form that records a new one. */

@@ -498,7 +498,8 @@
       "header_not_found": "That row is empty. Choose the row with the headings.",
       "default_invalid": "One of the values you filled in is not valid.",
       "options_invalid": "We could not understand the settings. Choose the file again.",
-      "changed": "The data or the file changed since the preview. Nothing was imported: check the file again."
+      "changed": "The data or the file changed since the preview. Nothing was imported: check the file again.",
+      "rows_needed": "A ticked row depends on another one that you left unticked. Nothing was imported: tick the rows it depends on too."
     },
     "documents": {
       "length_required": "We could not tell the size of the file. Try again.",
@@ -1282,7 +1283,8 @@
       "record_owner_set": "Changed who is in charge of a record",
       "audit_rehearsal_started": "Started an audit rehearsal",
       "audit_rehearsal_answered": "Answered a question of an audit rehearsal",
-      "audit_rehearsal_actioned": "Created a task from an audit rehearsal"
+      "audit_rehearsal_actioned": "Created a task from an audit rehearsal",
+      "risk_assets_imported": "Imported assets into a risk analysis from a file"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -3967,7 +3969,8 @@
       "dependsHelp": "Tick what this asset needs in order to work, such as a service's server.",
       "choose": "Choose…",
       "save": "Save asset",
-      "table": "Asset table"
+      "table": "Asset table",
+      "import": "Import from Excel"
     },
     "threat": {
       "title": "Threats",
@@ -4278,7 +4281,9 @@
     "backRegister": "See the self-assessment",
     "backSuppliers": "See the suppliers",
     "another": "Import another file",
-    "reload": "Check the file again"
+    "reload": "Check the file again",
+    "assets": "Import assets",
+    "backAssets": "See the risk analysis"
   },
   "officialForm": {
     "framework": "Framework",

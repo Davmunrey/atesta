@@ -498,7 +498,8 @@
       "header_not_found": "Esa fila está vacía. Elige la fila que tiene los títulos.",
       "default_invalid": "Uno de los valores que has completado no es válido.",
       "options_invalid": "No hemos podido entender los ajustes. Vuelve a elegir el fichero.",
-      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero."
+      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero.",
+      "rows_needed": "Alguna fila marcada depende de otra que has dejado sin marcar. No se ha importado nada: marca también las filas de las que depende."
     },
     "documents": {
       "length_required": "No pudimos saber el tamaño del archivo. Vuelve a intentarlo.",
@@ -1282,7 +1283,8 @@
       "record_owner_set": "Cambió el responsable de un registro",
       "audit_rehearsal_started": "Empezó un simulacro de auditoría",
       "audit_rehearsal_answered": "Respondió a una pregunta de un simulacro de auditoría",
-      "audit_rehearsal_actioned": "Creó una tarea desde un simulacro de auditoría"
+      "audit_rehearsal_actioned": "Creó una tarea desde un simulacro de auditoría",
+      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -3967,7 +3969,8 @@
       "dependsHelp": "Marca lo que este activo necesita para funcionar, como el servidor de un servicio.",
       "choose": "Elige…",
       "save": "Guardar activo",
-      "table": "Tabla de activos"
+      "table": "Tabla de activos",
+      "import": "Importar desde Excel"
     },
     "threat": {
       "title": "Amenazas",
@@ -4278,7 +4281,9 @@
     "backRegister": "Ver la autoevaluación",
     "backSuppliers": "Ver los proveedores",
     "another": "Importar otro fichero",
-    "reload": "Volver a comprobar el fichero"
+    "reload": "Volver a comprobar el fichero",
+    "assets": "Importar activos",
+    "backAssets": "Ver el análisis de riesgos"
   },
   "officialForm": {
     "framework": "Marco",

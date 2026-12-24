@@ -109,6 +109,18 @@ it("gives an auditor no way to import", () => {
   expect(screen.queryByLabelText("Fichero de Excel o CSV")).toBeNull();
 });
 
+it("brings assets into one analysis and says which row is still needed", async () => {
+  const assets = "/api/v1/orgs/primary/risk-analyses/a1/assets/import";
+  stubApi({ [`POST ${assets}/preview`]: [200, seen()], [`POST ${assets}/apply`]: [422, { detail: { code: "import.rows_needed" } }] });
+  renderWithProviders(<ImportView org={org()} target={{ kind: "assets", analysis: "a1" }} />);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Importar activos");
+  expect(screen.getByRole("link", { name: "Ver el análisis de riesgos" }).getAttribute("href")).toBe("/app/risk-analysis?org=primary&id=a1");
+  expect(screen.getByRole("link", { name: /plantilla/ }).getAttribute("href")).toBe(`${assets}/template.xlsx?lang=es`);
+  choose();
+  fireEvent.click(await screen.findByRole("button", { name: "Importar 1 fila" }));
+  expect(await screen.findByText(/Alguna fila marcada depende de otra/)).toBeTruthy();
+});
+
 it("sends one import on a double click", async () => {
   const requests = stubApi({ [`POST ${base}/preview`]: [200, seen()], [`POST ${base}/apply`]: [200, { added: 1, changed: 0 }] });
   renderWithProviders(<ImportView org={org()} target={{ kind: "suppliers" }} />);

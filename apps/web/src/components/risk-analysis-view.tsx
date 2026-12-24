@@ -1,9 +1,10 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { Fragment, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskThreat, riskCsvUrl, useRemoveAsset, useRemoveThreat, useRiskAnalysis, useRiskMethod } from "@/lib/api/risk";
-import { type Membership, orgHome, orgRiskAnalyses, orgRisks } from "@/lib/org";
+import { type Membership, orgHome, orgImport, orgRiskAnalyses, orgRisks } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -96,7 +97,8 @@ function Assets(section: Section) {
     </table></div>}
     {remove.isError ? <ErrorMessage error={remove.error} /> : null}
     {canEdit ? open === "new" ? <AssetForm {...section} onDone={() => setOpen(null)} />
-      : <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => setOpen("new")}>{t("add")}</button></div> : null}
+      : <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => setOpen("new")}>{t("add")}</button>
+        <Link className="dashboard-button" href={orgImport(orgId, { analysis: analysis.id })}>{t("import")}</Link></div> : null}
   </Panel>;
 }
 
