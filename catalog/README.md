@@ -11,6 +11,7 @@ catalog/
   controls/                 Common Atesta controls, one YAML per control
   frameworks/<pack>/
     pack.yaml               Framework metadata and version
+    form.yaml               Optional: tables to fill in for an authority (official-forms spec)
     requirements.yaml       Requirements copied from the official text
     mappings.yaml           Requirement -> control mappings
     review_notes.yaml       Atesta's case for each unsigned mapping, for the qualified reviewer

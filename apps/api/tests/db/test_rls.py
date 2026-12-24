@@ -197,6 +197,10 @@ a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version
 INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
   scenario, outcome, recorded_by)
   SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
+WITH f AS (INSERT INTO form_rows (id, organization_id, framework_key, table_code, created_by)
+  VALUES (gen_random_uuid(), :o, 'f', 't', :u) RETURNING id)
+INSERT INTO form_row_versions (id, organization_id, row_id, cells, recorded_by)
+  SELECT gen_random_uuid(), :o, id, '{}', :u FROM f;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')

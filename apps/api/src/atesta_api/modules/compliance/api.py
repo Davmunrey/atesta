@@ -63,6 +63,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.crosswalks import router as crosswalks_router
     from atesta_api.modules.compliance.detail import router as detail_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
+    from atesta_api.modules.compliance.forms import router as forms_router
     from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
     from atesta_api.modules.compliance.maturity import router as maturity_router
@@ -112,6 +113,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(maturity_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
+    app.include_router(forms_router)
     app.include_router(dossier_router)
     app.include_router(report_router)
     app.include_router(token_router)

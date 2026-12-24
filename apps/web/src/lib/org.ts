@@ -20,6 +20,10 @@ export const orgFrameworks = (orgId: string): string => `/app/frameworks?org=${e
 export const orgFramework = (orgId: string, key: string): string =>
   `/app/framework?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}`;
 
+/** The official form of a framework, or one of its tables (official-forms spec). */
+export const orgForm = (orgId: string, key: string, table?: string): string =>
+  `/app/form?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}${table ? `&table=${encodeURIComponent(table)}` : ""}`;
+
 export const orgMembers = (orgId: string): string => `/app/members?org=${encodeURIComponent(orgId)}`;
 
 export const orgInvitations = (orgId: string): string =>

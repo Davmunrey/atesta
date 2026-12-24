@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 from atesta_api.modules.compliance.catalog_schema import (
     Coverage,
+    FormTitle,
     PackContext,
     RequirementContext,
     Transposition,
@@ -75,4 +76,5 @@ class FrameworkDetail(BaseModel):
     coverage: Coverage | None = None  # every unit of the official source, covered or excluded
     # National measures notified for the act (nis2-transposition spec): context, never a score.
     transposition: Transposition | None = None
+    form: FormTitle | None = None  # tables to fill in for an authority (official-forms spec)
     preparation_controls: list[PreparationControl] = Field(default_factory=list)

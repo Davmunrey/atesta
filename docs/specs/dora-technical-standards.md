@@ -57,7 +57,7 @@ The Publications Office lists twelve acts based on Regulation (EU) 2022/2554 (SP
 
 ## Out of scope
 
-- Filling in, validating or exporting the register templates or the incident report templates.
+- Filling in, validating or exporting the incident report templates. The register's are in `official-forms.md`.
 - Article 10 of 2024/1772 (significant cyber threats): the incident form has no threat record.
 - Reviewing or releasing any pack, and scoring (a qualified person and the owner decide).
 

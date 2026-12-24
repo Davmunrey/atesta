@@ -15,6 +15,7 @@ from atesta_api.modules.compliance.catalog_schema import (
     Coverage,
     Crosswalk,
     Mappings,
+    OfficialForm,
     Pack,
     PackMetadata,
     Requirements,
@@ -54,7 +55,8 @@ class Catalog:
 
     def fingerprint(self, pack: Pack) -> str:
         # A pack without an optional record keeps the fingerprint it had before that record existed.
-        absent = {field for field in ("transposition", "crosswalks") if not getattr(pack, field)}
+        optional = ("transposition", "crosswalks", "form")
+        absent = {field for field in optional if not getattr(pack, field)}
         content = pack.model_dump(mode="json", exclude=absent)
         # Likewise a requirement with official text: the guide fields came later.
         for requirement in content["requirements"]:
@@ -103,6 +105,8 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
         crosswalks = [Crosswalk.model_validate(_yaml(path)) for path in crosswalk_files]
         if [c.framework for c in crosswalks] != [path.stem for path in crosswalk_files]:
             raise ValueError("a crosswalk file is named after the pack it relates to")
+        form_file = directory / "form.yaml"
+        form = OfficialForm.model_validate(_yaml(form_file)["form"]) if form_file.exists() else None
         pack = Pack(
             metadata=metadata,
             **requirements.model_dump(),
@@ -110,6 +114,7 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
             coverage=coverage,
             transposition=record,
             crosswalks=crosswalks,
+            form=form,
         )
         if metadata.id != directory.name:
             raise ValueError("pack id must match its directory")
@@ -127,6 +132,8 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
             raise ValueError("a reference pack holds guides only, and no other pack holds any")
         codes = {r.id for r in pack.requirements}
         _check_coverage(pack, codes)
+        if form is not None and {t.requirement for t in form.tables} - codes:
+            raise ValueError("a form table names an unknown requirement")
         mapped: dict[str, list[ControlContent]] = defaultdict(list)
         for mapping in pack.mappings:
             if mapping.requirement_id not in codes or mapping.control_id not in catalog.controls:

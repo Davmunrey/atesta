@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, ASSIGN_HASH, orgFrameworks, orgHome } from "@/lib/org";
-import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
+import { ASSESS_HASH, ASSIGN_HASH, orgForm, orgFrameworks, orgHome } from "@/lib/org";
+import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { BulkAssign } from "./bulk-assign";
 import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./catalog-preparation";
@@ -70,6 +71,9 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
+        {query.data.form ? <Panel title={locale === "en" ? query.data.form.title_en : query.data.form.title_es} description={t("formHelp")}>
+          <Link className="dashboard-button" href={orgForm(orgId, frameworkKey)}>{t(isContributor(role) ? "formOpen" : "formRead")}</Link>
+        </Panel> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         {register ? null : requirements}
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />

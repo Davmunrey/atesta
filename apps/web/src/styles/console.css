@@ -369,3 +369,8 @@ html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
   .risk-matrix [data-empty="true"] { display: none; }
 }
 .risk-matrix-region .risk-matrix td[data-tone] { padding-inline: 0.5rem; }
+
+/* Official forms (official-forms spec): a row's two actions, and its form in place. */
+.official-form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.official-form-edit { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
+.official-form-edit .field { background: var(--color-bg); }

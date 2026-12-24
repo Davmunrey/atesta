@@ -289,7 +289,15 @@
       "policy_has_gaps": "Quedan datos por completar en el texto. Rellénalos antes de aprobar.",
       "policy_version_used": "Esa versión ya está usada en esta política. Elige otra.",
       "policy_approval_future": "La fecha de aprobación no puede ser futura.",
-      "policy_retired": "Esta política está retirada y no admite cambios."
+      "policy_retired": "Esta política está retirada y no admite cambios.",
+      "form_not_found": "Este marco no tiene un formulario oficial.",
+      "form_table_not_found": "No encontramos esa plantilla.",
+      "form_row_not_found": "No encontramos esa fila. Puede que alguien la haya quitado.",
+      "form_values": "Algún campo no es válido. Revisa las fechas, los importes y las opciones elegidas.",
+      "form_full": "El formulario ha llegado al máximo de filas.",
+      "form_single_row": "Esta plantilla solo admite una fila.",
+      "form_row_in_use": "Otras filas apuntan a esta. Cámbialas o quítalas antes.",
+      "form_blocked": "Hay datos que impiden generar el archivo. Están marcados en cada plantilla."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -597,7 +605,10 @@
     },
     "technicalDetails": "Detalles técnicos del catálogo",
     "aboutContent": "Sobre este contenido: borrador en revisión, fuentes y alcance",
-    "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó."
+    "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó.",
+    "formHelp": "Rellena las plantillas oficiales con tus proveedores y contratos y descarga el archivo para tu autoridad.",
+    "formOpen": "Rellenar el formulario",
+    "formRead": "Ver el formulario"
   },
   "dashboard": {
     "viewRequirements": "Ver requisitos y configuración",
@@ -1055,7 +1066,12 @@
       "policy_text_saved": "Guardó el texto de una política",
       "policy_retired": "Retiró una política",
       "register_imported": "Importó una autoevaluación desde un fichero",
-      "suppliers_imported": "Importó proveedores desde un fichero"
+      "suppliers_imported": "Importó proveedores desde un fichero",
+      "form_row_added": "Añadió una fila a un formulario oficial",
+      "form_row_updated": "Cambió una fila de un formulario oficial",
+      "form_row_removed": "Quitó una fila de un formulario oficial",
+      "form_brought_in": "Llevó proveedores y contratos a un formulario oficial",
+      "form_exported": "Descargó el archivo de un formulario oficial"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -3512,5 +3528,86 @@
     "backSuppliers": "Ver los proveedores",
     "another": "Importar otro fichero",
     "reload": "Volver a comprobar el fichero"
+  },
+  "officialForm": {
+    "framework": "Marco",
+    "fallbackTitle": "Formulario oficial",
+    "loading": "Cargando el formulario…",
+    "intro": "Las plantillas que pide la autoridad, rellenadas con tus datos. Cada código se escribe una vez y se repite solo donde haga falta. Atesta no envía nada: tú descargas el archivo y lo presentas.",
+    "templateCode": "Plantilla {code}.",
+    "instructions": "Instrucciones oficiales",
+    "tables": "Plantillas",
+    "tablesHelp": "Empieza por las primeras: las demás apuntan a sus filas.",
+    "table": "Plantilla",
+    "rows": "Filas",
+    "stateColumn": "Estado",
+    "unnamed": "Fila sin código",
+    "which": "«{name}»",
+    "needs": {
+      "blocking": "{count, plural, one {# dato impide generar el archivo} other {# datos impiden generar el archivo}}",
+      "rest": "{count, plural, one {# dato que la autoridad señalaría} other {# datos que la autoridad señalaría}}",
+      "calm": "No falta ningún dato obligatorio de los que Atesta comprueba."
+    },
+    "state": {
+      "blocked": "{count, plural, one {# impide el archivo} other {# impiden el archivo}}",
+      "incomplete": "{count, plural, one {Falta o falla # dato} other {Faltan o fallan # datos}}",
+      "empty": "Sin filas",
+      "complete": "Completa"
+    },
+    "bringIn": {
+      "title": "Traer proveedores y contratos",
+      "help": "Crea las filas de los proveedores activos y de sus contratos en vigor que aún no estén. Copia el nombre y las fechas de hoy; el resto lo completas tú.",
+      "action": "Traer del registro de proveedores",
+      "pending": "Trayendo…",
+      "suppliers": "Ver proveedores",
+      "nothing": "No hay proveedores ni contratos nuevos.",
+      "done": "Se han traído {suppliers, plural, one {# proveedor} other {# proveedores}} y {contracts, plural, one {# contrato} other {# contratos}}."
+    },
+    "file": {
+      "title": "Archivo para la autoridad",
+      "help": "Un paquete ZIP con un CSV por plantilla. Comprueba antes qué formato y qué plazo pide tu autoridad: algunas usan su propio libro de Excel.",
+      "date": "Fecha de referencia",
+      "dateHelp": "El día al que se refieren los datos.",
+      "level": "Nivel",
+      "levels": {
+        "individual": "Individual",
+        "consolidated": "Consolidado"
+      },
+      "action": "Descargar el archivo",
+      "pending": "Preparando…",
+      "blocked": "Corrige primero los datos que impiden generar el archivo. Están marcados en cada plantilla.",
+      "done": "Archivo descargado. Revísalo antes de presentarlo: Atesta no puede asegurar que la autoridad lo acepte."
+    },
+    "noRows": "Aún no hay filas en esta plantilla.",
+    "addRow": "Nueva fila",
+    "addRowHelp": "Puedes guardarla incompleta y terminarla después.",
+    "add": "Añadir fila",
+    "added": "Fila añadida.",
+    "edit": "Editar",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar esta fila del formulario?",
+    "data": "Ver los datos",
+    "blank": "En blanco",
+    "origins": {
+      "supplier": "Traída de un proveedor",
+      "contract": "Traída de un contrato"
+    },
+    "choose": "Sin indicar",
+    "itself": "Esta misma fila",
+    "optional": "Opcional",
+    "conditional": "Obligatorio según lo que indiques en otros campos",
+    "firstAdd": "Añade antes una fila en {table}",
+    "problems": {
+      "missing": "Falta este dato.",
+      "duplicate": "Otra fila tiene los mismos datos identificativos.",
+      "broken_reference": "Apunta a una fila que ya no existe.",
+      "not_listed": "Falta la fila correspondiente en {table}.",
+      "format": "No tiene el formato que espera la autoridad.",
+      "missing_row": "Falta al menos una fila.",
+      "too_many_rows": "Solo puede haber una fila."
+    },
+    "tablesState": "Estado de cada plantilla"
   }
 }

@@ -1,6 +1,6 @@
 id: dora_its_2024_2956
 name: DORA · ITS (UE) 2024/2956 · Registro de información
-version: 2024-2956.draft1
+version: 2024-2956.draft2
 jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2956
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office, with corrigendum
@@ -24,10 +24,10 @@ attributes:
     Consulta a tu autoridad competente cómo y cuándo se entrega.
   applicability_en: Decide with your reviewer whether you keep the register at entity, sub-consolidated
     or consolidated level. Ask your competent authority how and when to submit it.
-  limitations_es: Atesta muestra las instrucciones de cada plantilla, pero no rellena ni exporta el registro.
-    Las listas de los anexos II a IV se consultan en la fuente oficial.
-  limitations_en: Atesta shows the instructions of each template, but does not fill in or export the register.
-    The lists in Annexes II to IV are read in the official source.
+  limitations_es: Atesta exporta el registro en el paquete CSV de la ABE y no lo envía a nadie. No genera
+    el libro de Excel que piden algunas autoridades ni comprueba los códigos en registros externos. Las listas de los anexos II a IV se consultan en la fuente oficial.
+  limitations_en: Atesta exports the register as the EBA's CSV package and sends it to nobody. It does not
+    produce the Excel workbook some authorities ask for, or check codes against external registers. The lists in Annexes II to IV are read in the official source.
   preparation_controls:
   - ctl.supplier_cloud_review
   - ctl.processing_integrity

@@ -33,3 +33,13 @@ This pack cannot be scored, including when development draft visibility is enabl
 - **34 candidate mappings** for the 21 requirements, chosen by the subject each text names.
 - **Every requirement keeps a documentary control.** None of these texts describes a setting the scanner observes, so no technical control is mapped.
 - **No reviewer identity is invented;** every `reviewed_by` is null. Mappings are preparation aids, not equivalence claims.
+
+## Form (`form.yaml`, draft2)
+
+- **What it is:** the 15 templates as tables that can be filled in: 117 columns, their types, keys, references, conditions and option lists (`docs/specs/official-forms.md`).
+- **Column and table names** are those of this act. `apps/api/tests/test_official_forms.py` compares them with `requirements.yaml`.
+- **Codes, keys, checks and file format** come from the four documents of the European Banking Authority listed in `form.yaml` with their address and SHA-256, captured on 2026-12-24.
+- **Where the act and the EBA data model differ,** the EBA's reporting FAQ of 28 March 2025 (questions 59 to 65) is followed: "Not Applicable" where there is no branch, and the provider's own code as recipient at rank 1.
+- **Option names:** Spanish and English from Annex I and Annexes II to IV of the act. Licensed activities are in English only, as the EBA publishes them. Countries and currencies are stored as codes.
+- **Compared with worked examples:** the two examples of the CNMV's 2026 help package go through the definition and come back equal, except two dates that the examples write in an invalid form and one optional column they fill with "Not applicable".
+- **Not checked:** no package has been sent to the EBA or to a competent authority.
