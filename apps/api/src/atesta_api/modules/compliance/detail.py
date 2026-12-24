@@ -7,11 +7,16 @@ from typing import Annotated, cast
 
 from atesta_core.controls import control_status
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.catalog_schema import Coverage, PackContext, RequirementContext
+from atesta_api.modules.compliance.catalog_schema import (
+    Coverage,
+    PackContext,
+    RequirementContext,
+    Transposition,
+)
 from atesta_api.modules.compliance.detail_context import preparation_controls, public_context
 from atesta_api.modules.compliance.detail_schema import (
     CheckDetail,
@@ -181,16 +186,17 @@ def framework_detail(
         requirements=details,
         development=os.environ.get("ATESTA_ENV") in DEV_ENVS,
         catalog_context=context,
-        coverage=_coverage(framework.attributes.get("coverage")),
+        coverage=_ledger(Coverage, framework.attributes.get("coverage")),
+        transposition=_ledger(Transposition, framework.attributes.get("transposition")),
         preparation_controls=preparation_controls(session, context),
     )
 
 
-def _coverage(raw: object) -> Coverage | None:
-    """The pack's source ledger; a malformed or legacy value is never exposed."""
+def _ledger[T: BaseModel](schema: type[T], raw: object) -> T | None:
+    """A pack's stored ledger; a malformed or legacy value is never exposed."""
     if not isinstance(raw, dict):
         return None
     try:
-        return Coverage.model_validate(raw)
+        return schema.model_validate(raw)
     except ValidationError:
         return None

@@ -6,6 +6,7 @@ body (rule 2): a failure is logged by type only.
 """
 
 import logging
+import random
 import time
 import uuid
 from datetime import UTC, date, datetime
@@ -18,10 +19,10 @@ from atesta_api.modules.identity.api import OrganizationProfile, Recipient, is_s
 from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import claim_delivery
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, Kind
-from atesta_api.modules.notifications.mail import UnsubscribeLinks, compose
+from atesta_api.modules.notifications.mail import MailSendError, UnsubscribeLinks, compose
 from atesta_api.modules.notifications.models import NotificationDelivery, NotificationPreference
 
-SEND_ATTEMPTS = 3
+SEND_ATTEMPTS = 5  # waits of 1, 2, 4 and 8 seconds, plus up to a second each
 _log = logging.getLogger("atesta.notifications")
 
 
@@ -108,10 +109,15 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
     for attempt in range(1, SEND_ATTEMPTS + 1):
         try:
             message_id = config.mailer.send(message)
-        except Exception:  # noqa: BLE001 - any provider error; logged by type, never content
-            _log.warning("notification send failed", extra={"kind": kind.value, "attempt": attempt})
+        except Exception as error:  # noqa: BLE001 - any provider error; logged by type, never content
+            reason = error.code if isinstance(error, MailSendError) else type(error).__name__
+            _log.warning(
+                "notification send failed: kind=%s attempt=%d error=%s", kind.value, attempt, reason
+            )
+            if isinstance(error, MailSendError) and not error.retry:
+                break
             if attempt < SEND_ATTEMPTS:
-                time.sleep(attempt)
+                time.sleep(2 ** (attempt - 1) + random.random())  # noqa: S311 - spreads retries
             continue
         return _finish(session, organization_id, delivery, "sent", message_id)
     return _finish(session, organization_id, delivery, "failed")

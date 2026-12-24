@@ -60,6 +60,24 @@ In prod, also pass these. The Cognito email identity is created in eu-west-3, an
      uses to reach it.
 2. Publish the validation CNAMEs, plus the SES records from the outputs: DKIM, MAIL FROM and
    DMARC (`mail_dns_records`, `cognito_dns`).
+   **Notification email** (notifications spec, PR 4) is turned on in two steps, because a notice
+   that SES refuses is not sent again later:
+   - Set `mail_domain` (step 5) and apply. This creates the SES identity in eu-south-2; nothing is
+     sent yet. Publish the `mail_dns_records`.
+   - Request production access for SES in eu-south-2 (SES console, "Account dashboard"). Until AWS
+     grants it, the account is in the sandbox and delivers only to verified addresses.
+   - Wait until the first value is `true` and the second is `SUCCESS`:
+
+     ```bash
+     aws sesv2 get-email-identity --email-identity <mail domain> \
+       --query '[VerifiedForSendingStatus, MailFromAttributes.MailFromDomainStatus]'
+     ```
+
+   - Write `atesta/<env>/notifications-key` (step 4): from the next apply the API and worker read
+     it, and a secret without a value stops their tasks.
+   - Add `"mail_enabled": true` to `TFVARS_JSON` and deploy. The worker now sends as
+     `avisos@<mail domain>`. Cause one notice, such as a due item for tomorrow, and check that it
+     arrives and that its unsubscribe link works.
 3. Create the `security@<domain>` mailbox, or an alias that reaches the owner, and send it a
    test message. Every deploy publishes that address in `/.well-known/security.txt`
    (`docs/specs/security-txt.md`); a vulnerability report sent to a mailbox that does not exist
@@ -88,6 +106,8 @@ head -c 32 /dev/urandom | base64 > /dev/shm/session-key
 aws secretsmanager put-secret-value --secret-id atesta/atesta-dev/api/session-key --secret-string file:///dev/shm/session-key
 head -c 32 /dev/urandom | base64 > /dev/shm/session-key  # a different key for the operator portal
 aws secretsmanager put-secret-value --secret-id atesta/atesta-dev/operator/session-key --secret-string file:///dev/shm/session-key
+head -c 32 /dev/urandom | base64 > /dev/shm/session-key  # a third key: seals unsubscribe links
+aws secretsmanager put-secret-value --secret-id atesta/atesta-dev/notifications-key --secret-string file:///dev/shm/session-key
 rm /dev/shm/session-key
 ```
 

@@ -28,6 +28,20 @@ export function useCreateApiToken(orgId: string) {
   });
 }
 
+/** The AI agents Atesta approved for sign-in (mcp-oauth spec); empty while that is off. */
+export function useAgentClients(orgId: string) {
+  return useQuery({ queryKey: ["agent-clients", orgId], queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/agent-clients", org(orgId))) });
+}
+
+/** The person signed in authorizes one agent; the grant joins the token list. */
+export function useCreateAgentGrant(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: components["schemas"]["GrantIn"]) => unwrap(api.POST("/api/v1/orgs/{org_id}/agent-grants", { ...org(orgId), body })),
+    onSettled: () => client.invalidateQueries({ queryKey: ["api-tokens", orgId] }),
+  });
+}
+
 /** A key's usage log, fetched only when an admin opens it. */
 export function useApiTokenUsage(orgId: string, tokenId: string, enabled: boolean) {
   return useQuery({

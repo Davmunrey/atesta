@@ -13,6 +13,7 @@
 | Amazon Web Services (entity to confirm) | RDS for PostgreSQL, ECS (Fargate), S3, KMS, Secrets Manager, CloudWatch | eu-south-2 (Spain) | Members' names and email addresses, the organization's records (assessments, evidence statements, reviews, audit events), connection metadata | Hosting, storage, encryption and operation of the service |
 | Amazon Web Services (entity to confirm) | Amazon Cognito | eu-south-2 (Spain) | Members' email addresses and sign-in credentials | Sign-in and multi-factor authentication |
 | Amazon Web Services (entity to confirm) | Amazon SES, used by Cognito for its emails | eu-west-3 (Paris) | Members' email addresses, verification and reset codes | Account emails; the eu-south-2 user pool cannot use SES in its own region (ADR-007 amendment 1) |
+| Amazon Web Services (entity to confirm) | Amazon SES, notification email | eu-south-2 (Spain) | Members' email addresses; the organization's name, and the titles and dates of due items, incidents and connections | Notices, daily digest and weekly summary (docs/specs/notifications.md) |
 | Amazon Web Services (entity to confirm) | Amazon CloudFront | Global edge locations (Europe and North America), transit only | Requests and responses of signed-in members in transit, including session cookies; nothing cached or stored for the API | Serves the web app and carries its API traffic to eu-south-2 over TLS (ADR-007 amendment 2) |
 
 The contracting AWS entity and its transfer terms must be confirmed against the AWS customer

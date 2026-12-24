@@ -17,6 +17,7 @@ import { ControlReview } from "./control-review";
 import { ControlEvidence } from "./control-evidence";
 import { Icon } from "@atesta/ui/icons";
 import { MeasureSheet } from "./measure-sheet";
+import { NationalTransposition } from "./national-transposition";
 import { OwnerInsights, ProgressInsights } from "./insights";
 import { AssessmentBadge, AssessmentForm, SelfAssessmentPanel } from "./self-assessment";
 
@@ -67,6 +68,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
+        {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} />
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>

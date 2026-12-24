@@ -10,12 +10,15 @@ from typing import Annotated
 
 from atesta_api.modules.billing.api import (
     Feature,
+    FrameworkGrant,
     Plan,
     UnknownAddonError,
+    addon_frameworks,
     billing_profile,
     connector_limit,
     has_feature,
     known_addons,
+    plan_frameworks,
     set_billing_profile,
     set_subscription,
 )
@@ -34,30 +37,54 @@ router = APIRouter(prefix="/api/v1", tags=["billing"])
 Reason = Annotated[str, Field(min_length=1, max_length=500)]
 
 
+class FrameworkOut(BaseModel):
+    key: str
+    name: str
+    levels: list[str] | None  # None: every level
+
+    @classmethod
+    def of(cls, grant: FrameworkGrant) -> "FrameworkOut":
+        levels = None if grant.levels is None else list(grant.levels)
+        return cls(key=grant.key, name=grant.name, levels=levels)
+
+
+class AddonFrameworksOut(BaseModel):
+    addon: str
+    frameworks: list[FrameworkOut]
+
+
 class PlanInfo(BaseModel):
     plan: Plan
     connector_limit: int | None
     features: list[Feature]
+    frameworks: list[FrameworkOut]
 
 
 class PlansOut(BaseModel):
     plans: list[PlanInfo]
     addons: list[str]
+    framework_addons: list[AddonFrameworksOut]
 
 
 @router.get("/plans")
 def plans(staff: CurrentStaff) -> PlansOut:
-    """What the plan editor offers: plans with their limits and features, and every add-on."""
+    """What the plan editor offers: plans with their limits, features and frameworks, and
+    every add-on, with the frameworks a framework add-on grants (issue 495)."""
     return PlansOut(
         plans=[
             PlanInfo(
                 plan=p,
                 connector_limit=connector_limit(p),
                 features=[f for f in Feature if has_feature(p, f)],
+                frameworks=[FrameworkOut.of(g) for g in plan_frameworks(p)],
             )
             for p in Plan
         ],
         addons=sorted(known_addons()),
+        framework_addons=[
+            AddonFrameworksOut(addon=addon, frameworks=[FrameworkOut.of(g) for g in grants])
+            for addon, grants in addon_frameworks().items()
+        ],
     )
 
 

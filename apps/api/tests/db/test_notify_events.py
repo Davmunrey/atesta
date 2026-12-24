@@ -16,7 +16,9 @@ from atesta_api.modules.notifications.api import (
     ClockTiming,
     IncidentClocks,
     MailConfig,
+    MailSendError,
     MemoryMailer,
+    Message,
     UnsubscribeTokens,
     configure_mail,
     handle_event,
@@ -205,6 +207,55 @@ def test_without_a_mailer_the_delivery_is_suppressed_and_nothing_is_sent(
             .all()
         )
     assert rows == ["suppressed"]
+
+
+@pytest.mark.parametrize(
+    ("error", "attempts"),
+    [
+        (MailSendError("MessageRejected"), 1),
+        (MailSendError("TooManyRequestsException", retry=True), 5),
+    ],
+)
+def test_a_refusal_is_final_and_a_throttle_is_retried_and_the_log_says_why(  # noqa: PLR0913
+    client: TestClient,
+    superuser: Engine,
+    db_commit: sessionmaker[Session],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    error: MailSendError,
+    attempts: int,
+) -> None:
+    class Fails:
+        calls = 0
+
+        def send(self, message: Message) -> str:
+            self.calls += 1
+            raise error
+
+    waits: list[float] = []
+    monkeypatch.setattr("atesta_api.modules.notifications.send.time.sleep", waits.append)
+    mailer = Fails()
+    configure_mail(MailConfig(mailer, "avisos@example.com", "https://app.example.com", None))
+    org, _ = org_with(client, superuser)
+    try:
+        with in_org(db_commit, org) as session:
+            revoked = event(session, org, "connection.revoked")
+            handle_event(session, uuid.UUID(org), revoked, now=datetime.now(UTC))
+            session.commit()
+    finally:
+        configure_mail(None)
+    assert (mailer.calls, len(waits)) == (attempts, attempts - 1)
+    lines = [r.getMessage() for r in caplog.records if r.name == "atesta.notifications"]
+    assert lines[0] == (
+        f"notification send failed: kind=connection_alert attempt=1 error={error.code}"
+    )
+    assert "@" not in "".join(lines)
+    with superuser.connect() as conn:
+        status = conn.execute(
+            text("SELECT status FROM notification_deliveries WHERE organization_id = :o"),
+            {"o": org},
+        ).scalar_one()
+    assert status == "failed"
 
 
 def test_only_notifiable_actions_queue_a_job_with_ids_only(
