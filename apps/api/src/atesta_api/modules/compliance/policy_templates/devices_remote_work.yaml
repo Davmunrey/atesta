@@ -1,0 +1,84 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: devices_remote_work
+order: 5
+review_months: 12
+reviewed_by: null
+controls: [ctl.device_management]
+es:
+  title: Política de dispositivos y trabajo a distancia
+  purpose: Cómo se protegen portátiles y móviles, y cómo se trabaja fuera de la oficina.
+  body: |
+    ## Objetivo
+
+    Que trabajar desde cualquier sitio sea tan seguro como hacerlo en la oficina.
+
+    ## Alcance
+
+    Se aplica a los portátiles, móviles y tabletas que acceden a información de {{organization}}, sean de la organización o personales.
+
+    ## Requisitos de los dispositivos
+
+    - Disco cifrado, bloqueo automático de pantalla y acceso con contraseña, PIN o biometría.
+    - Sistema y programas con soporte del fabricante y actualizados.
+    - Protección contra programas dañinos activa.
+    - Inscripción en la herramienta de gestión de la organización: [[Herramienta de gestión de dispositivos]].
+
+    Un dispositivo que no cumple estos requisitos no accede a la información hasta que se corrige.
+
+    ## Dispositivos personales
+
+    Solo se usan con autorización de [[Responsable de seguridad]] y con la información del trabajo separada de la personal. {{organization}} puede borrar la información del trabajo, nunca la personal.
+
+    ## Trabajo fuera de la oficina
+
+    - La red de casa tiene contraseña propia, distinta de la que venía de fábrica.
+    - En una red pública se usa la conexión protegida que facilita la organización.
+    - Las conversaciones y las pantallas con información confidencial se mantienen fuera de la vista de otras personas.
+    - Los equipos no se dejan solos en vehículos ni en lugares públicos, y nadie más los usa.
+
+    ## Pérdida o robo
+
+    Se comunica de inmediato, a cualquier hora, a [[Canal para avisar de un problema]]. El equipo se bloquea o se borra a distancia y se cambian las credenciales.
+
+    ## Inventario y devolución
+
+    Cada equipo tiene una persona asignada en el inventario. Al devolverlo, se borra antes de entregarlo a otra persona.
+en:
+  title: Devices and remote work policy
+  purpose: How laptops and phones are protected, and how people work outside the office.
+  body: |
+    ## Purpose
+
+    Working from anywhere is as safe as working in the office.
+
+    ## Scope
+
+    It applies to the laptops, phones and tablets that access {{organization}}'s information, whether owned by the organization or personal.
+
+    ## Device requirements
+
+    - Encrypted disk, automatic screen lock and access by password, PIN or biometrics.
+    - System and software supported by their maker and up to date.
+    - Protection against malicious software turned on.
+    - Enrolment in the organization's management tool: [[Device management tool]].
+
+    A device that does not meet these requirements has no access to information until it is fixed.
+
+    ## Personal devices
+
+    They are used only with authorization from [[Security officer]] and with work information kept apart from personal information. {{organization}} may delete work information, never personal information.
+
+    ## Working outside the office
+
+    - The home network has its own password, different from the factory one.
+    - On a public network, the protected connection provided by the organization is used.
+    - Conversations and screens with confidential information are kept away from other people.
+    - Devices are not left alone in vehicles or public places, and nobody else uses them.
+
+    ## Loss or theft
+
+    It is reported at once, at any time, to [[Channel to report a problem]]. The device is locked or wiped remotely and the credentials are changed.
+
+    ## Inventory and return
+
+    Each device has a person assigned in the inventory. When it is returned, it is wiped before it goes to someone else.

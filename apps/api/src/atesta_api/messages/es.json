@@ -51,6 +51,7 @@
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
     "policy_title": "Aprobación de política: {title}",
     "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {email}.",
+    "policy_text": " Texto guardado en Atesta, número {number}.",
     "policy_hash": " Huella SHA-256 del documento: {sha256}.",
     "training_title": "Formación: {title}",
     "training_closed": "Formación «{title}». Confirmaciones de lectura: {count}. Cerrada el {date} por {email}.",

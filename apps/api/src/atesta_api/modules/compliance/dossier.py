@@ -18,6 +18,7 @@ from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
+from atesta_api.modules.compliance.policies import PolicyOut, list_policies
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
@@ -29,9 +30,7 @@ from atesta_api.modules.compliance.register import (
 from atesta_api.modules.compliance.reviews import ReviewOut
 from atesta_api.modules.compliance.routines import (
     AccessReviewSummary,
-    PolicyOut,
     list_access_reviews,
-    list_policies,
     routines_due,
 )
 from atesta_api.modules.compliance.scoring import active_frameworks

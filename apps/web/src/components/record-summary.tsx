@@ -19,7 +19,7 @@ export function useRecordStates() {
   return {
     policies: (list: Policy[]): RecordState => {
       const s = policySummary(list, today);
-      return { needs: some(s.overdue > 0 && t("policies.overdue", { count: s.overdue }), s.unapproved > 0 && t("policies.unapproved", { count: s.unapproved })), calm: t("policies.calm") };
+      return { needs: some(s.overdue > 0 && t("policies.overdue", { count: s.overdue }), s.unapproved > 0 && t("policies.unapproved", { count: s.unapproved }), s.changed > 0 && t("policies.changed", { count: s.changed })), calm: t("policies.calm") };
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);

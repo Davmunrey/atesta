@@ -11,6 +11,7 @@ import type { Register } from "@/lib/api/register-hooks";
 import { renderWithProviders, stubApi } from "./render";
 
 // Records pages, charts and nesting (console-unification spec, part 2).
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const approval = (on: string) => ({ version: "1.0", approver_name: "Comité", approved_on: on, sha256: null, recorded_at: `${on}T00:00:00Z` });

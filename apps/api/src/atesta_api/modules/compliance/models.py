@@ -574,14 +574,66 @@ class Policy(TenantMixin, Base):
             name="location_https",
         ),
         CheckConstraint("review_months BETWEEN 1 AND 36", name="review_months"),
+        CheckConstraint(
+            "template_key IS NULL OR template_key ~ '^[a-z][a-z0-9_]{1,63}$'", name="template_key"
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(Text)
-    location_url: Mapped[str] = mapped_column(Text)
+    location_url: Mapped[str | None] = mapped_column(Text)  # NULL when written in Atesta
+    template_key: Mapped[str | None] = mapped_column(Text)
     review_months: Mapped[int]
     created_by: Mapped[uuid.UUID]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PolicyText(TenantMixin, Base):
+    """One saved text of a policy (written-policies spec). Append-only: an edit is the next number,
+    so an approval always points at exactly what was read."""
+
+    __tablename__ = "policy_texts"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "policy_id", "number"),
+        ForeignKeyConstraint(
+            ["organization_id", "policy_id"],
+            ["policies.organization_id", "policies.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("number >= 1", name="number"),
+        CheckConstraint("length(body) BETWEEN 1 AND 60001", name="body_length"),
+        CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256_format"),
+        CheckConstraint("length(note) <= 500", name="note_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    policy_id: Mapped[uuid.UUID]
+    number: Mapped[int]
+    body: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(CHAR(64))
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    written_by: Mapped[uuid.UUID]
+    written_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PolicyRetirement(TenantMixin, Base):
+    """A policy taken off the register, once and for good. Append-only."""
+
+    __tablename__ = "policy_retirements"
+    __table_args__ = (
+        PrimaryKeyConstraint("organization_id", "policy_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "policy_id"],
+            ["policies.organization_id", "policies.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(reason)) BETWEEN 1 AND 500", name="reason_length"),
+    )
+
+    policy_id: Mapped[uuid.UUID]
+    reason: Mapped[str] = mapped_column(Text)
+    retired_by: Mapped[uuid.UUID]
+    retired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class PolicyApproval(TenantMixin, Base):
@@ -593,6 +645,13 @@ class PolicyApproval(TenantMixin, Base):
             ["policies.organization_id", "policies.id"],
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "policy_id", "text_number"],
+            ["policy_texts.organization_id", "policy_texts.policy_id", "policy_texts.number"],
+            name="fk_policy_approvals_text",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("text_number IS NULL OR sha256 IS NOT NULL", name="text_hashed"),
         CheckConstraint("length(btrim(version)) BETWEEN 1 AND 50", name="version_length"),
         CheckConstraint("length(btrim(approver_name)) BETWEEN 1 AND 200", name="approver_length"),
         CheckConstraint("sha256 IS NULL OR sha256 ~ '^[0-9a-f]{64}$'", name="sha256_format"),
@@ -603,6 +662,7 @@ class PolicyApproval(TenantMixin, Base):
     policy_id: Mapped[uuid.UUID]
     version: Mapped[str] = mapped_column(Text)
     sha256: Mapped[str | None] = mapped_column(CHAR(64))
+    text_number: Mapped[int | None]  # NULL when the policy is a link
     approver_name: Mapped[str] = mapped_column(Text)
     approved_on: Mapped[date] = mapped_column(Date)
     recorded_by: Mapped[uuid.UUID]
