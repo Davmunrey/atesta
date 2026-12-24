@@ -25,6 +25,7 @@ export default defineConfig({
     locale: "es-ES",
     baseURL: "http://localhost:3001",
     trace: "off",
+    screenshot: "only-on-failure", // CI keeps it, so a failure seen once can be explained (#652)
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
   webServer: [

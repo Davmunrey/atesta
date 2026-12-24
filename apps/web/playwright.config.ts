@@ -34,6 +34,7 @@ export default defineConfig({
     locale: "es-ES", // a Spanish browser: the default market; English detection has its own test
     baseURL: "https://localhost:3000",
     trace: "off",
+    screenshot: "only-on-failure", // CI keeps it, so a failure seen once can be explained (#652)
   },
   projects: [
     {
