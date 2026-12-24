@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { expectPolished } from "@atesta/ui/e2e-polish";
+import { expectPolished, settled } from "@atesta/ui/e2e-polish";
 
 /**
  * Landing, part 1 (landing-legal spec, #308): no third party and no cookie before the visitor acts,
@@ -66,6 +66,18 @@ test("the layout stays put while the landing loads", async ({ page }) => {
     setTimeout(() => resolve(total), 200);
   }));
   expect(cls).toBeLessThan(0.1);
+});
+
+test("a check that waits for the page to settle finds the story's tiles at rest", async ({ page }) => {
+  // The tiles drop in for 1.1 s, moved by a script: document.getAnimations() does not list them.
+  const tiles = () => page.locator(".story-stage .story-tile").evaluateAll((els) => els.map((el) => (el as HTMLElement).style.cssText));
+  await page.goto("/", { waitUntil: "commit" }); // before the story has even started
+  await expect(page.locator(".story-stage .story-tile")).toHaveCount(73);
+  await settled(page);
+  const first = await tiles();
+  expect(first.filter((style) => !/opacity: 1(;|$)/.test(style)), "tiles still fading in").toEqual([]);
+  await page.waitForTimeout(300);
+  expect(await tiles()).toEqual(first);
 });
 
 const sceneTop = (scene: string) => `[data-scene="${scene}"]`;

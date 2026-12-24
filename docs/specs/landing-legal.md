@@ -404,7 +404,7 @@ L5's display face on public pages, and A3's 260-word budget for the landing. The
 **Motion**
 - [ ] **Scroll drives it:** a sticky stage follows the page's own scroll. No scroll-jacking, no
       animation library, and no inline script or style (0 CSP hashes). The loop stops when the tiles
-      have settled.
+      have settled, and the stage says so (`data-moving`), so that checks measure it at rest (#651).
 - [ ] **Still version:** reduced motion, no scripting, or a viewport under 30rem tall gets every
       scene as a static figure with the same content.
 - [ ] **Assistive technology:** the stage is hidden from it; the scenes' text carries the meaning.

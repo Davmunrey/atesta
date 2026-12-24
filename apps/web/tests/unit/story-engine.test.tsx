@@ -62,7 +62,9 @@ const assessed = measures.map(sampleStatus).filter((s) => s !== "pending").lengt
 
 it("drops the sheets in, then rests with every tile in view and nothing assessed", () => {
   renderWithProviders(<LandingPage catalog={catalog} />);
+  expect(stage().dataset.moving).toBe("true");
   settle();
+  expect(stage().dataset.moving, "the stage says it rests").toBe("false");
   expect(tiles()).toHaveLength(73);
   expect(tiles().every((t) => Number(t.style.opacity) > 0 && t.style.transform.includes("translate3d"))).toBe(true);
   expect(figure()).toBe("0");
