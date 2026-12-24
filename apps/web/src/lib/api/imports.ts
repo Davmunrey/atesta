@@ -1,7 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { unwrap } from "@atesta/ui/api-error";
 import { api } from "./client";
+import { useMutation } from "./use-mutation";
 
 type Schemas = components["schemas"];
 export type ImportPreview = Schemas["ImportPreview"];

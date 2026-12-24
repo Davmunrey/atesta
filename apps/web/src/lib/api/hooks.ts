@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
 import type { Role } from "@/lib/permissions";
 import { api } from "./client";
+import { useMutation } from "./use-mutation";
 
 export const ME = ["me"] as const;
 const members = (orgId: string) => ["members", orgId] as const;

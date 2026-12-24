@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 export type CorrectiveAction = components["schemas"]["CorrectiveActionOut"];
 export type CorrectiveActionInput = components["schemas"]["ActionIn"];
