@@ -58,6 +58,8 @@ class RoutineState(BaseModel):
     suppliers_due: int
     suppliers_unreviewed: int
     supplier_documents_due: int
+    supplier_assessments_pending: int  # unanswered past the date, or not evaluated
+    supplier_followups_due: int
 
 
 class DossierSummary(BaseModel):
@@ -132,6 +134,9 @@ def dossier(
     due_items = routines_due(member, session)
     due = Counter(item.kind for item in due_items)
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
+    assessments_pending = due["supplier_evaluation"] + sum(
+        1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
+    )
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = statements_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
@@ -190,6 +195,8 @@ def dossier(
                 suppliers_due=due["supplier_review"],
                 suppliers_unreviewed=due["supplier_unreviewed"],
                 supplier_documents_due=due["supplier_document"],
+                supplier_assessments_pending=assessments_pending,
+                supplier_followups_due=due["supplier_followup"],
             ),
         ),
         applicability=statement.rows,

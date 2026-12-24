@@ -323,3 +323,21 @@ amendment be written as accepted.
 - **Why not grant the defer path:** Procrastinate's tables hold every job's arguments across
   all organizations; the outbox holds only what the operator itself queued, and the operator
   cannot read even that.
+
+## Amendment 13 (proposed 2026-12-24, supplier-assessment spec, issue 601)
+
+Status: proposed. The owner decides.
+
+- **New named read policy:** `supplier_assessments` gets `assessment_token_read`, `FOR SELECT` on
+  `token_sha256 = app_setting_text('app.assessment_token_sha256')`. It works like
+  `training_token_read` (amendment 4): someone with a secret link reads that one row, and only to
+  learn its organization.
+- **New setting:** `app.assessment_token_sha256`, set only by
+  `identity.api.enter_assessment_link_context()`. The token travels in the URL fragment and in
+  request bodies, and the database keeps only its SHA-256.
+- **New reason to enter an organization's context:** `assessment_link`, after an assessment was
+  read through that policy. Under it the API reads the questionnaire and the organization's name,
+  and inserts one response and its audit event.
+- **The response is append-only** for `atesta_app`, so what a supplier declared cannot be changed.
+- **Why not a user context:** a supplier's staff are not Atesta users, and an account would give
+  them more than one page.

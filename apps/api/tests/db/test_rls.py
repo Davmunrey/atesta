@@ -17,6 +17,7 @@ SETTINGS = (
     "app.organization_id",
     "app.invitation_token_sha256",
     "app.training_token_sha256",
+    "app.assessment_token_sha256",
     "app.api_token_sha256",
 )
 
@@ -167,6 +168,27 @@ d AS (INSERT INTO supplier_documents (id, organization_id, supplier_id, kind, ti
   recorded_by) SELECT gen_random_uuid(), :o, id, 'contract', 't', current_date, :u FROM s)
 INSERT INTO supplier_reviews (id, organization_id, supplier_id, reviewed_on, outcome, impact,
   recorded_by) SELECT gen_random_uuid(), :o, id, current_date, 'acceptable', 'i', :u FROM s;
+WITH q AS (INSERT INTO supplier_questionnaires (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO supplier_questionnaire_versions (id, organization_id, questionnaire_id, title,
+  questions, retired, recorded_by) SELECT gen_random_uuid(), :o, id, 't', '[{}]', false, :u FROM q
+  RETURNING id),
+s AS (SELECT id FROM suppliers WHERE organization_id = :o LIMIT 1),
+a AS (INSERT INTO supplier_assessments (id, organization_id, supplier_id, version_id,
+  token_sha256, answer_by, created_by)
+  SELECT gen_random_uuid(), :o, s.id, v.id, :tok, current_date, :u FROM s, v RETURNING id),
+r AS (INSERT INTO supplier_responses (id, organization_id, assessment_id, full_name, email,
+  answers) SELECT gen_random_uuid(), :o, id, 'n', 'n@example.com', '[]' FROM a),
+w AS (SELECT id FROM supplier_reviews WHERE organization_id = :o LIMIT 1),
+e AS (INSERT INTO supplier_evaluations (id, organization_id, assessment_id, review_id,
+  corrections, method_version, criticality, personal_data, exposure, gap_percent, gap_level,
+  raised_by_essential, score, level, contributions, recorded_by)
+  SELECT gen_random_uuid(), :o, a.id, w.id, '[]', 1, 'low', false, 1, 0, 1, false, 1, 'low', '[]',
+  :u FROM a, w),
+f AS (INSERT INTO supplier_followups (id, organization_id, supplier_id, title, created_by)
+  SELECT gen_random_uuid(), :o, id, 't', :u FROM s RETURNING id)
+INSERT INTO supplier_followup_updates (id, organization_id, followup_id, status, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'open', :u FROM f;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')

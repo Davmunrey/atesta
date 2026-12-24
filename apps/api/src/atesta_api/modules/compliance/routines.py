@@ -529,9 +529,12 @@ class DueItem(BaseModel):
         "supplier_unreviewed",
         "supplier_review",
         "supplier_document",
+        "supplier_assessment",
+        "supplier_evaluation",
+        "supplier_followup",
     ]
     id: uuid.UUID
-    item_id: uuid.UUID | None = None  # the document, when a supplier's document ends
+    item_id: uuid.UUID | None = None  # the document, assessment or follow-up of a supplier
     title: str
     due_on: date | None
     overdue: bool
@@ -598,7 +601,7 @@ def due_items(session: Session, org: uuid.UUID) -> list[DueItem]:
         DueItem(
             kind=d.kind,
             id=d.supplier_id,
-            item_id=d.document_id,
+            item_id=d.item_id,
             title=d.title,
             due_on=d.due_on,
             overdue=d.due_on is not None and d.due_on < today,

@@ -76,6 +76,13 @@
       "acceptable": "aceptable",
       "with_measures": "aceptable con medidas",
       "not_acceptable": "no aceptable"
+    },
+    "risk": "Cuestionario «{questionnaire}». Riesgo {level}: {score} de 16, exposición {exposure} de 4 por carencia {gap_level} de 4 ({gap} % sin cubrir). Respuestas corregidas en la revisión: {corrections}.",
+    "risk_level": {
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto",
+      "very_high": "muy alto"
     }
   },
   "api_token": {
@@ -128,7 +135,9 @@
       "assignment": "Medida {title}: fecha límite el {date}",
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
-      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "supplier_assessment": "Cuestionario de proveedor «{title}»: responde hasta el {date}",
+      "supplier_followup": "Pendiente de proveedor «{title}»: plazo el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",

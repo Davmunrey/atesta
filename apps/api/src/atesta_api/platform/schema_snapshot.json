@@ -514,7 +514,79 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "supplier_assessments",
+   "assessment_token_read",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "((token_sha256)::text = app_setting_text('app.assessment_token_sha256'::text))",
+   ""
+  ],
+  [
+   "supplier_assessments",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "supplier_documents",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_evaluations",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_followup_updates",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_followups",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_questionnaire_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_questionnaires",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_responses",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -942,10 +1014,52 @@
    "SELECT"
   ],
   [
+   "supplier_assessments",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
    "supplier_documents",
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "supplier_evaluations",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_followup_updates",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_followups",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_questionnaire_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_questionnaires",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_responses",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "supplier_reviews",

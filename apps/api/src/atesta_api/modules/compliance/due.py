@@ -193,11 +193,13 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
             title_es=d.title,
             title_en=None,
             due_on=d.due_on,
-            owner_user_id=None,
+            owner_user_id=d.owner_user_id,
             path=f"/app/supplier?org={org}&id={d.supplier_id}",
         )
         for d in supplier_dues(session, org)
-        if d.kind != "supplier_unreviewed" and d.due_on is not None
+        if d.kind != "supplier_unreviewed"
+        and d.kind != "supplier_evaluation"
+        and d.due_on is not None
     ]
 
 

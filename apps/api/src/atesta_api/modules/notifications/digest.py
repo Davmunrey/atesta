@@ -38,6 +38,8 @@ type DueKind = Literal[
     "assignment",
     "supplier_review",
     "supplier_document",
+    "supplier_assessment",
+    "supplier_followup",
     "corrective_action",
 ]
 

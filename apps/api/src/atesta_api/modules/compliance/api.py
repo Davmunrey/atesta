@@ -56,6 +56,8 @@ def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> "Comp
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
+    from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
     from atesta_api.modules.compliance.corrective import router as corrective_router
     from atesta_api.modules.compliance.detail import router as detail_router
@@ -68,12 +70,14 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.portfolio import router as portfolio_router
     from atesta_api.modules.compliance.proposals import router as proposals_router
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
+    from atesta_api.modules.compliance.questionnaires import router as questionnaires_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
     from atesta_api.modules.compliance.register import router as register_router
     from atesta_api.modules.compliance.report import router as report_router
     from atesta_api.modules.compliance.reviews import router as reviews_router
     from atesta_api.modules.compliance.routines import router as routines_router
     from atesta_api.modules.compliance.search import router as search_router
+    from atesta_api.modules.compliance.supplier_followups import router as followups_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
@@ -95,6 +99,10 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(exchange_router)  # before incidents: /incidents/exchanges is not an id
     app.include_router(incidents_router)
     app.include_router(suppliers_router)
+    app.include_router(questionnaires_router)
+    app.include_router(assessments_router)
+    app.include_router(assessment_link_router)
+    app.include_router(followups_router)
     app.include_router(maturity_router)
     app.include_router(dossier_router)
     app.include_router(report_router)

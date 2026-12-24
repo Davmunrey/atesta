@@ -16,6 +16,7 @@ from sqlalchemy import (
     Computed,
     Date,
     DateTime,
+    Double,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -882,6 +883,221 @@ class SupplierReview(TenantMixin, Base):
     outcome: Mapped[str] = mapped_column(Text)
     impact: Mapped[str] = mapped_column(Text)
     measures: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SupplierQuestionnaire(TenantMixin, Base):
+    """A questionnaire's identity (supplier-assessment spec); its content is in its versions."""
+
+    __tablename__ = "supplier_questionnaires"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupplierQuestionnaireVersion(TenantMixin, Base):
+    """Append-only: the latest version is the current one; an assessment keeps its own."""
+
+    __tablename__ = "supplier_questionnaire_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "questionnaire_id"],
+            ["supplier_questionnaires.organization_id", "supplier_questionnaires.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(intro) <= 2000", name="intro_length"),
+        CheckConstraint(
+            "CASE WHEN jsonb_typeof(questions) = 'array'"
+            " THEN jsonb_array_length(questions) BETWEEN 1 AND 100 ELSE false END",
+            name="questions_count",
+        ),
+        Index(
+            "ix_supplier_questionnaire_versions_latest",
+            "organization_id",
+            "questionnaire_id",
+            "recorded_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    questionnaire_id: Mapped[uuid.UUID]
+    title: Mapped[str] = mapped_column(Text)
+    intro: Mapped[str] = mapped_column(Text, server_default="")
+    questions: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    retired: Mapped[bool] = mapped_column(Boolean)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SupplierAssessment(TenantMixin, Base):
+    """A questionnaire sent to a supplier. Updated only to replace its link or to cancel it."""
+
+    __tablename__ = "supplier_assessments"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_supplier(),
+        ForeignKeyConstraint(
+            ["organization_id", "version_id"],
+            [
+                "supplier_questionnaire_versions.organization_id",
+                "supplier_questionnaire_versions.id",
+            ],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("token_sha256 ~ '^[0-9a-f]{64}$'", name="token_format"),
+        CheckConstraint(
+            "(cancelled_at IS NULL) = (cancelled_by IS NULL)", name="cancelled_together"
+        ),
+        Index("ix_supplier_assessments_supplier", "organization_id", "supplier_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    supplier_id: Mapped[uuid.UUID]
+    version_id: Mapped[uuid.UUID]
+    token_sha256: Mapped[str] = mapped_column(CHAR(64), index=True)
+    answer_by: Mapped[date] = mapped_column(Date)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_by: Mapped[uuid.UUID | None]
+
+
+def _of_assessment() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", "assessment_id"],
+        ["supplier_assessments.organization_id", "supplier_assessments.id"],
+        ondelete="RESTRICT",
+    )
+
+
+class SupplierResponse(TenantMixin, Base):
+    """What the supplier declared, once and append-only. Untrusted data (rule 5)."""
+
+    __tablename__ = "supplier_responses"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "assessment_id"),
+        _of_assessment(),
+        CheckConstraint("length(btrim(full_name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(email) BETWEEN 3 AND 320", name="email_length"),
+        CheckConstraint("jsonb_typeof(answers) = 'array'", name="answers_array"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    assessment_id: Mapped[uuid.UUID]
+    full_name: Mapped[str] = mapped_column(Text)
+    email: Mapped[str] = mapped_column(Text)
+    answers: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    submitted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SupplierEvaluation(TenantMixin, Base):
+    """Append-only: the risk computed with a supplier review, and the corrections behind it."""
+
+    __tablename__ = "supplier_evaluations"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_assessment(),
+        ForeignKeyConstraint(
+            ["organization_id", "review_id"],
+            ["supplier_reviews.organization_id", "supplier_reviews.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("jsonb_typeof(corrections) = 'array'", name="corrections_array"),
+        CheckConstraint(
+            f"criticality IN ({_sql_list(SUPPLIER_CRITICALITIES)})", name="criticality"
+        ),
+        CheckConstraint("exposure BETWEEN 1 AND 4", name="exposure_range"),
+        CheckConstraint("gap_percent BETWEEN 0 AND 100", name="gap_percent_range"),
+        CheckConstraint("gap_level BETWEEN 1 AND 4", name="gap_level_range"),
+        CheckConstraint("score = exposure * gap_level", name="score_product"),
+        CheckConstraint("level IN ('low', 'medium', 'high', 'very_high')", name="level"),
+        Index("ix_supplier_evaluations_latest", "organization_id", "assessment_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    assessment_id: Mapped[uuid.UUID]
+    review_id: Mapped[uuid.UUID]
+    corrections: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    method_version: Mapped[int]
+    criticality: Mapped[str] = mapped_column(Text)  # the supplier's, when it was evaluated
+    personal_data: Mapped[bool] = mapped_column(Boolean)
+    exposure: Mapped[int]
+    gap_percent: Mapped[float] = mapped_column(Double)
+    gap_level: Mapped[int]
+    raised_by_essential: Mapped[bool] = mapped_column(Boolean)
+    score: Mapped[int]
+    level: Mapped[str] = mapped_column(Text)
+    contributions: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SupplierFollowup(TenantMixin, Base):
+    """What is pending from a supplier, fixed once written; its changes are in its updates."""
+
+    __tablename__ = "supplier_followups"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_supplier(),
+        _of_assessment(),
+        CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title"),
+        CheckConstraint("char_length(detail) <= 2000", name="detail"),
+        CheckConstraint(
+            "question IS NULL OR (assessment_id IS NOT NULL AND question BETWEEN 1 AND 100)",
+            name="question_of_assessment",
+        ),
+        Index("ix_supplier_followups_supplier", "organization_id", "supplier_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    supplier_id: Mapped[uuid.UUID]
+    assessment_id: Mapped[uuid.UUID | None]
+    question: Mapped[int | None]
+    title: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text, server_default="")
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class SupplierFollowupUpdate(TenantMixin, Base):
+    """Append-only: the latest row is the follow-up's current state."""
+
+    __tablename__ = "supplier_followup_updates"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "followup_id"],
+            ["supplier_followups.organization_id", "supplier_followups.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("status IN ('open', 'done', 'dropped')", name="status"),
+        CheckConstraint("char_length(note) <= 2000", name="note"),
+        CheckConstraint("status = 'open' OR char_length(note) > 0", name="closed_with_note"),
+        Index(
+            "ix_supplier_followup_updates_latest", "organization_id", "followup_id", "recorded_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    followup_id: Mapped[uuid.UUID]
+    status: Mapped[str] = mapped_column(Text)
+    owner_user_id: Mapped[uuid.UUID | None]
+    due_on: Mapped[date | None] = mapped_column(Date)
+    note: Mapped[str] = mapped_column(Text, server_default="")
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

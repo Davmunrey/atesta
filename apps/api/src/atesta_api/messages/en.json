@@ -76,6 +76,13 @@
       "acceptable": "acceptable",
       "with_measures": "acceptable with measures",
       "not_acceptable": "not acceptable"
+    },
+    "risk": "Questionnaire “{questionnaire}”. Risk {level}: {score} of 16, exposure {exposure} of 4 times gap {gap_level} of 4 ({gap}% not covered). Answers corrected in the review: {corrections}.",
+    "risk_level": {
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "very_high": "very high"
     }
   },
   "api_token": {
@@ -128,7 +135,9 @@
       "assignment": "Measure {title}: deadline on {date}",
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
-      "supplier_document": "Supplier document “{title}”: ends on {date}"
+      "supplier_document": "Supplier document “{title}”: ends on {date}",
+      "supplier_assessment": "Supplier questionnaire “{title}”: answer due by {date}",
+      "supplier_followup": "Pending from supplier “{title}”: deadline on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

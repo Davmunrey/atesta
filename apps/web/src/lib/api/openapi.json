@@ -605,6 +605,100 @@
         "title": "AgentClient",
         "type": "object"
       },
+      "AnswerIn": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "title": "Comment",
+            "type": "string"
+          },
+          "document_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://[^\\s\\\\@/?#]+([/?#]\\S*)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Url"
+          },
+          "question": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Question",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
+      "AnswerOut": {
+        "properties": {
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "document_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Url"
+          },
+          "question": {
+            "title": "Question",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "question",
+          "value",
+          "comment",
+          "document_url"
+        ],
+        "title": "AnswerOut",
+        "type": "object"
+      },
+      "AnswerValue": {
+        "enum": [
+          "yes",
+          "partial",
+          "no",
+          "not_applicable"
+        ],
+        "type": "string"
+      },
       "Applicability": {
         "enum": [
           "applies",
@@ -917,6 +1011,21 @@
         "title": "AssessmentIn",
         "type": "object"
       },
+      "AssessmentLinkIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "AssessmentLinkIn",
+        "type": "object"
+      },
       "AssessmentOut": {
         "properties": {
           "applicability": {
@@ -1076,6 +1185,81 @@
           "recorded_at"
         ],
         "title": "AssessmentReviewOut",
+        "type": "object"
+      },
+      "AssessmentStatus": {
+        "enum": [
+          "waiting",
+          "late",
+          "cancelled",
+          "answered",
+          "evaluated"
+        ],
+        "type": "string"
+      },
+      "AssessmentSummary": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questionnaire_title": {
+            "title": "Questionnaire Title",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssessmentStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplier_id",
+          "questionnaire_title",
+          "status",
+          "answer_by",
+          "created_at",
+          "submitted_at",
+          "level"
+        ],
+        "title": "AssessmentSummary",
         "type": "object"
       },
       "AssignmentIn": {
@@ -2055,6 +2239,49 @@
         "title": "ControlDetail",
         "type": "object"
       },
+      "CorrectedValue": {
+        "properties": {
+          "question": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Question",
+            "type": "integer"
+          },
+          "value": {
+            "$ref": "#/components/schemas/AnswerValue"
+          }
+        },
+        "required": [
+          "question",
+          "value"
+        ],
+        "title": "CorrectedValue",
+        "type": "object"
+      },
+      "CorrectionIn": {
+        "properties": {
+          "question": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Question",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/AnswerValue"
+          }
+        },
+        "required": [
+          "question",
+          "value",
+          "reason"
+        ],
+        "title": "CorrectionIn",
+        "type": "object"
+      },
       "CorrectiveActionOut": {
         "properties": {
           "created_at": {
@@ -2218,6 +2445,76 @@
           "status"
         ],
         "title": "CoverageEntry",
+        "type": "object"
+      },
+      "CreatedAssessment": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "questionnaire_title": {
+            "title": "Questionnaire Title",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssessmentStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplier_id",
+          "questionnaire_title",
+          "status",
+          "answer_by",
+          "created_at",
+          "submitted_at",
+          "level",
+          "link"
+        ],
+        "title": "CreatedAssessment",
         "type": "object"
       },
       "CreatedCampaign": {
@@ -3088,7 +3385,10 @@
               "incident_clock",
               "supplier_unreviewed",
               "supplier_review",
-              "supplier_document"
+              "supplier_document",
+              "supplier_assessment",
+              "supplier_evaluation",
+              "supplier_followup"
             ],
             "title": "Kind",
             "type": "string"
@@ -3163,6 +3463,124 @@
           "decided_at"
         ],
         "title": "EntryOut",
+        "type": "object"
+      },
+      "EvaluationIn": {
+        "properties": {
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionIn"
+            },
+            "maxItems": 100,
+            "title": "Corrections",
+            "type": "array"
+          },
+          "impact": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Impact",
+            "type": "string"
+          },
+          "measures": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Measures",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_on",
+          "outcome",
+          "impact"
+        ],
+        "title": "EvaluationIn",
+        "type": "object"
+      },
+      "EvaluationOut": {
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/RiskContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionIn"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "criticality": {
+            "$ref": "#/components/schemas/Criticality"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "integer"
+          },
+          "gap_level": {
+            "title": "Gap Level",
+            "type": "integer"
+          },
+          "gap_percent": {
+            "title": "Gap Percent",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "outdated": {
+            "title": "Outdated",
+            "type": "boolean"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "raised_by_essential": {
+            "title": "Raised By Essential",
+            "type": "boolean"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criticality",
+          "personal_data",
+          "exposure",
+          "gap_percent",
+          "gap_level",
+          "raised_by_essential",
+          "score",
+          "level",
+          "contributions",
+          "id",
+          "corrections",
+          "outdated",
+          "recorded_at"
+        ],
+        "title": "EvaluationOut",
         "type": "object"
       },
       "EvidenceItem": {
@@ -3684,6 +4102,166 @@
           "offset"
         ],
         "title": "FindingPage",
+        "type": "object"
+      },
+      "FollowupIn": {
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "FollowupIn",
+        "type": "object"
+      },
+      "FollowupOut": {
+        "properties": {
+          "assessment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assessment Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/ActionUpdateOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "assessment_id",
+          "question",
+          "created_at",
+          "status",
+          "owner_user_id",
+          "due_on",
+          "history"
+        ],
+        "title": "FollowupOut",
         "type": "object"
       },
       "FrameworkDetail": {
@@ -4934,6 +5512,20 @@
           "limits"
         ],
         "title": "LastVerification",
+        "type": "object"
+      },
+      "LinkDateIn": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_by"
+        ],
+        "title": "LinkDateIn",
         "type": "object"
       },
       "LinkIn": {
@@ -6958,6 +7550,43 @@
         "title": "ProposalRecord",
         "type": "object"
       },
+      "PublicAssessment": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/PublicQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_name",
+          "title",
+          "intro",
+          "answer_by",
+          "questions"
+        ],
+        "title": "PublicAssessment",
+        "type": "object"
+      },
       "PublicCampaign": {
         "properties": {
           "closes_on": {
@@ -6980,6 +7609,163 @@
           "closes_on"
         ],
         "title": "PublicCampaign",
+        "type": "object"
+      },
+      "PublicQuestion": {
+        "description": "No weight: a supplier is not told which answers cost more.",
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "control",
+              "open"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "help",
+          "topic"
+        ],
+        "title": "PublicQuestion",
+        "type": "object"
+      },
+      "Question": {
+        "description": "Its number is its place in the questionnaire, from 1.",
+        "properties": {
+          "help": {
+            "default": "",
+            "title": "Help",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "control",
+              "open"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "topic": {
+            "default": "",
+            "title": "Topic",
+            "type": "string"
+          },
+          "weight": {
+            "default": 1,
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "QuestionnaireIn": {
+        "properties": {
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "questions"
+        ],
+        "title": "QuestionnaireIn",
+        "type": "object"
+      },
+      "QuestionnaireOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "retired": {
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "versions": {
+            "title": "Versions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "intro",
+          "questions",
+          "retired",
+          "recorded_at",
+          "versions"
+        ],
+        "title": "QuestionnaireOut",
         "type": "object"
       },
       "RatingIn": {
@@ -7721,6 +8507,102 @@
         ],
         "type": "string"
       },
+      "RiskContribution": {
+        "properties": {
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          },
+          "question": {
+            "title": "Question",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "question",
+          "percent"
+        ],
+        "title": "RiskContribution",
+        "type": "object"
+      },
+      "RiskLevel": {
+        "enum": [
+          "low",
+          "medium",
+          "high",
+          "very_high"
+        ],
+        "type": "string"
+      },
+      "RiskOut": {
+        "description": "Both factors and everything behind them (method 1, supplier-assessment spec).",
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/RiskContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "criticality": {
+            "$ref": "#/components/schemas/Criticality"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "integer"
+          },
+          "gap_level": {
+            "title": "Gap Level",
+            "type": "integer"
+          },
+          "gap_percent": {
+            "title": "Gap Percent",
+            "type": "number"
+          },
+          "level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "raised_by_essential": {
+            "title": "Raised By Essential",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criticality",
+          "personal_data",
+          "exposure",
+          "gap_percent",
+          "gap_level",
+          "raised_by_essential",
+          "score",
+          "level",
+          "contributions"
+        ],
+        "title": "RiskOut",
+        "type": "object"
+      },
+      "RiskPreviewIn": {
+        "properties": {
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectedValue"
+            },
+            "maxItems": 100,
+            "title": "Corrections",
+            "type": "array"
+          }
+        },
+        "title": "RiskPreviewIn",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "owner",
@@ -7773,8 +8655,16 @@
             "title": "Policies Unapproved",
             "type": "integer"
           },
+          "supplier_assessments_pending": {
+            "title": "Supplier Assessments Pending",
+            "type": "integer"
+          },
           "supplier_documents_due": {
             "title": "Supplier Documents Due",
+            "type": "integer"
+          },
+          "supplier_followups_due": {
+            "title": "Supplier Followups Due",
             "type": "integer"
           },
           "suppliers_due": {
@@ -7798,7 +8688,9 @@
           "incident_clocks_overdue",
           "suppliers_due",
           "suppliers_unreviewed",
-          "supplier_documents_due"
+          "supplier_documents_due",
+          "supplier_assessments_pending",
+          "supplier_followups_due"
         ],
         "title": "RoutineState",
         "type": "object"
@@ -8550,6 +9442,194 @@
         "title": "StatementIn",
         "type": "object"
       },
+      "SubmitIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          },
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "full_name",
+          "email",
+          "answers"
+        ],
+        "title": "SubmitIn",
+        "type": "object"
+      },
+      "Submitted": {
+        "properties": {
+          "submitted": {
+            "const": true,
+            "default": true,
+            "title": "Submitted",
+            "type": "boolean"
+          }
+        },
+        "title": "Submitted",
+        "type": "object"
+      },
+      "SupplierAssessmentIn": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "questionnaire_id": {
+            "format": "uuid",
+            "title": "Questionnaire Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer_by",
+          "questionnaire_id"
+        ],
+        "title": "SupplierAssessmentIn",
+        "type": "object"
+      },
+      "SupplierAssessmentOut": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "followups": {
+            "items": {
+              "$ref": "#/components/schemas/FollowupOut"
+            },
+            "title": "Followups",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questionnaire_title": {
+            "title": "Questionnaire Title",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierResponseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AssessmentStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "supplier_active": {
+            "title": "Supplier Active",
+            "type": "boolean"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          },
+          "supplier_name": {
+            "title": "Supplier Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplier_id",
+          "questionnaire_title",
+          "status",
+          "answer_by",
+          "created_at",
+          "submitted_at",
+          "level",
+          "supplier_name",
+          "supplier_active",
+          "intro",
+          "questions",
+          "response",
+          "evaluation",
+          "followups"
+        ],
+        "title": "SupplierAssessmentOut",
+        "type": "object"
+      },
       "SupplierDocumentIn": {
         "properties": {
           "expires_on": {
@@ -8904,6 +9984,20 @@
             "title": "Reviews",
             "type": "array"
           },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_outdated": {
+            "title": "Risk Outdated",
+            "type": "boolean"
+          },
           "security_contact": {
             "title": "Security Contact",
             "type": "string"
@@ -8943,11 +10037,45 @@
           "certificates",
           "expired",
           "next_expiry_on",
+          "risk",
+          "risk_outdated",
           "documents",
           "reviews",
           "versions"
         ],
         "title": "SupplierOut",
+        "type": "object"
+      },
+      "SupplierResponseOut": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerOut"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "submitted_at",
+          "answers"
+        ],
+        "title": "SupplierResponseOut",
         "type": "object"
       },
       "SupplierReviewIn": {
@@ -9108,6 +10236,20 @@
             "title": "Review Months",
             "type": "integer"
           },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_outdated": {
+            "title": "Risk Outdated",
+            "type": "boolean"
+          },
           "security_contact": {
             "title": "Security Contact",
             "type": "string"
@@ -9139,7 +10281,9 @@
           "contracts",
           "certificates",
           "expired",
-          "next_expiry_on"
+          "next_expiry_on",
+          "risk",
+          "risk_outdated"
         ],
         "title": "SupplierSummary",
         "type": "object"
@@ -15380,6 +16524,563 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}": {
+      "get": {
+        "operationId": "read_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierAssessmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Assessment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/cancel": {
+      "post": {
+        "operationId": "cancel_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierAssessmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Assessment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/evaluations": {
+      "post": {
+        "description": "A supplier review that keeps the risk computed from the answers it checked.",
+        "operationId": "evaluate_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__evaluations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierAssessmentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Assessment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/link": {
+      "post": {
+        "description": "A new link with a new date; the earlier one stops working at once.",
+        "operationId": "replace_link_api_v1_orgs__org_id__supplier_assessments__assessment_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkDateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedAssessment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Replace Link",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/risk": {
+      "post": {
+        "description": "The risk with these corrections, before anyone decides. Nothing is recorded.",
+        "operationId": "preview_risk_api_v1_orgs__org_id__supplier_assessments__assessment_id__risk_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "assessment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Assessment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskPreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-questionnaires": {
+      "get": {
+        "description": "The ones in use first, by title.",
+        "operationId": "list_questionnaires_api_v1_orgs__org_id__supplier_questionnaires_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionnaireOut"
+                  },
+                  "title": "Response List Questionnaires Api V1 Orgs  Org Id  Supplier Questionnaires Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Questionnaires",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_questionnaire_api_v1_orgs__org_id__supplier_questionnaires_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionnaireIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/supplier-questionnaires/{questionnaire_id}": {
+      "get": {
+        "operationId": "read_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole questionnaire, as a new version; saving without a change records nothing.",
+        "operationId": "update_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionnaireIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionnaireOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Questionnaire",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/suppliers": {
       "get": {
         "operationId": "list_suppliers_api_v1_orgs__org_id__suppliers_get",
@@ -15613,6 +17314,134 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/assessments": {
+      "get": {
+        "operationId": "list_assessments_api_v1_orgs__org_id__suppliers__supplier_id__assessments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssessmentSummary"
+                  },
+                  "title": "Response List Assessments Api V1 Orgs  Org Id  Suppliers  Supplier Id  Assessments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Assessments",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_assessment_api_v1_orgs__org_id__suppliers__supplier_id__assessments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierAssessmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedAssessment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Assessment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents": {
       "post": {
         "operationId": "add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post",
@@ -15744,6 +17573,386 @@
           }
         ],
         "summary": "Withdraw Document",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups": {
+      "get": {
+        "operationId": "list_followups_api_v1_orgs__org_id__suppliers__supplier_id__followups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowupOut"
+                  },
+                  "title": "Response List Followups Api V1 Orgs  Org Id  Suppliers  Supplier Id  Followups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Followups",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowupOut"
+                  },
+                  "title": "Response Create Followup Api V1 Orgs  Org Id  Suppliers  Supplier Id  Followups Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Followup",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/close": {
+      "post": {
+        "description": "An admin closes any follow-up; its owner closes it as done, never as dropped.",
+        "operationId": "close_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "followup_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Followup Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowupOut"
+                  },
+                  "title": "Response Close Followup Api V1 Orgs  Org Id  Suppliers  Supplier Id  Followups  Followup Id  Close Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Followup",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/plan": {
+      "post": {
+        "description": "Who chases it and by when; None clears either.",
+        "operationId": "plan_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "followup_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Followup Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowupOut"
+                  },
+                  "title": "Response Plan Followup Api V1 Orgs  Org Id  Suppliers  Supplier Id  Followups  Followup Id  Plan Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Followup",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/reopen": {
+      "post": {
+        "operationId": "reopen_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "followup_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Followup Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FollowupOut"
+                  },
+                  "title": "Response Reopen Followup Api V1 Orgs  Org Id  Suppliers  Supplier Id  Followups  Followup Id  Reopen Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Followup",
         "tags": [
           "compliance"
         ]
@@ -16111,6 +18320,88 @@
           }
         ],
         "summary": "Read Portfolio",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/supplier-assessment/answers": {
+      "post": {
+        "operationId": "submit_answers_api_v1_supplier_assessment_answers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Submitted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Answers",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/supplier-assessment/link": {
+      "post": {
+        "operationId": "read_assessment_link_api_v1_supplier_assessment_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAssessment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Assessment Link",
         "tags": [
           "compliance"
         ]

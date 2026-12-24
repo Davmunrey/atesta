@@ -46,6 +46,8 @@ PUBLIC = {
     ("GET", "/auth/logout"),
     ("POST", "/api/v1/training/link"),
     ("POST", "/api/v1/training/acknowledge"),
+    ("POST", "/api/v1/supplier-assessment/answers"),
+    ("POST", "/api/v1/supplier-assessment/link"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
     *TOKEN_ROUTES,
