@@ -17,8 +17,8 @@ from atesta_api.modules.identity.cognito import (
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 SETTINGS = CognitoSettings("eu-south-2", "eu-south-2_TEST", "client-1", "auth.example.com")
-KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 
 
 def jwk(key: rsa.RSAPrivateKey, kid: str) -> dict[str, Any]:

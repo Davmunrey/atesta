@@ -25,8 +25,8 @@ ENV = {
     "ATESTA_MCP_RESOURCE_URL": RESOURCE,
     "ATESTA_MCP_OAUTH_CLIENTS": f"{AGENT_CLIENT}=Agente Uno, other-client=Otro agente",
 }
-KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 SETTINGS = CognitoSettings("eu-south-2", "eu-south-2_test", WEB_CLIENT, "auth.example.com", ISSUER)
 
 
