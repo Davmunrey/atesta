@@ -19,7 +19,8 @@ const between = (p: number, a: number, b: number, c: number, d: number) => Math.
  * The story's engine (landing-legal amendment A6). The page scrolls natively; this only reads the
  * scroll position and places the tiles for it, with a short follow so that a wheel's steps do not
  * show. One frame loop, which stops when the tiles arrive. It writes `transform` and `opacity`
- * through the CSSOM, so the strict CSP holds and nothing lays out while scrolling.
+ * through the CSSOM, so the strict CSP holds and nothing lays out while scrolling. The stage says
+ * whether it moves in `data-moving`, because no browser API lists motion that a script drives.
  */
 export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalog, focus: string, category: CategoryIndex) {
   const chosen = useRef(category);
@@ -140,9 +141,13 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
       const intro = clamp((now - introStart) / INTRO_MS);
       paint(shown, intro);
       if (shown !== goal || intro < 1) frame = requestAnimationFrame(tick);
-      else { frame = 0; last = 0; }
+      else { frame = 0; last = 0; stageEl.dataset.moving = "false"; }
     };
-    const wake = () => { if (stage && !frame) frame = requestAnimationFrame(tick); };
+    const wake = () => {
+      if (!stage || frame) return;
+      stageEl.dataset.moving = "true";
+      frame = requestAnimationFrame(tick);
+    };
     const resize = () => { if (query.matches) { measure(); wake(); } };
     const start = () => {
       cancelAnimationFrame(frame);

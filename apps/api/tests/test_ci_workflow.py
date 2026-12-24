@@ -488,7 +488,14 @@ def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
     # The portal is a staff tool in Chromium; customers use any browser (#617).
     playwright = "pnpm exec playwright test --trace off"
     assert f"{playwright} --project=chromium" in runs("e2e", "apps/web")
-    assert f"{playwright} --project=webkit --project=firefox" in runs("web", "apps/web")
+    # Firefox runs in a job that was short, so neither browser makes its job the longest (#653).
+    assert f"{playwright} --project=webkit" in runs("web", "apps/web")
+    assert f"{playwright} --project=firefox" in runs("images", "apps/web")
+    for job in ("web", "images", "e2e"):  # a failure leaves a picture of the page (#652)
+        kept = [s for s in jobs[job]["steps"] if "upload-artifact" in s.get("uses", "")]
+        assert [(s["if"], s["with"]["path"]) for s in kept] == [
+            ("failure()", "apps/*/test-results/")
+        ], job
     assert playwright in runs("e2e", "apps/operator-web")
     assert "node scripts/check-bundles.ts ../web/out out" in runs("web", "apps/operator-web")
 
