@@ -258,6 +258,6 @@ html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
 .import-rows input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--color-link); }
 .import-detail { display: grid; gap: 0.125rem; font-size: 0.875rem; overflow-wrap: anywhere; white-space: pre-line; }
 .import-actions { align-items: center; margin-top: 1.5rem; }
-@container (width < 36rem) { .import-rows td[data-label]:first-child::before { content: attr(data-label) " "; font-size: 0.8125rem; color: var(--color-muted); } }
+@container (width < 36rem) { .import-rows td:first-child { display: flex; align-items: center; gap: 0.375rem; } .import-rows td[data-label]:first-child::before { content: attr(data-label); font-size: 0.8125rem; color: var(--color-muted); } }
 .import-done:focus { outline: none; }
 @media (pointer: coarse) { .import-rows input[type="checkbox"] { width: 1.5rem; height: 1.5rem; } .import-tick { min-height: 2.75rem; } }

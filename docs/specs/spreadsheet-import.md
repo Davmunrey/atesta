@@ -12,49 +12,49 @@ spreadsheet. Atesta asks for them again, one form at a time: 73 measures for the
 ## Acceptance criteria
 
 **The file**
-- [ ] `.xlsx` or `.csv`, at most 5 MB, 2,000 rows with content and 100 columns. The type comes from the
+- [x] `.xlsx` or `.csv`, at most 5 MB, 2,000 rows with content and 100 columns. The type comes from the
   name and the content must match. `.xls`, `.ods` and a workbook with a password get a message that says what to do.
-- [ ] The file is untrusted (rule 5): no XML entities, at most 15 MB once expanded, no formula, macro or
+- [x] The file is untrusted (rule 5): no XML entities, at most 15 MB once expanded, no formula, macro or
   link is followed. It is read in memory for each request and never stored or logged (rule 2).
-- [ ] A formula counts by its saved result. One with no saved result, or with an Excel error, is a
+- [x] A formula counts by its saved result. One with no saved result, or with an Excel error, is a
   problem of its row, never an empty cell.
-- [ ] CSV: comma, semicolon or tab; UTF-8, UTF-16 or Windows-1252.
+- [x] CSV: comma, semicolon or tab; UTF-8, UTF-16 or Windows-1252.
 
 **What Atesta recognises**
-- [ ] The sheet and the header row, even below a title. Headers and values in Spanish or English,
+- [x] The sheet and the header row, even below a title. Headers and values in Spanish or English,
   whatever their case, accents or punctuation. Labels and synonyms are API messages (rule 11).
-- [ ] The person can choose another sheet or header row, say which column is which, say what an unknown
+- [x] The person can choose another sheet or header row, say which column is which, say what an unknown
   value means ("En marcha" is "Implantada en parte"), and give one value for the empty cells of new rows.
-- [ ] Atesta never guesses: an unknown value is a problem until the person says what it means.
+- [x] Atesta never guesses: an unknown value is a problem until the person says what it means.
 
 **Preview**
-- [ ] Nothing is written. Each row is one of: `new`; `change`, with each field before and after; `same`;
+- [x] Nothing is written. Each row is one of: `new`; `change`, with each field before and after; `same`;
   `skipped`, a row with nothing to import; `error`, with every reason in words.
-- [ ] An empty cell never erases what is recorded, and a field with no column keeps its value.
-- [ ] The same item twice in the file is an error on each repeated row.
+- [x] An empty cell never erases what is recorded, and a field with no column keeps its value.
+- [x] The same item twice in the file is an error on each repeated row.
 
 **Confirm**
-- [ ] The person confirms rows: new rows come ticked, changes do not. Rows with errors cannot be ticked.
-- [ ] Apply reads the file again and compares the preview's fingerprint, which covers the file, the
+- [x] The person confirms rows: new rows come ticked, changes do not. Rows with errors cannot be ticked.
+- [x] Apply reads the file again and compares the preview's fingerprint, which covers the file, the
   choices and what is recorded. If anything differs it writes nothing (409 `import.changed`). A second click gets the same answer.
-- [ ] All the confirmed rows are written, or none.
-- [ ] Each row leaves what its form leaves (a new version, one audit event). The import adds one event
+- [x] All the confirmed rows are written, or none.
+- [x] Each row leaves what its form leaves (a new version, one audit event). The import adds one event
   with the counts and the file's SHA-256, never its name or contents.
 
 **Template**
-- [ ] An `.xlsx` with the headers, the allowed values as lists, and what is already recorded. Bringing
+- [x] An `.xlsx` with the headers, the allowed values as lists, and what is already recorded. Bringing
   it back unedited changes nothing. Text that starts with `=` is written as text.
 
 **Self-assessment (#585)**
-- [ ] Code, whether it applies, implementation level, reviewed regularly, justification, who assessed it,
+- [x] Code, whether it applies, implementation level, reviewed regularly, justification, who assessed it,
   when, notes, and the maturity level when the pack has a scale. Any framework (rule 9).
-- [ ] The register's rules hold: an admin imports any measure, a contributor only their own; a measure
+- [x] The register's rules hold: an admin imports any measure, a contributor only their own; a measure
   that does not apply, or differs from the proposal, needs a justification. Evidence links stay.
-- [ ] "No aplica" in the implementation column counts as not applicable. A measure with no level is skipped.
+- [x] "No aplica" in the implementation column counts as not applicable. A measure with no level is skipped.
 
 **Suppliers (#586)**
-- [ ] Every field of the supplier form, matched by name. Two recorded suppliers of the same name are an error.
-- [ ] Criticality, cloud, personal data and review period are required: never assumed, asked once for the empty cells.
+- [x] Every field of the supplier form, matched by name. Two recorded suppliers of the same name are an error.
+- [x] Criticality, cloud, personal data and review period are required: never assumed, asked once for the empty cells.
 
 **Assets (#587)**
 - [ ] Name, type, owner, a value per dimension and the assets it depends on (by name, separated by
