@@ -84,6 +84,8 @@
   .console :is(.self-assessment, .insights, .requirement-register, .preparation-guides, .framework-catalog, .first-steps, .collection-summary, .framework-record) {
     margin: 0; padding: 1.25rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel);
   }
+  .console .self-assessment[data-scoped="true"] { padding: 0; overflow: hidden; }
+  .console .self-assessment[data-scoped="true"] > .step-figures { border: 0; border-radius: 0; }
   .console .insights-grid { gap: 1.25rem; }
   /* Evidence totals sit inside the collections panel as a ruled row: panels never nest. */
   .console .evidence-summary { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }

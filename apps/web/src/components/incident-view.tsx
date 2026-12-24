@@ -10,6 +10,7 @@ import { isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
+import { SidePanel } from "@atesta/ui/overlay";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 
 /** One incident: its reporting deadlines from pack content, its entries, and closing it. */
@@ -22,6 +23,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   const noteId = useId();
   const classifyId = useId();
   const [confirming, setConfirming] = useState(false);
+  const [classifying, setClassifying] = useState(false);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title"), href: orgIncidents(org.organization_id) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -44,6 +46,11 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
     const at = String(new FormData(e.currentTarget).get("classified_at") ?? "");
     update.mutate({ kind: "classified", classified_at: new Date(at).toISOString(), note: "" });
   }
+  const classification = <><p id={`${classifyId}-help`} className="text-sm text-muted">{t("classifiedHelp")}</p><form onSubmit={classify} className="routine-form">
+    <span><label htmlFor={classifyId}>{t("classifiedAt")}</label><input id={classifyId} name="classified_at" type="datetime-local" required
+      min={localInput(new Date(incident.aware_at))} max={localInput(new Date())} aria-describedby={`${classifyId}-help`} /></span>
+    <div className="form-actions"><button type="submit" className="dashboard-button" disabled={update.isPending}>{t("classify")}</button></div>
+  </form></>;
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: incident.title }]} title={incident.title}
       description={<>{t("aware")}: {time(incident.aware_at)} · {flags || t("noFlags")}
@@ -63,14 +70,12 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
     <Panel title={t("clocks")} help={t("clocksHelp")}>
       {open && incident.significant && incident.classified_at === null
         ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
-      {canAct && incident.classified_at === null ? <section className="classify-block" aria-labelledby={`${classifyId}-title`}>
+      {canAct && incident.classified_at === null && !incident.significant && !classifying
+        ? <p className="mb-5"><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setClassifying(true)}>{t("openClassify")}</button></p> : null}
+      {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}</SidePanel> : null}
+      {canAct && incident.classified_at === null && incident.significant ? <section className="classify-block" aria-labelledby={`${classifyId}-title`}>
         <h3 id={`${classifyId}-title`}>{t("classifyTitle")}</h3>
-        <p id={`${classifyId}-help`} className="text-sm text-muted">{t("classifiedHelp")}</p>
-        <form onSubmit={classify} className="routine-form">
-          <span><label htmlFor={classifyId}>{t("classifiedAt")}</label><input id={classifyId} name="classified_at" type="datetime-local" required
-            min={localInput(new Date(incident.aware_at))} max={localInput(new Date())} aria-describedby={`${classifyId}-help`} /></span>
-          <div className="form-actions"><button type="submit" className="dashboard-button" disabled={update.isPending}>{t("classify")}</button></div>
-        </form>
+        {classification}
       </section> : null}
       {incident.clocks.length === 0 ? <p className="text-muted">{t("noClocks")}</p>
         : <div className="table-region" role="region" aria-label={t("clocks")} tabIndex={0}><table className="w-full text-left">

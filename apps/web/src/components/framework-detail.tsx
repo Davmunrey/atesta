@@ -182,12 +182,12 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
           {t(`states.${state}`)} <span>{state === "all" ? detail.requirements.length : detail.requirements.filter((r) => r.status === state).length}</span>
         </button>)}
       </div> : null}
-      <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
-      <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
+      <div className="register-bar"><div className="register-search"><label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
+      <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
       <div className="register-tools">{register && !narrowed && prefixes.length > 1 ? <button type="button" className="dashboard-button" onClick={() => setOpenGroups(new Set(allOpen ? [] : prefixes))}>{t(allOpen ? "closeGroups" : "openGroups")}</button> : null}
       {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
-        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}</div>
+        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}</div></div>
+      <p className="requirement-match" role="status">{narrowed ? t("matches", { shown: visible.length, total: detail.requirements.length }) : null}</p>
       {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
         <details key={prefix} id={`${GROUP_HASH.slice(1)}${prefix}`} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix} open={narrowed || openGroups.has(prefix)}
           onToggle={(e) => { if (e.target === e.currentTarget && !narrowed) setGroup(prefix, e.currentTarget.open); }}>

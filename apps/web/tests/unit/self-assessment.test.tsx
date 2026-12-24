@@ -33,7 +33,7 @@ const render = (role: "admin" | "member" = "admin") =>
 it("leads with the self-assessment and shows each requirement's decision or proposal", async () => {
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register] }); render();
   expect(await screen.findByRole("heading", { name: "Autoevaluación de tu organización" })).toBeTruthy();
-  expect(screen.getByText("1 de 4 medidas evaluadas")).toBeTruthy();
+  expect(screen.getByText("1 de 4 medidas")).toBeTruthy();
   const row = (code: string) => Array.from(document.querySelectorAll("details.requirement-row")).find((r) => r.querySelector(".requirement-code")?.textContent === code)!;
   expect(within(row("R1") as HTMLElement).getByText(/Pendiente/).textContent).toContain("Aplica");
   expect(within(row("R4") as HTMLElement).getByText("Implantada")).toBeTruthy();
@@ -142,6 +142,7 @@ it("lets members read the register but not edit it", async () => {
 
 it("links the statement of applicability export and says it is not a certification", async () => {
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register] }); render();
+  fireEvent.click(await screen.findByRole("button", { name: /^Exportar/ }));
   const csv = await screen.findByRole("link", { name: "Descargar CSV" });
   expect(csv.getAttribute("href")).toBe(`${base}/applicability.csv?lang=es`);
   expect(screen.getByText(/No es una certificación/)).toBeTruthy();

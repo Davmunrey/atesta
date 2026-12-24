@@ -101,7 +101,7 @@ it("reads an incident in English and offers no actions to an auditor", async () 
   stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
   renderWithProviders(<IncidentView org={auditor} incidentId="i1" />, "en");
   expect(await screen.findByText("Early warning")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(?!Help)/ })).toBeNull();
 });
 
 it("records when a significant incident was classified, and shows it once recorded (#224)", async () => {

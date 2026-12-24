@@ -9,6 +9,7 @@ import { type Membership, orgHome } from "@/lib/org";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
+import { SidePanel } from "@atesta/ui/overlay";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
@@ -194,6 +195,7 @@ function Templates() {
   const [useCase, setUseCase] = useState<UseCase>("backup");
   const [format, setFormat] = useState<TemplateFormat>("powershell");
   const [copied, setCopied] = useState(false);
+  const [seen, setSeen] = useState(false);
   const script = evidenceTemplate(useCase, format, window.location.origin, {
     title: t(`cases.${useCase}.title`), statement: t(`cases.${useCase}.statement`), when: t(`when.${useCase}`), secret: t("secret"),
   });
@@ -215,9 +217,13 @@ function Templates() {
         <select id={ids.format} value={format} onChange={(e) => { setFormat(e.target.value as TemplateFormat); setCopied(false); }}>
           {(["powershell", "bash", "github"] as const).map((f) => <option key={f} value={f}>{t(`formats.${f}`)}</option>)}
         </select></span>
-      <span className="routine-form-wide"><label htmlFor={ids.script}>{t("script")}</label>
-        <textarea id={ids.script} readOnly rows={14} className="code-example" value={script} onFocus={(e) => e.currentTarget.select()} /></span>
-      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button></div>
+      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button>
+        <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setSeen(true)}>{t("see")}</button></div>
     </div>
+    {seen ? <SidePanel title={t(`cases.${useCase}.label`)} description={t(`formats.${format}`)} onClose={() => setSeen(false)}>
+      <div className="routine-form"><span className="routine-form-wide"><label htmlFor={ids.script}>{t("script")}</label>
+        <textarea id={ids.script} readOnly rows={18} className="code-example" value={script} onFocus={(e) => e.currentTarget.select()} /></span>
+        <div className="form-actions"><button type="button" className="button-primary" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button></div></div>
+    </SidePanel> : null}
   </Panel>;
 }

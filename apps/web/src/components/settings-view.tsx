@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import { SidePanel } from "@atesta/ui/overlay";
 import { PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
 import { useId, useState } from "react";
@@ -19,6 +20,7 @@ export function SettingsView({ org }: { org: Membership }) {
   const request = useRequestClosure(org.organization_id);
   const cancel = useCancelClosure(org.organization_id);
   const [typed, setTyped] = useState("");
+  const [confirming, setConfirming] = useState(false);
   if (org.role !== "owner") return <p className="text-muted">{t("ownersOnly")}</p>;
   const closing = org.closure_erase_after;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
@@ -40,9 +42,10 @@ export function SettingsView({ org }: { org: Membership }) {
           {cancel.isError ? <ErrorMessage error={cancel.error} /> : null}
           <p><button type="button" className="dashboard-button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t("cancelAction")}</button></p>
         </>}
-      </> : <>
-        <p className="text-muted">{t("closeHelp")}</p>
-        <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(typed); }}>
+      </> : <p><button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setConfirming(true)}>{t("closeAction")}</button></p>}
+      {confirming && !closing ? <SidePanel title={t("closeTitle")} onClose={() => setConfirming(false)}><div className="grid gap-4">
+        <p>{t("closeHelp")}</p>
+        <form className="grid justify-items-start gap-3" onSubmit={(e) => { e.preventDefault(); request.mutate(typed); }}>
           <span className="flex flex-col gap-1">
             <label htmlFor={`${id}-name`}>{t("confirmLabel", { org: org.organization_name })}</label>
             <input id={`${id}-name`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" className="rounded-md border border-border bg-bg px-3 py-2" />
@@ -50,7 +53,7 @@ export function SettingsView({ org }: { org: Membership }) {
           <button type="submit" disabled={typed !== org.organization_name || request.isPending} className="rounded-md bg-danger px-4 py-2 font-medium text-danger-fg">{t("closeAction")}</button>
         </form>
         {request.isError ? <ErrorMessage error={request.error} /> : null}
-      </>}
+      </div></SidePanel> : null}
     </Panel>
   </div>;
 }

@@ -24,7 +24,6 @@ export function MaturityStep({ orgId, frameworkKey, scale }: { orgId: string; fr
       <span className="text-sm text-muted">{t(index.rated < index.total ? "partial" : "complete", { rated: index.rated, count: index.total, target: percent(locale, index.target) })}</span>
   </Fact>;
   return <>
-    <h3>{t("title")}</h3>
     <p className="text-sm text-muted">{t("help")}</p>
     {query.isPending ? <Loading label={t("loading")} /> : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <>
       {report!.maturity && report!.compliance ? <div className="mt-3"><Facts>

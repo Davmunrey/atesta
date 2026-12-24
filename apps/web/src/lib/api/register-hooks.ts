@@ -69,8 +69,9 @@ export function applicabilityUrl(orgId: string, frameworkKey: string, format: "c
 export type MaturityReport = components["schemas"]["MaturityReport"];
 
 /** Levels and indices for the yearly status report (status-report-exchange spec). */
-export function useMaturity(orgId: string, frameworkKey: string) {
+export function useMaturity(orgId: string, frameworkKey: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...key(orgId, frameworkKey), "maturity"], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity", { params: path(orgId, frameworkKey) })),
   });

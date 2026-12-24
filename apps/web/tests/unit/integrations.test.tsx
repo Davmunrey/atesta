@@ -128,7 +128,7 @@ it("authorizes an agent for the person signed in and lists it apart from keys", 
   });
   renderWithProviders(<IntegrationsView org={owner} />);
   fireEvent.click(await screen.findByRole("button", { name: "Autorizar un agente de IA" }));
-  const panel = within(await screen.findByRole("region", { name: "Autorizar un agente de IA" }));
+  const panel = within(await screen.findByRole("dialog", { name: "Autorizar un agente de IA" }));
   expect(panel.getByText(/solo para ti.*dejas de ser administrador/)).toBeTruthy();
   for (const box of panel.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
   fireEvent.click(panel.getByRole("button", { name: "Autorizar el agente" }));
@@ -162,7 +162,7 @@ it.each([
   });
   renderWithProviders(<IntegrationsView org={owner} />, locale);
   fireEvent.click(await screen.findByRole("button", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
-  const panel = within(await screen.findByRole("region", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
+  const panel = within(await screen.findByRole("dialog", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
   fireEvent.click(panel.getAllByRole("checkbox")[0]!);
   fireEvent.click(panel.getByRole("button", { name: locale === "es" ? "Autorizar el agente" : "Authorize the agent" }));
   expect(await panel.findByText(text)).toBeTruthy();

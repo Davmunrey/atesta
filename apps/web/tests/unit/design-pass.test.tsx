@@ -19,8 +19,9 @@ it("opens the create form from the header, focuses it, and gives the focus back 
   renderWithProviders(<PoliciesView org={org} />);
   const button = await screen.findByRole("button", { name: "Nueva política" });
   expect(screen.queryByLabelText("Nombre de la política")).toBeNull();
+  button.focus();
   fireEvent.click(button);
-  expect(button.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("dialog", { name: "Nueva política" })).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByLabelText("Nombre de la política"));
   fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
   expect(screen.queryByLabelText("Nombre de la política")).toBeNull();
@@ -30,6 +31,45 @@ it("opens the create form from the header, focuses it, and gives the focus back 
   fireEvent.change(screen.getByLabelText("Enlace al documento (https)"), { target: { value: "https://example.test/p" } });
   fireEvent.click(screen.getByRole("button", { name: "Añadir política" }));
   await waitFor(() => expect(screen.queryByLabelText("Nombre de la política")).toBeNull());
+});
+
+it("asks before it closes a form someone has typed in (less-text spec)", async () => {
+  stubApi({ [`GET ${base}/policies`]: [200, []] });
+  renderWithProviders(<PoliciesView org={org} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Nueva política" }));
+  const name = screen.getByLabelText("Nombre de la política") as HTMLInputElement;
+  fireEvent.input(name, { target: { value: "Uso aceptable" } });
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(screen.getByRole("alert").textContent).toContain("Hay cambios sin guardar.");
+  fireEvent.click(screen.getByRole("button", { name: "Seguir editando" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(name.value).toBe("Uso aceptable");
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Descartar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps the explanation of a page behind its help button (less-text spec)", async () => {
+  stubApi({ [`GET ${base}/policies`]: [200, []] });
+  renderWithProviders(<PoliciesView org={org} />);
+  const help = await screen.findByRole("button", { name: "Ayuda: Políticas" });
+  const tip = document.getElementById(help.getAttribute("popovertarget")!)!;
+  expect(tip.getAttribute("popover")).toBe("auto");
+  expect(tip.textContent).toContain("Dónde vive cada política");
+});
+
+it("opens each figure of a framework in the side panel, and a link to its corrective actions too (less-text spec)", async () => {
+  const at = `${base}/frameworks/synthetic_alpha`;
+  const register = { framework_key: "synthetic_alpha", scope: { axis_values: { tier: "HIGH" }, decided_at: "2026-11-22T10:00:00Z", framework_version: "1.0" }, review: null, axes: { tier: { levels: ["LOW", "HIGH"] } }, profiles: [], term_labels: [], groups_es: [], scope_guide: null, maturity_scale: null,
+    items: framework.requirements.map((r) => ({ code: r.code, proposal: { decision: "undecided", basis: "" }, assessment: null, has_evidence: false })) };
+  stubApi({ [`GET ${at}`]: [200, { ...framework, snapshot: null }], [`GET ${at}/register`]: [200, register], [`GET ${at}/corrective-actions`]: [200, []] });
+  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  fireEvent.click(await screen.findByRole("button", { name: /^Alcance.*HIGH$/ }));
+  expect(within(screen.getByRole("dialog", { name: "Define el alcance" })).getByRole("button", { name: "Cambiar alcance" })).toBeTruthy();
+  cleanup();
+  window.location.hash = "#corrective-actions";
+  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  expect(within(await screen.findByRole("dialog", { name: "Acciones correctoras" })).getByRole("button", { name: "Añadir acción" })).toBeTruthy();
 });
 
 it("says what an empty register is for", async () => {

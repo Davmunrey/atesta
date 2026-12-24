@@ -74,7 +74,18 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
 
   await page.getByLabel("tier").selectOption("HIGH");
   await page.getByRole("button", { name: "Guardar alcance" }).click();
-  await expect(page.getByText(/Alcance registrado/)).toBeVisible();
+  // The scope folds into its figure, and its detail opens at the side (less-text spec).
+  const scope = page.getByRole("button", { name: /^Alcance/ });
+  await scope.click();
+  const panel = page.getByRole("dialog", { name: "Define el alcance" });
+  await expect(panel.getByText(/Alcance registrado/)).toBeVisible();
+  await panel.getByRole("button", { name: "Cambiar alcance" }).click();
+  await panel.getByLabel("tier").selectOption("MID");
+  await page.keyboard.press("Escape");
+  await expect(panel.getByRole("alert")).toContainText("Hay cambios sin guardar.");
+  await panel.getByRole("button", { name: "Descartar" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(scope).toBeFocused();
 
   const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
   await row.locator("summary").first().click();
@@ -85,7 +96,8 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
   await justification.fill("No prestamos ese servicio.");
   await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(row.locator("summary").first().getByText("No aplica")).toBeVisible();
-  await expect(page.getByText("1 de 4 medidas evaluadas")).toBeVisible();
+  await expect(page.getByText("1 de 4 medidas")).toBeVisible();
+  await page.getByRole("button", { name: /^Exportar/ }).click();
   await expect(page.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute("href", `/api/v1/orgs/${org}/frameworks/synthetic_alpha/applicability.csv?lang=es`);
 
   for (const colorScheme of ["light", "dark"] as const) {
@@ -93,7 +105,15 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${colorScheme} ${width}`).toBe(true);
+      await expectAccessible(page, `side panel ${colorScheme} ${width}`);
+      await page.keyboard.press("Escape");
+      const help = page.getByRole("button", { name: /^Ayuda: Requisitos/ });
+      await help.click();
+      await expect(page.getByText("Abre un requisito para entender su estado y revisar la configuración asociada.")).toBeVisible();
+      await expectAccessible(page, `help ${colorScheme} ${width}`);
+      await page.keyboard.press("Escape");
       await expectAccessible(page, `${colorScheme} ${width}`);
+      await page.getByRole("button", { name: /^Exportar/ }).click();
     }
   }
   expect(csp).toEqual([]);
