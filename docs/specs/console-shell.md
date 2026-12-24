@@ -77,6 +77,16 @@ trademark is used.
 - [ ] **Languages:** ES and EN.
 - [ ] **CSP and colours:** the CSP still holds; no colour exists outside `tokens.css`.
 
+## Search by everyday words (issue #623)
+
+- [ ] A term people use finds the official titles that use another word: "MFA" or "doble factor"
+      finds the measures on authentication, in Spanish and English. The other words typed must
+      still match.
+- [ ] Results that match the typed words come first, then the ones found by an equivalent.
+- [ ] The equivalents are one list in `packages/core` (`search_terms.py`). It names no framework,
+      only whole words are replaced, and it is never shown: it says nothing about what a
+      requirement asks.
+
 ## Out of scope
 
 - Notifications, a help centre and a command palette for actions. Search only navigates.
