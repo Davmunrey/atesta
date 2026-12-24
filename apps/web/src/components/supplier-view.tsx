@@ -3,11 +3,12 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { OUTCOMES, type Supplier, type SupplierDocument, type SupplierDocumentInput, type SupplierReviewInput, TERMS, useAddSupplierDocument, useReviewSupplier, useSupplier, useUpdateSupplier, useWithdrawSupplierDocument } from "@/lib/api/suppliers";
-import { type Membership, orgHome, orgSuppliers } from "@/lib/org";
+import { type Membership, orgHome, orgReadDocument, orgSuppliers } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ReadDocumentLink } from "./document-reader";
 import { SupplierForm, isoToday } from "./supplier-form";
 import { SupplierStatus } from "./suppliers-view";
 
@@ -116,7 +117,7 @@ function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string })
       starts_on: starts, expires_on: text("expires_on") || null, terms: data.getAll("terms") as SupplierDocumentInput["terms"], replaces: text("replaces") || null,
     }, { onSuccess: () => { form.reset(); setStarts(isoToday()); } });
   }
-  return <Panel title={t("addDocument")} description={t("addDocumentHelp")}>
+  return <Panel title={t("addDocument")} description={t("addDocumentHelp")} actions={<ReadDocumentLink href={orgReadDocument(orgId, { supplier: supplier.id })}>{t("fillFromDocument")}</ReadDocumentLink>}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-kind`}>{t("kind")}</label>
         <select id={`${id}-kind`} value={kind} onChange={(e) => setKind(e.target.value as SupplierDocumentInput["kind"])}>

@@ -1,0 +1,232 @@
+# Written after the rules were corrected with first_check.yaml, in other words and layouts, to
+# measure them again. The figures of its first run are in docs/specs/document-reading.md.
+- id: s-cert-1
+  layout: table
+  pages:
+    - |
+      # Certificado del Sistema de Gestión
+      Se declara que el sistema de gestión de la seguridad de la información de
+      CORREO SEGURO GUADIANA, S.L.
+      cumple con los requisitos de la norma UNE-ISO/IEC 27001:2023
+      Para las actividades de: envío y custodia de comunicaciones electrónicas certificadas
+      Fecha de emisión || Fecha de revisión || Fecha de expiración
+      03/11/2025 || 03/11/2026 || 02/11/2028
+      Evalúa Certificación, S.A. - Avenida Ficticia 8, Burgos
+  expect: {kind: certificate, party: "CORREO SEGURO GUADIANA, S.L.", issuer: "Evalúa Certificación, S.A.", title: "ISO/IEC 27001", scope: "custodia de comunicaciones", starts_on: "2025-11-03", expires_on: "2028-11-02"}
+- id: s-cert-2
+  layout: lines
+  pages:
+    - |
+      # CERTIFICADO DE CONFORMIDAD
+      Otorgado a: Hospedaje Web Arlanza, S.L.U.
+      Por: Peritos de Calidad Norte, S.L.
+      Referencia: PCN-0091
+      Normas: ISO/IEC 27001:2022, ISO/IEC 27017:2015 e ISO/IEC 27018:2019
+      Servicios incluidos: alojamiento compartido y servidores dedicados
+      Vigente del 10 de marzo de 2025 al 9 de marzo de 2028
+  expect: {kind: certificate, party: "Hospedaje Web Arlanza, S.L.U.", issuer: "Peritos de Calidad Norte, S.L.", title: null, scope: "alojamiento compartido", starts_on: "2025-03-10", expires_on: "2028-03-09"}
+- id: s-cert-3
+  layout: lines
+  pages:
+    - |
+      # Certificado de cumplimiento del ENS
+      La entidad de certificación Control y Prueba, S.L., acreditada por ENAC,
+      CERTIFICA
+      que el sistema de información de Expedientes Júcar, S.A. ha superado la auditoría de conformidad con el Esquema Nacional de Seguridad en categoría BÁSICA.
+      Sistema certificado: plataforma de gestión de expedientes en la nube.
+      Expedición: 12 de enero de 2026. Este certificado tiene una validez de dos años.
+  expect: {kind: certificate, party: "Expedientes Júcar, S.A.", issuer: "Control y Prueba, S.L.", title: "Esquema Nacional de Seguridad", scope: "gestión de expedientes", starts_on: "2026-01-12", expires_on: "2028-01-11"}
+- id: s-cert-4
+  layout: lines
+  pages:
+    - |
+      # Certificate
+      Certificate Number 4471-ISMS
+      Awarded to
+      Copperline Cloud PLC
+      9 Nowhere Road, Leeds, United Kingdom
+      Pinecrest Assessors Limited certifies that the management system of the above organisation has been audited and found to conform with ISO/IEC 27001:2022
+      Scope of supply
+      Hosting and administration of customer databases
+      Original approval 14 February 2020
+      Current certificate 14 February 2026
+      Certificate expiry 13 February 2029
+  expect: {kind: certificate, party: "Copperline Cloud PLC", issuer: "Pinecrest Assessors Limited", title: "ISO/IEC 27001", scope: "customer databases", starts_on: "2026-02-14", expires_on: "2029-02-13"}
+- id: s-cert-5
+  layout: lines
+  pages:
+    - |
+      # Attestation of Compliance - PCI DSS v4.0
+      Service provider: Marlowe Payments Ltd
+      Assessor company: Greyfield Security LLC
+      Services covered: card payment gateway
+      Date of report: 08/19/2025
+      Valid through 08/18/2026
+  expect: {kind: certificate, party: "Marlowe Payments Ltd", issuer: "Greyfield Security LLC", title: "PCI DSS", scope: "card payment gateway", starts_on: "2025-08-19", expires_on: "2026-08-18"}
+- id: s-cert-own
+  layout: table
+  pages:
+    - |
+      # Certificado ISO/IEC 27001
+      Organización certificada || Talleres Ficticia, S.L.
+      Alcance || Fabricación y reparación de maquinaria
+      Certificador || Norma Clara, S.L.
+      Válido hasta || 30/06/2028
+  expect: {kind: certificate, party: "Talleres Ficticia, S.L.", issuer: "Norma Clara, S.L.", title: "ISO/IEC 27001", scope: "reparación de maquinaria", starts_on: null, expires_on: "2028-06-30"}
+- id: s-contract-1
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE ARRENDAMIENTO DE SERVICIOS INFORMÁTICOS
+      En la ciudad de Málaga, a 10 de enero de 2026
+      INTERVIENEN
+      Por un lado, Talleres Ficticia, S.L., domiciliada en Málaga y con C.I.F. B-00000000, a la que se denominará "el arrendatario".
+      Por otro lado, Sistemas Alborán, S.L., domiciliada en Málaga y con C.I.F. B-33333333, a la que se denominará "el prestador".
+      Primero. El prestador se compromete a administrar los servidores y el correo del arrendatario.
+      Segundo. El contrato se pacta por un año desde su firma y se renovará tácitamente.
+    - |
+      Tercero. El prestador garantiza un tiempo de respuesta inferior a dos horas en horario laborable.
+      Cuarto. Cualquier brecha de seguridad se pondrá en conocimiento del arrendatario en 24 horas.
+      Quinto. El prestador no cederá ni subcontratará los trabajos.
+      Sexto. El prestador aplicará los parches de seguridad de los servidores cada mes.
+      Séptimo. Al finalizar, el prestador facilitará el traspaso del servicio y la entrega de los datos.
+  expect: {kind: contract, party: "Sistemas Alborán, S.L.", title: "CONTRATO DE ARRENDAMIENTO DE SERVICIOS INFORMÁTICOS", scope: "administrar los servidores", starts_on: "2026-01-10", expires_on: "2027-01-09", terms: [service_levels, incident_notice, subcontracting, vulnerabilities, exit]}
+- id: s-contract-2
+  layout: table
+  pages:
+    - |
+      # Contrato de suministro de telecomunicaciones
+      # Datos del contrato
+      Operador || Teleco Sierra, S.L.
+      Cliente || Talleres Ficticia, S.L.
+      Fecha de alta || 01/09/2025
+      Permanencia || 24 meses
+      # Condiciones
+      El operador suministra una línea de fibra y diez líneas móviles.
+      La disponibilidad comprometida del servicio de fibra es del 99,5 % mensual.
+      El operador indemnizará al cliente por los daños que cause una interrupción imputable a él.
+  expect: {kind: contract, party: "Teleco Sierra, S.L.", title: "Contrato de suministro de telecomunicaciones", scope: "línea de fibra", starts_on: "2025-09-01", expires_on: null, terms: [service_levels, responsibilities]}
+- id: s-contract-3
+  layout: docx
+  pages:
+    - |
+      # Anexo de seguridad al contrato marco
+      Suscrito por Talleres Ficticia, S.L. y Brazo Robótico Miño, S.L. el 5 de mayo de 2025.
+      Este anexo forma parte del contrato marco y dura lo mismo que él.
+      1. Requisitos de seguridad. El proveedor cumplirá la política de seguridad del cliente.
+      2. Gestión de vulnerabilidades. El proveedor corregirá los fallos críticos en siete días.
+      3. Derecho de auditoría. El cliente puede auditar al proveedor con quince días de aviso.
+      4. Continuidad del servicio. El proveedor probará su plan de recuperación una vez al año.
+      5. Notificación de incidentes. En menos de 24 horas y por escrito.
+  expect: {kind: contract, party: "Brazo Robótico Miño, S.L.", title: "Anexo de seguridad al contrato marco", scope: null, starts_on: "2025-05-05", expires_on: null, terms: [security_requirements, vulnerabilities, audit_right, continuity, incident_notice]}
+- id: s-contract-4
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE CONFIDENCIALIDAD
+      Reunidos Talleres Ficticia, S.L. y Estudio Gráfico Lima, S.L., ambas con domicilio en Madrid.
+      1. Las partes guardarán secreto sobre la información que se entreguen.
+      2. La obligación de secreto durará cinco años desde la firma.
+      3. Este contrato no regula niveles de servicio ni prevé auditorías.
+      Madrid, 14 de octubre de 2025
+  expect: {kind: contract, party: "Estudio Gráfico Lima, S.L.", title: "CONTRATO DE CONFIDENCIALIDAD", scope: null, starts_on: "2025-10-14", expires_on: null, terms: []}
+- id: s-contract-5
+  layout: lines
+  pages:
+    - |
+      # MANAGED SECURITY SERVICES CONTRACT
+      Parties
+      (1) Greyfield Security LLC of 4 Example Plaza, Austin (the "Contractor"); and
+      (2) Talleres Ficticia, S.L. of Madrid, Spain (the "Company").
+      Dated: January 20, 2026
+      # Services
+      The Contractor monitors the Company's network and responds to alerts.
+      # Term and renewal
+      The contract runs from February 1, 2026 to January 31, 2027.
+      # Incident reporting
+      The Contractor reports any security incident to the Company within 12 hours.
+      # Limitation of liability
+      Neither party is liable for indirect loss.
+      # Right to audit
+      The Company or its auditor can inspect the Contractor's records once a year.
+  expect: {kind: contract, party: "Greyfield Security LLC", title: "MANAGED SECURITY SERVICES CONTRACT", scope: "monitors the Company's network", starts_on: "2026-02-01", expires_on: "2027-01-31", terms: [incident_notice, responsibilities, audit_right]}
+- id: s-contract-6
+  layout: lines
+  pages:
+    - |
+      # Order Form and Subscription Agreement
+      Vendor: Copperline Cloud PLC
+      Customer: Talleres Ficticia, S.L.
+      Subscription start date: 1 April 2026
+      Subscription end date: 31 March 2027
+      Product: managed database, 3 nodes
+      Service credits are due when monthly availability falls below 99.95%.
+      Customer data will be made available for export for 30 days after termination.
+  expect: {kind: contract, party: "Copperline Cloud PLC", title: "Order Form and Subscription Agreement", scope: "managed database", starts_on: "2026-04-01", expires_on: "2027-03-31", terms: [service_levels, exit]}
+- id: s-policy-1
+  layout: table
+  pages:
+    - |
+      # POLÍTICA DE CLASIFICACIÓN DE LA INFORMACIÓN
+      Versión || Fecha || Autor || Cambios
+      1 || 03/02/2023 || Sistemas || Edición inicial
+      2 || 11/03/2026 || Sistemas || Nuevos niveles
+      Aprobada por el Comité de Dirección en la sesión del 16 de marzo de 2026.
+  expect: {kind: policy, title: "POLÍTICA DE CLASIFICACIÓN DE LA INFORMACIÓN", version: "2", approver: "Comité de Dirección", approved_on: "2026-03-16"}
+- id: s-policy-2
+  layout: lines
+  pages:
+    - |
+      # Política de teletrabajo
+      Documento PT-07, versión 1.0 de 8 de enero de 2026
+      Responsable del documento: Personas
+      Visto bueno de la Gerencia: 12 de enero de 2026
+      # Condiciones
+      La presente política regula el trabajo a distancia.
+  expect: {kind: policy, title: "Política de teletrabajo", version: "1.0", approver: "Gerencia", approved_on: "2026-01-12"}
+- id: s-policy-3
+  layout: table
+  pages:
+    - |
+      # Política de cifrado
+      Elaboró || Revisó || Aprobó
+      Ana Muestra || Luis Ejemplo || Marta Inventada
+      Técnica || Seguridad || Directora General
+      Fecha: 02/03/2026
+      Versión: 1.3
+  expect: {kind: policy, title: "Política de cifrado", version: "1.3", approver: "Marta Inventada", approved_on: "2026-03-02"}
+- id: s-policy-4
+  layout: docx
+  pages:
+    - |
+      # Supplier Security Policy
+      Version 2.1, effective 1 May 2025
+      Approved: 24 April 2025, Chief Information Security Officer
+      # Scope
+      All suppliers with access to our systems.
+  expect: {kind: policy, title: "Supplier Security Policy", version: "2.1", approver: "Chief Information Security Officer", approved_on: "2025-04-24"}
+- id: s-other-1
+  layout: lines
+  pages:
+    - |
+      # Informe de auditoría interna
+      Norma auditada: ISO/IEC 27001:2022
+      Se emite este informe el 3 de abril de 2026. Se han encontrado dos no conformidades menores.
+  expect: {kind: null}
+- id: s-other-2
+  layout: lines
+  pages:
+    - |
+      # Certificado de estar al corriente en las obligaciones tributarias
+      Se certifica que Limpiezas Aurora, S.L. se encuentra al corriente de sus obligaciones tributarias.
+      Fecha de emisión: 04/02/2026
+      Validez: seis meses desde la fecha de emisión
+  expect: {kind: certificate, party: "Limpiezas Aurora, S.L.", issuer: null, title: null, scope: null, starts_on: "2026-02-04", expires_on: "2026-08-03"}
+- id: s-other-3
+  layout: docx
+  pages:
+    - |
+      # Nota interna
+      Recordad que el contrato con Datos Ribera, S.L. vence el 19 de mayo de 2027.
+      La política de vacaciones no cambia.
+  expect: {kind: null}

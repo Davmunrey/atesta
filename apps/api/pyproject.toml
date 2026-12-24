@@ -18,6 +18,8 @@ dependencies = [
     "procrastinate==3.12.0",
     "python-multipart>=0.0.20",  # evidence file uploads (multipart/form-data)
     "boto3>=1.40",  # S3 evidence store (evidence-file-uploads spec)
+    "pypdf>=7.3",
+    "defusedxml>=0.7",
 ]
 
 [tool.uv.sources]

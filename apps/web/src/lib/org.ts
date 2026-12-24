@@ -39,6 +39,9 @@ export const orgTrainingCampaign = (orgId: string, id: string): string =>
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Reads a document and proposes its data (document-reading spec), for a supplier or for a policy. */
+export const orgReadDocument = (orgId: string, about: { supplier?: string; policy?: true } = {}): string =>
+  `/app/read-document?org=${encodeURIComponent(orgId)}${about.supplier ? `&supplier=${encodeURIComponent(about.supplier)}` : ""}${about.policy ? "&for=policy" : ""}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

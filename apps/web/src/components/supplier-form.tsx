@@ -9,8 +9,8 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 export const isoToday = () => new Date().toISOString().slice(0, 10);
 
 /** One form records a supplier and edits it; the end date exists only once there is a supplier. */
-export function SupplierForm({ supplier, pending, error, submitLabel, onSubmit, cancel }: {
-  supplier?: SupplierSummary; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: SupplierInput) => void; cancel?: ReactNode;
+export function SupplierForm({ supplier, initialName, pending, error, submitLabel, onSubmit, cancel }: {
+  supplier?: SupplierSummary; initialName?: string; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: SupplierInput) => void; cancel?: ReactNode;
 }) {
   const t = useTranslations("routines.suppliers");
   const id = useId();
@@ -26,7 +26,7 @@ export function SupplierForm({ supplier, pending, error, submitLabel, onSubmit, 
     });
   }
   return <form onSubmit={submit} className="routine-form">
-    <span><label htmlFor={`${id}-name`}>{t("name")}</label><input id={`${id}-name`} name="name" required maxLength={200} defaultValue={supplier?.name} /></span>
+    <span><label htmlFor={`${id}-name`}>{t("name")}</label><input id={`${id}-name`} name="name" required maxLength={200} defaultValue={supplier?.name ?? initialName} /></span>
     <span><label htmlFor={`${id}-service`}>{t("service")}</label><input id={`${id}-service`} name="service" required maxLength={500} defaultValue={supplier?.service} /></span>
     <span><label htmlFor={`${id}-months`}>{t("reviewMonths")}</label><input id={`${id}-months`} name="review_months" type="number" min={1} max={36} required defaultValue={supplier?.review_months ?? 12} /></span>
     <span className="routine-form-wide"><label htmlFor={`${id}-criticality`}>{t("criticality")}</label>

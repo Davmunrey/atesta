@@ -1,0 +1,206 @@
+"""What an uploaded certificate, contract or policy says (document-reading spec).
+
+A reading proposes and records nothing: the person corrects it and sends it through the register's
+own endpoint, with that register's rules. The document is read in a process of its own
+(`platform/documents.py`), is not stored, and nothing of it reaches a log or the audit trail.
+"""
+
+import hashlib
+import uuid
+from typing import Annotated, Literal
+
+from atesta_core.documents import Kind, company_key
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session
+from starlette.datastructures import UploadFile
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from atesta_api.modules.compliance.models import Control, SupplierVersion
+from atesta_api.modules.compliance.routines import POLICY_CONTROL
+from atesta_api.modules.compliance.suppliers import SUPPLIER_CONTROL, Term
+from atesta_api.modules.identity.api import Member, Role, organization_profile, require_role
+from atesta_api.platform.audit import record
+from atesta_api.platform.db import DbSession
+from atesta_api.platform.documents import MAX_BYTES, Finding, read_document
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}/document-readings", tags=["compliance"])
+
+FORM_OVERHEAD_BYTES = 16 * 1024  # boundaries, part headers and the kind
+KINDS: dict[str, Kind] = {
+    "certificate": "certificate",
+    "contract": "contract",
+    "policy": "policy",
+}
+NOTHING = Finding(value=None, options=[])
+
+
+def _error(status: int, code: str) -> HTTPException:
+    return HTTPException(status, detail={"code": code})
+
+
+class ReadingFields(BaseModel):
+    """What a kind of document does not have stays empty."""
+
+    title: Finding = NOTHING
+    party: Finding = NOTHING
+    issuer: Finding = NOTHING
+    scope: Finding = NOTHING
+    starts_on: Finding = NOTHING
+    expires_on: Finding = NOTHING
+    version: Finding = NOTHING
+    approver: Finding = NOTHING
+    approved_on: Finding = NOTHING
+
+
+class ReadingTerm(BaseModel):
+    term: Term
+    page: int | None
+    quote: str
+
+
+class ReadingSupplier(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+class ReadingControl(BaseModel):
+    """The common control where the register it belongs to leaves its evidence."""
+
+    key: str
+    title_es: str
+    title_en: str
+
+
+class DocumentReadingOut(BaseModel):
+    kind: Literal["certificate", "contract", "policy"] | None
+    fields: ReadingFields
+    terms: list[ReadingTerm]
+    supplier: ReadingSupplier | None  # already in the register, by its name
+    ours: bool  # a certificate of the organization itself
+    control: ReadingControl | None
+    pages: int  # 0 for a Word file, which has no pages of its own
+    pages_read: int
+    sha256: str
+
+
+def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> ReadingSupplier | None:
+    """The one registered supplier that the document names, whatever its legal form."""
+    named = [party.value] if party.value else party.options
+    keys = [company_key(c.value) for c in named]
+    current = session.execute(
+        select(SupplierVersion.supplier_id, SupplierVersion.name)
+        .where(SupplierVersion.organization_id == org)
+        .ext(distinct_on(SupplierVersion.supplier_id))
+        .order_by(
+            SupplierVersion.supplier_id,
+            SupplierVersion.recorded_at.desc(),
+            SupplierVersion.id.desc(),
+        )
+    )
+    found = [
+        ReadingSupplier(id=supplier_id, name=name)
+        for supplier_id, name in current
+        if any(_same_company(company_key(name), key) for key in keys)
+    ]
+    return found[0] if len(found) == 1 else None
+
+
+def _same_company(one: str, other: str) -> bool:
+    """Equal, or one is the start of the other: "Nube Clara" and "Nube Clara Hosting"."""
+    short, long = sorted((one, other), key=len)
+    return len(short) > 3 and (short == long or long.startswith(f"{short} "))
+
+
+def _control(session: Session, kind: Kind | None) -> ReadingControl | None:
+    if kind is None:
+        return None
+    control = session.get(Control, POLICY_CONTROL if kind == "policy" else SUPPLIER_CONTROL)
+    if control is None:
+        return None
+    return ReadingControl(key=control.key, title_es=control.title_es, title_en=control.title_en)
+
+
+async def _upload(request: Request) -> tuple[str, bytes, Kind | None]:
+    """File name, bytes and what the person says it is. The declared length comes first."""
+    declared = request.headers.get("content-length", "")
+    if not declared.isdigit():
+        raise _error(411, "documents.length_required")
+    if int(declared) > MAX_BYTES + FORM_OVERHEAD_BYTES:
+        raise _error(413, "documents.too_large")
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise _error(422, "documents.missing")
+    try:
+        form = await request.form(max_files=1, max_fields=1)
+    except StarletteHTTPException:
+        raise _error(422, "documents.missing") from None
+    try:
+        upload, kind = form.get("file"), form.get("kind") or None
+        if not isinstance(upload, UploadFile) or not (kind is None or kind in KINDS):
+            raise _error(422, "documents.missing")
+        data = await upload.read(MAX_BYTES + 1)
+        return upload.filename or "", data, KINDS[kind] if isinstance(kind, str) else None
+    finally:
+        await form.close()
+
+
+_BODY = {
+    "required": True,
+    "content": {
+        "multipart/form-data": {
+            "schema": {
+                "type": "object",
+                "required": ["file"],
+                "properties": {
+                    "file": {"type": "string", "format": "binary"},
+                    "kind": {"type": "string", "enum": sorted(KINDS)},
+                },
+            }
+        }
+    },
+}
+
+
+@router.post("", openapi_extra={"requestBody": _BODY})
+async def read(
+    request: Request,
+    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
+    session: DbSession,
+) -> DocumentReadingOut:
+    """Propose what a certificate, a contract or a policy says. Records nothing in a register."""
+    filename, data, kind = await _upload(request)
+    return await run_in_threadpool(_read, session, member, filename, data, kind)
+
+
+def _read(
+    session: Session, member: Member, filename: str, data: bytes, kind: Kind | None
+) -> DocumentReadingOut:
+    org = member.organization_id
+    reading = read_document(filename, data, us=organization_profile(session, org).name, kind=kind)
+    fields = ReadingFields.model_validate({k: v.model_dump() for k, v in reading.fields.items()})
+    record(
+        session,
+        organization_id=org,
+        action="document.read",
+        target_type="organization",
+        target_id=str(org),
+        actor_user_id=member.user_id,
+        metadata={"kind": reading.kind or "unknown", "size_bytes": len(data)},
+    )
+    supplier = None
+    if reading.kind in ("certificate", "contract"):
+        supplier = _known_supplier(session, org, fields.party)
+    return DocumentReadingOut(
+        kind=reading.kind,
+        fields=fields,
+        terms=[ReadingTerm.model_validate(t.model_dump()) for t in reading.terms],
+        supplier=supplier,
+        ours=reading.ours,
+        control=_control(session, reading.kind),
+        pages=reading.pages,
+        pages_read=reading.pages_read,
+        sha256=hashlib.sha256(data).hexdigest(),
+    )

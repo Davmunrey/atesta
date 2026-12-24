@@ -1,0 +1,191 @@
+# Written after the corrections of second_check.yaml, in documents no rule had seen. The published
+# figure is their first run (docs/specs/document-reading.md). The rules were corrected with them
+# afterwards, so they now guard against regressions and measure nothing.
+- id: t-cert-1
+  layout: lines
+  pages:
+    - |
+      # Certificado núm. 2026-114
+      Aval Técnico Peninsular, S.A., organismo acreditado, hace constar que ha auditado los procesos de
+      Copias Remotas Sil, S.L.
+      encontrándolos conformes a la norma ISO/IEC 27001:2022.
+      Campo de aplicación: gestión de copias de seguridad remotas para pymes.
+      Fecha de decisión: 21 de abril de 2026
+      Fin de validez: 20 de abril de 2029
+  expect: {kind: certificate, party: "Copias Remotas Sil, S.L.", issuer: "Aval Técnico Peninsular, S.A.", title: "ISO/IEC 27001", scope: "copias de seguridad remotas", starts_on: "2026-04-21", expires_on: "2029-04-20"}
+- id: t-cert-2
+  layout: table
+  pages:
+    - |
+      # Certificado de registro
+      Nombre de la empresa || Imprenta Digital Tormes, S.L.
+      Norma aplicable || ISO 14001:2015
+      Alcance de la certificación || Impresión digital y encuadernación
+      Fecha inicial || 11/02/2020
+      Fecha de emisión actual || 11/02/2026
+      Fecha de validez || 10/02/2029
+      Entidad certificadora || Sostenible Cert, S.L.
+  expect: {kind: certificate, party: "Imprenta Digital Tormes, S.L.", issuer: "Sostenible Cert, S.L.", title: "ISO 14001", scope: "encuadernación", starts_on: "2026-02-11", expires_on: "2029-02-10"}
+- id: t-cert-3
+  layout: lines
+  pages:
+    - |
+      # CERTIFICADO DE CONFORMIDAD CON EL ESQUEMA NACIONAL DE SEGURIDAD
+      Prisma Auditoría Pública, S.L. certifica que los sistemas de información de Portal Ciudadano Lerma, S.L., de categoría MEDIA, son conformes con el Real Decreto 311/2022, de 3 de mayo.
+      Alcance: servicio de sede electrónica para ayuntamientos.
+      Fecha de certificación: 6 de mayo de 2026
+      Fecha de caducidad de la certificación: 6 de mayo de 2028
+  expect: {kind: certificate, party: "Portal Ciudadano Lerma, S.L.", issuer: "Prisma Auditoría Pública, S.L.", title: "Esquema Nacional de Seguridad", scope: "sede electrónica", starts_on: "2026-05-06", expires_on: "2028-05-06"}
+- id: t-cert-4
+  layout: lines
+  pages:
+    - |
+      # Certificate of Conformity
+      We hereby confirm that
+      Silverbirch Mailing Inc.
+      maintains an information security management system that meets ISO/IEC 27001:2022.
+      Scope: Bulk e-mail delivery for retail customers
+      Date of issue: March 3, 2026
+      Validity: until March 2, 2029
+      On behalf of Lodestar Certification B.V.
+  expect: {kind: certificate, party: "Silverbirch Mailing Inc.", issuer: "Lodestar Certification B.V.", title: "ISO/IEC 27001", scope: "e-mail delivery", starts_on: "2026-03-03", expires_on: "2029-03-02"}
+- id: t-cert-5
+  layout: bilingual
+  pages:
+    - |
+      # CERTIFICADO - CERTIFICATE
+      Empresa: || Company:
+      VIDEOLLAMADAS CINCA, S.L. || VIDEOLLAMADAS CINCA, S.L.
+      Norma: ISO/IEC 27001:2022 || Standard: ISO/IEC 27001:2022
+      Alcance: || Scope:
+      Servicio de videollamadas cifradas || Encrypted video call service
+      Válido desde: 17/08/2025 || Valid from: 17/08/2025
+      Válido hasta: 16/08/2028 || Valid until: 16/08/2028
+      Emitido por Rigor Certificación, S.L. || Issued by Rigor Certificación, S.L.
+  expect: {kind: certificate, party: "VIDEOLLAMADAS CINCA, S.L.", issuer: "Rigor Certificación, S.L.", title: "ISO/IEC 27001", scope: "videollamadas cifradas", starts_on: "2025-08-17", expires_on: "2028-08-16"}
+- id: t-contract-1
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE DESARROLLO DE SOFTWARE
+      En Valladolid, a 7 de octubre de 2025.
+      COMPARECEN
+      De una parte, Talleres Ficticia, S.L., con domicilio en Madrid (en lo sucesivo, "la Contratante").
+      De otra parte, Código Pisuerga, S.L., con domicilio en Valladolid (en lo sucesivo, "la Contratista").
+      # PRIMERA.- OBJETO
+      Es objeto de este contrato el desarrollo y mantenimiento de una aplicación de partes de trabajo.
+      # SEGUNDA.- VIGENCIA
+      Este contrato tendrá una vigencia de dieciocho (18) meses desde su firma.
+      # TERCERA.- SEGURIDAD
+      La Contratista seguirá las medidas de seguridad del Anexo II y corregirá las vulnerabilidades que se detecten.
+      # CUARTA.- RESPONSABILIDAD
+      La responsabilidad de la Contratista se limita al importe facturado en los últimos doce meses.
+      # QUINTA.- SUBCONTRATACIÓN
+      Queda prohibida la subcontratación.
+  expect: {kind: contract, party: "Código Pisuerga, S.L.", title: "CONTRATO DE DESARROLLO DE SOFTWARE", scope: "partes de trabajo", starts_on: "2025-10-07", expires_on: "2027-04-06", terms: [security_requirements, vulnerabilities, responsibilities, subcontracting]}
+- id: t-contract-2
+  layout: lines
+  pages:
+    - |
+      # Contrato de custodia de documentación
+      Archivos Montaña, S.L. (la "Empresa de custodia") y Talleres Ficticia, S.L. (el "Cliente") firman este contrato el 2 de marzo de 2026.
+      Qué se contrata: la recogida, custodia y destrucción de 300 cajas de archivo.
+      Desde cuándo: 1 de abril de 2026. Hasta cuándo: 31 de marzo de 2029.
+      Qué pasa si hay un incidente: la Empresa de custodia avisará al Cliente el mismo día.
+      Qué pasa al acabar: la Empresa de custodia devolverá las cajas en un mes.
+  expect: {kind: contract, party: "Archivos Montaña, S.L.", title: "Contrato de custodia de documentación", scope: "300 cajas", starts_on: "2026-04-01", expires_on: "2029-03-31", terms: [incident_notice, exit]}
+- id: t-contract-3
+  layout: table
+  pages:
+    - |
+      # CONTRATO DE SOPORTE TÉCNICO
+      Proveedor || Soporte Alameda, S.L.U.
+      Cliente || Talleres Ficticia, S.L.
+      Inicio || 15/01/2026
+      Fin || 14/01/2027
+      Servicio contratado || Soporte a usuarios y mantenimiento de puestos
+      # Condiciones generales
+      Nivel de servicio: respuesta en cuatro horas laborables.
+      Auditoría: el cliente podrá solicitar una auditoría al año.
+      Continuidad: el proveedor dispone de un plan de contingencia.
+  expect: {kind: contract, party: "Soporte Alameda, S.L.U.", title: "CONTRATO DE SOPORTE TÉCNICO", scope: "mantenimiento de puestos", starts_on: "2026-01-15", expires_on: "2027-01-14", terms: [service_levels, audit_right, continuity]}
+- id: t-contract-4
+  layout: lines
+  pages:
+    - |
+      # CONSULTING SERVICES AGREEMENT
+      This Consulting Services Agreement ("Agreement") is made as of 9 February 2026 by and between Talleres Ficticia, S.L. ("Client") and Lodestar Certification B.V. ("Consultant").
+      1. Engagement. Consultant shall provide advice on the Client's information security programme.
+      2. Term. The Agreement begins on the date above and lasts six months.
+      3. Confidentiality. Consultant keeps Client information secret for five years.
+      4. Security. Consultant shall apply the security requirements in Exhibit B.
+      5. Subcontractors. Consultant may not use subcontractors without written consent.
+      6. Return of materials. Consultant returns all Client data at the end of the engagement.
+  expect: {kind: contract, party: "Lodestar Certification B.V.", title: "CONSULTING SERVICES AGREEMENT", scope: "information security programme", starts_on: "2026-02-09", expires_on: "2026-08-08", terms: [security_requirements, subcontracting, exit]}
+- id: t-contract-5
+  layout: docx
+  pages:
+    - |
+      # Contrato de encargado de tratamiento
+      Responsable: Talleres Ficticia, S.L.
+      Encargado: Envíos Postales Nalón, S.L.
+      Finalidad: envío de comunicaciones a los clientes del responsable.
+      Entrada en vigor: 20 de junio de 2025.
+      Duración: la del contrato principal.
+      El encargado comunicará al responsable las brechas de datos en 24 horas.
+      El encargado solo subcontratará con permiso escrito.
+      Al terminar, el encargado destruirá los datos.
+  expect: {kind: contract, party: "Envíos Postales Nalón, S.L.", title: "Contrato de encargado de tratamiento", scope: "envío de comunicaciones", starts_on: "2025-06-20", expires_on: null, terms: [incident_notice, subcontracting, exit]}
+- id: t-policy-1
+  layout: table
+  pages:
+    - |
+      # Política de contraseñas
+      Código || SEG-PO-04
+      Revisión || 6
+      Fecha de revisión || 12/02/2026
+      Aprobación || Dirección de Sistemas
+      Fecha de aprobación || 19/02/2026
+  expect: {kind: policy, title: "Política de contraseñas", version: "6", approver: "Dirección de Sistemas", approved_on: "2026-02-19"}
+- id: t-policy-2
+  layout: lines
+  pages:
+    - |
+      # Política de Continuidad del Negocio
+      Versión 1.2 - Enero de 2026
+      Esta política recoge los compromisos de la dirección con la continuidad.
+      # Aprobación y entrada en vigor
+      Texto aprobado el día 29 de enero de 2026 por la Junta Directiva.
+  expect: {kind: policy, title: "Política de Continuidad del Negocio", version: "1.2", approver: "Junta Directiva", approved_on: "2026-01-29"}
+- id: t-policy-3
+  layout: table
+  pages:
+    - |
+      # Remote Work Policy
+      Version || 3.0
+      Owner || People team
+      Approver || Chief Operating Officer
+      Date approved || 14 January 2026
+  expect: {kind: policy, title: "Remote Work Policy", version: "3.0", approver: "Chief Operating Officer", approved_on: "2026-01-14"}
+- id: t-other-1
+  layout: lines
+  pages:
+    - |
+      # Presupuesto 2026-31
+      Mantenimiento anual de la red. Validez: 30 días.
+      Total: 2.400 euros.
+  expect: {kind: null}
+- id: t-other-2
+  layout: docx
+  pages:
+    - |
+      # Plan de formación 2026
+      Se impartirá un curso sobre la política de seguridad y otro sobre contratos con proveedores.
+  expect: {kind: null}
+- id: t-other-3
+  layout: lines
+  pages:
+    - |
+      # Guía rápida del certificado digital
+      Versión 2. Cómo instalar tu certificado en el navegador.
+  expect: {kind: null}

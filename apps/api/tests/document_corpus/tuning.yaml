@@ -1,0 +1,252 @@
+# Invented documents used to write the rules (docs/specs/document-reading.md). Every company, body
+# and number is made up. A line "a || b" is a table row, "# " a heading.
+- id: cert-es-plain
+  layout: lines
+  pages:
+    - |
+      # Certificado del Sistema de Gestión de Seguridad de la Información
+      Número de certificado: SI-0417/2024
+      Certificadora Meridiana, S.A. certifica que el sistema de gestión de la organización
+      NUBE CLARA HOSTING, S.L.
+      con domicilio en Calle Inventada 12, 46001 Valencia
+      es conforme con los requisitos de la norma UNE-EN ISO/IEC 27001:2023
+      Alcance: Los sistemas de información que dan soporte a los servicios de alojamiento web y copias de seguridad en la nube, según la declaración de aplicabilidad vigente.
+      Fecha de primera emisión: 14/03/2021
+      Fecha de emisión: 14/03/2024
+      Fecha de expiración: 13/03/2027
+      El Director General
+  expect: {kind: certificate, party: "NUBE CLARA HOSTING, S.L.", issuer: "Certificadora Meridiana, S.A.", title: "ISO/IEC 27001", scope: "alojamiento web y copias de seguridad", starts_on: "2024-03-14", expires_on: "2027-03-13"}
+- id: cert-es-table
+  layout: table
+  pages:
+    - |
+      # CERTIFICADO DE CONFORMIDAD
+      Organización || Datos Ribera, S.L.
+      Norma || ISO/IEC 27001:2022
+      Alcance || Prestación de servicios de centro de datos y custodia de soportes en Zaragoza
+      N.º de certificado || CR-88213
+      Válido desde || 1 de junio de 2025
+      Válido hasta || 31 de mayo de 2028
+      Entidad de certificación || Calidad Levante Certificación, S.L.U.
+      Entidad acreditada por ENAC con n.º 999/C-SG000
+  expect: {kind: certificate, party: "Datos Ribera, S.L.", issuer: "Calidad Levante Certificación, S.L.U.", title: "ISO/IEC 27001", scope: "centro de datos y custodia de soportes", starts_on: "2025-06-01", expires_on: "2028-05-31"}
+- id: cert-ens
+  layout: lines
+  pages:
+    - |
+      # CERTIFICACIÓN DE CONFORMIDAD CON EL ESQUEMA NACIONAL DE SEGURIDAD
+      Auditores Cantábrico, S.L. certifica que los sistemas de información reseñados, todos ellos de categoría MEDIA, y los servicios que se relacionan, de
+      GESTORÍA DIGITAL NORTE, S.A.
+      han sido auditados y encontrados conforme con las exigencias del Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad, según se indica en el correspondiente Informe de Auditoría de fecha 20 de enero de 2026 para:
+      Los sistemas de información que soportan la plataforma de tramitación electrónica para administraciones públicas.
+      Número de certificado: ENS-2026/031
+      Fecha de certificación de conformidad inicial: 10 de febrero de 2024
+      Fecha de renovación de la certificación de conformidad: 9 de febrero de 2026
+      Fecha de caducidad: 9 de febrero de 2028
+  expect: {kind: certificate, party: "GESTORÍA DIGITAL NORTE, S.A.", issuer: "Auditores Cantábrico, S.L.", title: "Esquema Nacional de Seguridad", scope: "tramitación electrónica", starts_on: "2026-02-09", expires_on: "2028-02-09"}
+- id: cert-en
+  layout: lines
+  pages:
+    - |
+      # Certificate of Registration
+      This is to certify that
+      Brightloom Analytics Ltd
+      42 Imaginary Street, Dublin
+      operates an Information Security Management System which complies with the requirements of ISO/IEC 27001:2022 for the following scope:
+      The provision of cloud analytics software and customer support.
+      Certificate number: IS 700123
+      Original registration date: 2 May 2022
+      Effective date: 2 May 2025
+      Expiry date: 1 May 2028
+      Issued by: Northgate Certification Ltd
+  expect: {kind: certificate, party: "Brightloom Analytics Ltd", issuer: "Northgate Certification Ltd", title: "ISO/IEC 27001", scope: "cloud analytics software", starts_on: "2025-05-02", expires_on: "2028-05-01"}
+- id: cert-bilingual
+  layout: bilingual
+  pages:
+    - |
+      # CERTIFICADO / CERTIFICATE
+      Se certifica que: || We certify that:
+      PAPELERA DEL JÚCAR, S.A. || PAPELERA DEL JÚCAR, S.A.
+      cumple los requisitos de la norma ISO 22301:2019 || meets the requirements of standard ISO 22301:2019
+      Alcance: || Scope:
+      Continuidad de los servicios de impresión segura || Continuity of the secure printing services
+      Fecha de emisión: 05/09/2024 || Issue date: 05/09/2024
+      Fecha de caducidad: 04/09/2027 || Expiry date: 04/09/2027
+      Entidad: Verifica Sur, S.L. || Body: Verifica Sur, S.L.
+  expect: {kind: certificate, party: "PAPELERA DEL JÚCAR, S.A.", issuer: "Verifica Sur, S.L.", title: "ISO 22301", scope: "impresión segura", starts_on: "2024-09-05", expires_on: "2027-09-04"}
+- id: cert-docx
+  layout: docx
+  pages:
+    - |
+      # Certificado ISO 9001
+      Empresa certificada: Logística Quimera, S.L.
+      Norma: ISO 9001:2015
+      Alcance del certificado: Transporte y custodia de documentación
+      Fecha de concesión: 20-11-2023
+      Vigencia hasta: 19-11-2026
+      Emitido por: Sello Ibérico de Calidad, S.L.
+  expect: {kind: certificate, party: "Logística Quimera, S.L.", issuer: "Sello Ibérico de Calidad, S.L.", title: "ISO 9001", scope: "custodia de documentación", starts_on: "2023-11-20", expires_on: "2026-11-19"}
+- id: contract-es-hosting
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE PRESTACIÓN DE SERVICIOS DE ALOJAMIENTO
+      En Madrid, a 3 de febrero de 2025
+      # REUNIDOS
+      DE UNA PARTE, Talleres Ficticia, S.L., con NIF B00000000 y domicilio en Madrid, en adelante el CLIENTE.
+      DE OTRA PARTE, Nube Clara Hosting, S.L., con NIF B11111111 y domicilio en Valencia, en adelante el PROVEEDOR.
+      Ambas partes se reconocen capacidad legal suficiente para obligarse por el presente contrato.
+      # CLÁUSULAS
+      # PRIMERA. OBJETO
+      El objeto del presente contrato es la prestación por el PROVEEDOR del servicio de alojamiento de las aplicaciones del CLIENTE y de sus copias de seguridad.
+      # SEGUNDA. DURACIÓN
+      El contrato entrará en vigor el 1 de marzo de 2025 y tendrá una duración de dos años.
+    - |
+      # TERCERA. NIVELES DE SERVICIO
+      El PROVEEDOR garantiza una disponibilidad mensual del 99,9 %. Si no la alcanza, el CLIENTE tendrá derecho a las penalizaciones del Anexo I.
+      # CUARTA. SEGURIDAD
+      El PROVEEDOR aplicará las medidas de seguridad de categoría media del Real Decreto 311/2022, de 3 de mayo.
+      # QUINTA. INCIDENTES
+      El PROVEEDOR notificará al CLIENTE cualquier incidente de seguridad en un plazo máximo de 24 horas desde que lo conozca.
+      # SEXTA. SUBCONTRATACIÓN
+      El PROVEEDOR no podrá subcontratar el servicio sin autorización previa y por escrito del CLIENTE.
+      # SÉPTIMA. TERMINACIÓN
+      A la terminación del contrato, el PROVEEDOR devolverá los datos al CLIENTE en un formato de uso común y suprimirá las copias.
+  expect: {kind: contract, party: "Nube Clara Hosting, S.L.", title: "CONTRATO DE PRESTACIÓN DE SERVICIOS DE ALOJAMIENTO", scope: "alojamiento de las aplicaciones", starts_on: "2025-03-01", expires_on: "2027-02-28", terms: [service_levels, security_requirements, incident_notice, subcontracting, exit]}
+- id: contract-es-simple
+  layout: lines
+  pages:
+    - |
+      # Contrato de mantenimiento informático
+      Reunidos de una parte Soporte Alameda, S.L.U. (el Prestador) y de otra parte Talleres Ficticia, S.L. (el Cliente), acuerdan:
+      1. Objeto. El Prestador se encarga del mantenimiento de los equipos y de la red de oficina del Cliente.
+      2. Vigencia. Desde el 01/01/2026 hasta el 31/12/2026.
+      3. Responsabilidad. El Prestador responderá de los daños y perjuicios que cause por su incumplimiento.
+      4. Precio. 450 euros al mes.
+      5. Protección de datos. Se aplica el Reglamento (UE) 2016/679, de 27 de abril de 2016, y la Ley Orgánica 3/2018, de 5 de diciembre.
+  expect: {kind: contract, party: "Soporte Alameda, S.L.U.", title: "Contrato de mantenimiento informático", scope: "mantenimiento de los equipos", starts_on: "2026-01-01", expires_on: "2026-12-31", terms: [responsibilities]}
+- id: contract-en
+  layout: lines
+  pages:
+    - |
+      # MASTER SERVICES AGREEMENT
+      This Agreement is entered into as of March 15, 2025 (the "Effective Date") by and between Brightloom Analytics Ltd ("Supplier") and Talleres Ficticia, S.L. ("Customer").
+      # 1. Services
+      Supplier shall provide the analytics platform and related support described in Schedule A.
+      # 2. Term
+      This Agreement shall commence on the Effective Date and shall continue for a period of three (3) years.
+      # 3. Service Levels
+      Supplier shall maintain an uptime of 99.5% in each calendar month. Service credits apply otherwise.
+      # 4. Audit
+      Customer may audit Supplier's compliance with this Agreement once a year, or receive its third-party audit reports.
+    - |
+      # 5. Liability
+      Each party's aggregate liability shall not exceed the fees paid in the preceding twelve months.
+      # 6. Security
+      Supplier shall maintain appropriate technical and organisational security measures.
+      # 7. Vulnerability management
+      Supplier shall remediate critical vulnerabilities within fifteen days.
+      # 8. Business continuity
+      Supplier shall maintain and test a business continuity and disaster recovery plan.
+      # 9. Effect of termination
+      Upon termination Supplier shall return or destroy Customer Data within thirty days.
+  expect: {kind: contract, party: "Brightloom Analytics Ltd", title: "MASTER SERVICES AGREEMENT", scope: "analytics platform", starts_on: "2025-03-15", expires_on: "2028-03-14", terms: [service_levels, responsibilities, security_requirements, audit_right, vulnerabilities, continuity, exit]}
+- id: contract-open-ended
+  layout: docx
+  pages:
+    - |
+      # ACUERDO DE ENCARGO DEL TRATAMIENTO
+      Entre Talleres Ficticia, S.L., como responsable del tratamiento, y Nóminas Brisa, S.L., como encargado del tratamiento.
+      # Objeto
+      Tratar por cuenta del responsable los datos necesarios para elaborar las nóminas de la plantilla.
+      # Duración
+      El acuerdo surte efectos desde el 12 de mayo de 2025 y tiene duración indefinida.
+      # Subencargados
+      El encargado no recurrirá a otro encargado sin autorización del responsable.
+      # Violaciones de seguridad
+      El encargado notificará al responsable, sin dilación indebida, las violaciones de la seguridad de los datos personales.
+      # Destino de los datos
+      Finalizada la prestación, el encargado devolverá o suprimirá los datos personales.
+      # Auditorías
+      El encargado permitirá y contribuirá a la realización de auditorías por el responsable.
+  expect: {kind: contract, party: "Nóminas Brisa, S.L.", title: "ACUERDO DE ENCARGO DEL TRATAMIENTO", scope: "elaborar las nóminas", starts_on: "2025-05-12", expires_on: null, terms: [incident_notice, audit_right, subcontracting, exit]}
+- id: contract-two-end-dates
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE LICENCIA DE SOFTWARE
+      De una parte, Programas Ánfora, S.A., como licenciante. De otra parte, Talleres Ficticia, S.L., como licenciataria.
+      Objeto: licencia de uso del programa de gestión de almacén.
+      El contrato estará en vigor desde el 1 de abril de 2025 hasta el 31 de marzo de 2026.
+      Anexo de prórroga: el contrato estará en vigor hasta el 31 de marzo de 2027.
+  expect: {kind: contract, party: "Programas Ánfora, S.A.", title: "CONTRATO DE LICENCIA DE SOFTWARE", scope: "gestión de almacén", starts_on: "2025-04-01", expires_on: null, terms: []}
+- id: policy-es-table
+  layout: table
+  pages:
+    - |
+      # Política de Seguridad de la Información
+      Código || POL-SEG-01
+      Versión || 3.1
+      Aprobado por || Comité de Seguridad de la Información
+      Fecha de aprobación || 18/09/2025
+      Próxima revisión || 18/09/2026
+      Clasificación || Uso interno
+      # 1. Objeto
+      Esta política fija los principios con los que Talleres Ficticia, S.L. protege la información.
+  expect: {kind: policy, title: "Política de Seguridad de la Información", version: "3.1", approver: "Comité de Seguridad de la Información", approved_on: "2025-09-18"}
+- id: policy-es-prose
+  layout: lines
+  pages:
+    - |
+      # POLÍTICA DE CONTROL DE ACCESO
+      Versión 2.0
+      Aprobada por la Dirección General el 4 de noviembre de 2025.
+      # 1. Alcance
+      Se aplica a todas las personas que usan los sistemas de Talleres Ficticia, S.L.
+      # 2. Principios
+      Cada acceso tiene un responsable y se concede por necesidad de uso.
+  expect: {kind: policy, title: "POLÍTICA DE CONTROL DE ACCESO", version: "2.0", approver: "Dirección General", approved_on: "2025-11-04"}
+- id: policy-en-docx
+  layout: docx
+  pages:
+    - |
+      # Acceptable Use Policy
+      Version: 1.4
+      Approved by: Chief Executive Officer
+      Approval date: 7 July 2025
+      # Purpose
+      This policy describes how staff may use company devices.
+  expect: {kind: policy, title: "Acceptable Use Policy", version: "1.4", approver: "Chief Executive Officer", approved_on: "2025-07-07"}
+- id: policy-history-table
+  layout: table
+  pages:
+    - |
+      # Política de Copias de Seguridad
+      # Control de versiones
+      Versión || Fecha || Descripción
+      1.0 || 10/01/2024 || Primera versión
+      1.1 || 15/01/2025 || Se añade la copia fuera de línea
+      # Aprobación
+      Aprobado por: Marta Inventada, Directora General
+      Fecha de aprobación: 20/01/2025
+  expect: {kind: policy, title: "Política de Copias de Seguridad", version: "1.1", approver: "Marta Inventada, Directora General", approved_on: "2025-01-20"}
+- id: other-invoice
+  layout: table
+  pages:
+    - |
+      # FACTURA 2025/118
+      Cliente || Talleres Ficticia, S.L.
+      Fecha || 03/03/2025
+      Vencimiento || 02/04/2025
+      Alojamiento web, marzo || 120,00 €
+      Total || 145,20 €
+  expect: {kind: null}
+- id: other-minutes
+  layout: lines
+  pages:
+    - |
+      # Acta de la reunión del comité
+      Fecha: 12 de junio de 2025
+      Asistentes: dirección, sistemas y personas.
+      Se revisa el estado de los proyectos y se acuerda contratar un segundo enlace a Internet.
+  expect: {kind: null}

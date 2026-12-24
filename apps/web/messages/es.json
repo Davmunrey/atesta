@@ -302,6 +302,18 @@
       "not_available": "Tu papel en la organización no recibe este aviso.",
       "link_invalid": "El enlace no es válido o ha caducado (dura 60 días). Puedes cambiar tus avisos dentro de la aplicación.",
       "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde."
+    },
+    "documents": {
+      "length_required": "No pudimos saber el tamaño del archivo. Vuelve a intentarlo.",
+      "missing": "Elige un archivo PDF o Word.",
+      "empty": "El archivo está vacío.",
+      "too_large": "El archivo supera el límite de 10 MB.",
+      "type": "Atesta lee documentos PDF y Word (.docx). Si es un .doc, guárdalo antes como .docx o PDF.",
+      "unreadable": "No pudimos leer el documento. Ábrelo, guárdalo otra vez como PDF y vuelve a intentarlo.",
+      "protected": "El documento tiene contraseña. Guarda una copia sin contraseña y vuelve a intentarlo.",
+      "no_text": "El documento es una imagen escaneada y no tiene texto que leer. Usa el PDF original o escribe los datos a mano.",
+      "too_heavy": "El documento es demasiado grande o complejo. Guarda solo las páginas con los datos y vuelve a intentarlo.",
+      "busy": "Hay otro documento leyéndose. Espera unos segundos y vuelve a intentarlo."
     }
   },
   "app": {
@@ -913,7 +925,8 @@
       "supplier_reviewed": "Revisó un proveedor",
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
-      "incidents_exported": "Descargó el fichero anual de incidentes"
+      "incidents_exported": "Descargó el fichero anual de incidentes",
+      "document_read": "Leyó los datos de un documento"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1168,7 +1181,8 @@
       "policyTitle": "Nombre de la política",
       "location": "Enlace al documento (https)",
       "reviewMonths": "Revisar cada (meses)",
-      "add": "Añadir política"
+      "add": "Añadir política",
+      "readDocument": "Leer una política aprobada"
     },
     "training": {
       "title": "Formación",
@@ -1389,7 +1403,9 @@
       "reviewRecorded": "Revisión registrada como evidencia.",
       "history": "Historial de la ficha",
       "recorded": "Proveedor registrado",
-      "changed": "Cambió: {fields}"
+      "changed": "Cambió: {fields}",
+      "readDocument": "Leer un contrato o certificado",
+      "fillFromDocument": "Rellenar desde el documento"
     },
     "exchange": {
       "title": "Fichero de incidentes: {framework}",
@@ -2464,5 +2480,65 @@
     "reopenNote": "Por qué se reabre",
     "history": "Historial: {count, plural, one {# cambio} other {# cambios}}",
     "change": "{status} · Responsable: {owner} · Fecha: {due} · Registrado por: {by}"
+  },
+  "documentReader": {
+    "title": "Leer un documento",
+    "intro": "Elige un certificado, un contrato o una política. Atesta propone sus datos y te enseña de dónde sale cada uno. No se registra nada hasta que lo confirmas.",
+    "suppliers": "Proveedores",
+    "policies": "Políticas",
+    "readOnly": "Tu acceso es de solo lectura.",
+    "adminsOnly": "Solo un propietario o administrador registra la aprobación de una política.",
+    "choose": "Elige el documento",
+    "file": "Documento",
+    "fileHelp": "PDF o Word (.docx), hasta {size}. Atesta lo lee y no lo guarda. No usa inteligencia artificial.",
+    "reading": "Leyendo el documento…",
+    "seenTitle": "Lo que dice el documento",
+    "found": {
+      "certificate": "Parece un certificado. Hemos encontrado {found} de {total, plural, one {# dato} other {# datos}}: revisa cada uno antes de confirmar.",
+      "contract": "Parece un contrato. Hemos encontrado {found} de {total, plural, one {# dato} other {# datos}}: revisa cada uno antes de confirmar.",
+      "policy": "Parece una política. Hemos encontrado {found} de {total, plural, one {# dato} other {# datos}}: revisa cada uno antes de confirmar."
+    },
+    "unknownKind": "No sabemos qué tipo de documento es. Dínoslo y buscamos sus datos.",
+    "partial": "Hemos leído las primeras {read} páginas de {pages}. Comprueba el resto.",
+    "chooseKind": "Léelo como:",
+    "kinds": {
+      "certificate": "Certificado",
+      "contract": "Contrato",
+      "policy": "Política"
+    },
+    "measure": "Medida relacionada: {control}.",
+    "ours": "El certificado es de {name}, no de un proveedor. Si quieres usarlo como prueba, súbelo como evidencia de la medida que cubre.",
+    "onPage": "Página {page}: «{quote}»",
+    "inText": "En el texto: «{quote}»",
+    "calculated": "Fecha calculada. {source}",
+    "edited": "Lo has cambiado. El documento dice: {value}",
+    "several": "El documento da varios valores. Elige el correcto:",
+    "notFound": "No lo hemos encontrado en el documento.",
+    "supplierTitle": "De qué proveedor es",
+    "namesKnown": "El documento nombra a «{name}», que está en tu registro.",
+    "namesUnknown": "El documento nombra a «{name}». Elige de qué proveedor es o regístralo.",
+    "namesNobody": "No hemos encontrado el nombre del proveedor en el documento.",
+    "anotherSupplier": "El documento parece de «{name}», no del proveedor que tenías abierto.",
+    "newSupplier": "Registrar un proveedor nuevo",
+    "review": {
+      "certificate": "Revisa el certificado",
+      "contract": "Revisa el contrato",
+      "policy": "Revisa la aprobación"
+    },
+    "reviewHelp": "Debajo de cada dato están las palabras del documento de las que sale.",
+    "termsHelp": "{count, plural, =0 {No hemos reconocido ninguna cláusula. Marca las que el contrato recoge.} one {Hemos reconocido # cláusula. Marca las que falten y desmarca las que no recoja.} other {Hemos reconocido # cláusulas. Marca las que falten y desmarca las que no recoja.}}",
+    "confirmSupplier": "Añadir a {supplier}",
+    "confirmPolicy": "Registrar la aprobación",
+    "whichPolicy": "Política del registro",
+    "newPolicy": "Política nueva",
+    "hash": "La aprobación guardará la huella SHA-256 del documento leído: {hash}",
+    "doneTitle": "Registrado",
+    "added": "{supplier} ya tiene registrado «{title}».",
+    "approved": "Se ha registrado la versión {version} de «{title}» como aprobada.",
+    "openSupplier": "Ver {supplier}",
+    "openPolicies": "Ver las políticas",
+    "another": "Leer otro documento",
+    "otherKind": "¿Es otra cosa? Léelo como:",
+    "names": "El documento nombra a «{name}»."
   }
 }

@@ -645,6 +645,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/document-readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read
+         * @description Propose what a certificate, a contract or a policy says. Records nothing in a register.
+         */
+        post: operations["read_api_v1_orgs__org_id__document_readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/evidence/{evidence_id}/file": {
         parameters: {
             query?: never;
@@ -2390,6 +2410,20 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Candidate */
+        Candidate: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "stated" | "calculated";
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string;
+            /** Value */
+            value: string;
+        };
         /** CheckDetail */
         CheckDetail: {
             /** Check Id */
@@ -2811,6 +2845,24 @@ export interface components {
         };
         /** @enum {string} */
         DocumentKind: "contract" | "certificate";
+        /** DocumentReadingOut */
+        DocumentReadingOut: {
+            control: components["schemas"]["ReadingControl"] | null;
+            fields: components["schemas"]["ReadingFields"];
+            /** Kind */
+            kind: ("certificate" | "contract" | "policy") | null;
+            /** Ours */
+            ours: boolean;
+            /** Pages */
+            pages: number;
+            /** Pages Read */
+            pages_read: number;
+            /** Sha256 */
+            sha256: string;
+            supplier: components["schemas"]["ReadingSupplier"] | null;
+            /** Terms */
+            terms: components["schemas"]["ReadingTerm"][];
+        };
         /** Done */
         Done: {
             /** Access Reviews Closed */
@@ -3115,6 +3167,15 @@ export interface components {
             extensions: string[];
             /** Max Bytes */
             max_bytes: number;
+        };
+        /**
+         * Finding
+         * @description One value, or several that a person tells apart, or nothing.
+         */
+        Finding: {
+            /** Options */
+            options: components["schemas"]["Candidate"][];
+            value: components["schemas"]["Candidate"] | null;
         };
         /** FindingOut */
         FindingOut: {
@@ -4285,6 +4346,96 @@ export interface components {
             impact: string;
             /** Incident Class */
             incident_class: string;
+        };
+        /**
+         * ReadingControl
+         * @description The common control where the register it belongs to leaves its evidence.
+         */
+        ReadingControl: {
+            /** Key */
+            key: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /**
+         * ReadingFields
+         * @description What a kind of document does not have stays empty.
+         */
+        ReadingFields: {
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            approved_on: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            approver: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            expires_on: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            issuer: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            party: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            scope: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            starts_on: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            title: components["schemas"]["Finding"];
+            /**
+             * @default {
+             *       "options": []
+             *     }
+             */
+            version: components["schemas"]["Finding"];
+        };
+        /** ReadingSupplier */
+        ReadingSupplier: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** ReadingTerm */
+        ReadingTerm: {
+            /** Page */
+            page: number | null;
+            /** Quote */
+            quote: string;
+            term: components["schemas"]["Term"];
         };
         RecordedKind: components["schemas"]["UpdateKind"] | "rated";
         /** @enum {string} */
@@ -6629,6 +6780,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_orgs__org_id__document_readings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @enum {string} */
+                    kind?: "certificate" | "contract" | "policy";
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentReadingOut"];
                 };
             };
             /** @description Validation Error */
