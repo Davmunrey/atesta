@@ -37,8 +37,8 @@ function words(value: unknown): number {
 }
 
 // Amendment A6: the story and the buyer's questions need more words than A3's 260.
-it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 580 words, product views excluded", (_, messages) => {
-  expect(words(messages.landing)).toBeLessThanOrEqual(580);
+it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 630 words, product views excluded", (_, messages) => {
+  expect(words(messages.landing)).toBeLessThanOrEqual(630);
   expect(words(messages.landing)).toBeGreaterThan(300);
 });
 
@@ -158,6 +158,13 @@ it("shows the ENS incident duty, art. 33.7 of RD 311/2022, with no invented dead
   expect(view.textContent).toContain("INCIBE-CERT");
   expect(view.textContent).not.toMatch(/NIS2|2022\/2555|Vence|\b\d+ ?h\b/);
   expect(view.querySelector(".li-bar, .li-clock")).toBeNull();
+});
+
+it("says how the trial works and gives no price, which is the owner's to set (L6)", () => {
+  for (const m of [es, en]) {
+    expect(m.landing.questions.cost.a).toMatch(/14/);
+    expect(JSON.stringify(m.landing)).not.toMatch(/€|EUR|\$\d/);
+  }
 });
 
 it("closes by saying what happens after writing to us", () => {

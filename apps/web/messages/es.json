@@ -193,6 +193,10 @@
         "q": "¿Quién ha revisado el contenido?",
         "a": "El texto de las medidas es el del BOE. La mayoría de las correspondencias entre medidas y controles son un borrador, pendiente de revisión por un especialista en el ENS."
       },
+      "cost": {
+        "q": "¿Cuánto cuesta y qué pasa después de la prueba?",
+        "a": "El precio depende de tu categoría y te lo damos en la llamada. La prueba dura 14 días con todo el acceso. Si después no contratas, puedes seguir leyendo y exportando lo tuyo, pero no añadir ni cambiar nada."
+      },
       "today": {
         "q": "¿Puedo usarlo hoy?",
         "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos en una llamada, con datos de ejemplo."
@@ -2387,6 +2391,7 @@
   "consultoras": {
     "title": "El ENS de varios clientes, <hl>desde una sola cuenta</hl>",
     "sub": "Para consultoras y equipos de TI que preparan el ENS de varias empresas: entras con un solo usuario, cada cliente es una organización separada y la cartera muestra qué cliente tiene tareas vencidas.",
+    "example": "Ver una cartera de ejemplo",
     "how": "Cómo se trabaja con varios clientes",
     "p1": {
       "title": "Cada cliente, aislado",

@@ -12,7 +12,7 @@ import { Story } from "./story";
 import { CATEGORIES, type CategoryIndex } from "./story-parts";
 import { SampleLabelled } from "./view-frame";
 
-const QUESTIONS = ["certify", "category", "decide", "connect", "review", "today"] as const;
+const QUESTIONS = ["certify", "category", "decide", "connect", "review", "cost", "today"] as const;
 
 /**
  * The public landing (landing-legal spec; amendment A6, issue 588): the story of the 73 measures,

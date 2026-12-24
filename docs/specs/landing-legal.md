@@ -389,7 +389,9 @@ L5's display face on public pages, and A3's 260-word budget for the landing. The
 - [ ] **Measure:** the official text beside the sample self-assessment (L7).
 - [ ] **Progress:** a sample record whose counts add up to 73, labelled "Datos de ejemplo".
 - [ ] **After the story:** the audit cycle (art. 31.1, at least every two years), the framework
-      mapping table (A4), six questions, and the close.
+      mapping table (A4), seven questions, and the close. The
+      cost question gives no price (owner's decision, L6); it states the 14-day trial and the
+      read-only access after it (operator-portal spec, owner answer 1).
 
 **Persuasion without deception**
 - [ ] **Used:** a concrete loss (the tender's deadline), a choice the visitor makes, visible progress,
@@ -397,7 +399,7 @@ L5's display face on public pages, and A3's 260-word budget for the landing. The
 - [ ] **Not used:** testimonials, logos, invented figures, countdowns, scarcity, or a price.
 - [ ] **Said on the page:** Atesta does not certify; connections are "Próximamente"; most mappings
       are drafts pending an ENS specialist's review; the product is not open to the public yet.
-- [ ] **Copy budget:** at most 580 words, product views excluded (unit test).
+- [ ] **Copy budget:** at most 630 words, product views excluded (unit test).
 
 **Motion**
 - [ ] **Scroll drives it:** a sticky stage follows the page's own scroll. No scroll-jacking, no
