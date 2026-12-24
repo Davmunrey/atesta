@@ -556,7 +556,8 @@
     "states": {
       "template": "Preparation template",
       "partial": "Normative content under review",
-      "complete": "Content prepared, publication pending"
+      "complete": "Content prepared, publication pending",
+      "reference": "Identifiers of the standard with Atesta guides"
     },
     "disabled": "Automatic scoring is disabled while the content is under review. Your self-assessment is still recorded and can be exported.",
     "navigate": "Preparation contents",
@@ -577,7 +578,9 @@
     "manual": "Documentary review",
     "technical": "Technical configuration",
     "candidateChecks": "Candidate checks, no observation",
-    "officialTextOwn": "Read the full official text"
+    "officialTextOwn": "Read the full official text",
+    "ownGuide": "Atesta guide",
+    "ownGuideNote": "Title and guide written by Atesta. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
     "show": "View evidence",
@@ -888,7 +891,10 @@
       "df": "Final provision {n}",
       "dt": "Transitional provision",
       "dd": "Repealing provision"
-    }
+    },
+    "summaryReference": "{covered, plural, one {# part with Atesta guides} other {# parts with Atesta guides}} and {excluded, plural, one {# excluded with its reason} other {# excluded with their reasons}}.",
+    "helpReference": "Every part of the standard appears here: either with an Atesta guide for each reference, or with the reason it has none. The text of the standard is not stored.",
+    "coveredReference": "{count, plural, one {# reference with a guide} other {# references with a guide}}"
   },
   "settings": {
     "title": "{org} settings",
