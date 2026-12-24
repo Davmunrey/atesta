@@ -6,7 +6,7 @@ export const dossier = {
     counts: { key: "synthetic_alpha", name: "Synthetic", total: 3, assessed: 1, implemented: 1, partial: 0, not_implemented: 0, not_applicable: 0,
       has_axes: false, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: null },
     review: null,
-    routines: { policies_due: 0, policies_unapproved: 1, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0 },
+    routines: { policies_due: 0, policies_unapproved: 1, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0 },
   },
   applicability: [{ code: "m.cat", title_es: "Medida sintética con un título bastante largo para comprobar el ajuste", decision: "applies", decided_by_person: true,
     rule: null, level: null, justification: "Aplica a todos los sistemas del alcance declarado por la organización.", implementation: "implemented" }],
@@ -14,5 +14,6 @@ export const dossier = {
     controls: [{ key: "ctl.paper", title_es: "Política", title_en: "Policy", manual: true, observed_status: "manual", review: null,
       evidence: [{ title: "Política de seguridad", statement: "Aprobada por el comité.", reference_url: "https://intranet.example.test/politicas/seguridad-de-la-informacion-v2.pdf",
         collected_at: "2026-11-22T08:00:00Z", source_type: "user" }] }] }],
-  routines: { policies: [], access_reviews: [], trainings: [], incidents: [] },
+  routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Proveedor de nube con un nombre bastante largo", service: "Alojamiento", criticality: "critical",
+    contracts: 1, certificates: 0, expired: 1, last_review: null, next_review_on: null }] },
 };
