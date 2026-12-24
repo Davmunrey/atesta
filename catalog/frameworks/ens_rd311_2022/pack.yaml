@@ -305,6 +305,49 @@ attributes:
       mp.info.6: {section: '5.13', page: 15}
     reviewed_by: David Muñoz
     reviewed_on: 2026-11-23
+  # Maturity scale and incident file (status-report-exchange spec, issues 541 and 542). The scale,
+  # the level per category and the 95 threshold are CCN-STIC 824's; level names are Atesta's
+  # summary. Incident classes and impacts are printed in CCN-STIC 844, Annex III, which asks for an
+  # exact match: both kinds of dash are the annex's. Candidates until reviewed. See SOURCES.md.
+  maturity_scale:
+    category_axis: categoría
+    levels:
+    - {key: L0, points: 0, es: Inexistente, en: Nonexistent}
+    - {key: L1, points: 10, es: Inicial, en: Initial}
+    - {key: L2, points: 50, es: Reproducible pero intuitivo, en: Repeatable but intuitive}
+    - {key: L3, points: 80, es: Proceso definido, en: Defined process}
+    - {key: L4, points: 90, es: Gestionado y medible, en: Managed and measurable}
+    - {key: L5, points: 100, es: Optimizado, en: Optimised}
+    required_by_category: {BÁSICA: L2, MEDIA: L3, ALTA: L4}
+    compliance_target: 95
+    refs:
+    - {guide: CCN-STIC 824, edition: 2020-05, section: '2.1', page: 8}
+    - {guide: CCN-STIC 824, edition: 2020-05, section: '14.2', page: 38}
+    reviewed_by: null
+  incident_exchange:
+    platform: INES
+    classification_guide: CCN-STIC 817
+    classes:
+    - Código dañino
+    - Compromiso de información
+    - Contenido abusivo
+    - Disponibilidad
+    - Fraude
+    - Intrusiones
+    - Política de seguridad
+    - Obtención de información
+    - Otros
+    impacts:
+    - I0 – Irrelevante
+    - I1 – Bajo
+    - I2 – Medio
+    - I3 – Alto
+    - I4 - Muy Alto
+    - I5 - Crítico
+    refused_names: [SATINET, SATSARA]
+    refs:
+    - {guide: CCN-STIC 844, edition: 2018-10, section: Anexo III, page: 1}
+    reviewed_by: null
   term_labels:
     - term: categoría
       es: Categoría del sistema

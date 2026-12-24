@@ -172,3 +172,17 @@ are dropped.
   reproduced. `category_by_level` follows RD 311/2022 Annex I section 4, which the guide quotes
   on page 4.
 - **Review:** `reviewed_by: null`; a candidate until the owner signs.
+
+## Maturity scale and incident file (issues 541 and 542)
+
+Candidates, read on 2026-12-24 through a text rendering of the CCN's PDF files and pending review
+against the PDFs themselves. No hash of the PDFs was taken.
+
+- **`maturity_scale`:** [CCN-STIC 824](https://www.ccn-cert.cni.es/es/series-ccn-stic/800-guia-esquema-nacional-de-seguridad/542-ccn-stic-824-informaci%C3%B3n-del-estado-de-seguridad/file?format=html),
+  May 2020. Points per level: section 2.1, pages 8 and 9. Level per category: page 10. Indices and
+  the 95 threshold: sections 14.2.1 and 14.2.2, pages 38 to 40. The guide predates RD 311/2022.
+- **`incident_exchange`:** [CCN-STIC 844, Annex III](https://www.ccn-cert.cni.es/es/pdf/guias/series-ccn-stic/800-guia-esquema-nacional-de-seguridad/1813-ccn-stic-844-ines-anexo-iii/file?format=html),
+  October 2018, pages 1 and 2. Classes and impacts are verbatim because the annex asks for an exact
+  match. It prints an en dash in I0 to I3 and a hyphen in I4 and I5; the pack keeps both.
+- **Not in the pack:** the XML that PILAR generates for INES. CCN-STIC 844 (May 2020), section 8,
+  says that it exists and does not give its structure.
