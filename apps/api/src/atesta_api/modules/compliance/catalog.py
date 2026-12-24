@@ -61,6 +61,7 @@ class Catalog:
             for field in ("guidance_es", "guidance_en"):
                 if requirement["attributes"][field] is None:
                     del requirement["attributes"][field]
+        content["metadata"]["attributes"] = pack.metadata.attributes.stored()
         payload = {
             "pack": content,
             "controls": [c.model_dump(mode="json") for c in self.used_controls(pack)],
@@ -141,6 +142,7 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
         _check_clocks(pack, codes)
         _check_profiles(pack, codes)
         _check_guide(pack, axes)
+        _check_maturity(pack, axes)
         if any(not any(c.manual for c in group) for group in mapped.values()):
             raise ValueError("candidate mappings must retain documentary review")
         catalog.packs.append(pack)
@@ -163,6 +165,16 @@ def _check_crosswalks(packs: list[Pack]) -> None:
                 raise ValueError(f"crosswalk to {other} must cover every requirement of {own}")
             if {c for row in crosswalk.rows for c in row.main + row.supporting} - codes[other]:
                 raise ValueError(f"crosswalk of {own} names an unknown reference of {other}")
+
+
+def _check_maturity(pack: Pack, axes: dict[str, dict[str, list[str]]]) -> None:
+    """A maturity scale requires a level for every category of a single-valued axis."""
+    scale = pack.metadata.attributes.maturity_scale
+    if scale is None:
+        return
+    axis = axes.get(scale.category_axis, {"keys": [], "levels": []})
+    if axis["keys"] or set(scale.required_by_category) != set(axis["levels"]):
+        raise ValueError(f"maturity scale must cover every category of {scale.category_axis}")
 
 
 def _check_guide(pack: Pack, axes: dict[str, dict[str, list[str]]]) -> None:

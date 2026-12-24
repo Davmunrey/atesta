@@ -29,7 +29,14 @@ SEND_HOUR = 8  # Europe/Madrid
 NOTICE_DAYS = (30, 7, 1)
 EVERYONE = frozenset({Role.OWNER, Role.ADMIN, Role.MEMBER})
 
-type DueKind = Literal["control_review", "policy_review", "access_review", "assignment"]
+type DueKind = Literal[
+    "control_review",
+    "policy_review",
+    "access_review",
+    "assignment",
+    "supplier_review",
+    "supplier_document",
+]
 
 
 @dataclass(frozen=True, slots=True)

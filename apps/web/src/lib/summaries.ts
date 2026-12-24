@@ -1,5 +1,6 @@
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { SupplierSummary } from "@/lib/api/suppliers";
 
 /**
  * Executive summaries for records pages (ui-polish spec): counts from the list the page already
@@ -30,6 +31,18 @@ export function incidentSummary(incidents: Pick<Incident, "closed_at" | "overdue
   const running = open.filter((i) => i.overdue === 0 && i.next_due_at);
   const nextDue = running.map((i) => i.next_due_at!).sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] ?? null;
   return { open: open.length, closed: incidents.length - open.length, overdue: open.filter((i) => i.overdue > 0).length, running: running.length, nextDue };
+}
+
+/** Suppliers that have not ended; `uncovered` are the critical ones with no contract in force. */
+export function supplierSummary(suppliers: SupplierSummary[], today: string) {
+  const active = suppliers.filter((s) => !s.ended_on);
+  return {
+    active: active.length,
+    unreviewed: active.filter((s) => !s.next_review_on).length,
+    overdue: active.filter((s) => s.next_review_on && s.next_review_on < today).length,
+    expired: active.reduce((n, s) => n + s.expired, 0),
+    uncovered: active.filter((s) => s.criticality === "critical" && s.contracts === 0).length,
+  };
 }
 
 export function tokenSummary(tokens: ApiToken[], now: Date) {

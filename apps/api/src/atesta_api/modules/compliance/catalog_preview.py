@@ -48,7 +48,7 @@ def import_preview(conn: Connection, catalog: Catalog) -> list[str]:
                         "key": metadata.id,
                         **metadata.model_dump(exclude={"id", "attributes"}),
                         "attributes": {
-                            **metadata.attributes.model_dump(mode="json"),
+                            **metadata.attributes.stored(),
                             "coverage": pack.coverage.model_dump(mode="json")
                             if pack.coverage
                             else None,

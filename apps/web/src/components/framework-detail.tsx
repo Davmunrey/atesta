@@ -69,7 +69,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
-        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} />
+        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} />
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
@@ -80,7 +80,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   </section>;
 }
 
-type ReviewContext = { orgId: string; frameworkKey: string; canReview: boolean; role?: Role; userId?: string };
+type ReviewContext = { orgId: string; frameworkKey: string; canReview: boolean; role?: Role; userId?: string; scale?: Register["maturity_scale"] };
 const assessmentFilters = ["all", "pending", "applies", "implemented", "not_applicable"] as const;
 type AssessmentFilter = typeof assessmentFilters[number];
 type Item = Register["items"][number];
@@ -165,7 +165,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
   return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen }} ref={row}
     state={<>{item ? <AssessmentBadge item={item} /> : null}
       {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>}
-    record={<>{item ? <AssessmentForm item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} /> : status}
+    record={<>{item ? <AssessmentForm item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale} /> : status}
       {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
       {crosswalks.map((crosswalk) => <CrosswalkRow key={crosswalk.framework_key} crosswalk={crosswalk} code={r.code} />)}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}

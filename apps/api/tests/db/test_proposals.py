@@ -3,6 +3,8 @@
 An agent proposes; only a person's confirmation records the assessment, as that person's.
 """
 
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -13,6 +15,7 @@ from .test_key_reads import agent_pack as agent_pack
 from .test_members import events, org_with, uid
 from .test_overview import overview_catalog as overview_catalog
 from .test_rbac import _add, _future
+from .test_status_report import SCALE
 
 
 def proposal(**changes: object) -> dict[str, object]:
@@ -187,3 +190,35 @@ def test_proposals_table_grants(superuser: Engine) -> None:
             )
         )
     assert grants == {"SELECT", "INSERT", "UPDATE"}
+
+
+def test_a_proposal_never_carries_or_erases_a_maturity_level(
+    client: TestClient, superuser: Engine, agent_pack: str
+) -> None:
+    """Only a person gives a level, and it outlives a proposal (status-report-exchange spec)."""
+    with superuser.begin() as conn:
+        conn.execute(
+            text("UPDATE frameworks SET attributes = CAST(:a AS jsonb) WHERE key = :k"),
+            {"k": agent_pack, "a": json.dumps({"maturity_scale": SCALE})},
+        )
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    key = make_key(client, org, owner, ["assessment:propose"])
+    assert _propose(client, key["token"], agent_pack, maturity="L2").status_code == 422
+    url = f"/api/v1/orgs/{org}/frameworks/{agent_pack}/register/m.one"
+    own = {
+        "applicability": "applies",
+        "implementation": "partially_implemented",
+        "regularly_reviewed": False,
+        "maturity": "L2",
+    }
+    assert client.post(url, json=own, headers=auth(owner)).status_code == 201
+    for changes, kept in (
+        ({}, "L2"),
+        ({"applicability": "not_applicable", "justification": "Sin sistemas."}, None),
+    ):
+        proposed = _propose(client, key["token"], agent_pack, **changes)
+        assert proposed.status_code == 201, proposed.text
+        confirmed = _decide(client, org, owner, agent_pack, proposed.json()["id"], "confirm")
+        assert confirmed.status_code == 201, confirmed.text
+        assert confirmed.json()["maturity"] == kept

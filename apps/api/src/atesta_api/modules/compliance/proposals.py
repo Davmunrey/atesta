@@ -25,6 +25,7 @@ from atesta_api.modules.compliance.register import (
     _framework,
     check_assessment,
     may_assess,
+    recorded_maturity,
     requirement_of,
     write_assessment,
 )
@@ -51,6 +52,7 @@ Assessor = Annotated[Member, Depends(require_role(Role.MEMBER))]
 
 
 class ProposalIn(AssessmentIn):
+    maturity: None = None  # a person gives the level, never an agent (ADR-005)
     rationale: str  # why the agent proposes it; a person reads it before deciding
 
     @field_validator("rationale")
@@ -94,7 +96,7 @@ def propose(
     framework = framework_for_key(session, org, framework_key)
     requirement = requirement_of(session, framework_key, code)
     check_assessment(session, org, framework, requirement, body)
-    values = body.model_dump()
+    values = body.model_dump(exclude={"maturity"})
     values["evidence_statement_ids"] = sorted(set(body.evidence_statement_ids))
     statement = (
         insert(AssessmentProposal)
@@ -195,12 +197,15 @@ def _decide(
 def confirm(
     framework_key: str, proposal_id: uuid.UUID, member: Assessor, session: DbSession
 ) -> AssessmentOut:
-    """The person's assessment, exactly as proposed; checked again against today's rules."""
+    """The person's assessment, as proposed; checked again against today's rules. The maturity
+    level a person already gave the measure stays."""
     row = _pending(session, member, framework_key, proposal_id)
     org = member.organization_id
     framework = _framework(session, framework_key)
     requirement = requirement_of(session, framework_key, row.requirement_code)
     body = AssessmentIn.model_validate(row, from_attributes=True)
+    if body.applicability == "applies":
+        body.maturity = recorded_maturity(session, org, framework, row.requirement_code)
     differs = check_assessment(session, org, framework, requirement, body)
     assessment = write_assessment(
         session, org, requirement, body, member.user_id, differs, from_proposal=True

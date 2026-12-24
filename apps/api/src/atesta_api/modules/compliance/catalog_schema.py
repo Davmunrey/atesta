@@ -2,7 +2,7 @@
 
 import datetime
 from datetime import date
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import (
@@ -275,6 +275,66 @@ class IncidentCriterion(Content):
         return self
 
 
+class MaturityLevel(Content):
+    """One step of a maturity scale. The names are Atesta's summary of the guide's levels."""
+
+    key: Annotated[str, StringConstraints(pattern=r"^[A-Z0-9]{1,10}$")]
+    points: Annotated[int, Field(ge=0, le=100)]
+    es: Text
+    en: Text
+
+
+class Reviewable(Content):
+    """Content taken from a guide: a candidate until a named person reviews it."""
+
+    refs: list[GuideReference] = Field(min_length=1)
+    reviewed_by: Text | None
+    reviewed_on: date | None = None
+
+    @model_validator(mode="after")
+    def signed(self) -> Self:
+        if (self.reviewed_by is None) != (self.reviewed_on is None):
+            raise ValueError("a review needs the reviewer and the review date")
+        return self
+
+
+class MaturityScale(Reviewable):
+    """The maturity levels a person may give a measure, and what each category requires
+    (status-report-exchange spec)."""
+
+    category_axis: Text
+    levels: list[MaturityLevel] = Field(min_length=2)  # lowest first
+    required_by_category: dict[str, Text]
+    compliance_target: Annotated[int, Field(ge=1, le=100)]
+
+    @model_validator(mode="after")
+    def ordered(self) -> Self:
+        points = {level.key: level.points for level in self.levels}
+        values = [level.points for level in self.levels]
+        if len(points) != len(self.levels) or values != sorted(set(values)):
+            raise ValueError("maturity levels are distinct and go from fewest points to most")
+        if any(points.get(key, 0) == 0 for key in self.required_by_category.values()):
+            raise ValueError("a category requires a declared maturity level worth points")
+        return self
+
+
+class IncidentExchange(Reviewable):
+    """The classes and impact levels of a guide's yearly incident file, verbatim
+    (status-report-exchange spec)."""
+
+    platform: Text  # where the organization imports the file
+    classification_guide: Text  # the guide that defines the classes and impacts
+    classes: list[Text] = Field(min_length=1)
+    impacts: list[Text] = Field(min_length=1)
+    refused_names: list[Text] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def distinct(self) -> Self:
+        if any(len(set(v)) != len(v) for v in (self.classes, self.impacts)):
+            raise ValueError("incident classes and impacts are listed once")
+        return self
+
+
 class PackContext(Content):
     # `reference`: identifiers of a licensed standard with Atesta's own guides, no official text.
     content_state: Literal["template", "reference", "partial", "complete"]
@@ -298,6 +358,15 @@ class PackContext(Content):
     scope_profiles: list[ScopeProfile] = Field(default_factory=list)
     scope_guide: ScopeGuide | None = None
     incident_criteria: list[IncidentCriterion] = Field(default_factory=list)
+    maturity_scale: MaturityScale | None = None
+    incident_exchange: IncidentExchange | None = None
+
+    def stored(self) -> dict[str, Any]:
+        """The content as fingerprinted and stored. A pack without the fields that came later
+        keeps the content it had, so it stays importable under the same version."""
+        later = {"maturity_scale", "incident_exchange"}
+        absent = {name for name in later if getattr(self, name) is None}
+        return self.model_dump(mode="json", exclude=absent)
 
 
 class PackMetadata(Content):
