@@ -87,7 +87,8 @@ SETTINGS: EntraSettings = _SETTINGS
 
 def jwks() -> dict[str, Any]:
     public = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(KEY.public_key()))
-    return {"keys": [{**public, "kid": "k1", "use": "sig", "alg": "RS256"}]}
+    issuer = f"{AUTHORITY}/{{tenantid}}/v2.0"  # as Microsoft publishes its multi-tenant keys
+    return {"keys": [{**public, "kid": "k1", "use": "sig", "alg": "RS256", "issuer": issuer}]}
 
 
 def token(key: Any = KEY, kid: str = "k1", **overrides: Any) -> str:

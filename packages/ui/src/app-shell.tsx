@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { Announcer } from "./announcer";
 import { BrandMark } from "./brand-mark";
+import { focusIsLost } from "./focus";
 import { Icon, type IconName } from "./icons";
+import { LocaleSwitcher } from "./locale-switcher";
 
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
 export type NavGroup = { group: string; items: NavItem[] };
@@ -46,6 +50,31 @@ export function AppShell({ home, label, nav, navLabel, current, topbar, end, not
   const [drawer, setDrawer] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const navId = useId();
+  const main = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+  const shownPath = useRef(pathname);
+  const section = nav?.flatMap((g) => g.items).find((i) => i.key === current)?.label;
+  const name = brand("name");
+  // The tab, the history entry and what a screen reader says on arrival: the page's heading, or its
+  // menu entry while it loads. Next writes its static title again after each navigation, so this
+  // watches the head as well as the page.
+  useEffect(() => {
+    const write = () => {
+      const heading = main.current?.querySelector("h1")?.textContent || section;
+      // Spaces as document.title reads them back: with two together it would never match, and this would not end.
+      const title = (heading ? `${heading} · ${name}` : name).replace(/\s+/g, " ").trim();
+      if (document.title !== title) document.title = title;
+    };
+    write();
+    const observer = new MutationObserver(write);
+    for (const node of [document.head, main.current!]) observer.observe(node, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
+  }, [pathname, section, name]);
+  useEffect(() => { // the link that was followed is gone: go on from the new page, not from the top bar
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    if (focusIsLost()) main.current?.focus({ preventScroll: true });
+  }, [pathname]);
   const closeDrawer = () => { setDrawer(false); menuButton.current?.focus(); };
   const expanded = desktop ? !collapsed : drawer;
   return <div className="console" data-nav={nav ? (collapsed ? "collapsed" : "expanded") : "none"} data-drawer={drawer ? "open" : "closed"}>
@@ -69,10 +98,11 @@ export function AppShell({ home, label, nav, navLabel, current, topbar, end, not
       {drawer && !desktop ? <div className="drawer-scrim" aria-hidden="true" onClick={closeDrawer} /> : null}
       <div className="console-main">
         {notices}
-        <main id="main-content" tabIndex={-1} className="console-page">{children}</main>
+        <main ref={main} id="main-content" tabIndex={-1} className="console-page">{children}</main>
         {footer}
       </div>
     </div>
+    <Announcer />
   </div>;
 }
 
@@ -104,6 +134,8 @@ export function AccountMenu({ email, signOutHref, children }: { email: string; s
     <div id={id} popover="auto" className="account-menu" aria-label={t("account")}>
       <p className="account-email"><span className="text-muted">{t("signedInLabel")}</span> <strong>{email}</strong></p>
       {children}
+      {/* On a phone the bar has no room for the language switch (console-redesign spec). */}
+      <div className="account-locale"><LocaleSwitcher /></div>
       <a href={signOutHref} className="account-signout">{t("signOut")}</a>
     </div>
   </>;

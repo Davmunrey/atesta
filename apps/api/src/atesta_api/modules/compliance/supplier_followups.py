@@ -21,7 +21,7 @@ from atesta_api.modules.compliance.corrective import (
     ActionPlanIn,
     ActionStatus,
     ActionUpdateOut,
-    _check_owner,
+    check_owner,
 )
 from atesta_api.modules.compliance.models import (
     SupplierAssessment,
@@ -216,7 +216,7 @@ def create_followup(
     org = member.organization_id
     _active_row(session, org, supplier_id)
     _check_origin(session, org, supplier_id, body)
-    _check_owner(session, org, body.owner_user_id)
+    check_owner(session, org, body.owner_user_id)
     row = SupplierFollowup(
         organization_id=org,
         supplier_id=supplier_id,
@@ -244,7 +244,7 @@ def plan_followup(
     if now.status != "open":
         raise _error(409, "compliance.followup_closed")
     if body.owner_user_id != now.owner_user_id:  # someone who left may stay named
-        _check_owner(session, member.organization_id, body.owner_user_id)
+        check_owner(session, member.organization_id, body.owner_user_id)
     return _write(session, member, supplier_id, followup_id, "planned", status="open", plan=body)
 
 

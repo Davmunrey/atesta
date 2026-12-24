@@ -199,6 +199,51 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "continuity_approvals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_service_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_services",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_tests",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "control_regressions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "control_reviews",
    "tenant_isolation",
    "ALL",
@@ -290,6 +335,42 @@
   ],
   [
    "incidents",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "internal_audit_findings",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "internal_audit_reports",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "internal_audit_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "internal_audits",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -424,6 +505,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "policy_retirements",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "policy_texts",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "requirement_assessments",
    "tenant_isolation",
    "ALL",
@@ -434,6 +533,69 @@
   ],
   [
    "requirement_assignments",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_analyses",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_appetites",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_asset_revisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_evaluations",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_threat_revisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risks",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -674,6 +836,24 @@
    "public",
    "(cognito_sub = app_setting_text('app.subject'::text))",
    "(cognito_sub = app_setting_text('app.subject'::text))"
+  ],
+  [
+   "webhook_deliveries",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "webhook_endpoints",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ]
  ],
  "grants": [
@@ -750,10 +930,40 @@
    "INSERT,SELECT,UPDATE"
   ],
   [
+   "continuity_approvals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_service_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_services",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_tests",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "control_checks",
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "control_regressions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
   ],
   [
    "control_reviews",
@@ -829,6 +1039,30 @@
   ],
   [
    "incidents",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "internal_audit_findings",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "internal_audit_reports",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "internal_audit_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "internal_audits",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -912,6 +1146,18 @@
    "INSERT,SELECT"
   ],
   [
+   "policy_retirements",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "policy_texts",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "procrastinate_events",
    "",
    "atesta_app",
@@ -976,6 +1222,48 @@
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "risk_analyses",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "risk_appetites",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risk_asset_revisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risk_evaluations",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risk_threat_revisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risk_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risks",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "scan_check_results",
@@ -1093,6 +1381,18 @@
   ],
   [
    "users",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "webhook_deliveries",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "webhook_endpoints",
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"

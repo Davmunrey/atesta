@@ -1,14 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 export type ApiToken = components["schemas"]["TokenOut"];
 export type Scope = components["schemas"]["TokenIn"]["scopes"][number];
 
 /** Scopes grouped as the create form shows them (api-keys-v2 spec); reads never imply writes. */
 export const SCOPES = {
-  read: ["compliance:read", "incidents:read"],
+  read: ["compliance:read", "evidence:read", "incidents:read", "routines:read", "reports:read", "scans:read", "activity:read"],
   write: ["evidence:write", "assessment:propose", "routines:write"],
 } as const satisfies Record<string, readonly Scope[]>;
 export const RATE_LIMITS = [10, 30, 60, 120, 300, 600] as const;

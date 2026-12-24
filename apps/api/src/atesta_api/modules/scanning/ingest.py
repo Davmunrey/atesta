@@ -27,6 +27,7 @@ from atesta_api.modules.notifications.api import queue_event
 from atesta_api.modules.scanning.error_codes import OUTPUT_INVALID, TENANT_MISMATCH
 from atesta_api.modules.scanning.expected import exclusions, expected_checks
 from atesta_api.modules.scanning.models import Finding, Scan, ScanCheckResult
+from atesta_api.modules.scanning.regressions import Comparison
 from atesta_api.modules.scanning.runners import MANIFEST_FILE, OCSF_FILE, ScanStore
 from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
@@ -136,6 +137,7 @@ def ingest_scan(
     except (FileNotFoundError, ManifestError, OcsfError, UnexpectedCheckError):
         return _reject(session, scan, OUTPUT_INVALID)
 
+    comparison = Comparison(session, scan)
     org, engine = scan.organization_id, ENGINE
     _insert(
         session,
@@ -185,6 +187,7 @@ def ingest_scan(
     status = "partial" if silent_services(results) else "succeeded"
     counts = {"expected_checks": scan.expected_checks, "evaluated_checks": scan.evaluated_checks}
     _finish(session, scan, status, counts)
+    comparison.finish()  # controls that stopped passing (control-regressions spec)
     defer(  # commits with the ingest
         session,
         SNAPSHOT_TASK,

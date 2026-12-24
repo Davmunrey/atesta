@@ -1,0 +1,223 @@
+mappings:
+- requirement_id: art.4
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_4
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of art.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_4
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_5
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_5
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_6
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_6
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_6
+  reviewed_by: null
+- requirement_id: art.7
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_7
+  reviewed_by: null
+- requirement_id: art.7
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of art.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_7
+  reviewed_by: null
+- requirement_id: art.8
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_8
+  reviewed_by: null
+- requirement_id: art.9
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_9
+  reviewed_by: null
+- requirement_id: art.9
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of art.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_9
+  reviewed_by: null
+- requirement_id: art.10
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_10
+  reviewed_by: null
+- requirement_id: art.10
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of art.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_10
+  reviewed_by: null
+- requirement_id: art.11
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_11
+  reviewed_by: null
+- requirement_id: art.11
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.11.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_11
+  reviewed_by: null
+- requirement_id: art.12
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.12. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_12
+  reviewed_by: null
+- requirement_id: art.12
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of art.12.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_12
+  reviewed_by: null
+- requirement_id: art.13
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_13
+  reviewed_by: null
+- requirement_id: art.13
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of art.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_13
+  reviewed_by: null
+- requirement_id: art.13
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.13.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_13
+  reviewed_by: null
+- requirement_id: art.15
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    art.15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_15
+  reviewed_by: null
+- requirement_id: art.15
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of art.15.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_15
+  reviewed_by: null
+- requirement_id: anx.1
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_I
+  reviewed_by: null
+- requirement_id: anx.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of anx.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_I
+  reviewed_by: null
+- requirement_id: anx.2
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_II
+  reviewed_by: null
+- requirement_id: anx.2
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of anx.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_II
+  reviewed_by: null
+- requirement_id: anx.3
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_III
+  reviewed_by: null
+- requirement_id: anx.3
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of anx.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_III
+  reviewed_by: null
+- requirement_id: anx.4
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_IV
+  reviewed_by: null
+- requirement_id: anx.5
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_V
+  reviewed_by: null
+- requirement_id: anx.5
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of anx.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_V
+  reviewed_by: null
+- requirement_id: anx.6
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VI
+  reviewed_by: null
+- requirement_id: anx.6
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of anx.6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VI
+  reviewed_by: null
+- requirement_id: anx.6
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of anx.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VI
+  reviewed_by: null
+- requirement_id: anx.7
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    anx.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VII
+  reviewed_by: null
+- requirement_id: anx.7
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of anx.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VII
+  reviewed_by: null

@@ -10,7 +10,12 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from atesta_api.modules.identity.api import InvalidTokenError, SessionCrypto, TokenSet
+from atesta_api.modules.identity.api import (
+    InvalidTokenError,
+    ProviderUnavailableError,
+    SessionCrypto,
+    TokenSet,
+)
 from atesta_operator.auth import CurrentStaff
 from atesta_operator.session import (
     ACCESS_COOKIE,
@@ -126,6 +131,20 @@ def test_a_bad_state_is_refused(client: TestClient, oauth: FakeStaffOAuth) -> No
     client.get("/auth/login", follow_redirects=False)
     done = client.get("/auth/callback", params={"code": "code-x", "state": "forged"})
     assert done.status_code == 400 and done.json() == {"detail": {"code": "auth.bad_state"}}
+
+
+def test_the_callback_during_a_provider_outage_is_a_503(
+    client: TestClient, oauth: FakeStaffOAuth, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def down(code: str, verifier: str) -> TokenSet:
+        raise ProviderUnavailableError
+
+    monkeypatch.setattr(oauth, "exchange_code", down)
+    login = client.get("/auth/login", follow_redirects=False)
+    state = parse_qs(urlsplit(login.headers["location"]).query)["state"][0]
+    done = client.get("/auth/callback", params={"code": "code-x", "state": state})
+    assert done.status_code == 503
+    assert done.json() == {"detail": {"code": "auth.provider_unavailable"}}
 
 
 def test_a_write_without_the_portal_origin_is_403(

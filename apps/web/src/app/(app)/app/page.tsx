@@ -9,8 +9,9 @@ import { Portfolio } from "@/components/portfolio";
 /** First login without memberships lands on the create form; otherwise, the portfolio. */
 export default function AppHome() {
   const t = useTranslations();
-  const { memberships } = useMe();
-  if (memberships.length === 0) return <CreateOrgForm />;
+  const me = useMe();
+  const { memberships } = me;
+  if (memberships.length === 0) return <CreateOrgForm account={me} />;
   return <Portfolio memberships={memberships}
     actions={<Link href="/app/new" className="dashboard-button action-link">{t("home.createAnother")}</Link>} />;
 }

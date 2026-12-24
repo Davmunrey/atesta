@@ -71,7 +71,7 @@ def notify_jobs(superuser: Engine, org: str) -> list[dict[str, str]]:
         return list(
             conn.execute(
                 text(
-                    "SELECT args FROM procrastinate_jobs WHERE task_name = 'notify_event'"
+                    "SELECT args FROM procrastinate_jobs WHERE task_name = 'atesta:notify_event'"
                     " AND args->>'organization_id' = :o"
                 ),
                 {"o": org},

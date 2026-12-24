@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "./use-mutation";
 import type { components } from "@/lib/api/schema";
 import type { ActionChange } from "./corrective-actions";
 import { api } from "./client";

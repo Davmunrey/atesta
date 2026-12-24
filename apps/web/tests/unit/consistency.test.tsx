@@ -37,7 +37,7 @@ it("draws every console badge from the one severity mapping", () => {
   expect(handmade).toEqual([]);
   // "Sin aprobar" looks the same everywhere: the policy badge and the home's task use one severity.
   expect(STATE_SEVERITY.policyUnapproved).toBe("missing");
-  expect(readFileSync(join(components, "readiness.tsx"), "utf8")).toContain('d.kind === "policy_unapproved" ? "missing"');
+  expect(readFileSync(join(components, "readiness.tsx"), "utf8")).toMatch(/NEVER_DONE = new Set\(\["policy_unapproved".*NEVER_DONE\.has\(d\.kind\) \? "missing"/s);
 });
 
 it("makes removing a member a button, confirmed with the danger action", async () => {

@@ -77,3 +77,11 @@ it("the API's refusal is shown in Spanish", async () => {
   fireEvent.click(ana.getByRole("button", { name: "Confirmar" }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/al menos un propietario/);
 });
+
+it("tells apart two members with the same email by how they sign in", async () => {
+  show("owner", { [`GET ${PATH}`]: [200, [MEMBERS[0], { ...MEMBERS[2], sign_in: "email" }, { ...MEMBERS[2], user_id: "u-cai-2", sign_in: "google" }]] });
+  const [plain, google] = (await screen.findAllByText("cai@example.com")).map((e) => within(e.closest("tr")!));
+  expect(plain!.queryByText("con Google")).toBeNull();
+  fireEvent.click(google!.getByRole("button", { name: "Quitar" }));
+  expect(google!.getByText("¿Quitar a cai@example.com (con Google) de la organización?")).toBeTruthy();
+});

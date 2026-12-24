@@ -8,7 +8,7 @@ import { AccountMenu, AppShell, type NavGroup, Notice, isDesktop, subscribeMedia
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -25,11 +25,17 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/training-campaign": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
   "/app/supplier": "/app/suppliers",
+  "/app/policy": "/app/policies",
+  "/app/audit": "/app/audits",
+  "/app/continuity-service": "/app/continuity",
+  "/app/risk": "/app/risks",
+  "/app/risk-analyses": "/app/risks",
+  "/app/risk-analysis": "/app/risks",
   "/app/supplier-questionnaires": "/app/suppliers",
   "/app/supplier-questionnaire": "/app/suppliers",
   "/app/supplier-assessment": "/app/suppliers",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
@@ -48,6 +54,9 @@ export function useSections(org: Membership | null): NavGroup[] {
       { key: "/app/training-campaigns", label: c("training"), href: orgTraining(id), icon: "training" as const },
       { key: "/app/incidents", label: c("incidents"), href: orgIncidents(id), icon: "incidents" as const },
       { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers" as const },
+      { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits" as const },
+      { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity" as const },
+      { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks" as const },
     ] },
     { group: c("groups.team"), items: [
       ...(isContributor(org.role) ? [{ key: "/app/members", label: t("members"), href: orgMembers(id), icon: "members" as const }] : []),
@@ -70,7 +79,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const a = useTranslations("app");
   const { memberships, email } = useMe();
   const pathname = usePathname();
-  const org = selectOrg(memberships, useSearchParams().get("org"));
+  const params = useSearchParams();
+  const org = selectOrg(memberships, params.get("org"));
+  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers") : DETAIL_PAGES[pathname] ?? pathname;
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.
@@ -79,7 +90,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const account = org && navigable && isContributor(org.role) ? org : null;
-  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={DETAIL_PAGES[pathname] ?? pathname}
+  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>
@@ -122,14 +133,14 @@ function Notices({ org }: { org: Membership }) {
   const trialRunning = trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
   const trialEnded = trial?.ended && trial.ends_at ? trial.ends_at : null;
   if (!org.access_expires_on && !org.closure_erase_after && !trialRunning && !trialEnded) return null;
-  return <div className="notices">
+  return <aside className="notices" aria-label={t("notices")}>
     {trialRunning ? <Notice>{t("trialEnds", { date: day(trialRunning) })}</Notice> : null}
     {trialEnded ? <Notice severity="overdue">{t("trialEnded", { date: day(trialEnded), email: legalEntity.email })}</Notice> : null}
     {org.access_expires_on ? <Notice>
       {t("auditorUntil", { date: format.dateTime(new Date(`${org.access_expires_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })}</Notice> : null}
     {org.closure_erase_after ? <Notice severity="overdue">
       {t("closing", { date: format.dateTime(new Date(org.closure_erase_after), { dateStyle: "long" }) })}</Notice> : null}
-  </div>;
+  </aside>;
 }
 
 type Result = { id: string; group: "pages" | "frameworks" | "measures"; label: string; detail?: string; href: string; lang?: string };

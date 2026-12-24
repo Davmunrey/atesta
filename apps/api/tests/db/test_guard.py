@@ -10,6 +10,9 @@ from sqlalchemy.engine import URL
 
 from .conftest import APP_PASSWORD, OPERATOR_PASSWORD
 
+# GRANT and ALTER ROLE reach every database of the server, so no other test may run meanwhile.
+pytestmark = pytest.mark.cluster_roles
+
 APP = "atesta_app"
 # name: (apply, undo, expected problems)
 MISCONFIGURATIONS: dict[str, tuple[str, str, tuple[str, ...]]] = {

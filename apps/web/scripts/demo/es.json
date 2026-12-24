@@ -269,5 +269,98 @@
         "answer_in_days": 10
       }
     }
+  ],
+  "audits": [
+    {
+      "plan": {
+        "title": "Altas, bajas y permisos de usuarios",
+        "scope": "Cuentas de Microsoft 365 y del ERP",
+        "criteria": "Política de seguridad de la información y medidas de control de acceso",
+        "auditor": "Consultora Ejemplo"
+      },
+      "planned_in_days": -20,
+      "findings": [
+        {
+          "kind": "minor",
+          "title": "Dos cuentas de antiguos empleados siguen activas",
+          "detail": "Listado de cuentas del ERP frente a las bajas del último trimestre.",
+          "action_in_days": 21
+        },
+        {
+          "kind": "observation",
+          "title": "Las altas se piden por correo",
+          "detail": "No hay un formulario común; se revisaron cinco altas."
+        }
+      ],
+      "report": {
+        "auditor": "Consultora Ejemplo",
+        "independence": "Es externa y no administra ningún sistema de la empresa.",
+        "conclusion": "El control de accesos se aplica. Falta cerrar las bajas en el ERP el mismo día."
+      }
+    },
+    {
+      "plan": {
+        "title": "Copias de seguridad y restauración",
+        "scope": "Servidor de archivos y ERP",
+        "criteria": "Política de copias de seguridad",
+        "auditor": ""
+      },
+      "planned_in_days": 25,
+      "findings": []
+    }
+  ],
+  "continuity": [
+    {
+      "service": {
+        "name": "ERP",
+        "purpose": "Pedidos, facturas y almacén",
+        "impact_4h": "low",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 2880,
+        "rto_minutes": 1440,
+        "rpo_minutes": 1440,
+        "depends_on": "Servidor de la oficina, copia diaria en la nube y proveedor de mantenimiento",
+        "leader": "Responsable de Sistemas",
+        "plan": "Restaurar la última copia en el servidor de reserva, comprobar el último pedido y avisar a ventas y almacén. Mientras tanto, los pedidos se toman en la hoja de contingencia.",
+        "review_months": 12,
+        "test_months": 6
+      },
+      "approval": {
+        "approver_name": "Dirección"
+      },
+      "tests": [
+        {
+          "days_ago": 40,
+          "kind": "restore",
+          "scenario": "Restauración de la copia de la noche anterior en el servidor de reserva",
+          "outcome": "with_problems",
+          "recovery_minutes": 1680,
+          "data_loss_minutes": 720,
+          "improvements": "Documentar la contraseña del servidor de reserva, que retrasó el arranque"
+        }
+      ]
+    },
+    {
+      "service": {
+        "name": "Correo electrónico",
+        "purpose": "Comunicación con clientes y proveedores",
+        "impact_4h": "moderate",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 1440,
+        "rto_minutes": 480,
+        "rpo_minutes": 60,
+        "depends_on": "Microsoft 365",
+        "leader": "Responsable de Sistemas",
+        "plan": "Avisar por teléfono a los clientes con pedidos abiertos y usar las cuentas de reserva hasta que el proveedor restablezca el servicio.",
+        "review_months": 12,
+        "test_months": 12
+      },
+      "approval": null,
+      "tests": []
+    }
   ]
 }

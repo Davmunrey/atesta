@@ -33,12 +33,23 @@ export const orgAccessReview = (orgId: string, id: string): string =>
   `/app/access-review?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 
 export const orgPolicies = (orgId: string): string => `/app/policies?org=${encodeURIComponent(orgId)}`;
+export const orgPolicy = (orgId: string, id: string): string =>
+  `/app/policy?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
+export const orgAudit = (orgId: string, id: string): string =>
+  `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
+export const orgContinuityService = (orgId: string, id: string): string =>
+  `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Where a spreadsheet comes in: a framework's self-assessment, or the suppliers without one. */
+export const orgImport = (orgId: string, framework?: string): string =>
+  `/app/import?org=${encodeURIComponent(orgId)}${framework ? `&framework=${encodeURIComponent(framework)}` : ""}`;
 export const orgQuestionnaires = (orgId: string): string => `/app/supplier-questionnaires?org=${encodeURIComponent(orgId)}`;
 /** The editor: of one questionnaire, or of a new one. */
 export const orgQuestionnaire = (orgId: string, id?: string): string =>
@@ -49,6 +60,12 @@ export const orgIncidents = (orgId: string): string => `/app/incidents?org=${enc
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 
+export const orgRisks = (orgId: string): string => `/app/risks?org=${encodeURIComponent(orgId)}`;
+export const orgRisk = (orgId: string, id: string): string => `/app/risk?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgRiskAnalyses = (orgId: string): string => `/app/risk-analyses?org=${encodeURIComponent(orgId)}`;
+export const orgRiskAnalysis = (orgId: string, id: string): string =>
+  `/app/risk-analysis?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+
 export const orgNotifications = (orgId: string): string => `/app/notifications?org=${encodeURIComponent(orgId)}`;
 export const orgConnections = (orgId: string): string => `/app/connections?org=${encodeURIComponent(orgId)}`;
 export const orgIntegrations = (orgId: string): string => `/app/integrations?org=${encodeURIComponent(orgId)}`;
@@ -58,3 +75,9 @@ export const orgReport = (orgId: string): string => `/app/report?org=${encodeURI
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
 
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;
+
+/** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
+export const ASSESS_HASH = "#assess";
+
+/** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
+export const ASSIGN_HASH = "#assign";

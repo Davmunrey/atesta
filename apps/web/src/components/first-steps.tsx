@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
-import { registerProgress, useRegister } from "@/lib/api/register-hooks";
+import { type Readiness, registerProgress, useRegister } from "@/lib/api/register-hooks";
 import { orgFramework } from "@/lib/org";
+import { leadFramework } from "./getting-started";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 
-/** The next step for the framework with the most requirements; nothing when no framework has any. */
-export function FirstSteps({ orgId, frameworks }: { orgId: string; frameworks: Framework[] }) {
-  const primary = [...frameworks].sort((a, b) => b.requirements - a.requirements)[0];
+/** The next step of the framework the checklist leads with (console-redesign spec), else of the one
+ *  with the most requirements; nothing when no framework has any. */
+export function FirstSteps({ orgId, frameworks, readiness = [] }: { orgId: string; frameworks: Framework[]; readiness?: Readiness[] }) {
+  const lead = leadFramework(readiness)?.key;
+  const primary = frameworks.find((f) => f.key === lead) ?? [...frameworks].sort((a, b) => b.requirements - a.requirements)[0];
   if (!primary || primary.requirements === 0) return null;
   return <Steps orgId={orgId} framework={primary} />;
 }

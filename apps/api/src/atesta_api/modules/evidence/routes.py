@@ -58,9 +58,19 @@ def list_evidence(
     limit: Annotated[int, Query(ge=1, le=50)] = 20,
     offset: Annotated[int, Query(ge=0, le=100000)] = 0,
 ) -> EvidencePage:
+    total, items = evidence_page(
+        session, member.organization_id, control_key, limit=limit, offset=offset
+    )
+    return EvidencePage(total=total, items=items, file_uploads=file_uploads(request))
+
+
+def evidence_page(
+    session: Session, org: uuid.UUID, control_key: str, *, limit: int, offset: int
+) -> tuple[int, list[EvidenceOut]]:
+    """How many a control has, and one page of them, newest first."""
     visible(session, control_key)
     linked = and_(
-        EvidenceControl.organization_id == member.organization_id,
+        EvidenceControl.organization_id == org,
         EvidenceControl.control_key == control_key,
     )
     total = session.scalar(select(func.count()).select_from(EvidenceControl).where(linked)) or 0
@@ -92,11 +102,7 @@ def list_evidence(
         .offset(offset)
         .limit(limit)
     )
-    return EvidencePage(
-        total=total,
-        items=[output(row, statement, scan) for row, statement, scan in rows],
-        file_uploads=file_uploads(request),
-    )
+    return total, [output(row, statement, scan) for row, statement, scan in rows]
 
 
 @router.post("", status_code=201)

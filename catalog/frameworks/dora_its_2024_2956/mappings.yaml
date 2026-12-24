@@ -1,0 +1,205 @@
+mappings:
+- requirement_id: art.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_2
+  reviewed_by: null
+- requirement_id: art.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_3
+  reviewed_by: null
+- requirement_id: art.3
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of art.3. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_3
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_4
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of art.4. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_4
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_5
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of art.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_5
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_6
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of art.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#art_6
+  reviewed_by: null
+- requirement_id: anx1.1
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.1
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of anx1.1. A
+    qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0101
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0101. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0101
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of anx1.b0101. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0102
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0102. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0102
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of anx1.b0102. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0103
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0103. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0103
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of anx1.b0103. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0201
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0201. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0202
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0202. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0203
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0203. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0301
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0301. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0302
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0302. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0303
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0303. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0401
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0401. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0401
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of anx1.b0401.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0501
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0501. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0502
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0502. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0601
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of anx1.b0601.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0601
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    anx1.b0601. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0601
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0601. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0701
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b0701. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0701
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of anx1.b0701.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b0701
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    anx1.b0701. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null
+- requirement_id: anx1.b9901
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of anx1.b9901. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2956#anx_I
+  reviewed_by: null

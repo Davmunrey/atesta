@@ -373,22 +373,73 @@ class SupplierDue:
 
 
 def supplier_dues(session: Session, org: uuid.UUID) -> list[SupplierDue]:
-    """Every date the register holds for suppliers that have not ended; callers pick the window."""
+    """Every date the register holds for suppliers that have not ended; callers pick the window.
+    Only the columns that carry a date: the portfolio asks this of every organization."""
+    profile = (
+        select(
+            SupplierVersion.supplier_id,
+            SupplierVersion.name,
+            SupplierVersion.review_months,
+            SupplierVersion.ended_on,
+        )
+        .where(SupplierVersion.organization_id == org)
+        .ext(distinct_on(SupplierVersion.supplier_id))
+        .order_by(
+            SupplierVersion.supplier_id,
+            SupplierVersion.recorded_at.desc(),
+            SupplierVersion.id.desc(),
+        )
+        .subquery()
+    )
+    review = (
+        select(SupplierReview.supplier_id, SupplierReview.reviewed_on)
+        .where(SupplierReview.organization_id == org)
+        .ext(distinct_on(SupplierReview.supplier_id))
+        .order_by(
+            SupplierReview.supplier_id,
+            SupplierReview.reviewed_on.desc(),
+            SupplierReview.recorded_at.desc(),
+            SupplierReview.id.desc(),
+        )
+        .subquery()
+    )
+    current = session.execute(
+        select(profile.c.supplier_id, profile.c.name, profile.c.review_months, review.c.reviewed_on)
+        .outerjoin(review, review.c.supplier_id == profile.c.supplier_id)
+        .where(profile.c.ended_on.is_(None))
+    ).all()
+    if not current:
+        return []
+    held: dict[uuid.UUID, list[tuple[uuid.UUID, str, date | None]]] = defaultdict(list)
+    for supplier_id, document_id, title, expires_on in session.execute(
+        select(
+            SupplierDocument.supplier_id,
+            SupplierDocument.id,
+            SupplierDocument.title,
+            SupplierDocument.expires_on,
+        )
+        .where(
+            SupplierDocument.organization_id == org,
+            SupplierDocument.withdrawn_at.is_(None),
+            SupplierDocument.expires_on.is_not(None),
+        )
+        .order_by(SupplierDocument.recorded_at.desc(), SupplierDocument.id)
+    ):
+        held[supplier_id].append((document_id, title, expires_on))
     out: list[SupplierDue] = []
     names: dict[uuid.UUID, str] = {}
-    for row in _rows(session, org):
-        name, supplier_id = row.profile.name, row.supplier.id
-        if row.profile.ended_on is not None:
-            continue
+    for supplier_id, name, months, reviewed_on in sorted(
+        current, key=lambda row: (row.name.casefold(), row.supplier_id)
+    ):
         names[supplier_id] = name
-        if row.next_review_on is None:
+        if reviewed_on is None:
             out.append(SupplierDue("supplier_unreviewed", supplier_id, name, None))
         else:
-            out.append(SupplierDue("supplier_review", supplier_id, name, row.next_review_on))
+            due_on = add_months(reviewed_on, months)
+            out.append(SupplierDue("supplier_review", supplier_id, name, due_on))
         out += [
-            SupplierDue("supplier_document", supplier_id, f"{d.title} ({name})", d.expires_on, d.id)
-            for d in row.documents
-            if d.withdrawn_at is None and d.expires_on is not None
+            SupplierDue("supplier_document", supplier_id, f"{title} ({name})", expires_on, held_id)
+            for held_id, title, expires_on in held[supplier_id]
         ]
     for state in assessment_states(session, org):
         a = state.assessment
@@ -427,7 +478,7 @@ class SupplierRiskView:
     gap_level: int
     gap_percent: float
     outdated: bool
-    evaluation_id: uuid.UUID
+    assessment_id: uuid.UUID
     evaluated_at: datetime
 
 
@@ -443,7 +494,7 @@ def supplier_risks(session: Session, org: uuid.UUID) -> list[SupplierRiskView]:
             gap_level=found.gap_level,
             gap_percent=found.gap_percent,
             outdated=found.exposure != row.exposure,
-            evaluation_id=found.id,
+            assessment_id=found.assessment_id,
             evaluated_at=found.recorded_at,
         )
         for row in _rows(session, org)
@@ -483,27 +534,48 @@ def _add_version(
     session.flush()
 
 
-@router.post("", status_code=201)
-def create_supplier(
-    body: SupplierIn,
-    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
-    session: DbSession,
-) -> SupplierOut:
-    org = member.organization_id
-    supplier = Supplier(organization_id=org, created_by=member.user_id)
+def record_new(session: Session, member: Member, body: SupplierIn) -> uuid.UUID:
+    """A supplier with its first version and its audit event; the import uses it too."""
+    supplier = Supplier(organization_id=member.organization_id, created_by=member.user_id)
     session.add(supplier)
     session.flush()
     _add_version(session, member, supplier.id, body)
     record(
         session,
-        organization_id=org,
+        organization_id=member.organization_id,
         action="supplier.created",
         target_type="supplier",
         target_id=str(supplier.id),
         actor_user_id=member.user_id,
         metadata={"criticality": body.criticality},
     )
-    return _out(session, org, supplier.id)
+    return supplier.id
+
+
+def record_change(session: Session, member: Member, row: _Row, body: SupplierIn) -> None:
+    """A new version and its audit event; nothing when the profile is the same."""
+    changed = [k for k in _PROFILE if getattr(row.profile, k) != getattr(body, k)]
+    if not changed:
+        return
+    _add_version(session, member, row.supplier.id, body)
+    record(
+        session,
+        organization_id=member.organization_id,
+        action="supplier.updated",
+        target_type="supplier",
+        target_id=str(row.supplier.id),
+        actor_user_id=member.user_id,
+        metadata={"fields": " ".join(changed)},
+    )
+
+
+@router.post("", status_code=201)
+def create_supplier(
+    body: SupplierIn,
+    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
+    session: DbSession,
+) -> SupplierOut:
+    return _out(session, member.organization_id, record_new(session, member, body))
 
 
 @router.put("/{supplier_id}")
@@ -515,19 +587,7 @@ def update_supplier(
 ) -> SupplierOut:
     """The whole profile, as a new version; saving without a change records nothing."""
     org = member.organization_id
-    current = _row(session, org, supplier_id).profile
-    changed = [k for k in _PROFILE if getattr(current, k) != getattr(body, k)]
-    if changed:
-        _add_version(session, member, supplier_id, body)
-        record(
-            session,
-            organization_id=org,
-            action="supplier.updated",
-            target_type="supplier",
-            target_id=str(supplier_id),
-            actor_user_id=member.user_id,
-            metadata={"fields": " ".join(changed)},
-        )
+    record_change(session, member, _row(session, org, supplier_id), body)
     return _out(session, org, supplier_id)
 
 

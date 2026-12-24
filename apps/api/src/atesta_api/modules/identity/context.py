@@ -18,7 +18,7 @@ class ContextReason(StrEnum):
     ORG_CREATION = "org_creation"
     JOB = "job"
     TRAINING_LINK = "training_link"  # ADR-012 amendment 4: a valid training link, no account
-    ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 13: a supplier's valid link
+    ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 14: a supplier's valid link
     API_TOKEN = "api_token"  # noqa: S105 - a context reason, not a secret (ADR-012 amendment 5)
     UNSUBSCRIBE_LINK = "unsubscribe_link"  # ADR-012 amendment 7: one-click unsubscribe, no session
 

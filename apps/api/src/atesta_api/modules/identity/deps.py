@@ -16,10 +16,12 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.identity.bff import (
     ACCESS_COOKIE,
     REFRESH_COOKIE,
+    BrowserSession,
     OAuthClient,
     SessionCrypto,
     SessionEndedError,
-    open_access,
+    company_providers,
+    open_session,
     store_tokens,
 )
 from atesta_api.modules.identity.cognito import (
@@ -30,6 +32,7 @@ from atesta_api.modules.identity.cognito import (
     TokenVerifier,
     UserInfo,
 )
+from atesta_api.modules.identity.company_sign_in import sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
     enter_org_context,
@@ -62,8 +65,8 @@ def get_identity_provider(request: Request) -> IdentityProvider:
 class Caller:
     user_id: uuid.UUID
     sub: str
-    access_token: str
-    profile_refreshed: bool
+    access_token: str  # empty for a Microsoft or Google session, which has none
+    profile_refreshed: bool  # the email is current: just read, or set by the sign-in itself
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,16 +99,38 @@ def upsert_user(session: Session, info: UserInfo) -> uuid.UUID:
 _WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
-def _cookie_token(request: Request, response: Response, verifier: TokenVerifier) -> str:
-    """Access token from the session cookie; one refresh when it has expired."""
-    crypto: SessionCrypto = request.app.state.session_crypto
+def _browser_session(request: Request) -> BrowserSession:
     try:
-        token, started = open_access(request, crypto)
+        return open_session(request, request.app.state.session_crypto)
     except InvalidTokenError:
         raise SessionEndedError from None
+
+
+def _company_caller(request: Request, session: Session, subject: str, started: float) -> Caller:
+    """A Microsoft or Google session (company-sign-in spec): over once the person signs out
+    anywhere, or once this environment stops offering the provider."""
+    if sign_in_method(subject) not in company_providers(request):
+        raise SessionEndedError
+    enter_user_context(session, subject)
+    row = session.execute(
+        select(User.id, User.sessions_ended_at).where(User.cognito_sub == subject)
+    ).one_or_none()
+    if row is None:
+        raise SessionEndedError
+    if row.sessions_ended_at is not None and started <= row.sessions_ended_at.timestamp():
+        raise SessionEndedError
+    enter_user_context(session, subject, row.id)
+    return Caller(row.id, subject, "", profile_refreshed=True)
+
+
+def _fresh_token(
+    request: Request, response: Response, verifier: TokenVerifier, browser: BrowserSession
+) -> str:
+    """The session's access token; one refresh when it has expired."""
+    crypto: SessionCrypto = request.app.state.session_crypto
     try:
-        verifier.verify(token)
-        return token
+        verifier.verify(browser.token)
+        return browser.token
     except ExpiredTokenError:
         pass
     except InvalidTokenError:
@@ -117,7 +142,7 @@ def _cookie_token(request: Request, response: Response, verifier: TokenVerifier)
         verifier.verify(tokens.access_token)
     except InvalidTokenError:
         raise SessionEndedError from None
-    store_tokens(response, crypto, tokens, started)
+    store_tokens(response, crypto, tokens, browser.started)
     return tokens.access_token
 
 
@@ -142,7 +167,10 @@ def authenticate(
         if credentials is not None:
             token = credentials.credentials
         else:
-            token = _cookie_token(request, response, verifier)
+            browser = _browser_session(request)
+            if browser.subject is not None:
+                return _company_caller(request, session, browser.subject, browser.started)
+            token = _fresh_token(request, response, verifier, browser)
         sub = verifier.verify(token).sub
     except InvalidTokenError:
         raise error(401, "auth.invalid_token") from None
@@ -164,6 +192,8 @@ def refresh_profile(
         info = provider.userinfo(access_token)
     except InvalidTokenError:
         raise error(401, "auth.invalid_token") from None
+    except ProviderUnavailableError:
+        raise error(503, "auth.provider_unavailable") from None
     if info.sub != sub:
         raise error(401, "auth.invalid_token")
     return upsert_user(session, info)

@@ -43,10 +43,12 @@ def install_evidence(app: FastAPI) -> None:
     from atesta_api.modules.evidence.files import router as files_router
     from atesta_api.modules.evidence.ingest import router as ingest_router
     from atesta_api.modules.evidence.routes import router
+    from atesta_api.modules.evidence.token_routes import token_router
 
     app.include_router(router)
     app.include_router(files_router)
     app.include_router(ingest_router)
+    app.include_router(token_router)
 
 
 def wire_evidence(app: FastAPI) -> None:
@@ -205,10 +207,12 @@ def record_attestation(
     reference_url: str | None = None,
     source_type: str = "user",
     source_id: uuid.UUID | None = None,
+    more_controls: Iterable[str] = (),
 ) -> uuid.UUID:
     """A statement written by a recorded routine (recorded-routines spec) or an API token
     (evidence-ingestion-api spec, source "api" naming the token). It is linked to the control
-    when the control is active in the catalog; the statement itself is always kept.
+    when the control is active in the catalog; the statement itself is always kept. A policy may
+    evidence several controls, so `more_controls` are linked under the same rule.
 
     A reference link that carries a credential is refused before anything is written (#256):
     callers validate their input, this is the last barrier."""
@@ -250,12 +254,13 @@ def record_attestation(
             reference_url=reference_url,
         )
     )
-    if control_is_active(session, control_key):
-        session.add(
-            EvidenceControl(
-                organization_id=organization_id, evidence_id=evidence_id, control_key=control_key
+    for key in dict.fromkeys((control_key, *more_controls)):
+        if control_is_active(session, key):
+            session.add(
+                EvidenceControl(
+                    organization_id=organization_id, evidence_id=evidence_id, control_key=key
+                )
             )
-        )
     session.flush()
     return evidence_id
 

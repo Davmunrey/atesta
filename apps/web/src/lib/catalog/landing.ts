@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { load } from "js-yaml";
+import { loadEnsCatalog } from "./ens";
 
 /**
  * The landing's catalog content (landing-legal amendment A4, issue 393), read at build time so no
@@ -13,7 +14,11 @@ export type Evidence = { es: string; en: string; ref: GuideRef };
 export type HeroMeasure = { code: string; title: string; section: string; source: string; paragraphs: string[]; level: string; rule: string; evidence: Evidence[] };
 export type MappingRow = { framework: string; id: string; reference: string; title_es: string; title_en: string | null; source: string };
 export type FrameworkMapping = { control: { id: string; title_es: string; title_en: string }; rows: MappingRow[] };
-export type LandingCatalog = { measure: HeroMeasure; mapping: FrameworkMapping };
+/** One of the 73 measures in the story (A6): its official group and whether the selection table names
+ *  it for BÁSICA, MEDIA and ALTA, counting every dimension at the category's own level. */
+export type StoryMeasure = { code: string; group: "org" | "op" | "mp"; applies: [boolean, boolean, boolean] };
+export type StoryCatalog = { measures: StoryMeasure[]; groups: { prefix: "org" | "op" | "mp"; title: string }[] };
+export type LandingCatalog = { measure: HeroMeasure; mapping: FrameworkMapping; story: StoryCatalog };
 
 /** The hero's measure: authentication, from reinforcement R8 (two factors from uncontrolled zones,
  *  such as the Internet) to its clause, which is highlighted. R8 applies at every level. */
@@ -56,6 +61,20 @@ function mapping(catalog: string): FrameworkMapping {
   return { control: { id: control.id, title_es: control.title_es, title_en: control.title_en }, rows };
 }
 
+/** The rules are the ones /ens prints: "n.a." means the table does not ask for the measure. */
+function story(catalog: string): StoryCatalog {
+  const { frameworks } = loadEnsCatalog(catalog);
+  const prefix = (value: string) => value as StoryMeasure["group"];
+  return {
+    groups: frameworks.map((f) => ({ prefix: prefix(f.prefix), title: f.title })),
+    measures: frameworks.flatMap((f) => f.groups.flatMap((g) => g.measures.map((m): StoryMeasure => {
+      if (m.rules.some((rule) => rule === "")) throw new Error(`${m.code}: the selection table has no rule for a category`);
+      const [basic, medium, high] = m.rules;
+      return { code: m.code, group: prefix(f.prefix), applies: [basic !== "n.a.", medium !== "n.a.", high !== "n.a."] };
+    }))),
+  };
+}
+
 export function loadLandingCatalog(catalog = join(process.cwd(), "../../catalog")): LandingCatalog {
-  return { measure: heroMeasure(catalog), mapping: mapping(catalog) };
+  return { measure: heroMeasure(catalog), mapping: mapping(catalog), story: story(catalog) };
 }

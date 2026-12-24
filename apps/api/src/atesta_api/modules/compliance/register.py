@@ -10,6 +10,7 @@ import csv
 import io
 import re
 import uuid
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
@@ -147,6 +148,14 @@ class ProfileOut(BaseModel):
 class AssignmentIn(BaseModel):
     owner_user_id: uuid.UUID | None  # None clears the owner
     due_on: date | None = None
+
+
+class AssignmentsIn(AssignmentIn):
+    requirement_codes: list[str] = Field(min_length=1, max_length=500)
+
+
+class AssignmentsOut(BaseModel):
+    assigned: int
 
 
 class AssignmentOut(BaseModel):
@@ -677,6 +686,46 @@ def record_assessment(
     return AssessmentOut.model_validate(row, from_attributes=True)
 
 
+def _assign(
+    session: Session, member: Member, framework_key: str, codes: list[str], body: AssignmentIn
+) -> list[RequirementAssignment]:
+    """One append-only row and one audit event per requirement, all or nothing."""
+    _framework(session, framework_key)
+    if not set(codes) <= {r.code for r in _requirements(session, framework_key)}:
+        raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
+    if body.owner_user_id is not None and not is_member(
+        session, member.organization_id, body.owner_user_id
+    ):
+        raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
+    rows = [
+        RequirementAssignment(
+            organization_id=member.organization_id,
+            framework_key=framework_key,
+            requirement_code=code,
+            owner_user_id=body.owner_user_id,
+            due_on=body.due_on,
+            assigned_by=member.user_id,
+        )
+        for code in codes
+    ]
+    session.add_all(rows)
+    session.flush()
+    for row in rows:
+        record(
+            session,
+            organization_id=member.organization_id,
+            action="requirement.assigned",
+            target_type="requirement",
+            target_id=f"{framework_key}:{row.requirement_code}",
+            actor_user_id=member.user_id,
+            metadata={
+                "has_owner": body.owner_user_id is not None,
+                "has_due": body.due_on is not None,
+            },
+        )
+    return rows
+
+
 @router.post("/register/{requirement_code}/assignment", status_code=201)
 def record_assignment(
     framework_key: str,
@@ -685,40 +734,31 @@ def record_assignment(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> AssignmentOut:
-    _framework(session, framework_key)
-    if requirement_code not in {r.code for r in _requirements(session, framework_key)}:
-        raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
-    if body.owner_user_id is not None and not is_member(
-        session, member.organization_id, body.owner_user_id
-    ):
-        raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
-    row = RequirementAssignment(
-        organization_id=member.organization_id,
-        framework_key=framework_key,
-        requirement_code=requirement_code,
-        owner_user_id=body.owner_user_id,
-        due_on=body.due_on,
-        assigned_by=member.user_id,
-    )
-    session.add(row)
-    session.flush()
+    [row] = _assign(session, member, framework_key, [requirement_code], body)
     session.refresh(row)
-    record(
-        session,
-        organization_id=member.organization_id,
-        action="requirement.assigned",
-        target_type="requirement",
-        target_id=f"{framework_key}:{requirement_code}",
-        actor_user_id=member.user_id,
-        metadata={"has_owner": body.owner_user_id is not None, "has_due": body.due_on is not None},
-    )
     return AssignmentOut.model_validate(row, from_attributes=True)
+
+
+@router.post("/assignments", status_code=201)
+def record_assignments(
+    framework_key: str,
+    body: AssignmentsIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> AssignmentsOut:
+    """Many requirements to one owner and due date, in one step (guided-work spec)."""
+    codes = list(dict.fromkeys(body.requirement_codes))
+    return AssignmentsOut(assigned=len(_assign(session, member, framework_key, codes, body)))
 
 
 @router.get("/register/history")
 def read_history(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[HistoryPoint]:
+    return progress(session, member.organization_id, framework_key)
+
+
+def progress(session: Session, org: uuid.UUID, framework_key: str) -> list[HistoryPoint]:
     _framework(session, framework_key)
     rows = session.execute(
         select(
@@ -727,7 +767,7 @@ def read_history(
             RequirementAssessment.applicability,
             RequirementAssessment.implementation,
         ).where(
-            RequirementAssessment.organization_id == member.organization_id,
+            RequirementAssessment.organization_id == org,
             RequirementAssessment.framework_key == framework_key,
         )
     ).all()
@@ -806,17 +846,28 @@ def list_reviews(
 
 
 def _statement(session: Session, member: Member, framework_key: str) -> ApplicabilityStatement:
-    statement = applicability_statement(session, member.organization_id, framework_key)
+    return exported_statement(session, member.organization_id, member.user_id, framework_key)
+
+
+def exported_statement(
+    session: Session,
+    org: uuid.UUID,
+    reader: uuid.UUID,
+    framework_key: str,
+    via: Mapping[str, str] | None = None,
+) -> ApplicabilityStatement:
+    statement = applicability_statement(session, org, framework_key)
     record(
         session,
-        organization_id=member.organization_id,
+        organization_id=org,
         action="framework.applicability_exported",
         target_type="framework",
         target_id=framework_key,
-        actor_user_id=member.user_id,
+        actor_user_id=reader,
         metadata={
             "rows": len(statement.rows),
             "decided": sum(r.decided_by_person for r in statement.rows),
+            **(via or {}),
         },
     )
     return statement

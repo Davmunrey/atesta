@@ -21,6 +21,9 @@ This pack cannot be scored, including when development draft visibility is enabl
   - Article 21(1) to (4) (cybersecurity risk-management measures), with each point of 21(2) as its own requirement;
   - Article 23(1) to (4) (reporting obligations), with each point of 23(4) as its own requirement;
   - 23 requirements in total.
+- **Read again on 2026-12-24 (draft8, #561):** `eu_act.py` printed the four subpoints of
+  Article 23(4)(d) twice. The point was read again from the same manifestations (both SHA-256 values
+  above matched) and has a new hash. No other requirement was affected.
 - **Requirement text and hash:**
   - `official_text_es` and `official_text_en` keep each paragraph;
   - a point of 21(2) or 23(4) carries its paragraph's lead-in;

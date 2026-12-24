@@ -92,6 +92,7 @@ def defer_retry(session: Session, task: str, wait: timedelta, **ids: str) -> Non
                 queue="notifications",
                 queueing_lock=lock,
                 schedule_in_seconds=int(wait.total_seconds()),
+                priority=0,
                 **ids,
             )
     except AlreadyEnqueued:

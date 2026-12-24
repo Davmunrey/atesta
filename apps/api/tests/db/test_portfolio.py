@@ -135,10 +135,10 @@ def test_expired_access_and_a_failing_organization_cost_only_their_own_row(
 
     real = portfolio.due_items
 
-    def failing(session: Any, org: uuid.UUID) -> Any:
+    def failing(session: Any, org: uuid.UUID, clocks: Any) -> Any:
         if str(org) == broken:
             raise RuntimeError("Texto del cliente que no debe llegar al log")
-        return real(session, org)
+        return real(session, org, clocks)
 
     monkeypatch.setattr(portfolio, "due_items", failing)
     with caplog.at_level(logging.WARNING, logger="atesta.portfolio"):
@@ -182,8 +182,37 @@ def test_the_walk_stops_at_the_limit_and_says_how_many_it_left_out(
     assert body["not_shown"] == 2
 
 
+def test_the_portfolio_is_read_in_parts_that_add_up_to_the_whole(
+    client: TestClient, superuser: Engine, pack: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The page shows the first part while the rest is read (issue 634)."""
+    ana = new_sub()
+    alfa, beta, gamma, _delta = (new_org(client, ana, n) for n in ("Alfa", "Beta", "Gamma", "Zeta"))
+    busy(client, beta, ana, pack)
+    monkeypatch.setattr(portfolio, "MAX_ORGANIZATIONS", 3)
+    whole = rows(client, ana)
+    assert whole["next_offset"] is None
+
+    def part(query: str) -> dict[str, Any]:
+        answer = client.get(f"/api/v1/portfolio?{query}", headers=auth(ana))
+        assert answer.status_code == 200, answer.text
+        body: dict[str, Any] = answer.json()
+        return body
+
+    first, last = part("limit=2"), part("offset=2&limit=2")
+    assert [r["organization_id"] for r in first["rows"]] == [beta, alfa]  # urgent first in a part
+    assert [r["organization_id"] for r in last["rows"]] == [gamma]  # never past the maximum
+    assert (first["next_offset"], last["next_offset"]) == (2, None)
+    assert first["not_shown"] == last["not_shown"] == whole["not_shown"] == 1
+    by_id = {r["organization_id"]: r for r in first["rows"] + last["rows"]}
+    assert by_id == {r["organization_id"]: r for r in whole["rows"]}
+    assert part("offset=9")["rows"] == []
+    for wrong in ("limit=0", "limit=251", "offset=-1"):
+        assert client.get(f"/api/v1/portfolio?{wrong}", headers=auth(ana)).status_code == 422
+
+
 def test_a_person_with_no_organization_gets_an_empty_portfolio(client: TestClient) -> None:
-    assert rows(client, new_sub()) == {"rows": [], "not_shown": 0}
+    assert rows(client, new_sub()) == {"rows": [], "not_shown": 0, "next_offset": None}
 
 
 def test_each_read_is_read_only_in_one_organization_and_only_for_a_member(

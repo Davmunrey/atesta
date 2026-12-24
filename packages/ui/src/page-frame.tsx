@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useId } from "react";
+import { Children, type ReactNode, useId } from "react";
 import { ErrorMessage } from "./error-message";
 
 export type Crumb = { label: string; href?: string };
@@ -16,7 +16,8 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   </nav>;
 }
 
-/** Breadcrumbs and the page header every console page starts with (console-shell spec). */
+/** Breadcrumbs and the page header every console page starts with (console-shell spec);
+ *  the shell names the tab after its heading. */
 export function PageHeader({ crumbs = [], title, description, actions }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return <div className="page-header">
     {crumbs.length > 0 ? <Breadcrumbs crumbs={crumbs} /> : null}
@@ -38,7 +39,7 @@ export function Panel({ title, description, actions, children, className }: { ti
       <div><h2 id={id} className="panel-title">{title}</h2>{description ? <p className="panel-description">{description}</p> : null}</div>
       {actions ? <div className="panel-actions">{actions}</div> : null}
     </header> : null}
-    <div className="panel-body">{children}</div>
+    {Children.toArray(children).length > 0 ? <div className="panel-body">{children}</div> : null}
   </section>;
 }
 

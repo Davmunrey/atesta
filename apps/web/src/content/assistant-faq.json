@@ -34,10 +34,10 @@
       "id": "records",
       "question": { "es": "¿Qué registros puedo llevar?", "en": "Which records can I keep?" },
       "answer": {
-        "es": "Políticas, revisiones de accesos, formación, incidentes y proveedores, cada uno con su historial. Son los registros que suele pedir un auditor.",
-        "en": "Policies, access reviews, training, incidents and suppliers, each with its history. They are the records an auditor usually asks for."
+        "es": "Políticas, revisiones de accesos, formación, incidentes, proveedores, auditorías internas, continuidad y riesgos, cada uno con su historial. Son los registros que suele pedir un auditor.",
+        "en": "Policies, access reviews, training, incidents, suppliers, internal audits, continuity and risks, each with its history. They are the records an auditor usually asks for."
       },
-      "keywords": ["registros", "records", "políticas", "policies", "formación", "training", "incidentes", "incidents", "accesos", "proveedores", "suppliers"]
+      "keywords": ["registros", "records", "políticas", "policies", "formación", "training", "incidentes", "incidents", "accesos", "proveedores", "suppliers", "auditorías", "audits", "continuidad", "continuity", "riesgos", "risks"]
     },
     {
       "id": "connect",

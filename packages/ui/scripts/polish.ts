@@ -10,11 +10,20 @@ import { type Page, expect } from "@playwright/test";
 export async function settled(page: Page) {
   // Finite, time-based animations only: scroll timelines rest with the reader, and the landing's
   // marquee loops by design behind its own pause button (landing-legal amendment A2).
+  // Motion a script drives is in no list, so its element says so itself: `data-moving`, "true" from
+  // the server on, which also covers a page that has not started it yet (#651).
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"
-    || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
+    || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity)
+    && [...document.querySelectorAll('[data-moving="true"]')].every((el) => !el.checkVisibility()));
 }
 
 export async function expectPolished(page: Page, where: string) {
+  // From the top: elsewhere the sticky bar covers part of whatever is under it, and axe counts that
+  // control as too small. Two frames later the page has heard of the scroll (#656).
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), where).toEqual([]);

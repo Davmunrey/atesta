@@ -26,7 +26,12 @@ Verified on the local stack (fake Cognito, local Postgres, fixture scans). "Spec
 | Manual control review that cites its evidence | `manual-control-review.md`, `test_control_reviews.py` | A person approves; the AI and the scanner never do (ADR-005) |
 | Recorded routines: access reviews, policies, training acknowledgements, incident register with reporting deadlines | `recorded-routines.md`, `test_routines.py`, `test_routines_b.py` | Deadlines are computed from what the organization recorded |
 | Supplier register: criticality, contracts, certificates, reviews and what falls due | `supplier-register.md`, `test_suppliers.py`, `apps/web/tests/unit/suppliers.test.tsx`, `apps/web/tests/e2e/suppliers.spec.ts` | A person decides each outcome. Links are not opened. No export in the DORA register templates |
-| Supplier assessments: own questionnaires, answers through an expiring link without an account, an explained risk level and follow-up | `supplier-assessment.md`, `test_supplier_risk.py`, `test_supplier_assessments.py`, `apps/web/tests/unit/supplier-assessments.test.tsx`, `apps/web/tests/e2e/supplier-assessments.spec.ts` | Answers are the supplier's own statements; a person checks them and decides. Atesta sends no email to suppliers and takes no files from them |
+| Internal audits: programme, findings, corrective actions from a finding, conclusion and what falls due | `internal-audits.md`, `test_internal_audits.py`, `apps/web/tests/unit/audits.test.tsx`, `apps/web/tests/e2e/audits.spec.ts` | A person grades each finding and states the auditor's independence. No recurring audits and no checklists per requirement |
+| Notice when a control that passed stops passing: email, "Ahora" and the due list | `control-regressions.md`, `test_scan_scoring.py`, `test_notify_events.py`, `apps/web/tests/unit/control-worsened.test.tsx` | Checked with recorded scan output; no real tenant scanned (#300) |
+| Business continuity: impact analysis, plan, approvals and tests per service, and what falls due | `business-continuity.md`, `test_continuity.py`, `apps/web/tests/unit/continuity.test.tsx`, `apps/web/tests/e2e/continuity.spec.ts` | People state impacts, objectives and outcomes. Atesta runs no test. Dependencies are text, not linked to assets |
+| Import from Excel or CSV: the self-assessment of any framework and the suppliers, with a preview by row | `spreadsheet-import.md`, `apps/api/tests/test_spreadsheet_file.py`, `test_spreadsheet_import.py`, `apps/web/tests/unit/import.test.tsx`, `apps/web/tests/e2e/import.spec.ts` | The file is not stored. Rows with errors are left out, and changes need a tick. Contracts, certificates and reviews are not imported |
+| Risk register: legal, financial, operational and technology risks, evaluation, limit, tasks and reviews, fed by accepted risk analyses | `risk-register.md`, `test_risk_register.py`, `apps/web/tests/unit/risk-register.test.tsx`, `apps/web/tests/e2e/risks.spec.ts` | A person decides every impact, likelihood and limit. The scale is qualitative, with no amounts of money. The method content awaits a qualified reviewer |
+| Supplier assessments: own questionnaires, answers through an expiring link without an account, an explained risk level and follow-up | `supplier-assessment.md`, `packages/core/tests/test_supplier_risk.py`, `test_supplier_assessments.py`, `apps/web/tests/unit/supplier-assessments.test.tsx`, `apps/web/tests/e2e/supplier-assessments.spec.ts` | Answers are the supplier's own statements; a person checks them and decides. Atesta sends no email to suppliers and takes no files from them |
 | Auditor dossier and monthly management report | `auditor-dossier.md`, `management-report.md`, `test_dossier.py`, `test_report.py` | Printed from recorded rows; no conformity statement |
 | Portfolio for people in several organizations | `consultancy-portfolio.md`, `test_portfolio.py`, `apps/web/tests/e2e/portfolio.spec.ts` | One request; the API reads each organization in its own context, at most 250 per request (ADR-012 amendment 10) |
 | Activity log, assignments, "Mi trabajo" | `insights.md`, `rbac.md`, `test_audit.py`, `test_rbac.py` | Audit events are append-only |
@@ -54,17 +59,23 @@ when it names its reviewer.
 
 | Pack | Version | Requirements | Mappings (reviewed) | Still missing |
 | --- | --- | --- | --- | --- |
-| ENS, RD 311/2022 | `2024-11-06.draft9` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
-| NIS2, Directive (EU) 2022/2555 | `2022-2555.draft7` | 23, Spanish and English | 51 (3) | Spanish transposition; qualified review |
+| ENS, RD 311/2022 | `2024-11-06.draft10` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
+| NIS2, Directive (EU) 2022/2555 | `2022-2555.draft8` | 23, Spanish and English | 51 (3) | Spanish transposition; qualified review |
 | NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft3` | 162, Spanish and English | 298 (0) | Qualified review |
 | GDPR Articles 32 to 34 | `2016-679.art32-34.draft7` | 14, Spanish and English | 39 (3) | Qualified review; the rest of the GDPR is out of the pack |
 | LOPDGDD security provisions | `lo-3-2018.draft1` | 6, Spanish | 8 (0) | Qualified review |
-| DORA, Regulation (EU) 2022/2554 | `2022-2554.draft8` | 22, Spanish and English | 62 (4) | Qualified review; remaining technical standards |
-| DORA RTS (EU) 2024/1774 | `2024-1774.draft2` | 41, Spanish and English | 119 (0) | Qualified review |
+| DORA, Regulation (EU) 2022/2554 | `2022-2554.draft9` | 22, Spanish and English | 66 (4) | Qualified review; Article 10 of 2024/1772 |
+| DORA RTS (EU) 2024/1773, ICT supplier contracts | `2024-1773.draft1` | 10, Spanish and English | 22 (0) | Qualified review |
+| DORA RTS (EU) 2024/1774, ICT risk management | `2024-1774.draft3` | 41, Spanish and English | 119 (0) | Qualified review |
+| DORA ITS (EU) 2024/2956, register of information | `2024-2956.draft1` | 21, Spanish and English | 34 (0) | Qualified review; filling in and exporting the register |
+| DORA RTS (EU) 2025/301, incident reports | `2025-301.draft1` | 6, Spanish and English | 8 (0) | Qualified review |
+| DORA ITS (EU) 2025/302, incident report templates | `2025-302.draft1` | 13, Spanish and English | 18 (0) | Qualified review; filling in and exporting the report |
+| DORA RTS (EU) 2025/532, subcontracting | `2025-532.draft1` | 6, Spanish and English | 13 (0) | Qualified review |
+| DORA RTS (EU) 2025/1190, threat-led penetration testing | `2025-1190.draft1` | 18, Spanish and English | 37 (0) | Qualified review |
 | ISO/IEC 27001:2022 | `2022-amd1-2024.draft1` | 123 identifiers with Atesta guides, no ISO text | 220 (0) | Check against a licensed copy; qualified review |
 | SOC 2 | `2017-tsc-2022.draft1` | 61 identifiers with Atesta guides, no AICPA text | 133 (0) | Check against an authorized copy; qualified review |
 
-- **Common controls:** 46 in `catalog/controls/`: 23 documentary (`manual: true`) and 23 technical,
+- **Common controls:** 47 in `catalog/controls/`: 24 documentary (`manual: true`) and 23 technical,
   23 of them with a pinned scanner check. Controls are shared across packs (ADR-011).
 - **Sources:** each pack with requirements has a `SOURCES.md` and a `coverage.yaml` ledger of its
   official source. The ENS hashes can be recomputed from `source_records.json`

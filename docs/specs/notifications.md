@@ -55,6 +55,7 @@ receive every type by default and can turn off each non-critical type.
 |---|---|---|---|
 | `connection_alert` | Audit events `connection.revoked`, `connection.over_privileged` | Owners, admins | No |
 | `incident_clock` | A reporting clock of an open incident reaches a milestone (see Owner decisions) | Owners, admins | No |
+| `control_worsened` | Audit event `scan.controls_worsened`: how many controls stopped passing, never which (`control-regressions.md`) | Owners, admins | Yes |
 | `scan_problem` | Audit events `scan.failed`, `scan.blocked` of a non-activation scan, once per connection and day | Owners, admins | Yes |
 | `due_digest` | Daily at 08:00 Europe/Madrid, when at least one item hits 30, 7 or 1 day before its date | Owners and admins: every item. Members: items of their assigned measures | Yes |
 | `weekly_summary` | Monday 08:00 Europe/Madrid | Owners, admins | Yes |

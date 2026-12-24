@@ -51,6 +51,7 @@
     "access_review_closed": "Access review “{title}” ({system}). Accounts reviewed: {total}; keep: {keep}; revoke: {revoke}. Closed on {date} by {email}.",
     "policy_title": "Policy approval: {title}",
     "policy_approved": "Policy “{title}”, version {version}, approved by {approver} on {date}. Recorded by {email}.",
+    "policy_text": " Text kept in Atesta, number {number}.",
     "policy_hash": " Document SHA-256: {sha256}.",
     "training_title": "Training: {title}",
     "training_closed": "Training “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
@@ -106,6 +107,10 @@
       "extra": {
         "subject": "Atesta: a connection has too many permissions",
         "body": "{org}: a {provider} connection holds more permissions than the read-only ones Atesta needs. Atesta does not scan it until they are removed."
+      },
+      "webhook": {
+        "subject": "Atesta: notices to another system are paused",
+        "body": "{org}: Atesta has stopped sending notices (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
       }
     },
     "evidence_malware": {
@@ -137,7 +142,12 @@
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
       "supplier_assessment": "Supplier questionnaire “{title}”: answer due by {date}",
-      "supplier_followup": "Pending from supplier “{title}”: deadline on {date}"
+      "supplier_followup": "Pending from supplier “{title}”: deadline on {date}",
+      "risk_review": "Risk analysis “{title}”: review on {date}",
+      "register_risk_review": "Risk “{title}”: review on {date}",
+      "internal_audit": "Internal audit “{title}”: planned for {date}",
+      "continuity_review": "Continuity of “{title}”: review on {date}",
+      "continuity_test": "Continuity of “{title}”: test on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",
@@ -168,10 +178,224 @@
         "subject": "Atesta: the closure of {org} has started",
         "body": "Atesta has started the closure of {org}. The data will be erased from {date}; until then you can export it in Settings. If you did not expect this closure, write to {email}."
       }
+    },
+    "control_worsened": {
+      "subject": "Atesta: some controls got worse",
+      "body": {
+        "one": "{org}: in the latest scan of {provider}, 1 control that passed its check no longer does. “Now” shows which one and the measure that depends on it.",
+        "many": "{org}: in the latest scan of {provider}, {count} controls that passed their checks no longer do. “Now” shows which ones and the measures that depend on them."
+      }
     }
   },
   "standing": {
     "organization_suspended": "This organization is suspended.",
     "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan."
+  },
+  "internal_audits": {
+    "title": "Internal audit: {title}",
+    "concluded": "Internal audit “{title}”, finished on {date}; recorded by {email}.",
+    "scope": "Scope: {text}",
+    "criteria": "Criteria: {text}",
+    "auditor": "Audited by {name}. Independence: {independence}",
+    "findings": "Major nonconformities: {major}; minor nonconformities: {minor}; observations: {observations}.",
+    "conclusion": "Conclusion: {text}"
+  },
+  "continuity": {
+    "approval_title": "Continuity: analysis and plan of {name}",
+    "test_title": "Continuity: test of {name}",
+    "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {email}.",
+    "objectives": "Longest interruption tolerated: {tolerated}. Recovery time objective: {rto}. Longest data loss: {rpo}.",
+    "leader": "Leads the plan: {text}",
+    "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {email}. Kind: {kind}. Outcome: {outcome}.",
+    "scenario": "What was tested: {text}",
+    "recovery": "Recovery time measured: {real} (objective: {goal}).",
+    "data_loss": "Data loss measured: {real} (objective: {goal}).",
+    "improvements": "What has to improve: {text}",
+    "restore": "restore of a backup",
+    "switch": "switch to alternate means",
+    "desk": "desk exercise",
+    "worked": "worked",
+    "with_problems": "worked with problems",
+    "failed": "did not work"
+  },
+  "risk": {
+    "title": "Risk analysis: {title}",
+    "accepted": "Risk analysis “{title}” ({method}). Assets: {assets}; threats assessed: {threats}. Residual risk by threat: {levels}. Residual risk accepted by {approver} on {date}. Next review: {review}. Recorded by {email}.",
+    "treatments": {
+      "mitigate": "Mitigate",
+      "avoid": "Eliminate",
+      "share": "Share",
+      "finance": "Finance",
+      "accept": "Accept"
+    },
+    "columns": {
+      "asset": "Asset",
+      "asset_type": "Type",
+      "owner": "Owner",
+      "value": "Accumulated value",
+      "threat": "Threat",
+      "threat_title": "Threat title (official, Spanish)",
+      "likelihood": "Likelihood",
+      "degradation": "Degradation",
+      "risk": "Potential risk",
+      "safeguards": "Safeguards",
+      "controls": "Controls",
+      "residual_likelihood": "Residual likelihood",
+      "residual_degradation": "Residual degradation",
+      "residual_risk": "Residual risk",
+      "treatment": "Treatment",
+      "action": "Action",
+      "responsible": "Responsible",
+      "due_on": "Due date"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Risk",
+      "description": "Description",
+      "category": "Category",
+      "status": "Status",
+      "owner": "Owner",
+      "supplier": "Supplier",
+      "controls": "Controls",
+      "impact": "Impact",
+      "likelihood": "Likelihood",
+      "level": "Inherent level",
+      "residual_impact": "Residual impact",
+      "residual_likelihood": "Residual likelihood",
+      "residual_level": "Residual level",
+      "limit": "Acceptable limit",
+      "above_appetite": "Above the limit",
+      "treatment": "Treatment",
+      "rationale": "Reason",
+      "accepted_by": "Accepted by",
+      "evaluated_on": "Evaluated on",
+      "review_on": "Next review"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financial",
+      "operational": "Operational",
+      "technology": "Technology"
+    },
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "above": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "No limit or not evaluated"
+    }
+  },
+  "import": {
+    "values": {
+      "yes": "Yes",
+      "yes_names": "Y|Sí|S|X|True|1|OK",
+      "no": "No",
+      "no_names": "N|False|0",
+      "applies": "Applies",
+      "applies_names": "Applicable|In scope|Yes|Y|Included",
+      "not_applicable": "Does not apply",
+      "not_applicable_names": "Not applicable|N/A|NA|Out of scope|Excluded|No",
+      "implemented": "Implemented",
+      "implemented_names": "Complete|Completed|Compliant|Done|Yes|Y|Full|Fully implemented|In place",
+      "partially_implemented": "Partly implemented",
+      "partially_implemented_names": "Partially implemented|Partial|Partially|Partially compliant|In progress|Ongoing",
+      "not_implemented": "Not implemented",
+      "not_implemented_names": "Non-compliant|Not compliant|Noncompliant|Missing|Not started|No|N",
+      "undecided": "Undecided",
+      "undecided_names": "Pending|Not assessed|To be decided|TBD|To do",
+      "low": "Low",
+      "low_names": "Minor|Not critical",
+      "important": "Important",
+      "important_names": "Medium|Moderate|High",
+      "critical": "Critical",
+      "critical_names": "Very high",
+      "monthly": "1",
+      "monthly_names": "Monthly|Every month|1 month",
+      "quarterly": "3",
+      "quarterly_names": "Quarterly|Every 3 months|3 months",
+      "half_yearly": "6",
+      "half_yearly_names": "Half-yearly|Every 6 months|6 months|Biannual",
+      "yearly": "12",
+      "yearly_names": "Yearly|Annual|Annually|Every year|1 year|12 months",
+      "two_yearly": "24",
+      "two_yearly_names": "Every 2 years|2 years|24 months"
+    },
+    "register": {
+      "code": "Code",
+      "code_names": "Control ID|Measure code|Requirement ID|ID|Ref|Reference|Control|Measure|Requirement",
+      "applicability": "Applicability",
+      "applicability_names": "Applies|Applicable|Applicable?|Decision|In scope",
+      "implementation": "Implementation level",
+      "implementation_names": "Implementation|Status|Implementation status|State|Implemented|Compliance|Compliance status",
+      "regularly_reviewed": "Reviewed regularly",
+      "regularly_reviewed_names": "Regularly reviewed|Reviewed|Periodic review",
+      "justification": "Justification",
+      "justification_names": "Reason|Rationale|Justification for exclusion|Reason for exclusion",
+      "performed_by": "Assessed by",
+      "performed_by_names": "Assessor|Performed by|Evaluated by|Auditor",
+      "performed_on": "Assessment date",
+      "performed_on_names": "Date|Assessed on|Performed on|Last review|Review date",
+      "notes": "Notes",
+      "notes_names": "Note|Comments|Comment|Remarks|Observations|How it is met|Evidence|Details",
+      "maturity": "Maturity level",
+      "maturity_names": "Maturity|CMM|CMM level"
+    },
+    "supplier": {
+      "name": "Supplier name",
+      "name_names": "Supplier|Vendor|Name|Company|Third party|Provider|Vendor name",
+      "service": "Service it provides",
+      "service_names": "Service|Services|Service provided|Description|Product",
+      "criticality": "Criticality",
+      "criticality_names": "Criticality level|Importance|Risk|Risk level|Priority",
+      "cloud": "It is a cloud service",
+      "cloud_names": "Cloud|Cloud service|SaaS|Is cloud",
+      "personal_data": "It handles personal data",
+      "personal_data_names": "Personal data|Processes personal data|Data processor|GDPR",
+      "data_location": "Where the data is",
+      "data_location_names": "Data location|Location|Country|Region",
+      "subcontractors": "Subcontractors",
+      "subcontractors_names": "Subprocessors|Sub-processors|Subcontracting",
+      "security_contact": "Security contact",
+      "security_contact_names": "Contact|Email|E-mail|Contact person",
+      "review_months": "Months between reviews",
+      "review_months_names": "Review period|Review frequency|Frequency|Review every (months)|Periodicity",
+      "ended_on": "End date of the relationship",
+      "ended_on_names": "End date|Relationship ended|Ended on|Terminated on"
+    },
+    "problems": {
+      "missing": "“{field}” is missing.",
+      "unknown_value": "In “{field}”, we do not know what “{value}” means.",
+      "number": "“{field}” must be a whole number from {low} to {high}.",
+      "date": "“{field}” is not a date we recognise. Write it as 31/12/2026, day first.",
+      "future": "“{field}” cannot be a future date.",
+      "too_long": "“{field}” has more than {max} characters.",
+      "formula": "“{field}” is a formula with no saved result. Open the file in Excel, save it and upload it again.",
+      "excel_error": "“{field}” has an Excel error.",
+      "repeated": "It is repeated in the file (row {rows}). Keep only one.",
+      "invalid": "The value of “{field}” is not valid.",
+      "measure_unknown": "This framework has no measure with that code.",
+      "not_owner": "This measure is not assigned to you. Ask an administrator to import it.",
+      "justification_required": "The justification is missing: it is needed when the measure does not apply or the decision differs from Atesta's proposal.",
+      "contradiction": "The applicability and the implementation level contradict each other.",
+      "maturity_not_applicable": "A measure that does not apply has no maturity level.",
+      "supplier_ambiguous": "Several recorded suppliers have this name. Change it on their page.",
+      "evidence_gone": "An evidence item linked to this measure no longer exists. Update the measure on its page."
+    },
+    "template": {
+      "sheet": "Data",
+      "guide": "Help",
+      "column": "Column",
+      "rule": "Required?",
+      "allowed": "Allowed values",
+      "required": "Required",
+      "optional": "Optional",
+      "empty_cells": "An empty cell never erases what is already recorded in Atesta.",
+      "title": "Measure (official title)",
+      "register_file": "self-assessment",
+      "supplier_file": "suppliers"
+    }
   }
 }

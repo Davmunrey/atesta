@@ -7,21 +7,24 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    ForeignKeyConstraint,
     Index,
+    Integer,
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from atesta_api.platform.db import Base, TenantMixin
 
-OPTIONAL_SQL = "kind IN ('scan_problem', 'due_digest', 'weekly_summary')"
+OPTIONAL_SQL = "kind IN ('control_worsened', 'scan_problem', 'due_digest', 'weekly_summary')"
 KIND_SQL = (
-    "kind IN ('connection_alert', 'evidence_malware', 'incident_clock', 'scan_problem',"
-    " 'due_digest', 'weekly_summary', 'service_notice')"
+    "kind IN ('connection_alert', 'evidence_malware', 'incident_clock', 'control_worsened',"
+    " 'scan_problem', 'due_digest', 'weekly_summary', 'service_notice')"
 )
 SERVICE_NOTICE_KINDS_SQL = (
     "kind IN ('organization_suspended', 'organization_reactivated', 'export_requested',"
@@ -85,3 +88,76 @@ class ServiceNotice(Base):
     kind: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WebhookEndpoint(TenantMixin, Base):
+    """An address the customer chose to be told of changes (api-integrators spec, ADR-018). It
+    holds no secret: that is derived from the id and secret_version."""
+
+    __tablename__ = "webhook_endpoints"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("url ~ '^https://' AND length(url) <= 2000", name="url_https"),
+        CheckConstraint("length(btrim(description)) BETWEEN 1 AND 100", name="description_length"),
+        CheckConstraint("cardinality(events) >= 1", name="events_chosen"),
+        CheckConstraint("secret_version >= 1", name="secret_version"),
+        CheckConstraint("paused_reason IN ('gone', 'failing')", name="paused_reason"),
+        CheckConstraint("(paused_at IS NULL) = (paused_reason IS NULL)", name="paused_together"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    url: Mapped[str] = mapped_column(Text)
+    description: Mapped[str] = mapped_column(Text)
+    events: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    secret_version: Mapped[int] = mapped_column(Integer, server_default="1")
+    # Until then notices also carry the signature of the version before (rotation).
+    previous_secret_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    failing_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paused_reason: Mapped[str | None] = mapped_column(Text)
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WebhookDelivery(TenantMixin, Base):
+    """One notice to one address: ids, times and its state, never customer content (rule 2)."""
+
+    __tablename__ = "webhook_deliveries"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "endpoint_id", "event_id"),
+        ForeignKeyConstraint(
+            ["organization_id", "endpoint_id"],
+            ["webhook_endpoints.organization_id", "webhook_endpoints.id"],
+            name="fk_webhook_deliveries_endpoint",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("status IN ('pending', 'delivered', 'failed', 'cancelled')", name="status"),
+        CheckConstraint(
+            "(status = 'pending') = (next_attempt_at IS NOT NULL)", name="next_while_pending"
+        ),
+        Index(
+            "ix_webhook_deliveries_organization_id_endpoint_id_created_at",
+            "organization_id",
+            "endpoint_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    endpoint_id: Mapped[uuid.UUID]
+    event_id: Mapped[uuid.UUID]  # the audit event's id, or a new one for a test: `webhook-id`
+    event_type: Mapped[str] = mapped_column(Text)
+    object_type: Mapped[str] = mapped_column(Text)
+    object_id: Mapped[str] = mapped_column(Text)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(Text, server_default="pending")
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    next_attempt_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    last_status_code: Mapped[int | None] = mapped_column(Integer)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

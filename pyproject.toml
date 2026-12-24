@@ -25,6 +25,9 @@ dev = [
     "py-ocsf-models==0.10.0",
     "openpyxl>=3.1",  # expert review workbooks (docs/specs/expert-review-pack.md)
     "types-openpyxl>=3.1",
+    "pytest-xdist>=3.8",
+    "pytest-cov>=7.0",
+    "types-defusedxml>=0.7",
 ]
 
 [tool.ruff]
@@ -70,8 +73,24 @@ testpaths = [
     "scanner/tests",
     "infra/tests",
 ]
+markers = [
+    "cluster_roles: changes a cluster-wide database role, so it runs alone, never beside another worker (#590)",
+]
 # A deprecated SQLAlchemy call fails the suite, so the next upgrade cannot break it silently.
 filterwarnings = ["error::sqlalchemy.exc.SADeprecationWarning"]
+
+# Coverage (#613), measured in CI. A file that no test imports counts as 0 %. The minimum is in
+# ci.yml, because a run of a few tests must not fail it.
+[tool.coverage.run]
+core = "sysmon"  # Python's own monitoring: the suite takes the same time
+source_pkgs = [
+    "atesta_api",
+    "atesta_mcp",
+    "atesta_operator",
+    "atesta_worker",
+    "atesta_core",
+    "atesta_scanner",
+]
 
 [tool.importlinter]
 root_packages = ["atesta_api", "atesta_operator", "atesta_worker"]

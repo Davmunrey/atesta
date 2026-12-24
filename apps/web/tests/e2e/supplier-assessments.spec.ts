@@ -43,7 +43,7 @@ test("a supplier answers a questionnaire without an account, and a person evalua
 
   // Send it.
   const today = Date.now();
-  const response = await page.request.post(`/api/v1/orgs/${org}/suppliers`, { headers: { Origin: "http://localhost:3000" }, data: { name: "Nube Ejemplo", service: "Correo", criticality: "critical", cloud: true, personal_data: true, review_months: 12 } });
+  const response = await page.request.post(`/api/v1/orgs/${org}/suppliers`, { headers: { Origin: "https://localhost:3000" }, data: { name: "Nube Ejemplo", service: "Correo", criticality: "critical", cloud: true, personal_data: true, review_months: 12 } });
   const supplier = (await response.json()).id as string;
   await page.goto(`/app/supplier?org=${org}&id=${supplier}`);
   await page.getByLabel("Fecha límite para responder").fill(new Date(today + 7 * 86_400_000).toISOString().slice(0, 10));
@@ -108,4 +108,16 @@ test("a supplier answers a questionnaire without an account, and a person evalua
   await expect(page.getByText("Riesgo alto").first()).toBeVisible();
   await expect(page.getByText("Cifrado en reposo")).toBeVisible();
   await expect(page.getByText("Impacto si falla: Sin correo.")).toBeVisible();
+
+  // The risk register offers the supplier until a person records a risk that answers to it.
+  await page.goto(`/app/risks?org=${org}`);
+  await page.getByRole("button", { name: "Registrar riesgo de Nube Ejemplo" }).click();
+  await expect(page.getByLabel("Nombre del riesgo")).toBeFocused();
+  await expectSound(page, "risk register with a candidate");
+  await page.getByLabel("Categoría").selectOption("operational");
+  await page.getByRole("button", { name: "Registrar riesgo", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Riesgo del proveedor Nube Ejemplo");
+  await page.goto(`/app/risks?org=${org}`);
+  await expect(page.getByRole("region", { name: "Tabla de riesgos" })).toContainText("Nube Ejemplo");
+  await expect(page.getByText("Proveedores con riesgo alto sin registrar")).toHaveCount(0);
 });

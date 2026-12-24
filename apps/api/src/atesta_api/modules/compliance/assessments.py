@@ -3,7 +3,7 @@ answers, and the review a person records after checking them.
 
 The public endpoints follow the training link's rules (training.py): the token travels in the
 URL fragment and the request body, the API keeps only its SHA-256, and it opens one row through
-the policy assessment_token_read (ADR-012 amendment 13). What the supplier writes is untrusted
+the policy assessment_token_read (ADR-012 amendment 14). What the supplier writes is untrusted
 data (rule 5): stored once, returned to members, never logged or copied into audit metadata.
 Atesta contacts nobody and decides nothing: the level is arithmetic over checked answers.
 """

@@ -54,6 +54,8 @@ def _repository_texts() -> dict[str, str]:
         f"{path.relative_to(ROOT)}:{key}": value
         for path in [*sorted(MESSAGES.glob("*.json")), *sorted(API_MESSAGES.glob("*.json"))]
         for key, value in _values(json.loads(path.read_text()))
+        # Words a customer may have written in a spreadsheet: read, never shown (#585).
+        if not (path.parent == API_MESSAGES and re.fullmatch(r"import\.\w+\.\w+_names", key))
     }
     texts.update({path.name: path.read_text() for path in DOCS})
     faq = json.loads(FAQ.read_text())

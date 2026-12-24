@@ -33,7 +33,8 @@ uv run mypy
 uv run python -m apps.api.devtools.preview_catalog
 uv run lint-imports
 uv run python -m apps.api.devtools.python_licenses
-uv run pytest -q
+uv run pytest -q -n auto --dist loadfile -m "not cluster_roles" --cov --cov-report=
+uv run pytest -q -m cluster_roles --cov --cov-append --cov-report=term:skip-covered --cov-fail-under=96
 ```
 
 **web** (from `apps/web`):
@@ -41,16 +42,19 @@ uv run pytest -q
 ```bash
 pnpm typecheck
 pnpm lint
-pnpm test
+pnpm test --coverage
 pnpm build
 pnpm check-licenses
 ```
 
 **e2e** (from `apps/web`, after `pnpm build`; a Postgres superuser URL in
-`ATESTA_E2E_ADMIN_URL`):
+`ATESTA_E2E_ADMIN_URL`). CI runs the ENS journey in Safari's engine too, in its `web` job, and in
+Firefox, in its `images` job; that needs `pnpm exec playwright install webkit firefox` once:
 
 ```bash
-pnpm exec playwright test --trace off
+pnpm exec playwright test --trace off --project=chromium
+pnpm exec playwright test --trace off --project=webkit
+pnpm exec playwright test --trace off --project=firefox
 ```
 
 **scanner** (from the repository root):

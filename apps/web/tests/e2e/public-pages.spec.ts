@@ -7,34 +7,34 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/no-such-page"];
+const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
-test("every public page shares one frame and is polished at 375 and 1280 px, light and dark", async ({ page }) => {
-  test.setTimeout(300_000);
-  const csp: string[] = [];
-  page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
-  for (const colorScheme of ["light", "dark"] as const) {
+// One test per width and theme, side by side: together they are the longest check of the suite.
+test.describe.configure({ mode: "parallel" });
+for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 1280, 1440]) {
+  test(`every public page shares one frame and is polished at ${width} px, ${colorScheme}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const csp: string[] = [];
+    page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
     await page.emulateMedia({ colorScheme });
-    for (const width of [375, 1280, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const path of PAGES) {
-        const where = `${path} ${width} ${colorScheme}`;
-        await page.goto(path);
-        await expect(page.getByRole("heading", { level: 1 }), where).toHaveCount(1);
-        await expect(page.locator("[role=status]:text-matches('Cargando')"), where).toHaveCount(0);
-        await expect(page.getByRole("link", { name: "Volver al inicio de Atesta" }), where).toBeVisible();
-        await expect(page.locator("main#content"), where).toHaveCount(1);
-        const theme = await page.evaluate(() => {
-          const surface = document.querySelector(".public-surface")!;
-          return { scheme: getComputedStyle(surface).colorScheme, background: getComputedStyle(surface).backgroundColor };
-        });
-        expect(theme, where).toEqual({ scheme: "light", background: "rgb(244, 241, 234)" });
-        await expectPolished(page, where);
-      }
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of PAGES) {
+      const where = `${path} ${width} ${colorScheme}`;
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }), where).toHaveCount(1);
+      await expect(page.locator("[role=status]:text-matches('Cargando')"), where).toHaveCount(0);
+      await expect(page.getByRole("link", { name: "Volver al inicio de Atesta" }), where).toBeVisible();
+      await expect(page.locator("main#content"), where).toHaveCount(1);
+      const theme = await page.evaluate(() => {
+        const surface = document.querySelector(".public-surface")!;
+        return { scheme: getComputedStyle(surface).colorScheme, background: getComputedStyle(surface).backgroundColor };
+      });
+      expect(theme, where).toEqual({ scheme: "light", background: "rgb(246, 247, 249)" });
+      await expectPolished(page, where);
     }
-  }
-  expect(csp).toEqual([]);
-});
+    expect(csp).toEqual([]);
+  });
+}
 
 test("a malformed training link reads as an invalid link, not a form error", async ({ page }) => {
   await page.goto("/training#token=not-a-real-token");

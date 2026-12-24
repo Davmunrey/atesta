@@ -18,7 +18,7 @@ async function seed(page: Page) {
   const org = new URL(page.url()).searchParams.get("org")!;
   const o = `/api/v1/orgs/${org}`;
   const call = async (path: string, data?: unknown) => {
-    const response = await page.request.post(path, { data, headers: { Origin: "http://localhost:3000" } });
+    const response = await page.request.post(path, { data, headers: { Origin: "https://localhost:3000" } });
     expect(response.ok(), `${path} ${response.status()}`).toBe(true);
     return response.status() === 204 ? null : response.json();
   };
@@ -45,34 +45,34 @@ async function seed(page: Page) {
   return { org, review: review.id as string, incident: incident.id as string, supplier: supplier.id as string, questionnaire: questionnaire.id as string, answered: answered.id as string, waiting: waiting.id as string };
 }
 
-test("every console page is polished at 375 and 1280 px, light and dark", async ({ page }) => {
-  test.setTimeout(360_000);
-  const csp: string[] = [];
-  page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
-  const { org, review, incident, supplier, questionnaire, answered, waiting } = await seed(page);
-  const q = `org=${org}`;
-  const pages = [
-    "/app", `/app/org?${q}`, `/app/my-work?${q}`, `/app/frameworks?${q}`, `/app/report?${q}`,
-    `/app/access-reviews?${q}`, `/app/access-review?${q}&id=${review}`, `/app/policies?${q}`, `/app/training-campaigns?${q}`,
-    `/app/incidents?${q}`, `/app/incident?${q}&id=${incident}`, `/app/members?${q}`, `/app/invitations?${q}`,
-    `/app/suppliers?${q}`, `/app/supplier?${q}&id=${supplier}`, `/app/supplier-questionnaires?${q}`, `/app/supplier-questionnaire?${q}`, `/app/supplier-questionnaire?${q}&id=${questionnaire}`,
-    `/app/supplier-assessment?${q}&id=${answered}`, `/app/supplier-assessment?${q}&id=${waiting}`,
-    `/app/activity?${q}`, `/app/integrations?${q}`, `/app/settings?${q}`,
-  ];
-  for (const colorScheme of ["light", "dark"] as const) {
+// One test per width and theme, side by side: together they are one of the suite's longest checks.
+test.describe.configure({ mode: "parallel" });
+for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 1280]) {
+  test(`every console page is polished at ${width} px, ${colorScheme}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const csp: string[] = [];
+    page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
+    const { org, review, incident, supplier, questionnaire, answered, waiting } = await seed(page);
+    const q = `org=${org}`;
+    const pages = [
+      "/app", `/app/org?${q}`, `/app/my-work?${q}`, `/app/frameworks?${q}`, `/app/report?${q}`,
+      `/app/access-reviews?${q}`, `/app/access-review?${q}&id=${review}`, `/app/policies?${q}`, `/app/training-campaigns?${q}`,
+      `/app/incidents?${q}`, `/app/incident?${q}&id=${incident}`, `/app/members?${q}`, `/app/invitations?${q}`,
+      `/app/suppliers?${q}`, `/app/supplier?${q}&id=${supplier}`, `/app/supplier-questionnaires?${q}`, `/app/supplier-questionnaire?${q}`, `/app/supplier-questionnaire?${q}&id=${questionnaire}`,
+      `/app/supplier-assessment?${q}&id=${answered}`, `/app/supplier-assessment?${q}&id=${waiting}`,
+      `/app/activity?${q}`, `/app/integrations?${q}`, `/app/settings?${q}`,
+    ];
     await page.emulateMedia({ colorScheme });
-    for (const width of [375, 1280]) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const path of pages) {
-        await page.goto(path);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-        await expect(page.locator("[aria-busy=true], main [role=status]:text-matches('Cargando')")).toHaveCount(0);
-        await expectPolished(page, `${path} ${width} ${colorScheme}`);
-      }
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of pages) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("[aria-busy=true], main [role=status]:text-matches('Cargando')")).toHaveCount(0);
+      await expectPolished(page, `${path} ${width} ${colorScheme}`);
     }
-  }
-  expect(csp).toEqual([]);
-});
+    expect(csp).toEqual([]);
+  });
+}
 
 test("activity reads as sentences for management, never as codes or ids", async ({ page }) => {
   const { org } = await seed(page);

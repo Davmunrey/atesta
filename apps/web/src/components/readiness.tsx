@@ -6,9 +6,10 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
+import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 
 export type Step = { kind: "scope" | "assess" | "review" | "export"; count: number };
@@ -43,6 +44,9 @@ export function orderTasks(items: Attention[]): Attention[] {
 }
 
 const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
+
+/** Due items with no date, because nobody has done them yet. */
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "audit_finding", "continuity_unapproved", "continuity_untested"]);
 
 /** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
@@ -81,20 +85,32 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     items.push({ key: `review:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
   }
   for (const r of readiness.filter((x) => started(x) && x.unowned_open > 0)) {
-    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: at(r) });
+    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${admin ? ASSIGN_HASH : ""}` });
   }
   for (const r of readiness.filter((x) => x.assessed > 0 && x.has_axes && !x.scope_defined)) {
     items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
   }
   const hrefs = {
-    policy_review: () => orgPolicies(id), policy_unapproved: () => orgPolicies(id),
+    policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
     supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
+    internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
+    continuity_unapproved: (d: string) => orgContinuityService(id, d), continuity_review: (d: string) => orgContinuityService(id, d),
+    continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
+    risk_review: (d: string) => orgRiskAnalysis(id, d),
+    register_risk_review: (d: string) => orgRisk(id, d), register_risk_unevaluated: (d: string) => orgRisk(id, d),
   } as const;
   for (const d of due.data ?? []) {
+    if (d.kind === "control_worsened") {
+      const title = english ? d.title_en ?? d.title : d.title;
+      const place = d.framework_key ? `${orgFramework(id, d.framework_key)}#req-${encodeURIComponent(d.requirement_code ?? "")}` : orgFrameworks(id);
+      items.push({ key: `due:${d.kind}:${d.id}`, severity: "overdue", label: t("worsened"), group: 1, due: LATER, href: place,
+        text: t("due.control_worsened", { title, date: d.detected_on ? day(d.detected_on) : "" }) });
+      continue;
+    }
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
     const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
@@ -104,7 +120,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
-    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "supplier_evaluation" || d.kind === "policy_unapproved" ? "missing" : "pending";
+    const severity = d.overdue ? "overdue" : NEVER_DONE.has(d.kind) ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
       text: t(`due.${d.kind}`, { title: d.title, date }), href });
   }
@@ -126,7 +142,7 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
   const orgId = org.organization_id;
   const next = readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
   return <Panel title={t("now")} className="attention"
-    actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link underline text-sm action-link">{t("allMyWork")}</Link> : null}>
+    actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link text-sm action-link">{t("allMyWork")}</Link> : null}>
     {items.length === 0 ? <p className="text-muted">
       {t("calm")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
@@ -135,6 +151,7 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
         {item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
           : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>}
         <Link href={item.href}>{item.text}</Link>
+        <Icon name="chevron" size={16} />
       </li>)}
     </ul>}
   </Panel>;

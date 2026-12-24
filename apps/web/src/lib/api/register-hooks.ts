@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 export type Register = components["schemas"]["Register"];
 export type RegisterItem = components["schemas"]["RegisterItem"];
@@ -20,7 +21,17 @@ export function useRegister(orgId: string, frameworkKey: string) {
   });
 }
 
-function useRegisterMutation<T>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<unknown>) {
+export type Crosswalk = components["schemas"]["CrosswalkOut"];
+
+/** Published relations to other frameworks, with this organization's record there (framework-crosswalk spec). */
+export function useCrosswalks(orgId: string, frameworkKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["crosswalks", orgId, frameworkKey], retry: false, enabled,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks", { params: path(orgId, frameworkKey) })),
+  });
+}
+
+function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
   // Invalidating the register prefix also refreshes its history.
   return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
@@ -38,9 +49,15 @@ export function useRecordAssessment(orgId: string, frameworkKey: string) {
     })));
 }
 
+/** One owner and due date for many measures, all or nothing (guided-work spec). */
+export function useRecordAssignments(orgId: string, frameworkKey: string) {
+  return useRegisterMutation(orgId, frameworkKey, (body: components["schemas"]["AssignmentsIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: path(orgId, frameworkKey), body })));
+}
+
 /** A person confirms or rejects an API key's proposal (mcp-server spec, ADR-005). */
 export function useDecideProposal(orgId: string, frameworkKey: string) {
-  return useRegisterMutation(orgId, frameworkKey, ({ id, verb }: { id: string; verb: "confirm" | "reject" }) => {
+  return useRegisterMutation<{ id: string; verb: "confirm" | "reject" }, unknown>(orgId, frameworkKey, ({ id, verb }) => {
     const params = { path: { org_id: orgId, framework_key: frameworkKey, proposal_id: id } };
     return verb === "confirm"
       ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/proposals/{proposal_id}/confirm", { params }))

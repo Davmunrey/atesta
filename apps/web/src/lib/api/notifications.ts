@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 /** Email notification preferences and one-click unsubscribe (notifications spec, PR 1). */
 export type Preference = components["schemas"]["PreferenceOut"];

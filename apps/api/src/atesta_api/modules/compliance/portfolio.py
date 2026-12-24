@@ -7,14 +7,19 @@ two organizations. Counts only, never a compliance score (ADR-005).
 
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
+from typing import Annotated
 
 from atesta_core.portfolio import FrameworkCounts, Summary, summarize, urgency
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
+from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
+from atesta_api.modules.compliance.incidents import ClockDef, clock_defs
 from atesta_api.modules.compliance.readiness import organization_readiness
 from atesta_api.modules.compliance.routines import due_items
+from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import (
     CurrentCaller,
     OwnOrganization,
@@ -47,16 +52,27 @@ class PortfolioRow(BaseModel):
 
 
 class PortfolioOut(BaseModel):
-    rows: list[PortfolioRow]  # most urgent first
-    not_shown: int  # organizations beyond the limit, not read
+    rows: list[PortfolioRow]  # most urgent first, within what was asked for
+    not_shown: int  # organizations beyond the maximum, never read
+    next_offset: int | None  # where the next part starts; None when this is the last one
 
 
-def _summary(subject: str, user_id: uuid.UUID, org: OwnOrganization) -> Summary | None:
+@dataclass(frozen=True, slots=True)
+class _Catalog:
+    """The global content every row needs, read once per request (volume-performance spec)."""
+
+    shapes: list[FrameworkShape]
+    clocks: list[ClockDef]
+
+
+def _summary(
+    subject: str, user_id: uuid.UUID, org: OwnOrganization, catalog: _Catalog
+) -> Summary | None:
     """One organization, in its own transaction. A failure costs this row only (spec)."""
     try:
         with member_read(subject, user_id, org.organization_id) as (session, member):
-            frameworks = organization_readiness(session, member.organization_id)
-            due = due_items(session, member.organization_id)
+            frameworks = organization_readiness(session, member.organization_id, catalog.shapes)
+            due = due_items(session, member.organization_id, catalog.clocks)
     except HTTPException:
         return None  # access that expired, or a membership removed since the list was read
     except Exception as failure:  # noqa: BLE001 - one organization must not hide the others
@@ -74,10 +90,19 @@ def _summary(subject: str, user_id: uuid.UUID, org: OwnOrganization) -> Summary 
 
 
 @router.get("/portfolio")
-def read_portfolio(caller: CurrentCaller, session: DbSession) -> PortfolioOut:
+def read_portfolio(
+    caller: CurrentCaller,
+    session: DbSession,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_ORGANIZATIONS)] = MAX_ORGANIZATIONS,
+) -> PortfolioOut:
+    """The caller's organizations in name order, whole or in parts (issue 634)."""
     organizations = own_organizations(session, caller.user_id)
-    read = organizations[:MAX_ORGANIZATIONS]
-    found = [(org, _summary(caller.sub, caller.user_id, org)) for org in read]
+    readable = organizations[:MAX_ORGANIZATIONS]
+    end = offset + limit
+    read = readable[offset:end]
+    catalog = _Catalog(framework_shapes(session, active_frameworks(session)), clock_defs(session))
+    found = [(org, _summary(caller.sub, caller.user_id, org, catalog)) for org in read]
     found.sort(key=lambda pair: urgency(pair[0].name, pair[1]))
     return PortfolioOut(
         rows=[
@@ -93,5 +118,6 @@ def read_portfolio(caller: CurrentCaller, session: DbSession) -> PortfolioOut:
             )
             for org, summary in found
         ],
-        not_shown=len(organizations) - len(read),
+        not_shown=len(organizations) - len(readable),
+        next_offset=end if end < len(readable) else None,
     )

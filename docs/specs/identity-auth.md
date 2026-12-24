@@ -92,7 +92,7 @@ so it is bought (Cognito, Architecture tab "Build vs buy").
 
 - Invitation email via SES: the inviting admin gets a copy-once link. SES comes with the
   notifications spec.
-- SSO SAML/OIDC (FR-22, v2), MSP console (FR-15, v2), read-only auditor role, passkeys.
+- SAML (FR-22, v2; Microsoft and Google are in `company-sign-in.md`), MSP console (FR-15, v2), read-only auditor role, passkeys.
 - Self-service MFA recovery. Support runbook: confirm the request through a channel other than
   the account email (another owner or admin of the org, or the contract contact), then call
   `AdminUserGlobalSignOut`, `AdminResetUserPassword`, `AdminDeleteSoftwareToken`, in that order.
@@ -211,7 +211,8 @@ is the WITH CHECK, and INSERT ... RETURNING must pass the SELECT policy.
 
 JWKS URL is derived from region and pool. JWKS cached in process; refetched on unknown `kid`, at
 most once every 5 minutes. One fetch at a time, outside the verifier lock, so cached kids never
-wait on the network. A failed or malformed fetch is retried at most once every 30 s; until a fetch
+wait on the network. Until the first fetch of a process ends, tokens wait for it, for a few seconds
+at most (#594). A failed or malformed fetch is retried at most once every 30 s; until a fetch
 succeeds, an unknown `kid` gets 503 `auth.provider_unavailable` (retryable), never 401, and cached
 kids keep verifying. Token lifetimes: access and ID 30 min, refresh 12 h.
 

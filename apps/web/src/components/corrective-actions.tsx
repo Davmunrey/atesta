@@ -3,14 +3,15 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { type ActionChange, type CorrectiveAction, useChangeCorrectiveAction, useCorrectiveActions, useCreateCorrectiveAction } from "@/lib/api/corrective-actions";
+import { type ActionChange, type ActionParent, type CorrectiveAction, useChangeCorrectiveAction, useCorrectiveActions, useCreateCorrectiveAction } from "@/lib/api/corrective-actions";
 import { useMembers } from "@/lib/api/hooks";
 import { type Role, canAssess, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading } from "@atesta/ui/page-frame";
 
-type Ctx = { orgId: string; frameworkKey: string; canEdit: boolean; role: Role; userId: string };
+type Who = { orgId: string; canEdit: boolean; role: Role; userId: string };
+type Ctx = Who & { parent: ActionParent };
 type Field = { id: string; owner: string; due: string };
 type Editing = "plan" | "close" | "reopen" | null;
 
@@ -20,10 +21,9 @@ export type Tracked = Pick<CorrectiveAction, "id" | "title" | "detail" | "status
 const text = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) ?? "");
 
 /** What the reviewer asked to be corrected, as tasks with an owner and a date (requirement-register spec). */
-export function CorrectiveActions({ codes, ...ctx }: Ctx & { codes: string[] }) {
+export function CorrectiveActions({ codes, frameworkKey, ...who }: Who & { frameworkKey: string; codes: string[] }) {
   const t = useTranslations("correctiveActions");
-  const query = useCorrectiveActions(ctx.orgId, ctx.frameworkKey);
-  const [adding, setAdding] = useState(false);
+  const query = useCorrectiveActions(who.orgId, frameworkKey);
   const heading = useId();
   const section = useRef<HTMLElement>(null);
   const loaded = !query.isPending;
@@ -35,11 +35,19 @@ export function CorrectiveActions({ codes, ...ctx }: Ctx & { codes: string[] }) 
     <p className="text-sm text-muted">{t("help")}</p>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
-      : query.data.length === 0 ? <p className="text-sm">{t("empty")}</p>
-      : <ul className="action-list">{query.data.map((action) => <FrameworkAction key={action.id} action={action} {...ctx} />)}</ul>}
-    {!ctx.canEdit ? null : adding ? <AddAction codes={codes} close={() => setAdding(false)} {...ctx} />
-      : <button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{t("add")}</button>}
+      : <ActionList actions={query.data} empty={t("empty")} addLabel={t("add")} whatLabel={t("what")} codes={codes} parent={{ framework: frameworkKey }} {...who} />}
   </section>;
+}
+
+/** The actions of a framework or of a risk, with what this person may do to each. */
+export function ActionList({ actions, empty, addLabel, whatLabel, codes = [], ...ctx }: Ctx & { actions: CorrectiveAction[]; empty: string; addLabel: string; whatLabel: string; codes?: string[] }) {
+  const [adding, setAdding] = useState(false);
+  return <>
+    {actions.length === 0 ? <p className="text-sm">{empty}</p>
+      : <ul className="action-list">{actions.map((action) => <ActionItem key={action.id} action={action} {...ctx} />)}</ul>}
+    {!ctx.canEdit ? null : adding ? <AddAction label={addLabel} whatLabel={whatLabel} codes={codes} close={() => setAdding(false)} {...ctx} />
+      : <button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{addLabel}</button>}
+  </>;
 }
 
 /** Who and by when: the same two fields to add an action and to change it. */
@@ -60,20 +68,20 @@ export function PlanFields({ orgId, owner, due, id }: Field & { orgId: string })
 
 export const planOf = (form: HTMLFormElement) => ({ owner_user_id: text(form, "owner") || null, due_on: text(form, "due") || null });
 
-function AddAction({ orgId, frameworkKey, codes, close }: Ctx & { codes: string[]; close: () => void }) {
+function AddAction({ orgId, parent, label, whatLabel, codes, close }: Ctx & { label: string; whatLabel: string; codes: string[]; close: () => void }) {
   const t = useTranslations("correctiveActions");
   const id = useId();
-  const create = useCreateCorrectiveAction(orgId, frameworkKey);
+  const create = useCreateCorrectiveAction(orgId, parent);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     create.mutate({ title: text(form, "title"), detail: text(form, "detail"), requirement_code: text(form, "code") || null, ...planOf(form) }, { onSuccess: close });
   };
-  return <form onSubmit={submit} className="register-form" aria-label={t("add")}>
-    <label htmlFor={`${id}-title`}>{t("what")}</label><input id={`${id}-title`} name="title" required maxLength={200} autoFocus />
+  return <form onSubmit={submit} className="register-form" aria-label={label}>
+    <label htmlFor={`${id}-title`}>{whatLabel}</label><input id={`${id}-title`} name="title" required maxLength={200} autoFocus />
     <label htmlFor={`${id}-detail`}>{t("detail")}</label><textarea id={`${id}-detail`} name="detail" maxLength={2000} rows={3} />
-    <label htmlFor={`${id}-code`}>{t("measure")}</label>
-    <select id={`${id}-code`} name="code" defaultValue=""><option value="">{t("noMeasure")}</option>{codes.map((c) => <option key={c}>{c}</option>)}</select>
+    {codes.length > 0 ? <><label htmlFor={`${id}-code`}>{t("measure")}</label>
+      <select id={`${id}-code`} name="code" defaultValue=""><option value="">{t("noMeasure")}</option>{codes.map((c) => <option key={c}>{c}</option>)}</select></> : null}
     <PlanFields orgId={orgId} id={id} owner="" due="" />
     {create.isError ? <ErrorMessage error={create.error} /> : null}
     <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("save")}</button>
@@ -81,9 +89,9 @@ function AddAction({ orgId, frameworkKey, codes, close }: Ctx & { codes: string[
   </form>;
 }
 
-function FrameworkAction({ action, orgId, frameworkKey, canEdit, role, userId }: Ctx & { action: CorrectiveAction }) {
+function ActionItem({ action, orgId, parent, canEdit, role, userId }: Ctx & { action: CorrectiveAction }) {
   const t = useTranslations("correctiveActions");
-  const change = useChangeCorrectiveAction(orgId, frameworkKey, action.id);
+  const change = useChangeCorrectiveAction(orgId, parent, action.id);
   return <TrackedItem item={action} change={change} orgId={orgId} canEdit={canEdit} role={role} userId={userId}
     origin={action.requirement_code ? <>{t("measure")}: <a className="text-link underline" href={`#req-${encodeURIComponent(action.requirement_code)}`}>{action.requirement_code}</a></> : null} />;
 }

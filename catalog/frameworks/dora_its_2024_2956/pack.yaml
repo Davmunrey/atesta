@@ -1,0 +1,49 @@
+id: dora_its_2024_2956
+name: DORA · ITS (UE) 2024/2956 · Registro de información
+version: 2024-2956.draft1
+jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2956
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office, with corrigendum
+  32024R2956R(01) applied; reuse of EU documents is authorised under Commission Decision 2011/833/EU,
+  © European Union. Articles 2 to 6 and Annex I are imported; coverage.yaml accounts for the other articles
+  and annexes.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: 'Las normas técnicas del registro de información sobre los contratos de servicios de TIC:
+    artículos 2 a 6 y las instrucciones de las 15 plantillas del anexo I, en español e inglés. Mapeos
+    candidatos pendientes de revisión cualificada. No es una evaluación.'
+  summary_en: 'The technical standards for the register of information on ICT service contracts: Articles
+    2 to 6 and the instructions for the 15 templates of Annex I, in Spanish and English. Candidate mappings
+    await qualified review. Not an assessment.'
+  scope_es: Entidades financieras sujetas a DORA. Desarrolla el registro que exige el artículo 28, apartado
+    3, de DORA.
+  scope_en: Financial entities subject to DORA. It details the register required by Article 28(3) of DORA.
+  applicability_es: Decide con tu revisor si llevas el registro a nivel de entidad, subconsolidado o consolidado.
+    Consulta a tu autoridad competente cómo y cuándo se entrega.
+  applicability_en: Decide with your reviewer whether you keep the register at entity, sub-consolidated
+    or consolidated level. Ask your competent authority how and when to submit it.
+  limitations_es: Atesta muestra las instrucciones de cada plantilla, pero no rellena ni exporta el registro.
+    Las listas de los anexos II a IV se consultan en la fuente oficial.
+  limitations_en: Atesta shows the instructions of each template, but does not fill in or export the register.
+    The lists in Annexes II to IV are read in the official source.
+  preparation_controls:
+  - ctl.supplier_cloud_review
+  - ctl.processing_integrity
+  - ctl.asset_inventory
+  - ctl.security_governance
+  - ctl.continuity_restore
+  - ctl.risk_analysis
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2956
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2956
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2956R(01)
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: art
+    title: Plantillas normalizadas para el registro de información
+    title_en: Standard templates for the register of information
+  - prefix: anx1
+    title: ANEXO I · Instrucciones para la cumplimentación del registro de información
+    title_en: ANNEX I · Instructions for completing the register of information

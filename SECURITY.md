@@ -34,6 +34,20 @@ The failures that matter most, in order: one organization reading another's data
 gaining write access to a customer system; a leaked credential or token; customer content steering
 AI output (prompt injection); customer data processed outside the EU.
 
+### Who might attack, and how
+
+This list is inferred from what Atesta stores and connects to; no attack has been seen, because the
+service is not deployed. Each row names what stands in the way; the tables below say what holds it.
+
+| Who | What they would try | What stands in the way |
+| --- | --- | --- |
+| A signed-in user of another organization | Read or change this one's data by its identifiers | Row-level security on every tenant table, on top of the membership check |
+| A member with a limited role, or an auditor whose access ended | Do what only an administrator may | Roles checked in the API on every write; an auditor's access has an end date |
+| A criminal who wants the customers' tenants | Steal the connector's credential and use it against many customers | Read-only grants, checked before every scan; secrets never reach the scanner logs |
+| Whoever steals a session or an API key | Act as that person or tool | Sealed HttpOnly cookies and the origin check; keys have scopes and an end date, are stored hashed and can be revoked |
+| Whoever writes a document, a finding or a supplier's text | Run code in a reader's browser, or steer an AI answer | Text is rendered as text under a strict Content Security Policy; content is data, never instructions (rule 5) |
+| Whoever compromises a dependency or a CI action | Ship their code inside Atesta | Locked and cooled-down versions, actions pinned by commit, a reviewed pull request for every change |
+
 ## Controls and what holds them
 
 | Control | Rule | Held by |
@@ -51,7 +65,7 @@ AI output (prompt injection); customer data processed outside the EU.
 | Misconfigured startup is refused | tenant-data-layer spec | `apps/api/tests/db/test_guard.py`, `apps/api/tests/test_dev_guards.py` |
 | Audit events are append-only and atomic with the action | definition of done | `apps/api/tests/db/test_audit.py` |
 | AI never decides pass or fail; answers cite retrieved chunks | rules 5–6, ADR-005, ADR-010 | Design rule. The AI module is not built yet (`apps/api/src/atesta_api/modules/ai/api.py`), so no test holds it today |
-| Locked, audited, cooled-down dependencies | ADR-006, ADR-013 | `.github/workflows/ci.yml` job `security` (pip-audit on the exported lock and the scanner requirements, semgrep), `apps/api/tests/test_ci_workflow.py`, `.github/dependabot.yml` (7-day cooldown) |
+| Locked, audited, cooled-down dependencies | ADR-006, ADR-013 | `.github/workflows/ci.yml` job `security` (pip-audit on the exported lock and the scanner requirements, pnpm audit on `pnpm-lock.yaml`, semgrep), `apps/api/tests/test_ci_workflow.py`, `.github/dependabot.yml` (7-day cooldown) |
 | No GPL or AGPL in the web bundle or the Python dependencies; LGPL only where listed | rule 4, ADR-006 | `apps/web/scripts/check-licenses.ts` (CI job `web`), `apps/api/devtools/python_licenses.py` (CI job `python`), `apps/api/tests/test_python_licenses.py` |
 | Strict Content Security Policy for the static web | web-shell spec | `packages/ui/scripts/csp.ts`, run by `pnpm build` in CI |
 | Uploaded evidence files are served only after GuardDuty Malware Protection for S3 reports them clean; a file with possible malware is blocked, kept under Object Lock, and owners and admins are told | evidence-malware-scanning spec, #401 | `apps/api/tests/db/test_evidence_malware.py`, `apps/api/tests/db/test_file_scan_job.py`, `apps/api/tests/test_malware_events.py`; the API role reads only versions tagged `NO_THREATS_FOUND` and only the scan role may write that tag (`infra/tests/test_infra.py`) |

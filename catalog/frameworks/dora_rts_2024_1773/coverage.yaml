@@ -1,0 +1,31 @@
+source: Commission Delegated Regulation (EU) 2024/1773 of 13 March 2024, OJ L, 2024/1773, 25.6.2024 (CELEX
+  32024R1773)
+entries:
+- units:
+  - art1
+  - art2
+  - art3
+  - art4
+  - art5
+  - art6
+  - art7
+  - art8
+  - art9
+  - art10
+  status: covered
+  requirements:
+  - art.1
+  - art.2
+  - art.3
+  - art.4
+  - art.5
+  - art.6
+  - art.7
+  - art.8
+  - art.9
+  - art.10
+- units:
+  - art11
+  status: excluded
+  reason_es: 'Entrada en vigor: no es una medida.'
+  reason_en: 'Entry into force: not a measure.'

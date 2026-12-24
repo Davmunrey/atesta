@@ -208,12 +208,14 @@ test("organization navigation, local fonts and long content work across sizes an
   await expect(page.getByRole("main")).toBeFocused();
   const type = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [document.body, document.querySelector("h1")!].map((element) => {
+    return [document.body, document.querySelector("h1")!, document.querySelector(".topbar-brand")!].map((element) => {
       const family = getComputedStyle(element).fontFamily.split(",")[0]!.replaceAll('"', "").trim();
       return { family, loaded: [...document.fonts].some((font) => font.family.replaceAll('"', "") === family && font.status === "loaded") };
     });
   });
-  expect(new Set(type.map(({ family }) => family)).size).toBe(2);
+  // Console titles are interface text; the serif stays in the wordmark (console-redesign spec).
+  expect(type[1]!.family).toBe(type[0]!.family);
+  expect(type[2]!.family).not.toBe(type[0]!.family);
   expect(type.every(({ loaded }) => loaded)).toBe(true);
   expect(fonts.length).toBeGreaterThanOrEqual(2);
   expect(fonts.every((url) => new URL(url).origin === new URL(home).origin && new URL(url).pathname.endsWith(".woff2"))).toBe(true);

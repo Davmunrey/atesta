@@ -2,7 +2,7 @@
 
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from atesta_api.modules.compliance.suppliers import supplier_risks
@@ -338,6 +338,39 @@ def test_an_evaluation_is_a_review_with_an_explained_risk(
     assert (after["risk"], after["risk_outdated"]) == ("high", True)
 
 
+def test_a_high_risk_is_offered_to_the_risk_register_until_a_risk_answers_to_it(
+    client: TestClient, sent: tuple[str, str, str, str, str]
+) -> None:
+    org, owner, supplier, assessment, token = sent
+    ok(answer(client, token))
+
+    def offered() -> list[dict[str, Any]]:
+        found = ok(call(client, "GET", org, owner, "risks", None), 200)
+        return cast(list[dict[str, Any]], found["supplier_candidates"])
+
+    assert offered() == []  # nobody has evaluated it yet
+    ok(evaluated(client, org, owner, assessment, []))
+    assert offered() == [
+        {
+            "supplier_id": supplier,
+            "name": "Nube Ejemplo",
+            "service": PROFILE["service"],
+            "level": "very_high",
+            "assessment_id": assessment,
+        }
+    ]
+    body = {"title": "Dependencia de la nube", "category": "operational", "supplier_id": supplier}
+    risk = ok(call(client, "POST", org, owner, "risks", body))["id"]
+    assert offered() == []
+    ok(call(client, "POST", org, owner, f"risks/{risk}/close", {"note": "Asumido"}))
+    assert offered() == []  # a person decided after the evaluation
+    ok(evaluated(client, org, owner, assessment, []))
+    assert [c["supplier_id"] for c in offered()] == [supplier]  # evaluated again since then
+    fixes = [{"question": q, "value": "yes", "reason": "Visto"} for q in (2, 3)]
+    ok(evaluated(client, org, owner, assessment, fixes))
+    assert offered() == []  # no longer high
+
+
 def test_corrections_must_change_a_scored_answer_once(
     client: TestClient, sent: tuple[str, str, str, str, str]
 ) -> None:
@@ -416,7 +449,7 @@ def test_a_followup_has_an_owner_a_date_and_a_history(
     origin = {"assessment_id": assessment, "question": 2}
     beyond = {"title": "t", "assessment_id": assessment, "question": 5}
     refused(call(client, "POST", org, owner, path, beyond), 404, "compliance.assessment_not_found")
-    body = {"title": "Pedir copias diarias", "owner_user_id": ids[member], "due_on": day(-1)}
+    body = {"title": "Pedir copias diarias", "owner_user_id": ids[member], "due_on": day(-2)}
     (made,) = ok(call(client, "POST", org, owner, path, {**body, **origin}))
     assert (made["status"], made["question"]) == ("open", 2)
     one = f"{path}/{made['id']}"
@@ -438,7 +471,7 @@ def test_a_followup_has_an_owner_a_date_and_a_history(
     assert [h["status"] for h in closed["history"]] == ["done", "open"]
     refused(call(client, "POST", org, owner, f"{one}/plan", {}), 409, "compliance.followup_closed")
     (again,) = ok(call(client, "POST", org, owner, f"{one}/reopen", {"note": "Falta uno"}))
-    assert (again["status"], again["due_on"]) == ("open", day(-1))
+    assert (again["status"], again["due_on"]) == ("open", day(-2))
 
 
 def test_answers_to_evaluate_fall_due_without_a_date(

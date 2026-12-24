@@ -24,6 +24,7 @@ from starlette.types import ASGIApp, Receive, Send
 from starlette.types import Scope as Scope_
 
 from atesta_api.modules.identity.agent_oauth import AgentOAuth, grant_digest
+from atesta_api.modules.identity.company_sign_in import sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
     enter_api_token_context,
@@ -59,7 +60,16 @@ GRANT_PREFIX = "oauth_"
 USAGE_RETENTION = timedelta(days=90)  # the `retention` policy holds the same limit in Postgres
 
 type Scope = Literal[
-    "compliance:read", "incidents:read", "evidence:write", "assessment:propose", "routines:write"
+    "compliance:read",
+    "incidents:read",
+    "evidence:read",
+    "routines:read",
+    "reports:read",
+    "scans:read",
+    "activity:read",
+    "evidence:write",
+    "assessment:propose",
+    "routines:write",
 ]
 
 
@@ -260,6 +270,8 @@ def create_agent_grant(
     person = session.execute(
         select(User.cognito_sub, User.email).where(User.id == member.user_id)
     ).one()
+    if sign_in_method(person.cognito_sub) != "email":  # the agents' server trusts Cognito only
+        raise error(409, "identity.agent_email_only")
     digest = grant_digest(oauth.issuer, body.client_id, person.cognito_sub)
     now = datetime.now(UTC)
     active = session.scalar(
@@ -552,6 +564,11 @@ def annotate_scopes(router: APIRouter) -> None:
 
 
 ApiTokenCaller = Annotated[ApiCaller, Depends(require_api_token)]
+
+
+def via(caller: ApiCaller) -> dict[str, str]:
+    """Audit metadata naming the key; the event's actor is the admin who owns it."""
+    return {"via": "api_token", "token_id": str(caller.token_id), "token": caller.prefix}
 
 
 def token_labels(
