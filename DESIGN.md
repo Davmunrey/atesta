@@ -273,7 +273,7 @@ Only `done` and the development store's "Sin analizar" offer "Descargar".
 
 A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`. A Slack or Teams channel or account (chat-notices spec) uses it too: one that works is `done`, one paused `overdue`.
 
-**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits, continuity, governance and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
+**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits, continuity, privacy, governance and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
@@ -285,6 +285,8 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 - **Map:** residual impact by likelihood, a table whose every cell writes its level. The top level takes the danger ground and the next one the warning ground, so the tint only repeats the word. A cell with risks holds a button that filters the list. A phone shows only the cells that hold a risk.
 - **State:** `missing` without an evaluation or when accepted above the limit, `overdue` above the limit or past its review, `done` within the limit, `pending` when its category has no limit. "No limit" is never shown as acceptable.
 
+**Long records and official text (privacy-register spec).** A record with many written fields (`.record-facts`) is a list of label and value rows, one per line, with "Sin registrar" for what is empty. Its form groups the fields under short headings (`.form-group`) and never asks for what the chosen role does not need. An official text sits one disclosure away from the option it explains (`OfficialText`), with its citation, and is marked `lang="es"` when it is published only in Spanish. A page that explains the law carries `LegalNotice`, which says whether a qualified person has reviewed the explanation.
+
 **Home (console-unification spec, owner decision 2026-11-24: "Lista de tareas").** The organization's home answers "what do I do now":
 1. the page header, with the organization name and the refresh action, and no summary sentence;
 2. "Ahora", the one task list and the first full-width region. Legal clocks come first, then overdue items, then my measures due this week, then the rest; within each group, soonest first;
@@ -294,7 +296,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
 - **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.

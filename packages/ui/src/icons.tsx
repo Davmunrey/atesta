@@ -20,6 +20,7 @@ const PATHS: Record<string, ReactNode> = {
   continuity: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20.5 3.5V8H16" /><path d="M12 8v4.25l2.75 1.75" /></>,
   risks: <><path d="M4.5 4.5v15h15" /><path d="M8.5 15.5h3v-3h3.5V9h4" /><path d="m16.5 6.5 2.5 2.5-2.5 2.5" /></>,
   governance: <><path d="M12 4v3" /><path d="M4.5 7h15" /><path d="M6.5 7 4 13.5h5L6.5 7ZM17.5 7 15 13.5h5L17.5 7Z" /><path d="M12 7v12.5M8.5 19.5h7" /></>,
+  privacy: <><rect x="3.5" y="5" width="17" height="14" rx="1.5" /><circle cx="8.75" cy="10.5" r="1.75" /><path d="M5.75 15.75c.4-1.6 1.5-2.5 3-2.5s2.6.9 3 2.5" /><path d="M14.5 10h3.25M14.5 14h3.25" /></>,
   connections: <><path d="M10.5 13.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1" /><path d="M13.5 10.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1" /></>,
   integrations: <><path d="M9 7.5 4.5 12 9 16.5" /><path d="M15 7.5 19.5 12 15 16.5" /><path d="m13.25 5.5-2.5 13" /></>,
   report: <><path d="M6 3.5h12v17H6Z" /><path d="M9 15.5v-3M12 15.5v-6M15 15.5v-4.5" /></>,

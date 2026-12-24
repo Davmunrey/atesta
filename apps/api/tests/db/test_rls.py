@@ -199,6 +199,31 @@ a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version
 INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
   scenario, outcome, recorded_by)
   SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
+INSERT INTO supplier_processing (id, organization_id, supplier_id, role, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'processor', :u FROM suppliers WHERE organization_id = :o;
+INSERT INTO incident_breaches (id, organization_id, incident_id, role, nature, facts, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'controller', '{integrity}', 'f', :u FROM incidents
+  WHERE organization_id = :o;
+INSERT INTO privacy_profiles (id, organization_id, controller, contact, review_months, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'n', 'c', 12, :u);
+INSERT INTO privacy_reviews (id, organization_id, reviewed_on, recorded_by)
+  VALUES (gen_random_uuid(), :o, current_date, :u);
+WITH a AS (INSERT INTO processing_activities (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO processing_activity_versions (id, organization_id, activity_id, name, role,
+  purpose, people, data, legal_basis, special_data, criminal_data, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'controller', 'p', 'p', 'd', 'b', false, false, :u FROM a),
+s AS (INSERT INTO impact_screenings (id, organization_id, activity_id, needed, reasoning,
+  recorded_by) SELECT gen_random_uuid(), :o, id, true, 'r', :u FROM a),
+t AS (INSERT INTO impact_assessments (id, organization_id, activity_id, description, necessity,
+  risks, recorded_by) SELECT gen_random_uuid(), :o, id, 'd', 'n', '[{}]', :u FROM a RETURNING id)
+INSERT INTO impact_decisions (id, organization_id, assessment_id, outcome, reasoning, decided_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'proceed', 'r', current_date, :u FROM t;
+WITH r AS (INSERT INTO privacy_requests (id, organization_id, reference, "right", received_on,
+  due_on, recorded_by)
+  VALUES (gen_random_uuid(), :o, 'r', 'access', current_date, current_date, :u) RETURNING id)
+INSERT INTO privacy_request_updates (id, organization_id, request_id, kind, happened_on, note,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'note', current_date, 'n', :u FROM r;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')

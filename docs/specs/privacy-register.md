@@ -103,6 +103,8 @@ read one source:
 
 **Everywhere**
 - [ ] One menu entry, "Privacidad", with the record, the requests and the links to incidents and suppliers.
+- [ ] The record never reads as up to date while a current activity's assessment ended in "stop" or "consult the
+  authority", or its review date has passed.
 - [ ] Every table has RLS; another organization's record is 404. Auditors read and never write.
 - [ ] Audit events carry keys and numbers, never names or free text (rule 2).
 - [ ] The monthly report counts requests received and answered and confirmations. The dossier lists current activities

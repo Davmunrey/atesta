@@ -31,6 +31,8 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
+from atesta_api.modules.compliance.privacy import privacy_dues
+from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
@@ -412,6 +414,11 @@ class DueItem(BaseModel):
         "objective",
         "objective_check",
         "meeting",
+        "privacy_request",
+        "privacy_register_review",
+        "impact_assessment",
+        "impact_review",
+        "incident_breach",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -571,7 +578,38 @@ def due_items(
         for m in meeting_dues(session, org)
         if m.due_on <= soon
     ]
+    items += [
+        DueItem(
+            kind="privacy_request",
+            id=r.request_id,
+            title=r.title,
+            due_on=r.due_on,
+            overdue=r.due_on < today,
+        )
+        for r in request_dues(session, org)
+    ]
+    items += [
+        DueItem(
+            kind=p.kind,
+            id=p.id,
+            title=p.title,
+            due_on=p.due_on,
+            overdue=p.due_on is not None and p.due_on < today,
+        )
+        for p in privacy_dues(session, org)
+        if p.due_on is None or p.due_on <= soon
+    ]
     for incident in open_incidents(session, org, clocks):
+        if incident.personal_data and not incident.breach_recorded:
+            items.append(
+                DueItem(
+                    kind="incident_breach",
+                    id=incident.id,
+                    title=incident.title,
+                    due_on=None,
+                    overdue=False,
+                )
+            )
         for clock in incident.clocks:
             if clock.state not in ("running", "overdue") or clock.due_at is None:
                 continue

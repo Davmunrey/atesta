@@ -8,7 +8,7 @@ import { AccountMenu, AppShell, type NavGroup, Notice, isDesktop, subscribeMedia
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -35,8 +35,11 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/risk-analysis": "/app/risks",
   "/app/objective": "/app/governance",
   "/app/meeting": "/app/governance",
+  "/app/processing-activity": "/app/privacy",
+  "/app/privacy-request": "/app/privacy",
+  "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
@@ -58,6 +61,7 @@ export function useSections(org: Membership | null): NavGroup[] {
       { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits" as const },
       { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity" as const },
       { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks" as const },
+      { key: "/app/privacy", label: c("privacy"), href: orgPrivacy(id), icon: "privacy" as const },
       { key: "/app/governance", label: c("governance"), href: orgGovernance(id), icon: "governance" as const },
     ] },
     { group: c("groups.team"), items: [

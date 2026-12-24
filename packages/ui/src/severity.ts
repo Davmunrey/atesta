@@ -22,6 +22,11 @@ export const STATE_SEVERITY = {
   objectiveOnTarget: "done", objectiveOffTarget: "missing", objectiveUnmeasured: "pending", objectiveOverdue: "overdue",
   objectiveAchieved: "done", objectiveNotAchieved: "missing", objectiveDropped: "pending",
   meetingPlanned: "pending", meetingUnapproved: "overdue", meetingApproved: "done", meetingCancelled: "pending", decisionWithdrawn: "pending",
+  // Privacy registers (privacy-register spec): facts still to record are "missing", never a verdict.
+  activityComplete: "done", activityIncomplete: "missing", activityEnded: "pending",
+  impactNotScreened: "missing", impactNotNeeded: "done", impactUndecided: "missing", impactDecided: "done", impactConsult: "missing", impactStop: "overdue",
+  requestOpen: "pending", requestOverdue: "overdue", requestAnswered: "done", requestAnsweredLate: "overdue",
+  processorCovered: "done", processorUncovered: "missing", breachDocumented: "done", breachUndocumented: "missing",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   // Risk analysis (risk-analysis spec): open, accepted until its review, overdue, or replaced.
   riskOpen: "pending", riskAccepted: "done", riskReviewOverdue: "overdue", riskReplaced: "pending", riskUnfinished: "missing",

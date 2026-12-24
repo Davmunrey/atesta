@@ -33,6 +33,8 @@ from atesta_api.modules.compliance.models import (
 from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
+from atesta_api.modules.compliance.privacy import privacy_dues
+from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.scoring import active_frameworks
@@ -323,6 +325,34 @@ def _governance(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
+    requests = [
+        DueItem(
+            kind="privacy_request",
+            title_es=r.title,
+            title_en=None,
+            due_on=r.due_on,
+            owner_user_id=None,
+            path=f"/app/privacy-request?org={org}&id={r.request_id}",
+        )
+        for r in request_dues(session, org)
+    ]
+    return requests + [
+        DueItem(
+            kind=p.kind,
+            title_es=p.title,
+            title_en=None,
+            due_on=p.due_on,
+            owner_user_id=None,
+            path=f"/app/processing-activity?org={org}&id={p.id}"
+            if p.kind == "impact_review"
+            else f"/app/privacy?org={org}",
+        )
+        for p in privacy_dues(session, org)
+        if p.kind != "impact_assessment" and p.due_on is not None
+    ]
+
+
 def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         *_control_reviews(session, org),
@@ -336,6 +366,7 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_internal_audits(session, org),
         *_continuity(session, org),
         *_governance(session, org),
+        *_privacy(session, org),
     ]
 
 

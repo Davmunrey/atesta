@@ -7,7 +7,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const zero = { measures_assessed: 0, assessments_reviewed: 0, evidence_by_people: 0, evidence_by_tools: 0, policies_approved: 0, access_reviews_closed: 0,
-  trainings_closed: 0, incidents_recorded: 0, incidents_closed: 0, deadlines_met: 0, suppliers_reviewed: 0, audits_concluded: 0, continuity_tests: 0, minutes_approved: 0, people_joined: 0 };
+  trainings_closed: 0, incidents_recorded: 0, incidents_closed: 0, deadlines_met: 0, suppliers_reviewed: 0, audits_concluded: 0, continuity_tests: 0, minutes_approved: 0, privacy_requests_received: 0, privacy_requests_answered: 0, processing_registers_confirmed: 0, people_joined: 0 };
 const EARLIER = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
 const at = (implemented: number[]) => [...EARLIER, "2026-11"].map((month, i) => ({ month, assessed: implemented[i]! * 2, implemented: implemented[i]!, unevidenced: Math.min(3, implemented[i]!) }));
 const report = (done: Partial<typeof zero>, before: Partial<typeof zero> = {}) => ({

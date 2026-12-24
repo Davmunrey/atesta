@@ -921,6 +921,18 @@
             "title": "Policies Approved",
             "type": "integer"
           },
+          "privacy_requests_answered": {
+            "title": "Privacy Requests Answered",
+            "type": "integer"
+          },
+          "privacy_requests_received": {
+            "title": "Privacy Requests Received",
+            "type": "integer"
+          },
+          "processing_registers_confirmed": {
+            "title": "Processing Registers Confirmed",
+            "type": "integer"
+          },
           "suppliers_reviewed": {
             "title": "Suppliers Reviewed",
             "type": "integer"
@@ -945,6 +957,9 @@
           "audits_concluded",
           "continuity_tests",
           "minutes_approved",
+          "privacy_requests_received",
+          "privacy_requests_answered",
+          "processing_registers_confirmed",
           "people_joined"
         ],
         "title": "Done",
@@ -1049,7 +1064,12 @@
               "register_risk_unevaluated",
               "objective",
               "objective_check",
-              "meeting"
+              "meeting",
+              "privacy_request",
+              "privacy_register_review",
+              "impact_assessment",
+              "impact_review",
+              "incident_breach"
             ],
             "title": "Kind",
             "type": "string"
@@ -1945,6 +1965,10 @@
             "title": "Aware At",
             "type": "string"
           },
+          "breach_recorded": {
+            "title": "Breach Recorded",
+            "type": "boolean"
+          },
           "classified_at": {
             "anyOf": [
               {
@@ -2029,6 +2053,7 @@
           "classified_at",
           "significant",
           "personal_data",
+          "breach_recorded",
           "created_at",
           "closed_at",
           "next_due_at",

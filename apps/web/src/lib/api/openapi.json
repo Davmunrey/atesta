@@ -622,6 +622,174 @@
         "title": "Activity",
         "type": "object"
       },
+      "ActivityDetail": {
+        "properties": {
+          "basis_detail": {
+            "title": "Basis Detail",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criminal_data": {
+            "title": "Criminal Data",
+            "type": "boolean"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactStatus"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Missing"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "others": {
+            "title": "Others",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "string"
+          },
+          "retention": {
+            "title": "Retention",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ActivityRole"
+          },
+          "safeguard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safeguard"
+          },
+          "security": {
+            "title": "Security",
+            "type": "string"
+          },
+          "special_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Basis"
+          },
+          "special_data": {
+            "title": "Special Data",
+            "type": "boolean"
+          },
+          "supplier_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Supplier Ids",
+            "type": "array"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "others",
+          "purpose",
+          "people",
+          "data",
+          "special_data",
+          "criminal_data",
+          "legal_basis",
+          "basis_detail",
+          "special_basis",
+          "recipients",
+          "transfers",
+          "safeguard",
+          "retention",
+          "security",
+          "supplier_ids",
+          "ended_on",
+          "id",
+          "created_at",
+          "updated_at",
+          "missing",
+          "impact",
+          "versions"
+        ],
+        "title": "ActivityDetail",
+        "type": "object"
+      },
       "ActivityEvent": {
         "properties": {
           "action": {
@@ -671,6 +839,451 @@
           "target_id"
         ],
         "title": "ActivityEvent",
+        "type": "object"
+      },
+      "ActivityIn": {
+        "properties": {
+          "basis_detail": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Basis Detail",
+            "type": "string"
+          },
+          "criminal_data": {
+            "title": "Criminal Data",
+            "type": "boolean"
+          },
+          "data": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "others": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Others",
+            "type": "string"
+          },
+          "people": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "People",
+            "type": "string"
+          },
+          "purpose": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recipients": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Recipients",
+            "type": "string"
+          },
+          "retention": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Retention",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ActivityRole"
+          },
+          "safeguard": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safeguard"
+          },
+          "security": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Security",
+            "type": "string"
+          },
+          "special_basis": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Basis"
+          },
+          "special_data": {
+            "title": "Special Data",
+            "type": "boolean"
+          },
+          "supplier_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Supplier Ids",
+            "type": "array"
+          },
+          "transfers": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Transfers",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "purpose",
+          "special_data",
+          "criminal_data"
+        ],
+        "title": "ActivityIn",
+        "type": "object"
+      },
+      "ActivityOut": {
+        "properties": {
+          "basis_detail": {
+            "title": "Basis Detail",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criminal_data": {
+            "title": "Criminal Data",
+            "type": "boolean"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/ImpactStatus"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Missing"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "others": {
+            "title": "Others",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "string"
+          },
+          "retention": {
+            "title": "Retention",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ActivityRole"
+          },
+          "safeguard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safeguard"
+          },
+          "security": {
+            "title": "Security",
+            "type": "string"
+          },
+          "special_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Basis"
+          },
+          "special_data": {
+            "title": "Special Data",
+            "type": "boolean"
+          },
+          "supplier_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Supplier Ids",
+            "type": "array"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "others",
+          "purpose",
+          "people",
+          "data",
+          "special_data",
+          "criminal_data",
+          "legal_basis",
+          "basis_detail",
+          "special_basis",
+          "recipients",
+          "transfers",
+          "safeguard",
+          "retention",
+          "security",
+          "supplier_ids",
+          "ended_on",
+          "id",
+          "created_at",
+          "updated_at",
+          "missing",
+          "impact"
+        ],
+        "title": "ActivityOut",
+        "type": "object"
+      },
+      "ActivityRole": {
+        "enum": [
+          "controller",
+          "joint",
+          "processor"
+        ],
+        "type": "string"
+      },
+      "ActivityVersionOut": {
+        "properties": {
+          "basis_detail": {
+            "title": "Basis Detail",
+            "type": "string"
+          },
+          "criminal_data": {
+            "title": "Criminal Data",
+            "type": "boolean"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "legal_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Basis"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "others": {
+            "title": "Others",
+            "type": "string"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recipients": {
+            "title": "Recipients",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "retention": {
+            "title": "Retention",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ActivityRole"
+          },
+          "safeguard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safeguard"
+          },
+          "security": {
+            "title": "Security",
+            "type": "string"
+          },
+          "special_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Basis"
+          },
+          "special_data": {
+            "title": "Special Data",
+            "type": "boolean"
+          },
+          "supplier_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Supplier Ids",
+            "type": "array"
+          },
+          "transfers": {
+            "title": "Transfers",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "others",
+          "purpose",
+          "people",
+          "data",
+          "special_data",
+          "criminal_data",
+          "legal_basis",
+          "basis_detail",
+          "special_basis",
+          "recipients",
+          "transfers",
+          "safeguard",
+          "retention",
+          "security",
+          "supplier_ids",
+          "ended_on",
+          "recorded_at"
+        ],
+        "title": "ActivityVersionOut",
         "type": "object"
       },
       "Affected": {
@@ -2602,6 +3215,297 @@
           "updated_at"
         ],
         "title": "BillingProfileOut",
+        "type": "object"
+      },
+      "BreachIn": {
+        "properties": {
+          "consequences": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Consequences",
+            "type": "string"
+          },
+          "controller_told_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller Told On"
+          },
+          "data": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Data",
+            "type": "string"
+          },
+          "facts": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Facts",
+            "type": "string"
+          },
+          "measures": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Measures",
+            "type": "string"
+          },
+          "nature": {
+            "items": {
+              "$ref": "#/components/schemas/Nature"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Nature",
+            "type": "array"
+          },
+          "not_told_reason": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Told Reason"
+          },
+          "people": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "People",
+            "type": "string"
+          },
+          "people_count": {
+            "anyOf": [
+              {
+                "maximum": 2000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Count"
+          },
+          "people_told_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Told On"
+          },
+          "records_count": {
+            "anyOf": [
+              {
+                "maximum": 2000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Records Count"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BreachRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_reasoning": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Risk Reasoning",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/BreachRole"
+          }
+        },
+        "required": [
+          "role",
+          "nature",
+          "facts"
+        ],
+        "title": "BreachIn",
+        "type": "object"
+      },
+      "BreachOut": {
+        "properties": {
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/BreachVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "versions"
+        ],
+        "title": "BreachOut",
+        "type": "object"
+      },
+      "BreachRisk": {
+        "enum": [
+          "unlikely",
+          "likely",
+          "high"
+        ],
+        "type": "string"
+      },
+      "BreachRole": {
+        "enum": [
+          "controller",
+          "processor"
+        ],
+        "type": "string"
+      },
+      "BreachVersionOut": {
+        "properties": {
+          "consequences": {
+            "title": "Consequences",
+            "type": "string"
+          },
+          "controller_told_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Controller Told On"
+          },
+          "data": {
+            "title": "Data",
+            "type": "string"
+          },
+          "facts": {
+            "title": "Facts",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "string"
+          },
+          "nature": {
+            "items": {
+              "$ref": "#/components/schemas/Nature"
+            },
+            "title": "Nature",
+            "type": "array"
+          },
+          "not_told_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Told Reason"
+          },
+          "people": {
+            "title": "People",
+            "type": "string"
+          },
+          "people_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Count"
+          },
+          "people_told_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "People Told On"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "records_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Records Count"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BreachRisk"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_reasoning": {
+            "title": "Risk Reasoning",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/BreachRole"
+          }
+        },
+        "required": [
+          "role",
+          "nature",
+          "facts",
+          "people",
+          "people_count",
+          "data",
+          "records_count",
+          "consequences",
+          "measures",
+          "risk",
+          "risk_reasoning",
+          "controller_told_on",
+          "people_told_on",
+          "not_told_reason",
+          "recorded_at"
+        ],
+        "title": "BreachVersionOut",
         "type": "object"
       },
       "CampaignDetail": {
@@ -6002,6 +6906,18 @@
             "title": "Policies Approved",
             "type": "integer"
           },
+          "privacy_requests_answered": {
+            "title": "Privacy Requests Answered",
+            "type": "integer"
+          },
+          "privacy_requests_received": {
+            "title": "Privacy Requests Received",
+            "type": "integer"
+          },
+          "processing_registers_confirmed": {
+            "title": "Processing Registers Confirmed",
+            "type": "integer"
+          },
           "suppliers_reviewed": {
             "title": "Suppliers Reviewed",
             "type": "integer"
@@ -6026,6 +6942,9 @@
           "audits_concluded",
           "continuity_tests",
           "minutes_approved",
+          "privacy_requests_received",
+          "privacy_requests_answered",
+          "processing_registers_confirmed",
           "people_joined"
         ],
         "title": "Done",
@@ -6315,6 +7234,20 @@
             "title": "Policies",
             "type": "array"
           },
+          "privacy_requests": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyRequestSummary"
+            },
+            "title": "Privacy Requests",
+            "type": "array"
+          },
+          "processing_activities": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "title": "Processing Activities",
+            "type": "array"
+          },
           "risk_analyses": {
             "items": {
               "$ref": "#/components/schemas/AnalysisSummary"
@@ -6349,6 +7282,8 @@
           "access_reviews",
           "trainings",
           "incidents",
+          "processing_activities",
+          "privacy_requests",
           "suppliers",
           "objectives",
           "meetings",
@@ -6501,7 +7436,12 @@
               "register_risk_unevaluated",
               "objective",
               "objective_check",
-              "meeting"
+              "meeting",
+              "privacy_request",
+              "privacy_register_review",
+              "impact_assessment",
+              "impact_review",
+              "incident_breach"
             ],
             "title": "Kind",
             "type": "string"
@@ -6583,6 +7523,16 @@
         ],
         "title": "EarlierDecision",
         "type": "object"
+      },
+      "EntryKind": {
+        "enum": [
+          "note",
+          "identity_asked",
+          "identity_confirmed",
+          "extended",
+          "answered"
+        ],
+        "type": "string"
       },
       "EntryOut": {
         "properties": {
@@ -8298,6 +9248,375 @@
         "title": "HistoryPoint",
         "type": "object"
       },
+      "ImpactAssessmentIn": {
+        "properties": {
+          "description": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "necessity": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Necessity",
+            "type": "string"
+          },
+          "officer_advice": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Officer Advice",
+            "type": "string"
+          },
+          "people_views": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "People Views",
+            "type": "string"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactRisk"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Risks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "description",
+          "necessity",
+          "risks"
+        ],
+        "title": "ImpactAssessmentIn",
+        "type": "object"
+      },
+      "ImpactAssessmentOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "necessity": {
+            "title": "Necessity",
+            "type": "string"
+          },
+          "officer_advice": {
+            "title": "Officer Advice",
+            "type": "string"
+          },
+          "people_views": {
+            "title": "People Views",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactRisk"
+            },
+            "title": "Risks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "necessity",
+          "risks",
+          "officer_advice",
+          "people_views",
+          "recorded_at"
+        ],
+        "title": "ImpactAssessmentOut",
+        "type": "object"
+      },
+      "ImpactDecisionIn": {
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "decided_on": {
+            "format": "date",
+            "title": "Decided On",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ImpactOutcome"
+          },
+          "reasoning": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reasoning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment_id",
+          "outcome",
+          "reasoning",
+          "decided_on"
+        ],
+        "title": "ImpactDecisionIn",
+        "type": "object"
+      },
+      "ImpactDecisionOut": {
+        "properties": {
+          "assessment_id": {
+            "format": "uuid",
+            "title": "Assessment Id",
+            "type": "string"
+          },
+          "decided_on": {
+            "format": "date",
+            "title": "Decided On",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ImpactOutcome"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assessment_id",
+          "outcome",
+          "reasoning",
+          "decided_on",
+          "next_review_on",
+          "recorded_at"
+        ],
+        "title": "ImpactDecisionOut",
+        "type": "object"
+      },
+      "ImpactOut": {
+        "properties": {
+          "assessments": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactAssessmentOut"
+            },
+            "title": "Assessments",
+            "type": "array"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactDecisionOut"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "screenings": {
+            "items": {
+              "$ref": "#/components/schemas/ImpactScreeningOut"
+            },
+            "title": "Screenings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "screenings",
+          "assessments",
+          "decisions"
+        ],
+        "title": "ImpactOut",
+        "type": "object"
+      },
+      "ImpactOutcome": {
+        "enum": [
+          "proceed",
+          "consult",
+          "stop"
+        ],
+        "type": "string"
+      },
+      "ImpactRisk": {
+        "properties": {
+          "likelihood": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "measures": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Measures",
+            "type": "string"
+          },
+          "remaining": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "risk": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Risk",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/RiskLevel"
+          }
+        },
+        "required": [
+          "risk",
+          "likelihood",
+          "severity",
+          "remaining"
+        ],
+        "title": "ImpactRisk",
+        "type": "object"
+      },
+      "ImpactScreeningIn": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Criteria",
+            "type": "array"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "boolean"
+          },
+          "reasoning": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reasoning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "needed",
+          "reasoning"
+        ],
+        "title": "ImpactScreeningIn",
+        "type": "object"
+      },
+      "ImpactScreeningOut": {
+        "properties": {
+          "criteria": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "boolean"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "criteria",
+          "needed",
+          "reasoning",
+          "recorded_at"
+        ],
+        "title": "ImpactScreeningOut",
+        "type": "object"
+      },
+      "ImpactState": {
+        "enum": [
+          "not_screened",
+          "not_needed",
+          "needed",
+          "drafted",
+          "proceed",
+          "consult",
+          "stop"
+        ],
+        "type": "string"
+      },
+      "ImpactStatus": {
+        "properties": {
+          "changed_since": {
+            "default": false,
+            "title": "Changed Since",
+            "type": "boolean"
+          },
+          "decided_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided On"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ImpactState"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "ImpactStatus",
+        "type": "object"
+      },
       "Implementation": {
         "enum": [
           "not_implemented",
@@ -8743,6 +10062,10 @@
             "title": "Aware At",
             "type": "string"
           },
+          "breach_recorded": {
+            "title": "Breach Recorded",
+            "type": "boolean"
+          },
           "classified_at": {
             "anyOf": [
               {
@@ -8827,6 +10150,7 @@
           "classified_at",
           "significant",
           "personal_data",
+          "breach_recorded",
           "created_at",
           "closed_at",
           "next_due_at",
@@ -8843,6 +10167,10 @@
             "format": "date-time",
             "title": "Aware At",
             "type": "string"
+          },
+          "breach_recorded": {
+            "title": "Breach Recorded",
+            "type": "boolean"
           },
           "classified_at": {
             "anyOf": [
@@ -8914,6 +10242,7 @@
           "classified_at",
           "significant",
           "personal_data",
+          "breach_recorded",
           "created_at",
           "closed_at",
           "next_due_at",
@@ -11193,6 +12522,18 @@
         "minimum": 0.0,
         "type": "integer"
       },
+      "Missing": {
+        "enum": [
+          "special_basis",
+          "safeguard",
+          "retention",
+          "security",
+          "processor_contract",
+          "screening",
+          "impact_decision"
+        ],
+        "type": "string"
+      },
       "MonthDone": {
         "properties": {
           "done": {
@@ -11556,6 +12897,14 @@
         ],
         "title": "NationalReference",
         "type": "object"
+      },
+      "Nature": {
+        "enum": [
+          "confidentiality",
+          "integrity",
+          "availability"
+        ],
+        "type": "string"
       },
       "ObjectiveChangeIn": {
         "properties": {
@@ -13256,6 +14605,648 @@
         "title": "PreparationControl",
         "type": "object"
       },
+      "PrivacyProfileIn": {
+        "properties": {
+          "contact": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Contact",
+            "type": "string"
+          },
+          "controller": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Controller",
+            "type": "string"
+          },
+          "officer": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Officer",
+            "type": "string"
+          },
+          "officer_contact": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Officer Contact",
+            "type": "string"
+          },
+          "representative": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Representative",
+            "type": "string"
+          },
+          "review_months": {
+            "maximum": 36.0,
+            "minimum": 1.0,
+            "title": "Review Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "controller",
+          "contact",
+          "review_months"
+        ],
+        "title": "PrivacyProfileIn",
+        "type": "object"
+      },
+      "PrivacyProfileOut": {
+        "properties": {
+          "contact": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Contact",
+            "type": "string"
+          },
+          "controller": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Controller",
+            "type": "string"
+          },
+          "officer": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Officer",
+            "type": "string"
+          },
+          "officer_contact": {
+            "default": "",
+            "maxLength": 320,
+            "title": "Officer Contact",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "representative": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Representative",
+            "type": "string"
+          },
+          "review_months": {
+            "maximum": 36.0,
+            "minimum": 1.0,
+            "title": "Review Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "controller",
+          "contact",
+          "review_months",
+          "recorded_at"
+        ],
+        "title": "PrivacyProfileOut",
+        "type": "object"
+      },
+      "PrivacyRequestIn": {
+        "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "channel": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Channel",
+            "type": "string"
+          },
+          "received_on": {
+            "format": "date",
+            "title": "Received On",
+            "type": "string"
+          },
+          "reference": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Reference",
+            "type": "string"
+          },
+          "right": {
+            "maxLength": 50,
+            "title": "Right",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "right",
+          "received_on"
+        ],
+        "title": "PrivacyRequestIn",
+        "type": "object"
+      },
+      "PrivacyRequestOut": {
+        "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "activity_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Name"
+          },
+          "answered_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered On"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/RequestEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "extendable_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extendable Until"
+          },
+          "extended": {
+            "title": "Extended",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "late": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_on": {
+            "format": "date",
+            "title": "Received On",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "right": {
+            "title": "Right",
+            "type": "string"
+          },
+          "waiting_identity": {
+            "title": "Waiting Identity",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "right",
+          "received_on",
+          "due_on",
+          "extended",
+          "waiting_identity",
+          "answered_on",
+          "outcome",
+          "late",
+          "channel",
+          "activity_id",
+          "activity_name",
+          "extendable_until",
+          "entries"
+        ],
+        "title": "PrivacyRequestOut",
+        "type": "object"
+      },
+      "PrivacyRequestSummary": {
+        "properties": {
+          "answered_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered On"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "extended": {
+            "title": "Extended",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "late": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_on": {
+            "format": "date",
+            "title": "Received On",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "right": {
+            "title": "Right",
+            "type": "string"
+          },
+          "waiting_identity": {
+            "title": "Waiting Identity",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "right",
+          "received_on",
+          "due_on",
+          "extended",
+          "waiting_identity",
+          "answered_on",
+          "outcome",
+          "late"
+        ],
+        "title": "PrivacyRequestSummary",
+        "type": "object"
+      },
+      "PrivacyReviewIn": {
+        "properties": {
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_on"
+        ],
+        "title": "PrivacyReviewIn",
+        "type": "object"
+      },
+      "PrivacyReviewOut": {
+        "properties": {
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_on",
+          "recorded_at"
+        ],
+        "title": "PrivacyReviewOut",
+        "type": "object"
+      },
+      "PrivacyRules": {
+        "additionalProperties": false,
+        "properties": {
+          "breach_exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Breach Exceptions",
+            "type": "array"
+          },
+          "impact_contents": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "impact_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Impact Criteria",
+            "type": "array"
+          },
+          "legal_bases": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Legal Bases",
+            "type": "array"
+          },
+          "national_notes": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "National Notes",
+            "type": "array"
+          },
+          "prior_consultation": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "processor_terms": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Processor Terms",
+            "type": "array"
+          },
+          "register_controller": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "register_processor": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "response": {
+            "$ref": "#/components/schemas/ResponseTime"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "rights": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Rights",
+            "type": "array"
+          },
+          "safeguards": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Safeguards",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/RuleSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "special_bases": {
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            },
+            "title": "Special Bases",
+            "type": "array"
+          },
+          "verified_on": {
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_by",
+          "verified_on",
+          "sources",
+          "rights",
+          "response",
+          "legal_bases",
+          "special_bases",
+          "safeguards",
+          "processor_terms",
+          "breach_exceptions",
+          "impact_criteria",
+          "impact_contents",
+          "prior_consultation",
+          "register_controller",
+          "register_processor",
+          "national_notes"
+        ],
+        "title": "PrivacyRules",
+        "type": "object"
+      },
+      "ProcessingRegister": {
+        "properties": {
+          "activities": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "title": "Activities",
+            "type": "array"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "processors": {
+            "items": {
+              "$ref": "#/components/schemas/ProcessorState"
+            },
+            "title": "Processors",
+            "type": "array"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivacyProfileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyReviewOut"
+            },
+            "title": "Reviews",
+            "type": "array"
+          }
+        },
+        "required": [
+          "profile",
+          "activities",
+          "reviews",
+          "next_review_on",
+          "processors"
+        ],
+        "title": "ProcessingRegister",
+        "type": "object"
+      },
+      "ProcessorState": {
+        "description": "One supplier, as the record of processing shows it.",
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "missing_terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Terms",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierRole"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "supplier_id": {
+            "format": "uuid",
+            "title": "Supplier Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supplier_id",
+          "name",
+          "service",
+          "ended_on",
+          "role",
+          "covered",
+          "missing_terms"
+        ],
+        "title": "ProcessorState",
+        "type": "object"
+      },
       "ProfileOut": {
         "description": "A pack's scope profile as the scope step offers it (requirement-register spec).",
         "properties": {
@@ -14396,6 +16387,103 @@
         "title": "ReportingClock",
         "type": "object"
       },
+      "RequestEntryIn": {
+        "properties": {
+          "happened_on": {
+            "format": "date",
+            "title": "Happened On",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "happened_on"
+        ],
+        "title": "RequestEntryIn",
+        "type": "object"
+      },
+      "RequestEntryOut": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "happened_on": {
+            "format": "date",
+            "title": "Happened On",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EntryKind"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "happened_on",
+          "note",
+          "outcome",
+          "due_on",
+          "recorded_at"
+        ],
+        "title": "RequestEntryOut",
+        "type": "object"
+      },
+      "RequestOutcome": {
+        "enum": [
+          "granted",
+          "partial",
+          "refused",
+          "no_data",
+          "forwarded"
+        ],
+        "type": "string"
+      },
       "RequirementContext": {
         "additionalProperties": false,
         "description": "Official text of one requirement (content model v2), or Atesta's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). Selection tables by\ncategory or dimension are optional; an act also published in English carries its official\nEnglish text.",
@@ -14604,6 +16692,33 @@
           "controls"
         ],
         "title": "RequirementDetail",
+        "type": "object"
+      },
+      "ResponseTime": {
+        "additionalProperties": false,
+        "properties": {
+          "extension_months": {
+            "title": "Extension Months",
+            "type": "integer"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "refusal": {
+            "$ref": "#/components/schemas/Rule"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Rule"
+          }
+        },
+        "required": [
+          "months",
+          "extension_months",
+          "rule",
+          "refusal"
+        ],
+        "title": "ResponseTime",
         "type": "object"
       },
       "RetirementIn": {
@@ -15248,6 +17363,14 @@
         "title": "RiskIn",
         "type": "object"
       },
+      "RiskLevel": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "type": "string"
+      },
       "RiskLevelCount": {
         "properties": {
           "en": {
@@ -15593,6 +17716,10 @@
             "title": "Audits Due",
             "type": "integer"
           },
+          "breaches_undocumented": {
+            "title": "Breaches Undocumented",
+            "type": "integer"
+          },
           "continuity_reviews_due": {
             "title": "Continuity Reviews Due",
             "type": "integer"
@@ -15609,6 +17736,10 @@
             "title": "Continuity Untested",
             "type": "integer"
           },
+          "impact_assessments_undecided": {
+            "title": "Impact Assessments Undecided",
+            "type": "integer"
+          },
           "incident_clocks_overdue": {
             "title": "Incident Clocks Overdue",
             "type": "integer"
@@ -15619,6 +17750,14 @@
           },
           "policies_unapproved": {
             "title": "Policies Unapproved",
+            "type": "integer"
+          },
+          "privacy_register_due": {
+            "title": "Privacy Register Due",
+            "type": "integer"
+          },
+          "privacy_requests_overdue": {
+            "title": "Privacy Requests Overdue",
             "type": "integer"
           },
           "register_risks_due": {
@@ -15667,9 +17806,111 @@
           "continuity_unapproved",
           "continuity_reviews_due",
           "continuity_untested",
-          "continuity_tests_due"
+          "continuity_tests_due",
+          "privacy_requests_overdue",
+          "privacy_register_due",
+          "impact_assessments_undecided",
+          "breaches_undocumented"
         ],
         "title": "RoutineState",
+        "type": "object"
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "description": "One option or duty: Atesta's short label and the official text behind it.",
+        "properties": {
+          "cite_en": {
+            "title": "Cite En",
+            "type": "string"
+          },
+          "cite_es": {
+            "title": "Cite Es",
+            "type": "string"
+          },
+          "group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "required",
+                  "list"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "text_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text En"
+          },
+          "text_es": {
+            "title": "Text Es",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en",
+          "cite_es",
+          "cite_en",
+          "text_es"
+        ],
+        "title": "Rule",
+        "type": "object"
+      },
+      "RuleSource": {
+        "additionalProperties": false,
+        "properties": {
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "name_es": {
+            "title": "Name Es",
+            "type": "string"
+          },
+          "sha256": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sha256",
+            "type": "array"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name_es",
+          "name_en",
+          "url",
+          "sha256"
+        ],
+        "title": "RuleSource",
         "type": "object"
       },
       "SafeguardControl": {
@@ -16526,6 +18767,14 @@
         "title": "StatementIn",
         "type": "object"
       },
+      "Subcontracting": {
+        "enum": [
+          "specific",
+          "general",
+          "none"
+        ],
+        "type": "string"
+      },
       "SupplierDocumentIn": {
         "properties": {
           "expires_on": {
@@ -16954,6 +19203,98 @@
         "title": "SupplierOut",
         "type": "object"
       },
+      "SupplierProcessingIn": {
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SupplierRole"
+          },
+          "subcontracting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Subcontracting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "SupplierProcessingIn",
+        "type": "object"
+      },
+      "SupplierProcessingOut": {
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SupplierRole"
+          },
+          "subcontracting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Subcontracting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Terms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "role",
+          "document_id",
+          "terms",
+          "subcontracting",
+          "recorded_at"
+        ],
+        "title": "SupplierProcessingOut",
+        "type": "object"
+      },
       "SupplierReviewIn": {
         "properties": {
           "impact": {
@@ -17018,6 +19359,14 @@
         ],
         "title": "SupplierReviewOut",
         "type": "object"
+      },
+      "SupplierRole": {
+        "enum": [
+          "processor",
+          "controller",
+          "joint"
+        ],
+        "type": "string"
       },
       "SupplierSummary": {
         "properties": {
@@ -24585,6 +26934,131 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/incidents/{incident_id}/breach": {
+      "get": {
+        "operationId": "read_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Incident Breach",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole record, as a new version; saving without a change records nothing.",
+        "operationId": "save_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreachIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Incident Breach",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/incidents/{incident_id}/ratings": {
       "post": {
         "description": "Allowed on a closed incident: the report is filed after the year ends.",
@@ -27453,6 +29927,956 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/privacy/activities": {
+      "post": {
+        "operationId": "create_processing_activity_api_v1_orgs__org_id__privacy_activities_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Processing Activity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}": {
+      "get": {
+        "operationId": "read_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Processing Activity",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole activity, as a new version; saving without a change records nothing.",
+        "operationId": "update_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Processing Activity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact": {
+      "get": {
+        "operationId": "read_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Impact",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/assessments": {
+      "post": {
+        "description": "The whole assessment, as a new text; saving without a change records nothing.",
+        "operationId": "save_impact_assessment_api_v1_orgs__org_id__privacy_activities__activity_id__impact_assessments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactAssessmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Impact Assessment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/decisions": {
+      "post": {
+        "operationId": "decide_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Impact",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/screenings": {
+      "post": {
+        "operationId": "screen_activity_api_v1_orgs__org_id__privacy_activities__activity_id__impact_screenings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImpactScreeningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Screen Activity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/profile": {
+      "put": {
+        "operationId": "save_privacy_profile_api_v1_orgs__org_id__privacy_profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessingRegister"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Privacy Profile",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/register": {
+      "get": {
+        "operationId": "read_processing_register_api_v1_orgs__org_id__privacy_register_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessingRegister"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Processing Register",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/register.csv": {
+      "get": {
+        "description": "The record in the reader's language, ended activities included.",
+        "operationId": "processing_register_csv_api_v1_orgs__org_id__privacy_register_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Processing Register Csv",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/requests": {
+      "get": {
+        "operationId": "list_privacy_requests_api_v1_orgs__org_id__privacy_requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PrivacyRequestSummary"
+                  },
+                  "title": "Response List Privacy Requests Api V1 Orgs  Org Id  Privacy Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Privacy Requests",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_privacy_request_api_v1_orgs__org_id__privacy_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Privacy Request",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/requests/{request_id}": {
+      "get": {
+        "operationId": "read_privacy_request_api_v1_orgs__org_id__privacy_requests__request_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Privacy Request",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/requests/{request_id}/entries": {
+      "post": {
+        "operationId": "add_request_entry_api_v1_orgs__org_id__privacy_requests__request_id__entries_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRequestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Request Entry",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/reviews": {
+      "post": {
+        "description": "A person confirms that the record is current; it writes evidence on the common control.",
+        "operationId": "confirm_processing_register_api_v1_orgs__org_id__privacy_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrivacyReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessingRegister"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Processing Register",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/privacy/rules": {
+      "get": {
+        "description": "The official texts, options and time limits the privacy pages show.",
+        "operationId": "read_privacy_rules_api_v1_orgs__org_id__privacy_rules_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyRules"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Privacy Rules",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/readiness": {
       "get": {
         "operationId": "readiness_api_v1_orgs__org_id__readiness_get",
@@ -30131,6 +33555,138 @@
           }
         ],
         "summary": "Withdraw Document",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/processing": {
+      "get": {
+        "operationId": "read_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SupplierProcessingOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Supplier Processing Api V1 Orgs  Org Id  Suppliers  Supplier Id  Processing Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Supplier Processing",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "operationId": "save_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "supplier_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Supplier Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierProcessingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierProcessingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Supplier Processing",
         "tags": [
           "compliance"
         ]

@@ -23,6 +23,11 @@ from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
 from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.policies import PolicyOut, list_policies
+from atesta_api.modules.compliance.privacy import ActivityOut, read_processing_register
+from atesta_api.modules.compliance.privacy_requests import (
+    PrivacyRequestSummary,
+    privacy_request_summaries,
+)
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
@@ -74,6 +79,10 @@ class RoutineState(BaseModel):
     continuity_reviews_due: int
     continuity_untested: int
     continuity_tests_due: int
+    privacy_requests_overdue: int
+    privacy_register_due: int
+    impact_assessments_undecided: int
+    breaches_undocumented: int
 
 
 class DossierSummary(BaseModel):
@@ -118,6 +127,8 @@ class DossierRoutines(BaseModel):
     access_reviews: list[AccessReviewSummary]
     trainings: list[CampaignOut]
     incidents: list[IncidentSummary]
+    processing_activities: list[ActivityOut]  # current ones, by name
+    privacy_requests: list[PrivacyRequestSummary]  # answered lately
     suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
     objectives: list[ObjectiveSummary]  # open ones
     meetings: list[MeetingSummary]  # approved in the last year
@@ -170,6 +181,7 @@ def dossier(
         if item.kind not in ("internal_audit", "audit_finding") or item.id in covering
     )
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
+    requests_overdue = sum(1 for i in due_items if i.kind == "privacy_request" and i.overdue)
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = statements_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
@@ -237,6 +249,10 @@ def dossier(
                 continuity_reviews_due=due["continuity_review"],
                 continuity_untested=due["continuity_untested"],
                 continuity_tests_due=due["continuity_test"],
+                privacy_requests_overdue=requests_overdue,
+                privacy_register_due=due["privacy_register_review"],
+                impact_assessments_undecided=due["impact_assessment"],
+                breaches_undocumented=due["incident_breach"],
             ),
         ),
         applicability=statement.rows,
@@ -253,6 +269,16 @@ def dossier(
             ],
             incidents=[
                 i for i in list_incidents(member, session) if i.closed_at and i.closed_at >= since
+            ],
+            processing_activities=[
+                a
+                for a in read_processing_register(member, session).activities
+                if a.ended_on is None
+            ],
+            privacy_requests=[
+                r
+                for r in privacy_request_summaries(session, org)
+                if r.answered_on and r.answered_on >= since.date()
             ],
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
             objectives=[o for o in objectives(session, org) if o.outcome is None],

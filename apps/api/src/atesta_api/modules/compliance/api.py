@@ -86,6 +86,7 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
     from atesta_api.modules.compliance.audits import router as audits_router
+    from atesta_api.modules.compliance.breaches import router as breaches_router
     from atesta_api.modules.compliance.continuity import router as continuity_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
     from atesta_api.modules.compliance.corrective import router as corrective_router
@@ -103,6 +104,10 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.overview import router
     from atesta_api.modules.compliance.policies import router as policies_router
     from atesta_api.modules.compliance.portfolio import router as portfolio_router
+    from atesta_api.modules.compliance.privacy import router as privacy_router
+    from atesta_api.modules.compliance.privacy_impact import router as impact_router
+    from atesta_api.modules.compliance.privacy_requests import router as requests_router
+    from atesta_api.modules.compliance.processors import router as processors_router
     from atesta_api.modules.compliance.proposals import router as proposals_router
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
@@ -146,6 +151,11 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(continuity_router)
     app.include_router(objectives_router)
     app.include_router(meetings_router)
+    app.include_router(breaches_router)
+    app.include_router(processors_router)
+    app.include_router(privacy_router)
+    app.include_router(impact_router)
+    app.include_router(requests_router)
     app.include_router(maturity_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)

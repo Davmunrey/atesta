@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -46,7 +46,7 @@ export function orderTasks(items: Attention[]): Attention[] {
 const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested"]);
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
 
 /** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
@@ -102,6 +102,8 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     risk_review: (d: string) => orgRiskAnalysis(id, d),
     register_risk_review: (d: string) => orgRisk(id, d), register_risk_unevaluated: (d: string) => orgRisk(id, d),
     objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
+    privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
+    impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
   } as const;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {
@@ -120,9 +122,10 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
-    const severity = d.overdue ? "overdue" : NEVER_DONE.has(d.kind) ? "missing" : "pending";
+    const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
+    const severity = d.overdue ? "overdue" : unconfirmed ? "missing" : NEVER_DONE.has(d.kind) ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
-      text: t(`due.${d.kind}`, { title: d.title, date }), href });
+      text: t(unconfirmed ? "due.privacy_register_unconfirmed" : `due.${d.kind}`, { title: d.title, date }), href });
   }
   const soon = now.getTime() + AUDITOR_WARNING_DAYS * DAY;
   for (const m of members.data ?? []) {
