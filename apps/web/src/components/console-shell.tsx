@@ -6,9 +6,10 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
+import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMeasure, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMeasure, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -27,7 +28,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/supplier": "/app/suppliers",
   "/app/invitations": "/app/members", // reached from Miembros
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
 type Section = NavItem & { record?: RecordKey };
 
 /** The menu (console-navigation spec, which keeps the table of entries): two loose entries, five
@@ -36,7 +37,10 @@ export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
   const use = useRecordUse(org?.organization_id ?? "", org !== null);
+  // The auditor always has it; the rest of the organization, once there is a question.
+  const questions = useAuditQuestions(org?.organization_id ?? "", org !== null && org.role !== "auditor");
   if (!org) return [];
+  const asked = org.role === "auditor" || (questions.data?.length ?? 0) > 0;
   const id = org.organization_id;
   const contributor = isContributor(org.role);
   const admin = canReviewControls(org.role);
@@ -60,6 +64,7 @@ export function useSections(org: Membership | null): NavGroup[] {
     ] },
     { group: c("groups.audit"), items: [
       { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" },
+      ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
       ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),
     ] },
     { group: c("groups.organization"), items: [

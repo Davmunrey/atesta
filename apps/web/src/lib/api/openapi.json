@@ -1,21 +1,6 @@
 {
   "components": {
     "schemas": {
-      "AcceptIn": {
-        "properties": {
-          "token": {
-            "maxLength": 200,
-            "minLength": 20,
-            "title": "Token",
-            "type": "string"
-          }
-        },
-        "required": [
-          "token"
-        ],
-        "title": "AcceptIn",
-        "type": "object"
-      },
       "Accepted": {
         "properties": {
           "organization_id": {
@@ -1205,6 +1190,76 @@
           "assigned"
         ],
         "title": "AssignmentsOut",
+        "type": "object"
+      },
+      "AuditQuestionOut": {
+        "properties": {
+          "can_reply": {
+            "title": "Can Reply",
+            "type": "boolean"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "requirement_code": {
+            "title": "Requirement Code",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/QuestionStatus"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Es"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "framework_name",
+          "requirement_code",
+          "title_es",
+          "title_en",
+          "status",
+          "can_reply",
+          "messages"
+        ],
+        "title": "AuditQuestionOut",
         "type": "object"
       },
       "Authority": {
@@ -5440,6 +5495,7 @@
           "evidence_malware",
           "incident_clock",
           "scan_problem",
+          "auditor_question",
           "due_digest",
           "weekly_summary",
           "service_notice"
@@ -6294,6 +6350,48 @@
           "role"
         ],
         "title": "MembershipOut",
+        "type": "object"
+      },
+      "MessageIn": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/Turn"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          },
+          "written_by": {
+            "format": "uuid",
+            "title": "Written By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "turn",
+          "body",
+          "written_by",
+          "written_at"
+        ],
+        "title": "MessageOut",
         "type": "object"
       },
       "MyAction": {
@@ -7713,6 +7811,37 @@
         ],
         "title": "PublicCampaign",
         "type": "object"
+      },
+      "QuestionIn": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "requirement_code": {
+            "title": "Requirement Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "framework_key",
+          "requirement_code"
+        ],
+        "title": "QuestionIn",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "enum": [
+          "waiting_organization",
+          "waiting_auditor",
+          "resolved"
+        ],
+        "type": "string"
       },
       "RatingIn": {
         "properties": {
@@ -10393,6 +10522,14 @@
         "title": "TrialOut",
         "type": "object"
       },
+      "Turn": {
+        "enum": [
+          "question",
+          "answer",
+          "accepted"
+        ],
+        "type": "string"
+      },
       "UnsubscribedOut": {
         "properties": {
           "kind": {
@@ -10776,6 +10913,34 @@
           "endpoints"
         ],
         "title": "Webhooks",
+        "type": "object"
+      },
+      "atesta_api__modules__compliance__audit_questions__AcceptIn": {
+        "properties": {
+          "messages_read": {
+            "title": "Messages Read",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messages_read"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
+      },
+      "atesta_api__modules__identity__invitations__AcceptIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "AcceptIn",
         "type": "object"
       }
     },
@@ -11670,7 +11835,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptIn"
+                "$ref": "#/components/schemas/atesta_api__modules__identity__invitations__AcceptIn"
               }
             }
           },
@@ -11717,7 +11882,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AcceptIn"
+                "$ref": "#/components/schemas/atesta_api__modules__identity__invitations__AcceptIn"
               }
             }
           },
@@ -12525,6 +12690,253 @@
         "summary": "Token Usage",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-questions": {
+      "get": {
+        "description": "Those that wait for the organization, then for the auditor, then the resolved ones; in each\ngroup, the one that has waited longest first, and the resolved ones latest first. Those about\na framework the plan no longer has are kept but not listed, as the framework itself.",
+        "operationId": "list_audit_questions_api_v1_orgs__org_id__audit_questions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AuditQuestionOut"
+                  },
+                  "title": "Response List Audit Questions Api V1 Orgs  Org Id  Audit Questions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Audit Questions",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "ask_audit_question_api_v1_orgs__org_id__audit_questions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Audit Question",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept": {
+      "post": {
+        "description": "Any auditor of the organization: the one who asked may no longer have access. Only on what\nthey have read: an answer added meanwhile is not accepted unseen.",
+        "operationId": "accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/atesta_api__modules__compliance__audit_questions__AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Audit Answer",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages": {
+      "post": {
+        "description": "An auditor asks again, also after resolving it; the organization answers or adds to its\nanswer while the question is not resolved.",
+        "operationId": "reply_to_audit_question_api_v1_orgs__org_id__audit_questions__question_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditQuestionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply To Audit Question",
+        "tags": [
+          "compliance"
         ]
       }
     },

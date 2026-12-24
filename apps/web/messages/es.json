@@ -242,6 +242,9 @@
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
       "proposal_not_found": "No encontramos esa propuesta.",
+      "question_changed": "Hay una respuesta nueva. Léela antes de dar la pregunta por resuelta.",
+      "question_not_found": "Esta pregunta no existe.",
+      "question_resolved": "El auditor ya dio esta pregunta por resuelta.",
       "action_not_found": "Esta acción correctora no existe.",
       "action_closed": "Esta acción ya está cerrada. Reábrela para cambiarla.",
       "action_open": "Esta acción ya está abierta.",
@@ -385,7 +388,7 @@
     "invitations": "Invitaciones",
     "activity": "Actividad",
     "myWork": "Mi trabajo",
-    "auditorUntil": "Acceso de auditor, solo lectura, hasta el {date}",
+    "auditorUntil": "Acceso de auditor, para leer y preguntar, hasta el {date}",
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos se borrarán el {date}. Exporta lo que necesites antes.",
     "trialEnds": "Prueba de 14 días: termina el {date}.",
@@ -427,7 +430,7 @@
     "expires": "Caduca el {date}",
     "revoke": "Revocar",
     "accessUntil": "Acceso hasta",
-    "accessHelp": "El auditor externo solo puede leer, y pierde el acceso al terminar ese día. Máximo un año.",
+    "accessHelp": "El auditor externo puede leer y preguntar sobre las medidas, nada más, y pierde el acceso al terminar ese día. Máximo un año.",
     "accessOn": "Acceso hasta el {date}"
   },
   "invite": {
@@ -444,7 +447,7 @@
       "owner": "Puedes hacer todo, también cambiar roles y quitar a personas.",
       "admin": "Puedes hacer todo, salvo cambiar roles.",
       "member": "Puedes ver el trabajo de la organización, evaluar las medidas que te asignen y aportar evidencias.",
-      "auditor": "Solo puedes leer y descargar el trabajo de la organización, hasta que termine tu acceso."
+      "auditor": "Puedes leer y descargar el trabajo de la organización y preguntar sobre sus medidas, hasta que termine tu acceso."
     }
   },
   "notFound": {
@@ -993,6 +996,9 @@
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
       "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "audit_question_asked": "Preguntó por una medida",
+      "audit_question_answered": "Respondió al auditor",
+      "audit_question_accepted": "Dio por resuelta una pregunta",
       "corrective_action_created": "Añadió una acción correctora",
       "corrective_action_planned": "Cambió el responsable o la fecha de una acción correctora",
       "corrective_action_closed": "Cerró una acción correctora",
@@ -1166,7 +1172,9 @@
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}",
-      "confirm": "Confirmar {count, plural, one {# medida que no aplica} other {# medidas que no aplican}} en {framework}"
+      "confirm": "Confirmar {count, plural, one {# medida que no aplica} other {# medidas que no aplican}} en {framework}",
+      "auditQuestions": "{count, plural, one {El auditor espera respuesta a # pregunta} other {El auditor espera respuesta a # preguntas}}",
+      "auditAnswers": "{count, plural, one {# respuesta por revisar} other {# respuestas por revisar}}"
     },
     "step": {
       "scope": "Define el alcance de {framework}",
@@ -1262,7 +1270,8 @@
     "close": "Cerrar",
     "unsaved": "Hay cambios sin guardar.",
     "keepEditing": "Seguir editando",
-    "discard": "Descartar"
+    "discard": "Descartar",
+    "auditQuestions": "Preguntas del auditor"
   },
   "routines": {
     "access": {
@@ -2672,6 +2681,10 @@
         "name": "Vencimientos próximos",
         "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores y medidas asignadas."
       },
+      "auditor_question": {
+        "name": "Pregunta del auditor",
+        "help": "Como mucho un aviso al día, cuando el auditor externo pregunta por una medida. No incluye el texto de la pregunta."
+      },
       "weekly_summary": {
         "name": "Resumen semanal",
         "help": "Los lunes a las 8:00: resultados, escaneos, conexiones y vencimientos. El primer lunes de cada mes incluye el enlace al informe mensual."
@@ -2789,6 +2802,51 @@
     "ownerActions": "Mientras tanto puedes exportar los datos o cerrar la organización.",
     "export": "Exportar los datos",
     "closure": "Cerrar la organización"
+  },
+  "auditQuestions": {
+    "title": "Preguntas del auditor",
+    "help": "Lo que pregunta el auditor externo sobre cada medida. Responde un administrador o la persona responsable de la medida. Todo queda registrado y no se puede borrar.",
+    "helpAuditor": "Tus preguntas y las de otros auditores, con las respuestas de la organización. Puedes preguntar desde cada medida o desde el dossier.",
+    "loading": "Cargando las preguntas…",
+    "empty": "El auditor no ha preguntado nada todavía. Cuando lo haga, sus preguntas aparecerán aquí y podrás responderlas sin usar el correo.",
+    "emptyAuditor": "Todavía no hay preguntas. Abre una medida y pulsa «Preguntar».",
+    "seeMeasures": "Ver los marcos",
+    "group": {
+      "organization": {
+        "waiting_organization": "Esperan respuesta de tu organización",
+        "waiting_auditor": "Respondidas, a la espera del auditor"
+      },
+      "auditor": {
+        "waiting_auditor": "Respondidas: revisa la respuesta",
+        "waiting_organization": "Esperan respuesta de la organización"
+      }
+    },
+    "resolvedCount": "{count, plural, one {# pregunta resuelta} other {# preguntas resueltas}}",
+    "status": {
+      "waiting_organization": "Sin responder",
+      "waiting_auditor": "Respondida",
+      "resolved": "Resuelta"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organización",
+      "accepted": "El auditor la dio por resuelta"
+    },
+    "about": "Pregunta sobre {code}",
+    "ask": "Preguntar",
+    "askAbout": "Preguntar sobre {code}",
+    "askHelp": "La verán las personas de la organización que trabajan en Atesta.",
+    "question": "Tu pregunta",
+    "answer": "Tu respuesta",
+    "addAnswer": "Añadir algo a la respuesta",
+    "followUp": "Preguntar algo más",
+    "reopen": "Volver a preguntar",
+    "send": "Enviar pregunta",
+    "sendAnswer": "Enviar respuesta",
+    "accept": "Marcar como resuelta",
+    "sent": "Pregunta enviada",
+    "closed": "El auditor la dio por resuelta. Solo un auditor puede reabrirla, con otra pregunta.",
+    "notYours": "Responde un administrador o la persona responsable de la medida."
   },
   "correctiveActions": {
     "title": "Acciones correctoras",

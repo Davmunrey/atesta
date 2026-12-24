@@ -189,6 +189,18 @@ def require_member(
     return member
 
 
+def require_member_in_dialogue(
+    org_id: uuid.UUID, request: Request, caller: CurrentCaller, session: DbSession
+) -> Member:
+    """`require_member` for the one thing an auditor writes: the questions about a measure
+    (auditor-questions spec). Access still ends at the end date, and suspension still applies.
+    A route that uses it is a reviewed change to the list in test_route_sweep."""
+    member = _enter_as_member(session, org_id, caller.user_id, writing=False)
+    owner = member.role == Role.OWNER
+    enforce(session, org_id, method=request.method, path=request.url.path, owner=owner)
+    return member
+
+
 def _enter_as_member(
     session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
 ) -> Member:

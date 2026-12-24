@@ -56,6 +56,7 @@ def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> "Comp
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.audit_questions import router as audit_questions_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
     from atesta_api.modules.compliance.corrective import router as corrective_router
     from atesta_api.modules.compliance.crosswalks import router as crosswalks_router
@@ -92,6 +93,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(my_work_router)
     app.include_router(corrective_router)
     app.include_router(my_actions_router)
+    app.include_router(audit_questions_router)
     app.include_router(readiness_router)
     app.include_router(portfolio_router)
     app.include_router(search_router)

@@ -1,9 +1,11 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
 import { type EvidenceGroup, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
+import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
 import { ExpectedEvidence } from "./expected-evidence";
 import { SectionTitle } from "./section-title";
@@ -44,7 +46,7 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
         <Cover d={d} orgName={org.organization_name} />
         <Summary d={d} />
         <Applicability d={d} linked={new Set(groups.flatMap((g) => g.requirements.map((r) => r.code)))} />
-        <Evidence groups={groups} />
+        <Evidence groups={groups} ask={org.role === "auditor" ? (code) => <AskQuestion orgId={org.organization_id} frameworkKey={frameworkKey} code={code} /> : undefined} />
         <Routines d={d} />
         <Closing d={d} />
       </div>
@@ -115,18 +117,18 @@ function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
   </section>;
 }
 
-function Evidence({ groups }: { groups: EvidenceGroup[] }) {
+function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: string) => ReactNode }) {
   const t = useTranslations("dossier");
   return <section className="dossier-section" aria-labelledby={sectionId("evidence")}>
     <SectionTitle id={sectionId("evidence")} title={t("evidence")} help={t("evidenceHelp")} />
     {groups.map((g) => <section key={g.id} className="dossier-group" aria-labelledby={g.id}>
       <h3 id={g.id}><span lang={g.lang}>{g.title}</span>{g.title === g.prefix ? null : <> <span className="requirement-code">{g.prefix}</span></>}</h3>
-      {g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} />)}
+      {g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} action={ask?.(r.code)} />)}
     </section>)}
   </section>;
 }
 
-function RequirementEvidence({ r }: { r: Requirement }) {
+function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode }) {
   const t = useTranslations("dossier");
   const text = useDossierText();
   const translated = useLocale() === "en" && r.title_en;
@@ -146,6 +148,7 @@ function RequirementEvidence({ r }: { r: Requirement }) {
           </li>)}</ul>}
       </div>;
     })}
+    {action}
   </article>;
 }
 

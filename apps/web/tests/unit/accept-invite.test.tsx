@@ -79,7 +79,7 @@ it("says who invites, to what and until when before accepting (#622)", async () 
   expect(await screen.findByRole("heading", { name: "Únete a Acme Demo" })).toBeTruthy();
   expect(screen.getByText("Ana Prueba")).toBeTruthy();
   expect(screen.getByText("Auditor externo")).toBeTruthy();
-  expect(screen.getByText(/Solo puedes leer/)).toBeTruthy();
+  expect(screen.getByText(/preguntar sobre sus medidas/)).toBeTruthy();
   expect(screen.getByText("28 de febrero de 2027")).toBeTruthy();
   const read = requests.find((r) => r.url.endsWith("/preview"))!;
   expect(new URL(read.url).search).toBe("");

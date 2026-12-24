@@ -145,6 +145,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "audit_question_messages",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "audit_questions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "billing_profiles",
    "operator_insert",
    "INSERT",
@@ -682,6 +700,18 @@
   ],
   [
    "audit_events",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "audit_question_messages",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "audit_questions",
    "",
    "atesta_app",
    "INSERT,SELECT"

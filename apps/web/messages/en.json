@@ -242,6 +242,9 @@
       "proposal_pending": "This measure already has a pending proposal. Confirm or reject it before sending another.",
       "proposal_decided": "This proposal has already been confirmed or rejected.",
       "proposal_not_found": "We could not find that proposal.",
+      "question_changed": "There is a new answer. Read it before you mark the question as resolved.",
+      "question_not_found": "This question does not exist.",
+      "question_resolved": "The auditor has already marked this question as resolved.",
       "action_not_found": "This corrective action does not exist.",
       "action_closed": "This action is already closed. Reopen it to change it.",
       "action_open": "This action is already open.",
@@ -385,7 +388,7 @@
     "invitations": "Invitations",
     "activity": "Activity",
     "myWork": "My work",
-    "auditorUntil": "Auditor access, read only, until {date}",
+    "auditorUntil": "Auditor access, to read and ask, until {date}",
     "settings": "Settings",
     "closing": "This organization will close and its data will be erased on {date}. Export what you need before then.",
     "trialEnds": "14-day trial: it ends on {date}.",
@@ -427,7 +430,7 @@
     "expires": "Expires on {date}",
     "revoke": "Revoke",
     "accessUntil": "Access until",
-    "accessHelp": "The external auditor can only read, and loses access at the end of that day. One year at most.",
+    "accessHelp": "The external auditor can read and ask about measures, nothing else, and loses access at the end of that day. One year at most.",
     "accessOn": "Access until {date}"
   },
   "invite": {
@@ -444,7 +447,7 @@
       "owner": "You can do everything, including changing roles and removing people.",
       "admin": "You can do everything except change roles.",
       "member": "You can see the organization's work, assess the measures assigned to you and add evidence.",
-      "auditor": "You can only read and download the organization's work, until your access ends."
+      "auditor": "You can read and download the organization's work and ask about its measures, until your access ends."
     }
   },
   "notFound": {
@@ -993,6 +996,9 @@
       "operator_erasure_cancelled": "Cancelled erasing the data",
       "agent_grant_created": "Authorized an AI agent",
       "agent_grant_revoked": "Revoked an AI agent's authorization",
+      "audit_question_asked": "Asked about a measure",
+      "audit_question_answered": "Answered the auditor",
+      "audit_question_accepted": "Marked a question as resolved",
       "corrective_action_created": "Added a corrective action",
       "corrective_action_planned": "Changed the owner or date of a corrective action",
       "corrective_action_closed": "Closed a corrective action",
@@ -1166,7 +1172,9 @@
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}",
-      "confirm": "Confirm {count, plural, one {# measure that does not apply} other {# measures that do not apply}} in {framework}"
+      "confirm": "Confirm {count, plural, one {# measure that does not apply} other {# measures that do not apply}} in {framework}",
+      "auditQuestions": "{count, plural, one {The auditor is waiting for an answer to # question} other {The auditor is waiting for an answer to # questions}}",
+      "auditAnswers": "{count, plural, one {# answer to review} other {# answers to review}}"
     },
     "step": {
       "scope": "Define the scope of {framework}",
@@ -1262,7 +1270,8 @@
     "close": "Close",
     "unsaved": "There are unsaved changes.",
     "keepEditing": "Keep editing",
-    "discard": "Discard"
+    "discard": "Discard",
+    "auditQuestions": "Auditor's questions"
   },
   "routines": {
     "access": {
@@ -2672,6 +2681,10 @@
         "name": "Upcoming due dates",
         "help": "A daily digest when something is due in 30, 7 or 1 day: control reviews, policies, access reviews, suppliers and assigned measures."
       },
+      "auditor_question": {
+        "name": "Auditor's question",
+        "help": "At most one notice a day, when the external auditor asks about a measure. It does not include the text of the question."
+      },
       "weekly_summary": {
         "name": "Weekly summary",
         "help": "Mondays at 8:00: results, scans, connections and due dates. The first Monday of each month adds the link to the monthly report."
@@ -2789,6 +2802,51 @@
     "ownerActions": "Meanwhile you can export the data or close the organization.",
     "export": "Export the data",
     "closure": "Close the organization"
+  },
+  "auditQuestions": {
+    "title": "Auditor's questions",
+    "help": "What the external auditor asks about each measure. An administrator or the person responsible for the measure answers. Everything is recorded and cannot be deleted.",
+    "helpAuditor": "Your questions and those of other auditors, with the organization's answers. You can ask from each measure or from the dossier.",
+    "loading": "Loading the questions…",
+    "empty": "The auditor has not asked anything yet. When they do, their questions will appear here and you can answer them without email.",
+    "emptyAuditor": "There are no questions yet. Open a measure and press \"Ask\".",
+    "seeMeasures": "See the frameworks",
+    "group": {
+      "organization": {
+        "waiting_organization": "Waiting for your organization",
+        "waiting_auditor": "Answered, waiting for the auditor"
+      },
+      "auditor": {
+        "waiting_auditor": "Answered: review the answer",
+        "waiting_organization": "Waiting for the organization"
+      }
+    },
+    "resolvedCount": "{count, plural, one {# resolved question} other {# resolved questions}}",
+    "status": {
+      "waiting_organization": "Unanswered",
+      "waiting_auditor": "Answered",
+      "resolved": "Resolved"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organization",
+      "accepted": "The auditor marked it as resolved"
+    },
+    "about": "Question about {code}",
+    "ask": "Ask",
+    "askAbout": "Ask about {code}",
+    "askHelp": "The people of the organization who work in Atesta will see it.",
+    "question": "Your question",
+    "answer": "Your answer",
+    "addAnswer": "Add something to the answer",
+    "followUp": "Ask something else",
+    "reopen": "Ask again",
+    "send": "Send question",
+    "sendAnswer": "Send answer",
+    "accept": "Mark as resolved",
+    "sent": "Question sent",
+    "closed": "The auditor marked it as resolved. Only an auditor can reopen it, with another question.",
+    "notYours": "An administrator or the person responsible for the measure answers."
   },
   "correctiveActions": {
     "title": "Corrective actions",

@@ -3,14 +3,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgDossier, orgFramework, orgIncident, orgMeasure, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgAuditQuestions, orgDossier, orgFramework, orgIncident, orgMeasure, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
+import { waitingForMe } from "./audit-questions";
 
 export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export"; count: number };
 /**
@@ -101,6 +103,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const contributor = isContributor(org.role);
   const work = useMyWork(id, contributor);
   const routines = useRoutineTasks(id);
+  const questions = useAuditQuestions(id);
   const items: Attention[] = [];
   const at = (r: Readiness) => orgFramework(id, r.key);
   const today = now.toISOString().slice(0, 10);
@@ -115,6 +118,11 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     items.push({ key: `mine:${i.framework_key}:${i.code}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(i.due_on),
       label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
       text: <><span className="requirement-code">{i.code}</span> <span lang={english && !i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
+  }
+  const waiting = waitingForMe(questions.data, org.role);
+  if (waiting.length > 0) {
+    items.push({ key: "audit-questions", severity: "missing", group: 2, due: Math.min(...waiting.map((q) => new Date(q.messages.at(-1)!.written_at).getTime())),
+      text: t(org.role === "auditor" ? "auditAnswers" : "auditQuestions", { count: waiting.length }), href: orgAuditQuestions(id) });
   }
   if (!admin) return orderTasks([...items, ...(contributor ? routines.filter((r) => r.group === 0) : [])]);
   for (const r of readiness.filter((x) => x.overdue > 0)) {

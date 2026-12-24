@@ -184,6 +184,13 @@ PUBLIC = {
     ("POST", "/api/v1/unsubscribe"),
     *TOKEN_ROUTES,
 }
+# What an auditor may write: the questions about a measure (auditor-questions spec). Adding one is a
+# reviewed change to this list.
+DIALOGUE = {
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
+}
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 
 
@@ -284,7 +291,8 @@ def test_every_org_write_refuses_an_auditor(client: TestClient, superuser: Engin
         (method, path): _call(client, method, _url(path, org), auth(auditor))
         for method, path in writes
     }
-    assert {k: v for k, v in wrong.items() if v != (403, "identity.forbidden")} == {}
+    allowed = {k for k, v in wrong.items() if v != (403, "identity.forbidden")}
+    assert allowed == DIALOGUE
 
 
 def test_every_org_route_refuses_expired_access(client: TestClient, superuser: Engine) -> None:

@@ -10,6 +10,7 @@ class Kind(StrEnum):
     EVIDENCE_MALWARE = "evidence_malware"
     INCIDENT_CLOCK = "incident_clock"
     SCAN_PROBLEM = "scan_problem"
+    AUDITOR_QUESTION = "auditor_question"  # at most one a day (auditor-questions spec)
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"
     SERVICE_NOTICE = "service_notice"  # about the service itself (operator-portal spec)

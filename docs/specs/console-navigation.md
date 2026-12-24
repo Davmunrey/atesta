@@ -30,6 +30,7 @@ Two loose entries and five sections. A piece adds one entry at most, in the sect
 | Personas | Revisiones de acceso | `ctl.access_review` | built |
 | Auditoría | Auditorías | its thread names it | planned |
 | Auditoría | Informe mensual | | built |
+| Auditoría | Preguntas del auditor (for the rest, once there is a question) | | built |
 | Auditoría | Actividad | | built |
 | Organización | Conexiones, Integraciones, Ajustes | | built |
 

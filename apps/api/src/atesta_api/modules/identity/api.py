@@ -64,6 +64,7 @@ from atesta_api.modules.identity.deps import (
     member_read,
     own_organizations,
     require_member,
+    require_member_in_dialogue,
     require_role,
 )
 from atesta_api.modules.identity.erasure import (
@@ -273,6 +274,7 @@ __all__ = [
     "expire_key_usage",
     "grant_digest",
     "require_member",
+    "require_member_in_dialogue",
     "require_role",
     "require_scope",
     "install_identity",

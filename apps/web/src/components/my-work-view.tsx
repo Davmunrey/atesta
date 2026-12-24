@@ -10,6 +10,7 @@ import { type Membership, orgFramework, orgFrameworks, orgMeasure } from "@/lib/
 import { canReviewControls } from "@/lib/permissions";
 import { AttentionItems, open, orderTasks, useRoutineTasks } from "./readiness";
 import { Badge } from "@atesta/ui/badge";
+import { QuestionsToAnswer } from "./audit-questions";
 
 /** Mi trabajo (rbac spec): what the signed-in person has to do, soonest first. */
 export function MyWorkView({ org }: { org: Membership }) {
@@ -23,7 +24,7 @@ export function MyWorkView({ org }: { org: Membership }) {
   const today = new Date().toISOString().slice(0, 10);
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")} />
-    <div className="panel-grid">
+    <div className="panel-grid"><QuestionsToAnswer org={org} />
     <Panel title={t("measures")}>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />

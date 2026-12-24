@@ -10,6 +10,7 @@ import type { components } from "@/lib/api/schema";
 import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
+import { MeasureQuestions } from "./audit-questions";
 import { BulkAssign } from "./bulk-assign";
 import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./catalog-preparation";
 import { CrosswalkFilters, CrosswalkRow, matchesCrosswalk, type CrosswalkFilter } from "./crosswalk";
@@ -248,7 +249,8 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
       {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
       {crosswalks.map((crosswalk) => <CrosswalkRow key={crosswalk.framework_key} crosswalk={crosswalk} code={r.code} />)}
-      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}</>}
+      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}
+      {item ? <MeasureQuestions orgId={review.orgId} frameworkKey={review.frameworkKey} code={r.code} role={review.role ?? "member"} /> : null}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}
       {r.applies_to.length > 0 ? <p className="text-sm text-muted">{t("applicability")}: {r.applies_to.join(", ")}</p> : null}
       {r.guidance ? <RequirementGuidance guidance={r.guidance} /> : null}</>}>
