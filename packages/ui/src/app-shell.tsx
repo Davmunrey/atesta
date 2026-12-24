@@ -8,7 +8,8 @@ import { Icon, type IconName } from "./icons";
 import { LocaleSwitcher } from "./locale-switcher";
 
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
-export type NavGroup = { group: string; items: NavItem[] };
+/** `group` empty: entries with no heading. `folded`: behind a disclosure that says how many it holds. */
+export type NavGroup = { group: string; items: NavItem[]; folded?: boolean };
 
 const DESKTOP = "(min-width: 64rem)";
 
@@ -82,14 +83,19 @@ function SideNav({ id, label, groups, current, collapsed, onNavigate, onEscape }
 }) {
   return <nav id={id} aria-label={label} className="sidenav" data-collapsed={collapsed ? "true" : "false"}
     onKeyDown={(e) => { if (e.key === "Escape") onEscape(); }}>
-    {groups.map(({ group, items }) => <div key={group} className="sidenav-group">
-      <p className="sidenav-label" aria-hidden={collapsed}>{group}</p>
-      <ul>{items.map((s) => <li key={s.key}>
+    {groups.map(({ group, items, folded }) => {
+      const list = <ul>{items.map((s) => <li key={s.key}>
         <Link href={s.href} aria-current={s.key === current ? "page" : undefined} title={collapsed ? s.label : undefined} onClick={onNavigate}>
           <Icon name={s.icon} /><span className="sidenav-text">{s.label}</span>
         </Link>
-      </li>)}</ul>
-    </div>)}
+      </li>)}</ul>;
+      // The rail has no room for a disclosure: its icons stay in sight.
+      return folded && !collapsed ? <details key={group} className="sidenav-group" open={items.some((s) => s.key === current)}>
+        <summary className="sidenav-label"><Icon name="chevron" size={16} />{group}</summary>{list}
+      </details> : <div key={group || "top"} className="sidenav-group">
+        {group ? <p className="sidenav-label" aria-hidden={collapsed}>{group}</p> : null}{list}
+      </div>;
+    })}
   </nav>;
 }
 

@@ -1403,6 +1403,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/record-use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Record Use */
+        get: operations["record_use_api_v1_orgs__org_id__record_use_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/report": {
         parameters: {
             query?: never;
@@ -4371,6 +4388,18 @@ export interface components {
             impact: string;
             /** Incident Class */
             incident_class: string;
+        };
+        /** RecordUse */
+        RecordUse: {
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "access_reviews" | "policies" | "training" | "incidents" | "suppliers";
+            /** Needed */
+            needed: boolean;
+            /** Used */
+            used: boolean;
         };
         RecordedKind: components["schemas"]["UpdateKind"] | "rated";
         /** @enum {string} */
@@ -8377,6 +8406,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrganizationReadiness"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_use_api_v1_orgs__org_id__record_use_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordUse"][];
                 };
             };
             /** @description Validation Error */

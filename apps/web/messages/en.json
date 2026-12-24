@@ -1100,11 +1100,12 @@
     "menuHide": "Hide the menu",
     "frameworks": "Frameworks",
     "groups": {
-      "general": "General",
-      "team": "Team",
-      "oversight": "Oversight",
+      "compliance": "Compliance",
+      "risks": "Risks",
+      "people": "People",
+      "audit": "Audit",
       "organization": "Organization",
-      "records": "Records"
+      "more": "{count, plural, one {More records (#)} other {More records (#)}}"
     },
     "searchLabel": "Search Atesta",
     "searchPlaceholder": "Search measures, frameworks and pages",

@@ -177,13 +177,23 @@ export function useReadiness(orgId: string) {
   });
 }
 
+export type RecordKey = components["schemas"]["RecordUse"]["key"];
+
+/** Which records a followed framework asks for, and which hold something (console-navigation spec). */
+export function useRecordUse(orgId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/record-use", { params: { path: { org_id: orgId } } })),
+  });
+}
+
 /** Whether the organization follows a framework, and when its audit is (home-goals spec). */
 export function useSetGoal(orgId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
       unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
-    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["readiness", orgId] }), client.invalidateQueries({ queryKey: ["my-work", orgId] })]),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["readiness", orgId] }), client.invalidateQueries({ queryKey: ["my-work", orgId] }), client.invalidateQueries({ queryKey: ["record-use", orgId] })]),
   });
 }
 

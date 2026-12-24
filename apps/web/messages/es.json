@@ -1100,11 +1100,12 @@
     "menuHide": "Ocultar el menú",
     "frameworks": "Marcos",
     "groups": {
-      "general": "General",
-      "team": "Equipo",
-      "oversight": "Supervisión",
+      "compliance": "Cumplimiento",
+      "risks": "Riesgos",
+      "people": "Personas",
+      "audit": "Auditoría",
       "organization": "Organización",
-      "records": "Registro"
+      "more": "{count, plural, one {Más registros (#)} other {Más registros (#)}}"
     },
     "searchLabel": "Buscar en Atesta",
     "searchPlaceholder": "Buscar medidas, marcos y páginas",
