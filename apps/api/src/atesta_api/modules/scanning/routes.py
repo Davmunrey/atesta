@@ -160,7 +160,13 @@ def list_scans(
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> ScanPage:
-    query = select(Scan).where(Scan.organization_id == member.organization_id)
+    return scan_page(session, member.organization_id, connection_id, limit, offset)
+
+
+def scan_page(
+    session: Session, org: uuid.UUID, connection_id: uuid.UUID | None, limit: int, offset: int
+) -> ScanPage:
+    query = select(Scan).where(Scan.organization_id == org)
     if connection_id is not None:
         query = query.where(Scan.connection_id == connection_id)
     rows = session.scalars(
@@ -174,9 +180,9 @@ def list_scans(
     )
 
 
-def _scan(session: Session, member: Member, scan_id: uuid.UUID) -> Scan:
+def find_scan(session: Session, org: uuid.UUID, scan_id: uuid.UUID) -> Scan:
     scan = session.scalars(
-        select(Scan).where(Scan.id == scan_id, Scan.organization_id == member.organization_id)
+        select(Scan).where(Scan.id == scan_id, Scan.organization_id == org)
     ).one_or_none()
     if scan is None:
         raise _error(404, "scanning.not_found")
@@ -189,7 +195,7 @@ def get_scan(
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
 ) -> ScanOut:
-    return ScanOut.model_validate(_scan(session, member, scan_id))
+    return ScanOut.model_validate(find_scan(session, member.organization_id, scan_id))
 
 
 @router.get("/scans/{scan_id}/findings")
@@ -201,7 +207,13 @@ def list_findings(
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> FindingPage:
-    scan = _scan(session, member, scan_id)
+    scan = find_scan(session, member.organization_id, scan_id)
+    return findings_page(session, scan, status, limit, offset)
+
+
+def findings_page(
+    session: Session, scan: Scan, status: str | None, limit: int, offset: int
+) -> FindingPage:
     query = select(Finding).where(
         Finding.organization_id == scan.organization_id, Finding.scan_id == scan.id
     )

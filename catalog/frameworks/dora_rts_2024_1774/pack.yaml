@@ -1,6 +1,6 @@
 id: dora_rts_2024_1774
 name: DORA · RTS (UE) 2024/1774 · Gestión del riesgo TIC
-version: 2024-1774.draft2
+version: 2024-1774.draft3
 jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1774
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office, with corrigendum
@@ -24,12 +24,12 @@ attributes:
     1 pide tener en cuenta el perfil de riesgo global y la complejidad de la entidad.
   applicability_en: Decide with your reviewer whether your entity applies Title II or Title III. Article
     1 asks for the entity's overall risk profile and complexity to be taken into account.
-  limitations_es: Importados los artículos 1 a 41. Las demás normas técnicas de DORA (clasificación y
-    notificación de incidentes, registro de información, pruebas de penetración guiadas por amenazas,
-    subcontratación) no se importan todavía.
-  limitations_en: Articles 1 to 41 are imported. The other DORA technical standards (incident classification
-    and reporting, register of information, threat-led penetration testing, subcontracting) are not imported
-    yet.
+  limitations_es: Importados los artículos 1 a 41. Las demás normas técnicas de DORA que obligan
+    a la entidad (contratos, subcontratación, registro de información, informes de incidentes y pruebas
+    de penetración basadas en amenazas) tienen su propio marco.
+  limitations_en: Articles 1 to 41 are imported. The other DORA technical standards that bind the entity
+    (contracts, subcontracting, register of information, incident reports and threat-led penetration testing)
+    have their own framework.
   preparation_controls:
   - ctl.risk_analysis
   - ctl.security_governance

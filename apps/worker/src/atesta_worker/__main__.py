@@ -2,7 +2,12 @@
 
 import os
 
-from atesta_api.modules.notifications.api import configure_mail, mail_config_from_env
+from atesta_api.modules.notifications.api import (
+    WebhookKeys,
+    configure_mail,
+    configure_webhooks,
+    mail_config_from_env,
+)
 from atesta_api.platform.db import make_engine
 from atesta_api.platform.guard import assert_safe_runtime_role
 
@@ -21,6 +26,7 @@ def main() -> None:
     context.configure(engine)
     configure_scans(config_from_env(os.environ))
     configure_mail(mail_config_from_env(os.environ))  # none configured: nothing is sent
+    configure_webhooks(WebhookKeys.from_env())  # no key: none is queued or sent
     file_scans.configure(file_scans.config_from_env(os.environ))  # none: the poll does nothing
     build_app(url, sslmode).run_worker()
 

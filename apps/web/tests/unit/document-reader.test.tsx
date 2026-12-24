@@ -131,6 +131,15 @@ it("records the approval of a new policy, and a second try does not add the poli
   expect(await posts(requests, "/policies/p1/approvals")[1]!.json()).toEqual({ version: "2.1", approver_name: "Ana Ejemplo", approved_on: "2026-05-04", sha256: "a".repeat(64) });
 });
 
+it("sends a policy written in Atesta to its own page instead of approving it here", async () => {
+  const mine = { id: "p9", title: "Política de seguridad", location_url: null, template_key: "x", review_months: 12, created_at: "2026-01-01T00:00:00Z", text_number: 2, latest: null, next_review_on: null, retired: null };
+  stubApi({ [`GET ${base}/policies`]: [200, [mine]], [`POST ${base}/document-readings`]: [200, policy] });
+  renderWithProviders(<DocumentReader org={org("owner")} purpose="policy" />);
+  choose();
+  expect((await screen.findByRole("link", { name: "Abrir la política" })).getAttribute("href")).toBe("/app/policy?org=primary&id=p9");
+  expect(screen.queryByLabelText("Política del registro")).toBeNull();
+});
+
 it("leaves policies to administrators and everything to those who can write", () => {
   stubApi({});
   renderWithProviders(<DocumentReader org={org("member")} purpose="policy" />);

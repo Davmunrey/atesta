@@ -28,7 +28,7 @@ dev = [
     "pytest-xdist>=3.8",
     "pytest-cov>=7.0",
     "reportlab>=4.4",
-    "types-defusedxml>=0.7.0.20260504",
+    "types-defusedxml>=0.7",
 ]
 
 [tool.ruff]

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Candidate, type DocumentKind, type DocumentReading, type Finding, MAX_DOCUMENT_BYTES, useReadDocument } from "@/lib/api/document-readings";
-import { useApprovePolicy, useCreatePolicy, usePolicies } from "@/lib/api/routines";
+import { type Policy, useApprovePolicy, useCreatePolicy, usePolicies } from "@/lib/api/routines";
 import { type SupplierDocumentInput, TERMS, useAddSupplierDocument, useCreateSupplier, useSupplier, useSuppliers } from "@/lib/api/suppliers";
-import { type Membership, orgHome, orgPolicies, orgSupplier, orgSuppliers } from "@/lib/org";
+import { type Membership, orgHome, orgPolicies, orgPolicy, orgSupplier, orgSuppliers } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { ApiError } from "@atesta/ui/api-error";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -257,7 +257,11 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
   const [picked, setPicked] = useState<string | null>(null);
   if (list.isPending) return <Panel><Loading label={p("loading")} /></Panel>;
   if (list.isError) return <Panel><LoadError error={list.error} onRetry={() => void list.refetch()} /></Panel>;
-  const same = list.data.filter((x) => plain(x.title) === plain(seen.fields.title.value?.value ?? ""));
+  // A policy written in Atesta is approved on its page, where its text can be read (written-policies spec).
+  const linked = list.data.filter((x) => !x.text_number && x.location_url);
+  const matches = (x: Policy) => plain(x.title) === plain(seen.fields.title.value?.value ?? "");
+  const same = linked.filter(matches);
+  const written = list.data.find((x) => !linked.includes(x) && matches(x));
   const policyId = picked ?? (same.length === 1 ? same[0]!.id : "");
   const pending = create.isPending || approve.isPending;
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -266,7 +270,7 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
     void once(async () => {
       let target = policyId;
       if (!target) {
-        const made = await create.mutateAsync({ title: values.title, location_url: String(data.get("location_url") ?? ""), review_months: Number(data.get("review_months") ?? 12) });
+        const made = await create.mutateAsync({ title: values.title, location_url: String(data.get("location_url") ?? ""), locale: "es", review_months: Number(data.get("review_months") ?? 12) });
         target = made.id;
         setPicked(made.id); // a second try approves this one instead of adding it again
       }
@@ -276,9 +280,10 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
   };
   return <Panel title={t("review.policy")} description={t("reviewHelp")}>
     <form onSubmit={submit} className="routine-form">
-      {list.data.length > 0 ? <span className="routine-form-wide"><label htmlFor={`${id}-policy`}>{t("whichPolicy")}</label>
+      {written ? <p className="routine-form-wide">{t("writtenHere", { title: written.title })} <Link className="text-link underline" href={orgPolicy(orgId, written.id)}>{t("openPolicy")}</Link></p> : null}
+      {linked.length > 0 ? <span className="routine-form-wide"><label htmlFor={`${id}-policy`}>{t("whichPolicy")}</label>
         <select id={`${id}-policy`} value={policyId} onChange={(e) => setPicked(e.target.value)}>
-          <option value="">{t("newPolicy")}</option>{list.data.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
+          <option value="">{t("newPolicy")}</option>{linked.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}
         </select></span> : null}
       {policyId ? null : <>
         <Proposed {...field("title")} label={p("policyTitle")} required maxLength={200} wide />

@@ -12,6 +12,11 @@ export function useMeQuery() {
   return useQuery({ queryKey: ME, queryFn: () => unwrap(api.GET("/api/v1/me")), retry: false });
 }
 
+/** Which company sign-ins this environment offers (company-sign-in spec); public. */
+export function useSignInProviders() {
+  return useQuery({ queryKey: ["sign-in-providers"], queryFn: () => unwrap(api.GET("/auth/providers")), retry: false });
+}
+
 export function useCreateOrg() {
   const client = useQueryClient();
   return useMutation({

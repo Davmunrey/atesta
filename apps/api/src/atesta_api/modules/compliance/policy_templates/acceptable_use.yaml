@@ -1,0 +1,102 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: acceptable_use
+order: 2
+review_months: 12
+reviewed_by: null
+controls: [ctl.people_awareness]
+es:
+  title: Normas de uso de los medios de la organización
+  purpose: Qué se puede hacer y qué no con el equipo, el correo, internet y los datos del trabajo.
+  body: |
+    ## Objetivo
+
+    Estas normas explican cómo usar los equipos, las cuentas y los servicios que {{organization}} pone a disposición de cada persona, para proteger a la organización y a quien trabaja en ella.
+
+    ## Alcance
+
+    Se aplican a empleados, becarios y colaboradores externos que usan medios de {{organization}} o tratan su información.
+
+    ## Uso permitido
+
+    - Los medios se entregan para trabajar. Se admite un uso personal breve si no afecta al trabajo ni a la seguridad.
+    - La información del trabajo se guarda en los sitios autorizados: [[Sitios autorizados para guardar información]].
+    - Solo se instalan programas aprobados por [[Responsable de los sistemas]].
+
+    ## Lo que no se puede hacer
+
+    - Compartir contraseñas o usar la cuenta de otra persona.
+    - Reenviar información del trabajo a cuentas personales o subirla a servicios no aprobados, incluidos los de inteligencia artificial.
+    - Desactivar el antivirus, el cifrado, el bloqueo de pantalla o las actualizaciones.
+    - Conectar memorias USB u otros equipos de origen desconocido.
+    - Usar los medios para actividades ilegales, ofensivas o en perjuicio de otras personas.
+
+    ## Correo y mensajes
+
+    - Antes de abrir un enlace o un adjunto inesperado, se comprueba quién lo envía por otra vía.
+    - Un cambio de cuenta bancaria o una petición urgente de pago se confirma siempre por teléfono, con un número ya conocido.
+    - Un mensaje sospechoso se comunica a [[Canal para avisar de un problema]], sin reenviarlo a nadie más.
+
+    ## Puesto de trabajo
+
+    - La pantalla se bloquea al levantarse de la mesa.
+    - Los documentos con información sensible no se quedan a la vista ni en la impresora.
+
+    ## Registro y control
+
+    {{organization}} registra el uso de sus sistemas por seguridad y para cumplir sus obligaciones. Lo hace de forma proporcionada, informando a las personas y respetando su intimidad y la normativa laboral y de protección de datos.
+
+    ## Al terminar la relación
+
+    Se devuelven los equipos y la información, y las cuentas se cierran el mismo día.
+
+    ## Dudas e incumplimiento
+
+    Las dudas se consultan con [[Responsable de seguridad]]. Un incumplimiento puede tener consecuencias disciplinarias o contractuales, según la normativa aplicable.
+en:
+  title: Acceptable use rules
+  purpose: What people may and may not do with work devices, email, the internet and work data.
+  body: |
+    ## Purpose
+
+    These rules explain how to use the devices, accounts and services that {{organization}} gives each person, to protect both the organization and the people who work in it.
+
+    ## Scope
+
+    They apply to employees, interns and external staff who use {{organization}}'s resources or handle its information.
+
+    ## Permitted use
+
+    - Resources are provided for work. Brief personal use is accepted if it affects neither work nor security.
+    - Work information is kept in the authorized places: [[Authorized places to store information]].
+    - Only software approved by [[Systems manager]] is installed.
+
+    ## What is not allowed
+
+    - Sharing passwords or using another person's account.
+    - Forwarding work information to personal accounts or uploading it to services that are not approved, artificial intelligence services included.
+    - Turning off antivirus, encryption, screen lock or updates.
+    - Connecting USB drives or other devices of unknown origin.
+    - Using the resources for illegal or offensive activities, or to harm others.
+
+    ## Email and messages
+
+    - Before opening an unexpected link or attachment, the sender is checked through another channel.
+    - A change of bank account or an urgent payment request is always confirmed by phone, on a number already known.
+    - A suspicious message is reported to [[Channel to report a problem]], without forwarding it to anyone else.
+
+    ## Workplace
+
+    - The screen is locked when leaving the desk.
+    - Documents with sensitive information are not left in view or at the printer.
+
+    ## Records and monitoring
+
+    {{organization}} records the use of its systems for security and to meet its obligations. It does so in proportion, informing people and respecting their privacy, employment law and data protection law.
+
+    ## When the relationship ends
+
+    Devices and information are returned, and accounts are closed the same day.
+
+    ## Questions and non-compliance
+
+    Questions go to [[Security officer]]. Breaking these rules may have disciplinary or contractual consequences, under the applicable law.

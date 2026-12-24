@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { IntegrationsView } from "@/components/integrations-view";
+import { SCOPES } from "@/lib/api/tokens";
 import { renderWithProviders, stubApi } from "./render";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -76,7 +77,7 @@ it("asks for at least one permission and offers a read-only preset", async () =>
   fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("no POST"); });
   const post = requests.find((r) => r.method === "POST")!;
-  expect(await post.clone().json()).toEqual({ name: "Agente", expires_in_days: 90, scopes: ["compliance:read", "incidents:read"], rate_limit_per_minute: 30 });
+  expect(await post.clone().json()).toEqual({ name: "Agente", expires_in_days: 90, scopes: [...SCOPES.read], rate_limit_per_minute: 30 });
 });
 
 it("lists each token's permissions and limit, and shows its usage on demand", async () => {

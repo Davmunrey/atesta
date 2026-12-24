@@ -198,7 +198,10 @@ def start_campaign(
 def list_campaigns(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[CampaignOut]:
-    org = member.organization_id
+    return campaigns(session, member.organization_id)
+
+
+def campaigns(session: Session, org: uuid.UUID) -> list[CampaignOut]:
     counts = _counts(session, org)
     rows = session.scalars(
         select(TrainingCampaign)

@@ -1,0 +1,5332 @@
+{
+  "components": {
+    "schemas": {
+      "AccessReviewIn": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountIn"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "title": "Accounts",
+            "type": "array"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "system": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "System",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "system",
+          "accounts"
+        ],
+        "title": "AccessReviewIn",
+        "type": "object"
+      },
+      "AccessReviewOut": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keep": {
+            "title": "Keep",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "revoke": {
+            "title": "Revoke",
+            "type": "integer"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "system",
+          "due_on",
+          "created_at",
+          "closed_at",
+          "total",
+          "keep",
+          "revoke",
+          "pending",
+          "entries"
+        ],
+        "title": "AccessReviewOut",
+        "type": "object"
+      },
+      "AccessReviewSummary": {
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "keep": {
+            "title": "Keep",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "revoke": {
+            "title": "Revoke",
+            "type": "integer"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "system",
+          "due_on",
+          "created_at",
+          "closed_at",
+          "total",
+          "keep",
+          "revoke",
+          "pending"
+        ],
+        "title": "AccessReviewSummary",
+        "type": "object"
+      },
+      "AccountIn": {
+        "properties": {
+          "account": {
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Account",
+            "type": "string"
+          },
+          "detail": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "title": "AccountIn",
+        "type": "object"
+      },
+      "Applicability": {
+        "enum": [
+          "applies",
+          "not_applicable"
+        ],
+        "type": "string"
+      },
+      "ApplicabilityRow": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "decided_by_person": {
+            "title": "Decided By Person",
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "applies",
+              "not_applicable",
+              "undecided"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Implementation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "justification": {
+            "title": "Justification",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "decision",
+          "decided_by_person",
+          "rule",
+          "level",
+          "justification",
+          "implementation"
+        ],
+        "title": "ApplicabilityRow",
+        "type": "object"
+      },
+      "ApplicabilityStatement": {
+        "properties": {
+          "catalog_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Version"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "framework_version": {
+            "title": "Framework Version",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicabilityRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "signer": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Signer",
+            "type": "object"
+          },
+          "statement": {
+            "default": "Generated by Atesta from the organization's own records. Not a certification. / Generado por Atesta a partir de los registros de la propia organizaci\u00f3n. No es una certificaci\u00f3n.",
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "framework_version",
+          "catalog_version",
+          "scope",
+          "generated_at",
+          "rows"
+        ],
+        "title": "ApplicabilityStatement",
+        "type": "object"
+      },
+      "ApprovalOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "approver_name",
+          "approved_on",
+          "sha256",
+          "text_number",
+          "recorded_at"
+        ],
+        "title": "ApprovalOut",
+        "type": "object"
+      },
+      "AssessmentOut": {
+        "properties": {
+          "applicability": {
+            "$ref": "#/components/schemas/Applicability"
+          },
+          "evidence_statement_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Evidence Statement Ids",
+            "type": "array"
+          },
+          "implementation": {
+            "$ref": "#/components/schemas/Implementation"
+          },
+          "justification": {
+            "title": "Justification",
+            "type": "string"
+          },
+          "maturity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maturity"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "performed_by": {
+            "title": "Performed By",
+            "type": "string"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "regularly_reviewed": {
+            "title": "Regularly Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applicability",
+          "implementation",
+          "regularly_reviewed",
+          "justification",
+          "performed_by",
+          "performed_on",
+          "evidence_statement_ids",
+          "notes",
+          "recorded_by",
+          "recorded_at"
+        ],
+        "title": "AssessmentOut",
+        "type": "object"
+      },
+      "CampaignIn": {
+        "properties": {
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "material_url": {
+            "maxLength": 2000,
+            "minLength": 9,
+            "pattern": "^https://\\S+$",
+            "title": "Material Url",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "material_url",
+          "closes_on"
+        ],
+        "title": "CampaignIn",
+        "type": "object"
+      },
+      "CampaignOut": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "material_url": {
+            "title": "Material Url",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "material_url",
+          "closes_on",
+          "created_at",
+          "closed_at",
+          "acknowledged"
+        ],
+        "title": "CampaignOut",
+        "type": "object"
+      },
+      "Citation": {
+        "properties": {
+          "catalog_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalog Version"
+          },
+          "framework_version": {
+            "title": "Framework Version",
+            "type": "string"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256"
+          }
+        },
+        "required": [
+          "source",
+          "section",
+          "source_sha256",
+          "catalog_version",
+          "framework_version"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "ClockLabel": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "framework": {
+            "title": "Framework",
+            "type": "string"
+          }
+        },
+        "required": [
+          "es",
+          "en",
+          "framework"
+        ],
+        "title": "ClockLabel",
+        "type": "object"
+      },
+      "ClockOut": {
+        "properties": {
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "late": {
+            "title": "Late",
+            "type": "boolean"
+          },
+          "met_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met At"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "met",
+              "running",
+              "overdue",
+              "waiting"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "framework_key",
+          "framework_name",
+          "requirement",
+          "title_es",
+          "title_en",
+          "state",
+          "due_at",
+          "met_at",
+          "late"
+        ],
+        "title": "ClockOut",
+        "type": "object"
+      },
+      "CreatedCampaign": {
+        "properties": {
+          "acknowledged": {
+            "title": "Acknowledged",
+            "type": "integer"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closes_on": {
+            "format": "date",
+            "title": "Closes On",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "material_url": {
+            "title": "Material Url",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "material_url",
+          "closes_on",
+          "created_at",
+          "closed_at",
+          "acknowledged",
+          "link"
+        ],
+        "title": "CreatedCampaign",
+        "type": "object"
+      },
+      "Decision": {
+        "enum": [
+          "keep",
+          "revoke"
+        ],
+        "type": "string"
+      },
+      "Done": {
+        "properties": {
+          "access_reviews_closed": {
+            "title": "Access Reviews Closed",
+            "type": "integer"
+          },
+          "assessments_reviewed": {
+            "title": "Assessments Reviewed",
+            "type": "integer"
+          },
+          "audits_concluded": {
+            "title": "Audits Concluded",
+            "type": "integer"
+          },
+          "continuity_tests": {
+            "title": "Continuity Tests",
+            "type": "integer"
+          },
+          "deadlines_met": {
+            "title": "Deadlines Met",
+            "type": "integer"
+          },
+          "evidence_by_people": {
+            "title": "Evidence By People",
+            "type": "integer"
+          },
+          "evidence_by_tools": {
+            "title": "Evidence By Tools",
+            "type": "integer"
+          },
+          "incidents_closed": {
+            "title": "Incidents Closed",
+            "type": "integer"
+          },
+          "incidents_recorded": {
+            "title": "Incidents Recorded",
+            "type": "integer"
+          },
+          "measures_assessed": {
+            "title": "Measures Assessed",
+            "type": "integer"
+          },
+          "people_joined": {
+            "title": "People Joined",
+            "type": "integer"
+          },
+          "policies_approved": {
+            "title": "Policies Approved",
+            "type": "integer"
+          },
+          "suppliers_reviewed": {
+            "title": "Suppliers Reviewed",
+            "type": "integer"
+          },
+          "trainings_closed": {
+            "title": "Trainings Closed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "measures_assessed",
+          "assessments_reviewed",
+          "evidence_by_people",
+          "evidence_by_tools",
+          "policies_approved",
+          "access_reviews_closed",
+          "trainings_closed",
+          "incidents_recorded",
+          "incidents_closed",
+          "deadlines_met",
+          "suppliers_reviewed",
+          "audits_concluded",
+          "continuity_tests",
+          "people_joined"
+        ],
+        "title": "Done",
+        "type": "object"
+      },
+      "DueItem": {
+        "properties": {
+          "clock": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClockLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detected_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected On"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
+          "kind": {
+            "enum": [
+              "policy_review",
+              "policy_unapproved",
+              "access_review_overdue",
+              "training_unclosed",
+              "incident_clock",
+              "supplier_unreviewed",
+              "supplier_review",
+              "supplier_document",
+              "internal_audit",
+              "audit_finding",
+              "continuity_unapproved",
+              "continuity_review",
+              "continuity_untested",
+              "continuity_test",
+              "control_worsened"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "due_on",
+          "overdue"
+        ],
+        "title": "DueItem",
+        "type": "object"
+      },
+      "EntryOut": {
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Decision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "account",
+          "detail",
+          "decision",
+          "note",
+          "decided_at"
+        ],
+        "title": "EntryOut",
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "detail": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "type": "object"
+      },
+      "EvidenceList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "items"
+        ],
+        "title": "EvidenceList",
+        "type": "object"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "collected_at": {
+            "format": "date-time",
+            "title": "Collected At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "statement",
+          "reference_url",
+          "created_by",
+          "created_at",
+          "collected_at"
+        ],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
+      "ExpectedEvidenceItem": {
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Es",
+            "type": "string"
+          },
+          "ref": {
+            "$ref": "#/components/schemas/GuideReference"
+          }
+        },
+        "required": [
+          "es",
+          "en",
+          "ref"
+        ],
+        "title": "ExpectedEvidenceItem",
+        "type": "object"
+      },
+      "FeedEvent": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Email"
+          },
+          "actor_kind": {
+            "enum": [
+              "member",
+              "system",
+              "atesta"
+            ],
+            "title": "Actor Kind",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "target_id": {
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_type": {
+            "title": "Target Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "actor_email",
+          "actor_kind",
+          "action",
+          "target_type",
+          "target_id",
+          "id"
+        ],
+        "title": "FeedEvent",
+        "type": "object"
+      },
+      "FileOut": {
+        "description": "An uploaded document (evidence-file-uploads spec). The storage key stays in the API.\n\nscan_status: the malware scan (evidence-malware-scanning spec); only `no_threats_found`, or\n`not_scanned` in local development, can be downloaded.",
+        "properties": {
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "scan_status": {
+            "enum": [
+              "pending",
+              "no_threats_found",
+              "threats_found",
+              "unsupported",
+              "access_denied",
+              "failed",
+              "not_scanned"
+            ],
+            "title": "Scan Status",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "media_type",
+          "size_bytes",
+          "sha256",
+          "scan_status"
+        ],
+        "title": "FileOut",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "check_id": {
+            "title": "Check Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "muted": {
+            "title": "Muted",
+            "type": "boolean"
+          },
+          "region": {
+            "title": "Region",
+            "type": "string"
+          },
+          "resource_name": {
+            "title": "Resource Name",
+            "type": "string"
+          },
+          "resource_type": {
+            "title": "Resource Type",
+            "type": "string"
+          },
+          "resource_uid": {
+            "title": "Resource Uid",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "manual"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "check_id",
+          "status",
+          "muted",
+          "severity",
+          "service",
+          "resource_type",
+          "resource_uid",
+          "resource_name",
+          "region",
+          "message",
+          "created_at"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
+      "FindingPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "FindingPage",
+        "type": "object"
+      },
+      "FrameworkReadiness": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "has_axes": {
+            "title": "Has Axes",
+            "type": "boolean"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "last_assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Assessed At"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_applicable": {
+            "title": "Not Applicable",
+            "type": "integer"
+          },
+          "not_implemented": {
+            "title": "Not Implemented",
+            "type": "integer"
+          },
+          "open_by_owner": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Open By Owner",
+            "type": "object"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "integer"
+          },
+          "review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review On"
+          },
+          "scope_defined": {
+            "title": "Scope Defined",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unowned_open": {
+            "title": "Unowned Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "total",
+          "assessed",
+          "implemented",
+          "partial",
+          "not_implemented",
+          "not_applicable",
+          "has_axes",
+          "scope_defined",
+          "review_on",
+          "overdue",
+          "unowned_open",
+          "open_by_owner",
+          "last_assessed_at"
+        ],
+        "title": "FrameworkReadiness",
+        "type": "object"
+      },
+      "Gap": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/GapState"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "code",
+          "title_es",
+          "title_en",
+          "state",
+          "due_on"
+        ],
+        "title": "Gap",
+        "type": "object"
+      },
+      "GapState": {
+        "enum": [
+          "not_assessed",
+          "not_implemented",
+          "partially_implemented"
+        ],
+        "type": "string"
+      },
+      "GuideRef": {
+        "properties": {
+          "edition": {
+            "title": "Edition",
+            "type": "string"
+          },
+          "guide": {
+            "title": "Guide",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "section": {
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guide",
+          "edition",
+          "section",
+          "page"
+        ],
+        "title": "GuideRef",
+        "type": "object"
+      },
+      "GuideReference": {
+        "additionalProperties": false,
+        "description": "Where a guide says it: cited, never copied (requirement-register spec, issue 226).",
+        "properties": {
+          "edition": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Edition",
+            "type": "string"
+          },
+          "guide": {
+            "minLength": 1,
+            "title": "Guide",
+            "type": "string"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "section": {
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guide",
+          "edition",
+          "section",
+          "page"
+        ],
+        "title": "GuideReference",
+        "type": "object"
+      },
+      "HistoryPoint": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "not_applicable": {
+            "title": "Not Applicable",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "day",
+          "assessed",
+          "implemented",
+          "not_applicable"
+        ],
+        "title": "HistoryPoint",
+        "type": "object"
+      },
+      "Implementation": {
+        "enum": [
+          "not_implemented",
+          "partially_implemented",
+          "implemented"
+        ],
+        "type": "string"
+      },
+      "IncidentIn": {
+        "properties": {
+          "aware_at": {
+            "format": "date-time",
+            "title": "Aware At",
+            "type": "string"
+          },
+          "classified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classified At"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "significant": {
+            "title": "Significant",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "aware_at",
+          "significant",
+          "personal_data"
+        ],
+        "title": "IncidentIn",
+        "type": "object"
+      },
+      "IncidentOut": {
+        "properties": {
+          "aware_at": {
+            "format": "date-time",
+            "title": "Aware At",
+            "type": "string"
+          },
+          "classified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classified At"
+          },
+          "clocks": {
+            "items": {
+              "$ref": "#/components/schemas/ClockOut"
+            },
+            "title": "Clocks",
+            "type": "array"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "next_due_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Due At"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "significant": {
+            "title": "Significant",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/UpdateOut"
+            },
+            "title": "Updates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "aware_at",
+          "classified_at",
+          "significant",
+          "personal_data",
+          "created_at",
+          "closed_at",
+          "next_due_at",
+          "overdue",
+          "clocks",
+          "updates"
+        ],
+        "title": "IncidentOut",
+        "type": "object"
+      },
+      "IndexOut": {
+        "properties": {
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "rated",
+          "total",
+          "target"
+        ],
+        "title": "IndexOut",
+        "type": "object"
+      },
+      "IngestIn": {
+        "properties": {
+          "control": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Control",
+            "type": "string"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          },
+          "source": {
+            "maxLength": 50,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/-]*$",
+            "title": "Source",
+            "type": "string"
+          },
+          "statement": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "control",
+          "title",
+          "statement",
+          "source"
+        ],
+        "title": "IngestIn",
+        "type": "object"
+      },
+      "Ingested": {
+        "properties": {
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "boolean"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "duplicate"
+        ],
+        "title": "Ingested",
+        "type": "object"
+      },
+      "KeyOut": {
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "prefix": {
+            "title": "Prefix",
+            "type": "string"
+          },
+          "rate_limit_per_minute": {
+            "title": "Rate Limit Per Minute",
+            "type": "integer"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "prefix",
+          "scopes",
+          "rate_limit_per_minute",
+          "expires_at"
+        ],
+        "title": "KeyOut",
+        "type": "object"
+      },
+      "MaturityLevelOut": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "points",
+          "es",
+          "en"
+        ],
+        "title": "MaturityLevelOut",
+        "type": "object"
+      },
+      "MaturityReport": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "compliance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "maturity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/MaturityScaleOut"
+          },
+          "undecided": {
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "scale",
+          "category",
+          "undecided",
+          "maturity",
+          "compliance",
+          "rows"
+        ],
+        "title": "MaturityReport",
+        "type": "object"
+      },
+      "MaturityRow": {
+        "properties": {
+          "adjusted": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted"
+          },
+          "applies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applies"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "applies",
+          "required",
+          "level",
+          "points",
+          "adjusted"
+        ],
+        "title": "MaturityRow",
+        "type": "object"
+      },
+      "MaturityScaleOut": {
+        "description": "The levels a person may give a measure, from the pack (status-report-exchange spec).",
+        "properties": {
+          "category_axis": {
+            "title": "Category Axis",
+            "type": "string"
+          },
+          "compliance_target": {
+            "title": "Compliance Target",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityLevelOut"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideRef"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "required_by_category": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Required By Category",
+            "type": "object"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "required": [
+          "category_axis",
+          "levels",
+          "required_by_category",
+          "compliance_target",
+          "refs",
+          "reviewed_by"
+        ],
+        "title": "MaturityScaleOut",
+        "type": "object"
+      },
+      "MeasureDetail": {
+        "properties": {
+          "applicability_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applicability Es"
+          },
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "citation": {
+            "$ref": "#/components/schemas/Citation"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "expected_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ExpectedEvidenceItem"
+            },
+            "title": "Expected Evidence",
+            "type": "array"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "guidance_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance En"
+          },
+          "guidance_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance Es"
+          },
+          "official_text_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Text En"
+          },
+          "official_text_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Text Es"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "code",
+          "title_es",
+          "title_en",
+          "official_text_es",
+          "official_text_en",
+          "guidance_es",
+          "guidance_en",
+          "applicability_es",
+          "citation",
+          "expected_evidence",
+          "controls",
+          "assessment"
+        ],
+        "title": "MeasureDetail",
+        "type": "object"
+      },
+      "MeasureOut": {
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssessmentOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "pending_proposal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Proposal Id"
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/ProposalOut"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "title_en",
+          "proposal",
+          "assessment",
+          "due_on",
+          "pending_proposal_id"
+        ],
+        "title": "MeasureOut",
+        "type": "object"
+      },
+      "PolicyForKey": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location_url": {
+            "title": "Location Url",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "template_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "location_url",
+          "template_key",
+          "review_months",
+          "created_at",
+          "text_number",
+          "latest",
+          "next_review_on",
+          "retired"
+        ],
+        "title": "PolicyForKey",
+        "type": "object"
+      },
+      "ProposalIn": {
+        "properties": {
+          "applicability": {
+            "$ref": "#/components/schemas/Applicability"
+          },
+          "evidence_statement_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Evidence Statement Ids",
+            "type": "array"
+          },
+          "implementation": {
+            "$ref": "#/components/schemas/Implementation"
+          },
+          "justification": {
+            "default": "",
+            "title": "Justification",
+            "type": "string"
+          },
+          "maturity": {
+            "title": "Maturity",
+            "type": "null"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          },
+          "performed_by": {
+            "default": "",
+            "title": "Performed By",
+            "type": "string"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "regularly_reviewed": {
+            "title": "Regularly Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applicability",
+          "implementation",
+          "regularly_reviewed",
+          "rationale"
+        ],
+        "title": "ProposalIn",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "criterion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GuideRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "enum": [
+              "applies",
+              "not_applicable",
+              "undecided"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GuideRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "decision",
+          "rule",
+          "level"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalRecord": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "proposed_at": {
+            "format": "date-time",
+            "title": "Proposed At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "confirmed",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "code",
+          "status",
+          "proposed_at",
+          "decided_at"
+        ],
+        "title": "ProposalRecord",
+        "type": "object"
+      },
+      "RatingOut": {
+        "description": "Class and impact in the words of a framework's incident file.",
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "string"
+          },
+          "incident_class": {
+            "title": "Incident Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "incident_class",
+          "impact"
+        ],
+        "title": "RatingOut",
+        "type": "object"
+      },
+      "RecordedKind": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/UpdateKind"
+          },
+          {
+            "const": "rated",
+            "type": "string"
+          }
+        ]
+      },
+      "Report": {
+        "properties": {
+          "done": {
+            "$ref": "#/components/schemas/Done"
+          },
+          "due": {
+            "items": {
+              "$ref": "#/components/schemas/DueItem"
+            },
+            "title": "Due",
+            "type": "array"
+          },
+          "ends": {
+            "format": "date-time",
+            "title": "Ends",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkReadiness"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "starts": {
+            "format": "date-time",
+            "title": "Starts",
+            "type": "string"
+          },
+          "statement": {
+            "default": "Generated by Atesta from the organization's own records. Not a certification. / Generado por Atesta a partir de los registros de la propia organizaci\u00f3n. No es una certificaci\u00f3n.",
+            "title": "Statement",
+            "type": "string"
+          },
+          "status_is_current": {
+            "default": true,
+            "title": "Status Is Current",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "month",
+          "starts",
+          "ends",
+          "generated_at",
+          "done",
+          "frameworks",
+          "due"
+        ],
+        "title": "Report",
+        "type": "object"
+      },
+      "RetirementOut": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "retired_at": {
+            "format": "date-time",
+            "title": "Retired At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "retired_at"
+        ],
+        "title": "RetirementOut",
+        "type": "object"
+      },
+      "ScanOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "evaluated_checks": {
+            "title": "Evaluated Checks",
+            "type": "integer"
+          },
+          "expected_checks": {
+            "title": "Expected Checks",
+            "type": "integer"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "m365",
+              "google_workspace"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "queued_at": {
+            "format": "date-time",
+            "title": "Queued At",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "collected",
+              "succeeded",
+              "partial",
+              "failed",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "trigger": {
+            "enum": [
+              "schedule",
+              "user",
+              "activation"
+            ],
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "provider",
+          "trigger",
+          "status",
+          "attempts",
+          "error_code",
+          "expected_checks",
+          "evaluated_checks",
+          "queued_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ScanOut",
+        "type": "object"
+      },
+      "ScanPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScanOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ScanPage",
+        "type": "object"
+      },
+      "UpdateIn": {
+        "properties": {
+          "classified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classified At"
+          },
+          "clock": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/UpdateKind"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "UpdateIn",
+        "type": "object"
+      },
+      "UpdateKind": {
+        "enum": [
+          "note",
+          "clock",
+          "closed",
+          "classified"
+        ],
+        "type": "string"
+      },
+      "UpdateOut": {
+        "properties": {
+          "classified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classified At"
+          },
+          "clock": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RecordedKind"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "clock",
+          "note",
+          "recorded_at"
+        ],
+        "title": "UpdateOut",
+        "type": "object"
+      },
+      "WebhookNotice": {
+        "properties": {
+          "data": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "organization_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "object",
+              "id",
+              "organization_id"
+            ],
+            "type": "object"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "timestamp",
+          "data"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Atesta API",
+    "version": "v1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/access-reviews": {
+      "get": {
+        "operationId": "list_access_reviews_api_v1_access_reviews_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessReviewSummary"
+                  },
+                  "title": "Response List Access Reviews Api V1 Access Reviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Access Reviews",
+        "x-atesta-scope": "routines:read"
+      },
+      "post": {
+        "operationId": "create_access_review_api_v1_access_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Create Access Review",
+        "x-atesta-scope": "routines:write"
+      }
+    },
+    "/api/v1/access-reviews/{review_id}": {
+      "get": {
+        "description": "With its accounts and decisions, so a tool can act on what must be removed.",
+        "operationId": "read_access_review_api_v1_access_reviews__review_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Access Review",
+        "x-atesta-scope": "routines:read"
+      }
+    },
+    "/api/v1/activity": {
+      "get": {
+        "description": "The latest 100 events, newest first.",
+        "operationId": "latest_activity_api_v1_activity_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedEvent"
+                  },
+                  "title": "Response Latest Activity Api V1 Activity Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Latest Activity",
+        "x-atesta-scope": "activity:read"
+      }
+    },
+    "/api/v1/activity/after/{event_id}": {
+      "get": {
+        "description": "Up to 100 events after one already read, oldest first.",
+        "operationId": "activity_after_api_v1_activity_after__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedEvent"
+                  },
+                  "title": "Response Activity After Api V1 Activity After  Event Id  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Activity After",
+        "x-atesta-scope": "activity:read"
+      }
+    },
+    "/api/v1/activity/before/{event_id}": {
+      "get": {
+        "description": "Up to 100 events before one already read, newest first.",
+        "operationId": "activity_before_api_v1_activity_before__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FeedEvent"
+                  },
+                  "title": "Response Activity Before Api V1 Activity Before  Event Id  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Activity Before",
+        "x-atesta-scope": "activity:read"
+      }
+    },
+    "/api/v1/controls/{control_key}/evidence/pages/{page}": {
+      "get": {
+        "description": "One page of a control's evidence, newest first; a page past the end is empty.",
+        "operationId": "read_evidence_api_v1_controls__control_key__evidence_pages__page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "control_key",
+            "required": true,
+            "schema": {
+              "title": "Control Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Evidence",
+        "x-atesta-scope": "evidence:read"
+      }
+    },
+    "/api/v1/due": {
+      "get": {
+        "operationId": "list_due_api_v1_due_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DueItem"
+                  },
+                  "title": "Response List Due Api V1 Due Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Due",
+        "x-atesta-scope": "compliance:read"
+      }
+    },
+    "/api/v1/frameworks": {
+      "get": {
+        "operationId": "list_frameworks_api_v1_frameworks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FrameworkReadiness"
+                  },
+                  "title": "Response List Frameworks Api V1 Frameworks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Frameworks",
+        "x-atesta-scope": "compliance:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/applicability": {
+      "get": {
+        "operationId": "read_applicability_api_v1_frameworks__framework_key__applicability_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicabilityStatement"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Applicability",
+        "x-atesta-scope": "reports:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/history": {
+      "get": {
+        "description": "Assessed and implemented measures, day by day.",
+        "operationId": "read_history_api_v1_frameworks__framework_key__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryPoint"
+                  },
+                  "title": "Response Read History Api V1 Frameworks  Framework Key  History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read History",
+        "x-atesta-scope": "reports:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/maturity": {
+      "get": {
+        "operationId": "read_maturity_api_v1_frameworks__framework_key__maturity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaturityReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Maturity",
+        "x-atesta-scope": "reports:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/measures": {
+      "get": {
+        "operationId": "list_measures_api_v1_frameworks__framework_key__measures_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MeasureOut"
+                  },
+                  "title": "Response List Measures Api V1 Frameworks  Framework Key  Measures Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Measures",
+        "x-atesta-scope": "compliance:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/measures/{code}": {
+      "get": {
+        "operationId": "read_measure_api_v1_frameworks__framework_key__measures__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasureDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Measure",
+        "x-atesta-scope": "compliance:read"
+      }
+    },
+    "/api/v1/frameworks/{framework_key}/measures/{code}/proposals": {
+      "post": {
+        "operationId": "propose_api_v1_frameworks__framework_key__measures__code__proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRecord"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Propose",
+        "x-atesta-scope": "assessment:propose"
+      }
+    },
+    "/api/v1/gaps": {
+      "get": {
+        "description": "Measures not assessed, not implemented or partially implemented, per granted framework.",
+        "operationId": "list_gaps_api_v1_gaps_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Gap"
+                  },
+                  "title": "Response List Gaps Api V1 Gaps Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Gaps",
+        "x-atesta-scope": "compliance:read"
+      }
+    },
+    "/api/v1/incidents": {
+      "get": {
+        "operationId": "list_incidents_api_v1_incidents_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IncidentOut"
+                  },
+                  "title": "Response List Incidents Api V1 Incidents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Incidents",
+        "x-atesta-scope": "incidents:read"
+      },
+      "post": {
+        "operationId": "create_incident_api_v1_incidents_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Create Incident",
+        "x-atesta-scope": "routines:write"
+      }
+    },
+    "/api/v1/incidents/{incident_id}": {
+      "get": {
+        "operationId": "read_incident_api_v1_incidents__incident_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Incident",
+        "x-atesta-scope": "incidents:read"
+      }
+    },
+    "/api/v1/incidents/{incident_id}/updates": {
+      "post": {
+        "operationId": "update_incident_api_v1_incidents__incident_id__updates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Update Incident",
+        "x-atesta-scope": "routines:write"
+      }
+    },
+    "/api/v1/ingest/evidence": {
+      "post": {
+        "operationId": "ingest_evidence_api_v1_ingest_evidence_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingested"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Ingest Evidence",
+        "x-atesta-scope": "evidence:write"
+      }
+    },
+    "/api/v1/key": {
+      "get": {
+        "operationId": "read_key_api_v1_key_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Key"
+      }
+    },
+    "/api/v1/policies": {
+      "get": {
+        "operationId": "list_policies_api_v1_policies_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyForKey"
+                  },
+                  "title": "Response List Policies Api V1 Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Policies",
+        "x-atesta-scope": "routines:read"
+      }
+    },
+    "/api/v1/reports/monthly/{month}": {
+      "get": {
+        "description": "The report for management of one month, as YYYY-MM.",
+        "operationId": "read_monthly_report_api_v1_reports_monthly__month__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Monthly Report",
+        "x-atesta-scope": "reports:read"
+      }
+    },
+    "/api/v1/scans": {
+      "get": {
+        "description": "The latest 50 scans, newest first.",
+        "operationId": "latest_scans_api_v1_scans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Latest Scans",
+        "x-atesta-scope": "scans:read"
+      }
+    },
+    "/api/v1/scans/{scan_id}": {
+      "get": {
+        "operationId": "read_scan_api_v1_scans__scan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Scan",
+        "x-atesta-scope": "scans:read"
+      }
+    },
+    "/api/v1/scans/{scan_id}/findings/pages/{page}": {
+      "get": {
+        "description": "One page of 100 findings of a scan; a page past the end is empty.",
+        "operationId": "read_findings_api_v1_scans__scan_id__findings_pages__page__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Scan Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Read Findings",
+        "x-atesta-scope": "scans:read"
+      }
+    },
+    "/api/v1/training-campaigns": {
+      "get": {
+        "description": "Counts only: who confirmed a training is not opened to keys.",
+        "operationId": "list_campaigns_api_v1_training_campaigns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignOut"
+                  },
+                  "title": "Response List Campaigns Api V1 Training Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "List Campaigns",
+        "x-atesta-scope": "routines:read"
+      },
+      "post": {
+        "operationId": "create_campaign_api_v1_training_campaigns_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CampaignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedCampaign"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "The request was refused"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "Create Campaign",
+        "x-atesta-scope": "routines:write"
+      }
+    }
+  },
+  "webhooks": {
+    "access_review.closed": {
+      "post": {
+        "operationId": "webhook_access_review_closed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "access_review.created": {
+      "post": {
+        "operationId": "webhook_access_review_created",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "connection.problem": {
+      "post": {
+        "operationId": "webhook_connection_problem",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "control.reviewed": {
+      "post": {
+        "operationId": "webhook_control_reviewed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "evidence.malware_found": {
+      "post": {
+        "operationId": "webhook_evidence_malware_found",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "evidence.recorded": {
+      "post": {
+        "operationId": "webhook_evidence_recorded",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "incident.closed": {
+      "post": {
+        "operationId": "webhook_incident_closed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "incident.created": {
+      "post": {
+        "operationId": "webhook_incident_created",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "incident.updated": {
+      "post": {
+        "operationId": "webhook_incident_updated",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "measure.assessed": {
+      "post": {
+        "operationId": "webhook_measure_assessed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "measure.assigned": {
+      "post": {
+        "operationId": "webhook_measure_assigned",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "policy.approved": {
+      "post": {
+        "operationId": "webhook_policy_approved",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "proposal.created": {
+      "post": {
+        "operationId": "webhook_proposal_created",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "proposal.decided": {
+      "post": {
+        "operationId": "webhook_proposal_decided",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "scan.failed": {
+      "post": {
+        "operationId": "webhook_scan_failed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "scan.finished": {
+      "post": {
+        "operationId": "webhook_scan_finished",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "training.closed": {
+      "post": {
+        "operationId": "webhook_training_closed",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    },
+    "training.created": {
+      "post": {
+        "operationId": "webhook_training_created",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "webhook-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-timestamp",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "webhook-signature",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookNotice"
+              }
+            }
+          },
+          "description": "Ids only",
+          "required": true
+        },
+        "responses": {
+          "2XX": {
+            "description": "The notice was received"
+          }
+        },
+        "security": []
+      }
+    }
+  }
+}

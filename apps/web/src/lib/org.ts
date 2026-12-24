@@ -33,6 +33,8 @@ export const orgAccessReview = (orgId: string, id: string): string =>
   `/app/access-review?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 
 export const orgPolicies = (orgId: string): string => `/app/policies?org=${encodeURIComponent(orgId)}`;
+export const orgPolicy = (orgId: string, id: string): string =>
+  `/app/policy?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
@@ -42,6 +44,15 @@ export const orgSupplier = (orgId: string, id: string): string =>
 /** Reads a document and proposes its data (document-reading spec), for a supplier or for a policy. */
 export const orgReadDocument = (orgId: string, about: { supplier?: string; policy?: true } = {}): string =>
   `/app/read-document?org=${encodeURIComponent(orgId)}${about.supplier ? `&supplier=${encodeURIComponent(about.supplier)}` : ""}${about.policy ? "&for=policy" : ""}`;
+export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
+export const orgAudit = (orgId: string, id: string): string =>
+  `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
+export const orgContinuityService = (orgId: string, id: string): string =>
+  `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Where a spreadsheet comes in: a framework's self-assessment, or the suppliers without one. */
+export const orgImport = (orgId: string, framework?: string): string =>
+  `/app/import?org=${encodeURIComponent(orgId)}${framework ? `&framework=${encodeURIComponent(framework)}` : ""}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

@@ -13,7 +13,15 @@ from .test_rbac import _add, _future
 
 INGEST = "/api/v1/ingest/evidence"
 KEY = "/api/v1/key"
-READ = ["compliance:read", "incidents:read"]
+READ = [
+    "compliance:read",
+    "incidents:read",
+    "evidence:read",
+    "routines:read",
+    "reports:read",
+    "scans:read",
+    "activity:read",
+]
 WRITE = ["evidence:write", "assessment:propose", "routines:write"]
 
 

@@ -38,6 +38,8 @@ person confirms.
 - [x] Nothing is stored by reading. Confirming goes through the endpoints the registers already
   have, with their roles, checks and audit events.
 - [x] Contributors read for suppliers; only administrators record a policy's approval.
+- [x] Only policies kept as a link take this approval. One written in Atesta is approved on its own
+  page, on its text; the reader says so and links to it.
 - [x] The approval keeps the SHA-256 of the file that was read.
 - [x] A double click records once, and a retry after a failed approval does not add the policy twice.
 

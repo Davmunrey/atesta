@@ -48,6 +48,7 @@ from atesta_api.modules.scanning.queries import (
     scan_activity,
     scan_counts,
 )
+from atesta_api.modules.scanning.regressions import OpenRegression, open_regressions
 from atesta_api.modules.scanning.routes import router
 from atesta_api.modules.scanning.runners import (
     MANIFEST_FILE,
@@ -66,8 +67,12 @@ from atesta_api.modules.scanning.scoring import (
     rescore_reviews,
     snapshot_scores,
 )
+from atesta_api.modules.scanning.token_routes import token_router
 
 __all__ = [
+    "token_router",
+    "OpenRegression",
+    "open_regressions",
     "ENGINE_VERSION",
     "INGEST_TASK",
     "MANUAL_SCANS_PER_DAY",

@@ -14,6 +14,7 @@ from atesta_api.modules.identity.api_tokens import router as api_tokens_router
 from atesta_api.modules.identity.closure import erase_after
 from atesta_api.modules.identity.closure import router as closure_router
 from atesta_api.modules.identity.cognito import IdentityProvider
+from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
 from atesta_api.modules.identity.context import ContextReason, enter_org_context
 from atesta_api.modules.identity.deps import (
     CurrentCaller,
@@ -31,7 +32,7 @@ from atesta_api.platform.queue import defer
 from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
-DAILY_NOTICE_TASK = "notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
+DAILY_NOTICE_TASK = "atesta:notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
 router.include_router(members_router)
 router.include_router(activity_router)
 router.include_router(closure_router)
@@ -58,6 +59,7 @@ class MeOut(BaseModel):
     id: uuid.UUID
     email: str
     email_verified: bool
+    sign_in: SignInMethod  # how this account signs in (company-sign-in spec)
     locale: str
     memberships: list[MembershipOut]
 
@@ -100,6 +102,7 @@ def me(
         id=user.id,
         email=user.email,
         email_verified=user.email_verified,
+        sign_in=sign_in_method(user.cognito_sub),
         locale=user.locale,
         memberships=[
             MembershipOut(

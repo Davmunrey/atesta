@@ -44,7 +44,10 @@ def _now(onupdate: bool = False) -> Mapped[datetime]:
 
 
 class User(Base):
-    """Global identity (ADR-012). Identity is cognito_sub; email is a cache of Cognito."""
+    """Global identity (ADR-012). Identity is cognito_sub; email is a cache of the provider.
+
+    cognito_sub is Cognito's subject, or `microsoft:<tid>:<oid>` or `google:<sub>` (ADR-019).
+    """
 
     __tablename__ = "users"
     __table_args__ = (
@@ -58,6 +61,8 @@ class User(Base):
     email_verified: Mapped[bool] = mapped_column(Boolean)
     display_name: Mapped[str | None] = mapped_column(Text)
     locale: Mapped[str] = mapped_column(Text, server_default="es")
+    # Microsoft and Google sessions that started before this are over (sign-out).
+    sessions_ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
     updated_at: Mapped[datetime] = _now(onupdate=True)
 
@@ -104,8 +109,17 @@ class Invitation(TenantMixin, Base):
     access_expires_on: Mapped[date | None] = mapped_column(Date)
 
 
-# API key scopes (api-keys-v2 spec). Reads never imply writes; there is no default for new keys.
-READ_SCOPES = ("compliance:read", "incidents:read")
+# API key scopes (api-keys-v2 and api-integrators specs). Reads never imply writes; there is no
+# default for new keys. New data gets a new scope: adding it to an old one would widen old keys.
+READ_SCOPES = (
+    "compliance:read",
+    "incidents:read",
+    "evidence:read",
+    "routines:read",
+    "reports:read",
+    "scans:read",
+    "activity:read",
+)
 WRITE_SCOPES = ("evidence:write", "assessment:propose", "routines:write")
 SCOPES = READ_SCOPES + WRITE_SCOPES
 _SCOPE_LIST = ", ".join(f"'{s}'" for s in SCOPES)

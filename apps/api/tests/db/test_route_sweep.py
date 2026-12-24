@@ -35,6 +35,171 @@ TOKEN_ROUTES = {
     ("POST", "/api/v1/incidents/{incident_id}/updates"),
     ("POST", "/api/v1/training-campaigns"),
     ("POST", "/api/v1/access-reviews"),
+    ("GET", "/api/v1/controls/{control_key}/evidence/pages/{page}"),
+    ("GET", "/api/v1/access-reviews"),
+    ("GET", "/api/v1/access-reviews/{review_id}"),
+    ("GET", "/api/v1/policies"),
+    ("GET", "/api/v1/training-campaigns"),
+    ("GET", "/api/v1/reports/monthly/{month}"),
+    ("GET", "/api/v1/frameworks/{framework_key}/applicability"),
+    ("GET", "/api/v1/frameworks/{framework_key}/maturity"),
+    ("GET", "/api/v1/frameworks/{framework_key}/history"),
+    ("GET", "/api/v1/scans"),
+    ("GET", "/api/v1/scans/{scan_id}"),
+    ("GET", "/api/v1/scans/{scan_id}/findings/pages/{page}"),
+    ("GET", "/api/v1/activity"),
+    ("GET", "/api/v1/activity/after/{event_id}"),
+    ("GET", "/api/v1/activity/before/{event_id}"),
+}
+# Organization routes a key can also use, each through a token route of its own (api-integrators
+# spec). What is in neither this set nor PERSON_ONLY fails the test below: a new route is decided.
+ORG = "/api/v1/orgs/{org_id}"
+OPEN_TO_KEYS = {
+    ("GET", f"{ORG}/activity"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/register"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/register/history"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/applicability"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/maturity"),
+    ("GET", f"{ORG}/readiness"),
+    ("GET", f"{ORG}/report"),
+    ("GET", f"{ORG}/routines/due"),
+    ("GET", f"{ORG}/policies"),
+    ("GET", f"{ORG}/access-reviews"),
+    ("GET", f"{ORG}/access-reviews/{{review_id}}"),
+    ("POST", f"{ORG}/access-reviews"),
+    ("GET", f"{ORG}/training-campaigns"),
+    ("POST", f"{ORG}/training-campaigns"),
+    ("GET", f"{ORG}/incidents"),
+    ("GET", f"{ORG}/incidents/{{incident_id}}"),
+    ("POST", f"{ORG}/incidents"),
+    ("POST", f"{ORG}/incidents/{{incident_id}}/updates"),
+    ("GET", f"{ORG}/controls/{{control_key}}/evidence"),
+    ("POST", f"{ORG}/controls/{{control_key}}/evidence"),
+    ("GET", f"{ORG}/scans"),
+    ("GET", f"{ORG}/scans/{{scan_id}}"),
+    ("GET", f"{ORG}/scans/{{scan_id}}/findings"),
+}
+# No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
+# screen of the app with no data of its own.
+PERSON_ONLY = {
+    # deciding
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}/assignment"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/scope"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/scope"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/assessment-reviews"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/assessment-reviews"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/proposals/{{proposal_id}}/confirm"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/proposals/{{proposal_id}}/reject"),
+    ("POST", f"{ORG}/controls/{{control_key}}/reviews"),
+    ("GET", f"{ORG}/controls/{{control_key}}/reviews"),
+    ("POST", f"{ORG}/access-reviews/{{review_id}}/decisions"),
+    ("POST", f"{ORG}/access-reviews/{{review_id}}/close"),
+    ("POST", f"{ORG}/policies"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/approvals"),
+    # a policy's text: a person writes, approves and retires it, and keys get no document (#584)
+    ("GET", f"{ORG}/policy-templates"),
+    ("GET", f"{ORG}/retired-policies"),
+    ("GET", f"{ORG}/policies/{{policy_id}}"),
+    ("GET", f"{ORG}/policies/{{policy_id}}/texts/{{number}}"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/texts"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/retirement"),
+    ("GET", f"{ORG}/training-campaigns/{{campaign_id}}"),  # names and emails of who confirmed
+    ("POST", f"{ORG}/training-campaigns/{{campaign_id}}/close"),
+    ("GET", f"{ORG}/incidents/exchanges"),
+    ("GET", f"{ORG}/incidents/criteria"),
+    ("POST", f"{ORG}/incidents/{{incident_id}}/ratings"),
+    # suppliers, corrective actions and crosswalks: no scope yet, each needs its own
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/corrective-actions"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/crosswalks"),
+    ("GET", f"{ORG}/my-work/corrective-actions"),
+    ("GET", f"{ORG}/suppliers"),
+    ("GET", f"{ORG}/suppliers/{{supplier_id}}"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/assignments"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/corrective-actions"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/corrective-actions/{{action_id}}/close"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/corrective-actions/{{action_id}}/plan"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/corrective-actions/{{action_id}}/reopen"),
+    ("POST", f"{ORG}/suppliers"),
+    ("POST", f"{ORG}/suppliers/{{supplier_id}}/documents"),
+    ("POST", f"{ORG}/suppliers/{{supplier_id}}/documents/{{document_id}}/withdraw"),
+    ("POST", f"{ORG}/suppliers/{{supplier_id}}/reviews"),
+    ("PUT", f"{ORG}/suppliers/{{supplier_id}}"),
+    # internal audits and continuity: no scope yet, as suppliers
+    ("GET", f"{ORG}/continuity"),
+    ("GET", f"{ORG}/continuity/{{service_id}}"),
+    ("GET", f"{ORG}/internal-audits"),
+    ("GET", f"{ORG}/internal-audits/{{audit_id}}"),
+    ("POST", f"{ORG}/continuity"),
+    ("POST", f"{ORG}/continuity/{{service_id}}/approvals"),
+    ("POST", f"{ORG}/continuity/{{service_id}}/tests"),
+    ("POST", f"{ORG}/internal-audits"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/conclude"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/action"),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/withdraw"),
+    ("PUT", f"{ORG}/continuity/{{service_id}}"),
+    ("PUT", f"{ORG}/internal-audits/{{audit_id}}"),
+    # document reading: a person checks each proposal (#627, #628)
+    ("POST", f"{ORG}/document-readings"),
+    # spreadsheet import: a person reads the preview and confirms each row
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/apply"),
+    ("GET", f"{ORG}/suppliers/import/template.xlsx"),
+    ("POST", f"{ORG}/suppliers/import/preview"),
+    ("POST", f"{ORG}/suppliers/import/apply"),
+    # access
+    ("GET", f"{ORG}/members"),
+    ("PATCH", f"{ORG}/members/{{user_id}}"),
+    ("DELETE", f"{ORG}/members/{{user_id}}"),
+    ("GET", f"{ORG}/invitations"),
+    ("POST", f"{ORG}/invitations"),
+    ("DELETE", f"{ORG}/invitations/{{invitation_id}}"),
+    ("GET", f"{ORG}/api-tokens"),
+    ("POST", f"{ORG}/api-tokens"),
+    ("DELETE", f"{ORG}/api-tokens/{{token_id}}"),
+    ("GET", f"{ORG}/api-tokens/{{token_id}}/usage"),
+    ("GET", f"{ORG}/agent-clients"),
+    ("POST", f"{ORG}/agent-grants"),
+    ("GET", f"{ORG}/webhooks"),
+    ("POST", f"{ORG}/webhooks"),
+    ("DELETE", f"{ORG}/webhooks/{{webhook_id}}"),
+    ("POST", f"{ORG}/webhooks/{{webhook_id}}/secret"),
+    ("POST", f"{ORG}/webhooks/{{webhook_id}}/resume"),
+    ("POST", f"{ORG}/webhooks/{{webhook_id}}/test"),
+    ("GET", f"{ORG}/webhooks/{{webhook_id}}/deliveries"),
+    ("POST", f"{ORG}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/resend"),
+    # customer systems
+    ("GET", f"{ORG}/connections"),
+    ("POST", f"{ORG}/connections"),
+    ("GET", f"{ORG}/connections/{{connection_id}}"),
+    ("DELETE", f"{ORG}/connections/{{connection_id}}"),
+    ("PUT", f"{ORG}/connections/{{connection_id}}/google"),
+    ("POST", f"{ORG}/connections/{{connection_id}}/m365/signin"),
+    ("POST", f"{ORG}/connections/{{connection_id}}/scans"),
+    ("POST", f"{ORG}/connections/{{connection_id}}/verify"),
+    # whole copies and files
+    ("GET", f"{ORG}/export"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/incidents.xml"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/applicability.csv"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/maturity.csv"),
+    ("GET", f"{ORG}/evidence/{{evidence_id}}/file"),
+    ("POST", f"{ORG}/controls/{{control_key}}/evidence/files"),
+    # the organization itself, and a person's own choices and screens
+    ("POST", f"{ORG}/closure"),
+    ("DELETE", f"{ORG}/closure"),
+    ("PUT", f"{ORG}/locale"),
+    ("GET", f"{ORG}/trial"),
+    ("GET", f"{ORG}/billing-profile"),
+    ("GET", f"{ORG}/notifications/preferences"),
+    ("PUT", f"{ORG}/notifications/preferences"),
+    ("GET", f"{ORG}/overview"),
+    ("GET", f"{ORG}/my-work"),
+    ("GET", f"{ORG}/search"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/trend"),
 }
 # Reached without a session: sign-in, the health check, and the routes that authenticate with
 # their own secret (training link, API key, unsubscribe link). Adding one is a reviewed change
@@ -44,6 +209,9 @@ PUBLIC = {
     ("GET", "/auth/login"),
     ("GET", "/auth/callback"),
     ("GET", "/auth/logout"),
+    # Which company sign-ins there are, and their return address (company-sign-in spec).
+    ("GET", "/auth/providers"),
+    ("GET", "/auth/callback/{provider}"),
     ("POST", "/api/v1/training/link"),
     ("POST", "/api/v1/training/acknowledge"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
@@ -69,6 +237,8 @@ def _url(path: str, org: str) -> str:
         name = match.group(1)
         if name == "org_id":
             return org
+        if name in ("page", "month"):
+            return {"page": "1", "month": "2026-01"}[name]
         return str(uuid.uuid4()) if name.endswith("_id") else "x.sweep"
 
     return re.sub(r"\{([a-z_]+)\}", value, path)
@@ -120,6 +290,11 @@ def test_every_token_route_refuses_a_caller_without_a_key(
 def test_token_routes_name_no_organization() -> None:
     """A key reaches only its own organization: no token route can even name another one."""
     assert all("{org_id}" not in path for _, path in TOKEN_ROUTES)
+
+
+def test_every_org_route_is_open_to_keys_or_kept_for_a_person_on_purpose() -> None:
+    assert not OPEN_TO_KEYS & PERSON_ONLY
+    assert set(ORG_ROUTES) == OPEN_TO_KEYS | PERSON_ONLY
 
 
 def test_every_org_route_answers_404_to_a_member_of_another_organization(
@@ -174,5 +349,10 @@ def test_the_contract_names_each_token_routes_permission() -> None:
         "evidence:write",
         "assessment:propose",
         "routines:write",
+        "evidence:read",
+        "routines:read",
+        "reports:read",
+        "scans:read",
+        "activity:read",
     }
     assert scopes[("POST", "/api/v1/ingest/evidence")] == "evidence:write"

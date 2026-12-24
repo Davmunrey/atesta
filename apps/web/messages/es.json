@@ -36,7 +36,7 @@
     },
     "signin": {
       "title": "Página de acceso",
-      "body": "El inicio de sesión se abre en Amazon Cognito. Esa página utiliza sus propias cookies para gestionar el acceso, con una duración que depende de la configuración del servicio. Son distintas de las cookies de {brand} descritas aquí.",
+      "body": "El inicio de sesión con email y contraseña se abre en Amazon Cognito; si eliges Microsoft o Google, se abre en la página de ese proveedor. Esas páginas utilizan sus propias cookies para gestionar el acceso, con una duración que depende de cada servicio. Son distintas de las cookies de {brand} descritas aquí.",
       "source": "Documentación de Amazon Cognito"
     },
     "choices": {
@@ -46,61 +46,23 @@
     }
   },
   "landing": {
-    "headline": "Prepara el <hl>ENS</hl> sin un consultor a tiempo completo",
-    "sub": "Cada medida del ENS con su texto oficial, junto a tu autoevaluación y tus evidencias. Para pymes que prestan servicios al sector público.",
+    "headline": "El ENS son <hl>{total, plural, one {# medida} other {# medidas}}</hl>. Atesta las pone en orden.",
+    "sub": "Para empresas que venden al sector público. Ves cuáles te tocan, qué te falta y quién lo lleva, hasta tener el dossier para tu auditor.",
     "requestAccess": "Solicitar acceso",
     "signIn": "Entrar",
     "soon": "Próximamente",
-    "problem": {
-      "title": "Qué pide el ENS a tu empresa",
-      "body": "Aplicar las medidas del anexo II que corresponden a tu categoría y poder demostrarlo con evidencias. En hojas de cálculo y carpetas, cuesta saber qué falta y quién se encarga."
-    },
-    "how": {
-      "title": "Cómo funciona",
-      "steps": {
-        "assess": {
-          "title": "Autoevalúa las 73 medidas",
-          "body": "Atesta propone si cada medida aplica a tu categoría. Tú decides y registras su estado."
-        },
-        "routines": {
-          "title": "Lleva los registros periódicos",
-          "body": "Políticas, revisiones de acceso, formación e incidentes, con sus fechas y lo que requiere acción."
-        },
-        "incidents": {
-          "title": "Registra los incidentes",
-          "body": "Qué pasó, cuándo y a quién lo notificaste, con la hora de cada anotación. Con NIS2 o el RGPD, calcula además sus plazos."
-        },
-        "dossier": {
-          "title": "Entrega el dossier al auditor",
-          "body": "Todo lo registrado en un documento, con espacio para la firma de la dirección."
-        },
-        "connect": {
-          "title": "Conecta Microsoft 365 o Google Workspace",
-          "body": "Atesta leerá su configuración con permisos de solo lectura."
-        }
-      }
-    },
     "frameworks": {
-      "title": "Si además te aplica NIS2, el RGPD o DORA",
-      "body": "Cada evidencia se guarda una vez, en un control común: una comprobación que piden varios marcos. Además del ENS, Atesta prepara NIS2, RGPD, LOPDGDD y DORA como módulos aparte.",
-      "consultancies": "Para consultoras: una organización por cliente y un solo usuario para ti.",
+      "title": "La misma evidencia, también para NIS2, RGPD y DORA",
+      "body": "Se guarda una vez, en un control común: una comprobación que piden varios marcos. Cada marco adicional es un módulo aparte.",
+      "consultancies": "¿Llevas el ENS de varios clientes? Una organización por cliente y un solo usuario para ti.",
       "consultanciesLink": "Atesta para consultoras"
     },
     "close": {
-      "title": "Escríbenos y te enseñamos Atesta en una llamada",
-      "body": "Repasamos contigo las medidas del ENS que aplican a tu categoría y cómo las llevarías en Atesta."
+      "title": "Trae el pliego y sales con tu lista de medidas",
+      "body": "En una llamada vemos tu categoría, las medidas que te tocan y cómo las llevarías en Atesta."
     },
     "sample": "Datos de ejemplo",
     "view": {
-      "label": "Resumen de una organización en Atesta",
-      "category": "Categoría {category}",
-      "bar": "{implemented, plural, one {# implantada} other {# implantadas}} · {partial, plural, one {# en parte} other {# en parte}} · {missing, plural, one {# sin implantar} other {# sin implantar}} · {na, plural, one {# no aplica} other {# no aplican}}",
-      "now": "Ahora",
-      "state": {
-        "overdue": "Revisión vencida",
-        "missing": "Sin evidencias",
-        "pending": "Sin responsable"
-      },
       "records": {
         "label": "Los registros de una organización en Atesta",
         "policies": "Políticas",
@@ -161,7 +123,86 @@
         }
       }
     },
-    "more": "Ver cómo funciona"
+    "more": "Ver cuáles me tocan",
+    "mail": {
+      "subject": "Acceso a Atesta",
+      "subjectCategory": "Acceso a Atesta: categoría {category}"
+    },
+    "story": {
+      "tender": {
+        "title": "El ENS llega con el pliego",
+        "source": "Real Decreto 311/2022, artículo 2.3 (fragmento)",
+        "body": "Si para entonces tus medidas siguen repartidas entre una hoja de cálculo, carpetas y correos, el plazo de la oferta corre igual."
+      },
+      "order": {
+        "title": "{total, plural, one {La medida, en su sitio} other {Las #, cada una en su sitio}}",
+        "body": "{org} del marco organizativo, {op} del operacional y {mp} de protección. Abres una y tienes delante su texto del BOE."
+      },
+      "category": {
+        "title": "Quizá no te toquen todas",
+        "legend": "Elige la categoría de tu sistema",
+        "result": "medidas como máximo",
+        "note": "Cuenta todas las dimensiones en el nivel de la categoría. Si alguna está más baja, serán menos.",
+        "help": "No sé mi categoría"
+      },
+      "measure": {
+        "title": "Lo que pide la ley, junto a lo que haces tú",
+        "body": "Anotas el estado, la evidencia y el responsable al lado del texto oficial. Decide una persona de tu equipo; ninguna IA da una medida por implantada.",
+        "source": "{code} en el BOE"
+      },
+      "progress": {
+        "title": "Qué falta y quién lo lleva",
+        "result": "{total, plural, one {de # medida evaluada} other {de # medidas evaluadas}}",
+        "body": "Cada medida tiene estado, responsable y fecha. A esta empresa le quedan {pending} por evaluar, y sabe cuáles son.",
+        "states": {
+          "implemented": "Implantadas",
+          "partial": "En parte",
+          "missing": "Sin implantar",
+          "na": "No aplican",
+          "pending": "Sin evaluar"
+        }
+      },
+      "dossier": {
+        "title": "El auditor recibe un solo dossier",
+        "body": "Medidas, justificaciones y evidencias en un documento, con sitio para la firma de la dirección."
+      }
+    },
+    "cycle": {
+      "title": "La auditoría vuelve, al menos cada dos años",
+      "body": "Políticas, revisiones de acceso, formación e incidentes quedan registrados con su fecha. Cuando toque repetir, no empiezas de cero.",
+      "source": "Real Decreto 311/2022, artículo 31.1"
+    },
+    "questions": {
+      "title": "Lo que conviene saber antes de escribirnos",
+      "certify": {
+        "q": "¿Atesta me certifica?",
+        "a": "No. Atesta prepara tus medidas, evidencias y dossier. La decisión es del auditor."
+      },
+      "category": {
+        "q": "¿Sirve para las categorías MEDIA y ALTA?",
+        "a": "Sí, incluye las medidas y los refuerzos de las tres. El plan depende de tu categoría y te lo decimos en la llamada."
+      },
+      "decide": {
+        "q": "¿Necesito un consultor?",
+        "a": "Atesta te da el texto, la propuesta de qué aplica y el orden de trabajo para llevarlo en tu equipo. Si ya trabajas con uno, puede entrar en tu organización."
+      },
+      "connect": {
+        "q": "¿Se conecta a Microsoft 365 o Google Workspace?",
+        "a": "Próximamente, y solo con permisos de lectura. Hoy registras tú el estado y las evidencias."
+      },
+      "review": {
+        "q": "¿Quién ha revisado el contenido?",
+        "a": "El texto de las medidas es el del BOE. La mayoría de las correspondencias entre medidas y controles son un borrador, pendiente de revisión por un especialista en el ENS."
+      },
+      "cost": {
+        "q": "¿Cuánto cuesta y qué pasa después de la prueba?",
+        "a": "El precio depende de tu categoría y te lo damos en la llamada. La prueba dura 14 días con todo el acceso. Si después no contratas, puedes seguir leyendo y exportando lo tuyo, pero no añadir ni cambiar nada."
+      },
+      "today": {
+        "q": "¿Puedo usarlo hoy?",
+        "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos en una llamada, con datos de ejemplo."
+      }
+    }
   },
   "locale": {
     "label": "Idioma",
@@ -213,7 +254,24 @@
       "maturity_unavailable": "Este marco no define niveles de madurez.",
       "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
-      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero."
+      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
+      "audit_changed": "Alguien ha cambiado el plan de esta auditoría mientras lo tenías abierto, y no se ha guardado nada. Revisa la versión nueva y vuelve a intentarlo.",
+      "audit_not_found": "No encontramos esa auditoría.",
+      "audit_cancelled": "Esta auditoría está cancelada. Quita el motivo de la cancelación para seguir con ella.",
+      "audit_concluded": "Esta auditoría ya está terminada y no admite cambios.",
+      "audit_finding_not_found": "No encontramos ese hallazgo.",
+      "audit_finding_withdrawn": "Este hallazgo está retirado.",
+      "audit_finding_has_action": "Este hallazgo ya tiene una acción correctora.",
+      "continuity_not_found": "No encontramos ese servicio.",
+      "continuity_changed": "Alguien ha cambiado este servicio mientras lo tenías abierto, y no se ha guardado nada. Revisa la versión nueva y vuelve a intentarlo.",
+      "continuity_ended": "Este servicio está de baja. Quita la fecha de baja para seguir con él.",
+      "policy_template_not_found": "Esta plantilla ya no existe. Recarga la página.",
+      "policy_text_not_found": "Este texto no existe.",
+      "policy_text_stale": "Otra persona ha guardado un texto más reciente. El tuyo no se ha guardado.",
+      "policy_has_gaps": "Quedan datos por completar en el texto. Rellénalos antes de aprobar.",
+      "policy_version_used": "Esa versión ya está usada en esta política. Elige otra.",
+      "policy_approval_future": "La fecha de aprobación no puede ser futura.",
+      "policy_retired": "Esta política está retirada y no admite cambios."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -221,7 +279,8 @@
       "bad_origin": "Hemos bloqueado una solicitud que no venía de Atesta. Recarga la página.",
       "bad_state": "El inicio de sesión ha caducado. Vuelve a iniciar sesión.",
       "invalid_token": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
-      "provider_unavailable": "No podemos verificar tu sesión ahora mismo. Vuelve a intentarlo en unos segundos."
+      "provider_unavailable": "No podemos verificar tu sesión ahora mismo. Vuelve a intentarlo en unos segundos.",
+      "unknown_provider": "Esa forma de entrar no está disponible. Elige otra en la página de acceso."
     },
     "billing": {
       "plan_limit": "Tu plan no incluye esto. Para ampliarlo, escribe a tu contacto en Atesta.",
@@ -259,8 +318,10 @@
       "organization_suspended": "Esta organización está suspendida.",
       "closure_by_operator": "El cierre lo inició Atesta: solo Atesta puede cancelarlo.",
       "agent_client_unknown": "Ese agente no está en la lista de agentes aprobados.",
+      "agent_email_only": "Los agentes de IA solo se autorizan desde una cuenta con email y contraseña. Usa una clave de API, o pide la autorización a alguien que entre así.",
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
-      "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible."
+      "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
+      "activity_event_not_found": "Esa acción no existe o ya no se conserva."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -301,7 +362,13 @@
       "not_optional": "Este aviso es de seguridad y no se puede desactivar.",
       "not_available": "Tu papel en la organización no recibe este aviso.",
       "link_invalid": "El enlace no es válido o ha caducado (dura 60 días). Puedes cambiar tus avisos dentro de la aplicación.",
-      "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde."
+      "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde.",
+      "webhooks_off": "Los webhooks no están disponibles ahora mismo.",
+      "webhook_not_found": "Ese webhook o ese envío ya no existe. Recarga la página.",
+      "webhook_limit": "Ya hay el máximo de direcciones. Quita una para añadir otra.",
+      "webhook_rotating": "El secreto anterior aún es válido. Podrás cambiarlo de nuevo cuando caduque, 24 horas después del último cambio.",
+      "webhook_paused": "Está en pausa. Reactívalo antes de enviar.",
+      "webhook_pending": "Ese aviso aún está pendiente. Espera a que termine."
     },
     "documents": {
       "length_required": "No pudimos saber el tamaño del archivo. Vuelve a intentarlo.",
@@ -314,6 +381,21 @@
       "no_text": "El documento es una imagen escaneada y no tiene texto que leer. Usa el PDF original o escribe los datos a mano.",
       "too_heavy": "El documento es demasiado grande o complejo. Guarda solo las páginas con los datos y vuelve a intentarlo.",
       "busy": "Hay otro documento leyéndose. Espera unos segundos y vuelve a intentarlo."
+    },
+    "import": {
+      "file_empty": "El fichero está vacío.",
+      "file_too_large": "El fichero es demasiado grande. El máximo son 5 MB; quita imágenes u hojas que no hagan falta.",
+      "file_type": "Solo se pueden importar ficheros .xlsx o .csv. Si es un .xls o un .ods, guárdalo como .xlsx.",
+      "file_protected": "El fichero tiene contraseña o es de un formato antiguo de Excel. Guárdalo como .xlsx sin contraseña.",
+      "file_unreadable": "No hemos podido leer el fichero. Ábrelo en Excel, guárdalo de nuevo como .xlsx y vuelve a subirlo.",
+      "file_missing": "Falta el fichero.",
+      "length_required": "No hemos podido recibir el fichero. Vuelve a intentarlo.",
+      "too_many_rows": "La hoja tiene más de 2000 filas con contenido. Divídela en varios ficheros.",
+      "sheet_not_found": "El fichero no tiene esa hoja.",
+      "header_not_found": "Esa fila está vacía. Elige la fila que tiene los títulos.",
+      "default_invalid": "Uno de los valores que has completado no es válido.",
+      "options_invalid": "No hemos podido entender los ajustes. Vuelve a elegir el fichero.",
+      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero."
     }
   },
   "app": {
@@ -331,6 +413,7 @@
     "createAnother": "Crear otra organización"
   },
   "createOrg": {
+    "account": "Aún no perteneces a ninguna organización. Has entrado como {email}, {method, select, microsoft {con Microsoft} google {con Google} other {con email y contraseña}}. Si ya usabas Atesta, cierra sesión y entra con el método de siempre: cada uno abre una cuenta distinta.",
     "title": "Crea tu organización",
     "help": "Es el espacio donde tu equipo prepara las auditorías. Después podrás invitar a más personas.",
     "name": "Nombre de la organización",
@@ -340,6 +423,7 @@
     "overview": "Resumen",
     "membersHelp": "Consulta quién forma parte del equipo y qué acceso tiene.",
     "invitationsHelp": "Invita a tu equipo y revisa los accesos pendientes.",
+    "notices": "Avisos de la organización",
     "switcher": "Organización",
     "yourRole": "Tu rol: {role}",
     "sections": "Secciones de la organización",
@@ -365,6 +449,7 @@
     "role": "Rol",
     "actions": "Acciones",
     "you": "(tú)",
+    "with": "{method, select, microsoft {con Microsoft} other {con Google}}",
     "roleOf": "Rol de {email}",
     "remove": "Quitar",
     "confirmRemove": "¿Quitar a {email} de la organización?",
@@ -678,6 +763,10 @@
     "scopeHelp": "Elige la categoría del sistema y el nivel de cada dimensión de seguridad. Con eso Atesta propone qué medidas aplican.",
     "noAxes": "Este marco no define niveles de selección.",
     "saveScope": "Guardar alcance",
+    "assessmentSaved": "{code}: evaluación guardada.",
+    "ownerSaved": "{code}: responsable guardado.",
+    "scopeSaved": "Alcance guardado.",
+    "reviewSaved": "Revisión guardada.",
     "changeScope": "Cambiar alcance",
     "scopeRecorded": "Alcance registrado el {date}.",
     "scopeMissingMember": "Una persona administradora debe definir el alcance.",
@@ -803,7 +892,8 @@
       "candidate": "Escala extraída por Atesta de la guía citada, pendiente de revisión cualificada.",
       "level": "Nivel de madurez",
       "noLevel": "Sin nivel"
-    }
+    },
+    "import": "Importar desde Excel"
   },
   "insights": {
     "title": "Evolución",
@@ -926,7 +1016,27 @@
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
       "incidents_exported": "Descargó el fichero anual de incidentes",
-      "document_read": "Leyó los datos de un documento"
+      "document_read": "Leyó los datos de un documento",
+      "scan_controls_worsened": "Detectó controles que han dejado de pasar la comprobación",
+      "webhook_created": "Añadió un webhook",
+      "webhook_removed": "Quitó un webhook",
+      "webhook_resumed": "Reactivó un webhook",
+      "webhook_secret_rotated": "Cambió el secreto de un webhook",
+      "webhook_paused": "Webhook en pausa: el receptor no responde",
+      "internal_audit_created": "Planificó una auditoría interna",
+      "internal_audit_updated": "Cambió el plan de una auditoría interna",
+      "internal_audit_finding_recorded": "Anotó un hallazgo de auditoría",
+      "internal_audit_finding_withdrawn": "Retiró un hallazgo de auditoría",
+      "internal_audit_finding_actioned": "Abrió la acción correctora de un hallazgo",
+      "internal_audit_concluded": "Terminó una auditoría interna",
+      "continuity_created": "Registró un servicio en continuidad",
+      "continuity_updated": "Cambió la continuidad de un servicio",
+      "continuity_approved": "Registró la aprobación de un plan de continuidad",
+      "continuity_tested": "Registró una prueba de continuidad",
+      "policy_text_saved": "Guardó el texto de una política",
+      "policy_retired": "Retiró una política",
+      "register_imported": "Importó una autoevaluación desde un fichero",
+      "suppliers_imported": "Importó proveedores desde un fichero"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1045,8 +1155,16 @@
         "clockRunning": "vence el {time}",
         "supplier_unreviewed": "Registrar la primera revisión del proveedor «{title}»",
         "supplier_review": "Revisar el proveedor «{title}» antes del {date}",
-        "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}"
+        "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}",
+        "internal_audit": "Terminar la auditoría interna «{title}», prevista para el {date}",
+        "audit_finding": "Abrir la acción correctora del hallazgo «{title}»",
+        "continuity_unapproved": "Aprobar el análisis de impacto y el plan de continuidad de «{title}»",
+        "continuity_review": "Revisar la continuidad de «{title}» antes del {date}",
+        "control_worsened": "«{title}» ha dejado de pasar la comprobación (visto el {date})",
+        "continuity_untested": "Hacer la primera prueba de continuidad de «{title}»",
+        "continuity_test": "Probar la continuidad de «{title}» antes del {date}"
       },
+      "worsened": "Ha empeorado",
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}"
     },
@@ -1122,7 +1240,9 @@
     "integrations": "Integraciones",
     "report": "Informe mensual",
     "searchShort": "Buscar",
-    "suppliers": "Proveedores"
+    "suppliers": "Proveedores",
+    "audits": "Auditorías internas",
+    "continuity": "Continuidad"
   },
   "routines": {
     "access": {
@@ -1159,7 +1279,7 @@
     },
     "policies": {
       "title": "Políticas",
-      "intro": "Dónde vive cada política, qué versión está aprobada y cuándo toca revisarla. Cada aprobación queda como evidencia.",
+      "intro": "Escribe tus políticas a partir de una plantilla o enlaza las que ya tienes. Cada aprobación queda como evidencia.",
       "loading": "Cargando…",
       "list": "Registro de políticas",
       "empty": "Aún no hay políticas registradas.",
@@ -1176,13 +1296,32 @@
       "fileHelp": "Se calcula su huella SHA-256 en tu navegador; el documento no se sube.",
       "hash": "Huella SHA-256: {hash}",
       "record": "Registrar",
-      "create": "Nueva política",
-      "createHelp": "Enlaza el documento donde lo guardas (SharePoint, Drive…). Atesta no lo copia.",
+      "create": "Otra política",
+      "createHelp": "Empieza con un texto en blanco o enlaza un documento que guardas en otro sitio (SharePoint, Drive…).",
       "policyTitle": "Nombre de la política",
       "location": "Enlace al documento (https)",
       "reviewMonths": "Revisar cada (meses)",
       "add": "Añadir política",
-      "readDocument": "Leer una política aprobada"
+      "readDocument": "Leer una política aprobada",
+      "changes": "Cambios sin aprobar",
+      "open": "Abrir",
+      "openDocument": "Abrir el documento",
+      "templates": "Empezar con una plantilla",
+      "templatesHelp": "Textos de Atesta para adaptar a tu organización. Son orientación: ninguna persona cualificada los ha revisado todavía.",
+      "templatesReviewedHelp": "Textos de Atesta para adaptar a tu organización.",
+      "templateLanguage": "Idioma del texto",
+      "langEs": "Español",
+      "langEn": "Inglés",
+      "useTemplate": "Usar plantilla",
+      "useTemplateWhich": " «{title}»",
+      "preview": "Leer antes",
+      "templateUsed": "Ya la usas",
+      "where": "Dónde se escribe",
+      "whereAtesta": "En Atesta",
+      "whereLink": "En otro sitio, con un enlace",
+      "retiredList": "Retiradas",
+      "retiredOn": "Retirada el {date}: {reason}",
+      "read": "He leído este texto y registro su aprobación."
     },
     "training": {
       "title": "Formación",
@@ -1405,7 +1544,9 @@
       "recorded": "Proveedor registrado",
       "changed": "Cambió: {fields}",
       "readDocument": "Leer un contrato o certificado",
-      "fillFromDocument": "Rellenar desde el documento"
+      "fillFromDocument": "Rellenar desde el documento",
+      "saved": "Proveedor guardado.",
+      "import": "Importar desde Excel"
     },
     "exchange": {
       "title": "Fichero de incidentes: {framework}",
@@ -1426,6 +1567,280 @@
       "choose": "Elige una opción",
       "save": "Guardar clase e impacto",
       "saved": "Clase e impacto guardados."
+    },
+    "audits": {
+      "title": "Auditorías internas",
+      "intro": "Qué auditas y cuándo, qué se encontró y quién lo corrige. Cada conclusión queda como evidencia.",
+      "loading": "Cargando…",
+      "list": "Programa de auditorías",
+      "empty": "Aún no hay auditorías planificadas.",
+      "audit": "Auditoría",
+      "auditor": "Quién audita",
+      "findings": "Hallazgos",
+      "status": "Estado",
+      "undecided": "Por decidir",
+      "findingCounts": "{major, plural, one {# mayor} other {# mayores}}, {minor, plural, one {# menor} other {# menores}} y {observations, plural, one {# observación} other {# observaciones}}",
+      "withoutAction": "{count, plural, one {# no conformidad sin acción correctora} other {# no conformidades sin acción correctora}}",
+      "concludedOn": "Terminada el {date}",
+      "cancelled": "Cancelada",
+      "lateSince": "Prevista para el {date}, sin terminar",
+      "plannedFor": "Prevista para el {date}",
+      "create": "Planificar una auditoría",
+      "createHelp": "Después podrás anotar los hallazgos y registrar la conclusión.",
+      "add": "Planificar auditoría",
+      "name": "Nombre de la auditoría",
+      "plannedOn": "Fecha prevista",
+      "auditorPlanned": "Quién la hará (opcional)",
+      "plannedAuditor": "Auditor previsto",
+      "scope": "Qué se audita",
+      "criteria": "Contra qué se audita",
+      "criteriaHelp": "Por ejemplo, un marco, una política o un procedimiento.",
+      "frameworks": "Marcos que cubre",
+      "frameworksHelp": "Aparecerá en el dossier de los que marques. Si no marcas ninguno, aparecerá en todos.",
+      "noFrameworks": "Ninguno en concreto",
+      "cancelledReason": "Motivo de la cancelación",
+      "cancelledHelp": "Déjalo vacío mientras siga en pie. Al escribirlo, la auditoría se conserva como cancelada y deja de generar avisos.",
+      "plan": "Plan",
+      "edit": "Cambiar el plan",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "notRecorded": "Sin registrar",
+      "findingsHelp": "Una no conformidad es un incumplimiento y necesita una acción correctora. Una observación es una mejora posible.",
+      "noFindings": "Aún no hay hallazgos.",
+      "kinds": {
+        "major": "No conformidad mayor",
+        "minor": "No conformidad menor",
+        "observation": "Observación"
+      },
+      "kindHelp": {
+        "major": "No conformidad mayor: el requisito falta o falla de forma general",
+        "minor": "No conformidad menor: un fallo puntual",
+        "observation": "Observación: no es un fallo, pero se puede mejorar"
+      },
+      "actionIn": "<link>Acción correctora</link> en {framework}",
+      "openAction": "Abrir acción correctora",
+      "which": "«{title}»",
+      "actionFramework": "Marco donde se corrige",
+      "choose": "Elige una opción",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "Se conservará como retirado y dejará de contar. ¿Retirarlo?",
+      "withdrawn": "Retirado el {date}",
+      "addFinding": "Anotar un hallazgo",
+      "addFindingHelp": "El tipo lo decide quien audita.",
+      "kind": "Tipo",
+      "findingTitle": "Qué se encontró",
+      "findingDetail": "Evidencia que lo demuestra",
+      "addFindingAction": "Anotar hallazgo",
+      "conclude": "Terminar la auditoría",
+      "concludeHelp": "Queda como evidencia. Después no se podrán cambiar el plan ni los hallazgos; las acciones correctoras siguen su curso.",
+      "finishedOn": "Fecha de fin",
+      "auditorDone": "Quién ha auditado",
+      "reportUrl": "Enlace al informe (https, opcional)",
+      "independenceQuestion": "Por qué es independiente de lo que ha auditado",
+      "independenceHelp": "Quien audita no gestiona lo que audita.",
+      "independence": "Independencia",
+      "conclusion": "Conclusión",
+      "report": "Informe",
+      "openReport": "Abrir el informe",
+      "history": "Historial del plan",
+      "recorded": "Auditoría planificada",
+      "changed": "Cambió: {fields}"
+    },
+    "continuity": {
+      "title": "Continuidad de negocio",
+      "intro": "Qué pasa si un servicio se detiene, en cuánto tiempo debe volver y si se ha probado. Aprobaciones y pruebas quedan como evidencia.",
+      "loading": "Cargando…",
+      "list": "Servicios",
+      "empty": "Aún no hay servicios registrados.",
+      "service": "Servicio",
+      "rto": "Tiempo de recuperación objetivo",
+      "rpo": "Pérdida de datos máxima",
+      "lastTest": "Última prueba",
+      "never": "Ninguna",
+      "status": "Estado",
+      "create": "Registrar un servicio",
+      "createHelp": "Empieza por el que más daño haría si se detuviera.",
+      "add": "Registrar servicio",
+      "purpose": "Para qué sirve",
+      "impact": "Impacto de una interrupción",
+      "impactHelp": "Cuánto daño hace según pasa el tiempo. No puede bajar.",
+      "after": {
+        "impact_4h": "A las 4 horas",
+        "impact_1d": "Al cabo de 1 día",
+        "impact_3d": "A los 3 días",
+        "impact_1w": "Tras 1 semana"
+      },
+      "impactAfter": {
+        "impact_4h": "Impacto a las 4 horas",
+        "impact_1d": "Impacto al cabo de 1 día",
+        "impact_3d": "Impacto a los 3 días",
+        "impact_1w": "Impacto tras 1 semana"
+      },
+      "impacts": {
+        "none": "Ninguno",
+        "low": "Bajo",
+        "moderate": "Moderado",
+        "severe": "Grave"
+      },
+      "choose": "Elige una opción",
+      "tolerated": "Interrupción máxima tolerada",
+      "toleratedHelp": "A partir de aquí el daño no es aceptable.",
+      "rtoHelp": "RTO: en cuánto tiempo debe volver.",
+      "rpoHelp": "RPO: cuánto trabajo reciente se puede perder.",
+      "unit": "{field}: unidad",
+      "units": {
+        "minute": "minutos",
+        "hour": "horas",
+        "day": "días"
+      },
+      "dependsOn": "De qué depende",
+      "dependsOnHelp": "Sistemas, proveedores, personas y locales.",
+      "plan": "Qué se hace si se detiene",
+      "planHelp": "Pasos, medios alternativos y a quién se avisa.",
+      "leader": "Quién dirige el plan",
+      "planUrl": "Enlace al documento del plan (https, opcional)",
+      "planDocument": "Documento del plan",
+      "openPlan": "Abrir el documento",
+      "reviewMonths": "Meses entre revisiones",
+      "testMonths": "Meses entre pruebas",
+      "periods": "Frecuencia",
+      "periodsValue": "Revisión cada {review, plural, one {mes} other {# meses}}; prueba cada {test, plural, one {mes} other {# meses}}",
+      "endedOn": "Fecha de baja",
+      "endedHelp": "Rellénala cuando el servicio deje de existir. Se conserva y deja de generar avisos.",
+      "impactFalls": "El impacto no puede bajar según pasa el tiempo. Revisa los cuatro valores.",
+      "rtoTooLong": "El tiempo de recuperación objetivo no puede superar la interrupción máxima tolerada.",
+      "endedSince": "De baja desde el {date}",
+      "unapproved": "Sin aprobar",
+      "reviewOverdue": "Revisión vencida el {date}",
+      "untested": "Sin probar",
+      "testOverdue": "Prueba vencida el {date}",
+      "current": "Al día",
+      "analysis": "Análisis de impacto y plan",
+      "edit": "Cambiar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "notRecorded": "Sin registrar",
+      "approval": "Aprobación",
+      "approvalHelp": "Si cambia el análisis o el plan, hay que aprobarlo de nuevo.",
+      "approvedBy": "Aprobado por {name} el {date}",
+      "nextReview": "Próxima revisión: {date}",
+      "changedSinceApproval": "El análisis o el plan ha cambiado desde la última aprobación.",
+      "neverApproved": "Nadie lo ha aprobado todavía.",
+      "earlierApprovals": "Aprobaciones anteriores",
+      "approvedEarlier": "Aprobado por {name}",
+      "approver": "Quién lo aprueba",
+      "approvedOn": "Fecha de aprobación",
+      "approve": "Registrar aprobación",
+      "approveAgain": "Registrar otra aprobación",
+      "tests": "Pruebas",
+      "testsHelp": "Cada prueba se compara con los objetivos que tenía el servicio ese día.",
+      "nextTest": "Próxima prueba: {date}",
+      "noTests": "Aún no se ha probado.",
+      "testLine": "{kind}, {date}",
+      "kinds": {
+        "restore": "Restauración de una copia",
+        "switch": "Paso a medios alternativos",
+        "desk": "Ejercicio de mesa"
+      },
+      "outcomes": {
+        "worked": "Funcionó",
+        "with_problems": "Funcionó con problemas",
+        "failed": "No funcionó"
+      },
+      "recoveryLine": "Tiempo de recuperación: {real} (objetivo: {goal})",
+      "dataLossLine": "Pérdida de datos: {real} (objetivo: {goal})",
+      "within": "Dentro del objetivo",
+      "beyond": "Fuera del objetivo",
+      "improvementsLine": "Qué hay que mejorar: {text}",
+      "addTest": "Registrar una prueba",
+      "addTestHelp": "El resultado lo decide quien hizo la prueba.",
+      "testDate": "Fecha de la prueba",
+      "kind": "Tipo de prueba",
+      "outcome": "Resultado",
+      "recovery": "Tiempo de recuperación medido",
+      "recoveryOptional": "Tiempo de recuperación medido (opcional)",
+      "dataLoss": "Pérdida de datos medida",
+      "dataLossOptional": "Pérdida de datos medida (opcional)",
+      "scenario": "Qué se probó",
+      "improvements": "Qué hay que mejorar",
+      "improvementsOptional": "Qué hay que mejorar (opcional)",
+      "addTestAction": "Registrar prueba",
+      "history": "Historial de cambios",
+      "recorded": "Servicio registrado",
+      "changed": "Cambió: {fields}",
+      "objectives": "recuperación en {rto}, pérdida de datos máxima de {rpo}",
+      "testedOn": "probado el {date}: {outcome}",
+      "measuredRecovery": "recuperado en {time}",
+      "measuredLoss": "pérdida de datos de {time}"
+    },
+    "policy": {
+      "loading": "Cargando la política…",
+      "text": "Texto {number}",
+      "textTitle": "Texto",
+      "savedBy": "Guardado por {who} el {date}",
+      "someone": "alguien que ya no está en la organización",
+      "guidance": "Partió de una plantilla de Atesta que ninguna persona cualificada ha revisado todavía. Adáptala a cómo trabaja tu organización.",
+      "retired": "Retirada el {date}. Motivo: {reason}",
+      "pending": "La versión {version} sigue en vigor. El texto {number} tiene cambios sin aprobar.",
+      "seeChanges": "Ver qué cambia",
+      "hideChanges": "Ocultar los cambios",
+      "changesTitle": "Cambios desde la versión {version}",
+      "mineTitle": "Qué cambia tu texto respecto al último guardado",
+      "added": "Añadido",
+      "removed": "Quitado",
+      "same": "{count, plural, one {# línea sin cambios} other {# líneas sin cambios}}",
+      "noChanges": "No hay diferencias.",
+      "tooLong": "Los textos son demasiado largos para compararlos aquí. Descárgalos para compararlos.",
+      "print": "Imprimir o guardar en PDF",
+      "download": "Descargar texto",
+      "linked": "Esta política vive en un documento enlazado.",
+      "linkedMove": "Puedes traer su texto a Atesta. Las aprobaciones anteriores se conservan.",
+      "blank": "Todavía no hay texto.",
+      "blankReader": "Todavía no hay texto. Lo escribe alguien con permiso para colaborar.",
+      "write": "Escribir el texto",
+      "edit": "Editar",
+      "gapsTitle": "{count, plural, one {Falta # dato por completar} other {Faltan # datos por completar}}",
+      "gapsHelp": "Cada dato se escribe una vez y se coloca en todo el texto. Puedes guardar solo algunos.",
+      "gapsSave": "Completar el texto",
+      "gapUnnamed": "Dato sin nombre",
+      "body": "Texto de la política",
+      "bodyHelp": "Título: ## al principio de la línea. Lista: - o 1. Negrita: **texto**. Dato por completar: [[nombre]].",
+      "note": "Qué has cambiado (opcional)",
+      "previewShow": "Vista previa",
+      "previewHide": "Seguir escribiendo",
+      "save": "Guardar texto",
+      "cancel": "Cancelar",
+      "leave": "Hay cambios sin guardar. ¿Salir y perderlos?",
+      "saveMine": "Guardar el mío a continuación",
+      "staleHelp": "No has perdido nada. El texto de la otra persona ya está guardado y seguirá en el historial.",
+      "viewing": "Estás viendo el texto {number}, que no es el último.",
+      "backToLatest": "Volver al último",
+      "approval": "Aprobación",
+      "approvalGaps": "Completa los datos que faltan antes de aprobar.",
+      "approvalOther": "Solo se puede aprobar el último texto.",
+      "approvalExact": "Se aprueba el texto {number}, tal como se lee aquí. Si después cambia, esta versión se conserva.",
+      "approvalAdmin": "La aprueba una persona administradora.",
+      "current": "El último texto ya está aprobado.",
+      "reviewSame": "Aprobar de nuevo sin cambios",
+      "approve": "Aprobar",
+      "versions": "Versiones aprobadas",
+      "noVersions": "Aún no hay ninguna versión aprobada.",
+      "version": "Versión {version}",
+      "inForce": "En vigor",
+      "approvedBy": "Aprobada por {approver} el {date}. Registrada por {who}.",
+      "see": "Leer",
+      "seeWhich": " el texto {number}",
+      "linkVersion": "Aprobada como documento enlazado",
+      "texts": "Textos guardados",
+      "controls": "Sirve de evidencia para",
+      "months": "{count, plural, one {Se revisa cada mes} other {Se revisa cada # meses}}",
+      "retire": "Retirar la política",
+      "retireHelp": "Sale del registro, los avisos y el dossier. Su texto y sus aprobaciones se siguen pudiendo leer. No se puede deshacer.",
+      "retireReason": "Motivo",
+      "retireConfirm": "Retirar",
+      "printVersion": "Versión {version}, aprobada por {approver} el {date}",
+      "printDraft": "Texto {number}, sin aprobar",
+      "printHash": "SHA-256: {hash}"
     }
   },
   "trainingLink": {
@@ -1482,14 +1897,24 @@
     },
     "scope": {
       "compliance:read": "Leer el estado del cumplimiento: marcos, medidas y su texto oficial, brechas y vencimientos",
+      "evidence:read": "Leer las evidencias registradas, sin descargar los archivos",
       "incidents:read": "Leer los incidentes y sus plazos de notificación",
+      "routines:read": "Leer registros periódicos: políticas, formaciones y revisiones de acceso, con las cuentas revisadas",
+      "reports:read": "Leer informes: mensual, declaración de aplicabilidad, madurez y evolución",
+      "scans:read": "Leer los análisis y sus hallazgos",
+      "activity:read": "Leer la actividad: quién hizo qué, con su email",
       "evidence:write": "Registrar evidencias",
       "assessment:propose": "Proponer autoevaluaciones (una persona las confirma o las rechaza)",
       "routines:write": "Escribir registros periódicos: incidentes, formaciones y revisiones de acceso"
     },
     "scopeShort": {
       "compliance:read": "Leer el cumplimiento",
+      "evidence:read": "Leer las evidencias",
       "incidents:read": "Leer los incidentes",
+      "routines:read": "Leer registros periódicos",
+      "reports:read": "Leer informes",
+      "scans:read": "Leer los análisis",
+      "activity:read": "Leer la actividad",
       "evidence:write": "Registrar evidencias",
       "assessment:propose": "Proponer autoevaluaciones",
       "routines:write": "Escribir registros periódicos"
@@ -1554,6 +1979,102 @@
         "vulnerability_scan": "Ejecútalo cuando termine el análisis.",
         "log_review": "Ejecútalo cuando termine la revisión."
       }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "help": "Atesta avisa a tus sistemas cuando algo cambia. Cada aviso lleva solo identificadores: tu sistema lee el detalle con un token.",
+      "off": "Los webhooks no están disponibles ahora. No se envía ningún aviso.",
+      "empty": "Aún no hay direcciones. Añade una para recibir avisos.",
+      "docs": "Cómo recibir y verificar los avisos",
+      "full": "{limit, plural, one {Tu organización ya tiene # dirección, el máximo.} other {Tu organización ya tiene # direcciones, el máximo.}} Quita una para añadir otra.",
+      "address": "Dirección",
+      "state": "Estado",
+      "actions": "Acciones",
+      "active": "Activo",
+      "failing": "Con errores",
+      "paused": "En pausa",
+      "since": "Desde el {date}.",
+      "pausedWhy": {
+        "gone": "El receptor respondió que la dirección ya no existe (410).",
+        "failing": "Los avisos fallaron durante más de dos días. Corrige el receptor y reactívalo."
+      },
+      "allEvents": "Todos los avisos",
+      "rotating": "El secreto anterior sigue valiendo hasta el {date}.",
+      "test": "Enviar una prueba",
+      "testNamed": "Enviar una prueba a {name}",
+      "resume": "Reactivar",
+      "resumeNamed": "Reactivar {name}",
+      "rotate": "Cambiar el secreto",
+      "rotateNamed": "Cambiar el secreto de {name}",
+      "remove": "Quitar",
+      "removeNamed": "Quitar {name}",
+      "removeAsk": "Dejará de recibir avisos y los pendientes se cancelan.",
+      "removeConfirm": "Quitar la dirección",
+      "cancel": "Cancelar",
+      "logOf": "Ver el registro de {name}",
+      "loading": "Cargando…",
+      "logEmpty": "Aún no se ha enviado nada.",
+      "delivery": {
+        "pending": "Pendiente",
+        "delivered": "Entregado",
+        "failed": "Fallido",
+        "cancelled": "Cancelado"
+      },
+      "attempts": "{count, plural, =0 {sin intentos} one {# intento} other {# intentos}}",
+      "next": "siguiente intento: {date}",
+      "answered": "respuesta HTTP {status}",
+      "error": {
+        "address": "la dirección no existe o no es pública",
+        "connection": "no se pudo conectar",
+        "tls": "certificado no válido",
+        "timeout": "no respondió en 10 segundos",
+        "http_status": "respuesta de error"
+      },
+      "resend": "Reenviar",
+      "resendNamed": "Reenviar: {event}, {date}",
+      "secretTitle": "Secreto de firma",
+      "secretHelp": "Cópialo ahora: no se volverá a mostrar. Tu receptor lo usa para comprobar que el aviso viene de Atesta.",
+      "secretLabel": "Secreto de firma del webhook",
+      "copy": "Copiar el secreto",
+      "copied": "Secreto copiado",
+      "create": "Nuevo webhook",
+      "createHelp": "Atesta enviará una petición POST firmada a esta dirección.",
+      "name": "Nombre",
+      "namePlaceholder": "Por ejemplo, SIEM",
+      "url": "Dirección del receptor",
+      "urlHelp": "HTTPS, puerto 443, con un nombre público.",
+      "events": "Avisar cuando",
+      "every": "Marcar todos",
+      "eventsRequired": "Elige al menos un aviso.",
+      "add": "Añadir la dirección",
+      "group": {
+        "incidents": "Incidentes",
+        "compliance": "Cumplimiento",
+        "evidence": "Evidencias",
+        "routines": "Registros periódicos",
+        "scans": "Análisis y conexiones"
+      },
+      "event": {
+        "incident_created": "Se registra un incidente",
+        "incident_updated": "Cambia un incidente: anotación, clasificación o aviso enviado",
+        "incident_closed": "Se cierra un incidente",
+        "measure_assessed": "Se evalúa una medida",
+        "measure_assigned": "Cambia el responsable o la fecha de una medida",
+        "proposal_created": "Un agente propone una autoevaluación",
+        "proposal_decided": "Una persona confirma o rechaza una propuesta",
+        "control_reviewed": "Se revisa un control",
+        "evidence_recorded": "Se registra una evidencia",
+        "evidence_malware_found": "Se bloquea un archivo por posible malware",
+        "policy_approved": "Se aprueba una política",
+        "access_review_created": "Se abre una revisión de acceso",
+        "access_review_closed": "Se cierra una revisión de acceso",
+        "training_created": "Se abre una formación",
+        "training_closed": "Se cierra una formación",
+        "scan_finished": "Termina un análisis",
+        "scan_failed": "Un análisis falla o queda bloqueado",
+        "connection_problem": "Una conexión se revoca o tiene permisos de más",
+        "webhook_test": "Aviso de prueba"
+      }
     }
   },
   "dossier": {
@@ -1600,7 +2121,13 @@
       "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}",
       "suppliersDue": "{count, plural, one {# proveedor por revisar} other {# proveedores por revisar}}",
       "suppliersUnreviewed": "{count, plural, one {# proveedor sin ninguna revisión} other {# proveedores sin ninguna revisión}}",
-      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}"
+      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}",
+      "auditsDue": "{count, plural, one {# auditoría interna por hacer} other {# auditorías internas por hacer}}",
+      "auditFindingsWithoutAction": "{count, plural, one {# no conformidad de auditoría sin acción correctora} other {# no conformidades de auditoría sin acción correctora}}",
+      "continuityUnapproved": "{count, plural, one {# servicio con la continuidad sin aprobar} other {# servicios con la continuidad sin aprobar}}",
+      "continuityReviewsDue": "{count, plural, one {# revisión de continuidad por hacer} other {# revisiones de continuidad por hacer}}",
+      "continuityUntested": "{count, plural, one {# servicio sin ninguna prueba de continuidad} other {# servicios sin ninguna prueba de continuidad}}",
+      "continuityTestsDue": "{count, plural, one {# prueba de continuidad por hacer} other {# pruebas de continuidad por hacer}}"
     },
     "applicability": "Declaración de aplicabilidad",
     "code": "Código",
@@ -1642,12 +2169,19 @@
     "suppliers": "Proveedores activos",
     "noSuppliers": "Ninguno.",
     "supplierFacts": "criticidad: {criticality}",
-    "supplierReviewed": "revisado el {date}: {outcome}"
+    "supplierReviewed": "revisado el {date}: {outcome}",
+    "audits": "Auditorías internas",
+    "noAudits": "Ninguna planificada ni terminada en el último año.",
+    "auditConcluded": "terminada el {date}; auditoría de {auditor}",
+    "auditIndependence": "independencia: {text}",
+    "continuity": "Continuidad de negocio",
+    "noContinuity": "Ningún servicio registrado."
   },
   "portfolio": {
     "title": "Tus organizaciones",
     "summary": "Resumen de la cartera",
     "organizations": "{count, plural, one {# organización} other {# organizaciones}}",
+    "reading": "Leyendo: {read} de {total, plural, one {#} other {#}}",
     "withOverdue": "{count, plural, one {# con algo vencido} other {# con algo vencido}}",
     "notStarted": "{count, plural, one {# sin empezar} other {# sin empezar}}",
     "notShown": "{count, plural, one {# organización más sin mostrar} other {# organizaciones más sin mostrar}}",
@@ -1725,7 +2259,9 @@
       "incidents_closed": "Incidentes cerrados",
       "deadlines_met": "Plazos de notificación cumplidos",
       "people_joined": "Personas incorporadas",
-      "suppliers_reviewed": "Proveedores revisados"
+      "suppliers_reviewed": "Proveedores revisados",
+      "audits_concluded": "Auditorías internas terminadas",
+      "continuity_tests": "Pruebas de continuidad"
     },
     "status": "Estado de los marcos",
     "statusHelp": "Es el estado actual, no el del final del mes.",
@@ -1754,7 +2290,8 @@
     "policies": {
       "overdue": "{count, plural, one {# política con la revisión vencida} other {# políticas con la revisión vencida}}",
       "unapproved": "{count, plural, one {# política sin aprobar} other {# políticas sin aprobar}}",
-      "calm": "Todas las políticas están aprobadas y al día."
+      "calm": "Todas las políticas están aprobadas y al día.",
+      "changed": "{count, plural, one {# política con cambios sin aprobar} other {# políticas con cambios sin aprobar}}"
     },
     "access": {
       "pending": "{count, plural, one {# cuenta por decidir} other {# cuentas por decidir}}",
@@ -1784,6 +2321,20 @@
       "uncovered": "{count, plural, one {# proveedor crítico sin contrato en vigor} other {# proveedores críticos sin contrato en vigor}}",
       "calm": "Todos los proveedores están revisados y sin documentos vencidos.",
       "calmNone": "No hay proveedores activos."
+    },
+    "audits": {
+      "overdue": "{count, plural, one {# auditoría pasada de fecha} other {# auditorías pasadas de fecha}}",
+      "unanswered": "{count, plural, one {# no conformidad sin acción correctora} other {# no conformidades sin acción correctora}}",
+      "calm": "Las auditorías pendientes están en plazo.",
+      "calmNone": "No hay auditorías pendientes."
+    },
+    "continuity": {
+      "unapproved": "{count, plural, one {# servicio sin aprobar} other {# servicios sin aprobar}}",
+      "reviews": "{count, plural, one {# revisión vencida} other {# revisiones vencidas}}",
+      "untested": "{count, plural, one {# servicio sin probar} other {# servicios sin probar}}",
+      "tests": "{count, plural, one {# prueba vencida} other {# pruebas vencidas}}",
+      "calm": "Todos los servicios tienen el plan aprobado y probado.",
+      "calmNone": "No hay servicios activos."
     }
   },
   "expectedEvidence": {
@@ -2013,14 +2564,49 @@
       "list_measures_api_v1_frameworks__framework_key__measures_get": "Las medidas de un marco: código, títulos, la propuesta de aplicabilidad de Atesta, la última autoevaluación, la fecha límite y la propuesta pendiente, si la hay.",
       "read_measure_api_v1_frameworks__framework_key__measures__code__get": "Una medida con su texto oficial y su cita (fuente, sección, SHA-256 de la fuente y versión del catálogo), la evidencia que se suele pedir y los controles comunes a los que se vincula.",
       "list_gaps_api_v1_gaps_get": "Las medidas sin evaluar, no implantadas o implantadas en parte, por marco.",
-      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar, plazos de notificación de incidentes y revisiones, contratos y certificados de proveedores.",
+      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar, plazos de notificación de incidentes, revisiones, contratos y certificados de proveedores, auditorías internas, hallazgos sin acción correctora y planes de continuidad por aprobar, revisar o probar.",
       "list_incidents_api_v1_incidents_get": "Los incidentes abiertos con sus plazos de notificación.",
       "read_incident_api_v1_incidents__incident_id__get": "Un incidente con sus anotaciones y sus plazos de notificación.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Propone una autoevaluación de una medida, con su motivo. Queda pendiente y no cambia nada hasta que una persona la confirma en la aplicación.",
       "create_incident_api_v1_incidents_post": "Registra un incidente.",
       "update_incident_api_v1_incidents__incident_id__updates_post": "Añade una anotación a un incidente, marca un aviso como enviado, registra cuándo se clasificó como significativo o lo cierra.",
       "create_campaign_api_v1_training_campaigns_post": "Abre una campaña de formación. La respuesta incluye una sola vez el enlace para que las personas confirmen la lectura.",
-      "create_access_review_api_v1_access_reviews_post": "Abre una revisión de acceso con sus cuentas. Decidir y cerrar la revisión se hace en la aplicación."
+      "create_access_review_api_v1_access_reviews_post": "Abre una revisión de acceso con sus cuentas. Decidir y cerrar la revisión se hace en la aplicación.",
+      "read_evidence_api_v1_controls__control_key__evidence_pages__page__get": "Las evidencias de un control común, 50 por página, la más reciente primero: declaración, origen y datos de sus archivos, sin el contenido.",
+      "list_access_reviews_api_v1_access_reviews_get": "Las revisiones de acceso, con sus recuentos.",
+      "read_access_review_api_v1_access_reviews__review_id__get": "Una revisión de acceso con sus cuentas y lo decidido sobre cada una, para retirar los accesos que sobran.",
+      "list_policies_api_v1_policies_get": "Las políticas, su última aprobación y la fecha de revisión.",
+      "list_campaigns_api_v1_training_campaigns_get": "Las campañas de formación y cuántas personas han confirmado. No incluye sus nombres.",
+      "read_monthly_report_api_v1_reports_monthly__month__get": "El informe mensual de dirección. El mes se escribe AAAA-MM.",
+      "read_applicability_api_v1_frameworks__framework_key__applicability_get": "La declaración de aplicabilidad: qué medidas aplican, por qué y cómo están.",
+      "read_maturity_api_v1_frameworks__framework_key__maturity_get": "Los niveles de madurez de las medidas, en los marcos que los definen.",
+      "read_history_api_v1_frameworks__framework_key__history_get": "La evolución de la preparación de un marco.",
+      "latest_scans_api_v1_scans_get": "Los últimos análisis, con su estado y sus recuentos.",
+      "read_scan_api_v1_scans__scan_id__get": "Un análisis.",
+      "read_findings_api_v1_scans__scan_id__findings_pages__page__get": "Los hallazgos de un análisis, 100 por página.",
+      "latest_activity_api_v1_activity_get": "Las últimas 100 acciones, la más reciente primero.",
+      "activity_after_api_v1_activity_after__event_id__get": "Hasta 100 acciones posteriores a una que ya tienes, la más antigua primero. Repite con la última recibida para seguir la actividad sin perder nada. Las acciones aparecen aquí 30 segundos después de ocurrir.",
+      "activity_before_api_v1_activity_before__event_id__get": "Hasta 100 acciones anteriores a una, la más reciente primero, para ir hacia atrás."
+    },
+    "contract": {
+      "title": "Versiones y contrato",
+      "file": "El contrato completo de estas rutas y de los webhooks, en OpenAPI 3.1. Sirve para generar un cliente en tu lenguaje:",
+      "download": "Descargar atesta-v1.json",
+      "adds": "La versión está en la ruta. Dentro de v1, Atesta solo añade: rutas, campos opcionales en las peticiones, campos y valores nuevos en las respuestas, avisos y códigos de error. Tu cliente debe ignorar lo que no conozca.",
+      "breaks": "Quitar o renombrar algo, cambiar un tipo, exigir un campo o pedir otro permiso va en una versión o una ruta nueva. La anterior sigue funcionando al menos 12 meses desde que se anuncia, salvo que la seguridad o la ley obliguen a retirarla antes.",
+      "retired": "Una ruta anunciada para retirada lo dice en cada respuesta con las cabeceras Deprecation y Sunset; Sunset lleva la fecha final. Hoy no hay ninguna."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "intro": "En Integraciones, una persona administradora añade una dirección HTTPS y elige los avisos. Atesta envía un POST con identificadores, nunca con nombres, títulos ni textos; el detalle se lee con un token que tenga el permiso.",
+      "body": "Ejemplo de aviso",
+      "verify": "Comprueba la firma antes de fiarte de un aviso. Sigue la especificación Standard Webhooks, así que sirven sus librerías. En Python, sin instalar nada:",
+      "verifyLabel": "Comprobar la firma en Python",
+      "answer": "Responde con un código 2xx en menos de 10 segundos y haz el trabajo después. Una redirección cuenta como error.",
+      "retries": "Si falla, Atesta lo intenta 9 veces en algo más de dos días. Un aviso puede llegar dos veces o en otro orden: usa webhook-id para descartar los repetidos.",
+      "paused": "Una dirección que responde 410, o que falla más de dos días, queda en pausa y Atesta avisa por email a las personas administradoras.",
+      "type": "Aviso",
+      "when": "Cuándo se envía"
     }
   },
   "mcpGuide": {
@@ -2321,13 +2907,17 @@
         "name": "Plazos de notificación de incidentes",
         "help": "Cuando empieza un plazo, como la alerta temprana de 24 horas de NIS2, 6 horas antes de que venza y si vence."
       },
+      "control_worsened": {
+        "name": "Controles que empeoran",
+        "help": "Cuando un control que pasaba la comprobación deja de pasarla en un escaneo."
+      },
       "scan_problem": {
         "name": "Escaneos fallidos o bloqueados",
         "help": "Las evidencias automáticas dejan de actualizarse hasta que se resuelva."
       },
       "due_digest": {
         "name": "Vencimientos próximos",
-        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores y medidas asignadas."
+        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores, auditorías internas, continuidad y medidas asignadas."
       },
       "weekly_summary": {
         "name": "Resumen semanal",
@@ -2410,6 +3000,7 @@
   "consultoras": {
     "title": "El ENS de varios clientes, <hl>desde una sola cuenta</hl>",
     "sub": "Para consultoras y equipos de TI que preparan el ENS de varias empresas: entras con un solo usuario, cada cliente es una organización separada y la cartera muestra qué cliente tiene tareas vencidas.",
+    "example": "Ver una cartera de ejemplo",
     "how": "Cómo se trabaja con varios clientes",
     "p1": {
       "title": "Cada cliente, aislado",
@@ -2539,6 +3130,108 @@
     "openPolicies": "Ver las políticas",
     "another": "Leer otro documento",
     "otherKind": "¿Es otra cosa? Léelo como:",
-    "names": "El documento nombra a «{name}»."
+    "names": "El documento nombra a «{name}».",
+    "writtenHere": "«{title}» está escrita en Atesta y se aprueba en su propia página, sobre su texto.",
+    "openPolicy": "Abrir la política"
+  },
+  "crosswalk": {
+    "title": "Si ya trabajas con {name}",
+    "intro": "Una guía oficial relaciona cada medida con {name}. Filtra las medidas según lo que ya tienes preparado. Es orientación: no rellena tu autoevaluación ni cambia ninguna puntuación.",
+    "closed": "Tu plan no abre {name}, así que solo ves los identificadores.",
+    "filter": "Filtrar por relación con {name}",
+    "levels": {
+      "analogous": "Análoga",
+      "partial": "Parcialmente análoga",
+      "none": "Sin equivalente"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "Lo que pide {name} en estas referencias es comparable. Comprueba igualmente los requisitos de esta medida.",
+      "partial": "{name} prepara una parte. Revisa qué exige esta medida que tus referencias no cubren.",
+      "none": "{name} no cubre esta medida. Trátala como trabajo nuevo, aunque haya referencias próximas."
+    },
+    "main": "principal",
+    "unrecorded": "Sin registrar",
+    "about": "Origen y límites",
+    "candidate": "Relación transcrita por Atesta a partir de la guía citada. Pendiente de revisión cualificada.",
+    "reviewed": "Relación transcrita por Atesta a partir de la guía citada y revisada por {name} el {date}.",
+    "source": "Fuente"
+  },
+  "signIn": {
+    "title": "Entra en Atesta",
+    "loading": "Cargando…",
+    "microsoft": "Continuar con Microsoft",
+    "google": "Continuar con Google",
+    "email": "Continuar con email y contraseña",
+    "same": "Usa siempre el mismo método: cada uno abre una cuenta distinta, aunque el email coincida.",
+    "refused": {
+      "cancelled": "Has cancelado el acceso. Elige cómo quieres entrar.",
+      "mfa_required": "Tu proveedor no ha confirmado un segundo factor, y Atesta lo exige. Actívalo en tu cuenta de Microsoft o Google y vuelve a intentarlo, o entra con email y contraseña.",
+      "email_unverified": "Tu proveedor no confirma que ese email sea tuyo. Pide a quien administra tu cuenta que verifique el dominio, o entra con email y contraseña.",
+      "work_account_required": "Las cuentas personales de Microsoft no sirven para entrar. Usa la de tu empresa, o entra con email y contraseña.",
+      "unavailable": "No hemos podido conectar con tu proveedor. Espera un momento y vuelve a intentarlo.",
+      "failed": "No hemos podido completar el acceso. Vuelve a intentarlo."
+    }
+  },
+  "import": {
+    "title": "Importar desde Excel",
+    "register": "Importar tu autoevaluación",
+    "suppliers": "Importar proveedores",
+    "intro": "Trae lo que ya tienes en Excel o CSV. Antes de guardar nada verás, fila a fila, qué se añade y qué cambia.",
+    "readOnly": "Tu papel en la organización no permite importar datos.",
+    "chooseTitle": "Elige el fichero",
+    "file": "Fichero de Excel o CSV",
+    "fileHelp": "Vale tu propia hoja: no hace falta copiarla a ningún formato. Hasta {size} y {rows, number} filas, en .xlsx o .csv. Atesta no guarda el fichero.",
+    "template": "Descargar la plantilla con lo que ya hay en Atesta",
+    "reading": "Leyendo el fichero…",
+    "understoodTitle": "Qué hemos entendido",
+    "understood": "Hoja «{sheet}», con los títulos en la fila {row}. Reconocemos {matched} de {total, plural, one {# columna} other {# columnas}}.",
+    "keyMissing": "No sabemos en qué columna está «{field}». Elígela y actualiza la vista previa.",
+    "adjust": "Ajustar la hoja y las columnas",
+    "sheet": "Hoja",
+    "headerRow": "Fila de los títulos",
+    "noColumn": "No está en el fichero",
+    "columnOption": "{letter}: {title}",
+    "untitled": "sin título, por ejemplo «{sample}»",
+    "unknownTitle": "Dinos qué significan estos valores",
+    "unknown": "«{value}» en {field} ({count, plural, one {# fila} other {# filas}})",
+    "chooseMeaning": "Elige un valor",
+    "ignore": "Dejar vacío",
+    "missingTitle": "Completa lo que no está en el fichero",
+    "missingHelp": "Se usará solo en las celdas vacías de las filas nuevas.",
+    "missing": "{field} (falta en {count, plural, one {# fila} other {# filas}})",
+    "given": "{field}",
+    "update": "Actualizar la vista previa",
+    "stale": "Has cambiado algo. Actualiza la vista previa antes de importar.",
+    "reviewTitle": "Revisa antes de importar",
+    "nothing": "No hay nada que importar en este fichero.",
+    "same": "{count, plural, one {# fila ya está igual en Atesta.} other {# filas ya están igual en Atesta.}}",
+    "skipped": "{count, plural, one {# fila no trae nada que importar.} other {# filas no traen nada que importar.}}",
+    "newTitle": "Nuevas",
+    "changeTitle": "Cambian algo que ya tienes",
+    "errorTitle": "No se pueden importar",
+    "newHelp": "Se añaden las que dejes marcadas.",
+    "changeHelp": "Marca solo las que quieras sustituir. Lo anterior queda en el historial.",
+    "errorHelp": "Responde arriba lo que Atesta no entiende, o corrígelas en tu fichero y vuelve a subirlo. Lo que ya hayas importado saldrá como igual.",
+    "all": "Marcar todas",
+    "include": "Importar la fila {row}: {title}",
+    "row": "Fila",
+    "item": "Elemento",
+    "detail": "Datos",
+    "problem": "Qué ocurre",
+    "added": "{field}: {after}",
+    "changed": "{field}: {before} → {after}",
+    "empty": "vacío",
+    "showAll": "{count, plural, other {Ver las # filas}}",
+    "submit": "{count, plural, =0 {Importar} one {Importar # fila} other {Importar # filas}}",
+    "importing": "Importando…",
+    "effect": "{added, plural, =0 {Ninguna nueva} one {# nueva} other {# nuevas}} y {changed, plural, =0 {ningún cambio} one {# cambio} other {# cambios}}.",
+    "doneTitle": "Importación terminada",
+    "done": "{added, plural, =0 {No se ha añadido ninguna fila} one {Se ha añadido # fila} other {Se han añadido # filas}} y {changed, plural, =0 {no ha cambiado ninguna} one {ha cambiado #} other {han cambiado #}}.",
+    "leftErrors": "{count, plural, one {Queda # fila con errores sin importar.} other {Quedan # filas con errores sin importar.}}",
+    "backRegister": "Ver la autoevaluación",
+    "backSuppliers": "Ver los proveedores",
+    "another": "Importar otro fichero",
+    "reload": "Volver a comprobar el fichero"
   }
 }

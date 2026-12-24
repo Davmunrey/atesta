@@ -9,14 +9,14 @@ and the test behind each row. Read it before describing the product. In short:
 
 - **The working product is the organization's own record.** An organization sets its ENS scope,
   assesses each measure itself, records evidence statements and files, manual reviews, access
-  reviews, policies, training, incidents and suppliers, and prints a statement of applicability, an auditor
+  reviews, policies, training, incidents, suppliers, internal audits and business continuity, and prints a statement of applicability, an auditor
   dossier and a monthly report. Roles are owner, admin, member and a time-boxed external auditor.
 - **Automation is partial and says so.** Scans feed technical observations on common controls.
   Every ENS measure keeps a documentary control, so a scan alone never makes a measure pass, and
   a person approves every manual review (ADR-005). No generative AI model is called; the
   assistant answers from the catalog and cites it.
 - **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, GDPR Articles
-  32 to 34, the LOPDGDD and DORA with one of its technical standards hold official text and
+  32 to 34, the LOPDGDD and DORA with seven of its technical standards hold official text and
   candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 hold identifiers
   with Atesta's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a

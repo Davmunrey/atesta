@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Operation } from "@/lib/api-reference";
 import { type Scope, SCOPES } from "@/lib/api/tokens";
+import { EVENT_GROUPS, eventKey, WEBHOOK_EVENTS } from "@/lib/api/webhooks";
+import { NOTICE_EXAMPLE, VERIFY_EXAMPLE } from "@/lib/webhook-example";
 
 const ERRORS = [
   ["identity.api_token_invalid", 401],
@@ -32,6 +34,8 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
         <p className="font-medium">{t("index")}</p>
         <a href="#basics">{t("basics.title")}</a>
         <a href="#errors">{t("errors.title")}</a>
+        <a href="#versions">{t("contract.title")}</a>
+        <a href="#webhooks">{t("webhooks.title")}</a>
         {GROUPS.map((scope) => <a key={anchor(scope)} href={`#${anchor(scope)}`}>{label(scope)}</a>)}
       </nav>
       <div className="policy-copy">
@@ -51,6 +55,28 @@ export function ApiReference({ operations }: { operations: Operation[] }) {
             <thead><tr><th scope="col">{t("errors.code")}</th><th scope="col">{t("errors.status")}</th><th scope="col">{t("errors.meaning")}</th></tr></thead>
             <tbody>{ERRORS.map(([code, status]) => <tr key={code}><td data-label={t("errors.code")} className="font-mono">{code}</td><td data-label={t("errors.status")} className="tabular-nums">{status}</td>
               <td data-label={t("errors.meaning")}>{t(`errors.codes.${code.replace(".", "_")}`)}</td></tr>)}</tbody>
+          </table></div>
+        </section>
+        <section id="versions" aria-labelledby="versions-title">
+          <h2 id="versions-title">{t("contract.title")}</h2>
+          <p>{t("contract.adds")}</p>
+          <p>{t("contract.breaks")}</p>
+          <p>{t("contract.retired")}</p>
+          <p>{t("contract.file")} <a href="/openapi/atesta-v1.json" download className="underline">{t("contract.download")}</a></p>
+        </section>
+        <section id="webhooks" aria-labelledby="webhooks-title">
+          <h2 id="webhooks-title">{t("webhooks.title")}</h2>
+          <p>{t("webhooks.intro")}</p>
+          <pre className="code-example" role="region" aria-label={t("webhooks.body")} tabIndex={0}><code>{NOTICE_EXAMPLE}</code></pre>
+          <p>{t("webhooks.verify")}</p>
+          <pre className="code-example" role="region" aria-label={t("webhooks.verifyLabel")} tabIndex={0}><code>{VERIFY_EXAMPLE}</code></pre>
+          <p>{t("webhooks.answer")}</p>
+          <p>{t("webhooks.retries")}</p>
+          <p>{t("webhooks.paused")}</p>
+          <div className="table-region" role="region" aria-label={t("webhooks.when")} tabIndex={0}><table className="w-full text-left">
+            <thead><tr><th scope="col">{t("webhooks.type")}</th><th scope="col">{t("webhooks.when")}</th></tr></thead>
+            <tbody>{EVENT_GROUPS.flatMap((group) => WEBHOOK_EVENTS[group].map((event) => <tr key={event}><td data-label={t("webhooks.type")} className="font-mono">{event}</td>
+              <td data-label={t("webhooks.when")}>{scopes(`webhooks.event.${eventKey(event)}`)}</td></tr>))}</tbody>
           </table></div>
         </section>
         {GROUPS.map((scope) => <section key={anchor(scope)} id={anchor(scope)} aria-labelledby={`${anchor(scope)}-title`}>

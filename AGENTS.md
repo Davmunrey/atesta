@@ -114,6 +114,11 @@ merges them one at a time.
 
 ## How a pull request lands
 
+**Code review first.** Before opening a pull request, and again if the diff grows afterwards, its
+author reviews the final diff with `/code-review medium` (in another tool, the
+`requesting-code-review` skill), fixes what is confirmed, and writes the result under "Evidence": how
+many findings, which were fixed and why the rest were not. A change to documents only needs none.
+
 Squash merge only. The commit takes the pull request's title and body, so `Fixes #n` reaches
 `main`. GitHub enforces it: the `main` ruleset (`.github/rulesets/main-branch.json`) requires a
 pull request, squash merge, every CI job green and a branch that is up to date with `main`

@@ -10,8 +10,11 @@ import { type Page, expect } from "@playwright/test";
 export async function settled(page: Page) {
   // Finite, time-based animations only: scroll timelines rest with the reader, and the landing's
   // marquee loops by design behind its own pause button (landing-legal amendment A2).
+  // Motion a script drives is in no list, so its element says so itself: `data-moving`, "true" from
+  // the server on, which also covers a page that has not started it yet (#651).
   await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"
-    || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
+    || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity)
+    && [...document.querySelectorAll('[data-moving="true"]')].every((el) => !el.checkVisibility()));
 }
 
 export async function expectPolished(page: Page, where: string) {

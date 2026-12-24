@@ -5,8 +5,8 @@ import { type FormEvent, type ReactNode, useId } from "react";
 import { CRITICALITIES, type SupplierInput, type SupplierSummary } from "@/lib/api/suppliers";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
-/** Today as the date fields and the register compare it. */
-export const isoToday = () => new Date().toISOString().slice(0, 10);
+/** Today as the API reads it, in Spain: the UTC day is still yesterday just after midnight. */
+export const isoToday = (at = new Date()) => at.toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
 
 /** One form records a supplier and edits it; the end date exists only once there is a supplier. */
 export function SupplierForm({ supplier, initialName, pending, error, submitLabel, onSubmit, cancel }: {

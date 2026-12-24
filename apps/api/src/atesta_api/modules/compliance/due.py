@@ -1,8 +1,8 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
-The same rules as Rutinas (policies, access reviews and suppliers), Mi trabajo (assigned
-measures) and manual control reviews (valid_until), read once for the daily digest and the
-weekly summary.
+The same rules as Rutinas (policies, access reviews, suppliers, internal audits and continuity), Mi
+trabajo (assigned measures) and manual control reviews (valid_until), read once for the daily
+digest and the weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
@@ -15,18 +15,19 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
 from atesta_api.modules.compliance.models import (
     AccessReview,
     Control,
     ControlReview,
     Framework,
-    Policy,
-    PolicyApproval,
     Requirement,
     RequirementAssignment,
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
+from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
@@ -73,21 +74,9 @@ def _control_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 
 def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
-    approvals = {
-        a.policy_id: a
-        for a in session.scalars(
-            select(PolicyApproval)
-            .where(PolicyApproval.organization_id == org)
-            .ext(distinct_on(PolicyApproval.policy_id))
-            .order_by(
-                PolicyApproval.policy_id,
-                PolicyApproval.approved_on.desc(),
-                PolicyApproval.recorded_at.desc(),
-            )
-        )
-    }
+    approvals = latest_approvals(session, org)
     items: list[DueItem] = []
-    for policy in session.scalars(select(Policy).where(Policy.organization_id == org)):
+    for policy in active_policies(session, org):
         approval = approvals.get(policy.id)
         if approval is not None:
             items.append(
@@ -97,7 +86,7 @@ def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
                     title_en=None,
                     due_on=add_months(approval.approved_on, policy.review_months),
                     owner_user_id=None,
-                    path=f"/app/policies?org={org}",
+                    path=f"/app/policy?org={org}&id={policy.id}",
                 )
             )
     return items
@@ -201,6 +190,36 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="internal_audit",
+            title_es=a.title,
+            title_en=None,
+            due_on=a.due_on,
+            owner_user_id=None,
+            path=f"/app/audit?org={org}&id={a.audit_id}",
+        )
+        for a in audit_dues(session, org)
+        if a.due_on is not None
+    ]
+
+
+def _continuity(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=c.kind,
+            title_es=c.name,
+            title_en=None,
+            due_on=c.due_on,
+            owner_user_id=None,
+            path=f"/app/continuity-service?org={org}&id={c.service_id}",
+        )
+        for c in continuity_dues(session, org)
+        if c.kind in ("continuity_review", "continuity_test") and c.due_on is not None
+    ]
+
+
 def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         *_control_reviews(session, org),
@@ -209,6 +228,8 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_assignments(session, org),
         *_corrective_actions(session, org),
         *_suppliers(session, org),
+        *_internal_audits(session, org),
+        *_continuity(session, org),
     ]
 
 

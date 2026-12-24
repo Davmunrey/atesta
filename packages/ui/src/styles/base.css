@@ -26,6 +26,8 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+  /* The page itself takes focus after a link or the skip link; it is a place, not a control. */
+  main:focus-visible { outline: none; }
 
   /* Zero, not a tiny duration: `transition-property` defaults to `all`, so a non-zero duration on
      every element made each style change (a resize, a theme switch, a web font swapping in) start

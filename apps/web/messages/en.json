@@ -36,7 +36,7 @@
     },
     "signin": {
       "title": "Sign-in page",
-      "body": "Sign-in opens in Amazon Cognito. That page uses its own cookies to manage access, with a duration that depends on the service configuration. They are separate from the {brand} cookies described here.",
+      "body": "Sign-in with email and password opens in Amazon Cognito; if you choose Microsoft or Google, it opens on that provider's page. Those pages use their own cookies to manage access, with a duration that depends on each service. They are separate from the {brand} cookies described here.",
       "source": "Amazon Cognito documentation"
     },
     "choices": {
@@ -46,61 +46,23 @@
     }
   },
   "landing": {
-    "headline": "Get <hl>ENS</hl>-ready without a full-time consultant",
-    "sub": "Each ENS measure with its official text, beside your self-assessment and evidence. For SMEs that serve the public sector.",
+    "headline": "The ENS is <hl>{total, plural, one {# measure} other {# measures}}</hl>. Atesta puts them in order.",
+    "sub": "For companies that sell to the Spanish public sector. See which ones apply to you, what is missing and who owns it, through to the dossier for your auditor.",
     "requestAccess": "Request access",
     "signIn": "Sign in",
     "soon": "Coming soon",
-    "problem": {
-      "title": "What the ENS asks of your company",
-      "body": "Apply the Annex II measures for your category and be able to show it with evidence. In spreadsheets and folders, it is hard to know what is missing and who owns it."
-    },
-    "how": {
-      "title": "How it works",
-      "steps": {
-        "assess": {
-          "title": "Self-assess the 73 measures",
-          "body": "Atesta proposes whether each measure applies to your category. You decide and record its state."
-        },
-        "routines": {
-          "title": "Keep the periodic records",
-          "body": "Policies, access reviews, training and incidents, with their dates and what needs action."
-        },
-        "incidents": {
-          "title": "Record incidents",
-          "body": "What happened, when, and whom you notified, with the time of every note. With NIS2 or the GDPR, it also works out their deadlines."
-        },
-        "dossier": {
-          "title": "Hand the dossier to the auditor",
-          "body": "Everything recorded in one document, with room for management to sign."
-        },
-        "connect": {
-          "title": "Connect Microsoft 365 or Google Workspace",
-          "body": "Atesta will read their settings with read-only permissions."
-        }
-      }
-    },
     "frameworks": {
-      "title": "If NIS2, the GDPR or DORA also apply to you",
-      "body": "Each piece of evidence is kept once, on a common control: a check several frameworks ask for. Besides the ENS, Atesta prepares NIS2, GDPR, LOPDGDD and DORA as separate modules.",
-      "consultancies": "For consultancies: one organization per client, and one sign-in for you.",
+      "title": "The same evidence, for NIS2, GDPR and DORA too",
+      "body": "It is kept once, on a common control: a check several frameworks ask for. Each additional framework is a separate module.",
+      "consultancies": "Do you run the ENS for several clients? One organization per client, and one sign-in for you.",
       "consultanciesLink": "Atesta for consultancies"
     },
     "close": {
-      "title": "Write to us and we will show you Atesta on a call",
-      "body": "We go through the ENS measures for your category and how you would keep them in Atesta."
+      "title": "Bring the tender and leave with your list of measures",
+      "body": "On a call we go through your category, the measures that apply to you and how you would keep them in Atesta."
     },
     "sample": "Sample data",
     "view": {
-      "label": "An organization's overview in Atesta",
-      "category": "Category {category}",
-      "bar": "{implemented, plural, one {# implemented} other {# implemented}} · {partial, plural, one {# partly} other {# partly}} · {missing, plural, one {# not implemented} other {# not implemented}} · {na, plural, one {# not applicable} other {# not applicable}}",
-      "now": "Now",
-      "state": {
-        "overdue": "Review overdue",
-        "missing": "No evidence",
-        "pending": "No owner"
-      },
       "records": {
         "label": "An organization's records in Atesta",
         "policies": "Policies",
@@ -161,7 +123,86 @@
         }
       }
     },
-    "more": "See how it works"
+    "more": "See which apply to me",
+    "mail": {
+      "subject": "Access to Atesta",
+      "subjectCategory": "Access to Atesta: category {category}"
+    },
+    "story": {
+      "tender": {
+        "title": "The ENS arrives with the tender",
+        "source": "Royal Decree 311/2022, article 2.3 (excerpt, in Spanish)",
+        "body": "Tender documents ask contractors to show ENS conformity. If your measures are still spread over a spreadsheet, folders and emails by then, the bid deadline runs all the same."
+      },
+      "order": {
+        "title": "{total, plural, one {The measure, in its place} other {All #, each in its place}}",
+        "body": "{org} organizational, {op} operational and {mp} protection measures. Open one and its official text is in front of you."
+      },
+      "category": {
+        "title": "They may not all apply to you",
+        "legend": "Choose your system's category",
+        "result": "measures at most",
+        "note": "Counts every dimension at the category's level. If one is lower, there will be fewer.",
+        "help": "I don't know my category"
+      },
+      "measure": {
+        "title": "What the law asks, beside what you do",
+        "body": "You note the state, the evidence and the owner next to the official text. A person on your team decides; no AI marks a measure as implemented.",
+        "source": "{code} in the BOE, Spain's official gazette"
+      },
+      "progress": {
+        "title": "What is missing and who owns it",
+        "result": "{total, plural, one {of # measure assessed} other {of # measures assessed}}",
+        "body": "Every measure has a state, an owner and a date. This company has {pending} left to assess, and knows which ones.",
+        "states": {
+          "implemented": "Implemented",
+          "partial": "Partly",
+          "missing": "Not implemented",
+          "na": "Not applicable",
+          "pending": "Not assessed"
+        }
+      },
+      "dossier": {
+        "title": "The auditor gets a single dossier",
+        "body": "Measures, justifications and evidence in one document, with room for management to sign."
+      }
+    },
+    "cycle": {
+      "title": "The audit comes back, at least every two years",
+      "body": "Policies, access reviews, training and incidents are recorded with their dates. When it is time to repeat, you do not start from zero.",
+      "source": "Royal Decree 311/2022, article 31.1"
+    },
+    "questions": {
+      "title": "What to know before you write to us",
+      "certify": {
+        "q": "Does Atesta certify me?",
+        "a": "No. Atesta prepares your measures, evidence and dossier. The decision is the auditor's."
+      },
+      "category": {
+        "q": "Does it work for categories MEDIA and ALTA?",
+        "a": "Yes, it holds the measures and reinforcements for all three. The plan depends on your category, and we tell you on the call."
+      },
+      "decide": {
+        "q": "Do I need a consultant?",
+        "a": "Atesta gives you the text, a proposal of what applies and an order of work, so your team can run it. If you already work with one, they can join your organization."
+      },
+      "connect": {
+        "q": "Does it connect to Microsoft 365 or Google Workspace?",
+        "a": "Coming soon, with read-only permissions. Today you record the state and the evidence yourself."
+      },
+      "review": {
+        "q": "Who has reviewed the content?",
+        "a": "The text of the measures is the official gazette's. Most mappings between measures and controls are drafts, awaiting review by an ENS specialist."
+      },
+      "cost": {
+        "q": "What does it cost, and what happens after the trial?",
+        "a": "The price depends on your category and we give it to you on the call. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
+      },
+      "today": {
+        "q": "Can I use it today?",
+        "a": "It is not open to the public yet. Write to us and we will show it to you on a call, with sample data."
+      }
+    }
   },
   "locale": {
     "label": "Language",
@@ -213,7 +254,24 @@
       "maturity_unavailable": "This framework defines no maturity levels.",
       "rating_invalid": "Choose the class and impact from the guide's values.",
       "incidents_unrated": "Some incidents of that year have no class and impact. Complete them before you download the file.",
-      "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file."
+      "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file.",
+      "audit_changed": "Someone changed the plan of this audit while you had it open, and nothing was saved. Check the new version and try again.",
+      "audit_not_found": "We could not find that audit.",
+      "audit_cancelled": "This audit is cancelled. Remove the reason for cancelling to continue with it.",
+      "audit_concluded": "This audit is finished and can no longer change.",
+      "audit_finding_not_found": "We could not find that finding.",
+      "audit_finding_withdrawn": "This finding is withdrawn.",
+      "audit_finding_has_action": "This finding already has a corrective action.",
+      "continuity_not_found": "We could not find that service.",
+      "continuity_changed": "Someone changed this service while you had it open, and nothing was saved. Check the new version and try again.",
+      "continuity_ended": "This service has ended. Remove the end date to continue with it.",
+      "policy_template_not_found": "This template no longer exists. Reload the page.",
+      "policy_text_not_found": "This text does not exist.",
+      "policy_text_stale": "Someone else has saved a newer text. Yours has not been saved.",
+      "policy_has_gaps": "The text still has details to fill in. Complete them before approving.",
+      "policy_version_used": "That version is already used for this policy. Choose another.",
+      "policy_approval_future": "The approval date cannot be in the future.",
+      "policy_retired": "This policy is retired and takes no changes."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -221,7 +279,8 @@
       "bad_origin": "A request that did not come from Atesta was blocked. Reload the page.",
       "bad_state": "Sign-in expired. Sign in again.",
       "invalid_token": "Your session has ended. Sign in again.",
-      "provider_unavailable": "We cannot verify your session right now. Try again in a few seconds."
+      "provider_unavailable": "We cannot verify your session right now. Try again in a few seconds.",
+      "unknown_provider": "That way to sign in is not available. Choose another on the sign-in page."
     },
     "billing": {
       "plan_limit": "Your plan does not include this. To extend it, write to your Atesta contact.",
@@ -259,8 +318,10 @@
       "organization_suspended": "This organization is suspended.",
       "closure_by_operator": "Atesta started this closure: only Atesta can cancel it.",
       "agent_client_unknown": "That agent is not on the list of approved agents.",
+      "agent_email_only": "AI agents can only be authorized from an account with email and password. Use an API key, or ask someone who signs in that way.",
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
-      "agent_oauth_off": "Connecting agents with sign-in is not available yet."
+      "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
+      "activity_event_not_found": "That action does not exist or is no longer kept."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -301,7 +362,13 @@
       "not_optional": "This is a security notice and cannot be turned off.",
       "not_available": "Your role in the organization does not receive this notice.",
       "link_invalid": "The link is not valid or has expired (links last 60 days). You can change your notices inside the app.",
-      "unavailable": "Email notices are not available right now. Try again later."
+      "unavailable": "Email notices are not available right now. Try again later.",
+      "webhooks_off": "Webhooks are not available right now.",
+      "webhook_not_found": "That webhook or notice no longer exists. Reload the page.",
+      "webhook_limit": "You already have the maximum number of addresses. Remove one to add another.",
+      "webhook_rotating": "The previous secret is still valid. You can change it again when it expires, 24 hours after the last change.",
+      "webhook_paused": "It is paused. Turn it on before sending.",
+      "webhook_pending": "That notice is still pending. Wait for it to finish."
     },
     "documents": {
       "length_required": "We could not tell the size of the file. Try again.",
@@ -314,6 +381,21 @@
       "no_text": "The document is a scanned image and has no text to read. Use the original PDF or type the data yourself.",
       "too_heavy": "The document is too large or complex. Save only the pages with the data and try again.",
       "busy": "Another document is being read. Wait a few seconds and try again."
+    },
+    "import": {
+      "file_empty": "The file is empty.",
+      "file_too_large": "The file is too large. The limit is 5 MB; remove images or sheets you do not need.",
+      "file_type": "Only .xlsx and .csv files can be imported. Save an .xls or .ods as .xlsx.",
+      "file_protected": "The file has a password or is in an old Excel format. Save it as .xlsx with no password.",
+      "file_unreadable": "We could not read the file. Open it in Excel, save it again as .xlsx and upload it once more.",
+      "file_missing": "The file is missing.",
+      "length_required": "We could not receive the file. Try again.",
+      "too_many_rows": "The sheet has more than 2000 rows with content. Split it into several files.",
+      "sheet_not_found": "The file has no such sheet.",
+      "header_not_found": "That row is empty. Choose the row with the headings.",
+      "default_invalid": "One of the values you filled in is not valid.",
+      "options_invalid": "We could not understand the settings. Choose the file again.",
+      "changed": "The data or the file changed since the preview. Nothing was imported: check the file again."
     }
   },
   "app": {
@@ -331,6 +413,7 @@
     "createAnother": "Create another organization"
   },
   "createOrg": {
+    "account": "You do not belong to any organization yet. You signed in as {email}, {method, select, microsoft {with Microsoft} google {with Google} other {with email and password}}. If you already used Atesta, sign out and use your usual method: each one opens a different account.",
     "title": "Create your organization",
     "help": "It is where your team prepares for audits. You can invite more people afterwards.",
     "name": "Organization name",
@@ -340,6 +423,7 @@
     "overview": "Overview",
     "membersHelp": "See who belongs to the team and what access they have.",
     "invitationsHelp": "Invite your team and review pending access.",
+    "notices": "Organization notices",
     "switcher": "Organization",
     "yourRole": "Your role: {role}",
     "sections": "Organization sections",
@@ -365,6 +449,7 @@
     "role": "Role",
     "actions": "Actions",
     "you": "(you)",
+    "with": "{method, select, microsoft {with Microsoft} other {with Google}}",
     "roleOf": "Role of {email}",
     "remove": "Remove",
     "confirmRemove": "Remove {email} from the organization?",
@@ -678,6 +763,10 @@
     "scopeHelp": "Choose the system category and the level of each security dimension. Atesta then proposes which measures apply.",
     "noAxes": "This framework defines no selection levels.",
     "saveScope": "Save scope",
+    "assessmentSaved": "{code}: assessment saved.",
+    "ownerSaved": "{code}: owner saved.",
+    "scopeSaved": "Scope saved.",
+    "reviewSaved": "Review saved.",
     "changeScope": "Change scope",
     "scopeRecorded": "Scope recorded on {date}.",
     "scopeMissingMember": "An administrator must define the scope.",
@@ -803,7 +892,8 @@
       "candidate": "Scale Atesta extracted from the cited guide, pending qualified review.",
       "level": "Maturity level",
       "noLevel": "No level"
-    }
+    },
+    "import": "Import from Excel"
   },
   "insights": {
     "title": "Progress",
@@ -926,7 +1016,27 @@
       "framework_maturity_exported": "Exported the maturity levels",
       "incident_rated": "Recorded an incident's class and impact",
       "incidents_exported": "Downloaded the yearly incident file",
-      "document_read": "Read the data of a document"
+      "document_read": "Read the data of a document",
+      "scan_controls_worsened": "Found controls that no longer pass their check",
+      "webhook_created": "Added a webhook",
+      "webhook_removed": "Removed a webhook",
+      "webhook_resumed": "Turned a webhook back on",
+      "webhook_secret_rotated": "Changed a webhook's secret",
+      "webhook_paused": "Webhook paused: the receiver does not answer",
+      "internal_audit_created": "Planned an internal audit",
+      "internal_audit_updated": "Changed the plan of an internal audit",
+      "internal_audit_finding_recorded": "Recorded an audit finding",
+      "internal_audit_finding_withdrawn": "Withdrew an audit finding",
+      "internal_audit_finding_actioned": "Opened the corrective action of a finding",
+      "internal_audit_concluded": "Finished an internal audit",
+      "continuity_created": "Recorded a service in continuity",
+      "continuity_updated": "Changed the continuity of a service",
+      "continuity_approved": "Recorded the approval of a continuity plan",
+      "continuity_tested": "Recorded a continuity test",
+      "policy_text_saved": "Saved a policy text",
+      "policy_retired": "Retired a policy",
+      "register_imported": "Imported a self-assessment from a file",
+      "suppliers_imported": "Imported suppliers from a file"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1045,8 +1155,16 @@
         "clockRunning": "due on {time}",
         "supplier_unreviewed": "Record the first review of the supplier “{title}”",
         "supplier_review": "Review the supplier “{title}” by {date}",
-        "supplier_document": "Renew or withdraw the supplier document “{title}”, which ends on {date}"
+        "supplier_document": "Renew or withdraw the supplier document “{title}”, which ends on {date}",
+        "internal_audit": "Finish the internal audit “{title}”, planned for {date}",
+        "audit_finding": "Open the corrective action for the finding “{title}”",
+        "continuity_unapproved": "Approve the impact analysis and continuity plan of “{title}”",
+        "continuity_review": "Review the continuity of “{title}” by {date}",
+        "control_worsened": "“{title}” no longer passes its check (seen on {date})",
+        "continuity_untested": "Run the first continuity test of “{title}”",
+        "continuity_test": "Test the continuity of “{title}” by {date}"
       },
+      "worsened": "Got worse",
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}"
     },
@@ -1122,7 +1240,9 @@
     "integrations": "Integrations",
     "report": "Monthly report",
     "searchShort": "Search",
-    "suppliers": "Suppliers"
+    "suppliers": "Suppliers",
+    "audits": "Internal audits",
+    "continuity": "Continuity"
   },
   "routines": {
     "access": {
@@ -1159,7 +1279,7 @@
     },
     "policies": {
       "title": "Policies",
-      "intro": "Where each policy lives, which version is approved and when it is due for review. Each approval is recorded as evidence.",
+      "intro": "Write your policies from a template, or link the ones you already have. Each approval is recorded as evidence.",
       "loading": "Loading…",
       "list": "Policy register",
       "empty": "No policies registered yet.",
@@ -1176,13 +1296,32 @@
       "fileHelp": "Its SHA-256 is computed in your browser; the document is not uploaded.",
       "hash": "SHA-256: {hash}",
       "record": "Record",
-      "create": "New policy",
-      "createHelp": "Link the document where you keep it (SharePoint, Drive…). Atesta does not copy it.",
+      "create": "Another policy",
+      "createHelp": "Start with a blank text, or link a document you keep elsewhere (SharePoint, Drive…).",
       "policyTitle": "Policy name",
       "location": "Link to the document (https)",
       "reviewMonths": "Review every (months)",
       "add": "Add policy",
-      "readDocument": "Read an approved policy"
+      "readDocument": "Read an approved policy",
+      "changes": "Unapproved changes",
+      "open": "Open",
+      "openDocument": "Open the document",
+      "templates": "Start from a template",
+      "templatesHelp": "Atesta's texts to adapt to your organization. They are guidance: no qualified person has reviewed them yet.",
+      "templatesReviewedHelp": "Atesta's texts to adapt to your organization.",
+      "templateLanguage": "Language of the text",
+      "langEs": "Spanish",
+      "langEn": "English",
+      "useTemplate": "Use template",
+      "useTemplateWhich": " “{title}”",
+      "preview": "Read it first",
+      "templateUsed": "Already in use",
+      "where": "Where it is written",
+      "whereAtesta": "In Atesta",
+      "whereLink": "Elsewhere, with a link",
+      "retiredList": "Retired",
+      "retiredOn": "Retired on {date}: {reason}",
+      "read": "I have read this text and I record its approval."
     },
     "training": {
       "title": "Training",
@@ -1405,7 +1544,9 @@
       "recorded": "Supplier recorded",
       "changed": "Changed: {fields}",
       "readDocument": "Read a contract or certificate",
-      "fillFromDocument": "Fill in from the document"
+      "fillFromDocument": "Fill in from the document",
+      "saved": "Supplier saved.",
+      "import": "Import from Excel"
     },
     "exchange": {
       "title": "Incident file: {framework}",
@@ -1426,6 +1567,280 @@
       "choose": "Choose an option",
       "save": "Save class and impact",
       "saved": "Class and impact saved."
+    },
+    "audits": {
+      "title": "Internal audits",
+      "intro": "What you audit and when, what was found and who corrects it. Each conclusion is kept as evidence.",
+      "loading": "Loading…",
+      "list": "Audit programme",
+      "empty": "No audits planned yet.",
+      "audit": "Audit",
+      "auditor": "Auditor",
+      "findings": "Findings",
+      "status": "Status",
+      "undecided": "To be decided",
+      "findingCounts": "{major, plural, one {# major} other {# major}}, {minor, plural, one {# minor} other {# minor}} and {observations, plural, one {# observation} other {# observations}}",
+      "withoutAction": "{count, plural, one {# nonconformity with no corrective action} other {# nonconformities with no corrective action}}",
+      "concludedOn": "Finished on {date}",
+      "cancelled": "Cancelled",
+      "lateSince": "Planned for {date}, not finished",
+      "plannedFor": "Planned for {date}",
+      "create": "Plan an audit",
+      "createHelp": "You can then record the findings and the conclusion.",
+      "add": "Plan audit",
+      "name": "Audit name",
+      "plannedOn": "Planned date",
+      "auditorPlanned": "Who will do it (optional)",
+      "plannedAuditor": "Planned auditor",
+      "scope": "What is audited",
+      "criteria": "What it is audited against",
+      "criteriaHelp": "For example, a framework, a policy or a procedure.",
+      "frameworks": "Frameworks it covers",
+      "frameworksHelp": "It will appear in the dossier of the ones you tick. If you tick none, it will appear in all of them.",
+      "noFrameworks": "None in particular",
+      "cancelledReason": "Reason for cancelling",
+      "cancelledHelp": "Leave it empty while it still stands. Once written, the audit is kept as cancelled and raises no more notices.",
+      "plan": "Plan",
+      "edit": "Change the plan",
+      "save": "Save",
+      "cancel": "Cancel",
+      "notRecorded": "Not recorded",
+      "findingsHelp": "A nonconformity is a requirement not met, and it needs a corrective action. An observation is a possible improvement.",
+      "noFindings": "No findings yet.",
+      "kinds": {
+        "major": "Major nonconformity",
+        "minor": "Minor nonconformity",
+        "observation": "Observation"
+      },
+      "kindHelp": {
+        "major": "Major nonconformity: the requirement is missing or fails across the board",
+        "minor": "Minor nonconformity: an isolated failure",
+        "observation": "Observation: not a failure, but it could improve"
+      },
+      "actionIn": "<link>Corrective action</link> in {framework}",
+      "openAction": "Open corrective action",
+      "which": "“{title}”",
+      "actionFramework": "Framework where it is corrected",
+      "choose": "Choose an option",
+      "withdraw": "Withdraw",
+      "withdrawConfirm": "It will be kept as withdrawn and no longer count. Withdraw it?",
+      "withdrawn": "Withdrawn on {date}",
+      "addFinding": "Record a finding",
+      "addFindingHelp": "The auditor decides the kind.",
+      "kind": "Kind",
+      "findingTitle": "What was found",
+      "findingDetail": "Evidence that supports it",
+      "addFindingAction": "Record finding",
+      "conclude": "Finish the audit",
+      "concludeHelp": "It is kept as evidence. The plan and the findings can no longer change; corrective actions carry on.",
+      "finishedOn": "Finish date",
+      "auditorDone": "Who audited",
+      "reportUrl": "Link to the report (https, optional)",
+      "independenceQuestion": "Why they are independent of what they audited",
+      "independenceHelp": "Auditors do not run what they audit.",
+      "independence": "Independence",
+      "conclusion": "Conclusion",
+      "report": "Report",
+      "openReport": "Open the report",
+      "history": "Plan history",
+      "recorded": "Audit planned",
+      "changed": "Changed: {fields}"
+    },
+    "continuity": {
+      "title": "Business continuity",
+      "intro": "What happens if a service stops, how fast it must come back and whether that has been tested. Approvals and tests are kept as evidence.",
+      "loading": "Loading…",
+      "list": "Services",
+      "empty": "No services recorded yet.",
+      "service": "Service",
+      "rto": "Recovery time objective",
+      "rpo": "Longest data loss",
+      "lastTest": "Last test",
+      "never": "None",
+      "status": "Status",
+      "create": "Record a service",
+      "createHelp": "Start with the one that would hurt most if it stopped.",
+      "add": "Record service",
+      "purpose": "What it is for",
+      "impact": "Impact of an interruption",
+      "impactHelp": "How much it hurts as time passes. It cannot go down.",
+      "after": {
+        "impact_4h": "After 4 hours",
+        "impact_1d": "After 1 day",
+        "impact_3d": "After 3 days",
+        "impact_1w": "After 1 week"
+      },
+      "impactAfter": {
+        "impact_4h": "Impact after 4 hours",
+        "impact_1d": "Impact after 1 day",
+        "impact_3d": "Impact after 3 days",
+        "impact_1w": "Impact after 1 week"
+      },
+      "impacts": {
+        "none": "None",
+        "low": "Low",
+        "moderate": "Moderate",
+        "severe": "Severe"
+      },
+      "choose": "Choose an option",
+      "tolerated": "Longest interruption tolerated",
+      "toleratedHelp": "Beyond this the damage is not acceptable.",
+      "rtoHelp": "RTO: how soon it must come back.",
+      "rpoHelp": "RPO: how much recent work may be lost.",
+      "unit": "{field}: unit",
+      "units": {
+        "minute": "minutes",
+        "hour": "hours",
+        "day": "days"
+      },
+      "dependsOn": "What it depends on",
+      "dependsOnHelp": "Systems, suppliers, people and premises.",
+      "plan": "What to do if it stops",
+      "planHelp": "Steps, alternate means and who is told.",
+      "leader": "Who leads the plan",
+      "planUrl": "Link to the plan document (https, optional)",
+      "planDocument": "Plan document",
+      "openPlan": "Open the document",
+      "reviewMonths": "Months between reviews",
+      "testMonths": "Months between tests",
+      "periods": "Frequency",
+      "periodsValue": "Review every {review, plural, one {month} other {# months}}; test every {test, plural, one {month} other {# months}}",
+      "endedOn": "End date",
+      "endedHelp": "Fill it in when the service no longer exists. It is kept and raises no more notices.",
+      "impactFalls": "The impact cannot go down as time passes. Check the four values.",
+      "rtoTooLong": "The recovery time objective cannot be longer than the longest interruption tolerated.",
+      "endedSince": "Ended on {date}",
+      "unapproved": "Not approved",
+      "reviewOverdue": "Review overdue since {date}",
+      "untested": "Not tested",
+      "testOverdue": "Test overdue since {date}",
+      "current": "Up to date",
+      "analysis": "Impact analysis and plan",
+      "edit": "Change",
+      "save": "Save",
+      "cancel": "Cancel",
+      "notRecorded": "Not recorded",
+      "approval": "Approval",
+      "approvalHelp": "If the analysis or the plan changes, it needs a new approval.",
+      "approvedBy": "Approved by {name} on {date}",
+      "nextReview": "Next review: {date}",
+      "changedSinceApproval": "The analysis or the plan has changed since the last approval.",
+      "neverApproved": "Nobody has approved it yet.",
+      "earlierApprovals": "Earlier approvals",
+      "approvedEarlier": "Approved by {name}",
+      "approver": "Who approves it",
+      "approvedOn": "Approval date",
+      "approve": "Record approval",
+      "approveAgain": "Record another approval",
+      "tests": "Tests",
+      "testsHelp": "Each test is compared with the objectives the service had that day.",
+      "nextTest": "Next test: {date}",
+      "noTests": "Not tested yet.",
+      "testLine": "{kind}, {date}",
+      "kinds": {
+        "restore": "Restore of a backup",
+        "switch": "Switch to alternate means",
+        "desk": "Desk exercise"
+      },
+      "outcomes": {
+        "worked": "Worked",
+        "with_problems": "Worked with problems",
+        "failed": "Did not work"
+      },
+      "recoveryLine": "Recovery time: {real} (objective: {goal})",
+      "dataLossLine": "Data loss: {real} (objective: {goal})",
+      "within": "Within the objective",
+      "beyond": "Beyond the objective",
+      "improvementsLine": "What has to improve: {text}",
+      "addTest": "Record a test",
+      "addTestHelp": "Whoever ran the test decides the outcome.",
+      "testDate": "Test date",
+      "kind": "Kind of test",
+      "outcome": "Outcome",
+      "recovery": "Recovery time measured",
+      "recoveryOptional": "Recovery time measured (optional)",
+      "dataLoss": "Data loss measured",
+      "dataLossOptional": "Data loss measured (optional)",
+      "scenario": "What was tested",
+      "improvements": "What has to improve",
+      "improvementsOptional": "What has to improve (optional)",
+      "addTestAction": "Record test",
+      "history": "Change history",
+      "recorded": "Service recorded",
+      "changed": "Changed: {fields}",
+      "objectives": "recovery within {rto}, data loss of up to {rpo}",
+      "testedOn": "tested on {date}: {outcome}",
+      "measuredRecovery": "recovered in {time}",
+      "measuredLoss": "data loss of {time}"
+    },
+    "policy": {
+      "loading": "Loading the policy…",
+      "text": "Text {number}",
+      "textTitle": "Text",
+      "savedBy": "Saved by {who} on {date}",
+      "someone": "someone no longer in the organization",
+      "guidance": "It started from an Atesta template that no qualified person has reviewed yet. Adapt it to how your organization works.",
+      "retired": "Retired on {date}. Reason: {reason}",
+      "pending": "Version {version} is still in force. Text {number} has unapproved changes.",
+      "seeChanges": "See what changes",
+      "hideChanges": "Hide the changes",
+      "changesTitle": "Changes since version {version}",
+      "mineTitle": "What your text changes in the last one saved",
+      "added": "Added",
+      "removed": "Removed",
+      "same": "{count, plural, one {# unchanged line} other {# unchanged lines}}",
+      "noChanges": "There are no differences.",
+      "tooLong": "The texts are too long to compare here. Download them to compare them.",
+      "print": "Print or save as PDF",
+      "download": "Download text",
+      "linked": "This policy lives in a linked document.",
+      "linkedMove": "You can bring its text into Atesta. Earlier approvals are kept.",
+      "blank": "There is no text yet.",
+      "blankReader": "There is no text yet. Someone with permission to contribute writes it.",
+      "write": "Write the text",
+      "edit": "Edit",
+      "gapsTitle": "{count, plural, one {# detail left to fill in} other {# details left to fill in}}",
+      "gapsHelp": "Write each detail once and it goes everywhere in the text. You can save just some of them.",
+      "gapsSave": "Fill in the text",
+      "gapUnnamed": "Unnamed detail",
+      "body": "Policy text",
+      "bodyHelp": "Heading: ## at the start of the line. List: - or 1. Bold: **text**. Detail to fill in: [[name]].",
+      "note": "What you changed (optional)",
+      "previewShow": "Preview",
+      "previewHide": "Keep writing",
+      "save": "Save text",
+      "cancel": "Cancel",
+      "leave": "There are unsaved changes. Leave and lose them?",
+      "saveMine": "Save mine as the next one",
+      "staleHelp": "You have lost nothing. The other person's text is saved and will stay in the history.",
+      "viewing": "You are reading text {number}, which is not the latest.",
+      "backToLatest": "Back to the latest",
+      "approval": "Approval",
+      "approvalGaps": "Fill in the missing details before approving.",
+      "approvalOther": "Only the latest text can be approved.",
+      "approvalExact": "This approves text {number}, exactly as it reads here. If it changes later, this version is kept.",
+      "approvalAdmin": "An administrator approves it.",
+      "current": "The latest text is already approved.",
+      "reviewSame": "Approve again without changes",
+      "approve": "Approve",
+      "versions": "Approved versions",
+      "noVersions": "No version has been approved yet.",
+      "version": "Version {version}",
+      "inForce": "In force",
+      "approvedBy": "Approved by {approver} on {date}. Recorded by {who}.",
+      "see": "Read",
+      "seeWhich": " text {number}",
+      "linkVersion": "Approved as a linked document",
+      "texts": "Saved texts",
+      "controls": "Serves as evidence for",
+      "months": "{count, plural, one {Reviewed every month} other {Reviewed every # months}}",
+      "retire": "Retire the policy",
+      "retireHelp": "It leaves the register, the notices and the dossier. Its text and approvals can still be read. This cannot be undone.",
+      "retireReason": "Reason",
+      "retireConfirm": "Retire",
+      "printVersion": "Version {version}, approved by {approver} on {date}",
+      "printDraft": "Text {number}, not approved",
+      "printHash": "SHA-256: {hash}"
     }
   },
   "trainingLink": {
@@ -1482,14 +1897,24 @@
     },
     "scope": {
       "compliance:read": "Read the compliance status: frameworks, measures and their official text, gaps and due items",
+      "evidence:read": "Read recorded evidence, without downloading the files",
       "incidents:read": "Read incidents and their reporting deadlines",
+      "routines:read": "Read recurring records: policies, training and access reviews, with the accounts reviewed",
+      "reports:read": "Read reports: monthly, statement of applicability, maturity and trend",
+      "scans:read": "Read scans and their findings",
+      "activity:read": "Read the activity: who did what, with their email",
       "evidence:write": "Record evidence",
       "assessment:propose": "Propose self-assessments (a person confirms or rejects them)",
       "routines:write": "Write recurring records: incidents, training and access reviews"
     },
     "scopeShort": {
       "compliance:read": "Read compliance",
+      "evidence:read": "Read evidence",
       "incidents:read": "Read incidents",
+      "routines:read": "Read recurring records",
+      "reports:read": "Read reports",
+      "scans:read": "Read scans",
+      "activity:read": "Read activity",
       "evidence:write": "Record evidence",
       "assessment:propose": "Propose self-assessments",
       "routines:write": "Write recurring records"
@@ -1554,6 +1979,102 @@
         "vulnerability_scan": "Run it when the scan finishes.",
         "log_review": "Run it when the review finishes."
       }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "help": "Atesta tells your systems when something changes. Each notice carries ids only: your system reads the detail with a token.",
+      "off": "Webhooks are not available right now. No notice is sent.",
+      "empty": "No addresses yet. Add one to receive notices.",
+      "docs": "How to receive and verify the notices",
+      "full": "{limit, plural, one {Your organization already has # address, the maximum.} other {Your organization already has # addresses, the maximum.}} Remove one to add another.",
+      "address": "Address",
+      "state": "State",
+      "actions": "Actions",
+      "active": "Active",
+      "failing": "Failing",
+      "paused": "Paused",
+      "since": "Since {date}.",
+      "pausedWhy": {
+        "gone": "The receiver answered that the address no longer exists (410).",
+        "failing": "Notices failed for more than two days. Fix the receiver, then turn it back on."
+      },
+      "allEvents": "Every notice",
+      "rotating": "The previous secret stays valid until {date}.",
+      "test": "Send a test",
+      "testNamed": "Send a test to {name}",
+      "resume": "Turn on",
+      "resumeNamed": "Turn on {name}",
+      "rotate": "Change the secret",
+      "rotateNamed": "Change the secret of {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeAsk": "It stops receiving notices, and pending ones are cancelled.",
+      "removeConfirm": "Remove the address",
+      "cancel": "Cancel",
+      "logOf": "See the log of {name}",
+      "loading": "Loading…",
+      "logEmpty": "Nothing has been sent yet.",
+      "delivery": {
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "attempts": "{count, plural, =0 {no attempts} one {# attempt} other {# attempts}}",
+      "next": "next attempt: {date}",
+      "answered": "HTTP answer {status}",
+      "error": {
+        "address": "the address does not exist or is not public",
+        "connection": "could not connect",
+        "tls": "invalid certificate",
+        "timeout": "no answer in 10 seconds",
+        "http_status": "error answer"
+      },
+      "resend": "Send again",
+      "resendNamed": "Send again: {event}, {date}",
+      "secretTitle": "Signing secret",
+      "secretHelp": "Copy it now: it is not shown again. Your receiver uses it to check that a notice comes from Atesta.",
+      "secretLabel": "Webhook signing secret",
+      "copy": "Copy the secret",
+      "copied": "Secret copied",
+      "create": "New webhook",
+      "createHelp": "Atesta sends a signed POST request to this address.",
+      "name": "Name",
+      "namePlaceholder": "For example, SIEM",
+      "url": "Receiver address",
+      "urlHelp": "HTTPS, port 443, with a public name.",
+      "events": "Tell it when",
+      "every": "Tick all",
+      "eventsRequired": "Choose at least one notice.",
+      "add": "Add the address",
+      "group": {
+        "incidents": "Incidents",
+        "compliance": "Compliance",
+        "evidence": "Evidence",
+        "routines": "Recurring records",
+        "scans": "Scans and connections"
+      },
+      "event": {
+        "incident_created": "An incident is recorded",
+        "incident_updated": "An incident changes: a note, its classification or a notice sent",
+        "incident_closed": "An incident is closed",
+        "measure_assessed": "A measure is assessed",
+        "measure_assigned": "A measure's owner or due date changes",
+        "proposal_created": "An agent proposes a self-assessment",
+        "proposal_decided": "A person confirms or rejects a proposal",
+        "control_reviewed": "A control is reviewed",
+        "evidence_recorded": "Evidence is recorded",
+        "evidence_malware_found": "A file is blocked as possible malware",
+        "policy_approved": "A policy is approved",
+        "access_review_created": "An access review is opened",
+        "access_review_closed": "An access review is closed",
+        "training_created": "A training is opened",
+        "training_closed": "A training is closed",
+        "scan_finished": "A scan finishes",
+        "scan_failed": "A scan fails or is blocked",
+        "connection_problem": "A connection is revoked or has too many permissions",
+        "webhook_test": "Test notice"
+      }
     }
   },
   "dossier": {
@@ -1600,7 +2121,13 @@
       "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}",
       "suppliersDue": "{count, plural, one {# supplier to review} other {# suppliers to review}}",
       "suppliersUnreviewed": "{count, plural, one {# supplier never reviewed} other {# suppliers never reviewed}}",
-      "supplierDocumentsDue": "{count, plural, one {# supplier contract or certificate expired or about to expire} other {# supplier contracts or certificates expired or about to expire}}"
+      "supplierDocumentsDue": "{count, plural, one {# supplier contract or certificate expired or about to expire} other {# supplier contracts or certificates expired or about to expire}}",
+      "auditsDue": "{count, plural, one {# internal audit due} other {# internal audits due}}",
+      "auditFindingsWithoutAction": "{count, plural, one {# audit nonconformity with no corrective action} other {# audit nonconformities with no corrective action}}",
+      "continuityUnapproved": "{count, plural, one {# service with its continuity not approved} other {# services with their continuity not approved}}",
+      "continuityReviewsDue": "{count, plural, one {# continuity review due} other {# continuity reviews due}}",
+      "continuityUntested": "{count, plural, one {# service with no continuity test} other {# services with no continuity test}}",
+      "continuityTestsDue": "{count, plural, one {# continuity test due} other {# continuity tests due}}"
     },
     "applicability": "Statement of applicability",
     "code": "Code",
@@ -1642,12 +2169,19 @@
     "suppliers": "Active suppliers",
     "noSuppliers": "None.",
     "supplierFacts": "criticality: {criticality}",
-    "supplierReviewed": "reviewed on {date}: {outcome}"
+    "supplierReviewed": "reviewed on {date}: {outcome}",
+    "audits": "Internal audits",
+    "noAudits": "None planned or finished in the last year.",
+    "auditConcluded": "finished on {date}; audited by {auditor}",
+    "auditIndependence": "independence: {text}",
+    "continuity": "Business continuity",
+    "noContinuity": "No services recorded."
   },
   "portfolio": {
     "title": "Your organizations",
     "summary": "Portfolio summary",
     "organizations": "{count, plural, one {# organization} other {# organizations}}",
+    "reading": "Reading: {read} of {total, plural, one {#} other {#}}",
     "withOverdue": "{count, plural, one {# with something overdue} other {# with something overdue}}",
     "notStarted": "{count, plural, one {# not started} other {# not started}}",
     "notShown": "{count, plural, one {# more organization not shown} other {# more organizations not shown}}",
@@ -1725,7 +2259,9 @@
       "incidents_closed": "Incidents closed",
       "deadlines_met": "Reporting deadlines met",
       "people_joined": "People who joined",
-      "suppliers_reviewed": "Suppliers reviewed"
+      "suppliers_reviewed": "Suppliers reviewed",
+      "audits_concluded": "Internal audits finished",
+      "continuity_tests": "Continuity tests"
     },
     "status": "Framework status",
     "statusHelp": "This is the current status, not the status at the end of the month.",
@@ -1754,7 +2290,8 @@
     "policies": {
       "overdue": "{count, plural, one {# policy past its review date} other {# policies past their review date}}",
       "unapproved": "{count, plural, one {# policy not approved} other {# policies not approved}}",
-      "calm": "Every policy is approved and up to date."
+      "calm": "Every policy is approved and up to date.",
+      "changed": "{count, plural, one {# policy with unapproved changes} other {# policies with unapproved changes}}"
     },
     "access": {
       "pending": "{count, plural, one {# account to decide} other {# accounts to decide}}",
@@ -1784,6 +2321,20 @@
       "uncovered": "{count, plural, one {# critical supplier with no contract in force} other {# critical suppliers with no contract in force}}",
       "calm": "Every supplier is reviewed and has no expired documents.",
       "calmNone": "There are no active suppliers."
+    },
+    "audits": {
+      "overdue": "{count, plural, one {# audit past its date} other {# audits past their date}}",
+      "unanswered": "{count, plural, one {# nonconformity with no corrective action} other {# nonconformities with no corrective action}}",
+      "calm": "The audits still to be done are on schedule.",
+      "calmNone": "No audits are pending."
+    },
+    "continuity": {
+      "unapproved": "{count, plural, one {# service not approved} other {# services not approved}}",
+      "reviews": "{count, plural, one {# overdue review} other {# overdue reviews}}",
+      "untested": "{count, plural, one {# service not tested} other {# services not tested}}",
+      "tests": "{count, plural, one {# overdue test} other {# overdue tests}}",
+      "calm": "Every service has its plan approved and tested.",
+      "calmNone": "There are no active services."
     }
   },
   "expectedEvidence": {
@@ -2013,14 +2564,49 @@
       "list_measures_api_v1_frameworks__framework_key__measures_get": "A framework's measures: code, titles, Atesta's applicability proposal, the latest self-assessment, the due date and the pending proposal, if any.",
       "read_measure_api_v1_frameworks__framework_key__measures__code__get": "One measure with its official text and citation (source, section, source SHA-256 and catalog version), the evidence usually asked for, and the common controls it maps to.",
       "list_gaps_api_v1_gaps_get": "Measures not assessed, not implemented or partially implemented, per framework.",
-      "list_due_api_v1_due_get": "What falls due: policy reviews, overdue access reviews, unclosed training, incident reporting deadlines, and supplier reviews, contracts and certificates.",
+      "list_due_api_v1_due_get": "What falls due: policy reviews, overdue access reviews, unclosed training, incident reporting deadlines, supplier reviews, contracts and certificates, internal audits, findings with no corrective action, and continuity plans to approve, review or test.",
       "list_incidents_api_v1_incidents_get": "Open incidents with their reporting deadlines.",
       "read_incident_api_v1_incidents__incident_id__get": "One incident with its updates and reporting deadlines.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Proposes a self-assessment of a measure, with its reason. It stays pending and changes nothing until a person confirms it in the app.",
       "create_incident_api_v1_incidents_post": "Records an incident.",
       "update_incident_api_v1_incidents__incident_id__updates_post": "Adds a note to an incident, marks a notice as sent, records when it was classified as significant, or closes it.",
       "create_campaign_api_v1_training_campaigns_post": "Starts a training campaign. The response includes, once, the link people use to confirm they read the material.",
-      "create_access_review_api_v1_access_reviews_post": "Starts an access review with its accounts. Deciding and closing the review happen in the app."
+      "create_access_review_api_v1_access_reviews_post": "Starts an access review with its accounts. Deciding and closing the review happen in the app.",
+      "read_evidence_api_v1_controls__control_key__evidence_pages__page__get": "The evidence of a common control, 50 a page, latest first: statement, source and details of its files, without their content.",
+      "list_access_reviews_api_v1_access_reviews_get": "The access reviews, with their counts.",
+      "read_access_review_api_v1_access_reviews__review_id__get": "One access review with its accounts and what was decided on each, so unneeded access can be removed.",
+      "list_policies_api_v1_policies_get": "The policies, their latest approval and their review date.",
+      "list_campaigns_api_v1_training_campaigns_get": "The training campaigns and how many people confirmed. It does not include their names.",
+      "read_monthly_report_api_v1_reports_monthly__month__get": "The monthly management report. The month is written YYYY-MM.",
+      "read_applicability_api_v1_frameworks__framework_key__applicability_get": "The statement of applicability: which measures apply, why, and their state.",
+      "read_maturity_api_v1_frameworks__framework_key__maturity_get": "The maturity levels of the measures, in the frameworks that define them.",
+      "read_history_api_v1_frameworks__framework_key__history_get": "How a framework's readiness has changed over time.",
+      "latest_scans_api_v1_scans_get": "The latest scans, with their state and counts.",
+      "read_scan_api_v1_scans__scan_id__get": "One scan.",
+      "read_findings_api_v1_scans__scan_id__findings_pages__page__get": "A scan's findings, 100 a page.",
+      "latest_activity_api_v1_activity_get": "The latest 100 actions, latest first.",
+      "activity_after_api_v1_activity_after__event_id__get": "Up to 100 actions after one you already have, oldest first. Repeat with the last one received to follow the activity without gaps. Actions appear here 30 seconds after they happen.",
+      "activity_before_api_v1_activity_before__event_id__get": "Up to 100 actions before one, latest first, to go back in time."
+    },
+    "contract": {
+      "title": "Versions and contract",
+      "file": "The full contract of these routes and the webhooks, in OpenAPI 3.1. Use it to generate a client in your language:",
+      "download": "Download atesta-v1.json",
+      "adds": "The version is in the path. Within v1, Atesta only adds: routes, optional request fields, new fields and values in responses, notices and error codes. Your client must ignore what it does not know.",
+      "breaks": "Removing or renaming something, changing a type, requiring a field or asking for another permission goes into a new version or a new route. The old one keeps working for at least 12 months after the announcement, unless security or the law requires retiring it sooner.",
+      "retired": "A route announced for retirement says so in every response with the Deprecation and Sunset headers; Sunset holds the final date. There is none today."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "intro": "In Integrations, an administrator adds an HTTPS address and chooses the notices. Atesta sends a POST with ids, never names, titles or text; the detail is read with a token that has the permission.",
+      "body": "Example of a notice",
+      "verify": "Check the signature before trusting a notice. It follows the Standard Webhooks specification, so its libraries work. In Python, with nothing to install:",
+      "verifyLabel": "Check the signature in Python",
+      "answer": "Answer with a 2xx code in under 10 seconds and do the work afterwards. A redirect counts as an error.",
+      "retries": "If it fails, Atesta tries 9 times over a little more than two days. A notice can arrive twice or out of order: use webhook-id to discard repeats.",
+      "paused": "An address that answers 410, or fails for more than two days, is paused, and Atesta emails the administrators.",
+      "type": "Notice",
+      "when": "When it is sent"
     }
   },
   "mcpGuide": {
@@ -2321,13 +2907,17 @@
         "name": "Incident reporting deadlines",
         "help": "When a deadline starts, such as the NIS2 24-hour early warning, 6 hours before it is due, and if it is missed."
       },
+      "control_worsened": {
+        "name": "Controls that get worse",
+        "help": "When a control that passed its check no longer does in a scan."
+      },
       "scan_problem": {
         "name": "Failed or blocked scans",
         "help": "Automated evidence stops refreshing until it is fixed."
       },
       "due_digest": {
         "name": "Upcoming due dates",
-        "help": "A daily digest when something is due in 30, 7 or 1 day: control reviews, policies, access reviews, suppliers and assigned measures."
+        "help": "A daily digest when something is due in 30, 7 or 1 day: control reviews, policies, access reviews, suppliers, internal audits, continuity and assigned measures."
       },
       "weekly_summary": {
         "name": "Weekly summary",
@@ -2410,6 +3000,7 @@
   "consultoras": {
     "title": "The ENS for several clients, <hl>from one account</hl>",
     "sub": "For consultancies and IT teams preparing the ENS for several companies: you sign in with one user, each client is a separate organization, and the portfolio shows which client has overdue work.",
+    "example": "See a sample portfolio",
     "how": "How work with several clients runs",
     "p1": {
       "title": "Each client, isolated",
@@ -2539,6 +3130,108 @@
     "openPolicies": "See the policies",
     "another": "Read another document",
     "otherKind": "Is it something else? Read it as:",
-    "names": "The document names “{name}”."
+    "names": "The document names “{name}”.",
+    "writtenHere": "“{title}” is written in Atesta and is approved on its own page, on its text.",
+    "openPolicy": "Open the policy"
+  },
+  "crosswalk": {
+    "title": "If you already work with {name}",
+    "intro": "An official guide relates each measure to {name}. Filter the measures by what you already have prepared. It is guidance: it does not fill in your self-assessment or change any score.",
+    "closed": "Your plan does not open {name}, so you only see the identifiers.",
+    "filter": "Filter by relation to {name}",
+    "levels": {
+      "analogous": "Analogous",
+      "partial": "Partly analogous",
+      "none": "No counterpart"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "What {name} asks for in these references is comparable. Still check the requirements of this measure.",
+      "partial": "{name} prepares part of it. Review what this measure requires that your references do not cover.",
+      "none": "{name} does not cover this measure. Treat it as new work, even if there are nearby references."
+    },
+    "main": "main",
+    "unrecorded": "Not recorded",
+    "about": "Origin and limits",
+    "candidate": "Relation transcribed by Atesta from the cited guide. Awaiting qualified review.",
+    "reviewed": "Relation transcribed by Atesta from the cited guide and reviewed by {name} on {date}.",
+    "source": "Source"
+  },
+  "signIn": {
+    "title": "Sign in to Atesta",
+    "loading": "Loading…",
+    "microsoft": "Continue with Microsoft",
+    "google": "Continue with Google",
+    "email": "Continue with email and password",
+    "same": "Always use the same method: each one opens a different account, even when the email is the same.",
+    "refused": {
+      "cancelled": "You cancelled the sign-in. Choose how you want to sign in.",
+      "mfa_required": "Your provider did not confirm a second factor, and Atesta requires one. Turn it on in your Microsoft or Google account and try again, or sign in with email and password.",
+      "email_unverified": "Your provider does not confirm that this email is yours. Ask whoever manages your account to verify the domain, or sign in with email and password.",
+      "work_account_required": "Personal Microsoft accounts cannot sign in. Use your company's, or sign in with email and password.",
+      "unavailable": "We could not reach your provider. Wait a moment and try again.",
+      "failed": "We could not complete the sign-in. Try again."
+    }
+  },
+  "import": {
+    "title": "Import from Excel",
+    "register": "Import your self-assessment",
+    "suppliers": "Import suppliers",
+    "intro": "Bring what you already have in Excel or CSV. Before anything is saved you will see, row by row, what is added and what changes.",
+    "readOnly": "Your role in the organization does not allow importing data.",
+    "chooseTitle": "Choose the file",
+    "file": "Excel or CSV file",
+    "fileHelp": "Your own sheet works: there is no format to copy it into. Up to {size} and {rows, number} rows, as .xlsx or .csv. Atesta does not keep the file.",
+    "template": "Download the template with what is already in Atesta",
+    "reading": "Reading the file…",
+    "understoodTitle": "What we understood",
+    "understood": "Sheet “{sheet}”, with the headings in row {row}. We recognise {matched} of {total, plural, one {# column} other {# columns}}.",
+    "keyMissing": "We do not know which column holds “{field}”. Choose it and update the preview.",
+    "adjust": "Adjust the sheet and the columns",
+    "sheet": "Sheet",
+    "headerRow": "Row with the headings",
+    "noColumn": "Not in the file",
+    "columnOption": "{letter}: {title}",
+    "untitled": "no heading, for example “{sample}”",
+    "unknownTitle": "Tell us what these values mean",
+    "unknown": "“{value}” in {field} ({count, plural, one {# row} other {# rows}})",
+    "chooseMeaning": "Choose a value",
+    "ignore": "Leave empty",
+    "missingTitle": "Complete what the file does not have",
+    "missingHelp": "Used only in the empty cells of new rows.",
+    "missing": "{field} (missing in {count, plural, one {# row} other {# rows}})",
+    "given": "{field}",
+    "update": "Update the preview",
+    "stale": "You changed something. Update the preview before importing.",
+    "reviewTitle": "Review before importing",
+    "nothing": "There is nothing to import in this file.",
+    "same": "{count, plural, one {# row is already the same in Atesta.} other {# rows are already the same in Atesta.}}",
+    "skipped": "{count, plural, one {# row has nothing to import.} other {# rows have nothing to import.}}",
+    "newTitle": "New",
+    "changeTitle": "Change something you already have",
+    "errorTitle": "Cannot be imported",
+    "newHelp": "The ones you leave ticked are added.",
+    "changeHelp": "Tick only the ones you want to replace. The earlier version stays in the history.",
+    "errorHelp": "Answer above what Atesta does not understand, or correct them in your file and upload it again. What you have already imported will show as equal.",
+    "all": "Tick all",
+    "include": "Import row {row}: {title}",
+    "row": "Row",
+    "item": "Item",
+    "detail": "Data",
+    "problem": "What is wrong",
+    "added": "{field}: {after}",
+    "changed": "{field}: {before} → {after}",
+    "empty": "empty",
+    "showAll": "{count, plural, other {Show all # rows}}",
+    "submit": "{count, plural, =0 {Import} one {Import # row} other {Import # rows}}",
+    "importing": "Importing…",
+    "effect": "{added, plural, =0 {None new} one {# new} other {# new}} and {changed, plural, =0 {no changes} one {# change} other {# changes}}.",
+    "doneTitle": "Import finished",
+    "done": "{added, plural, =0 {No row was added} one {# row was added} other {# rows were added}} and {changed, plural, =0 {none changed} one {# changed} other {# changed}}.",
+    "leftErrors": "{count, plural, one {# row with errors was not imported.} other {# rows with errors were not imported.}}",
+    "backRegister": "See the self-assessment",
+    "backSuppliers": "See the suppliers",
+    "another": "Import another file",
+    "reload": "Check the file again"
   }
 }

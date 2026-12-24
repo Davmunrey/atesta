@@ -24,7 +24,7 @@ from atesta_api.modules.notifications.texts import MADRID, day, madrid_day, text
 from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
-DAILY_TASK = "notify_daily"
+DAILY_TASK = "atesta:notify_daily"
 RETRY_TASK = "atesta:retry_daily_mail"  # the worker's namespaced name; a worker test pins it
 QUEUE = "notifications"
 SEND_HOUR = 8  # Europe/Madrid
@@ -38,6 +38,9 @@ type DueKind = Literal[
     "assignment",
     "supplier_review",
     "supplier_document",
+    "internal_audit",
+    "continuity_review",
+    "continuity_test",
     "corrective_action",
 ]
 

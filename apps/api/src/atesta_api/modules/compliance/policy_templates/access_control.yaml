@@ -1,0 +1,92 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: access_control
+order: 3
+review_months: 12
+reviewed_by: null
+controls: [ctl.access_review, ctl.user_authentication]
+es:
+  title: Política de control de acceso
+  purpose: Cómo se conceden, protegen, revisan y retiran los accesos a los sistemas.
+  body: |
+    ## Objetivo
+
+    Que cada persona acceda a lo que necesita para su trabajo, y a nada más, y que siempre se sepa quién ha hecho qué.
+
+    ## Alcance
+
+    Se aplica a todas las cuentas y sistemas de {{organization}}, también a los servicios en la nube y a las cuentas de proveedores.
+
+    ## Concesión de accesos
+
+    - El responsable de la persona pide el acceso y el responsable del servicio lo aprueba. La petición queda registrada en [[Dónde se registran las peticiones de acceso]].
+    - Cada cuenta es personal. Las cuentas compartidas solo se admiten si no hay alternativa, con un responsable nombrado y por escrito.
+    - Nadie aprueba su propio acceso ni acumula funciones que deban controlarse entre sí.
+
+    ## Autenticación
+
+    - El segundo factor es obligatorio para todas las personas que acceden desde internet y para todas las cuentas con privilegios.
+    - Las contraseñas son largas, distintas en cada servicio y se guardan en el gestor aprobado: [[Gestor de contraseñas aprobado]].
+    - Una contraseña se cambia de inmediato si puede haberse filtrado.
+
+    ## Cuentas con privilegios
+
+    - Quien administra un sistema usa una cuenta distinta de la de su trabajo diario.
+    - Hay el menor número posible de administradores y todos figuran en una lista actualizada.
+    - Las credenciales de emergencia se guardan bajo custodia y cada uso se justifica.
+
+    ## Revisión y retirada
+
+    - Los accesos se revisan cada [[Meses entre revisiones de accesos]] meses. Los que ya no hacen falta se retiran.
+    - Al cambiar de puesto se retiran los accesos anteriores antes de conceder los nuevos.
+    - Al terminar la relación, todos los accesos se cierran el mismo día.
+
+    ## Terceros
+
+    Los accesos de proveedores tienen fecha de fin, se limitan a lo contratado y se registran.
+
+    ## Responsabilidades y excepciones
+
+    [[Responsable de seguridad]] mantiene esta política. Las excepciones se aprueban por escrito, con motivo, medida alternativa y fecha de fin.
+en:
+  title: Access control policy
+  purpose: How access to systems is granted, protected, reviewed and removed.
+  body: |
+    ## Purpose
+
+    Each person can reach what their work needs, and nothing else, and it is always known who did what.
+
+    ## Scope
+
+    It applies to every account and system of {{organization}}, cloud services and supplier accounts included.
+
+    ## Granting access
+
+    - The person's manager requests the access and the service owner approves it. The request is recorded in [[Where access requests are recorded]].
+    - Every account is personal. Shared accounts are accepted only when there is no alternative, with a named owner and in writing.
+    - Nobody approves their own access or combines duties that should check each other.
+
+    ## Authentication
+
+    - A second factor is mandatory for everyone who signs in from the internet and for every privileged account.
+    - Passwords are long, different for each service and kept in the approved manager: [[Approved password manager]].
+    - A password is changed at once if it may have leaked.
+
+    ## Privileged accounts
+
+    - Whoever administers a system uses an account separate from their daily one.
+    - There are as few administrators as possible, and all are on an up-to-date list.
+    - Emergency credentials are kept in custody and each use is justified.
+
+    ## Review and removal
+
+    - Access is reviewed every [[Months between access reviews]] months. What is no longer needed is removed.
+    - When someone changes role, their former access is removed before the new one is granted.
+    - When the relationship ends, all access is closed the same day.
+
+    ## Third parties
+
+    Supplier access has an end date, is limited to what was contracted and is recorded.
+
+    ## Responsibilities and exceptions
+
+    [[Security officer]] maintains this policy. Exceptions are approved in writing, with a reason, an alternative measure and an end date.

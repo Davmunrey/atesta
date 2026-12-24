@@ -323,3 +323,16 @@ amendment be written as accepted.
 - **Why not grant the defer path:** Procrastinate's tables hold every job's arguments across
   all organizations; the outbox holds only what the operator itself queued, and the operator
   cannot read even that.
+
+## Amendment 13 (proposed 2026-12-24, ADR-018, api-integrators spec, issues 579 and 580)
+
+Status: proposed. Accepting it is the owner's decision.
+
+- **Keys may read more.** Amendment 6 named two read scopes. Five join them: `evidence:read`,
+  `routines:read`, `reports:read`, `scans:read` and `activity:read`. How a key enters its
+  organization, and what it can see there, does not change.
+- **New tenant tables, standard policy only:**
+  - `webhook_endpoints`: SELECT, INSERT and UPDATE. It holds no secret;
+  - `webhook_deliveries`: SELECT, INSERT and UPDATE. Ids, times and states, no customer content.
+- **No new named policy, setting or context reason.** The worker delivers in the organization's
+  context, with the reason `job`, and its job arguments are ids.

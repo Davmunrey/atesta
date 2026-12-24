@@ -1,9 +1,13 @@
 """Worker app wiring: ids-only job arguments, TLS settings, org context entry."""
 
+import ast
 import datetime
 import logging
+import sys
 import uuid
+from pathlib import Path
 
+import atesta_api.main
 import pytest
 from atesta_api.modules.notifications.api import RETRY_TASK
 from atesta_api.modules.scanning.api import (
@@ -34,6 +38,28 @@ def test_real_jobs_take_ids_only() -> None:
     assert RETRY_TASK in app.tasks
     assert {SNAPSHOT_TASK, RESCORE_TASK, RUN_TASK, INGEST_TASK, SCHEDULE_TASK} <= set(app.tasks)
     assert non_id_parameters(make_blueprint().tasks.values()) == []
+
+
+def test_every_job_the_api_queues_is_one_the_worker_registers() -> None:
+    """Issue 589: a job queued under another name ends in TaskNotFound and nobody is told. Every
+    `defer` and `defer_retry` call in the API is read, so a new one is checked too."""
+    source = Path(atesta_api.__file__).parent
+    queued: dict[str, str] = {}
+    for path in source.rglob("*.py"):
+        calls = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.Call)]
+        named = [
+            c.args[1] for c in calls if getattr(c.func, "id", None) in ("defer", "defer_retry")
+        ]
+        if named:
+            parts = path.relative_to(source.parent).with_suffix("").parts
+            module = sys.modules[".".join(parts)]  # atesta_api.main loads them all
+            for name in named:
+                assert isinstance(name, ast.Name), f"{path}: name the job with a constant"
+                if name.id == "task":  # defer_retry's own parameter; its callers are read too
+                    continue
+                queued[getattr(module, name.id)] = str(path)
+    assert len(queued) >= 9
+    assert queued.keys() - build_app(URL, "disable").tasks.keys() == set()
 
 
 def test_non_id_arguments_are_refused() -> None:

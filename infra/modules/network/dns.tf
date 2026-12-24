@@ -23,6 +23,7 @@ locals {
     "graph.microsoft.com",
     "management.azure.com",
     "oauth2.googleapis.com",
+    "www.googleapis.com",
     "admin.googleapis.com",
     "cloudidentity.googleapis.com",
   ]

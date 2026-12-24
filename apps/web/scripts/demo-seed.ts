@@ -22,7 +22,7 @@ async function call(api: APIRequestContext, method: "GET" | "POST", path: string
 // The same override the Playwright configs read, for machines with their own Chromium.
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const page = await (await browser.newContext()).newPage();
-await page.goto(`${base}/app`);
+await page.goto(`${base}/auth/login?via=email&return_to=/app`);
 await page.locator("input[name=email]").fill(demo.owner);
 await page.locator("input[name=code]").fill("123456");
 await page.getByRole("button").click();
@@ -87,6 +87,22 @@ for (const s of demo.suppliers) {
     await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
   }
   if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
+}
+
+for (const a of demo.audits) {
+  const audit = await call(api, "POST", `${o}/internal-audits`, { ...a.plan, planned_on: daysFromNow(a.planned_in_days), frameworks: [FRAMEWORK] });
+  const url = `${o}/internal-audits/${audit.id}`;
+  for (const { action_in_days, ...finding } of a.findings) {
+    const { findings } = await call(api, "POST", `${url}/findings`, finding);
+    if (action_in_days) await call(api, "POST", `${url}/findings/${findings.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+  }
+  if (a.report) await call(api, "POST", `${url}/conclude`, { ...a.report, finished_on: today });
+}
+
+for (const c of demo.continuity) {
+  const service = await call(api, "POST", `${o}/continuity`, c.service);
+  if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
+  for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
 }
 
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn

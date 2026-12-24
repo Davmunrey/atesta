@@ -1,4 +1,5 @@
-"use client";
+"use client";import { useSpan } from "./duration";
+
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
@@ -62,6 +63,9 @@ function Summary({ d }: { d: Dossier }) {
     ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
     ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
     ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
+    ["auditsDue", r.audits_due], ["auditFindingsWithoutAction", r.audit_findings_without_action],
+    ["continuityUnapproved", r.continuity_unapproved], ["continuityReviewsDue", r.continuity_reviews_due],
+    ["continuityUntested", r.continuity_untested], ["continuityTestsDue", r.continuity_tests_due],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>
@@ -93,7 +97,7 @@ function Applicability({ d }: { d: Dossier }) {
   const s = useTranslations("register.states");
   return <section className="dossier-section" aria-labelledby="dossier-soa">
     <h2 id="dossier-soa">{t("applicability")}</h2>
-    <div className="table-region" role="region" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
+    <div className="table-region" role="group" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("code")}</th><th scope="col">{t("measure")}</th><th scope="col">{t("decision")}</th><th scope="col">{t("implementation")}</th><th scope="col">{t("justification")}</th></tr></thead>
       <tbody>{d.applicability.map((row) => <tr key={row.code}>
         <td data-label={t("code")} className="font-mono">{row.code}</td><td data-label={t("measure")} lang="es">{row.title_es}</td>
@@ -144,7 +148,10 @@ function Routines({ d }: { d: Dossier }) {
   const format = useFormatter();
   const day = (v: string) => format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle: "medium", ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
   const s = useTranslations("routines.suppliers");
-  const { policies, access_reviews, trainings, incidents, suppliers } = d.routines;
+  const a = useTranslations("routines.audits");
+  const c = useTranslations("routines.continuity");
+  const span = useSpan();
+  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -166,5 +173,18 @@ function Routines({ d }: { d: Dossier }) {
       {x.expired > 0 ? <> · {s("expiredCount", { count: x.expired })}</> : null} · {x.last_review
         ? t("supplierReviewed", { date: day(x.last_review.reviewed_on), outcome: s(`outcomes.${x.last_review.outcome}`) }) : s("unreviewed")}
       {x.next_review_on ? <> · {t("nextReview", { date: day(x.next_review_on) })}</> : null}</li>)}</ul>}
+    <h3>{t("audits")}</h3>
+    {audits.length === 0 ? <p className="text-muted">{t("noAudits")}</p> : <ul className="dossier-list">{audits.map((x) => <li key={x.id}>
+      <strong>{x.title}</strong> ({x.scope}): {x.report ? <>{t("auditConcluded", { date: day(x.report.finished_on), auditor: x.report.auditor })} · {t("auditIndependence", { text: x.report.independence })}
+        {" · "}{a("findingCounts", { major: x.major, minor: x.minor, observations: x.observations })}
+        {x.without_action > 0 ? <> · {a("withoutAction", { count: x.without_action })}</> : null}
+        <span className="block typed-lines">{x.report.conclusion}</span></> : a("plannedFor", { date: day(x.planned_on) })}</li>)}</ul>}
+    <h3>{t("continuity")}</h3>
+    {continuity.length === 0 ? <p className="text-muted">{t("noContinuity")}</p> : <ul className="dossier-list">{continuity.map((x) => <li key={x.id}>
+      <strong>{x.name}</strong> ({x.purpose}): {c("objectives", { rto: span(x.rto_minutes), rpo: span(x.rpo_minutes) })} · {x.approval
+        ? c("approvedBy", { name: x.approval.approver_name, date: day(x.approval.approved_on) }) : c("unapproved")}
+      {" · "}{x.last_test ? <>{c("testedOn", { date: day(x.last_test.tested_on), outcome: c(`outcomes.${x.last_test.outcome}`) })}
+        {x.last_test.recovery_minutes !== null ? <> · {c("measuredRecovery", { time: span(x.last_test.recovery_minutes) })}</> : null}
+        {x.last_test.data_loss_minutes !== null ? <> · {c("measuredLoss", { time: span(x.last_test.data_loss_minutes) })}</> : null}</> : c("untested")}</li>)}</ul>}
   </section>;
 }

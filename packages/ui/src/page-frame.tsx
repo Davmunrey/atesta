@@ -16,7 +16,8 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
   </nav>;
 }
 
-/** Breadcrumbs and the page header every console page starts with (console-shell spec). */
+/** Breadcrumbs and the page header every console page starts with (console-shell spec);
+ *  the shell names the tab after its heading. */
 export function PageHeader({ crumbs = [], title, description, actions }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
   return <div className="page-header">
     {crumbs.length > 0 ? <Breadcrumbs crumbs={crumbs} /> : null}

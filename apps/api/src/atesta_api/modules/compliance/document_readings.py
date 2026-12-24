@@ -20,7 +20,7 @@ from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.compliance.models import Control, SupplierVersion
-from atesta_api.modules.compliance.routines import POLICY_CONTROL
+from atesta_api.modules.compliance.policies import POLICY_CONTROL
 from atesta_api.modules.compliance.suppliers import SUPPLIER_CONTROL, Term
 from atesta_api.modules.identity.api import Member, Role, organization_profile, require_role
 from atesta_api.platform.audit import record

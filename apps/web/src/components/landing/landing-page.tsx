@@ -1,58 +1,69 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { AssistantLauncher } from "@/components/assistant/launcher";
-import { BrandMark } from "@atesta/ui/brand-mark";
 import { FrameworkMappingTable } from "@/components/framework-mapping";
 import { PAGES } from "@/components/public/site-map";
 import { legalEntity } from "@/content/legal-entity";
 import type { LandingCatalog } from "@/lib/catalog/landing";
-import { MeasureView } from "./moment-views";
-import { PinnedSteps } from "./pinned-steps";
+import { IncidentView, RecordsView } from "./moment-views";
+import { Story } from "./story";
+import { CATEGORIES, type CategoryIndex } from "./story-parts";
+import { SampleLabelled } from "./view-frame";
+
+const QUESTIONS = ["certify", "category", "decide", "connect", "review", "cost", "today"] as const;
 
 /**
- * The public landing (landing-legal spec L1-L7; amendment A4, issue 393): the story told once. The
- * hero shows one ENS measure as the console shows it, its official text read from the catalog; the
- * steps carry the product views; one mapping table stands for the other frameworks.
+ * The public landing (landing-legal spec; amendment A6, issue 588): the story of the 73 measures,
+ * then what keeps the record alive between audits, the other frameworks, the doubts a buyer has
+ * before writing, and the request. The request carries the category the visitor picked.
  */
 export function LandingPage({ catalog }: { catalog: LandingCatalog }) {
   const t = useTranslations("landing");
-  const mail = `mailto:${legalEntity.email}`;
+  const [category, setCategory] = useState<CategoryIndex | null>(null);
+  const subject = category === null ? t("mail.subject") : t("mail.subjectCategory", { category: CATEGORIES[category] });
+  const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(subject)}`;
   return (
-    <main id="content" tabIndex={-1} className="landing">
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-hero-copy">
-          <h1 id="landing-title" className="landing-title">{t.rich("headline", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
+    <main id="content" tabIndex={-1} className="landing landing-story">
+      <Story catalog={catalog} category={category ?? 1} onCategory={setCategory} mail={mail} />
+
+      <section className="landing-band landing-cycle" aria-labelledby="cycle-title">
+        <div className="landing-band-copy">
+          <h2 id="cycle-title" className="landing-h2">{t("cycle.title")}</h2>
           <div>
-            <p className="landing-sub">{t("sub")}</p>
-            <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="#how-title" className="landing-signin">{t("more")}</a></div>
+            <p className="landing-statement">{t("cycle.body")}</p>
+            <p className="story-source"><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#a3-3">{t("cycle.source")}</a> <span className="story-sample">{t("sample")}</span></p>
           </div>
         </div>
-        <MeasureView measure={catalog.measure} />
+        <SampleLabelled.Provider value><div className="landing-cycle-views"><RecordsView /><IncidentView /></div></SampleLabelled.Provider>
       </section>
-
-      <section className="landing-band landing-split" aria-labelledby="problem-title">
-        <h2 id="problem-title" className="landing-h2">{t("problem.title")}</h2>
-        <p className="landing-statement">{t("problem.body")}</p>
-      </section>
-
-      <PinnedSteps />
 
       <section className="landing-band landing-split" aria-labelledby="frameworks-title">
         <div className="landing-band-copy">
           <h2 id="frameworks-title" className="landing-h2">{t("frameworks.title")}</h2>
           <p className="landing-statement">{t("frameworks.body")}</p>
+          <p className="landing-consultancies">{t("frameworks.consultancies")}{PAGES.consultoras
+            ? <> <a href="/consultoras">{t("frameworks.consultanciesLink")}</a></> : null}</p>
         </div>
         <FrameworkMappingTable mapping={catalog.mapping} />
-        <p className="landing-consultancies">{t("frameworks.consultancies")}{PAGES.consultoras
-          ? <> <a href="/consultoras" className="landing-signin">{t("frameworks.consultanciesLink")}</a></> : null}</p>
       </section>
 
-      <section className="landing-close" aria-labelledby="landing-close">
-        <BrandMark className="landing-close-seal" />
+      <section className="landing-band landing-split" aria-labelledby="questions-title">
+        <h2 id="questions-title" className="landing-h2">{t("questions.title")}</h2>
+        <div className="landing-questions">{QUESTIONS.map((key) => <details key={key}>
+          <summary>{t(`questions.${key}.q`)}</summary>
+          <p>{t(`questions.${key}.a`)}</p>
+        </details>)}</div>
+      </section>
+
+      <section className="landing-close landing-close-accent" aria-labelledby="landing-close">
         <h2 id="landing-close" className="landing-close-title">{t("close.title")}</h2>
-        <p className="landing-close-body">{t("close.body")}</p>
-        <a href={mail} className="landing-cta landing-cta-ink">{t("requestAccess")}</a>
+        <div>
+          <p className="landing-close-body">{t("close.body")}</p>
+          <a href={mail} className="landing-cta">{t("requestAccess")}</a>
+          <p className="landing-close-mail">{legalEntity.email}</p>
+        </div>
       </section>
       <AssistantLauncher surface="landing" />
     </main>

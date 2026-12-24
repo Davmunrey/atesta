@@ -20,7 +20,7 @@ export function monthsUpTo(latest: string, count = MONTHS_BACK): string[] {
 }
 
 const DONE = ["measures_assessed", "assessments_reviewed", "evidence_by_people", "evidence_by_tools", "policies_approved",
-  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "people_joined"] as const;
+  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "audits_concluded", "continuity_tests", "people_joined"] as const;
 
 /** The monthly report for management (management-report spec): printable, counts only. */
 export function ReportView({ org, initialMonth }: { org: Membership; initialMonth: string }) {
@@ -71,7 +71,7 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
       <h2 id="report-status">{t("status")}</h2>
       <p className="text-sm text-muted">{t("statusHelp")}</p>
       {report.frameworks.length === 0 ? <p className="text-muted">{t("noFrameworks")}</p>
-        : <div className="table-region" role="region" aria-label={t("status")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("status")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("assessed")}</th><th scope="col">{t("implemented")}</th><th scope="col">{t("overdue")}</th><th scope="col">{t("review")}</th></tr></thead>
           <tbody>{report.frameworks.map((f) => <tr key={f.key}>
             <td data-label={t("framework")}>{f.name}</td><td data-label={t("assessed")} className="tabular-nums">{t("ofTotal", { done: f.assessed, total: f.total })}</td>
@@ -88,7 +88,9 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
           const text = i.kind === "incident_clock" && i.clock && i.due_at
             ? due("incident_clock", { clock: english ? i.clock.en : i.clock.es, framework: i.clock.framework, title: i.title,
               when: due(i.overdue ? "clockOverdue" : "clockRunning", { time: format.dateTime(new Date(i.due_at), { dateStyle: "medium", timeStyle: "short" }) }) })
-            : due(i.kind as "policy_review", { title: i.title, date });
+            : i.kind === "control_worsened"
+              ? due("control_worsened", { title: english ? i.title_en ?? i.title : i.title, date: i.detected_on ? format.dateTime(new Date(`${i.detected_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "" })
+              : due(i.kind as "policy_review", { title: i.title, date });
           return <li key={`${i.kind}:${i.item_id ?? i.id}:${i.clock?.en ?? ""}`} data-severity={i.overdue ? "overdue" : undefined}>{text}</li>;
         })}</ul>}
     </section>

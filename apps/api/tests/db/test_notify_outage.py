@@ -98,7 +98,7 @@ def test_an_alert_goes_out_once_mail_is_back_and_once_to_each_person(
     assert (flaky.sent, statuses(superuser, org)) == ([], ["queued", "queued"])
     job()  # still down: one retry waits, never two
     [(task, minutes)] = retries(superuser, org)
-    assert task == "notify_event" and 4 < minutes <= 5
+    assert task == "atesta:notify_event" and 4 < minutes <= 5
     flaky.down = False
     job()
     job()
@@ -156,7 +156,7 @@ def test_a_clock_met_during_the_outage_sends_nothing_late(
     with in_org(db_commit, org) as session:
         send_clock_notices(session, uuid.UUID(org), running, now=datetime.now(UTC))
         session.commit()
-    assert [task for task, _ in retries(superuser, org)] == ["notify_clock"]
+    assert [task for task, _ in retries(superuser, org)] == ["atesta:notify_clock"]
     flaky.down = False
     with in_org(db_commit, org) as session:
         send_clock_notices(session, uuid.UUID(org), met, now=datetime.now(UTC))

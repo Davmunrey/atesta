@@ -9,7 +9,8 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from starlette.types import ASGIApp
 
-from atesta_api.modules.identity.activity import can_contribute, is_member, person
+from atesta_api.modules.identity.activity import can_contribute, current_emails, is_member, person
+from atesta_api.modules.identity.activity_feed import feed_router
 from atesta_api.modules.identity.agent_oauth import (
     METADATA_PATH,
     AgentOAuth,
@@ -27,6 +28,7 @@ from atesta_api.modules.identity.api_tokens import (
     key_router,
     require_scope,
     token_labels,
+    via,
 )
 from atesta_api.modules.identity.bff import (
     SessionCrypto,
@@ -47,6 +49,8 @@ from atesta_api.modules.identity.cognito import (
     TokenVerifier,
     jwks_fetcher,
 )
+from atesta_api.modules.identity.company_routes import router as company_router
+from atesta_api.modules.identity.company_sign_in import company_sign_ins
 from atesta_api.modules.identity.context import (
     ContextReason,
     ensure_dev_organization,
@@ -132,6 +136,7 @@ def wire_identity(app: FastAPI, client: httpx.Client) -> None:
     app.state.web_origin = web_origin
     app.state.session_crypto = SessionCrypto(base64.b64decode(os.environ["ATESTA_SESSION_KEY"]))
     app.state.oauth = CognitoOAuth(settings, client, verifier, web_origin)
+    app.state.company_sign_in = company_sign_ins(client, web_origin)
     app.state.agent_oauth = AgentOAuth.from_env(os.environ, settings.issuer, settings.app_client_id)
 
 
@@ -185,7 +190,9 @@ def install_identity(app: FastAPI) -> None:
     """Routers and the handler that clears cookies when a session ends."""
     app.include_router(router)
     app.include_router(key_router)
+    app.include_router(feed_router)
     app.include_router(auth_router)
+    app.include_router(company_router)
     app.add_exception_handler(SessionEndedError, session_ended_handler)
     # Outside the web app's contract: MCP clients read it, the console never does.
     for path in (METADATA_PATH, METADATA_PATH + "/{rest:path}"):
@@ -274,6 +281,7 @@ __all__ = [
     "require_scope",
     "install_identity",
     "can_contribute",
+    "current_emails",
     "is_member",
     "is_suspended",
     "member_read",
@@ -285,5 +293,6 @@ __all__ = [
     "router",
     "token_hash",
     "token_labels",
+    "via",
     "wire_identity",
 ]

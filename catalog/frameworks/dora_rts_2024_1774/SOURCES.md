@@ -26,6 +26,13 @@ This pack cannot be scored, including when development draft visibility is enabl
   - The generator checks that the captured text contains the corrigendum's "for" / "donde dice" wording exactly once, then replaces it with the "read" / "debe decir" wording.
   - The imported Article 22 is the corrected text.
 
+## Text read again (draft3, #561)
+
+- `eu_act.py` printed each nested point twice: inside its parent point and again on its own. It
+  affected 20 articles.
+- They were read again on 2026-12-24 from the same manifestations (both SHA-256 values above matched)
+  and have new hashes. The other 21 gave the same text and hash as before.
+
 ## Candidate mappings (draft2)
 
 - **119 candidate mappings** for the 41 articles, chosen by the subjects each article names. For example:

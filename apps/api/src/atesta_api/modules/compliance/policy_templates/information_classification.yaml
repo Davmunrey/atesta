@@ -1,0 +1,92 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: information_classification
+order: 4
+review_months: 12
+reviewed_by: null
+controls: [ctl.information_handling, ctl.media_handling]
+es:
+  title: Política de clasificación y tratamiento de la información
+  purpose: Qué niveles de información hay y cómo se guarda, comparte y borra cada uno.
+  body: |
+    ## Objetivo
+
+    Que la información reciba la protección que merece según el daño que causaría perderla, alterarla o difundirla.
+
+    ## Alcance
+
+    Se aplica a toda la información de {{organization}} y a la que le confían sus clientes, en papel o en formato digital.
+
+    ## Niveles
+
+    - **Pública:** se puede difundir sin daño, como la web o un folleto.
+    - **Interna:** para uso del equipo. Es el nivel por defecto cuando no se indica otro.
+    - **Confidencial:** su difusión causaría un daño serio. Incluye datos personales, contratos, credenciales e información de clientes.
+
+    El responsable de cada información decide su nivel y lo revisa cuando cambia su uso.
+
+    ## Cómo se trata cada nivel
+
+    - **Interna:** se guarda en [[Sitios autorizados para guardar información]] y se comparte solo con quien la necesita.
+    - **Confidencial:** además, se marca como tal, se cifra al enviarla o sacarla de la organización y solo acceden personas nombradas.
+    - La información confidencial no se comparte con enlaces abiertos a cualquiera.
+
+    ## Datos personales
+
+    Se recogen los imprescindibles, para un fin informado, y se conservan solo el tiempo necesario. Las dudas y las peticiones de las personas afectadas se envían a [[Contacto de protección de datos]].
+
+    ## Publicación
+
+    Antes de publicar un documento se comprueba que no contiene información interna, comentarios, cambios registrados ni datos ocultos.
+
+    ## Conservación y borrado
+
+    - Los plazos de conservación se recogen en [[Documento con los plazos de conservación]].
+    - Al vencer el plazo, la información se borra de forma que no pueda recuperarse.
+    - Los equipos y soportes se borran o destruyen antes de reutilizarlos o desecharlos, y se deja constancia.
+
+    ## Responsabilidades
+
+    [[Responsable de seguridad]] mantiene esta política. Quien detecte información mal protegida lo comunica de inmediato.
+en:
+  title: Information classification and handling policy
+  purpose: Which levels of information exist and how each one is stored, shared and deleted.
+  body: |
+    ## Purpose
+
+    Information gets the protection it deserves, according to the harm that losing, altering or disclosing it would cause.
+
+    ## Scope
+
+    It applies to all of {{organization}}'s information and to what its customers entrust to it, on paper or in digital form.
+
+    ## Levels
+
+    - **Public:** can be disclosed without harm, such as the website or a brochure.
+    - **Internal:** for the team's use. It is the default level when none is stated.
+    - **Confidential:** disclosing it would cause serious harm. It includes personal data, contracts, credentials and customer information.
+
+    The owner of each piece of information decides its level and reviews it when its use changes.
+
+    ## How each level is handled
+
+    - **Internal:** kept in [[Authorized places to store information]] and shared only with those who need it.
+    - **Confidential:** in addition, it is marked as such, encrypted when sent or taken out of the organization, and only named people can reach it.
+    - Confidential information is never shared through links open to anyone.
+
+    ## Personal data
+
+    Only what is essential is collected, for a stated purpose, and it is kept only as long as needed. Questions and requests from the people concerned go to [[Data protection contact]].
+
+    ## Publication
+
+    Before a document is published, someone checks that it holds no internal information, comments, tracked changes or hidden data.
+
+    ## Retention and deletion
+
+    - Retention periods are listed in [[Document with the retention periods]].
+    - When the period ends, the information is deleted so that it cannot be recovered.
+    - Devices and media are wiped or destroyed before they are reused or discarded, and it is recorded.
+
+    ## Responsibilities
+
+    [[Security officer]] maintains this policy. Anyone who finds poorly protected information reports it at once.

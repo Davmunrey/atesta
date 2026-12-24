@@ -120,6 +120,8 @@ INSERT INTO scan_check_results (organization_id, scan_id, engine, check_id, stat
 INSERT INTO findings (id, organization_id, scan_id, engine, check_id, status, severity, service,
   resource_type, resource_uid, resource_name, region, message) VALUES (gen_random_uuid(), :o, :s,
   'prowler', 'entra_rls', 'fail', 'high', 'entra', 'User', 'u-1', 'n', 'global', 'm');
+INSERT INTO control_regressions (id, organization_id, control_key, scan_id)
+  VALUES (gen_random_uuid(), :o, 'rls', :s);
 INSERT INTO control_reviews (id, organization_id, control_key, status, rationale, valid_until,
   reviewed_by) VALUES (gen_random_uuid(), :o, 'ctl.rls', 'pass', 'r', current_date + 1, :u);
 INSERT INTO framework_scopes (id, organization_id, framework_key, axis_values, decided_by)
@@ -147,6 +149,11 @@ WITH p AS (INSERT INTO policies (id, organization_id, title, location_url, revie
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/p', 12, :u) RETURNING id)
 INSERT INTO policy_approvals (id, organization_id, policy_id, version, approver_name, approved_on,
   recorded_by) SELECT gen_random_uuid(), :o, id, '1', 'n', current_date, :u FROM p;
+INSERT INTO policy_texts (id, organization_id, policy_id, number, body, sha256, written_by)
+  SELECT gen_random_uuid(), :o, id, 1, 'b', repeat('a', 64), :u FROM policies
+  WHERE organization_id = :o;
+INSERT INTO policy_retirements (organization_id, policy_id, reason, retired_by)
+  SELECT :o, id, 'r', :u FROM policies WHERE organization_id = :o;
 WITH c AS (INSERT INTO training_campaigns (id, organization_id, title, material_url, closes_on,
   token_sha256, created_by)
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/t', current_date, :tok, :u)
@@ -167,6 +174,29 @@ d AS (INSERT INTO supplier_documents (id, organization_id, supplier_id, kind, ti
   recorded_by) SELECT gen_random_uuid(), :o, id, 'contract', 't', current_date, :u FROM s)
 INSERT INTO supplier_reviews (id, organization_id, supplier_id, reviewed_on, outcome, impact,
   recorded_by) SELECT gen_random_uuid(), :o, id, current_date, 'acceptable', 'i', :u FROM s;
+WITH a AS (INSERT INTO internal_audits (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO internal_audit_versions (id, organization_id, audit_id, title, scope, criteria,
+  planned_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', 's', 'c', current_date, :u FROM a),
+f AS (INSERT INTO internal_audit_findings (id, organization_id, audit_id, kind, title, detail,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'minor', 't', 'd', :u FROM a)
+INSERT INTO internal_audit_reports (id, organization_id, audit_id, finished_on, auditor,
+  independence, conclusion, recorded_by)
+  SELECT gen_random_uuid(), :o, id, current_date, 'a', 'i', 'c', :u FROM a;
+WITH s AS (INSERT INTO continuity_services (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO continuity_service_versions (id, organization_id, service_id, name, purpose,
+  impact_4h, impact_1d, impact_3d, impact_1w, tolerated_minutes, rto_minutes, rpo_minutes, leader,
+  plan, review_months, test_months, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'p', 'low', 'low', 'low', 'low', 60, 60, 60, 'l', 'p',
+  12, 12, :u FROM s RETURNING id, service_id),
+a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version_id,
+  approver_name, approved_on, recorded_by)
+  SELECT gen_random_uuid(), :o, service_id, id, 'a', current_date, :u FROM v)
+INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
+  scenario, outcome, recorded_by)
+  SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')
@@ -188,6 +218,12 @@ INSERT INTO notification_preferences (organization_id, user_id, kind, enabled)
   VALUES (:o, :u, 'weekly_summary', false);
 INSERT INTO notification_deliveries (id, organization_id, user_id, kind, dedupe_key)
   VALUES (gen_random_uuid(), :o, :u, 'due_digest', 'rls');
+WITH w AS (INSERT INTO webhook_endpoints (id, organization_id, url, description, events,
+  created_by) VALUES (gen_random_uuid(), :o, 'https://rls.example.com/', 'd', '{scan.failed}', :u)
+  RETURNING id)
+INSERT INTO webhook_deliveries (id, organization_id, endpoint_id, event_id, event_type,
+  object_type, object_id, occurred_at) SELECT gen_random_uuid(), :o, id, gen_random_uuid(),
+  'scan.failed', 'scan', 'x', now() FROM w;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 
@@ -231,6 +267,7 @@ def test_every_rls_table_fails_closed_and_shows_one_tenant(
                 "scans",
                 "scan_check_results",
                 "findings",
+                "control_regressions",
                 "probe",
                 "probe_child",
             } <= set(tables)
