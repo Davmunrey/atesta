@@ -1,0 +1,176 @@
+# Written after the second code review, in documents no rule had seen, with the secondary dates and
+# companies that such documents usually carry. The published figure is their first run
+# (docs/specs/document-reading.md); the file now guards against regressions and measures nothing.
+- id: v-cert-1
+  layout: lines
+  pages:
+    - |
+      # Certificado del Sistema de Gestión de Seguridad de la Información
+      SI-0412/2024
+      Certia Normas, S.A. certifica que la organización
+      GESTORÍA DIGITAL ALCOR, S.L.
+      con domicilio en C/ Mayor, 14, 28801 Alcalá de Henares (Madrid)
+      dispone de un sistema de gestión conforme con la Norma UNE-EN ISO/IEC 27001:2023
+      para las actividades: Prestación de servicios de nómina y gestión laboral en la nube
+      de acuerdo con la declaración de aplicabilidad versión 4.
+      Fecha de primera emisión: 2024-05-20
+      Fecha de última emisión: 2025-06-02
+      Fecha de expiración: 2027-05-20
+  expect: {kind: certificate, party: "GESTORÍA DIGITAL ALCOR, S.L.", issuer: "Certia Normas, S.A.", title: "ISO/IEC 27001", scope: "nómina", starts_on: "2025-06-02", expires_on: "2027-05-20"}
+- id: v-cert-2
+  layout: table
+  pages:
+    - |
+      # CERTIFICATE OF REGISTRATION
+      Certificate number || IS 77120
+      Certified organisation || Harrowgate Cloud Services Limited
+      Standard || ISO/IEC 27001:2022
+      Scope || The provision of managed hosting and backup services
+      Original registration date || 14 February 2019
+      Effective date || 14 February 2025
+      Latest revision date || 3 March 2025
+      Expiry date || 13 February 2028
+      Certification body || Meridian Assurance Ltd
+  expect: {kind: certificate, party: "Harrowgate Cloud Services Limited", issuer: "Meridian Assurance Ltd", title: "ISO/IEC 27001", scope: "managed hosting", starts_on: "2025-02-14", expires_on: "2028-02-13"}
+- id: v-cert-3
+  layout: lines
+  pages:
+    - |
+      # CERTIFICACIÓN DE CONFORMIDAD CON EL ESQUEMA NACIONAL DE SEGURIDAD
+      Auditores del Duero, S.L. certifica que el sistema de información reseñado, todo él de categoría MEDIA, y los servicios que se relacionan, de Archivo Seguro Esgueva, S.A., han sido auditados y encontrados conforme con las exigencias del Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad, según se indica en el correspondiente Informe de Auditoría de 18 de marzo de 2025.
+      Alcance: custodia y digitalización de documentos
+      Fecha de certificación de conformidad inicial: 4 de abril de 2023
+      Fecha de renovación de la certificación de conformidad: 4 de abril de 2025
+      Fecha de caducidad de la certificación de conformidad: 4 de abril de 2027
+  expect: {kind: certificate, party: "Archivo Seguro Esgueva, S.A.", issuer: "Auditores del Duero, S.L.", title: "Esquema Nacional de Seguridad", scope: "digitalización", starts_on: "2025-04-04", expires_on: "2027-04-04"}
+- id: v-cert-4
+  layout: lines
+  pages:
+    - |
+      # Certificate
+      This is to certify that the Quality Management System of
+      Tidewater Printing LLC
+      has been assessed and found to comply with ISO 9001:2015
+      Scope of certification: Commercial printing and direct mail
+      Initial certification: 9 September 2022
+      This certificate is valid from 9 September 2025 until 8 September 2028, subject to annual surveillance audits.
+      Next surveillance audit due by 9 September 2026
+      Issued by Lakeshore Registrars Inc.
+  expect: {kind: certificate, party: "Tidewater Printing LLC", issuer: "Lakeshore Registrars Inc.", title: "ISO 9001", scope: "direct mail", starts_on: "2025-09-09", expires_on: "2028-09-08"}
+- id: v-contract-1
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE PRESTACIÓN DE SERVICIOS DE MANTENIMIENTO INFORMÁTICO
+      En Madrid, a 12 de enero de 2026
+      REUNIDOS
+      De una parte, D. Pedro Supuesto, en nombre y representación de Talleres Ficticia, S.L., con CIF B00000000 (en adelante, el CLIENTE).
+      Y de otra, D.ª Eva Imaginaria, en nombre y representación de Sistemas Jarama, S.L., con CIF B11111111 (en adelante, el PROVEEDOR).
+      EXPONEN
+      I. Que el PROVEEDOR es una empresa constituida el 3 de marzo de 2009 dedicada al mantenimiento informático.
+      CLÁUSULAS
+      PRIMERA. OBJETO. El objeto del contrato es el mantenimiento preventivo y correctivo de los equipos informáticos del CLIENTE.
+      SEGUNDA. DURACIÓN. El contrato entrará en vigor el 1 de febrero de 2026 y tendrá una duración de un año, prorrogable tácitamente por periodos de un año salvo preaviso de dos meses.
+      TERCERA. PRECIO. La cuota será de 300 euros al mes, a pagar en un plazo de 30 días.
+      CUARTA. CONFIDENCIALIDAD. Las partes guardarán secreto durante la vigencia del contrato y 5 años después de su terminación.
+      QUINTA. PROTECCIÓN DE DATOS. El PROVEEDOR aplicará las medidas técnicas y organizativas apropiadas y comunicará al CLIENTE cualquier violación de seguridad en un plazo de 24 horas.
+      SEXTA. El PROVEEDOR no podrá subcontratar sin autorización escrita del CLIENTE.
+  expect: {kind: contract, party: "Sistemas Jarama, S.L.", title: "MANTENIMIENTO INFORMÁTICO", scope: "mantenimiento preventivo", starts_on: "2026-02-01", expires_on: "2027-01-31", terms: [security_requirements, incident_notice, subcontracting]}
+- id: v-contract-2
+  layout: lines
+  pages:
+    - |
+      # MASTER SERVICES AGREEMENT
+      This Master Services Agreement (the "Agreement") is entered into as of 5 November 2025 (the "Effective Date") by and between Talleres Ficticia, S.L., a company organised under the laws of Spain ("Customer"), and Pinewood Data Ltd, a company incorporated in Ireland ("Supplier").
+      1. Services. Supplier shall provide the data warehousing services described in each Order Form.
+      2. Term. This Agreement commences on the Effective Date and continues for an initial term of thirty-six (36) months, and thereafter renews for successive periods of twelve (12) months.
+      3. Service Levels. Supplier shall ensure availability of 99.9% in each calendar month.
+      4. Warranty. Supplier warrants the Services for a period of ninety days.
+      5. Audit. Customer may audit Supplier once a year on 30 days' notice.
+      6. Limitation of liability. Neither party's liability shall exceed the fees paid in the previous 12 months.
+      7. On termination Supplier shall return or delete all Customer data within 30 days.
+  expect: {kind: contract, party: "Pinewood Data Ltd", title: "MASTER SERVICES AGREEMENT", scope: "data warehousing", starts_on: "2025-11-05", expires_on: "2028-11-04", terms: [service_levels, audit_right, responsibilities, exit]}
+- id: v-contract-3
+  layout: docx
+  pages:
+    - |
+      # Contrato de suministro de licencias
+      Licenciante: Ofimática Turia, S.L.
+      Licenciatario: Talleres Ficticia, S.L.
+      Objeto: licencias de uso de la suite ofimática para 40 usuarios
+      Fecha de firma: 20/11/2025
+      Fecha de inicio: 01/12/2025
+      Fecha de fin: 30/11/2027
+      Precio garantizado hasta el 31/12/2026.
+      Fecha de la próxima factura: 01/01/2026
+  expect: {kind: contract, party: "Ofimática Turia, S.L.", title: "suministro de licencias", scope: "suite ofimática", starts_on: "2025-12-01", expires_on: "2027-11-30", terms: []}
+- id: v-contract-4
+  layout: lines
+  pages:
+    - |
+      # Acuerdo de encargo de tratamiento de datos personales
+      Responsable del tratamiento: Talleres Ficticia, S.L.
+      Encargado del tratamiento: Envíos Postales Arlanza, S.L.
+      1. Finalidad: envío de comunicaciones comerciales por cuenta del responsable.
+      2. El presente acuerdo surtirá efectos desde el 10 de marzo de 2026 y permanecerá en vigor mientras dure el contrato principal.
+      3. El encargado notificará las violaciones de seguridad sin dilación indebida.
+      4. Al finalizar, el encargado devolverá o suprimirá los datos en el plazo de un mes.
+  expect: {kind: contract, party: "Envíos Postales Arlanza, S.L.", title: "encargo de tratamiento", scope: "comunicaciones comerciales", starts_on: "2026-03-10", expires_on: null, terms: [incident_notice, exit]}
+- id: v-policy-1
+  layout: table
+  pages:
+    - |
+      # Política de Control de Accesos
+      Código || POL-007
+      Versión || 3.0
+      Fecha de aprobación || 14/01/2026
+      Aprobado por || Dirección General
+      Próxima revisión || 14/01/2027
+      # Historial de cambios
+      Versión || Fecha || Descripción
+      1.0 || 10/01/2024 || Primera edición
+      2.0 || 12/01/2025 || Se añade el doble factor
+      3.0 || 14/01/2026 || Revisión anual
+  expect: {kind: policy, title: "Política de Control de Accesos", version: "3.0", approver: "Dirección General", approved_on: "2026-01-14"}
+- id: v-policy-2
+  layout: lines
+  pages:
+    - |
+      # Information Security Policy
+      Document owner: IT Manager
+      Version 5.2
+      Last reviewed: 2 February 2026
+      Next review due: 2 February 2027
+      Approved by: Board of Directors
+      Approval date: 16 February 2026
+      1. Purpose
+      This policy sets out how the company protects its information.
+      2. Scope
+      It applies to all staff. Records are kept for 5 years.
+  expect: {kind: policy, title: "Information Security Policy", version: "5.2", approver: "Board of Directors", approved_on: "2026-02-16"}
+- id: v-policy-3
+  layout: lines
+  pages:
+    - |
+      # POLÍTICA DE COPIAS DE SEGURIDAD
+      Revisión 2
+      Elaborado por: Responsable de Sistemas
+      Revisado por: Responsable de Seguridad
+      Aprobado por: Gerencia
+      Fecha: 9 de diciembre de 2025
+      1. Objeto
+      Establecer cómo se hacen y se comprueban las copias de seguridad.
+      2. Revisión
+      Esta política se revisará cada 12 meses, la próxima vez antes del 9 de diciembre de 2026.
+  expect: {kind: policy, title: "POLÍTICA DE COPIAS DE SEGURIDAD", version: "2", approver: "Gerencia", approved_on: "2025-12-09"}
+- id: v-policy-4
+  layout: docx
+  pages:
+    - |
+      # Política de Seguridad de la Información
+      Aprobada por el Consejo de Administración en su sesión de 27 de noviembre de 2025
+      Edición 4
+      Entrada en vigor: 1 de enero de 2026
+      La dirección se compromete a cumplir el Real Decreto 311/2022, de 3 de mayo.
+      Esta política deroga la aprobada el 5 de junio de 2023.
+  expect: {kind: policy, title: "Política de Seguridad de la Información", version: "4", approver: "Consejo de Administración", approved_on: "2025-11-27"}

@@ -36,6 +36,8 @@ person confirms.
 - [x] The supplier is matched to the register by name, ignoring case, accents and legal form. Ended
   suppliers do not count. A
   certificate of the organization itself is pointed out, not filed under a supplier.
+  A document that names several companies without saying which is the supplier shows them all. A new
+  supplier can be recorded even when one was proposed.
 - [x] The related common control is shown.
 
 **Confirming**
@@ -52,8 +54,8 @@ scanned without text, too complex, and another document being read.
 
 ## How often it is right
 
-90 invented documents in Spanish and English, rendered as real PDF and Word files
-(`apps/api/tests/document_corpus/`). 17 were used to write the rules. The other four sets were
+102 invented documents in Spanish and English, rendered as real PDF and Word files
+(`apps/api/tests/document_corpus/`). 17 were used to write the rules. The other five sets were
 each measured once **before** any rule was changed because of them. This is that first run:
 
 | Set | Kind recognised | Items stated | Right | Wrong | Left blank | Clauses right (wrong) |
@@ -62,14 +64,17 @@ each measured once **before** any rule was changed because of them. This is that
 | Second: unusual wording on purpose | 15 of 19 | 79 | 31 (39 %) | 4 | 44 | 4 of 17 (1) |
 | Third: after correcting the rules | 16 of 16 | 66 | 49 (74 %) | 0 | 17 | 11 of 15 (0) |
 | Fourth: traps of real documents, after a code review | 16 of 16 | 67 | 65 (97 %) | 1 | 2 | 11 of 11 (1) |
+| Fifth: usual secondary dates and companies, after a second review | 12 of 12 | 59 | 57 (97 %) | 1 | 1 | 9 of 9 (0) |
 
-The code review found eight ways to propose a wrong value that the first three sets never provoked:
+The first code review found eight ways to propose a wrong value that the first three sets never provoked:
 a price promotion taken for the term, a payment period taken for the duration, the oldest version of
 a policy, a clause that the contract denies. The rules were corrected and the fourth set was written
-with traps of those kinds. Its author knew them, so its figure is the most favourable of the four and
-not the one to quote.
+with traps of those kinds. The second review looked only at those corrections and found nine more ways,
+such as a review date taken for the approval and a warranty taken for the duration. The author of the
+last two sets knew what the rules look for, so their figures are the most favourable and not the ones
+to quote. The third set's 74 % is the one to quote.
 
-The rules were then corrected with all four sets, so the tests on them now guard against
+The rules were then corrected with all five sets, so the tests on them now guard against
 regressions and no longer measure anything. A new figure needs new documents.
 
 **What these figures do not say:**
@@ -77,7 +82,7 @@ regressions and no longer measure anything. A new figure needs new documents.
   rules, so expect less on real ones.
 - One expected value of the second set was corrected after its first run ("Permanencia 24 meses" is
   not an end date). The table counts it as first measured.
-- Zero wrong on a set never meant zero wrong in general: the review proved it. A person checks each value.
+- Zero wrong on a set never meant zero wrong in general: each review proved it. A person checks each value.
 - When the wording is unusual, most items stay blank. The rules prefer a blank to a guess.
 
 ## Out of scope

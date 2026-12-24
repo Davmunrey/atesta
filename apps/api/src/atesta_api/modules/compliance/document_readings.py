@@ -110,12 +110,11 @@ def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> Reading
             SupplierVersion.id.desc(),
         )
     )
-    found = [
-        ReadingSupplier(id=supplier_id, name=name)
-        for supplier_id, name, ended_on in current
-        if ended_on is None and any(same_company(company_key(name), key) for key in keys)
-    ]
-    return found[0] if len(found) == 1 else None
+    active = [(company_key(name), id_, name) for id_, name, ended_on in current if ended_on is None]
+    # The whole name first: "Nube Clara" says nothing when "Nube Clara Hosting" is there too.
+    exact = [s for s in active if s[0] in keys]
+    found = exact or [s for s in active if any(same_company(s[0], key) for key in keys)]
+    return ReadingSupplier(id=found[0][1], name=found[0][2]) if len(found) == 1 else None
 
 
 def _control(session: Session, kind: Kind | None) -> ReadingControl | None:

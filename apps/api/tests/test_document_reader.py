@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import tomllib
 import zipfile
 from collections import Counter
@@ -21,7 +22,7 @@ from fastapi import HTTPException
 from pypdf import PdfReader, PdfWriter
 
 US = "Talleres Ficticia, S.L."
-SETS = ("tuning", "first_check", "second_check", "third_check", "fourth_check")
+SETS = ("tuning", "first_check", "second_check", "third_check", "fourth_check", "fifth_check")
 
 
 def value(found: Finding) -> str | None:
@@ -141,6 +142,9 @@ def offered(found: Finding) -> set[str]:
 
 def test_a_line_of_figures_before_a_label_takes_no_time() -> None:
     said(CONTRACT + "100,00 " * 30 + "mantenimiento producto x")
+    started = time.monotonic()
+    said(CONTRACT + "1.2 3 12/03/2024\n" * 11_000)
+    assert time.monotonic() - started < 8  # it took 25 seconds
 
 
 def test_a_law_on_the_line_above_does_not_hide_a_date() -> None:
@@ -167,10 +171,104 @@ def test_the_period_of_something_else_never_replaces_the_dates_of_the_contract()
         "Conservará los registros durante un periodo de 5 años.",
         "Each party keeps it confidential for a period of 5 years after termination.",
         "Duración de la garantía: 2 años.",
+        "Under this Agreement the Supplier warrants the equipment for 12 months.",
+        "Tras la terminación del contrato, el deber de secreto se mantendrá durante 5 años.",
+        "This agreement renews for 12 months unless either party objects.",
     ],
 )
 def test_only_the_duration_of_the_contract_gives_its_end(clause: str) -> None:
     assert said(CONTRACT + clause).fields["expires_on"] == Finding(value=None, options=[])
+
+
+@pytest.mark.parametrize(
+    "words, starts, expires",
+    [
+        (
+            "Conforme al Real Decreto 311/2022, de 3 de mayo, válido desde el 10/01/2025 "
+            "hasta el 09/01/2027.",
+            "2025-01-10",
+            "2027-01-09",
+        ),
+        ("Conforme al Real Decreto 311/2022, con validez hasta el 09/01/2027.", None, "2027-01-09"),
+        ("Según la Ley 40/2015, de 1 de octubre de 2015.", None, None),
+        ("Issue date:\nExpiry date: 31 December 2027", None, "2027-12-31"),
+        ("Fecha de emisión: Fecha de caducidad: 31/12/2027", None, "2027-12-31"),
+        ("Validity: 1 March 2025 to 28 February 2028", "2025-03-01", "2028-02-28"),
+        ("Validity: from 1 March 2025 to 28 February 2028", "2025-03-01", "2028-02-28"),
+        ("Validity period: 13/03/2025 - 28/02/2028", "2025-03-13", "2028-02-28"),
+        ("Issue date Expiry date\n01 March 2025 28 February 2028", "2025-03-01", "2028-02-28"),
+        ("Valid from Valid until\n01 March 2025 28 February 2028", "2025-03-01", "2028-02-28"),
+        ("Emisión Caducidad\n13/03/2025 13/03/2027", "2025-03-13", "2027-03-13"),
+        ("Fecha de emisión Fecha de caducidad\n13/03/2025 13/03/2027", "2025-03-13", "2027-03-13"),
+    ],
+)
+def test_each_date_of_a_certificate_belongs_to_its_own_label(
+    words: str, starts: str | None, expires: str | None
+) -> None:
+    fields = said("# Certificado ISO 27001\n" + words, "certificate").fields
+    assert (offered(fields["starts_on"]), value(fields["starts_on"])) == (set(), starts)
+    assert (offered(fields["expires_on"]), value(fields["expires_on"])) == (set(), expires)
+
+
+@pytest.mark.parametrize(
+    "words, version, approved",
+    [
+        ("Aprobado por: Ana Ruiz\nPróxima revisión: 01/05/2027", None, None),
+        ("Approved by: Ana Ruiz\nNext review: 1 May 2027", None, None),
+        ("Versión: 2.1\nPróxima revisión: 15 de mayo de 2027", "2.1", None),
+        ("Versión: 2.1\nRevisión: 12 meses", "2.1", None),
+        ("Versión 2.1\n12 de marzo de 2024\nAprobada por: Comité", "2.1", None),
+        ("Versión 2.1\n5 Aprobada el 12/03/2024 por Ana Ruiz", "2.1", "2024-03-12"),
+        ("Rev. 3\nAprobada por Ana Ruiz el 12/03/2024. Próxima revisión: 2025", "3", "2024-03-12"),
+    ],
+)
+def test_a_review_date_is_neither_the_version_nor_the_approval(
+    words: str, version: str | None, approved: str | None
+) -> None:
+    fields = said("# Política de copias\n" + words, "policy").fields
+    assert (offered(fields["version"]), value(fields["version"])) == (set(), version)
+    assert (offered(fields["approved_on"]), value(fields["approved_on"])) == (set(), approved)
+
+
+def test_the_last_approval_of_a_long_history_is_among_the_options() -> None:
+    history = "".join(f"Aprobada el 12/03/{y} por Ana Ruiz\n" for y in range(2019, 2026))
+    dates = offered(said("# Política de copias\n" + history, "policy").fields["approved_on"])
+    assert "2025-03-12" in dates
+    assert "2019-03-12" not in dates
+
+
+def test_the_words_before_a_name_are_cut_only_when_they_are_not_part_of_it() -> None:
+    def holder(line: str) -> str | None:
+        return value(said("# Certificado ISO 27001\n" + line, "certificate").fields["party"])
+
+    name = "Tecnologías de la Información de Aragón S.L."
+    assert holder(f"Empresa certificada: {name}") == name
+    system = "Sistema de Gestión de Seguridad de la Información de"
+    assert holder(f"Certifica que el {system} Nube Clara S.L. cumple la norma") == "Nube Clara S.L."
+
+
+@pytest.mark.parametrize(
+    "us, text, supplier",
+    [
+        (
+            "Nube Clara S.A.",
+            "Entre Nube Clara S.A. (el cliente) y Nube Clara Tech S.L. (el proveedor)",
+            "Nube Clara Tech S.L.",
+        ),
+        ("IBX", "between Acme Hosting Ltd and IBX Ltd", "Acme Hosting Ltd"),
+        (
+            "Nobody",
+            'between Acme Hosting Ltd, a company registered in England (the "Supplier") and '
+            'Blue Foods Ltd, a company registered in England (the "Customer")',
+            "Acme Hosting Ltd",
+        ),
+    ],
+)
+def test_the_supplier_is_told_apart_from_us_and_from_the_customer(
+    us: str, text: str, supplier: str
+) -> None:
+    party = said("# SERVICE AGREEMENT\n" + text, us=us).fields["party"]
+    assert (value(party), offered(party)) == (supplier, set())
 
 
 def test_two_versions_or_approvers_of_a_policy_are_left_for_the_person() -> None:
@@ -194,6 +292,7 @@ def test_a_spanish_address_does_not_make_an_english_date_spanish() -> None:
 
 def test_the_organization_is_known_by_the_start_of_its_name() -> None:
     assert said(CERTIFICATE, "certificate", us="Nube Clara Hosting").ours
+    assert not said(CERTIFICATE, "certificate", us="Nube").ours  # maybe a sister company
     assert not said(CERTIFICATE, "certificate", us="Nube Oscura").ours
 
 

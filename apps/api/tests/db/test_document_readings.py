@@ -92,9 +92,11 @@ def test_two_suppliers_that_fit_are_left_for_the_person(
 ) -> None:
     org, subs = org_with(client, superuser)
     owner = subs["owner"]
-    add(client, org, owner, name="Nube Clara Hosting")
     add(client, org, owner, name="Nube Clara")
+    add(client, org, owner, name="Nube")
     assert body(send(client, org, owner))["supplier"] is None
+    whole = add(client, org, owner, name="Nube Clara Hosting")  # the whole name leaves no doubt
+    assert body(send(client, org, owner))["supplier"]["id"] == whole["id"]
 
 
 def test_members_read_and_auditors_do_not(client: TestClient, superuser: Engine) -> None:

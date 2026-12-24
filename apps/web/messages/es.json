@@ -3208,6 +3208,7 @@
     "supplierTitle": "De qué proveedor es",
     "namesKnown": "El documento nombra a «{name}», que está en tu registro.",
     "namesUnknown": "El documento nombra a «{name}». Elige de qué proveedor es o regístralo.",
+    "namesSeveral": "El documento nombra a varias empresas. Elige cuál es el proveedor:",
     "namesNobody": "No hemos encontrado el nombre del proveedor en el documento.",
     "anotherSupplier": "El documento parece de «{name}», no del proveedor que tenías abierto.",
     "newSupplier": "Registrar un proveedor nuevo",

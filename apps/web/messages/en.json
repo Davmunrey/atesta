@@ -3208,6 +3208,7 @@
     "supplierTitle": "Which supplier it belongs to",
     "namesKnown": "The document names “{name}”, which is in your register.",
     "namesUnknown": "The document names “{name}”. Choose its supplier or record a new one.",
+    "namesSeveral": "The document names several companies. Choose which one is the supplier:",
     "namesNobody": "We did not find the supplier's name in the document.",
     "anotherSupplier": "The document seems to belong to “{name}”, not to the supplier you had open.",
     "newSupplier": "Record a new supplier",

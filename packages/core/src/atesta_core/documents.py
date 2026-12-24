@@ -100,6 +100,8 @@ class Words:
         self.numbers = {name: i for i, names in enumerate(dates["numbers"], 1) for name in names}
         self.laws = _pattern(dates["laws"])
         self.not_period = _pattern(dates["not_period"])
+        self.not_after = {k: _pattern(v) for k, v in dates["not_after"].items()}
+        self.table_heads = _pattern(dates["table_heads"])
         self.dates = _date_patterns("|".join(sorted(self.months, key=len, reverse=True)))
         self.lead_ins = _pattern(company["lead_ins"])
         self.openers = frozenset(company["openers"])
@@ -149,12 +151,18 @@ class Words:
             )
             for k in ("certificate", "contract")
         }
+        self.not_durations = _pattern(contract["not_durations"])
         self.indefinite = _pattern(contract["indefinite"])
         self.scope_verbs = _pattern(contract["scope_verbs"])
         self.terms = {k: tuple(_pattern(s) for s in v) for k, v in raw["terms"].items()}
         self.terms_not = _pattern(raw["terms_not"]["before"])
         self.terms_not_after = _pattern(raw["terms_not"]["after"])
         self.versions = labels("policy", "version_labels")
+        self.not_versions = _pattern(policy["not_versions"])
+        # "Revisión: 15 de mayo" and "Revisión: 12 meses" are a day and a period, not versions.
+        after = "|".join([*sorted(self.months, key=len, reverse=True), units])
+        after = re.sub(r"\?P<[ym]>", "?:", after)
+        self.no_version = _pattern(rf" ?(?:de |of )?(?:{after})\b")
         self.approvers = labels("policy", "approver_labels")
         self.approver_ends = _pattern(policy["approver_ends"])
         self.approved = labels("policy", "approved_labels")
@@ -286,13 +294,16 @@ class _Dates:
         first = bisect_left(on, start, key=lambda d: d.start)
         return on[first : bisect_left(on, end, key=lambda d: d.start)]
 
-    def after(self, page: _Page, at: int, reach: int = 40) -> _Date | None:
-        """The first date within reach after a position, with no other date label in between."""
+    def after(self, page: _Page, at: int, other: re.Pattern[str], reach: int = 40) -> _Date | None:
+        """The first date within reach after a position, unless a label of another date (`other`)
+        stands in between."""
         on = self.on[id(page)]
         i = bisect_left(on, at, key=lambda d: d.start)
         if i == len(on) or on[i].start - at > reach:
             return None
         found = on[i]
+        if other.search(page.folded, at, found.start):
+            return None
         breaks = page.folded[at : found.start].count("\n")
         if breaks:  # a line of several dates belongs to a line of several headings: _in_table
             end = page.folded.find("\n", found.end)
@@ -319,7 +330,11 @@ def _settle(candidates: Iterable[Candidate]) -> Finding:
 
 
 def _in_table(
-    page: _Page, dates: _Dates, labels: _Labels, refuse: re.Pattern[str] | None
+    page: _Page,
+    dates: _Dates,
+    labels: _Labels,
+    refuse: re.Pattern[str] | None,
+    other: re.Pattern[str],
 ) -> list[Candidate]:
     """Dates under their headings: a line of labels and, below, a line with as many dates."""
     out: list[Candidate] = []
@@ -332,14 +347,18 @@ def _in_table(
         if len(under) < 2 or dates.between(page, start, next_start):
             continue
         heads: list[int] = []
-        for m in _DATE_HEADS.finditer(line):  # "Fecha de emisión" is one heading, not two
-            if not heads or m.start() - heads[-1] > 12:
+        last = 0
+        for m in dates.words.table_heads.finditer(line):
+            if not heads or line[last : m.start()].strip() != "/":  # the same in two languages
                 heads.append(m.start())
+            last = m.end()
         if len(heads) != len(under):
             continue
         for i, found in enumerate(under):
             cell = line[heads[i] : heads[i + 1] if i + 1 < len(heads) else None].strip()
-            if any(p.match(cell) for p in labels) and not (refuse and refuse.search(cell)):
+            if refuse and refuse.search(cell):
+                continue
+            if any(p.match(cell) for p in labels) and not other.search(cell):
                 out += _from_date(page, found, found.start)
     return out
 
@@ -362,9 +381,14 @@ def _period(pages: Sequence[_Page], dates: _Dates) -> tuple[list[Candidate], lis
 
 
 def _labelled_date(
-    pages: Sequence[_Page], dates: _Dates, tiers: _Tiers, refuse: re.Pattern[str] | None
+    pages: Sequence[_Page],
+    dates: _Dates,
+    tiers: _Tiers,
+    refuse: re.Pattern[str] | None,
+    other: re.Pattern[str],
 ) -> list[Candidate]:
-    """The dates of the most specific label that has any."""
+    """The dates of the most specific label that has any. `refuse` says that the label itself is of
+    another date, and `other` finds the label of another date after it."""
     for labels in tiers:
         found: list[Candidate] = []
         taken: set[tuple[int, int]] = set()
@@ -375,14 +399,14 @@ def _labelled_date(
                     line = page.folded.rfind("\n", near, m.start()) + 1 or near
                     if refuse and refuse.search(page.folded[line : m.start()] + " "):
                         continue
-                    hit = dates.after(page, m.end())
+                    hit = dates.after(page, m.end(), other)
                     if hit is None or (id(page), hit.start) in taken:
                         continue
                     if refuse and refuse.search(page.folded[m.start() : hit.start]):
                         continue
                     taken.add((id(page), hit.start))
                     found += _from_date(page, hit, m.start())
-            found += _in_table(page, dates, labels, refuse) if not found else []
+            found += _in_table(page, dates, labels, refuse, other) if not found else []
         if found:
             return found
     return []
@@ -421,7 +445,7 @@ def same_company(one: str, other: str) -> bool:
     """Two keys of one company: equal, or one is the start of the other, as in "Nube Clara" and
     "Nube Clara Hosting"."""
     short, long = sorted((one, other), key=len)
-    return len(short) > 3 and (short == long or long.startswith(f"{short} "))
+    return bool(short) and (short == long or (len(short) > 3 and long.startswith(f"{short} ")))
 
 
 def _company(page: _Page, m: re.Match[str], words: Words) -> _Company | None:
@@ -639,7 +663,8 @@ def _certificate(pages: list[_Page], words: Words, dates: _Dates, us: str) -> Re
             for c in others
             if words.holder_leads.search(c.page.folded[max(0, c.start - 160) : c.start].rstrip())
         ]
-    ours = bool(us) and any(same_company(c.key, us) for c in holders)
+    # A longer name than ours may be a sister company: "Nube Clara Tech" is not "Nube Clara".
+    ours = any(same_company(c.key, us) and len(c.key) <= len(us) for c in holders)
     starts, expires = _term(pages, words, dates, "certificate")
     return Reading(
         "certificate",
@@ -663,10 +688,16 @@ def _once(companies: Iterable[_Company]) -> list[_Company]:
 def _supplier(pages: Sequence[_Page], words: Words, us: str) -> Finding:
     companies = _companies(pages[:2], words)
     labelled = [c for c in _after_label(pages[:2], words.supplier_labels, words)]
-    labelled = [c for c in labelled if not same_company(c.key, us)]
+    # With our exact name in the document, one that only starts like it is another company.
+    exact = any(c.key == us for c in companies)
+
+    def is_us(c: _Company) -> bool:
+        return c.key == us if exact else same_company(c.key, us)
+
+    labelled = [c for c in labelled if not is_us(c)]
     if labelled:
         return _settle(c.candidate() for c in _once(labelled))
-    others = [c for c in _once(companies) if not same_company(c.key, us)]
+    others = [c for c in _once(companies) if not is_us(c)]
     if len(others) > 1:
         with_role = []
         for c in others:
@@ -687,9 +718,16 @@ def _term(
     first, last = _period(pages, dates)
     tiers = words.starts[kind]
     # The day it was signed says nothing against a period: only the labels that name a start do.
-    labelled = _labelled_date(pages, dates, tiers[:1] if first else tiers, words.not_starts[kind])
+    tiers = tiers[:1] if first else tiers
+    labelled = _labelled_date(
+        pages, dates, tiers, words.not_starts[kind], words.not_after["starts"]
+    )
     starts = _settle([*labelled, *first])
-    ends = _settle([*_labelled_date(pages, dates, words.expires[kind], None), *last])
+    until = _labelled_date(
+        pages, dates, words.expires[kind], words.not_period, words.not_after["expires"]
+    )
+    opening = {c.value for c in first}  # "Validity: 1 March 2025 to 28 February 2028"
+    ends = _settle([*(c for c in until if c.value not in opening), *last])
     if ends == Finding():
         ends = _duration(pages, words.durations[kind], words, starts, open_ended=kind == "contract")
     return starts, ends
@@ -708,6 +746,9 @@ def _duration(
     for page in pages:
         for pattern in durations:
             for m in pattern.finditer(page.folded):
+                sentence = re.split(r"[.;\n]", page.folded[max(0, m.start() - 200) : m.start()])[-1]
+                if words.not_durations.search(sentence + m[0]):
+                    continue
                 said = m["p"] or m["n"]
                 count = int(said) if said.isdigit() else words.numbers[said]
                 months = count * (12 if m["y"] else 1)
@@ -757,17 +798,24 @@ _VERSION = r"v?\.?\s*(\d{1,3}(?:\.\d{1,3}){0,3})(?![\w/-]|\.\d)"
 
 def _version(pages: Sequence[_Page], words: Words, dates: _Dates) -> Finding:
     page = pages[0]
+    number = re.compile(rf"\s*[:.]?\s*{_VERSION}")
     labelled = []
+    heading = len(page.folded)  # where a table of changes may start: "Versión  Fecha  Cambios"
     for pattern in words.versions:
         for m in pattern.finditer(page.folded):
-            value = re.compile(rf"\s*[:.]?\s*{_VERSION}").match(page.folded, m.end())
-            if value and "\n" not in value[0]:
+            value = number.match(page.folded, m.end())
+            if value is None or "\n" in value[0]:
+                heading = min(heading, m.end())
+            elif not _other_number(page, m.start(), value, words, dates):
                 quote = page.quote(m.start(), value.end())
                 labelled.append(Candidate(value[1], page.number, quote))
     rows = []
     for start, line, folded in _first_lines(page, 200):
         row = re.match(rf"{_VERSION}\s", folded)
-        if row and any(start <= d.start < start + len(line) for d in dates.on[id(page)]):
+        if row is None or start < heading or words.no_version.match(folded, row.end(1)):
+            continue
+        on = dates.between(page, start, start + len(line))
+        if on and on[0].start > start:
             key = tuple(int(n) for n in row[1].split("."))
             rows.append((key, Candidate(row[1], page.number, page.quote(start, start + 1))))
     if labelled or rows:  # of a table of changes, only the last version may be the current one
@@ -778,9 +826,23 @@ def _version(pages: Sequence[_Page], words: Words, dates: _Dates) -> Finding:
     return Finding()
 
 
+def _other_number(
+    page: _Page, start: int, value: re.Match[str], words: Words, dates: _Dates
+) -> bool:
+    """Whether the number after "revisión" is part of a date or a period."""
+    line = page.folded[page.folded.rfind("\n", 0, start) + 1 : start]
+    at = value.start(1)
+    return bool(
+        words.not_versions.search(line)
+        or words.no_version.match(page.folded, value.end())
+        or any(d.start <= at < d.end for d in dates.between(page, start, at + 1))
+    )
+
+
 def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
     approvers: list[Candidate] = []
     approved: list[Candidate] = []
+    other = words.not_after["approved"]
     for pattern in words.approvers:
         for page in pages:
             for m in pattern.finditer(page.folded):
@@ -795,19 +857,21 @@ def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
                 if not 2 < len(value) <= 200 or words.dates.match(fold(value)):
                     continue
                 approvers.append(Candidate(value, page.number, page.quote(m.start(), end)))
-                near = dates.after(page, span[0] if begin else end, 90)
+                near = dates.after(page, span[0] if begin else end, other, 90)
                 if near:
                     approved += _from_date(page, near, near.start)
         if approvers:
             break
-    labelled = _labelled_date(pages, dates, tuple((p,) for p in words.approved), None)
+    labelled = _labelled_date(pages, dates, tuple((p,) for p in words.approved), other, other)
+    # The newest first, so that the one in force is among the options of a long history.
+    history = sorted(labelled or approved, key=lambda c: c.value, reverse=True)
     return Reading(
         "policy",
         {
             "title": _title(pages, words.kinds["policy"].heading, words),
             "version": _version(pages, words, dates),
             "approver": _settle(approvers),
-            "approved_on": _settle(labelled or approved),
+            "approved_on": _settle(history),
         },
     )
 

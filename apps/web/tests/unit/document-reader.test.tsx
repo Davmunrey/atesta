@@ -91,6 +91,28 @@ it("offers to record a supplier that is not in the register, with its name fille
   expect(screen.queryByRole("button", { name: /^Añadir a / })).toBeNull();
 });
 
+it("shows every company that may be the supplier, and picks or records the one the person says", async () => {
+  const party: Finding = { value: null, options: [says("Nube Ejemplo"), says("Papeles Norte")] };
+  stubApi({ ...register, [`POST ${base}/document-readings`]: [200, { ...certificate, supplier: null, fields: { ...certificate.fields, party } }] });
+  renderWithProviders(<DocumentReader org={org()} purpose="supplier" />);
+  choose();
+  expect(await screen.findByText("El documento nombra a varias empresas. Elige cuál es el proveedor:")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Papeles Norte" }));
+  expect(value("Nombre del proveedor")).toBe("Papeles Norte");
+  fireEvent.click(screen.getByRole("button", { name: "Nube Ejemplo" }));
+  expect(screen.getByRole("button", { name: "Añadir a Nube Ejemplo" })).toBeTruthy();
+});
+
+it("lets the person record a new supplier when the one proposed is another company", async () => {
+  stubApi({ ...register, [`POST ${base}/document-readings`]: [200, certificate] });
+  renderWithProviders(<DocumentReader org={org()} purpose="supplier" />);
+  choose();
+  await screen.findByRole("button", { name: "Añadir a Nube Ejemplo" });
+  fireEvent.click(screen.getByRole("button", { name: "Registrar un proveedor nuevo" }));
+  expect(value("Nombre del proveedor")).toBe("Nube Ejemplo");
+  expect(screen.queryByRole("button", { name: /^Añadir a / })).toBeNull();
+});
+
 it("asks what the document is when it cannot tell, and reads it again as that", async () => {
   const requests = stubApi({ ...register, [`POST ${base}/document-readings`]: [[200, reading(null, {})], [200, certificate]] });
   renderWithProviders(<DocumentReader org={org()} purpose="supplier" />);

@@ -162,26 +162,39 @@ function SupplierDocumentForm({ org, seen, kind, chosenId, onDone }: {
   const [supplier, setSupplier] = useState(chosenId ?? seen.supplier?.id ?? "");
   const [adding, setAdding] = useState(false);
   const id = useId();
-  const party = seen.fields.party.value;
+  // The document may name several companies and not say which one is the supplier.
+  const [named, setNamed] = useState<Candidate | null>(null);
+  const party = seen.fields.party.value ?? named;
+  const candidates = seen.fields.party.value ? [] : seen.fields.party.options;
   const quote = useQuote();
   if (suppliers.isPending) return <Panel><Loading label={s("loading")} /></Panel>;
   if (suppliers.isError) return <Panel><LoadError error={suppliers.error} onRetry={() => void suppliers.refetch()} /></Panel>;
   const active = suppliers.data.filter((x) => !x.ended_on);
   const chosen = active.find((x) => x.id === supplier);
   const other = chosenId && seen.supplier && seen.supplier.id !== chosenId && supplier === chosenId;
+  const pick = (c: Candidate) => {
+    const known = active.find((x) => plain(x.name) === plain(c.value));
+    setNamed(c);
+    setSupplier(known?.id ?? "");
+    setAdding(!known);
+  };
   return <>
-    <Panel title={t("supplierTitle")} description={party ? quote(party) : undefined}>
+    <Panel title={t("supplierTitle")} description={party && !candidates.length ? quote(party) : undefined}>
       <div className="reader-seen">
-        {party ? <p>{t(seen.supplier ? "namesKnown" : chosen ? "names" : "namesUnknown", { name: party.value })}</p> : <p>{t("namesNobody")}</p>}
+        {candidates.length > 0 ? <><p>{t("namesSeveral")}</p>
+          <ul className="reader-options">{candidates.map((c) => <li key={c.value}>
+            <button type="button" className="dashboard-button" aria-pressed={named === c} onClick={() => pick(c)}>{c.value}</button>
+            <span className="text-sm text-muted">{quote(c)}</span></li>)}</ul></>
+          : party ? <p>{t(seen.supplier ? "namesKnown" : chosen ? "names" : "namesUnknown", { name: party.value })}</p> : <p>{t("namesNobody")}</p>}
         {other ? <p>{t("anotherSupplier", { name: seen.supplier?.name ?? "" })}</p> : null}
         {active.length > 0 ? <span className="axis-select"><label htmlFor={id}>{s("supplier")}</label>
           <select id={id} value={chosen ? supplier : ""} onChange={(e) => { setSupplier(e.target.value); setAdding(false); }}>
             <option value="" disabled>{s("choose")}</option>
             {active.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select></span> : null}
-        {!chosen && !adding ? <div><button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{t("newSupplier")}</button></div> : null}
+        {!adding ? <div><button type="button" className="dashboard-button" onClick={() => { setSupplier(""); setAdding(true); }}>{t("newSupplier")}</button></div> : null}
       </div>
-      {!chosen && adding ? <SupplierForm initialName={party?.value} pending={create.isPending} error={create.error} submitLabel={s("add")}
+      {!chosen && adding ? <SupplierForm key={party?.value} initialName={party?.value} pending={create.isPending} error={create.error} submitLabel={s("add")}
         onSubmit={(body) => create.mutate(body, { onSuccess: (made) => { setSupplier(made.id); setAdding(false); } })}
         cancel={<button type="button" className="dashboard-button" onClick={() => { create.reset(); setAdding(false); }}>{s("cancel")}</button>} /> : null}
     </Panel>
