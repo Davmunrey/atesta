@@ -130,9 +130,51 @@ export interface paths {
         put?: never;
         /**
          * Slack Action
-         * @description A press of a button. Slack waits 3 seconds for this answer; the message changes after it.
+         * @description A button, a form or an action on a message. Slack waits 3 seconds for this answer; the
+         *     message changes after it.
          */
         post: operations["slack_action_api_v1_chat_slack_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/slack/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Slack Command Received
+         * @description `/atesta`: only the person who typed it sees the answer.
+         */
+        post: operations["slack_command_received_api_v1_chat_slack_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/slack/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Slack Event
+         * @description Slack's check of this address, and somebody opening the app's Home tab. The app is
+         *     subscribed to nothing that people write.
+         */
+        post: operations["slack_event_api_v1_chat_slack_events_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -150,7 +192,7 @@ export interface paths {
         put?: never;
         /**
          * Teams Activity Received
-         * @description The bot's address: it was added somewhere, or somebody pressed a button.
+         * @description The bot's address: it was added somewhere, somebody wrote to it, or pressed a button.
          */
         post: operations["teams_activity_received_api_v1_chat_teams_activities_post"];
         delete?: never;
@@ -6370,7 +6412,7 @@ export interface components {
             workspace_name: string;
         };
         /** @enum {string} */
-        ChatKind: "due_digest" | "incident_clock" | "assignment";
+        ChatKind: "due_digest" | "incident_clock" | "weekly_summary" | "assignment";
         /** ChatKindsIn */
         ChatKindsIn: {
             /** Kinds */
@@ -14071,6 +14113,48 @@ export interface operations {
         };
     };
     slack_action_api_v1_chat_slack_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    slack_command_received_api_v1_chat_slack_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    slack_event_api_v1_chat_slack_events_post: {
         parameters: {
             query?: never;
             header?: never;

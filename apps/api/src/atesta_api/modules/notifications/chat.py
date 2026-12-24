@@ -38,9 +38,10 @@ from atesta_api.modules.notifications.chat_text import (
     teams_activity,
     teams_card,
     teams_with_ack,
+    teams_with_assign,
 )
 from atesta_api.modules.notifications.clocks import IncidentClocks, notices_due
-from atesta_api.modules.notifications.digest import DueItem
+from atesta_api.modules.notifications.digest import DueItem, week_key
 from atesta_api.modules.notifications.events import CHAT_PAUSED, queue_event
 from atesta_api.modules.notifications.models import ChatDelivery, ChatDestination
 from atesta_api.modules.notifications.texts import text
@@ -55,7 +56,7 @@ RETRIES = (60, 300, 1800, 7200, 14400)  # seconds before each retry; a random te
 LEASE = timedelta(minutes=5)  # an attempt lasts seconds; past this its worker has died
 ASSIGNED_WAIT = 120  # seconds: what is assigned together is told together
 SETTLED = timedelta(seconds=30)  # an assignment this old is committed: a request takes less
-CHANNEL_KINDS = ("due_digest", "incident_clock")
+CHANNEL_KINDS = ("due_digest", "incident_clock", "weekly_summary")
 PERSON_KINDS = ("due_digest", "incident_clock", "assignment")
 MANAGERS = frozenset({Role.OWNER, Role.ADMIN})
 CONTRIBUTORS = MANAGERS | {Role.MEMBER}
@@ -160,6 +161,14 @@ def queue_due_chat(
             continue  # no longer in the organization, or an auditor now
         if due_for(items, destination.user_id, role):
             queue_message(session, destination, "due_digest", local_day(now).isoformat())
+
+
+def queue_weekly_chat(session: Session, organization_id: uuid.UUID, *, now: datetime) -> None:
+    """The week's summary, once per channel that asked for it (chat-desk spec)."""
+    if chat_config() is None:
+        return
+    for destination in active(session, organization_id, kind="weekly_summary", scope="channel"):
+        queue_message(session, destination, "weekly_summary", week_key(local_day(now)))
 
 
 def queue_clock_chat(
@@ -360,7 +369,7 @@ def slack_credential(config: ChatConfig, destination: ChatDestination) -> dict[s
     return config.seal.open(credential_name(destination), destination.credential or "")
 
 
-def _workspace_token(session: Session, config: ChatConfig, person: ChatDestination) -> str | None:
+def workspace_token(session: Session, config: ChatConfig, person: ChatDestination) -> str | None:
     """A person's direct message goes with the token of a channel of the same workspace. That the
     channel was archived does not stop it: Slack says whether the token still works."""
     for channel in reversed(active(session, person.organization_id, scope="channel", paused=True)):
@@ -396,6 +405,8 @@ def compose_request(
         card = teams_card(notice, config.web_base_url)
         if work.kind != "test":
             label = text(notice.locale, "chat.ack")
+            if _assignable(work):
+                card = teams_with_assign(card, notice.locale, work.organization_id)
             card = teams_with_ack(card, label, ack_token(config, work, card))
         request = ChatRequest(
             platform="teams",
@@ -410,6 +421,12 @@ def compose_request(
     return request
 
 
+def _assignable(work: ChatWork) -> bool:
+    """What falls due can be given to somebody there: in a channel, where whoever presses is
+    checked, and to an owner or admin."""
+    return work.kind == "due_digest" and (work.user_id is None or work.role in MANAGERS)
+
+
 def _slack_request(
     session: Session,
     config: ChatConfig,
@@ -419,7 +436,8 @@ def _slack_request(
     now: datetime,
 ) -> ChatRequest | None:
     ack = None if work.kind == "test" else ack_token(config, work)
-    message = slack_message(notice, config.web_base_url, ack)
+    assign = work.organization_id if _assignable(work) else None
+    message = slack_message(notice, config.web_base_url, ack, assign)
     if destination.scope == "channel":
         try:
             url = slack_credential(config, destination)["url"]
@@ -427,7 +445,7 @@ def _slack_request(
             _pause(session, destination, now)
             return None
         return ChatRequest(platform="slack", message=message, channel_url=url)
-    token = _workspace_token(session, config, destination)
+    token = workspace_token(session, config, destination)
     if token is None:
         return None
     return ChatRequest(

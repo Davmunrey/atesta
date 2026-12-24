@@ -54,3 +54,22 @@ connect the systems we assess without risk that Atesta changes them.
   `login.microsoftonline.com`, `login.botframework.com` and `smba.trafficmanager.net`. The DNS
   firewall's list (#458) must include them before it blocks.
 - Losing `ATESTA_CHAT_KEY` means each organization installs again.
+
+## Amendment 1 (accepted 2026-12-24, chat-desk spec, issue 670)
+
+Status: accepted. The owner asked "Da más capacidad a Slack o Teams". He was shown a table with, among
+others, "Recibir lo que alguien le envía" (the `/atesta` command, writing or mentioning the app, and
+an incident from a chosen message), "Actuar como la persona vinculada" (assign, change dates and
+report incidents), and "Leer archivos del chat", recommended against. He answered "Adelante".
+
+- **The apps also receive what a person sends to them on purpose:** a command, a message to the app,
+  a mention, a form, or one message that the person chooses. In Slack that adds the scope
+  `commands`; in Teams the app stops being notification-only. They still read no conversation, file or
+  directory: every scope for that stays out, and tests pin both lists.
+- **A linked person can assign a measure, change its date and report an incident from chat.** Assessing,
+  approving and signing stay in Atesta (ADR-005).
+- **The risk:** whoever controls somebody's Slack or Teams account can do those three things in their
+  name. The page that links an account says so, the audit log names the platform, and removing the
+  link, the channel or the person ends it at once.
+- **Rule 1 of AGENTS.md** needs the owner's yes to its exact words, as before. Until then both apps
+  stay off.

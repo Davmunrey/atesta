@@ -232,9 +232,61 @@
       "welcome": {
         "title": "Atesta",
         "channel": "Escribiré aquí los vencimientos de cumplimiento y los plazos de notificación de incidentes. Para empezar, una persona propietaria o administradora de Atesta tiene que conectar este canal con su organización.",
-        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
-        "limits": "Solo envío avisos: no leo conversaciones, archivos ni la lista de personas."
-      }
+        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen, y podrás registrar un incidente. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
+        "limits": "No leo conversaciones, archivos ni la lista de personas: solo lo que me escribís en privado, al mencionarme o al elegir un mensaje."
+      },
+      "weekly": "{org}: resumen de la semana"
+    },
+    "desk": {
+      "link_first": "Vincula primero tu cuenta con Atesta. El enlace es solo para ti y dura una hora.",
+      "suspended": "Tu organización está suspendida en Atesta. Habla con quien la administra.",
+      "trial_ended": "La prueba de Atesta ha terminado y tu organización solo puede consultar. No se ha guardado nada.",
+      "managers_only": "Asignar medidas y cambiar fechas es cosa de quien administra la organización en Atesta.",
+      "no_access": "Esta cuenta ya no tiene acceso a esa organización en Atesta. No se ha guardado nada.",
+      "no_measures": "No queda ninguna medida por asignar. Si aún no has definido el alcance de un marco, hazlo en Atesta.",
+      "write_me": "Escríbeme en privado y te enseño tus pendientes. Aquí los vería todo el canal.",
+      "due_all": "Vence en los próximos 30 días",
+      "due_mine": "Tus pendientes de los próximos 30 días",
+      "nothing_due": "Nada vence en los próximos 30 días.",
+      "frameworks": "Estado de cada marco",
+      "unscoped": "Aún no hay ningún marco empezado.",
+      "framework": "{name}: evaluadas {assessed} de {total} medidas; implantadas, {implemented}",
+      "assign": "Asignar o cambiar fecha",
+      "incident": "Registrar un incidente",
+      "evidence": "Añadir evidencias en Atesta",
+      "other_org": "Cambiar de organización",
+      "assign_title": "Asignar una medida",
+      "assign_intro": "{org}: lo que dejes vacío no cambia.",
+      "shortened": "Aquí no caben todas las opciones. Las que faltan se asignan en Atesta.",
+      "save": "Guardar",
+      "report": "Registrar",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "yes": "Sí",
+      "required": "Este dato es obligatorio.",
+      "field": {
+        "measure": "Medida",
+        "owner": "Responsable",
+        "due_on": "Fecha límite",
+        "title": "Qué ha pasado",
+        "aware_at": "Cuándo lo supisteis",
+        "time": "Hora (Madrid)",
+        "significant": "Es un incidente significativo",
+        "personal_data": "Afecta a datos personales"
+      },
+      "wrong": {
+        "nothing": "Elige una persona responsable o una fecha.",
+        "unknown": "Ya no está disponible. Elige otra opción.",
+        "date": "La fecha no es válida.",
+        "title": "Escribe entre 1 y 200 caracteres.",
+        "future": "Tiene que ser un momento ya pasado.",
+        "nobody": "Esta medida aún no tiene responsable. Elige a una persona junto con la fecha."
+      },
+      "assigned": "Guardado. La persona responsable lo verá en Mi trabajo.",
+      "incident_title": "Registrar un incidente",
+      "incident_intro": "{org}: al registrarlo, Atesta calcula los plazos legales de notificación. No escribas datos personales en el título.",
+      "reported": "Incidente registrado. Ningún marco activo fija un plazo de notificación con lo que has indicado.",
+      "reported_due": "Incidente registrado. Primer plazo de notificación: {due} (hora de Madrid)."
     },
     "monthly": {
       "subject": "Atesta: informe de {month}",

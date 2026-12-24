@@ -118,7 +118,7 @@ def retry_daily_mail(
         retry_in(session, organization_id, kind, keys, now=now)
         for kind, keys in (
             (Kind.DUE_DIGEST, {_digest_key(today)}),
-            (Kind.WEEKLY_SUMMARY, {_week_key(today)}),
+            (Kind.WEEKLY_SUMMARY, {week_key(today)}),
             (Kind.LAW_CHANGE, {law_key(a) for a in amendments}),
             (Kind.MONTHLY_REPORT, {report_key(reported_month(today))}),
         )
@@ -141,7 +141,7 @@ def _digest_key(today: date) -> str:
     return f"digest:{today.isoformat()}"
 
 
-def _week_key(today: date) -> str:
+def week_key(today: date) -> str:
     year, week, _ = today.isocalendar()
     return f"week:{year}-W{week:02d}"
 
@@ -213,14 +213,9 @@ def _percent(score: float, locale: Locale) -> str:
     return f"{rounded.replace('.', ',')} %" if locale == "es" else f"{rounded}%"
 
 
-def send_weekly_summary(
-    session: Session, organization_id: uuid.UUID, facts: WeeklyFacts, *, now: datetime
-) -> None:
-    """Owners and admins, once per ISO week."""
-    profile = organization_profile(session, organization_id)
-    locale = profile.locale
-    today = local_day(now)
-    lines = [text(locale, "weekly.intro", org=profile.name), ""]
+def weekly_lines(facts: WeeklyFacts, locale: Locale) -> list[str]:
+    """What the week's email and the channel's message both say."""
+    lines = []
     quiet = (
         not facts.frameworks
         and not any(facts.scans.values())
@@ -247,6 +242,18 @@ def send_weekly_summary(
     )
     lines.append(text(locale, "weekly.connections", count=str(facts.inactive_connections)))
     lines.append(text(locale, "weekly.due", soon=str(facts.due_soon), overdue=str(facts.overdue)))
+    return lines
+
+
+def send_weekly_summary(
+    session: Session, organization_id: uuid.UUID, facts: WeeklyFacts, *, now: datetime
+) -> None:
+    """Owners and admins, once per ISO week."""
+    profile = organization_profile(session, organization_id)
+    locale = profile.locale
+    today = local_day(now)
+    lines = [text(locale, "weekly.intro", org=profile.name), ""]
+    lines += weekly_lines(facts, locale)
     lines += ["", text(locale, "open", url=app_url(f"/app/org?org={organization_id}"))]
     for person in recipients(session, organization_id, frozenset({Role.OWNER, Role.ADMIN})):
         deliver(
@@ -254,7 +261,7 @@ def send_weekly_summary(
             organization_id,
             person,
             Kind.WEEKLY_SUMMARY,
-            _week_key(today),
+            week_key(today),
             profile=profile,
             subject=text(locale, "weekly.subject"),
             lines=lines,

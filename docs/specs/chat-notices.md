@@ -6,6 +6,7 @@
 - Decision record: ADR-020.
 - Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
   not checked again one by one). Off until its keys are set.
+- Extended by `chat-desk.md` (#670): what a person can ask and do from chat, and one more permission.
 
 ## Problem
 
@@ -119,7 +120,7 @@ conversations, files or the member directory, and it does not ask to.
 ## Out of scope
 
 - Reading conversations, or answering questions in chat.
-- Assessing, assigning or closing anything from chat.
+- Assessing or closing anything from chat. Assigning and reporting are in `chat-desk.md`.
 - Slack Enterprise Grid installs for a whole organization, GovSlack and Teams for US government.
 - Google Chat.
 - Corrective actions in `assignment` (they do appear in the digest).

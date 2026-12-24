@@ -249,6 +249,38 @@ def _enter_as_member(
     return Member(user_id=user_id, organization_id=org_id, role=role)
 
 
+def chat_member(
+    session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
+) -> Member:
+    """The person behind a linked Slack or Teams account, with what `require_member` checks for a
+    session: membership, end of access, suspension and the ended trial. An auditor has no chat."""
+    enter_org_context(session, org_id, ContextReason.CHAT_ACTION)
+    row = session.execute(
+        select(Membership.role, Membership.access_expires_at).where(
+            Membership.organization_id == org_id, Membership.user_id == user_id
+        )
+    ).first()
+    if row is None:
+        raise error(404, "identity.not_found")
+    if row.access_expires_at is not None and row.access_expires_at <= datetime.now(UTC):
+        raise error(403, "identity.access_expired")
+    if Role(row.role) == Role.AUDITOR:
+        raise error(403, "identity.forbidden")
+    enforce(session, org_id, method="POST" if writing else "GET", path="", owner=False)
+    return Member(user_id=user_id, organization_id=org_id, role=Role(row.role))
+
+
+def chat_reads(org_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    """Whether `chat_member` lets this person read, in a transaction of its own: one transaction
+    never enters two organizations (ADR-012 amendment 10)."""
+    with read_only_transaction() as session:
+        try:
+            chat_member(session, org_id, user_id, writing=False)
+        except HTTPException:
+            return False
+        return True
+
+
 @dataclass(frozen=True, slots=True)
 class OwnOrganization:
     organization_id: uuid.UUID

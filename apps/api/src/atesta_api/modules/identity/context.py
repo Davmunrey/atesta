@@ -21,7 +21,7 @@ class ContextReason(StrEnum):
     ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 15: a supplier's valid link
     API_TOKEN = "api_token"  # noqa: S105 - a context reason, not a secret (ADR-012 amendment 5)
     UNSUBSCRIBE_LINK = "unsubscribe_link"  # ADR-012 amendment 7: one-click unsubscribe, no session
-    CHAT_ACTION = "chat_action"  # ADR-012 amendment 14: a signed Slack or Teams press
+    CHAT_ACTION = "chat_action"  # ADR-012 amendment 14: a signed Slack or Teams request
 
 
 def enter_user_context(session: Session, subject: str, user_id: uuid.UUID | None = None) -> None:
@@ -48,6 +48,17 @@ def enter_api_token_context(session: Session, token_sha256: str) -> None:
     """Read one API token by its SHA-256 (policy api_token_read), before the organization is
     known. Writes still need enter_org_context(API_TOKEN)."""
     set_tenant_context(session, TenantContext(api_token_sha256=token_sha256))
+
+
+def enter_chat_account_context(session: Session, account: str) -> None:
+    """Read the links of one Slack or Teams account (policy chat_account_read), before the
+    organization is known. The platform's signature has already said whose request it is."""
+    set_tenant_context(session, TenantContext(chat_account=account))
+
+
+def leave_chat_account_context(session: Session) -> None:
+    """From here on, the transaction reads only the organization it enters."""
+    set_tenant_context(session, TenantContext(chat_account=""))
 
 
 def ensure_dev_organization(session: Session, org_id: uuid.UUID, name: str) -> None:

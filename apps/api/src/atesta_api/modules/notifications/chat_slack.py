@@ -24,7 +24,7 @@ from atesta_api.modules.notifications.chat_http import (
 )
 from atesta_api.platform.devenv import require_dev
 
-SCOPES = ("chat:write", "incoming-webhook")
+SCOPES = ("chat:write", "commands", "incoming-webhook")
 STAMP_DIGITS = 12  # seconds since 1970: longer is no date
 TOLERANCE_SECONDS = 300
 ORIGIN = "https://slack.com"
@@ -187,6 +187,13 @@ class SlackClient:
         if response.status_code == 200 and body.get("ok") is True:
             return ChatOutcome("sent")
         return _failed(response, str(body.get("error", "")))
+
+    def show(self, token: str, method: str, body: Mapping[str, Any]) -> bool:
+        """Open a form (`views.open`) or write the Home tab (`views.publish`). A form that arrives
+        after its three seconds is lost, and the person presses again."""
+        url = f"{self.origin}/api/{method}"
+        response = call(self.http, self.hosts, "POST", url, json=body, bearer=token)
+        return response is not None and json_body(response).get("ok") is True
 
     def respond(self, response_url: str, message: Mapping[str, Any]) -> bool:
         """Answer a press through the address Slack gave with it; False when it was not taken."""

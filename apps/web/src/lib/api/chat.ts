@@ -4,15 +4,15 @@ import { api } from "./client";
 import type { components } from "./schema";
 import { useMutation } from "./use-mutation";
 
-/** Atesta in Slack and Microsoft Teams (chat-notices spec, issues 629 and 630). */
+/** Atesta in Slack and Microsoft Teams (chat-notices and chat-desk specs). */
 export type ChatDestination = components["schemas"]["ChatDestinationOut"];
 export type ChatDelivery = components["schemas"]["ChatDeliveryOut"];
 export type ChatKind = components["schemas"]["ChatKind"];
 export type ChatLink = components["schemas"]["ChatLinkOut"];
 
-/** What a channel can be told. A person can also be told what others assign to them. */
-export const CHANNEL_KINDS = ["due_digest", "incident_clock"] as const satisfies readonly ChatKind[];
-export const PERSON_KINDS = [...CHANNEL_KINDS, "assignment"] as const satisfies readonly ChatKind[];
+/** What a channel can be told, and a person: the week is for a channel, what others assign to them for a person. */
+export const CHANNEL_KINDS = ["due_digest", "incident_clock", "weekly_summary"] as const satisfies readonly ChatKind[];
+export const PERSON_KINDS = ["due_digest", "incident_clock", "assignment"] as const satisfies readonly ChatKind[];
 
 const list = (orgId: string) => ["chat", orgId];
 const org = (orgId: string) => ({ params: { path: { org_id: orgId } } });

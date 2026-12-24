@@ -362,6 +362,8 @@ PUBLIC = {
     ("POST", "/api/v1/unsubscribe"),
     # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).
     ("POST", "/api/v1/chat/slack/actions"),
+    ("POST", "/api/v1/chat/slack/commands"),
+    ("POST", "/api/v1/chat/slack/events"),
     ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
 }

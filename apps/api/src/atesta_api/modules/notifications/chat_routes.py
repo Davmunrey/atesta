@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -39,6 +39,7 @@ from atesta_api.modules.notifications.chat_links import (
     connect_channel,
     connect_slack,
     kept,
+    leaving,
     link_person,
     open_link,
     remove,
@@ -49,6 +50,7 @@ from atesta_api.modules.notifications.chat_slack import (
     SlackInstallError,
     SlackUnavailableError,
 )
+from atesta_api.modules.notifications.chat_slack_desk import slack_forget
 from atesta_api.modules.notifications.models import (
     ChatAcknowledgement,
     ChatDelivery,
@@ -63,7 +65,7 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}/chat", tags=["notifications"])
 link_router = APIRouter(prefix="/api/v1", tags=["notifications"])
 Admin = Annotated[Member, Depends(require_role(Role.ADMIN))]
 Contributor = Annotated[Member, Depends(require_role(Role.MEMBER))]
-type ChatKind = Literal["due_digest", "incident_clock", "assignment"]
+type ChatKind = Literal["due_digest", "incident_clock", "weekly_summary", "assignment"]
 
 
 def _error(status: int, code: str) -> HTTPException:
@@ -292,9 +294,11 @@ def change_kinds(
 
 @router.delete("/{destination_id}", status_code=204)
 def remove_destination(
-    destination_id: uuid.UUID, member: Contributor, session: DbSession
+    destination_id: uuid.UUID, member: Contributor, session: DbSession, tasks: BackgroundTasks
 ) -> Response:
     found = _destination(session, member, destination_id)
+    if (config := chat_config()) is not None:
+        slack_forget(session, config, [found, *leaving(session, found)], tasks)
     people = remove(session, found, now=datetime.now(UTC))
     action = "chat.channel_removed" if found.scope == "channel" else "chat.person_unlinked"
     _record(session, member, found, action)

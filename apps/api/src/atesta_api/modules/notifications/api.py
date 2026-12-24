@@ -15,11 +15,19 @@ from atesta_api.modules.notifications.chat import (
     queue_assigned_chat,
     queue_clock_chat,
     queue_due_chat,
+    queue_weekly_chat,
     read_clock_key,
     send_chat,
 )
 from atesta_api.modules.notifications.chat import finish_delivery as finish_chat
 from atesta_api.modules.notifications.chat_config import ChatConfig, chat_config_from_env
+from atesta_api.modules.notifications.chat_desk import (
+    ChatDesk,
+    DeskError,
+    DeskFramework,
+    DeskMeasure,
+    set_chat_desk,
+)
 from atesta_api.modules.notifications.chat_http import ChatOutcome
 from atesta_api.modules.notifications.chat_inbound import router as chat_inbound_router
 from atesta_api.modules.notifications.chat_routes import link_router as chat_link_router
@@ -31,6 +39,7 @@ from atesta_api.modules.notifications.chat_text import (
     clock_notice,
     due_notice,
     sample_notice,
+    weekly_notice,
 )
 from atesta_api.modules.notifications.clocks import (
     ClockTiming,
@@ -61,6 +70,7 @@ from atesta_api.modules.notifications.digest import (
     retry_daily_mail,
     send_due_digest,
     send_weekly_summary,
+    week_key,
 )
 from atesta_api.modules.notifications.events import NOTIFIABLE, handle_event, queue_event
 from atesta_api.modules.notifications.kinds import CRITICAL, OPTIONAL, Kind, receivable
@@ -121,6 +131,14 @@ def install_notifications(app: FastAPI) -> None:
 __all__ = [
     "AssignedMeasure",
     "ChatConfig",
+    "ChatDesk",
+    "DeskError",
+    "DeskFramework",
+    "DeskMeasure",
+    "set_chat_desk",
+    "queue_weekly_chat",
+    "weekly_notice",
+    "week_key",
     "ChatNotice",
     "ChatOutcome",
     "ChatRequest",

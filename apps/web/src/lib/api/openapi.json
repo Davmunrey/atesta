@@ -4493,6 +4493,7 @@
         "enum": [
           "due_digest",
           "incident_clock",
+          "weekly_summary",
           "assignment"
         ],
         "type": "string"
@@ -26260,16 +26261,14 @@
     },
     "/api/v1/chat/slack/actions": {
       "post": {
-        "description": "A press of a button. Slack waits 3 seconds for this answer; the message changes after it.",
+        "description": "A button, a form or an action on a message. Slack waits 3 seconds for this answer; the\nmessage changes after it.",
         "operationId": "slack_action_api_v1_chat_slack_actions_post",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
+                  "additionalProperties": true,
                   "title": "Response Slack Action Api V1 Chat Slack Actions Post",
                   "type": "object"
                 }
@@ -26284,9 +26283,55 @@
         ]
       }
     },
+    "/api/v1/chat/slack/commands": {
+      "post": {
+        "description": "`/atesta`: only the person who typed it sees the answer.",
+        "operationId": "slack_command_received_api_v1_chat_slack_commands_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Slack Command Received",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/chat/slack/events": {
+      "post": {
+        "description": "Slack's check of this address, and somebody opening the app's Home tab. The app is\nsubscribed to nothing that people write.",
+        "operationId": "slack_event_api_v1_chat_slack_events_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Slack Event Api V1 Chat Slack Events Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Slack Event",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/chat/teams/activities": {
       "post": {
-        "description": "The bot's address: it was added somewhere, or somebody pressed a button.",
+        "description": "The bot's address: it was added somewhere, somebody wrote to it, or pressed a button.",
         "operationId": "teams_activity_received_api_v1_chat_teams_activities_post",
         "responses": {
           "200": {

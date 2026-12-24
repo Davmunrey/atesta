@@ -4821,7 +4821,7 @@
   },
   "chat": {
     "channels": "Slack and Microsoft Teams",
-    "channelsHelp": "Atesta writes in these channels what falls due and the incident reporting deadlines. It only sends its own messages: it does not read conversations, files or the list of people.",
+    "channelsHelp": "Atesta writes in these channels what falls due, the deadlines for reporting incidents and a weekly summary. It does not read conversations, files or the list of people: it only receives what somebody sends to it.",
     "noChannels": "No channels yet. Add one so the team sees what falls due where it works.",
     "addSlack": "Add to Slack",
     "addTeams": "For Teams, add the Atesta app to the channel from Teams and press “Connect to Atesta” in the message it leaves.",
@@ -4829,9 +4829,9 @@
     "full": "{limit, plural, one {Your organization already has # channel, the maximum.} other {Your organization already has # channels, the maximum.}} Remove one to add another.",
     "shares": "Messages hold titles, dates and links, and stay in Slack or Teams under the terms your company has with them. An incident's title is never written in a channel.",
     "mine": "In Slack and Teams",
-    "mineHelp": "Your notices, in a direct message from Atesta that only you see.",
-    "noneMine": "You have no linked account. Press “Got it” on an Atesta notice in Slack or Teams and follow the link.",
-    "ackMeans": "“Got it” records that you have seen a notice. It does not assess the measure or close the task: that is done in Atesta.",
+    "mineHelp": "Your notices, in a direct message only you see. In Slack, type /atesta to see what is due for you; in Teams, write to Atesta in private.",
+    "noneMine": "You have no linked account. In Slack type /atesta, in Teams write to Atesta in private, and follow the link.",
+    "ackMeans": "From chat you can report incidents and, if you administer the organization, assign measures and change dates. “Got it” only records that you have seen a notice. Assessing, approving and signing are done in Atesta.",
     "where": "Where",
     "state": "State",
     "actions": "Actions",
@@ -4850,6 +4850,7 @@
     "kind": {
       "due_digest": "Coming due",
       "incident_clock": "Incident deadlines",
+      "weekly_summary": "Weekly summary",
       "assignment": "Measures assigned to you",
       "test": "Test message"
     },
@@ -4859,7 +4860,7 @@
     "removeNamed": "Remove {name}",
     "removeAsk": {
       "channel": "It will stop receiving notices. If it is the last channel of that workspace, its accounts are unlinked too. To take the app away, uninstall it in Slack or Teams.",
-      "person": "You will stop receiving notices there and will not be able to press “Got it”."
+      "person": "You will stop receiving notices there and will not be able to use Atesta from that account."
     },
     "removeConfirm": "Yes, remove",
     "cancel": "Cancel",
@@ -4886,14 +4887,14 @@
       "for": "Organization: {org}",
       "channel": {
         "title": "Connect the channel {label}",
-        "help": "Atesta will write in {label} ({workspace}, {platform}) what falls due and the incident reporting deadlines. Everybody in that channel will see it.",
+        "help": "Atesta will write in {label} ({workspace}, {platform}) what falls due, the deadlines for reporting incidents and a weekly summary. Everybody in that channel will see it.",
         "confirm": "Connect the channel",
         "notAllowed": "Only an owner or admin of the organization can connect a channel. Show them Atesta's message so they press the button.",
         "done": "Atesta can now write in {label} ({workspace}, {platform}). Send a test from Integrations."
       },
       "person": {
         "title": "Link your {platform} account",
-        "help": "The {platform} account “{label}” will be linked to your Atesta user. You will receive your notices there and will be able to press “Got it”. Check that it is your account.",
+        "help": "The {platform} account “{label}” will be linked to your Atesta user. You will receive your notices there and can see what is due, report incidents and, if you administer the organization, assign measures. Whoever uses that account can do so in your name: check that it is yours.",
         "confirm": "Link my account",
         "notAllowed": "Your Atesta user does not receive notices from that organization. Sign in with that organization's user, or ask who manages it for access.",
         "done": "Your {platform} account “{label}” is linked. You can go back to the message and press “Got it”."

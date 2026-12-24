@@ -4821,7 +4821,7 @@
   },
   "chat": {
     "channels": "Slack y Microsoft Teams",
-    "channelsHelp": "Atesta escribe en estos canales lo que vence y los plazos de notificación de incidentes. Solo envía sus propios mensajes: no lee conversaciones, archivos ni la lista de personas.",
+    "channelsHelp": "Atesta escribe en estos canales lo que vence, los plazos de notificación de incidentes y un resumen semanal. No lee conversaciones, archivos ni la lista de personas: solo recibe lo que alguien le envía.",
     "noChannels": "Aún no hay canales. Añade uno para que el equipo vea los vencimientos donde trabaja.",
     "addSlack": "Añadir a Slack",
     "addTeams": "Para Teams, añade la aplicación Atesta al canal desde Teams y pulsa «Conectar con Atesta» en el mensaje que deja.",
@@ -4829,9 +4829,9 @@
     "full": "{limit, plural, one {Tu organización ya tiene # canal, el máximo.} other {Tu organización ya tiene # canales, el máximo.}} Quita uno para añadir otro.",
     "shares": "Los mensajes llevan títulos, fechas y enlaces, y quedan en Slack o Teams con las condiciones que tu empresa tiene con ellos. El título de un incidente nunca se escribe en un canal.",
     "mine": "En Slack y Teams",
-    "mineHelp": "Tus avisos, en un mensaje directo de Atesta que solo ves tú.",
-    "noneMine": "No tienes ninguna cuenta vinculada. Pulsa «Enterado» en un aviso de Atesta en Slack o Teams y sigue el enlace.",
-    "ackMeans": "«Enterado» deja constancia de que has visto un aviso. No evalúa la medida ni cierra la tarea: eso se hace en Atesta.",
+    "mineHelp": "Tus avisos, en un mensaje directo que solo ves tú. En Slack, escribe /atesta para ver tus pendientes; en Teams, escribe a Atesta en privado.",
+    "noneMine": "No tienes ninguna cuenta vinculada. En Slack escribe /atesta, en Teams escribe a Atesta en privado, y sigue el enlace.",
+    "ackMeans": "Desde el chat puedes registrar incidentes y, si administras la organización, asignar medidas y cambiar fechas. «Enterado» solo deja constancia de que has visto un aviso. Evaluar, aprobar y firmar se hace en Atesta.",
     "where": "Dónde",
     "state": "Estado",
     "actions": "Acciones",
@@ -4850,6 +4850,7 @@
     "kind": {
       "due_digest": "Vencimientos próximos",
       "incident_clock": "Plazos de incidentes",
+      "weekly_summary": "Resumen semanal",
       "assignment": "Medidas que te asignan",
       "test": "Mensaje de prueba"
     },
@@ -4859,7 +4860,7 @@
     "removeNamed": "Quitar {name}",
     "removeAsk": {
       "channel": "Dejará de recibir avisos. Si es el último canal de ese espacio, también se desvinculan sus cuentas. Para retirar la aplicación, desinstálala en Slack o Teams.",
-      "person": "Dejarás de recibir avisos ahí y no podrás marcar «Enterado»."
+      "person": "Dejarás de recibir avisos ahí y no podrás usar Atesta desde esa cuenta."
     },
     "removeConfirm": "Sí, quitar",
     "cancel": "Cancelar",
@@ -4886,14 +4887,14 @@
       "for": "Organización: {org}",
       "channel": {
         "title": "Conectar el canal {label}",
-        "help": "Atesta escribirá en {label} ({workspace}, {platform}) lo que vence y los plazos de notificación de incidentes. Lo verá quien esté en ese canal.",
+        "help": "Atesta escribirá en {label} ({workspace}, {platform}) lo que vence, los plazos de notificación de incidentes y un resumen semanal. Lo verá quien esté en ese canal.",
         "confirm": "Conectar el canal",
         "notAllowed": "Solo una persona propietaria o administradora de la organización puede conectar un canal. Pásale el mensaje de Atesta para que pulse el botón.",
         "done": "Atesta ya puede escribir en {label} ({workspace}, {platform}). Envía una prueba desde Integraciones."
       },
       "person": {
         "title": "Vincular tu cuenta de {platform}",
-        "help": "La cuenta «{label}» de {platform} quedará vinculada a tu usuario de Atesta. Recibirás ahí tus avisos y podrás marcar «Enterado». Comprueba que es tu cuenta.",
+        "help": "La cuenta «{label}» de {platform} quedará vinculada a tu usuario de Atesta. Recibirás ahí tus avisos y podrás ver tus pendientes, registrar incidentes y, si administras la organización, asignar medidas. Quien use esa cuenta podrá hacerlo en tu nombre: comprueba que es la tuya.",
         "confirm": "Vincular mi cuenta",
         "notAllowed": "Tu usuario de Atesta no recibe avisos de esa organización. Entra con el usuario de esa organización o pide acceso a quien la administra.",
         "done": "Tu cuenta «{label}» de {platform} está vinculada. Ya puedes volver al mensaje y pulsar «Enterado»."

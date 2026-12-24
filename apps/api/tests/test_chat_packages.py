@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 from atesta_api.main import create_app
+from atesta_api.modules.notifications.chat_desk import INCIDENT
 from atesta_api.modules.notifications.chat_slack import RETURN_PATH, SCOPES
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -30,7 +31,13 @@ def test_slack_is_asked_only_for_what_the_app_uses() -> None:
     settings = manifest["settings"]
     address = settings["interactivity"]["request_url"].removeprefix(WEB)
     assert "post" in PATHS[address]
-    assert "event_subscriptions" not in settings  # nothing people write is received
+    events = settings["event_subscriptions"]
+    assert events["bot_events"] == ["app_home_opened"]  # nothing people write is received
+    (command,) = manifest["features"]["slash_commands"]
+    for url in (events["request_url"], command["url"]):
+        assert "post" in PATHS[url.removeprefix(WEB)]
+    (shortcut,) = manifest["features"]["shortcuts"]
+    assert (shortcut["type"], shortcut["callback_id"]) == ("message", INCIDENT)
     assert settings["token_rotation_enabled"] is False  # a stored token does not change
     shown = manifest["display_information"]
     assert len(shown["description"]) <= 140 and 174 <= len(shown["long_description"]) <= 4000
@@ -42,11 +49,14 @@ def test_teams_is_asked_for_no_permission() -> None:
         manifest
     )
     (bot,) = manifest["bots"]
-    assert (bot["botId"], bot["isNotificationOnly"], bot["scopes"]) == (
+    assert (bot["botId"], bot["supportsFiles"], bot["scopes"]) == (
         APP,
-        True,
+        False,
         ["team", "personal"],
     )
+    (extension,) = manifest["composeExtensions"]
+    (command,) = extension["commands"]
+    assert (command["type"], command["context"]) == ("action", ["message"])
     texts = json.loads((ROOT / "integrations/teams/en.json").read_text(encoding="utf-8"))
     for source in (
         {f"{k}.{n}": v for k in ("name", "description") for n, v in manifest[k].items()},

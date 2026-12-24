@@ -794,10 +794,16 @@ def confirm_exclusions(
 
 
 def _assign(
-    session: Session, member: Member, framework_key: str, codes: list[str], body: AssignmentIn
+    session: Session,
+    member: Member,
+    framework_key: str,
+    codes: list[str],
+    body: AssignmentIn,
+    via: Mapping[str, str] | None = None,
 ) -> list[RequirementAssignment]:
     """One append-only row and one audit event per requirement, all or nothing. Whoever is given
-    measures by someone else is told once, however many they are (work-plan spec)."""
+    measures by someone else is told once, however many they are (work-plan spec). `via` says in
+    the audit log that it came from Slack or Teams (chat-desk spec)."""
     _framework(session, framework_key)
     if not set(codes) <= {r.code for r in _requirements(session, framework_key)}:
         raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
@@ -834,6 +840,7 @@ def _assign(
                 "has_owner": body.owner_user_id is not None,
                 "has_due": body.due_on is not None,
                 **({"assigned_to": str(body.owner_user_id)} if given else {}),
+                **(via or {}),
             },
         )
         if given:

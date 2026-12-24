@@ -23,6 +23,7 @@ from atesta_api.modules.compliance.scoring import (
     snapshot_chain_tip,
     snapshot_framework,
 )
+from atesta_api.modules.notifications.api import set_chat_desk
 
 if TYPE_CHECKING:
     from atesta_api.modules.compliance.due import ComplianceWeek
@@ -93,6 +94,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.authority_reports import org_router as org_reports_router
     from atesta_api.modules.compliance.authority_reports import router as reports_for_authority
     from atesta_api.modules.compliance.breaches import router as breaches_router
+    from atesta_api.modules.compliance.chat_desk import ComplianceDesk
     from atesta_api.modules.compliance.continuity import router as continuity_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
     from atesta_api.modules.compliance.corrective import router as corrective_router
@@ -141,6 +143,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.training import public_router as training_link_router
     from atesta_api.modules.compliance.training import router as training_router
 
+    set_chat_desk(ComplianceDesk())
     app.include_router(router)
     app.include_router(detail_router)
     app.include_router(crosswalks_router)

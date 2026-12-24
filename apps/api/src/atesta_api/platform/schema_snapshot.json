@@ -254,6 +254,15 @@
   ],
   [
    "chat_destinations",
+   "chat_account_read",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "((scope = 'person'::text) AND (removed_at IS NULL) AND (((((platform || ':'::text) || workspace_id) || ':'::text) || external_user_id) = app_setting_text('app.chat_account'::text)))",
+   ""
+  ],
+  [
+   "chat_destinations",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",

@@ -377,3 +377,17 @@ coordinator relayed that answer to the session that built it.
 - **The response is append-only** for `atesta_app`, so what a supplier declared cannot be changed.
 - **Why not a user context:** a supplier's staff are not Atesta users, and an account would give
   them more than one page.
+
+## Amendment 16 (proposed 2026-12-24, ADR-020 amendment 1, chat-desk spec, issue 670)
+
+Status: proposed. Accepting it is the owner's decision.
+
+- **New named policy `chat_account_read`** on `chat_destinations`, FOR SELECT only, with the setting
+  `app.chat_account`. A signed request from Slack or Teams names an account and no organization. The
+  policy shows the rows where a person linked exactly that account, and that are not removed. It
+  shows no channel, no other account and no other table.
+- The setting is written only after the platform's signature is verified, and is cleared before the
+  organization's context is entered with the reason `chat_action`. Membership, role and standing are
+  then checked as for any request.
+- **This replaces "no table from workspace to organization" of amendment 14** for people's own links
+  only: a command carries no sealed value, so there is no other way to know who is asking.

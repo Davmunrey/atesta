@@ -15,7 +15,7 @@ from typing import Annotated, Literal, cast
 from atesta_core.clocks import ClockRule, ClockState, clock_states
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -464,9 +464,25 @@ def create_incident(
 
 
 def record_incident(
-    session: Session, org: uuid.UUID, author: uuid.UUID, body: IncidentIn, via: Via = None
+    session: Session,
+    org: uuid.UUID,
+    author: uuid.UUID,
+    body: IncidentIn,
+    via: Via = None,
+    *,
+    incident_id: uuid.UUID | None = None,
 ) -> IncidentOut:
+    """With an id, sending the same form twice records one incident and answers the same."""
+    if incident_id is not None:
+        # The second waits for the first to finish.
+        session.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"{incident_id}"))))
+        already = session.scalar(
+            select(Incident.id).where(Incident.organization_id == org, Incident.id == incident_id)
+        )
+        if already is not None:
+            return incident_state(session, org, already)
     incident = Incident(
+        id=incident_id or uuid.uuid4(),
         organization_id=org,
         title=body.title,
         aware_at=body.aware_at,

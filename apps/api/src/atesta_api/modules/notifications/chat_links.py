@@ -238,20 +238,26 @@ def link_person(
     return found
 
 
-def remove(
-    session: Session, destination: ChatDestination, *, now: datetime
-) -> list[ChatDestination]:
-    """The people who go with it: without a channel in their workspace they receive nothing."""
-    _alone(session, destination.organization_id)
-    destination.removed_at, destination.credential = now, None
-    session.flush()
+def leaving(session: Session, destination: ChatDestination) -> list[ChatDestination]:
+    """Who goes with it: without a channel in their workspace, people receive nothing."""
     if destination.scope == "person":
         return []
     organization_id = destination.organization_id
     where = (destination.platform, destination.workspace_id)
-    if _in_workspace(kept(session, organization_id, "channel"), *where):
+    channels = _in_workspace(kept(session, organization_id, "channel"), *where)
+    if any(c.id != destination.id for c in channels):
         return []
-    people = _in_workspace(kept(session, organization_id, "person"), *where)
+    return _in_workspace(kept(session, organization_id, "person"), *where)
+
+
+def remove(
+    session: Session, destination: ChatDestination, *, now: datetime
+) -> list[ChatDestination]:
+    """The people who went with it."""
+    _alone(session, destination.organization_id)
+    people = leaving(session, destination)
+    destination.removed_at, destination.credential = now, None
     for person in people:
         person.removed_at = now
+    session.flush()
     return people

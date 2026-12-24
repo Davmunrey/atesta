@@ -232,9 +232,61 @@
       "welcome": {
         "title": "Atesta",
         "channel": "I will post compliance due dates and incident reporting deadlines here. To start, an Atesta owner or admin has to connect this channel to their organization.",
-        "personal": "I will send you what falls due, deadlines and the measures assigned to you. To start, link your Atesta account. Your organization has to have connected a channel in this Teams workspace first.",
-        "limits": "I only send notices: I do not read conversations, files or the list of people."
-      }
+        "personal": "I will send you what falls due, deadlines and the measures assigned to you, and you can report an incident. To start, link your Atesta account. Your organization has to have connected a channel in this Teams workspace first.",
+        "limits": "I do not read conversations, files or the list of people: only what you write to me in private, when you mention me or when you choose a message."
+      },
+      "weekly": "{org}: this week"
+    },
+    "desk": {
+      "link_first": "Link your account to Atesta first. The link is only for you and lasts one hour.",
+      "suspended": "Your organization is suspended in Atesta. Talk to whoever administers it.",
+      "trial_ended": "The Atesta trial has ended and your organization is read-only. Nothing was saved.",
+      "managers_only": "Only an owner or admin of the organization in Atesta can assign measures and change dates.",
+      "no_access": "This account no longer has access to that organization in Atesta. Nothing was saved.",
+      "no_measures": "There are no measures left to assign. If you have not set a framework's scope yet, do it in Atesta.",
+      "write_me": "Write to me in private and I will show you what is due. Here the whole channel would see it.",
+      "due_all": "Due in the next 30 days",
+      "due_mine": "Due for you in the next 30 days",
+      "nothing_due": "Nothing is due in the next 30 days.",
+      "frameworks": "How each framework stands",
+      "unscoped": "No framework has been started yet.",
+      "framework": "{name}: {assessed} of {total} measures assessed; implemented: {implemented}",
+      "assign": "Assign or change date",
+      "incident": "Report an incident",
+      "evidence": "Add evidence in Atesta",
+      "other_org": "Switch organization",
+      "assign_title": "Assign a measure",
+      "assign_intro": "{org}: what you leave empty does not change.",
+      "shortened": "Not every option fits here. Assign the missing ones in Atesta.",
+      "save": "Save",
+      "report": "Report",
+      "cancel": "Cancel",
+      "close": "Close",
+      "yes": "Yes",
+      "required": "This is required.",
+      "field": {
+        "measure": "Measure",
+        "owner": "Responsible person",
+        "due_on": "Due date",
+        "title": "What happened",
+        "aware_at": "When you became aware",
+        "time": "Time (Madrid)",
+        "significant": "It is a significant incident",
+        "personal_data": "It affects personal data"
+      },
+      "wrong": {
+        "nothing": "Choose a responsible person or a date.",
+        "unknown": "No longer available. Choose another option.",
+        "date": "The date is not valid.",
+        "title": "Write between 1 and 200 characters.",
+        "future": "It has to be a moment in the past.",
+        "nobody": "Nobody owns this measure yet. Choose a person along with the date."
+      },
+      "assigned": "Saved. The responsible person will see it in My work.",
+      "incident_title": "Report an incident",
+      "incident_intro": "{org}: when you report it, Atesta works out the legal reporting deadlines. Do not write personal data in the title.",
+      "reported": "Incident reported. No active framework sets a reporting deadline for what you entered.",
+      "reported_due": "Incident reported. First reporting deadline: {due} (Madrid time)."
     },
     "monthly": {
       "subject": "Atesta: {month} report",
