@@ -287,7 +287,9 @@ Amended 2026-11-24 where the text above was ambiguous or did not fit the code:
   cookie (state, nonce, PKCE verifier; no token) is `Lax` on `/auth` only, because the staff
   pool's redirect back is a cross-site navigation that would not carry a Strict cookie. A third
   sealed cookie holds the sign-in and last-use times: 30 minutes idle or 8 hours in total ends
-  the session (401 `auth.invalid_token`, cookies cleared). A bearer token is still accepted, for
+  the session (401 `auth.invalid_token`, cookies cleared). Sign-out also writes a fourth sealed
+  cookie with its time, which no other answer touches: a session that started before it is over,
+  even if a slow answer stored its cookies again after sign-out. A bearer token is still accepted, for
   tests and tools; its own expiry, set on the staff app client, bounds it.
 - **Organizations and the trails (#472):**
   - **List:** `health=attention` and `billing=missing` are the two filter values; `plan=default`
@@ -670,6 +672,7 @@ the service itself:
 - [ ] **Session cookie:** the operator session uses its own key and its own cookie name. The
   cookie is host-only, HttpOnly, Secure and `SameSite=Strict`. A write without the portal's
   origin gets 403.
+- [ ] **Sign-out:** an answer that arrives after sign-out does not bring the session back.
 - [ ] **Session limits:** a session ends after 30 minutes idle and 8 hours in total. Suspend,
   closure and erasure approval need a sign-in within the last 15 minutes (401
   `operator.recent_auth_required`).

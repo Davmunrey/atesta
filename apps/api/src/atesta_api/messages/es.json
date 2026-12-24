@@ -61,6 +61,23 @@
     "incident_on_time": "dentro de plazo",
     "incident_late": "fuera de plazo"
   },
+  "suppliers": {
+    "title": "Revisión de proveedor: {name}",
+    "reviewed": "Proveedor «{name}» ({service}). Criticidad: {criticality}. Resultado de la revisión: {outcome}. Revisado el {date}; registrado por {email}.",
+    "impact": "Impacto si falla: {text}",
+    "measures": "Medidas acordadas: {text}",
+    "documents": "Contratos en vigor: {contracts}; certificados en vigor: {certificates}; documentos vencidos: {expired}.",
+    "criticality": {
+      "low": "baja",
+      "important": "importante",
+      "critical": "crítica"
+    },
+    "outcome": {
+      "acceptable": "aceptable",
+      "with_measures": "aceptable con medidas",
+      "not_acceptable": "no aceptable"
+    }
+  },
   "api_token": {
     "invalid": "La clave de API no es válida, se ha revocado o ha caducado.",
     "scope": "Esta clave de API no tiene el permiso {scope}. Crea una clave con ese permiso en Integraciones.",
@@ -112,7 +129,10 @@
       "control_review": "Revisión del control «{title}»: caduca el {date}",
       "policy_review": "Política «{title}»: revisión el {date}",
       "access_review": "Revisión de accesos «{title}»: vence el {date}",
-      "assignment": "Medida {title}: fecha límite el {date}"
+      "assignment": "Medida {title}: fecha límite el {date}",
+      "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
+      "supplier_review": "Proveedor «{title}»: revisión el {date}",
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",

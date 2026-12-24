@@ -858,6 +858,10 @@
             "title": "Policies Approved",
             "type": "integer"
           },
+          "suppliers_reviewed": {
+            "title": "Suppliers Reviewed",
+            "type": "integer"
+          },
           "trainings_closed": {
             "title": "Trainings Closed",
             "type": "integer"
@@ -874,6 +878,7 @@
           "incidents_recorded",
           "incidents_closed",
           "deadlines_met",
+          "suppliers_reviewed",
           "people_joined"
         ],
         "title": "Done",
@@ -920,13 +925,28 @@
             "title": "Id",
             "type": "string"
           },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
           "kind": {
             "enum": [
               "policy_review",
               "policy_unapproved",
               "access_review_overdue",
               "training_unclosed",
-              "incident_clock"
+              "incident_clock",
+              "supplier_unreviewed",
+              "supplier_review",
+              "supplier_document"
             ],
             "title": "Kind",
             "type": "string"

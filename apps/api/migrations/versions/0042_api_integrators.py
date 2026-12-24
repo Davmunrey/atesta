@@ -4,8 +4,8 @@
 - webhook_endpoints and webhook_deliveries: tenant tables with the standard policy (ADR-012
   amendment 13). The secret is derived, never stored (ADR-018); deliveries hold ids and times.
 
-Revision ID: 0043
-Revises: 0038
+Revision ID: 0042
+Revises: 0041
 """
 
 import rls_v1
@@ -13,8 +13,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0043"
-down_revision = "0038"
+revision = "0042"
+down_revision = "0041"
 branch_labels = None
 depends_on = None
 

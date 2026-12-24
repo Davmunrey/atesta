@@ -25,6 +25,7 @@ Verified on the local stack (fake Cognito, local Postgres, fixture scans). "Spec
 | Malware scanning of evidence files: a file is served only once GuardDuty reports it clean | `evidence-malware-scanning.md`, `test_evidence_malware.py`, `test_file_scan_job.py`, `apps/api/tests/test_malware_events.py` | GuardDuty runs only in AWS, so no file has been scanned yet. The local store marks files as not scanned |
 | Manual control review that cites its evidence | `manual-control-review.md`, `test_control_reviews.py` | A person approves; the AI and the scanner never do (ADR-005) |
 | Recorded routines: access reviews, policies, training acknowledgements, incident register with reporting deadlines | `recorded-routines.md`, `test_routines.py`, `test_routines_b.py` | Deadlines are computed from what the organization recorded |
+| Supplier register: criticality, contracts, certificates, reviews and what falls due | `supplier-register.md`, `test_suppliers.py`, `apps/web/tests/unit/suppliers.test.tsx`, `apps/web/tests/e2e/suppliers.spec.ts` | A person decides each outcome. Links are not opened. No export in the DORA register templates |
 | Auditor dossier and monthly management report | `auditor-dossier.md`, `management-report.md`, `test_dossier.py`, `test_report.py` | Printed from recorded rows; no conformity statement |
 | Portfolio for people in several organizations | `consultancy-portfolio.md`, `test_portfolio.py`, `apps/web/tests/e2e/portfolio.spec.ts` | One request; the API reads each organization in its own context, at most 250 per request (ADR-012 amendment 10) |
 | Activity log, assignments, "Mi trabajo" | `insights.md`, `rbac.md`, `test_audit.py`, `test_rbac.py` | Audit events are append-only |
@@ -52,7 +53,7 @@ when it names its reviewer.
 
 | Pack | Version | Requirements | Mappings (reviewed) | Still missing |
 | --- | --- | --- | --- | --- |
-| ENS, RD 311/2022 | `2024-11-06.draft9` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
+| ENS, RD 311/2022 | `2024-11-06.draft10` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
 | NIS2, Directive (EU) 2022/2555 | `2022-2555.draft7` | 23, Spanish and English | 51 (3) | Spanish transposition; qualified review |
 | NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft3` | 162, Spanish and English | 298 (0) | Qualified review |
 | GDPR Articles 32 to 34 | `2016-679.art32-34.draft7` | 14, Spanish and English | 39 (3) | Qualified review; the rest of the GDPR is out of the pack |

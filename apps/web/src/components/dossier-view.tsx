@@ -54,12 +54,14 @@ function Cover({ d, orgName }: { d: Dossier; orgName: string }) {
 
 function Summary({ d }: { d: Dossier }) {
   const t = useTranslations("dossier");
+  const actions = useTranslations("correctiveActions");
   const format = useFormatter();
   const c = d.summary.counts;
   const r = d.summary.routines;
   const pending = [
     ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
     ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
+    ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>
@@ -74,6 +76,12 @@ function Summary({ d }: { d: Dossier }) {
       ? <p>{t("reviewBy", { name: d.summary.review.reviewer_name, role: d.summary.review.reviewer_role,
         date: format.dateTime(new Date(`${d.summary.review.reviewed_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })}<span className="block">{d.summary.review.conclusions}</span></p>
       : <p className="text-muted">{t("noReview")}</p>}
+    {d.summary.corrective_actions.length > 0 ? <>
+      <h3>{t("correctiveActions")}</h3>
+      <ul className="dossier-list">{d.summary.corrective_actions.map((a) => <li key={a.id}>{a.title} · {actions(`status.${a.status}`)}
+        {a.requirement_code ? <> · {a.requirement_code}</> : null}
+        {a.due_on ? <> · {actions("due")}: {format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}</> : null}
+        {a.status !== "open" && a.history[0] ? <span className="block">{a.history[0].note}</span> : null}</li>)}</ul></> : null}
     <h3>{t("routinesState")}</h3>
     {pending.every(([, n]) => n === 0) ? <p>{t("routinesClear")}</p>
       : <ul className="dossier-list">{pending.filter(([, n]) => n > 0).map(([k, n]) => <li key={k}>{t(`pending.${k}`, { count: n })}</li>)}</ul>}
@@ -135,7 +143,8 @@ function Routines({ d }: { d: Dossier }) {
   const t = useTranslations("dossier");
   const format = useFormatter();
   const day = (v: string) => format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle: "medium", ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
-  const { policies, access_reviews, trainings, incidents } = d.routines;
+  const s = useTranslations("routines.suppliers");
+  const { policies, access_reviews, trainings, incidents, suppliers } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -151,5 +160,11 @@ function Routines({ d }: { d: Dossier }) {
     <h3>{t("incidents")}</h3>
     {incidents.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{incidents.map((i) => <li key={i.id}>
       <strong>{i.title}</strong>: {t("incidentClosed", { aware: day(i.aware_at), date: day(i.closed_at!) })}</li>)}</ul>}
+    <h3>{t("suppliers")}</h3>
+    {suppliers.length === 0 ? <p className="text-muted">{t("noSuppliers")}</p> : <ul className="dossier-list">{suppliers.map((x) => <li key={x.id}>
+      <strong>{x.name}</strong> ({x.service}): {t("supplierFacts", { criticality: s(`criticalities.${x.criticality}`) })} · {s("inForce", { contracts: x.contracts, certificates: x.certificates })}
+      {x.expired > 0 ? <> · {s("expiredCount", { count: x.expired })}</> : null} · {x.last_review
+        ? t("supplierReviewed", { date: day(x.last_review.reviewed_on), outcome: s(`outcomes.${x.last_review.outcome}`) }) : s("unreviewed")}
+      {x.next_review_on ? <> · {t("nextReview", { date: day(x.next_review_on) })}</> : null}</li>)}</ul>}
   </section>;
 }

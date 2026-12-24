@@ -36,6 +36,9 @@ export const orgPolicies = (orgId: string): string => `/app/policies?org=${encod
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
+export const orgSupplier = (orgId: string, id: string): string =>
+  `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
@@ -49,3 +52,9 @@ export const orgReport = (orgId: string): string => `/app/report?org=${encodeURI
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
 
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;
+
+/** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
+export const ASSESS_HASH = "#assess";
+
+/** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
+export const ASSIGN_HASH = "#assign";

@@ -9,7 +9,7 @@ import httpx
 from fastapi import FastAPI, HTTPException, Request
 from starlette.types import ASGIApp
 
-from atesta_api.modules.identity.activity import is_member, person
+from atesta_api.modules.identity.activity import can_contribute, is_member, person
 from atesta_api.modules.identity.activity_feed import feed_router
 from atesta_api.modules.identity.agent_oauth import (
     METADATA_PATH,
@@ -276,6 +276,7 @@ __all__ = [
     "require_role",
     "require_scope",
     "install_identity",
+    "can_contribute",
     "is_member",
     "is_suspended",
     "member_read",

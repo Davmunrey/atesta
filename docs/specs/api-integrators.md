@@ -130,6 +130,8 @@ amendment. It is a separate piece of work under #582.
 - Idempotency keys for writes other than evidence, which has `external_id`.
 - A hosted sandbox: it needs the environment to exist. A trial organization serves meanwhile.
 - MCP tools for the new reads.
+- Suppliers and corrective actions (#560, #567) by key. They came after this spec; each needs its
+  own read scope.
 - Deleting old deliveries: they hold ids and times only, as `notification_deliveries` does.
 
 ## Before it is turned on in AWS

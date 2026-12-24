@@ -9,6 +9,7 @@ from pathlib import Path
 
 import atesta_api
 import pytest
+from atesta_api.modules.notifications.api import RETRY_TASK
 from atesta_api.modules.scanning.api import (
     INGEST_TASK,
     RESCORE_TASK,
@@ -33,24 +34,29 @@ URL = "postgresql+psycopg://atesta_app:pw@db.example.com:5432/atesta?sslmode=dis
 def test_real_jobs_take_ids_only() -> None:
     app = build_app(URL, "disable")
     assert "atesta:retry_stalled_jobs" in app.tasks
-    # The names the scanning module defers by.
+    # The names the scanning module defers by, and the day's retry of the mail (issue 555).
+    assert RETRY_TASK in app.tasks
     assert {SNAPSHOT_TASK, RESCORE_TASK, RUN_TASK, INGEST_TASK, SCHEDULE_TASK} <= set(app.tasks)
     assert non_id_parameters(make_blueprint().tasks.values()) == []
 
 
 def test_every_job_the_api_queues_is_one_the_worker_registers() -> None:
     """Issue 589: a job queued under another name ends in TaskNotFound and nobody is told. Every
-    `defer(session, NAME, ...)` in the API is read, so a new one is checked too."""
+    `defer` and `defer_retry` call in the API is read, so a new one is checked too."""
     source = Path(atesta_api.__file__).parent
     queued: dict[str, str] = {}
     for path in source.rglob("*.py"):
         calls = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.Call)]
-        named = [c.args[1] for c in calls if getattr(c.func, "id", None) == "defer"]
+        named = [
+            c.args[1] for c in calls if getattr(c.func, "id", None) in ("defer", "defer_retry")
+        ]
         if named:
             parts = path.relative_to(source.parent).with_suffix("").parts
             module = importlib.import_module(".".join(parts))
             for name in named:
                 assert isinstance(name, ast.Name), f"{path}: name the job with a constant"
+                if name.id == "task":  # defer_retry's own parameter; its callers are read too
+                    continue
                 queued[getattr(module, name.id)] = str(path)
     assert len(queued) >= 9
     assert queued.keys() - build_app(URL, "disable").tasks.keys() == set()
@@ -159,7 +165,7 @@ def test_build_app_installs_log_redaction(monkeypatch: pytest.MonkeyPatch) -> No
 def test_notification_jobs_are_registered_with_ids_only() -> None:
     """notifications spec PR 2 (issue 386): one job per audit event, one per incident."""
     tasks = make_blueprint().tasks
-    names = ("notify_event", "notify_clock", "notify_daily")  # notify_daily: PR 3, issue 388
+    names = ("notify_event", "notify_clock", "notify_daily", "retry_daily_mail")
     assert set(names) <= set(tasks)
     assert non_id_parameters([tasks[n] for n in names]) == []
     assert {tasks[n].queue for n in names} == {"notifications"}

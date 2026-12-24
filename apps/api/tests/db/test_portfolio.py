@@ -135,10 +135,10 @@ def test_expired_access_and_a_failing_organization_cost_only_their_own_row(
 
     real = portfolio.due_items
 
-    def failing(session: Any, org: uuid.UUID) -> Any:
+    def failing(session: Any, org: uuid.UUID, clocks: Any) -> Any:
         if str(org) == broken:
             raise RuntimeError("Texto del cliente que no debe llegar al log")
-        return real(session, org)
+        return real(session, org, clocks)
 
     monkeypatch.setattr(portfolio, "due_items", failing)
     with caplog.at_level(logging.WARNING, logger="atesta.portfolio"):

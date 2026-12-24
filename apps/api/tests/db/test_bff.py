@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import logging
+import time
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -11,8 +12,11 @@ from atesta_api.modules.identity.bff import (
     ACCESS_COOKIE,
     AUTH_COOKIE,
     REFRESH_COOKIE,
+    SIGNED_OUT_COOKIE,
     SessionCrypto,
+    TokenSet,
 )
+from atesta_api.modules.identity.cognito import ProviderUnavailableError
 from fastapi.testclient import TestClient
 
 from .conftest import SESSION_KEY, WEB_ORIGIN, FakeOAuth, new_sub
@@ -85,6 +89,16 @@ def test_login_refuses_control_characters_and_whitespace_in_the_return_path(
     assert state["return_to"] == "/app"
 
 
+def access(token: str, started: float | None = None) -> str:
+    """A sealed access cookie, of a session that started just now unless told otherwise."""
+    value = {"started": time.time() if started is None else started, "token": token}
+    return CRYPTO.seal(ACCESS_COOKIE, json.dumps(value))
+
+
+def token_in(cookie: str) -> str:
+    return str(json.loads(CRYPTO.open(ACCESS_COOKIE, cookie))["token"])
+
+
 def test_login_defaults_to_spanish(client: TestClient) -> None:
     params, _ = login(client)
     assert params["lang"] == "es"
@@ -105,6 +119,23 @@ def test_callback_rejects_a_mismatched_nonce(client: TestClient) -> None:
     assert (response.status_code, response.json()["detail"]["code"]) == (400, "auth.bad_nonce")
 
 
+def test_callback_during_a_provider_outage_is_a_503(
+    client: TestClient, oauth: FakeOAuth, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#594: the person saw a 500 after typing their code."""
+
+    def down(code: str, verifier: str) -> TokenSet:
+        raise ProviderUnavailableError
+
+    monkeypatch.setattr(oauth, "exchange_code", down)
+    params, _ = login(client)
+    response = client.get(f"/auth/callback?code=code-x&state={params['state']}")
+    assert (response.status_code, response.json()["detail"]["code"]) == (
+        503,
+        "auth.provider_unavailable",
+    )
+
+
 def test_callback_stores_tokens_only_in_encrypted_cookies(
     client: TestClient, oauth: FakeOAuth
 ) -> None:
@@ -117,7 +148,7 @@ def test_callback_stores_tokens_only_in_encrypted_cookies(
     assert oauth.exchanged == [(f"code-{sub}", state["verifier"])]
     raw = "\n".join(response.headers.get_list("set-cookie"))
     assert f"tok-{sub}" not in raw and f"rt-{sub}" not in raw
-    assert CRYPTO.open(ACCESS_COOKIE, response.cookies[ACCESS_COOKIE]) == f"tok-{sub}"
+    assert token_in(response.cookies[ACCESS_COOKIE]) == f"tok-{sub}"
     assert CRYPTO.open(REFRESH_COOKIE, response.cookies[REFRESH_COOKIE]) == f"rt-{sub}"
     assert f'{AUTH_COOKIE}=""' in raw  # pending-login cookie cleared
 
@@ -141,17 +172,17 @@ def test_tampered_or_swapped_cookie_is_rejected(client: TestClient) -> None:
 def test_expired_access_token_is_refreshed_once(client: TestClient, oauth: FakeOAuth) -> None:
     sub = new_sub()
     signed_in(client, sub)
-    put_cookie(client, ACCESS_COOKIE, CRYPTO.seal(ACCESS_COOKIE, f"expired-{sub}"))
+    put_cookie(client, ACCESS_COOKIE, access(f"expired-{sub}"))
     response = client.get("/api/v1/me")
     assert response.status_code == 200
     assert oauth.refreshed == [f"rt-{sub}"]
-    assert CRYPTO.open(ACCESS_COOKIE, response.cookies[ACCESS_COOKIE]) == f"tok-{sub}"
+    assert token_in(response.cookies[ACCESS_COOKIE]) == f"tok-{sub}"
 
 
 def test_failed_refresh_clears_the_session(client: TestClient) -> None:
     sub = new_sub()
     signed_in(client, sub)
-    put_cookie(client, ACCESS_COOKIE, CRYPTO.seal(ACCESS_COOKIE, f"expired-{sub}"))
+    put_cookie(client, ACCESS_COOKIE, access(f"expired-{sub}"))
     put_cookie(client, REFRESH_COOKIE, CRYPTO.seal(REFRESH_COOKIE, "revoked"))
     response = client.get("/api/v1/me")
     assert response.status_code == 401
@@ -194,9 +225,31 @@ def test_logout_revokes_the_refresh_token_so_a_copied_session_ends(
     assert response.status_code == 302
     assert oauth.revoked == [f"rt-{sub}"]
     client.cookies.clear()
-    put_cookie(client, ACCESS_COOKIE, CRYPTO.seal(ACCESS_COOKIE, f"expired-{sub}"))
+    put_cookie(client, ACCESS_COOKIE, access(f"expired-{sub}"))
     put_cookie(client, REFRESH_COOKIE, copied or "")
     assert client.get("/api/v1/me").status_code == 401  # the copy no longer refreshes
+
+
+def test_a_refresh_that_answers_after_sign_out_does_not_bring_the_session_back(
+    client: TestClient,
+) -> None:
+    sub = new_sub()
+    signed_in(client, sub)
+    started = json.loads(CRYPTO.open(ACCESS_COOKIE, client.cookies[ACCESS_COOKIE]))["started"]
+    put_cookie(client, ACCESS_COOKIE, access(f"expired-{sub}", started))
+    slow = client.get("/api/v1/me")  # refreshes, so it stores the session again
+    late = slow.cookies[ACCESS_COOKIE]
+    out = client.get("/auth/logout", follow_redirects=False)
+    mark = next(c for c in out.headers.get_list("set-cookie") if c.startswith(SIGNED_OUT_COOKIE))
+    assert "httponly" in mark.lower() and "secure" in mark.lower()
+    put_cookie(client, ACCESS_COOKIE, late)
+    ended = client.get("/api/v1/me")
+    assert ended.status_code == 401
+    assert f'{ACCESS_COOKIE}=""' in "\n".join(ended.headers.get_list("set-cookie"))
+    # The mark ends only what started before it, and one that does not open ends nothing.
+    assert signed_in(client, sub).get("/api/v1/me").status_code == 200
+    put_cookie(client, SIGNED_OUT_COOKIE, "from-another-key")
+    assert client.get("/api/v1/me").status_code == 200
 
 
 def test_logout_still_signs_out_when_revocation_fails(
@@ -222,7 +275,7 @@ def test_tokens_never_reach_logs(client: TestClient, caplog: pytest.LogCaptureFi
     caplog.set_level(logging.DEBUG)
     sub = new_sub()
     signed_in(client, sub)
-    put_cookie(client, ACCESS_COOKIE, CRYPTO.seal(ACCESS_COOKIE, f"expired-{sub}"))
+    put_cookie(client, ACCESS_COOKIE, access(f"expired-{sub}"))
     client.get("/api/v1/me")
     assert f"tok-{sub}" not in caplog.text and f"rt-{sub}" not in caplog.text
 

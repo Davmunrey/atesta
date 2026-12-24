@@ -15,8 +15,10 @@ const repo = "../..";
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Spec files run side by side against one API and database, so two files never change the same
+  // staff member or organization (prepare_e2e_db.py seeds them). Tests of one file stay in order (#590).
   fullyParallel: false,
-  workers: 1,
+  workers: 4, // the CPUs of a CI runner
   retries: 0,
   reporter: "list",
   use: {

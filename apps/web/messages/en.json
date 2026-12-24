@@ -27,7 +27,8 @@
       "locale": "Remembers the language you choose. It is only created or updated when you use the language selector.",
       "auth": "Protects the sign-in process. It is created when sign-in starts and removed when it completes successfully.",
       "access": "Identifies your session when you access your organization. It is created at sign-in and updated when access is renewed.",
-      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in."
+      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in.",
+      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
     },
     "storage": {
       "title": "Invitations",
@@ -200,6 +201,14 @@
       "proposal_pending": "This measure already has a pending proposal. Confirm or reject it before sending another.",
       "proposal_decided": "This proposal has already been confirmed or rejected.",
       "proposal_not_found": "We could not find that proposal.",
+      "action_not_found": "This corrective action does not exist.",
+      "action_closed": "This action is already closed. Reopen it to change it.",
+      "action_open": "This action is already open.",
+      "action_not_yours": "You can only mark as done the actions you are in charge of.",
+      "supplier_not_found": "We could not find that supplier.",
+      "supplier_ended": "The relationship with this supplier has ended. Remove the end date to add documents or reviews.",
+      "supplier_document_not_found": "We could not find that contract or certificate.",
+      "supplier_document_withdrawn": "This document was already withdrawn.",
       "maturity_invalid": "That maturity level is not in this framework, or the measure does not apply.",
       "maturity_unavailable": "This framework defines no maturity levels.",
       "rating_invalid": "Choose the class and impact from the guide's values.",
@@ -545,7 +554,6 @@
     "loading": "Loading results",
     "retry": "Retry",
     "development": "Development environment",
-    "recordedResults": "Recorded results",
     "refreshing": "Refreshing…",
     "refresh": "Refresh results",
     "assessmentNote": "Atesta organizes results and evidence to help prepare for audits. It does not certify compliance.",
@@ -595,6 +603,9 @@
     "ownGuideNote": "Title and guide written by Atesta. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
+    "measure": "Evidence for this measure",
+    "control": "Control",
+    "shared": "They belong to the control “{control}”, so they also serve the other measures that use it.",
     "show": "View evidence",
     "hide": "Hide evidence",
     "boundary": "Statements, references and files provided by the team. Atesta does not validate their content or approve the control.",
@@ -644,6 +655,18 @@
     }
   },
   "register": {
+    "bulk": {
+      "open": "Assign several measures",
+      "title": "Assign several measures",
+      "which": "Which measures",
+      "shown": "All the ones shown",
+      "choose": "Choose a person",
+      "due": "Due date (optional)",
+      "replace": "{count, plural, one {Also change the one that already has an owner} other {Also change the # that already have an owner}}",
+      "effect": "{count, plural, =0 {This selection changes no measure.} one {# measure changes. Implemented and not applicable ones stay as they are.} other {# measures change. Implemented and not applicable ones stay as they are.}}",
+      "save": "{count, plural, =0 {Assign} one {Assign # measure} other {Assign # measures}}",
+      "done": "{count, plural, one {# measure assigned.} other {# measures assigned.}}"
+    },
     "title": "Your organization's self-assessment",
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",
@@ -683,7 +706,7 @@
       "not_applicable": "Do not apply"
     },
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
-    "configurationAndEvidence": "Configuration, evidence and review ({count, plural, one {# control} other {# controls}})",
+    "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
       "pending": "Pending",
       "implemented": "Implemented",
@@ -699,6 +722,8 @@
     "proposalUndecided": "No proposal: define the scope or decide from the official text.",
     "yourAssessment": "Your self-assessment",
     "assess": "Assess this measure",
+    "chooseImplementation": "Choose how it stands today",
+    "saveNext": "Save and go to the next",
     "update": "Update",
     "save": "Save",
     "applicability": "Applicability",
@@ -884,6 +909,15 @@
       "operator_erasure_cancelled": "Cancelled erasing the data",
       "agent_grant_created": "Authorized an AI agent",
       "agent_grant_revoked": "Revoked an AI agent's authorization",
+      "corrective_action_created": "Added a corrective action",
+      "corrective_action_planned": "Changed the owner or date of a corrective action",
+      "corrective_action_closed": "Closed a corrective action",
+      "corrective_action_reopened": "Reopened a corrective action",
+      "supplier_created": "Recorded a supplier",
+      "supplier_updated": "Changed a supplier’s record",
+      "supplier_document_added": "Added a supplier contract or certificate",
+      "supplier_document_withdrawn": "Withdrew a supplier contract or certificate",
+      "supplier_reviewed": "Reviewed a supplier",
       "framework_maturity_exported": "Exported the maturity levels",
       "incident_rated": "Recorded an incident's class and impact",
       "incidents_exported": "Downloaded the yearly incident file",
@@ -913,7 +947,10 @@
     "loading": "Loading…",
     "open": "Open {code}",
     "emptyAdmin": "No measures are assigned to you.",
-    "assign": "Assign measures from Frameworks"
+    "assign": "Assign measures from Frameworks",
+    "actions": "Corrective actions",
+    "actionsHelp": "The open actions you are in charge of. Close them from their framework.",
+    "action": "Action"
   },
   "coverage": {
     "title": "Coverage of the official source",
@@ -1004,7 +1041,10 @@
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
         "clockOverdue": "was due on {time}",
-        "clockRunning": "due on {time}"
+        "clockRunning": "due on {time}",
+        "supplier_unreviewed": "Record the first review of the supplier “{title}”",
+        "supplier_review": "Review the supplier “{title}” by {date}",
+        "supplier_document": "Renew or withdraw the supplier document “{title}”, which ends on {date}"
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}"
@@ -1020,10 +1060,24 @@
     "allMyWork": "See everything in My work",
     "frameworks": "Frameworks",
     "allFrameworks": "See all frameworks",
-    "line": "<key>{assessed}</key> of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
+    "line": "{assessed} of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
     "lineScore": "Latest scan: {score}",
     "lineUnscored": "Latest scan without a score",
-    "lineNotStarted": "Not assessed"
+    "lead": "<key>{assessed}</key> <rest>of {total, plural, one {# measure assessed} other {# measures assessed}}</rest>",
+    "legend": {
+      "implemented": "Implemented",
+      "partial": "Partly",
+      "not_implemented": "Not implemented",
+      "not_applicable": "Not applicable",
+      "unassessed": "Not assessed"
+    },
+    "leadStep": {
+      "scope": "Define the scope",
+      "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
+      "review": "Record the review",
+      "export": "Export the statement"
+    },
+    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
   },
   "console": {
     "skip": "Skip to content",
@@ -1066,7 +1120,8 @@
     "connections": "Connections",
     "integrations": "Integrations",
     "report": "Monthly report",
-    "searchShort": "Search"
+    "searchShort": "Search",
+    "suppliers": "Suppliers"
   },
   "routines": {
     "access": {
@@ -1221,6 +1276,132 @@
       "closeConfirm": "{count, plural, one {# notice not sent yet. Close anyway?} other {# notices not sent yet. Close anyway?}}",
       "closeAnyway": "Close",
       "cancel": "Cancel"
+    },
+    "suppliers": {
+      "title": "Suppliers",
+      "intro": "Who you depend on, which contract or certificate covers it, and when it is due for review. Each review is kept as evidence.",
+      "loading": "Loading…",
+      "list": "Supplier register",
+      "empty": "No suppliers recorded yet.",
+      "supplier": "Supplier",
+      "criticality": "Criticality",
+      "documents": "Contracts and certificates",
+      "review": "Review",
+      "criticalities": {
+        "low": "Low",
+        "important": "Important",
+        "critical": "Critical"
+      },
+      "criticalityHelp": {
+        "low": "Low: if it fails, work goes on",
+        "important": "Important: if it fails, the service suffers",
+        "critical": "Critical: if it fails, an essential service stops"
+      },
+      "inForce": "{contracts, plural, one {# contract} other {# contracts}} and {certificates, plural, one {# certificate} other {# certificates}} in force",
+      "expiredCount": "{count, plural, one {# expired document} other {# expired documents}}",
+      "ended": "Ended on {date}",
+      "unreviewed": "Not reviewed",
+      "reviewOverdue": "Review overdue since {date}",
+      "reviewBy": "Review by {date}",
+      "create": "New supplier",
+      "createHelp": "You can then add its contracts, its certificates and the first review.",
+      "add": "Add supplier",
+      "name": "Supplier name",
+      "service": "Service it provides",
+      "reviewMonths": "Review every (months)",
+      "choose": "Choose an option",
+      "cloud": "It is a cloud service",
+      "personalData": "It handles personal data",
+      "dataLocation": "Where the data is",
+      "securityContact": "Security contact",
+      "subcontractors": "Subcontractors",
+      "endedOn": "End of the relationship",
+      "endedHelp": "Leave it empty while the supplier is active. Once set, the supplier stays in the register and raises no more reminders.",
+      "profile": "Record",
+      "edit": "Edit the record",
+      "save": "Save",
+      "cancel": "Cancel",
+      "yes": "Yes",
+      "no": "No",
+      "reviewPeriod": "Review period",
+      "months": "{count, plural, one {Every month} other {Every # months}}",
+      "notRecorded": "Not recorded",
+      "documentsHelp": "Atesta does not copy the documents or check the links.",
+      "noDocuments": "No contracts or certificates yet.",
+      "kinds": {
+        "contract": "Contract",
+        "certificate": "Certificate"
+      },
+      "issuedBy": "issued by {issuer}",
+      "since": "from {date}",
+      "covers": "Clauses recorded: {list}.",
+      "notCovered": "Not recorded: {list}.",
+      "terms": {
+        "service_levels": "service levels",
+        "responsibilities": "responsibilities",
+        "security_requirements": "security requirements",
+        "incident_notice": "incident notice",
+        "audit_right": "audit right",
+        "subcontracting": "subcontracting",
+        "vulnerabilities": "vulnerability handling",
+        "continuity": "continuity",
+        "exit": "exit and return of data"
+      },
+      "termLabels": {
+        "service_levels": "Service levels",
+        "responsibilities": "Responsibilities and consequences of a breach",
+        "security_requirements": "Security requirements",
+        "incident_notice": "Incident notice",
+        "audit_right": "Right to audit or to receive reports",
+        "subcontracting": "Subcontracting conditions",
+        "vulnerabilities": "Vulnerability handling",
+        "continuity": "Service continuity",
+        "exit": "Exit and return of data"
+      },
+      "withdrawn": "Withdrawn on {date}",
+      "expiredOn": "Expired on {date}",
+      "startsOnDate": "Starts on {date}",
+      "inForceUntil": "In force until {date}",
+      "inForceOpen": "In force",
+      "withdraw": "Withdraw",
+      "withdrawWhich": "“{title}”",
+      "withdrawConfirm": "It will be kept as withdrawn and you cannot reactivate it. Withdraw it?",
+      "addDocument": "Add a contract or certificate",
+      "addDocumentHelp": "Link the document where you keep it. If it renews another, say so and the earlier one is withdrawn.",
+      "kind": "Type",
+      "documentTitle": "Document name",
+      "location": "Link to the document (https, optional)",
+      "startsOn": "Start date",
+      "expiresOn": "End date (optional)",
+      "issuer": "Issued by (optional)",
+      "replaces": "Replaces",
+      "replacesNone": "None",
+      "scope": "What it covers (optional)",
+      "termsLegend": "Contract clauses",
+      "termsHelp": "Tick the ones the contract includes. The rest are shown as not recorded.",
+      "addDocumentAction": "Add document",
+      "reviews": "Reviews",
+      "reviewsHelp": "The review with the latest date is the current one.",
+      "noReviews": "No reviews yet.",
+      "outcomes": {
+        "acceptable": "Acceptable",
+        "with_measures": "Acceptable with measures",
+        "not_acceptable": "Not acceptable"
+      },
+      "impactLine": "Impact if it fails: {text}",
+      "measuresLine": "Measures agreed: {text}",
+      "addReview": "Record a review",
+      "addReviewHelp": "You decide the outcome. It is kept as evidence on the suppliers and cloud control.",
+      "reviewedOn": "Review date",
+      "outcome": "Outcome",
+      "impact": "What happens if this supplier fails or has an incident",
+      "measures": "Measures agreed",
+      "measuresOptional": "Measures agreed (optional)",
+      "recordReview": "Record the review",
+      "reviewRecorded": "Review recorded as evidence.",
+      "history": "Record history",
+      "recorded": "Supplier recorded",
+      "changed": "Changed: {fields}"
     },
     "exchange": {
       "title": "Incident file: {framework}",
@@ -1518,7 +1699,10 @@
       "policiesUnapproved": "{count, plural, one {# policy not approved} other {# policies not approved}}",
       "accessReviewsOverdue": "{count, plural, one {# overdue access review} other {# overdue access reviews}}",
       "trainingsUnclosed": "{count, plural, one {# training to close} other {# trainings to close}}",
-      "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}"
+      "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}",
+      "suppliersDue": "{count, plural, one {# supplier to review} other {# suppliers to review}}",
+      "suppliersUnreviewed": "{count, plural, one {# supplier never reviewed} other {# suppliers never reviewed}}",
+      "supplierDocumentsDue": "{count, plural, one {# supplier contract or certificate expired or about to expire} other {# supplier contracts or certificates expired or about to expire}}"
     },
     "applicability": "Statement of applicability",
     "code": "Code",
@@ -1555,7 +1739,12 @@
     "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}; closed on {date}",
     "incidentClosed": "became aware on {aware}; closed on {date}",
     "reviewCites": "{count, plural, one {Cites one item of evidence: {titles}.} other {Cites # items of evidence: {titles}.}}",
-    "reviewCitesNone": "The review cites no evidence."
+    "reviewCitesNone": "The review cites no evidence.",
+    "correctiveActions": "Corrective actions",
+    "suppliers": "Active suppliers",
+    "noSuppliers": "None.",
+    "supplierFacts": "criticality: {criticality}",
+    "supplierReviewed": "reviewed on {date}: {outcome}"
   },
   "portfolio": {
     "title": "Your organizations",
@@ -1614,7 +1803,8 @@
         "help": "The security officer reviews; management reads the summary and signs."
       }
     },
-    "line": "{done} of {total, plural, other {#}}"
+    "line": "{done} of {total, plural, other {#}}",
+    "begin": "Start"
   },
   "report": {
     "title": "Monthly report",
@@ -1636,7 +1826,8 @@
       "incidents_recorded": "Incidents recorded",
       "incidents_closed": "Incidents closed",
       "deadlines_met": "Reporting deadlines met",
-      "people_joined": "People who joined"
+      "people_joined": "People who joined",
+      "suppliers_reviewed": "Suppliers reviewed"
     },
     "status": "Framework status",
     "statusHelp": "This is the current status, not the status at the end of the month.",
@@ -1687,7 +1878,38 @@
       "none": "No active token: no tool can record evidence",
       "calm": "At least one token is active."
     },
-    "needs": "{list}."
+    "needs": "{list}.",
+    "suppliers": {
+      "overdue": "{count, plural, one {# supplier with an overdue review} other {# suppliers with an overdue review}}",
+      "expired": "{count, plural, one {# expired contract or certificate} other {# expired contracts or certificates}}",
+      "unreviewed": "{count, plural, one {# supplier not reviewed} other {# suppliers not reviewed}}",
+      "uncovered": "{count, plural, one {# critical supplier with no contract in force} other {# critical suppliers with no contract in force}}",
+      "calm": "Every supplier is reviewed and has no expired documents.",
+      "calmNone": "There are no active suppliers."
+    }
+  },
+  "crosswalk": {
+    "title": "If you already work with {name}",
+    "intro": "An official guide relates each measure to {name}. Filter the measures by what you already have prepared. It is guidance: it does not fill in your self-assessment or change any score.",
+    "closed": "Your plan does not open {name}, so you only see the identifiers.",
+    "filter": "Filter by relation to {name}",
+    "levels": {
+      "analogous": "Analogous",
+      "partial": "Partly analogous",
+      "none": "No counterpart"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "What {name} asks for in these references is comparable. Still check the requirements of this measure.",
+      "partial": "{name} prepares part of it. Review what this measure requires that your references do not cover.",
+      "none": "{name} does not cover this measure. Treat it as new work, even if there are nearby references."
+    },
+    "main": "main",
+    "unrecorded": "Not recorded",
+    "about": "Origin and limits",
+    "candidate": "Relation transcribed by Atesta from the cited guide. Awaiting qualified review.",
+    "reviewed": "Relation transcribed by Atesta from the cited guide and reviewed by {name} on {date}.",
+    "source": "Source"
   },
   "expectedEvidence": {
     "title": "Evidence the guide proposes ({count, plural, one {# item} other {# items}})",
@@ -1916,7 +2138,7 @@
       "list_measures_api_v1_frameworks__framework_key__measures_get": "A framework's measures: code, titles, Atesta's applicability proposal, the latest self-assessment, the due date and the pending proposal, if any.",
       "read_measure_api_v1_frameworks__framework_key__measures__code__get": "One measure with its official text and citation (source, section, source SHA-256 and catalog version), the evidence usually asked for, and the common controls it maps to.",
       "list_gaps_api_v1_gaps_get": "Measures not assessed, not implemented or partially implemented, per framework.",
-      "list_due_api_v1_due_get": "What falls due: policy reviews, overdue access reviews, unclosed training and incident reporting deadlines.",
+      "list_due_api_v1_due_get": "What falls due: policy reviews, overdue access reviews, unclosed training, incident reporting deadlines, and supplier reviews, contracts and certificates.",
       "list_incidents_api_v1_incidents_get": "Open incidents with their reporting deadlines.",
       "read_incident_api_v1_incidents__incident_id__get": "One incident with its updates and reporting deadlines.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Proposes a self-assessment of a measure, with its reason. It stays pending and changes nothing until a person confirms it in the app.",
@@ -2265,7 +2487,7 @@
       },
       "due_digest": {
         "name": "Upcoming due dates",
-        "help": "A daily digest when something is due in 30, 7 or 1 day: control reviews, policies, access reviews and assigned measures."
+        "help": "A daily digest when something is due in 30, 7 or 1 day: control reviews, policies, access reviews, suppliers and assigned measures."
       },
       "weekly_summary": {
         "name": "Weekly summary",
@@ -2383,5 +2605,40 @@
     "ownerActions": "Meanwhile you can export the data or close the organization.",
     "export": "Export the data",
     "closure": "Close the organization"
+  },
+  "correctiveActions": {
+    "title": "Corrective actions",
+    "help": "What has to be corrected after the review: who does it, by when and how it was resolved. Every change is kept.",
+    "loading": "Loading actions…",
+    "empty": "There are no corrective actions yet.",
+    "add": "Add action",
+    "what": "What has to be corrected",
+    "detail": "Detail (optional)",
+    "measure": "Measure",
+    "noMeasure": "None in particular",
+    "owner": "Owner",
+    "noOwner": "No owner",
+    "assigned": "Assigned",
+    "formerMember": "Former member",
+    "due": "Due date",
+    "noDue": "no date",
+    "save": "Save",
+    "cancel": "Cancel",
+    "status": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "do": {
+      "close": "Close",
+      "plan": "Change owner or date",
+      "reopen": "Reopen"
+    },
+    "outcome": "Outcome",
+    "closeNote": "What was done, or why it is dropped",
+    "reopenNote": "Why it is reopened",
+    "history": "History: {count, plural, one {# change} other {# changes}}",
+    "change": "{status} · Owner: {owner} · Date: {due} · Recorded by: {by}"
   }
 }

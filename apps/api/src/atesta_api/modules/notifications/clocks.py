@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
 from atesta_api.modules.notifications.config import mail_config
+from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import madrid_day, text, when
@@ -26,6 +27,7 @@ TASK = "atesta:notify_clock"
 QUEUE = "notifications"
 SHORT_HOURS = 72
 GRACE = timedelta(hours=3)  # a job that runs late still warns, within this window
+LONGEST_WAIT = timedelta(hours=1)  # in a mail outage: well inside GRACE, so no milestone is missed
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 
 
@@ -105,6 +107,8 @@ def schedule_clock_notices(
 def send_clock_notices(
     session: Session, organization_id: uuid.UUID, incident: IncidentClocks, *, now: datetime
 ) -> None:
+    """Every milestone owed now, once each. While mail is down the job defers itself again and
+    recomputes the clocks, so a milestone that no longer applies by then is not sent late."""
     if incident.closed:
         return
     profile = organization_profile(session, organization_id)
@@ -114,8 +118,11 @@ def send_clock_notices(
         f"/app/incident?org={organization_id}&id={incident.incident_id}"
     )
     people = recipients(session, organization_id, OWNERS_AND_ADMINS)
+    keys: set[str] = set()
     for clock in incident.clocks:
         for notice in notices_due(clock.timing, state=clock.state, now=now):
+            key = f"{incident.incident_id}:{clock.timing.ref}:{notice}"
+            keys.add(key)
             title = clock.title_en if locale == "en" and clock.title_en else clock.title_es
             due = clock.timing.due_at
             lines = [
@@ -137,9 +144,15 @@ def send_clock_notices(
                     organization_id,
                     person,
                     Kind.INCIDENT_CLOCK,
-                    f"{incident.incident_id}:{clock.timing.ref}:{notice}",
+                    key,
                     profile=profile,
                     subject=text(locale, "incident_clock.subject"),
                     lines=lines,
                     today=madrid_day(now),
                 )
+    wait = retry_in(
+        session, organization_id, Kind.INCIDENT_CLOCK, keys, now=now, longest=LONGEST_WAIT
+    )
+    if wait is not None:
+        ids = {"organization_id": str(organization_id), "incident_id": str(incident.incident_id)}
+        defer_retry(session, TASK, wait, **ids)

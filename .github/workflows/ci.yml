@@ -1,8 +1,12 @@
 name: ci
 
 on:
+  # The ruleset requires an up-to-date branch, so a merge holds the files its pull request tested
+  # and only fills GitHub's queue (#614). It runs again when it changes what the caches are made
+  # from: pull requests read the caches of main, never each other's.
   push:
     branches: [main]
+    paths: [uv.lock, pnpm-lock.yaml, '.github/workflows/**']
   pull_request:
   # Weekly, so an advisory or a stale pin surfaces on a quiet week; a failure lands on main.
   schedule:
@@ -57,7 +61,9 @@ jobs:
       - name: Licences (no GPL or AGPL)
         run: uv run python -m apps.api.devtools.python_licenses
       - name: Tests
-        run: uv run pytest -q
+        run: |
+          uv run pytest -q -n auto --dist loadfile -m "not cluster_roles" --cov --cov-report=
+          uv run pytest -q -m cluster_roles --cov --cov-append --cov-report=term:skip-covered --cov-fail-under=96
 
   changes:
     # Changelog fragments (changes/README.md). Pull requests only; stdlib, no project install.
@@ -136,7 +142,7 @@ jobs:
       - name: Lint
         run: pnpm lint
       - name: Tests
-        run: pnpm test
+        run: pnpm test --coverage
       - name: Build (static export)
         run: pnpm build
       - name: Licenses (no GPL or AGPL)
@@ -150,7 +156,7 @@ jobs:
         run: pnpm lint
       - name: Portal tests
         working-directory: apps/operator-web
-        run: pnpm test
+        run: pnpm test --coverage
       - name: Portal build (static export)
         working-directory: apps/operator-web
         run: pnpm build
@@ -225,6 +231,13 @@ jobs:
         with:
           python-version: "3.13"
           version: "0.11.32"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: package.json
+      # Reads pnpm-lock.yaml, installs nothing. Development tools count: they run in CI and on
+      # developer machines. Lower severities stay in Dependabot's alerts.
+      - name: Dependency audit (npm lockfile)
+        run: pnpm audit --audit-level high
       # uvx ignores the workspace cooldown, so each tool is pinned and gets --exclude-newer.
       - name: Dependency audit (locked runtime dependencies)
         run: |
@@ -246,9 +259,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # a pull request's merge commit and its parent on main
+      # Every input is pinned, so a pull request that changes none of them would rebuild the same
+      # image. Every other run builds it: weekly, manual, and on main (#590).
+      - name: Does this change reach the scanner image?
+        id: reach
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUTS: ^(scanner/|packages/core/src/atesta_core/|\.github/workflows/ci\.yml$|\.dockerignore$)
+        run: |
+          build=true
+          if [ "$EVENT" = pull_request ]; then
+            changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            grep -qE "$INPUTS" <<<"$changed" || build=false
+          fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
       - name: Build the scanner image
+        if: steps.reach.outputs.build == 'true'
         run: docker build -f scanner/Dockerfile -t atesta-scanner:ci .
       - name: Offline golden
+        if: steps.reach.outputs.build == 'true'
         run: scanner/golden.sh atesta-scanner:ci
 
   images:

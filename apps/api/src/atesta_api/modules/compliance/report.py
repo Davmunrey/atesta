@@ -14,7 +14,8 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_readiness
+from atesta_api.modules.compliance.catalog_shape import framework_shapes
+from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, due_items
 from atesta_api.modules.compliance.scoring import active_frameworks
@@ -39,6 +40,7 @@ ACTIONS: dict[str, tuple[str, ...]] = {
     "incidents_recorded": ("incident.created",),
     "incidents_closed": ("incident.closed",),
     "deadlines_met": ("incident.clock_met",),
+    "suppliers_reviewed": ("supplier.reviewed",),
     "people_joined": ("invitation.accepted",),
 }
 
@@ -54,6 +56,7 @@ class Done(BaseModel):
     incidents_recorded: int
     incidents_closed: int
     deadlines_met: int
+    suppliers_reviewed: int
     people_joined: int
 
 
@@ -114,9 +117,10 @@ def management_report(
     today = datetime.now(MADRID).date()
     frameworks = [
         r
-        for f in active_frameworks(session)
-        if (r := framework_readiness(session, org, f.key, f.name, today)) is not None
-        and (r.assessed > 0 or r.scope_defined)
+        for r in framework_counts(
+            session, org, framework_shapes(session, active_frameworks(session)), today
+        )
+        if r.assessed > 0 or r.scope_defined
     ]
     record(
         session,

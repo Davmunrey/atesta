@@ -147,6 +147,7 @@ module "platform" {
   multi_az              = false
   backup_retention_days = 14
   nat_per_az            = false
+  dns_firewall_action   = "ALERT"
   api_count             = 1
   worker_count          = 1
   images                = var.images

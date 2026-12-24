@@ -61,6 +61,23 @@
     "incident_on_time": "on time",
     "incident_late": "late"
   },
+  "suppliers": {
+    "title": "Supplier review: {name}",
+    "reviewed": "Supplier “{name}” ({service}). Criticality: {criticality}. Review outcome: {outcome}. Reviewed on {date}; recorded by {email}.",
+    "impact": "Impact if it fails: {text}",
+    "measures": "Measures agreed: {text}",
+    "documents": "Contracts in force: {contracts}; certificates in force: {certificates}; documents past their end date: {expired}.",
+    "criticality": {
+      "low": "low",
+      "important": "important",
+      "critical": "critical"
+    },
+    "outcome": {
+      "acceptable": "acceptable",
+      "with_measures": "acceptable with measures",
+      "not_acceptable": "not acceptable"
+    }
+  },
   "api_token": {
     "invalid": "The API key is not valid, has been revoked or has expired.",
     "scope": "This API key does not have the {scope} permission. Create a key with that permission in Integrations.",
@@ -112,7 +129,10 @@
       "control_review": "Review of the control “{title}”: expires on {date}",
       "policy_review": "Policy “{title}”: review on {date}",
       "access_review": "Access review “{title}”: due on {date}",
-      "assignment": "Measure {title}: deadline on {date}"
+      "assignment": "Measure {title}: deadline on {date}",
+      "corrective_action": "Corrective action “{title}”: deadline on {date}",
+      "supplier_review": "Supplier “{title}”: review on {date}",
+      "supplier_document": "Supplier document “{title}”: ends on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

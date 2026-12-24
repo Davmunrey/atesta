@@ -550,9 +550,56 @@ class Transposition(Content):
         return self
 
 
+class CrosswalkRow(Content):
+    """How one requirement relates to the references of another pack, as the cited guide says."""
+
+    requirement: Text
+    level: Literal["analogous", "partial", "none"]
+    main: list[Text] = Field(default_factory=list)
+    supporting: list[Text] = Field(default_factory=list)
+    refs: list[PageReference] = Field(min_length=1, max_length=8)
+    note_es: Text | None = None
+    note_en: Text | None = None
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        related = self.main + self.supporting
+        if len(related) != len(set(related)):
+            raise ValueError("a crosswalk row names each reference once")
+        if self.level != "none" and not self.main:
+            raise ValueError("a related requirement names at least one main reference")
+        if (self.note_es is None) != (self.note_en is None):
+            raise ValueError("a crosswalk note comes in ES and EN")
+        return self
+
+
+class Crosswalk(Content):
+    """A published relation between this pack's requirements and another pack's references
+    (framework-crosswalk spec, issue 553). Context only: it never assesses or scores. The guide
+    is cited, never copied. A candidate until the owner signs it."""
+
+    framework: Text
+    guide: Text
+    edition: Annotated[str, StringConstraints(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")]
+    source: Link
+    source_sha256: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+    limits_es: Text
+    limits_en: Text
+    reviewed_by: Text | None
+    reviewed_on: date | None = None
+    rows: list[CrosswalkRow] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def signed_in_full(self) -> Self:
+        if (self.reviewed_by is None) != (self.reviewed_on is None):
+            raise ValueError("a signed crosswalk names its reviewer and the review date")
+        return self
+
+
 class Pack(Content):
     metadata: PackMetadata
     requirements: list[RequirementContent]
     mappings: list[MappingContent]
     coverage: Coverage | None = None
     transposition: Transposition | None = None
+    crosswalks: list[Crosswalk] = Field(default_factory=list)

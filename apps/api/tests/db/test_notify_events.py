@@ -210,10 +210,10 @@ def test_without_a_mailer_the_delivery_is_suppressed_and_nothing_is_sent(
 
 
 @pytest.mark.parametrize(
-    ("error", "attempts"),
+    ("error", "attempts", "outcome"),
     [
-        (MailSendError("MessageRejected"), 1),
-        (MailSendError("TooManyRequestsException", retry=True), 5),
+        (MailSendError("MessageRejected"), 1, "failed"),
+        (MailSendError("TooManyRequestsException", retry=True), 5, "queued"),
     ],
 )
 def test_a_refusal_is_final_and_a_throttle_is_retried_and_the_log_says_why(  # noqa: PLR0913
@@ -224,6 +224,7 @@ def test_a_refusal_is_final_and_a_throttle_is_retried_and_the_log_says_why(  # n
     caplog: pytest.LogCaptureFixture,
     error: MailSendError,
     attempts: int,
+    outcome: str,
 ) -> None:
     class Fails:
         calls = 0
@@ -255,7 +256,7 @@ def test_a_refusal_is_final_and_a_throttle_is_retried_and_the_log_says_why(  # n
             text("SELECT status FROM notification_deliveries WHERE organization_id = :o"),
             {"o": org},
         ).scalar_one()
-    assert status == "failed"
+    assert status == outcome
 
 
 def test_only_notifiable_actions_queue_a_job_with_ids_only(

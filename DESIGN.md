@@ -2,30 +2,32 @@
 name: Atesta
 description: Paper, ink and restrained highlighting for reviewing recorded audit evidence.
 colors:
-  bg: "#f4f1ea"
-  surface: "#eeebe4"
-  fg: "#141414"
-  muted: "#55514a"
-  border: "#888276"
+  bg: "#ffffff"
+  surface: "#f3f4f6"
+  fg: "#15171c"
+  muted: "#555b66"
+  border: "#868c98"
   accent: "#ffe58a"
   accent-fg: "#141414"
-  link: "#23389a"
-  danger: "#a3241c"
-  success: "#236044"
-  warning: "#76520d"
-  danger-fg: "#f4f1ea"
-  focus: "#23389a"
+  primary: "#15171c"
+  primary-fg: "#ffffff"
+  link: "#2347c5"
+  danger: "#b3261e"
+  success: "#1b6b45"
+  warning: "#7d5200"
+  danger-fg: "#ffffff"
+  focus: "#2347c5"
   chart: "#3a55c9"
-  dark-bg: "#171715"
-  dark-surface: "#2d2c28"
-  dark-fg: "#f4f1ea"
-  dark-muted: "#c0baae"
-  dark-border: "#817b70"
-  dark-link: "#b9c5ff"
-  dark-danger: "#ffaaa1"
-  dark-success: "#a1d2b0"
-  dark-warning: "#eec278"
-  dark-danger-fg: "#171715"
+  dark-bg: "#12151a"
+  dark-surface: "#242830"
+  dark-fg: "#f2f3f5"
+  dark-muted: "#adb3bf"
+  dark-border: "#737a88"
+  dark-link: "#a9bbff"
+  dark-danger: "#ff9d94"
+  dark-success: "#86d3a5"
+  dark-warning: "#edc06a"
+  dark-danger-fg: "#15171c"
   dark-focus: "#ffe58a"
   dark-chart: "#6f86ff"
 typography:
@@ -36,11 +38,11 @@ typography:
     lineHeight: 1.12
     letterSpacing: "-0.025em"
   dashboard-title:
-    fontFamily: "Newsreader, serif"
-    fontSize: "2.25rem"
-    fontWeight: 500
-    lineHeight: 1.12
-    letterSpacing: "-0.025em"
+    fontFamily: "IBM Plex Sans, sans-serif"
+    fontSize: "1.625rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
   title:
     fontFamily: "IBM Plex Sans, sans-serif"
     fontSize: "1.25rem"
@@ -62,8 +64,9 @@ typography:
     fontSize: "0.8125rem"
     fontWeight: 400
 rounded:
-  sm: "0.25rem"
-  md: "0.375rem"
+  sm: "0.375rem"
+  md: "0.5rem"
+  lg: "0.75rem"
 spacing:
   base: "0.25rem"
   "2": "0.5rem"
@@ -78,8 +81,8 @@ spacing:
   "20": "5rem"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-fg}"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-fg}"
     rounded: "{rounded.md}"
     padding: "0.5rem 1rem"
   button-danger:
@@ -114,6 +117,30 @@ components:
 ---
 
 # Design System: Atesta
+
+> **Console redesign, 2026-12-24 (#570, `docs/specs/console-redesign.md`; direction approved by the
+> owner):** the signed-in apps leave the paper. Where this section and an older one below differ, this one wins.
+> - **Palette:** white panels on a cool grey page, neutral greys, ink top bar, light and dark. The paper palette
+>   (`.public-surface` in tokens.css) belongs to the public pages, which do not change.
+> - **Type:** Plex Sans throughout. Page titles are 1.625rem, weight 600, with no highlighter tab. Newsreader stays in
+>   the wordmark and on public pages.
+> - **Primary action:** `primary` on `primary-fg`: ink in light mode, the highlighter in dark mode and on public
+>   pages. At most one per region.
+> - **Highlighter:** it marks the current place in the navigation, the pressed filter and the home's key figure. It is
+>   not a button colour in light mode and not a sign of "done": done is the success pair.
+> - **Badges:** a tinted pill, icon plus text. Each state colour keeps 4.5:1 on its own tint (`*-soft`).
+> - **Links:** a row's name is ink at weight 500, underlined on hover; links inside sentences stay underlined.
+> - **Shape and density:** panels use the large radius (0.75rem), still with a border and no shadow. With a mouse,
+>   controls are 2.375rem tall; on touch they stay at 44px. The page is at most 82rem wide.
+> - **Home:** "Ahora" first, and beside it from 75rem "Marcos": the lead framework's measures assessed, a segmented bar
+>   whose segments are all written in the legend, and the next step as a button. Frameworks nobody has started are one
+>   line. "Registros" follows. On a phone, one column in that order.
+> - **One start:** a new organization sees the checklist or, for a role without it, "Primeros pasos"; never both, and
+>   both lead with the same framework.
+> - **Framework page:** the steps, then the register, then the figures and sources. A closed measure is one line on a
+>   desktop: code, title, state.
+> - **Chrome:** a notice that only informs is one quiet line. In the console the assistant launcher is its seal alone.
+>   On a phone the language switch is in the account menu.
 
 > **Owner decision, 2026-11-23 (#163):** the authenticated app adopts a console structure, "estilo Microsoft, AWS",
 > with Atesta's brand: an ink top bar with global search, grouped side navigation with drawn icons,
@@ -244,7 +271,7 @@ Only `done` and the development store's "Sin analizar" offer "Descargar".
 
 A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`.
 
-**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
+**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
@@ -261,7 +288,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A4, #393).** The public landing is light only, on the public content column (73.5rem plus 1.25rem gutters, which the header and footer share). It tells the story once:
 - **Hero:** the ENS headline in the display face up to 5rem (it never moves, because it is the LCP; only its highlighter stroke draws), one line and the request. Below it, one ENS measure in a product frame, as the measure sheet.

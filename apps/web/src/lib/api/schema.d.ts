@@ -906,6 +906,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Assignments
+         * @description Many requirements to one owner and due date, in one step (guided-work spec).
+         */
+        post: operations["record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Corrective Actions */
+        get: operations["list_corrective_actions_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_get"];
+        put?: never;
+        /** Create Corrective Action */
+        post: operations["create_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Corrective Action
+         * @description An admin closes any action; its owner closes it as done, never as dropped.
+         */
+        post: operations["close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Corrective Action
+         * @description Who does it and by when; None clears either.
+         */
+        post: operations["plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Corrective Action */
+        post: operations["reopen_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Crosswalks */
+        get: operations["read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier": {
         parameters: {
             query?: never;
@@ -1339,6 +1451,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/my-work/corrective-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Corrective Actions
+         * @description The open actions the signed-in person owns, soonest first, in the frameworks in use.
+         */
+        get: operations["my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/notifications/preferences": {
         parameters: {
             query?: never;
@@ -1522,6 +1654,96 @@ export interface paths {
         get: operations["search_api_v1_orgs__org_id__search_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suppliers */
+        get: operations["list_suppliers_api_v1_orgs__org_id__suppliers_get"];
+        put?: never;
+        /** Create Supplier */
+        post: operations["create_supplier_api_v1_orgs__org_id__suppliers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Supplier */
+        get: operations["read_supplier_api_v1_orgs__org_id__suppliers__supplier_id__get"];
+        /**
+         * Update Supplier
+         * @description The whole profile, as a new version; saving without a change records nothing.
+         */
+        put: operations["update_supplier_api_v1_orgs__org_id__suppliers__supplier_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Document */
+        post: operations["add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents/{document_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Document */
+        post: operations["withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Supplier */
+        post: operations["review_supplier_api_v1_orgs__org_id__suppliers__supplier_id__reviews_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2139,6 +2361,66 @@ export interface components {
             /** Full Name */
             full_name: string;
         };
+        /** ActionCloseIn */
+        ActionCloseIn: {
+            /** Note */
+            note: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "dropped";
+        };
+        /** ActionIn */
+        ActionIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Requirement Code */
+            requirement_code?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ActionNoteIn */
+        ActionNoteIn: {
+            /** Note */
+            note: string;
+        };
+        /** ActionPlanIn */
+        ActionPlanIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+        };
+        /** @enum {string} */
+        ActionStatus: "open" | "done" | "dropped";
+        /** ActionUpdateOut */
+        ActionUpdateOut: {
+            /** Due On */
+            due_on: string | null;
+            /** Note */
+            note: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            status: components["schemas"]["ActionStatus"];
+        };
         /** Activity */
         Activity: {
             /** Daily */
@@ -2386,6 +2668,20 @@ export interface components {
             due_on: string | null;
             /** Owner User Id */
             owner_user_id: string | null;
+        };
+        /** AssignmentsIn */
+        AssignmentsIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Requirement Codes */
+            requirement_codes: string[];
+        };
+        /** AssignmentsOut */
+        AssignmentsOut: {
+            /** Assigned */
+            assigned: number;
         };
         /**
          * Authority
@@ -2694,6 +2990,32 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** CorrectiveActionOut */
+        CorrectiveActionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /** Due On */
+            due_on: string | null;
+            /** History */
+            history: components["schemas"]["ActionUpdateOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Requirement Code */
+            requirement_code: string | null;
+            status: components["schemas"]["ActionStatus"];
+            /** Title */
+            title: string;
+        };
         /** Coverage */
         Coverage: {
             /** Entries */
@@ -2858,6 +3180,47 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** @enum {string} */
+        Criticality: "low" | "important" | "critical";
+        /** CrosswalkItem */
+        CrosswalkItem: {
+            /** Code */
+            code: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "analogous" | "partial" | "none";
+            /** Note En */
+            note_en: string | null;
+            /** Note Es */
+            note_es: string | null;
+            /** Refs */
+            refs: components["schemas"]["GuideRef"][];
+            /** Related */
+            related: components["schemas"]["RelatedReference"][];
+        };
+        /** CrosswalkOut */
+        CrosswalkOut: {
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Items */
+            items: components["schemas"]["CrosswalkItem"][];
+            /** Limits En */
+            limits_en: string;
+            /** Limits Es */
+            limits_es: string;
+            /** Readable */
+            readable: boolean;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on: string | null;
+            /** Source */
+            source: string;
+        };
         /** DayCount */
         DayCount: {
             /** Count */
@@ -2919,6 +3282,8 @@ export interface components {
              */
             status: "pending" | "delivered" | "failed" | "cancelled";
         };
+        /** @enum {string} */
+        DocumentKind: "contract" | "certificate";
         /** Done */
         Done: {
             /** Access Reviews Closed */
@@ -2941,6 +3306,8 @@ export interface components {
             people_joined: number;
             /** Policies Approved */
             policies_approved: number;
+            /** Suppliers Reviewed */
+            suppliers_reviewed: number;
             /** Trainings Closed */
             trainings_closed: number;
         };
@@ -3018,11 +3385,15 @@ export interface components {
             incidents: components["schemas"]["IncidentSummary"][];
             /** Policies */
             policies: components["schemas"]["PolicyOut"][];
+            /** Suppliers */
+            suppliers: components["schemas"]["SupplierSummary"][];
             /** Trainings */
             trainings: components["schemas"]["CampaignOut"][];
         };
         /** DossierSummary */
         DossierSummary: {
+            /** Corrective Actions */
+            corrective_actions: components["schemas"]["CorrectiveActionOut"][];
             counts: components["schemas"]["FrameworkReadiness"] | null;
             review: components["schemas"]["AssessmentReviewOut"] | null;
             routines: components["schemas"]["RoutineState"];
@@ -3039,11 +3410,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Item Id */
+            item_id?: string | null;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document";
             /** Overdue */
             overdue: boolean;
             /** Title */
@@ -3962,6 +4335,24 @@ export interface components {
             /** Suspension Reason */
             suspension_reason?: string | null;
         };
+        /** MyAction */
+        MyAction: {
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Requirement Code */
+            requirement_code: string | null;
+            /** Title */
+            title: string;
+        };
         /** MyWorkItem */
         MyWorkItem: {
             applicability: components["schemas"]["Applicability"] | null;
@@ -4067,6 +4458,8 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** @enum {string} */
+        Outcome: "acceptable" | "with_measures" | "not_acceptable";
         /** OverviewOut */
         OverviewOut: {
             /** Development */
@@ -4448,6 +4841,19 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** RelatedReference */
+        RelatedReference: {
+            /** Code */
+            code: string;
+            /** Main */
+            main: boolean;
+            state?: components["schemas"]["RelatedState"] | null;
+            /** Title En */
+            title_en?: string | null;
+            /** Title Es */
+            title_es?: string | null;
+        };
+        RelatedState: components["schemas"]["Implementation"] | "not_applicable";
         /** Report */
         Report: {
             done: components["schemas"]["Done"];
@@ -4635,6 +5041,12 @@ export interface components {
             policies_due: number;
             /** Policies Unapproved */
             policies_unapproved: number;
+            /** Supplier Documents Due */
+            supplier_documents_due: number;
+            /** Suppliers Due */
+            suppliers_due: number;
+            /** Suppliers Unreviewed */
+            suppliers_unreviewed: number;
             /** Trainings Unclosed */
             trainings_unclosed: number;
         };
@@ -4920,6 +5332,254 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SupplierDocumentIn */
+        SupplierDocumentIn: {
+            /** Expires On */
+            expires_on?: string | null;
+            /**
+             * Issuer
+             * @default
+             */
+            issuer: string;
+            kind: components["schemas"]["DocumentKind"];
+            /** Location Url */
+            location_url?: string | null;
+            /** Replaces */
+            replaces?: string | null;
+            /**
+             * Scope
+             * @default
+             */
+            scope: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Terms */
+            terms?: components["schemas"]["Term"][];
+            /** Title */
+            title: string;
+        };
+        /** SupplierDocumentOut */
+        SupplierDocumentOut: {
+            /** Expires On */
+            expires_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issuer */
+            issuer: string;
+            kind: components["schemas"]["DocumentKind"];
+            /** Location Url */
+            location_url: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Scope */
+            scope: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Terms */
+            terms: components["schemas"]["Term"][];
+            /** Title */
+            title: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /** SupplierIn */
+        SupplierIn: {
+            /** Cloud */
+            cloud: boolean;
+            criticality: components["schemas"]["Criticality"];
+            /**
+             * Data Location
+             * @default
+             */
+            data_location: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /** Name */
+            name: string;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /**
+             * Security Contact
+             * @default
+             */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /**
+             * Subcontractors
+             * @default
+             */
+            subcontractors: string;
+        };
+        /** SupplierOut */
+        SupplierOut: {
+            /** Certificates */
+            certificates: number;
+            /** Cloud */
+            cloud: boolean;
+            /** Contracts */
+            contracts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Documents */
+            documents: components["schemas"]["SupplierDocumentOut"][];
+            /** Ended On */
+            ended_on: string | null;
+            /** Expired */
+            expired: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last_review: components["schemas"]["SupplierReviewOut"] | null;
+            /** Name */
+            name: string;
+            /** Next Expiry On */
+            next_expiry_on: string | null;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /** Reviews */
+            reviews: components["schemas"]["SupplierReviewOut"][];
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+            /** Versions */
+            versions: components["schemas"]["SupplierVersionOut"][];
+        };
+        /** SupplierReviewIn */
+        SupplierReviewIn: {
+            /** Impact */
+            impact: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** SupplierReviewOut */
+        SupplierReviewOut: {
+            /** Impact */
+            impact: string;
+            /** Measures */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** SupplierSummary */
+        SupplierSummary: {
+            /** Certificates */
+            certificates: number;
+            /** Cloud */
+            cloud: boolean;
+            /** Contracts */
+            contracts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Ended On */
+            ended_on: string | null;
+            /** Expired */
+            expired: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last_review: components["schemas"]["SupplierReviewOut"] | null;
+            /** Name */
+            name: string;
+            /** Next Expiry On */
+            next_expiry_on: string | null;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+        };
+        /** SupplierVersionOut */
+        SupplierVersionOut: {
+            /** Cloud */
+            cloud: boolean;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Ended On */
+            ended_on: string | null;
+            /** Name */
+            name: string;
+            /** Personal Data */
+            personal_data: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Review Months */
+            review_months: number;
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+        };
+        /** @enum {string} */
+        Term: "service_levels" | "responsibilities" | "security_requirements" | "incident_notice" | "audit_right" | "subcontracting" | "vulnerabilities" | "continuity" | "exit";
         /**
          * TermLabel
          * @description A readable label for an official scope term (axis, dimension key or level). Authored text,
@@ -7039,6 +7699,253 @@ export interface operations {
             };
         };
     };
+    record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_corrective_actions_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrosswalkOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dossier_api_v1_orgs__org_id__frameworks__framework_key__dossier_get: {
         parameters: {
             query?: never;
@@ -7964,6 +8871,37 @@ export interface operations {
             };
         };
     };
+    my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAction"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_preferences_api_v1_orgs__org_id__notifications_preferences_get: {
         parameters: {
             query?: never;
@@ -8381,6 +9319,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suppliers_api_v1_orgs__org_id__suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_supplier_api_v1_orgs__org_id__suppliers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_supplier_api_v1_orgs__org_id__suppliers__supplier_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_supplier_api_v1_orgs__org_id__suppliers__supplier_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                document_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_supplier_api_v1_orgs__org_id__suppliers__supplier_id__reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
                 };
             };
             /** @description Validation Error */
