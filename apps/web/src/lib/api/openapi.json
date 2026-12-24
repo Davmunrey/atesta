@@ -2634,6 +2634,140 @@
         ],
         "type": "string"
       },
+      "CrosswalkItem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "analogous",
+              "partial",
+              "none"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "note_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note En"
+          },
+          "note_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Es"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideRef"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedReference"
+            },
+            "title": "Related",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "level",
+          "related",
+          "refs",
+          "note_es",
+          "note_en"
+        ],
+        "title": "CrosswalkItem",
+        "type": "object"
+      },
+      "CrosswalkOut": {
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CrosswalkItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limits_en": {
+            "title": "Limits En",
+            "type": "string"
+          },
+          "limits_es": {
+            "title": "Limits Es",
+            "type": "string"
+          },
+          "readable": {
+            "title": "Readable",
+            "type": "boolean"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "readable",
+          "source",
+          "limits_es",
+          "limits_en",
+          "reviewed_by",
+          "reviewed_on",
+          "items"
+        ],
+        "title": "CrosswalkOut",
+        "type": "object"
+      },
       "DayCount": {
         "properties": {
           "count": {
@@ -7304,6 +7438,67 @@
         ],
         "title": "RegisterItem",
         "type": "object"
+      },
+      "RelatedReference": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "main": {
+            "title": "Main",
+            "type": "boolean"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RelatedState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Es"
+          }
+        },
+        "required": [
+          "code",
+          "main"
+        ],
+        "title": "RelatedReference",
+        "type": "object"
+      },
+      "RelatedState": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Implementation"
+          },
+          {
+            "const": "not_applicable",
+            "type": "string"
+          }
+        ]
       },
       "Report": {
         "properties": {
@@ -12950,6 +13145,67 @@
           }
         ],
         "summary": "Reopen Corrective Action",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks": {
+      "get": {
+        "operationId": "read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CrosswalkOut"
+                  },
+                  "title": "Response Read Crosswalks Api V1 Orgs  Org Id  Frameworks  Framework Key  Crosswalks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Crosswalks",
         "tags": [
           "compliance"
         ]

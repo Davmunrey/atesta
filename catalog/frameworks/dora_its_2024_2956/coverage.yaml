@@ -1,0 +1,64 @@
+source: Commission Implementing Regulation (EU) 2024/2956 of 29 November 2024, OJ L, 2024/2956, 2.12.2024
+  (CELEX 32024R2956), with corrigendum 32024R2956R(01)
+entries:
+- units:
+  - art1
+  status: excluded
+  reason_es: 'Definiciones: no son una medida.'
+  reason_en: 'Definitions: not a measure.'
+- units:
+  - art2
+  - art3
+  - art4
+  - art5
+  - art6
+  status: covered
+  requirements:
+  - art.2
+  - art.3
+  - art.4
+  - art.5
+  - art.6
+- units:
+  - art7
+  status: excluded
+  reason_es: 'Entrada en vigor: no es una medida.'
+  reason_en: 'Entry into force: not a measure.'
+- units:
+  - annex1
+  status: covered
+  requirements:
+  - anx1.1
+  - anx1.b0101
+  - anx1.b0102
+  - anx1.b0103
+  - anx1.b0201
+  - anx1.b0202
+  - anx1.b0203
+  - anx1.b0301
+  - anx1.b0302
+  - anx1.b0303
+  - anx1.b0401
+  - anx1.b0501
+  - anx1.b0502
+  - anx1.b0601
+  - anx1.b0701
+  - anx1.b9901
+- units:
+  - annex2
+  status: excluded
+  reason_es: 'Lista de actividades por tipo de entidad: valores para rellenar la plantilla B_06.01, no
+    una medida.'
+  reason_en: 'List of activities by type of entity: values to fill in template B_06.01, not a measure.'
+- units:
+  - annex3
+  status: excluded
+  reason_es: 'Lista de tipos de servicios de TIC: valores para rellenar las plantillas, no una medida.'
+  reason_en: 'List of types of ICT services: values to fill in the templates, not a measure.'
+- units:
+  - annex4
+  status: excluded
+  reason_es: 'Cómo comunicar el valor de los activos totales por tipo de entidad: ayuda para rellenar
+    la plantilla B_01.02, no una medida.'
+  reason_en: 'How to report the value of total assets by type of entity: help to fill in template B_01.02,
+    not a measure.'

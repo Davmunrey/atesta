@@ -1,0 +1,45 @@
+id: dora_rts_2025_301
+name: DORA · RTS (UE) 2025/301 · Contenido y plazos de los informes de incidentes
+version: 2025-301.draft1
+jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32025R0301
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. Articles 1 to 6
+  are imported; coverage.yaml accounts for Article 7.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: 'Las normas técnicas que fijan qué contiene cada informe de un incidente grave relacionado
+    con las TIC y en qué plazo se presenta, y el contenido de la notificación voluntaria de ciberamenazas
+    importantes: artículos 1 a 6, en español e inglés. Mapeos candidatos pendientes de revisión cualificada.
+    No es una evaluación.'
+  summary_en: 'The technical standards that set what each report on a major ICT-related incident contains
+    and when it is due, and the content of the voluntary notification of significant cyber threats: Articles
+    1 to 6, in Spanish and English. Candidate mappings await qualified review. Not an assessment.'
+  scope_es: Entidades financieras sujetas a DORA. Desarrolla los informes del artículo 19 de DORA.
+  scope_en: Financial entities subject to DORA. It details the reports of Article 19 of DORA.
+  applicability_es: Aplica cuando un incidente se clasifica como grave. Los criterios de clasificación
+    y los plazos aparecen en el registro de incidentes del marco DORA.
+  applicability_en: It applies when an incident is classified as major. The classification criteria and
+    the deadlines are shown in the incident register of the DORA framework.
+  limitations_es: Importados los artículos 1 a 6. Los plazos se calculan en el registro de incidentes
+    sin la regla de fines de semana y festivos de los apartados 4 a 6 del artículo 5. Las plantillas están
+    en el Reglamento de Ejecución (UE) 2025/302.
+  limitations_en: Articles 1 to 6 are imported. The incident register computes the deadlines without the
+    weekend and bank holiday rule of Article 5(4) to (6). The templates are in Implementing Regulation
+    (EU) 2025/302.
+  preparation_controls:
+  - ctl.incident_response
+  - ctl.continuity_restore
+  - ctl.threat_monitoring
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32025R0301
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R0301
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: art
+    title: Contenido y plazos para la notificación inicial y los informes intermedio y final sobre incidentes
+      graves relacionados con las TIC
+    title_en: Content and time limits for the initial notification of, and intermediate and final report
+      on, major ICT-related incidents

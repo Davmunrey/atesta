@@ -20,6 +20,16 @@ export function useRegister(orgId: string, frameworkKey: string) {
   });
 }
 
+export type Crosswalk = components["schemas"]["CrosswalkOut"];
+
+/** Published relations to other frameworks, with this organization's record there (framework-crosswalk spec). */
+export function useCrosswalks(orgId: string, frameworkKey: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["crosswalks", orgId, frameworkKey], retry: false, enabled,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks", { params: path(orgId, frameworkKey) })),
+  });
+}
+
 function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
   // Invalidating the register prefix also refreshes its history.

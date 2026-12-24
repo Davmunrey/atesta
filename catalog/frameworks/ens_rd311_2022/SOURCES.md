@@ -186,3 +186,25 @@ against the PDFs themselves. No hash of the PDFs was taken.
   match. It prints an en dash in I0 to I3 and a hyphen in I4 and I5; the pack keeps both.
 - **Not in the pack:** the XML that PILAR generates for INES. CCN-STIC 844 (May 2020), section 8,
   says that it exists and does not give its structure.
+
+## Crosswalk to ISO/IEC 27001 (draft10, issue 553)
+
+- **Guide:** CCN-STIC 825, "Esquema Nacional de Seguridad. Certificaciones 27001", April 2026
+  edition, signed by the CCN on 2026-04-29. Read on 2026-12-24 from the owner's copy (SHA-256
+  `24a9e4be20d968f1d4b8d4d92ea3237d83875d1d4b0190180b80e1923fc47a5b`, 94 pages; printed page
+  numbers equal the PDF page index).
+- **What is taken:** for each of the 73 measures, the level, the related ISO identifiers and the
+  page. The guide forbids reproduction: none of its analysis, recommendations or tables is copied.
+  The file is `crosswalks/iso27001_2022.yaml`; the reading rules are in
+  `docs/specs/framework-crosswalk.md`.
+- **Extraction:** section 6 (pages 30 to 88) was parsed from the PDF text. The level of the summary
+  table (section 5.2.3, pages 25 to 30) exists only as a colour, so it was sampled from the
+  rendered pages and compared with the words of section 6: 72 of 73 agree. The main references of
+  the table were read from the rendered pages and checked against the extracted text. Every
+  identifier exists in the ISO pack, and all 93 Annex A references appear at least once.
+- **Errors in the guide, noted on their rows:** op.exp.9 has two levels (the lower one is stored);
+  op.exp.7 is headed op.exp.6 in section 6; mp.per.2 has no number for its main control in section
+  6; mp.s.3 cites 8.2 for 8.23 in the table; op.mon.2 cites clause 9 as a whole.
+- **Not taken:** the comparison of clauses with the articles of the decree (section 5.2.2) and the
+  category the guide suggests per measure.
+- **Review:** `reviewed_by: null`; a candidate until the owner signs.

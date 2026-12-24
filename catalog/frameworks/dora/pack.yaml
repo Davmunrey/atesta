@@ -1,12 +1,12 @@
 id: dora
 name: DORA
-version: 2022-2554.draft8
+version: 2022-2554.draft9
 jurisdiction: EU
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32022R2554
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
   EU documents is authorised under Commission Decision 2011/833/EU, © European Union. Articles 5-14, 16-19,
   23 and 24-30 are imported, one requirement per article; coverage.yaml accounts for every other article.
-  Delegated and implementing technical standards are not imported.
+  The technical standards have their own packs.
 status: draft
 attributes:
   content_state: partial
@@ -28,13 +28,15 @@ attributes:
     governance, incidents, continuity, resilience testing and third-party management. Confirm applicable
     technical standards and specific duties.
   limitations_es: 'Cada requisito es un artículo completo: revisa cada apartado con tu revisor. Las normas
-    técnicas del marco de gestión del riesgo TIC (Reglamento Delegado (UE) 2024/1774) tienen su propio
-    marco. Faltan las demás normas técnicas de regulación y de ejecución, y el marco de vigilancia de
-    proveedores críticos.'
+    técnicas que obligan a la entidad tienen su propio marco: 2024/1773, 2024/1774, 2024/2956, 2025/301,
+    2025/302, 2025/532 y 2025/1190. De la 2024/1772 se muestran los criterios de incidente grave (artículos
+    1 a 9), no el artículo 10, sobre ciberamenazas importantes. Falta el marco de vigilancia de proveedores
+    críticos.'
   limitations_en: 'Each requirement is a whole article: review every paragraph with your reviewer. The
-    technical standards on the ICT risk management framework (Delegated Regulation (EU) 2024/1774) have
-    their own framework. The other regulatory and implementing technical standards, and the oversight
-    framework for critical providers, are missing.'
+    technical standards that bind the entity have their own framework: 2024/1773, 2024/1774, 2024/2956,
+    2025/301, 2025/302, 2025/532 and 2025/1190. Of 2024/1772, the major incident criteria are shown (Articles
+    1 to 9), not Article 10, on significant cyber threats. The oversight framework for critical providers
+    is missing.'
   preparation_controls:
   - ctl.security_governance
   - ctl.risk_analysis
@@ -71,6 +73,7 @@ attributes:
   - ctl.exchange_access_hardening
   - ctl.m365_audit_logging
   - ctl.m365_mail_threat_policies
+  - ctl.security_testing
   source_refs:
   - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32022R2554
   - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554
