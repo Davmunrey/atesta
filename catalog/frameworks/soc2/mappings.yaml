@@ -1,1 +1,822 @@
-mappings: []
+mappings:
+- requirement_id: CC1.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.1
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of CC1.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.2
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.2
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of CC1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.4
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of CC1.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.5
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC1.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC1.5
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of CC1.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.1
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of CC2.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.1
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of CC2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.2
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.2
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of CC2.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC2.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of CC2.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC2.3
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of CC2.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.1
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC3.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.2
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC3.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.3
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC3.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.3
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.4
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC3.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC3.4
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of CC3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC4.1
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of CC4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC4.1
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of CC4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC4.2
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of CC4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.1
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC5.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.1
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.2
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of CC5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.2
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of CC5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.2
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC5.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of CC5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of CC6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of CC6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of CC6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.admin_mfa
+  rationale: 'Candidate and partial: the automated checks of "Administrator MFA in Microsoft Entra" observe
+    settings related to CC6.1 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.user_authentication
+  rationale: 'Candidate and partial: the automated checks of "User authentication: MFA and secure methods"
+    observe settings related to CC6.1 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.workspace_mfa
+  rationale: 'Candidate and partial: the automated checks of "Two-step verification in Google Workspace"
+    observe settings related to CC6.1 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.legacy_authentication
+  rationale: 'Candidate and partial: the automated checks of "Legacy authentication blocking in Microsoft
+    Entra" observe settings related to CC6.1 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.1
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate and partial: the automated checks of "Conditional Access coverage in Microsoft
+    Entra" observe settings related to CC6.1 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.2
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC6.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.2
+  control_id: ctl.directory_governance
+  rationale: 'Candidate and partial: the automated checks of "Directory governance in Microsoft Entra"
+    observe settings related to CC6.2 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.2
+  control_id: ctl.hybrid_identity
+  rationale: 'Candidate and partial: the automated checks of "Hybrid identity with Active Directory" observe
+    settings related to CC6.2 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of CC6.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate and partial: the automated checks of "Privileged accounts in Microsoft 365 and
+    Google Workspace" observe settings related to CC6.3 in the connected tenant only. They never settle
+    the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.app_governance
+  rationale: 'Candidate and partial: the automated checks of "App and integration governance" observe
+    settings related to CC6.3 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing and guests in Microsoft
+    365" observe settings related to CC6.3 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.3
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing review in Google Drive"
+    observe settings related to CC6.3 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.4
+  control_id: ctl.physical_security
+  rationale: 'Candidate: the documentary guide "Facilities and environmental protection" covers the subject
+    of CC6.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.4
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of CC6.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.5
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of CC6.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.5
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of CC6.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of CC6.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of CC6.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate and partial: the automated checks of "Conditional Access coverage in Microsoft
+    Entra" observe settings related to CC6.6 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.sign_in_controls
+  rationale: 'Candidate and partial: the automated checks of "Sign-in risk and session duration" observe
+    settings related to CC6.6 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.6
+  control_id: ctl.exchange_access_hardening
+  rationale: 'Candidate and partial: the automated checks of "Exchange Online access" observe settings
+    related to CC6.6 in the connected tenant only. They never settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of CC6.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of CC6.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of CC6.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing and guests in Microsoft
+    365" observe settings related to CC6.7 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing review in Google Drive"
+    observe settings related to CC6.7 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.workspace_collaboration
+  rationale: 'Candidate and partial: the automated checks of "External collaboration in Google Workspace"
+    observe settings related to CC6.7 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.teams_external_access
+  rationale: 'Candidate and partial: the automated checks of "External access and meetings in Microsoft
+    Teams" observe settings related to CC6.7 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.7
+  control_id: ctl.device_management
+  rationale: 'Candidate and partial: the automated checks of "Device management" observe settings related
+    to CC6.7 in the connected tenant only. They never settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.8
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of CC6.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.8
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of CC6.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.8
+  control_id: ctl.m365_mail_threat_policies
+  rationale: 'Candidate and partial: the automated checks of "Mail threat policies in Microsoft 365" observe
+    settings related to CC6.8 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC6.8
+  control_id: ctl.device_management
+  rationale: 'Candidate and partial: the automated checks of "Device management" observe settings related
+    to CC6.8 in the connected tenant only. They never settle the requirement on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.1
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of CC7.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.1
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of CC7.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of CC7.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of CC7.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate and partial: the automated checks of "Audit logging in Microsoft 365" observe
+    settings related to CC7.2 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.mailbox_audit_bypass
+  rationale: 'Candidate and partial: the automated checks of "Mailbox auditing bypass exclusions" observe
+    settings related to CC7.2 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.2
+  control_id: ctl.workspace_security_alerts
+  rationale: 'Candidate and partial: the automated checks of "Security alerts in Google Workspace" observe
+    settings related to CC7.2 in the connected tenant only. They never settle the requirement on their
+    own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.3
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of CC7.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.4
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of CC7.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.5
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of CC7.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC7.5
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    CC7.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC8.1
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of CC8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC9.1
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of CC9.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC9.1
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    CC9.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC9.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of CC9.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: CC9.2
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of CC9.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: A1.1
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    A1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: A1.2
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    A1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: A1.2
+  control_id: ctl.physical_security
+  rationale: 'Candidate: the documentary guide "Facilities and environmental protection" covers the subject
+    of A1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: A1.3
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    A1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: C1.1
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of C1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: C1.1
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing and guests in Microsoft
+    365" observe settings related to C1.1 in the connected tenant only. They never settle the requirement
+    on their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: C1.1
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate and partial: the automated checks of "External sharing review in Google Drive"
+    observe settings related to C1.1 in the connected tenant only. They never settle the requirement on
+    their own.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: C1.2
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of C1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: C1.2
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of C1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.1
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of PI1.1. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of PI1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.2
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of PI1.2. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.3
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of PI1.3. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.3
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of PI1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.4
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of PI1.4. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.4
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of PI1.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.5
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of PI1.5. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: PI1.5
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    PI1.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P1.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P2.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P3.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P3.1
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of P3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P3.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.1
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of P4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.2
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of P4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P4.3
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of P4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P5.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P5.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.1
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of P6.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.3
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of P6.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.4
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of P6.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.5
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of P6.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.5
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of P6.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.6
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of P6.6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P6.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P6.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P7.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P7.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P7.1
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of P7.1. A qualified
+    reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P8.1
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of P8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
+- requirement_id: P8.1
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of P8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  reviewed_by: null
