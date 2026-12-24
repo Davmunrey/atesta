@@ -2,11 +2,14 @@
 dependency audit reads the locked project dependencies (not the tool's own environment)."""
 
 import json
+import os
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 WORKFLOWS = Path(__file__).resolve().parents[3] / ".github" / "workflows"
@@ -404,7 +407,7 @@ def test_python_is_one_minor_everywhere() -> None:
 
 
 def test_every_workspace_app_is_typed_and_tested_in_ci() -> None:
-    """CI runs `uv run mypy` and `uv run pytest`, which read pyproject: each app under apps/ is
+    """CI runs `uv run mypy` and pytest, which read pyproject: each app under apps/ is
     in the workspace, its sources in mypy's files and its tests in pytest's paths (ADR-017)."""
     root = WORKFLOWS.parents[1]
     config = tomllib.loads((root / "pyproject.toml").read_text())
@@ -421,7 +424,12 @@ def test_every_workspace_app_is_typed_and_tested_in_ci() -> None:
         for s in ci["jobs"]["python"]["steps"]
         for line in s.get("run", "").splitlines()
     ]
-    assert "uv run mypy" in python and "uv run pytest -q" in python
+    assert "uv run mypy" in python
+    # Two runs that together select every test: the second holds what must run alone (#590).
+    assert [line for line in python if "pytest" in line] == [
+        'uv run pytest -q -n auto --dist loadfile -m "not cluster_roles"',
+        "uv run pytest -q -m cluster_roles",
+    ]
 
 
 def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
@@ -448,3 +456,106 @@ def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
         assert "pnpm build" in runs("e2e", app), app
         assert "pnpm exec playwright test --trace off" in runs("e2e", app), app
     assert "node scripts/check-bundles.ts ../web/out out" in runs("web", "apps/operator-web")
+
+
+def scanner_reach() -> dict[str, Any]:
+    steps = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]["scanner"]["steps"]
+    return next(s for s in steps if s.get("id") == "reach")
+
+
+def outside_the_filter(dockerfile: str, inputs: str) -> list[str]:
+    """Paths the Dockerfile copies from the repository that the filter would not notice."""
+    copied = [
+        source
+        for line in dockerfile.splitlines()
+        if line.startswith(("COPY ", "ADD ")) and "--from=" not in line
+        for source in line.split()[1:-1]
+        if not source.startswith("--")
+    ]
+    assert copied
+    # A copied directory is matched by the files below it.
+    return [c for c in copied if not re.search(inputs, c) and not re.search(inputs, f"{c}/x")]
+
+
+def test_the_scanner_image_is_skipped_only_when_nothing_it_reads_changed() -> None:
+    """#590: the filter knows every path the image is built from and checked with."""
+    root = WORKFLOWS.parents[1]
+    inputs = scanner_reach()["env"]["INPUTS"]
+    dockerfile = (root / "scanner" / "Dockerfile").read_text()
+    assert outside_the_filter(dockerfile, inputs) == []
+    planted = dockerfile + "COPY catalog /opt/atesta/catalog\n"
+    assert outside_the_filter(planted, inputs) == ["catalog"]
+    for path in ("scanner/golden.sh", "scanner/tools/x.py", ".github/workflows/ci.yml"):
+        assert re.search(inputs, path), path
+    for path in ("apps/web/src/app/page.tsx", "docs/scanner/x.md", "catalog/controls.yaml"):
+        assert not re.search(inputs, path), path
+
+
+@pytest.mark.parametrize(
+    ("event", "changed", "build"),
+    [
+        ("pull_request", "apps/web/x.ts", "false"),
+        ("pull_request", "scanner/requirements.txt", "true"),
+        ("push", "apps/web/x.ts", "true"),
+        ("schedule", "apps/web/x.ts", "true"),
+        ("workflow_dispatch", "apps/web/x.ts", "true"),
+    ],
+)
+def test_the_scanner_filter_runs_as_written(
+    tmp_path: Path, event: str, changed: str, build: str
+) -> None:
+    """The step's own script, on a real merge commit as GitHub checks one out."""
+
+    def git(*args: str) -> None:
+        identity = ("-c", "user.name=t", "-c", "user.email=t@example.test")
+        subprocess.run(["git", *identity, *args], cwd=tmp_path, check=True, capture_output=True)  # noqa: S603, S607
+
+    git("init", "-q", "-b", "main")
+    git("commit", "-q", "--allow-empty", "-m", "base")
+    git("checkout", "-q", "-b", "change")
+    file = tmp_path / changed
+    file.parent.mkdir(parents=True)
+    file.write_text("x")
+    git("add", ".")
+    git("commit", "-q", "-m", "change")
+    git("checkout", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "merge", "change")
+    step = scanner_reach()
+    output = tmp_path / "output"
+    env = {
+        "PATH": os.environ["PATH"],
+        "EVENT": event,
+        "INPUTS": step["env"]["INPUTS"],
+        "GITHUB_OUTPUT": str(output),
+    }
+    script = ["bash", "-eo", "pipefail", "-c", step["run"]]
+    subprocess.run(script, cwd=tmp_path, env=env, check=True)  # noqa: S603
+    assert output.read_text() == f"build={build}\n"
+
+
+# What changes a role of the whole server: a role itself, or its membership in another role.
+SERVER_ROLE = re.compile(r"\b(ALTER|CREATE|DROP) ROLE\b|\b(GRANT|REVOKE) \w+ (TO|FROM)\b")
+RUNS_BESIDE_OTHERS = {
+    "conftest.py",  # sets the login passwords under a lock
+    "test_db_bootstrap_login.py",  # only roles it names at random
+    "test_static_rules.py",  # writes the words to a file, never to a database
+    "test_ci_workflow.py",  # this pattern
+}
+
+
+def unmarked_role_changes(tests: Path) -> list[str]:
+    return sorted(
+        p.name
+        for p in tests.rglob("*.py")
+        if p.name not in RUNS_BESIDE_OTHERS
+        and SERVER_ROLE.search(p.read_text())
+        and "pytestmark = pytest.mark.cluster_roles" not in p.read_text()
+    )
+
+
+def test_a_test_that_changes_a_server_role_runs_alone(tmp_path: Path) -> None:
+    """Parallel workers share one Postgres server, and roles belong to the server (#590)."""
+    root = WORKFLOWS.parents[1]
+    assert [n for t in sorted(root.glob("apps/*/tests")) for n in unmarked_role_changes(t)] == []
+    (tmp_path / "test_planted.py").write_text('SQL = "ALTER ROLE atesta_app BYPASSRLS"\n')
+    assert unmarked_role_changes(tmp_path) == ["test_planted.py"]

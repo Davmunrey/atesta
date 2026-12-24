@@ -33,7 +33,8 @@ uv run mypy
 uv run python -m apps.api.devtools.preview_catalog
 uv run lint-imports
 uv run python -m apps.api.devtools.python_licenses
-uv run pytest -q
+uv run pytest -q -n auto --dist loadfile -m "not cluster_roles"
+uv run pytest -q -m cluster_roles
 ```
 
 **web** (from `apps/web`):

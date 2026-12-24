@@ -60,7 +60,12 @@ def fresh_database() -> Iterator[URL]:
     with server.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
         conn.exec_driver_sql(f'CREATE DATABASE "{name}"')
     url = admin.set(database=name)
-    with make_engine(url, sslmode="disable", null_pool=True).begin() as conn:
+    # Roles belong to the server, not the database: parallel workers set them one at a time.
+    with (
+        server.begin() as lock,
+        make_engine(url, sslmode="disable", null_pool=True).begin() as conn,
+    ):
+        lock.exec_driver_sql("SELECT pg_advisory_xact_lock(hashtext('atesta-test-roles'))")
         conn.exec_driver_sql((API_DIR / "migrations" / "bootstrap.sql").read_text())
         conn.exec_driver_sql(f"ALTER ROLE atesta_app LOGIN PASSWORD '{APP_PASSWORD}'")
         conn.exec_driver_sql(f"ALTER ROLE atesta_operator LOGIN PASSWORD '{OPERATOR_PASSWORD}'")

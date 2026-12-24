@@ -25,6 +25,7 @@ dev = [
     "py-ocsf-models==0.10.0",
     "openpyxl>=3.1",  # expert review workbooks (docs/specs/expert-review-pack.md)
     "types-openpyxl>=3.1",
+    "pytest-xdist>=3.8",
 ]
 
 [tool.ruff]
@@ -69,6 +70,9 @@ testpaths = [
     "packages/core/tests",
     "scanner/tests",
     "infra/tests",
+]
+markers = [
+    "cluster_roles: changes a cluster-wide database role, so it runs alone, never beside another worker (#590)",
 ]
 # A deprecated SQLAlchemy call fails the suite, so the next upgrade cannot break it silently.
 filterwarnings = ["error::sqlalchemy.exc.SADeprecationWarning"]
