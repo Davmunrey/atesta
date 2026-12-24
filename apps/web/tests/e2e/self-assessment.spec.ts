@@ -200,9 +200,10 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/history", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/trend", (route) => route.fulfill({ json: [] }));
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha&measure=R.R1`);
-  const row = page.locator("details.requirement-row.measure-sheet").filter({ hasText: "R.R1" });
-  await expect(row).toHaveAttribute("open", "");
-  await expect(page.locator("details.requirement-row")).toHaveCount(1); // the measure alone (home-roles spec)
+  const row = page.locator("article.measure-sheet");
+  await expect(row).toHaveCount(1); // the measure alone, always open (home-roles spec)
+  await expect(row).toHaveAttribute("id", "req-R.R1");
+  await expect(page.locator("details.requirement-row")).toHaveCount(0);
   await row.locator("summary", { hasText: "Leer texto oficial" }).click();
   const law = row.locator(".measure-sheet-law");
   await expect(law.locator("blockquote.official-text")).toHaveAttribute("lang", "es");

@@ -13,11 +13,12 @@ import { Icon } from "@atesta/ui/icons";
  * text and its source), side by side from 48rem of the sheet's own width.
  * - sample (no `row`): an open, static article for public pages. It sits inside a product frame,
  *   so its section labels are not headings and the page outline stays whole.
- * - console (`row`): the register's disclosure row; `children` sit below both columns.
+ * - console (`row`): the register's disclosure row; `children` sit below both columns. On the
+ *   measure's own page (`row.page`) it is open and cannot close, and the page names it.
  */
 export function MeasureSheet({ code, title, titleLang, state, record, law, source, row, ref, children }: {
   code: string; title: string; titleLang?: string; state: ReactNode; record: ReactNode; law: ReactNode; source?: string | null;
-  row?: { id: string; open: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
+  row?: { id: string; open: boolean; page?: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
 }) {
   const t = useTranslations("framework");
   const heading = <span className="requirement-heading"><span className="requirement-code">{code}</span><strong lang={titleLang}>{title}</strong></span>;
@@ -26,6 +27,7 @@ export function MeasureSheet({ code, title, titleLang, state, record, law, sourc
     <div className="measure-sheet-law">{law}{source ? <p className="requirement-source">{t("source")}: <CatalogReference value={source} /></p> : null}</div>
   </div>;
   if (!row) return <article className="measure-sheet" aria-label={`${code} ${title}`}><div className="measure-sheet-head">{heading}{state}</div>{body}</article>;
+  if (row.page) return <article id={row.id} className="measure-sheet requirement-page" aria-label={`${code} ${title}`}><div className="requirement-body">{body}{children}</div></article>;
   return <details ref={ref} id={row.id} className="measure-sheet requirement-row" open={row.open} onToggle={(e) => { if (e.target === e.currentTarget) row.onToggle?.(e.currentTarget.open); }}>
     <summary>{heading}{state}
       <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>

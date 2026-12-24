@@ -50,18 +50,22 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
     {guide.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}
     <p className="text-sm text-muted">{t("ownGuideNote")}</p>
   </div>;
+  // The table and the official paragraph say the same rules: the table is read first, headed by the
+  // paragraph's own first line, and the whole paragraph opens with the rest of the official text.
+  const tabled = Boolean(guidance.selection_basis) && rules.length > 0;
+  const applicability = guidance.applicability_es ? <p className="official-text" lang="es">{guidance.applicability_es}</p> : null;
   return <div className="requirement-guidance">
-    {guidance.selection_basis && rules.length ? <>
-      <h3>{t("selection")}</h3><p lang="es">{guidance.selection_basis}</p>
+    {tabled ? <>
+      <h3>{t("selection")}</h3><p lang="es">{guidance.applicability_es?.split("\n")[0] ?? guidance.selection_basis}</p>
       <table className="selection-table"><caption>{t("selectionHelp")}</caption>
         <thead><tr><th scope="col">{t("level")}</th><th scope="col">{t("rule")}</th></tr></thead>
         <tbody>{rules.map((row) => <tr key={row.level}><th scope="row" lang="es">{row.level}</th><td lang="es">{row.rule}</td></tr>)}</tbody>
       </table>
     </> : null}
-    {guidance.applicability_es ? <p className="official-text" lang="es">{guidance.applicability_es}</p> : null}
+    {tabled ? null : applicability}
     <details className="catalog-disclosure">
-      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary><OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
-        : <><summary>{t("officialText")}</summary><OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
+      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary>{tabled ? applicability : null}<OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
+        : <><summary>{t("officialText")}</summary>{tabled ? applicability : null}<OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
     </details>
   </div>;
 }

@@ -55,6 +55,9 @@
   /* A closed measure is one line on a desktop: its code, its title, its state (console-redesign spec). */
   @media (min-width: 48rem) { .requirement-row > summary .requirement-heading { grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 1rem; } }
   .requirement-row > summary .requirement-code { color: var(--color-muted); }
+  .measure-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; }
+  .requirement-page > .requirement-body { padding: 0; }
+  .requirement-page > .requirement-body > .measure-sheet-body > div > :first-child { margin-top: 0; }
   .requirement-code { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
   .requirement-state { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
   .requirement-state svg, .overdue-flag svg { flex: none; }
