@@ -225,6 +225,13 @@ jobs:
         with:
           python-version: "3.13"
           version: "0.11.32"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: package.json
+      # Reads pnpm-lock.yaml, installs nothing. Development tools count: they run in CI and on
+      # developer machines. Lower severities stay in Dependabot's alerts.
+      - name: Dependency audit (npm lockfile)
+        run: pnpm audit --audit-level high
       # uvx ignores the workspace cooldown, so each tool is pinned and gets --exclude-newer.
       - name: Dependency audit (locked runtime dependencies)
         run: |

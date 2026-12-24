@@ -88,6 +88,25 @@ def test_every_digest_pinned_image_is_kept_current() -> None:
     assert compose["directory"] == "/" and (root / "compose.yaml").exists()
 
 
+def npm_audits(workflow: dict[str, Any]) -> list[str]:
+    """The npm audits of the security job that can fail it (#592)."""
+    lines = "\n".join(s.get("run", "") for s in workflow["jobs"]["security"]["steps"]).splitlines()
+    return [
+        line.strip()
+        for line in lines
+        if line.strip().startswith("pnpm audit") and not re.search(r"\|\||;|--prod|--ignore", line)
+    ]
+
+
+def test_ci_audits_the_npm_lockfile_as_well_as_python() -> None:
+    """pip-audit reads no npm package: cross-spawn and vite advisories passed CI (#592)."""
+    workflow = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())
+    assert npm_audits(workflow) == ["pnpm audit --audit-level high"]
+    for softened in ("pnpm audit --prod --audit-level high", "pnpm audit || true"):
+        planted = {"jobs": {"security": {"steps": [{"run": softened}]}}}
+        assert npm_audits(planted) == []
+
+
 def test_ci_uses_the_same_postgres_image_as_compose() -> None:
     """Dependabot does not update workflow service images, so CI follows compose.yaml (#259)."""
     root = WORKFLOWS.parents[1]
