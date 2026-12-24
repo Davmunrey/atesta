@@ -58,7 +58,7 @@ def test_what_is_missing_is_computed_from_the_text_and_the_table() -> None:
     assert review_pack.coverage(pack, key) == "complete"
     # R2 to R4 of op.exp.1 are in the text, but the table requires them at no level.
     assert review_pack.missing(pack, ("op.exp.1", "ctl.asset_inventory")) == ([], [])
-    assert review_pack.coverage(pack, ("org.4", "ctl.security_governance")) == "none"
+    assert review_pack.coverage(pack, ("op.acc.5", "ctl.password_and_recovery")) == "none"
     # Its notes claim all the base text has, but a scan alone never completes a measure.
     assert review_pack.missing(pack, ("op.mon.1", "ctl.workspace_security_alerts"))[0] == []
     assert review_pack.coverage(pack, ("op.mon.1", "ctl.workspace_security_alerts")) == "partial"

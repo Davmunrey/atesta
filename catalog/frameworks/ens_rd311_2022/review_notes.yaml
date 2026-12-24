@@ -6,8 +6,8 @@ questions:
 - id: Q1
   es: "Criterio general: ¿se firma un mapeo cuando la guía del control cubre solo parte de los requisitos de la medida, o hay que completar antes la guía?"
   en: "General criterion: is a mapping signed when the control's guide covers only part of the measure's requirements, or must the guide be completed first?"
-  proposal_es: "Firmarlo si lo que falta queda anotado, porque el control es una vía de revisión y no una equivalencia. Completar antes la guía en las medidas sin cobertura directa."
-  proposal_en: "Sign it when what is missing is noted, because the control is a review route and not an equivalence. Complete the guide first where there is no direct coverage."
+  proposal_es: "Firmarlo si lo que falta queda anotado, porque el control es una vía de revisión y no una equivalencia."
+  proposal_en: "Sign it when what is missing is noted, because the control is a review route and not an equivalence."
   mappings: []
 - id: Q2
   es: "¿Deben apoyar op.nub.1 los controles automáticos que leen la configuración de Microsoft 365 y Google Workspace?"
@@ -75,9 +75,9 @@ notes:
   en: "The guide asks for operating procedures with an owner. Reporting anomalies sits in incident response and handling information in its own control; neither is mapped to org.3."
 - requirement_id: org.4
   control_id: ctl.security_governance
-  covers: []
-  es: "La guía pide registrar las autorizaciones, pero no nombra ninguno de los ocho elementos que la medida exige autorizar. Conviene añadirlos a la guía antes de firmar."
-  en: "The guide asks to record authorisations but names none of the eight elements the measure requires to be authorised. Better to add them to the guide before signing."
+  covers: [org.4.1, org.4.2, org.4.3, org.4.4, org.4.5, org.4.6, org.4.7, org.4.8]
+  es: "Correspondencia directa: la guía pide autorización formal para los ocho elementos de la medida y un registro de esas autorizaciones."
+  en: "Direct match: the guide asks for formal authorisation of the measure's eight elements and a register of those authorisations."
 - requirement_id: op.pl.1
   control_id: ctl.risk_analysis
   covers: [op.pl.1.1, op.pl.1.2, op.pl.1.3, op.pl.1.4, op.pl.1.r2.4]
@@ -105,9 +105,9 @@ notes:
   en: "The guide covers separation of zones and flows. It does not mention wireless in its own segment or the minimum subnets for users, services and administration."
 - requirement_id: op.pl.3
   control_id: ctl.secure_procurement
-  covers: []
-  es: "La guía trata requisitos de seguridad, soporte y certificados al comprar. La medida pide otra cosa: que la adquisición siga el análisis de riesgos y la arquitectura, y prevea técnica, formación y financiación. El control es el adecuado; la guía necesita esos tres puntos."
-  en: "The guide covers security requirements, support and certificates when buying. The measure asks for something else: that acquisition follows the risk analysis and the architecture, and plans technical, training and funding needs. The control is the right one; its guide needs those three points."
+  covers: [op.pl.3.1, op.pl.3.2, op.pl.3.3]
+  es: "Correspondencia directa: la guía pide un proceso formal que parta del análisis de riesgos, siga la arquitectura y prevea técnica, formación y financiación."
+  en: "Direct match: the guide asks for a formal process that starts from the risk analysis, follows the architecture and plans technical, training and funding needs."
 - requirement_id: op.pl.5
   control_id: ctl.secure_procurement
   covers: [op.pl.5.1]
@@ -225,16 +225,14 @@ notes:
   en: "Direct match: detection, rules and response procedures, with one alert tested from start to finish."
 - requirement_id: op.mon.2
   control_id: ctl.threat_monitoring
-  covers: []
-  change_es: "Mantenerlo solo si se añade a la guía el sistema de métricas del ENS, o crear un control propio de métricas de seguridad."
-  change_en: "Keep it only if the ENS metrics system is added to the guide, or create a separate security metrics control."
-  es: "La guía mide la cobertura de la protección frente a amenazas. La medida pide otra cosa: datos del grado de implantación de las medidas, del informe anual, de la gestión de incidentes y de los recursos consumidos."
-  en: "The guide measures the coverage of threat protection. The measure asks for something else: data on how far measures are implemented, for the annual report, on incident management and on resources used."
+  covers: [op.mon.2.1, op.mon.2.r1.1, op.mon.2.r2.1]
+  es: "La guía pide datos de implantación de las medidas, gestión de incidentes y recursos consumidos. No nombra el informe anual del artículo 32 ni la instrucción técnica de notificación. Las métricas comparten control con la vigilancia; valorad si merecen uno propio."
+  en: "The guide asks for data on implementation of measures, incident management and resources used. It does not name the annual report of article 32 or the technical instruction on notification. Metrics share a control with monitoring; consider whether they deserve their own."
 - requirement_id: op.mon.3
   control_id: ctl.threat_monitoring
-  covers: []
-  es: "La guía habla de detección y alertas, pero no de la recolección automática de eventos, su correlación, la superficie de exposición ni las inspecciones periódicas. Conviene completarla antes de firmar."
-  en: "The guide speaks of detection and alerts, but not of automatic event collection, correlation, exposure surface or periodic inspections. Better to complete it before signing."
+  covers: [op.mon.3.1, op.mon.3.r1.1, op.mon.3.r2.1, op.mon.3.r6.1, op.mon.3.r6.2, op.mon.3.r6.3]
+  es: "La guía pide recolección automática, correlación, superficie de exposición e inspecciones periódicas. No trata las amenazas avanzadas, los observatorios digitales ni la minería de datos, exigidos en ALTA."
+  en: "The guide asks for automatic collection, correlation, exposure surface and periodic inspections. It does not cover advanced threats, digital observatories or data mining, required at ALTA."
 - requirement_id: mp.s.1
   control_id: ctl.threat_monitoring
   covers: [mp.s.1.4]
@@ -242,9 +240,9 @@ notes:
   en: "The guide covers malicious code in email. This measure's automated controls handle spam. Nothing covers the rules for using email or its awareness training."
 - requirement_id: mp.s.2
   control_id: ctl.threat_monitoring
-  covers: []
-  es: "La guía menciona las aplicaciones web sin tratar la evasión de la autenticación, el escalado, la inyección ni el cross site scripting. Tampoco las auditorías de caja negra o blanca, que la tabla exige en todas las categorías."
-  en: "The guide mentions web applications but not authentication bypass, escalation, injection or cross site scripting. Nor black-box or white-box audits, which the table requires in every category."
+  covers: [mp.s.2.1, mp.s.2.2, mp.s.2.3, mp.s.2.r1.1, mp.s.2.r1.2, mp.s.2.r2.1, mp.s.2.r2.3]
+  es: "La guía nombra las amenazas web de la medida y pide auditorías de caja negra o blanca según el sistema. No exige herramientas automáticas de detección (R2) ni trata proxies y cachés (R3), obligatorios en ALTA."
+  en: "The guide names the measure's web threats and asks for black-box or white-box audits depending on the system. It does not require automatic detection tools (R2) or cover proxies and caches (R3), mandatory at ALTA."
 - requirement_id: mp.s.3
   control_id: ctl.threat_monitoring
   covers: [mp.s.3.5, mp.s.3.6]
@@ -307,9 +305,9 @@ notes:
   en: "The guide agrees on supervision, incidents and continuity in general terms. It does not expressly ask for routine measurement or coordination of maintenance."
 - requirement_id: op.ext.3
   control_id: ctl.supplier_cloud_review
-  covers: []
-  es: "La guía identifica subcontratistas, pero no pide analizar el impacto y el riesgo de un incidente en la cadena de suministro ni medidas de contención. Solo se aplica en ALTA."
-  en: "The guide identifies subcontractors but does not ask to analyse the impact and risk of a supply chain incident, or containment measures. It applies only at ALTA."
+  covers: [op.ext.3.1, op.ext.3.2, op.ext.3.3]
+  es: "Correspondencia directa: impacto, riesgo y contención de un incidente en la cadena de suministro. Solo se aplica en ALTA, y la tabla no exige refuerzos."
+  en: "Direct match: impact, risk and containment of a supply chain incident. It applies only at ALTA, and the table requires no reinforcement."
 - requirement_id: op.nub.1
   control_id: ctl.supplier_cloud_review
   covers: [op.nub.1.2, op.nub.1.r1.1, op.nub.1.r2.1]
