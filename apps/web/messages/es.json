@@ -1809,13 +1809,40 @@
       }
     }
   },
+  "download": {
+    "format": "Formato",
+    "action": "Descargar",
+    "formats": {
+      "docx": "Word (.docx)",
+      "xlsx": "Excel (.xlsx)",
+      "md": "Markdown (.md)",
+      "csv": "CSV (.csv)"
+    },
+    "saved": "Descarga preparada: {name}",
+    "item": "Concepto",
+    "value": "Valor",
+    "total": "Medidas que aplican",
+    "section": "Apartado",
+    "date": "Fecha",
+    "control": "Medida común",
+    "controlState": "Estado de la medida común",
+    "source": "Origen",
+    "title": "Título",
+    "text": "Contenido",
+    "link": "Enlace",
+    "record": "Registro",
+    "detail": "Detalle",
+    "generated": "Generado el {date}"
+  },
   "dossier": {
+    "index": "Índice",
+    "closing": "Firma y datos técnicos",
+    "openEvidence": "Ver las evidencias de {code}",
     "title": "Dossier para el auditor",
     "frameworks": "Marcos",
     "loading": "Preparando el dossier…",
-    "intro": "El dossier reúne el resumen para dirección, la aplicabilidad, las evidencias de cada requisito y los registros periódicos. Imprímelo o guárdalo en PDF desde el navegador.",
+    "intro": "El dossier reúne el resumen para dirección, la aplicabilidad, las evidencias de cada requisito y los registros periódicos. Imprímelo, guárdalo en PDF o descárgalo en el formato que necesites.",
     "print": "Imprimir o guardar en PDF",
-    "coverKicker": "Dossier de preparación de auditoría",
     "organization": "Organización",
     "version": "Versión del marco",
     "catalog": "Versión del catálogo",
@@ -1961,7 +1988,7 @@
   },
   "report": {
     "title": "Informe mensual",
-    "intro": "Para la dirección: qué se hizo en el mes, cómo están los marcos y qué vence. Imprímelo o guárdalo en PDF y fírmalo.",
+    "intro": "Para la dirección: qué se hizo en el mes, cómo están los marcos y qué vence. Imprímelo, guárdalo en PDF o descárgalo, y fírmalo.",
     "print": "Imprimir o guardar en PDF",
     "month": "Mes",
     "loading": "Preparando el informe…",
@@ -2065,6 +2092,9 @@
     "source": "Fuente"
   },
   "expectedEvidence": {
+    "sheet": "Lo que propone la guía",
+    "item": "Evidencia propuesta",
+    "guide": "Referencia",
     "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
     "candidate": "Lista orientativa redactada por Atesta a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
     "reviewed": "Lista redactada por Atesta a partir de la guía citada y revisada por {name} el {date}. No valora a tu organización.",

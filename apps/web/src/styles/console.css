@@ -144,7 +144,26 @@
 .dossier { display: grid; gap: 1.5rem; }
 .dossier-section { display: grid; gap: 0.75rem; }
 .dossier-section h2 { font-size: 1.25rem; font-weight: 600; }
-.dossier-section h3 { font-size: 1rem; font-weight: 600; margin-top: 0.5rem; }
+.dossier-section h3 { font-size: 1.0625rem; font-weight: 600; margin-top: 0.5rem; }
+.dossier-section h4 { font-weight: 600; }
+.dossier :is(h2, h3, .dossier-requirement) { scroll-margin-top: 5rem; }
+/* The index stays beside the document where both fit (issue 636). */
+.dossier-body, .dossier-pages { display: grid; gap: 2rem; min-width: 0; }
+.dossier-group { display: grid; gap: 0.75rem; min-width: 0; }
+.dossier-index h2 { font-size: 0.9375rem; font-weight: 600; margin-bottom: 0.5rem; }
+.dossier-index ol { list-style: none; margin: 0; padding: 0; }
+.dossier-index ol ol { padding-inline-start: 0.875rem; font-size: 0.875rem; }
+.dossier-index a { display: block; padding-block: 0.375rem; color: var(--color-link); overflow-wrap: anywhere; }
+.dossier-index a:hover { text-decoration: underline; }
+@media screen and (min-width: 75rem) {
+  .dossier-body:has(.dossier-index) { grid-template-columns: 14rem minmax(0, 1fr); align-items: start; }
+  .dossier-index { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+}
+/* On a phone the groups would push the summary a screen down; each code in the table leads to its measure. */
+@media screen and (max-width: 47.99rem) { .dossier-index ol ol { display: none; } }
+@media (pointer: coarse), (max-width: 47.99rem) { .dossier-index a { display: flex; align-items: center; min-height: 2.75rem; } }
+.download-document { display: flex; gap: 0.5rem; }
+.download-document select { min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); }
 .dossier-facts, .dossier-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
 .dossier-facts dt, .dossier-counts dt { font-size: 0.8125rem; color: var(--color-muted, inherit); }
 .dossier-counts dd { font-size: 1.5rem; font-weight: 600; }

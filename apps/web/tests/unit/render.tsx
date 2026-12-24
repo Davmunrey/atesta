@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
@@ -55,4 +55,23 @@ export function stubApi(routes: Record<string, Reply | Reply[]>): Request[] {
     }),
   );
   return requests;
+}
+
+/** What pressing Download saves, by format: the file name and its text (document-downloads spec). */
+export async function downloaded(format: string): Promise<{ name: string; text: string }> {
+  let bytes: Promise<string> = Promise.resolve("");
+  let name = "";
+  URL.createObjectURL = (blob) => {
+    bytes = new Promise((resolve) => {
+      const reader = new FileReader(); // jsdom's Blob has no text()
+      reader.onload = () => resolve(reader.result as string);
+      reader.readAsText(blob as Blob);
+    });
+    return "blob:test";
+  };
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });
+  fireEvent.change(screen.getByRole("combobox", { name: /^(Formato|Format)$/ }), { target: { value: format } });
+  fireEvent.click(screen.getByRole("button", { name: /^(Descargar|Download)$/ }));
+  click.mockRestore();
+  return { name, text: await bytes };
 }

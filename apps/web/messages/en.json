@@ -1809,13 +1809,40 @@
       }
     }
   },
+  "download": {
+    "format": "Format",
+    "action": "Download",
+    "formats": {
+      "docx": "Word (.docx)",
+      "xlsx": "Excel (.xlsx)",
+      "md": "Markdown (.md)",
+      "csv": "CSV (.csv)"
+    },
+    "saved": "Download ready: {name}",
+    "item": "Item",
+    "value": "Value",
+    "total": "Measures that apply",
+    "section": "Section",
+    "date": "Date",
+    "control": "Common control",
+    "controlState": "Common control status",
+    "source": "Source",
+    "title": "Title",
+    "text": "Content",
+    "link": "Link",
+    "record": "Record",
+    "detail": "Detail",
+    "generated": "Generated on {date}"
+  },
   "dossier": {
+    "index": "Contents",
+    "closing": "Signature and technical details",
+    "openEvidence": "See the evidence for {code}",
     "title": "Auditor dossier",
     "frameworks": "Frameworks",
     "loading": "Preparing the dossier…",
-    "intro": "The dossier holds the management summary, the applicability, the evidence for each requirement and the recurring records. Print it or save it as PDF from the browser.",
+    "intro": "The dossier holds the management summary, the applicability, the evidence for each requirement and the recurring records. Print it, save it as PDF or download it in the format you need.",
     "print": "Print or save as PDF",
-    "coverKicker": "Audit preparation dossier",
     "organization": "Organization",
     "version": "Framework version",
     "catalog": "Catalog version",
@@ -1961,7 +1988,7 @@
   },
   "report": {
     "title": "Monthly report",
-    "intro": "For management: what was done in the month, how the frameworks stand and what falls due. Print it or save it as PDF and sign it.",
+    "intro": "For management: what was done in the month, how the frameworks stand and what falls due. Print it, save it as PDF or download it, and sign it.",
     "print": "Print or save as PDF",
     "month": "Month",
     "loading": "Preparing the report…",
@@ -2065,6 +2092,9 @@
     "source": "Source"
   },
   "expectedEvidence": {
+    "sheet": "What the guide suggests",
+    "item": "Suggested evidence",
+    "guide": "Reference",
     "title": "Evidence the guide proposes ({count, plural, one {# item} other {# items}})",
     "candidate": "A guidance list Atesta wrote from the cited guide. Pending qualified review; it does not assess your organization.",
     "reviewed": "A list Atesta wrote from the cited guide, reviewed by {name} on {date}. It does not assess your organization.",
