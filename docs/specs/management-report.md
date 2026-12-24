@@ -30,7 +30,7 @@ falls due.
   - a month picker;
   - the three sections;
   - a "no es una certificación" line;
-  - a signature block, and a clean print, as in the dossier.
+  - a signature block at the end, and a clean print, as in the dossier.
 
   Linked from the side menu and from the overview. ES and EN.
 

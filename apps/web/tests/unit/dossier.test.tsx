@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DossierView } from "@/components/dossier-view";
 import { downloaded, renderWithProviders, stubApi } from "./render";
@@ -144,4 +144,19 @@ it("downloads in English when the page is in English (#635)", async () => {
   const { text } = await downloaded("md");
   expect(text).toContain("## Management summary");
   expect(text).toContain("Administrator MFA");
+});
+
+it("counts the measures as the report does, and unfolds the index and the reasons on demand", async () => {
+  const counts = { ...dossier.summary.counts, to_confirm: 1 };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary: { ...dossier.summary, counts } }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const summary = await screen.findByRole("region", { name: "Resumen para dirección" });
+  expect(within(summary).getByText("Medidas a evaluar").nextSibling?.textContent).toBe("72");
+  expect(within(summary).getByText("No aplican, sin confirmar").nextSibling?.textContent).toBe("1");
+  const statement = document.querySelector<HTMLElement>(".dossier-soa")!;
+  expect(statement.querySelector("[data-assessment='implemented'] svg")).toBeTruthy();
+  fireEvent.click(within(statement).getByRole("button", { name: "Ver decisiones y justificaciones" }));
+  expect(statement.dataset.full).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "Ver el índice" }));
+  expect(screen.getByRole("button", { name: "Ocultar el índice" }).getAttribute("aria-expanded")).toBe("true");
 });

@@ -861,6 +861,8 @@
       "noLevel": "No level"
     },
     "exclusions": {
+      "open": "Review and confirm",
+      "view": "See which",
       "title": "{count, plural, one {# measure does not apply to you under your scope} other {# measures do not apply to you under your scope}}",
       "help": "They do not count as pending, but they stay a proposal until a person confirms them.",
       "profile": "The adopted profile proposes it ({reference}).",
@@ -1845,6 +1847,10 @@
   },
   "dossier": {
     "index": "Contents",
+    "showIndex": "Show the contents",
+    "hideIndex": "Hide the contents",
+    "showReasons": "Show decisions and justifications",
+    "hideReasons": "Hide decisions and justifications",
     "closing": "Signature and technical details",
     "openEvidence": "See the evidence for {code}",
     "title": "Auditor dossier",
@@ -1867,7 +1873,7 @@
     "summary": "Management summary",
     "summaryHelp": "Recorded counts and dates; not a compliance score.",
     "counts": {
-      "total": "Measures",
+      "total": "Measures to assess",
       "assessed": "Assessed",
       "implemented": "Implemented",
       "partial": "Partly implemented",

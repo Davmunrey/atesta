@@ -16,11 +16,12 @@ the pieces on separate pages, and assembling them by hand takes days.
   `framework.dossier_viewed`.
 - [ ] **Index** (issue #636): the sections and, under the evidence, the framework's groups of measures,
   each linked. It stays in view beside the document on a wide screen, lists only the sections on a
-  phone, and prints on the first page. In the statement of applicability, each code leads to its evidence.
+  phone, where it stays folded behind a button, and prints on the first page. In the statement of applicability, each code leads to its evidence.
 - [ ] **Cover:** framework, organization and when it was generated. The framework version, the catalog
   version and the empty signature lines close the document (issue #636). The cover also states that the dossier is not a certification (claims-honesty).
 - [ ] **Management summary:**
-  - measures assessed, implemented, partial, not implemented and not applicable;
+  - measures to assess, which leave out the ones the scope excludes until a person confirms them (issue #621),
+    as the monthly report does; assessed, implemented, partial, not implemented and not applicable;
   - overdue measures;
   - the latest security officer review (date, reviewer, conclusions);
   - the state of the routines: policies to review, open access reviews past their date, trainings
@@ -28,6 +29,8 @@ the pieces on separate pages, and assembling them by hand takes days.
 
   All of these are counts and dates, never a compliance score (ADR-005).
 - [ ] **Statement of applicability:** the same rows as the applicability export.
+  Each state carries its icon. On a phone each measure shows its code, state and name, and one button
+  shows every decision and justification; paper always prints them.
 - [ ] **Evidence by requirement:** for each requirement, its common controls, with:
   - the latest scan observation of each automated control;
   - the current review of each manual control;

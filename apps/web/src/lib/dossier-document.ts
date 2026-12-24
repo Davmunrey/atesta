@@ -26,7 +26,7 @@ export function useDossierText() {
     day,
     title: (x: { title_es: string | null; title_en: string | null }) => (english && x.title_en ? x.title_en : x.title_es) ?? "",
     implementation: (row: Dossier["applicability"][number]) => row.decision === "not_applicable" ? states("not_applicable") : row.implementation ? states(row.implementation) : states("pending"),
-    counts: (c: NonNullable<Dossier["summary"]["counts"]>): [string, number][] => ([["total", c.total], ["assessed", c.assessed], ["implemented", c.implemented], ["partial", c.partial],
+    counts: (c: NonNullable<Dossier["summary"]["counts"]>): [string, number][] => ([["total", c.total - c.to_confirm], ["assessed", c.assessed], ["implemented", c.implemented], ["partial", c.partial],
       ["notImplemented", c.not_implemented], ["notApplicable", c.not_applicable], ["toConfirm", c.to_confirm], ["overdue", c.overdue]] as const)
       .filter(([k, v]) => k !== "toConfirm" || v > 0).map(([k, v]) => [t(`counts.${k}`), v]),
     pending: (r: Dossier["summary"]["routines"]): string[] => ([

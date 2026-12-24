@@ -26,8 +26,10 @@ it("counts only what applies, and an admin confirms the rest in one step (#621)"
   render();
   expect(await screen.findByText("0 de 1 medida")).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Pendientes/ }).textContent).toContain("1");
-  const form = screen.getByRole("form", { name: "2 medidas no te aplican según tu alcance" });
-  expect(within(form).getAllByText(/LOW: n\.a\./)).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Revisar y confirmar" }));
+  const panel = screen.getByRole("dialog", { name: "2 medidas no te aplican según tu alcance" });
+  expect(within(panel).getAllByText(/LOW: n\.a\./)).toHaveLength(2);
+  const form = within(panel).getByRole("form");
   const reason = within(form).getByLabelText("Justificación, igual para todas") as HTMLTextAreaElement;
   expect(reason.value).toMatch(/alcance registrado/);
   fireEvent.change(reason, { target: { value: "Sistema de categoría baja." } });
@@ -38,20 +40,20 @@ it("counts only what applies, and an admin confirms the rest in one step (#621)"
   expect(await screen.findByText("2 de 3 medidas")).toBeTruthy();
 });
 
-it("scrolls to the form once it exists when the home links to it (#621)", async () => {
+it("opens the review when the home links to it (#621)", async () => {
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
   window.location.hash = "#exclusions";
   render();
-  const form = await screen.findByRole("form", { name: "2 medidas no te aplican según tu alcance" });
-  expect(vi.mocked(Element.prototype.scrollIntoView).mock.instances).toContain(form);
+  expect(await screen.findByRole("dialog", { name: "2 medidas no te aplican según tu alcance" })).toBeTruthy();
   window.location.hash = "";
 });
 
 it("shows them to a contributor without the button (#621)", async () => {
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
   render("member");
-  const form = await screen.findByRole("form", { name: /no te aplican/ });
-  expect(within(form).queryByRole("button")).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Ver cuáles" }));
+  const form = screen.getByRole("dialog", { name: /no te aplican/ });
+  expect(within(form).queryByRole("button", { name: /Confirmar/ })).toBeNull();
   expect(within(form).getByText("Las confirma una persona administradora.")).toBeTruthy();
 });
 
@@ -77,7 +79,22 @@ it("names the adopted profile's guide once instead of its key (#621)", async () 
   const profiled = register([{ ...item("R2", "not_applicable"), proposal: { decision: "not_applicable", rule: "n.a.", level: "small_it", source } }]);
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, profiled] });
   render();
-  const form = await screen.findByRole("form", { name: "1 medida no te aplica según tu alcance" });
+  fireEvent.click(await screen.findByRole("button", { name: "Revisar y confirmar" }));
+  const form = screen.getByRole("dialog", { name: "1 medida no te aplica según tu alcance" });
   expect(form.textContent).toContain("Guía sintética");
   expect(form.textContent).not.toContain("small_it");
+});
+
+it("opens the groups also when the register arrives after the framework", async () => {
+  stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
+  const answer = globalThis.fetch;
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  vi.stubGlobal("fetch", async (request: Request) => { if (request.url.endsWith("/register")) await held; return answer(request); });
+  render();
+  await waitFor(() => expect(document.querySelector("details.requirement-row")).toBeTruthy()); // the list without a register
+  expect(document.querySelector("details.requirement-group")).toBeNull();
+  release();
+  await waitFor(() => expect(document.querySelectorAll("details.requirement-group").length).toBeGreaterThan(0));
+  expect([...document.querySelectorAll("details.requirement-group")].every((g) => g.hasAttribute("open"))).toBe(true);
 });

@@ -268,7 +268,7 @@ test("a person works through the pending measures and assigns the rest, accessib
 test("an admin sets the audit date, reads where most is left, and stops following a framework (home-goals spec)", async ({ page }) => {
   await createOrganization(page);
   const alpha = { key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
-    not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
+    not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
     followed: true, audit_on: null as string | null, groups: [{ prefix: "R", title_es: "Requisitos sintéticos", title_en: null, total: 10, assessed: 6, open: 6 }] };
   const other = { ...alpha, key: overview.frameworks[1]!.key, name: overview.frameworks[1]!.name, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, groups: [] };
   const goals = [alpha, other];

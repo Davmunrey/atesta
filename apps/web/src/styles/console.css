@@ -161,13 +161,33 @@
   .dossier-index { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow-y: auto; }
 }
 /* On a phone the groups would push the summary a screen down; each code in the table leads to its measure. */
-@media screen and (max-width: 47.99rem) { .dossier-index ol ol { display: none; } }
+@media screen and (max-width: 47.99rem) { .dossier-index ol ol, .dossier-index:not([data-open]) > ol { display: none; } }
+/* What only a phone needs: the buttons that unfold the index and the reasons. */
+.dossier-narrow { justify-self: start; }
+@media print, (min-width: 48rem) { .dossier-narrow { display: none; } }
+/* The statement of applicability: the reason, the longest text, takes the width left over. */
+.dossier .table-region tbody tr + tr { border-top: 1px solid var(--color-border-subtle); }
+.dossier-soa .table-region table { font-size: 0.875rem; }
+.dossier-soa :is(th, td):nth-child(2) { width: 25%; }
+.dossier-soa :is(th, td):nth-child(5) { width: 38%; }
+@media screen and (max-width: 47.99rem) {
+  .dossier-soa .table-region tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.125rem 0.75rem; align-items: center; padding-block: 0.625rem; }
+  .dossier-soa .table-region tbody td { grid-column: 1 / -1; width: auto; margin: 0; }
+  .dossier-soa .table-region tbody td:nth-child(1) { grid-area: 1 / 1; }
+  .dossier-soa .table-region tbody td:nth-child(4) { grid-area: 1 / 2; justify-self: end; }
+  .dossier-soa .table-region tbody td:is(:nth-child(2), :nth-child(4))::before { content: none; }
+  .dossier-soa:not([data-full]) .table-region tbody td:is(:nth-child(3), :nth-child(5)) { display: none; }
+}
 @media (pointer: coarse), (max-width: 47.99rem) { .dossier-index a { display: flex; align-items: center; min-height: 2.75rem; } }
 .download-document { display: flex; gap: 0.5rem; }
 .download-document select { min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); }
 .dossier-facts, .dossier-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; }
 .dossier-facts dt, .dossier-counts dt { font-size: 0.8125rem; color: var(--color-muted, inherit); }
+/* Figures share one line even when a label takes two. */
+.dossier-counts > div { display: flex; flex-direction: column; justify-content: space-between; }
 .dossier-counts dd { font-size: 1.5rem; font-weight: 600; }
+/* On screen the document speaks as the console does; the serif is for paper. */
+@media screen { .dossier-section .page-title { max-width: none; line-height: 1.25; font-family: var(--font-sans); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.015em; } }
 .dossier-signature { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-top: 1rem; }
 .dossier-signature p { display: grid; gap: 1.75rem; }
 .dossier-line { display: block; border-bottom: 1px solid currentColor; }

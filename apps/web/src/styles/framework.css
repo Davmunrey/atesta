@@ -178,10 +178,10 @@
   .register-form > span { display: grid; gap: 0.25rem; }
   .register-form textarea { resize: vertical; }
   .bulk-assign { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
-  .confirm-exclusions { margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); scroll-margin-top: 5rem; }
-  .confirm-exclusions h3 { font-weight: 600; }
-  .confirm-exclusions summary { min-height: 2.75rem; align-content: center; font-weight: 500; cursor: pointer; }
-  .confirm-exclusions ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.5rem 0; list-style: none; }
+  .confirm-exclusions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--color-border-subtle); scroll-margin-top: 5rem; }
+  .confirm-exclusions > p { font-weight: 500; }
+  .exclusion-list summary { min-height: 2.75rem; align-content: center; font-weight: 500; cursor: pointer; }
+  .exclusion-list ul { display: grid; gap: 0.5rem; margin: 0; padding: 0.5rem 0; list-style: none; }
   .register-form .radio, .register-form .checkbox { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-inline-end: 1.25rem; font-weight: 400; }
   .register-form .radio input, .register-form .checkbox input { width: 1.125rem; height: 1.125rem; accent-color: var(--color-link); }
   .form-row { display: grid; gap: 0.75rem; }

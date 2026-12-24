@@ -208,7 +208,8 @@ were counted as pending work, and each had to be opened and justified by hand.
       no longer both proposed as not applicable and undecided. Recording a scope, an assessment and
       this confirmation run one at a time per organization and framework, so it never covers a
       decision someone is saving.
-- [ ] The assessment step lists them with their level and rule before confirming. The justification
+- [ ] The assessment step says how many there are in one line; its button opens the review in the side
+      panel (less-text spec), which lists them with their level and rule before confirming. The justification
       starts with a sentence the person can change. A contributor sees the list without the button.
 - [ ] Until a person confirms them, the statement of applicability shows them as before: proposed,
       not decided by a person (ADR-005).

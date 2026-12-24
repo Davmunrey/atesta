@@ -66,11 +66,15 @@ test("assessing a measure never loses the place, and says it was saved", async (
   await expect(row.getByLabel("Responsable")).toBeFocused();
   await enter(page, row.getByRole("button", { name: "Cancelar" }));
   await expect(row.getByRole("button", { name: "Cambiar", exact: true })).toBeFocused();
+  const scope = page.getByRole("button", { name: /^Alcance/ });
+  await enter(page, scope); // its detail opens at the side (less-text spec)
   await enter(page, page.getByRole("button", { name: "Cambiar alcance" }));
   await expect(page.getByLabel("tier")).toBeFocused();
   await enter(page, page.getByRole("button", { name: "Guardar alcance" }));
   await expect(page.locator("[data-announcer]")).toHaveText("Alcance guardado.");
   await expect(page.getByRole("button", { name: "Cambiar alcance" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(scope).toBeFocused();
 });
 
 test("a saved measure that leaves the list, a link to one and a new page all keep focus", async ({ page }) => {

@@ -861,6 +861,8 @@
       "noLevel": "Sin nivel"
     },
     "exclusions": {
+      "open": "Revisar y confirmar",
+      "view": "Ver cuáles",
       "title": "{count, plural, one {# medida no te aplica según tu alcance} other {# medidas no te aplican según tu alcance}}",
       "help": "No cuentan como pendientes, pero siguen siendo una propuesta hasta que una persona las confirme.",
       "profile": "Lo propone el perfil adoptado ({reference}).",
@@ -1845,6 +1847,10 @@
   },
   "dossier": {
     "index": "Índice",
+    "showIndex": "Ver el índice",
+    "hideIndex": "Ocultar el índice",
+    "showReasons": "Ver decisiones y justificaciones",
+    "hideReasons": "Ocultar decisiones y justificaciones",
     "closing": "Firma y datos técnicos",
     "openEvidence": "Ver las evidencias de {code}",
     "title": "Dossier para el auditor",
@@ -1867,7 +1873,7 @@
     "summary": "Resumen para dirección",
     "summaryHelp": "Recuentos y fechas registrados; no es una puntuación de cumplimiento.",
     "counts": {
-      "total": "Medidas",
+      "total": "Medidas a evaluar",
       "assessed": "Evaluadas",
       "implemented": "Implantadas",
       "partial": "Implantadas en parte",

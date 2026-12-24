@@ -1,13 +1,14 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
 import { type EvidenceGroup, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
 import { ExpectedEvidence } from "./expected-evidence";
+import { AssessmentState } from "./measure-sheet";
 import { SectionTitle } from "./section-title";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 
@@ -54,11 +55,15 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
   </div>;
 }
 
-/** The contents (issue 636): on a wide screen it stays in view; on paper it is the first page's list. */
+/** The contents (issue 636): on a wide screen it stays in view; on a phone it waits folded behind its
+ *  button, so the document comes first; on paper it is the first page's list. */
 function Index({ groups }: { groups: EvidenceGroup[] }) {
   const t = useTranslations("dossier");
-  return <nav className="dossier-index" aria-labelledby="dossier-index"><h2 id="dossier-index">{t("index")}</h2>
-    <ol>{SECTIONS.map((s) => <li key={s}><a href={`#${sectionId(s)}`}>{t(s)}</a>
+  const [open, setOpen] = useState(false);
+  const list = useId();
+  return <nav className="dossier-index" aria-labelledby="dossier-index" data-open={open || undefined}><h2 id="dossier-index">{t("index")}</h2>
+    <button type="button" className="dashboard-button dossier-narrow" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{t(open ? "hideIndex" : "showIndex")}</button>
+    <ol id={list}>{SECTIONS.map((s) => <li key={s}><a href={`#${sectionId(s)}`}>{t(s)}</a>
       {s === "evidence" && groups.length > 1 ? <ol>{groups.map((g) => <li key={g.id}><a href={`#${g.id}`} lang={g.lang}>{g.title}</a></li>)}</ol> : null}
     </li>)}</ol></nav>;
 }
@@ -100,9 +105,11 @@ function Summary({ d }: { d: Dossier }) {
 
 function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
   const t = useTranslations("dossier");
-  const text = useDossierText();
-  return <section className="dossier-section" aria-labelledby={sectionId("applicability")}>
+  // A phone shows one short entry per measure; the decision and its reason are one press away for all.
+  const [full, setFull] = useState(false);
+  return <section className="dossier-section dossier-soa" data-full={full || undefined} aria-labelledby={sectionId("applicability")}>
     <h2 id={sectionId("applicability")}>{t("applicability")}</h2>
+    <button type="button" className="dashboard-button dossier-narrow" aria-expanded={full} onClick={() => setFull(!full)}>{t(full ? "hideReasons" : "showReasons")}</button>
     <div className="table-region" role="group" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("code")}</th><th scope="col">{t("measure")}</th><th scope="col">{t("decision")}</th><th scope="col">{t("implementation")}</th><th scope="col">{t("justification")}</th></tr></thead>
       <tbody>{d.applicability.map((row) => <tr key={row.code}>
@@ -110,7 +117,7 @@ function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
           ? <a href={`#${measureId(row.code)}`} className="text-link underline" aria-label={t("openEvidence", { code: row.code })}>{row.code}</a> : row.code}</td>
         <td data-label={t("measure")} lang="es">{row.title_es}</td>
         <td data-label={t("decision")}>{t(`decisions.${row.decision}`)}</td>
-        <td data-label={t("implementation")}>{text.implementation(row)}</td>
+        <td data-label={t("implementation")}><AssessmentState state={row.decision === "not_applicable" ? "not_applicable" : row.implementation ?? "pending"} /></td>
         <td data-label={t("justification")}>{row.justification}</td>
       </tr>)}</tbody>
     </table></div>

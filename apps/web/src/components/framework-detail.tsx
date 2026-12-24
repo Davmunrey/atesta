@@ -63,7 +63,8 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         mayAssess={item !== undefined && canAssess(role, item.assignment?.owner_user_id, userId)} /></div></section>}
     </section>;
   }
-  const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} /> : null;
+  // It starts again when the register arrives after the detail: which groups open depends on it.
+  const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}:${register !== null}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} /> : null;
   return <section className="framework-page">
     {query.data ? null : <PageHeader crumbs={crumbs} title={c("frameworks")} />}
     {query.isPending ? <Loading label={t("loading")} />

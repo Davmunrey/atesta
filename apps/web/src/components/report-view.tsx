@@ -56,9 +56,6 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
       <p className="text-sm text-muted">{t("kicker")}</p>
       <h2 id="report-cover" className="page-title">{orgName} · {monthName}</h2>
       <p className="notice">{t("notCertification")}</p>
-      <div className="dossier-signature" aria-label={d("signature")}>
-        {(["name", "role", "date", "sign"] as const).map((k) => <p key={k}><span>{d(`signer.${k}`)}</span><span className="dossier-line" /></p>)}
-      </div>
     </section>
     <section className="dossier-section" aria-labelledby="report-done">
       <h2 id="report-done">{t("done", { month: monthName })}</h2>
@@ -84,6 +81,12 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
       {report.due.length === 0 ? <p className="text-muted">{t("nothingDue")}</p>
         : <ul className="dossier-list">{report.due.map((i) =>
           <li key={`${i.kind}:${i.item_id ?? i.id}:${i.clock?.en ?? ""}`} data-severity={i.overdue ? "overdue" : undefined}>{text.due(i)}</li>)}</ul>}
+    </section>
+    <section className="dossier-section" aria-labelledby="report-signature">
+      <h2 id="report-signature">{d("signature")}</h2>
+      <div className="dossier-signature">
+        {(["name", "role", "date", "sign"] as const).map((k) => <p key={k}><span>{d(`signer.${k}`)}</span><span className="dossier-line" /></p>)}
+      </div>
     </section>
   </>;
 }
