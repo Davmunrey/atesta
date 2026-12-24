@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicy, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -91,7 +91,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
   }
   const hrefs = {
-    policy_review: () => orgPolicies(id), policy_unapproved: () => orgPolicies(id),
+    policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),

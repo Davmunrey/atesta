@@ -3,8 +3,8 @@
 Tenant tables with the standard RLS policy. internal_audit_findings is updated once, to withdraw
 a finding or to name its corrective action; the others are append-only.
 
-Revision ID: 0044
-Revises: 0043
+Revision ID: 0045
+Revises: 0044
 """
 
 import rls_v1
@@ -14,8 +14,8 @@ from sqlalchemy.dialects import postgresql
 
 APPEND_ONLY = ("internal_audits", "internal_audit_versions", "internal_audit_reports")
 
-revision = "0044"
-down_revision = "0043"
+revision = "0045"
+down_revision = "0044"
 branch_labels = None
 depends_on = None
 

@@ -414,6 +414,17 @@
             ],
             "title": "Sha256"
           },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -424,6 +435,7 @@
           "approver_name",
           "approved_on",
           "sha256",
+          "text_number",
           "recorded_at"
         ],
         "title": "ApprovalOut",
@@ -2448,7 +2460,7 @@
         "title": "MeasureOut",
         "type": "object"
       },
-      "PolicyOut": {
+      "PolicyForKey": {
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -2486,9 +2498,41 @@
             ],
             "title": "Next Review On"
           },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "review_months": {
             "title": "Review Months",
             "type": "integer"
+          },
+          "template_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
           },
           "title": {
             "title": "Title",
@@ -2499,12 +2543,15 @@
           "id",
           "title",
           "location_url",
+          "template_key",
           "review_months",
           "created_at",
+          "text_number",
           "latest",
-          "next_review_on"
+          "next_review_on",
+          "retired"
         ],
-        "title": "PolicyOut",
+        "title": "PolicyForKey",
         "type": "object"
       },
       "ProposalIn": {
@@ -2782,6 +2829,25 @@
           "due"
         ],
         "title": "Report",
+        "type": "object"
+      },
+      "RetirementOut": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "retired_at": {
+            "format": "date-time",
+            "title": "Retired At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "retired_at"
+        ],
+        "title": "RetirementOut",
         "type": "object"
       },
       "ScanOut": {
@@ -4101,7 +4167,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/PolicyOut"
+                    "$ref": "#/components/schemas/PolicyForKey"
                   },
                   "title": "Response List Policies Api V1 Policies Get",
                   "type": "array"

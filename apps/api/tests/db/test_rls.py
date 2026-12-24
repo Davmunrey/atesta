@@ -149,6 +149,11 @@ WITH p AS (INSERT INTO policies (id, organization_id, title, location_url, revie
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/p', 12, :u) RETURNING id)
 INSERT INTO policy_approvals (id, organization_id, policy_id, version, approver_name, approved_on,
   recorded_by) SELECT gen_random_uuid(), :o, id, '1', 'n', current_date, :u FROM p;
+INSERT INTO policy_texts (id, organization_id, policy_id, number, body, sha256, written_by)
+  SELECT gen_random_uuid(), :o, id, 1, 'b', repeat('a', 64), :u FROM policies
+  WHERE organization_id = :o;
+INSERT INTO policy_retirements (organization_id, policy_id, reason, retired_by)
+  SELECT :o, id, 'r', :u FROM policies WHERE organization_id = :o;
 WITH c AS (INSERT INTO training_campaigns (id, organization_id, title, material_url, closes_on,
   token_sha256, created_by)
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/t', current_date, :tok, :u)

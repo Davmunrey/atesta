@@ -11,7 +11,12 @@ import type { SupplierSummary } from "@/lib/api/suppliers";
 export function policySummary(policies: Policy[], today: string) {
   const overdue = policies.filter((p) => p.latest && p.next_review_on && p.next_review_on < today).length;
   const unapproved = policies.filter((p) => !p.latest).length;
-  return { total: policies.length, current: policies.length - overdue - unapproved, overdue, unapproved };
+  return { total: policies.length, current: policies.length - overdue - unapproved, overdue, unapproved, changed: policies.filter(hasUnapprovedChanges).length };
+}
+
+/** A text newer than the approved one: the approved version stays in force meanwhile (written-policies spec). */
+export function hasUnapprovedChanges(policy: Pick<Policy, "latest" | "text_number">): boolean {
+  return Boolean(policy.latest && policy.text_number && policy.latest.text_number !== policy.text_number);
 }
 
 export function reviewSummary(reviews: AccessReviewSummary[], today: string) {

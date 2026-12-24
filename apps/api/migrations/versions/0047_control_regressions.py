@@ -3,16 +3,16 @@
 A tenant table with the standard RLS policy: the application inserts a row and closes it, never
 deletes it. Both notification tables accept the new optional type `control_worsened`.
 
-Revision ID: 0046
-Revises: 0045
+Revision ID: 0047
+Revises: 0046
 """
 
 import rls_v1
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0046"
-down_revision = "0045"
+revision = "0047"
+down_revision = "0046"
 branch_labels = None
 depends_on = None
 

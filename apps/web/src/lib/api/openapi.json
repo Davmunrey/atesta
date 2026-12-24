@@ -791,6 +791,18 @@
             ],
             "title": "Sha256"
           },
+          "text_number": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
           "version": {
             "maxLength": 50,
             "minLength": 1,
@@ -833,6 +845,17 @@
             ],
             "title": "Sha256"
           },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -843,6 +866,7 @@
           "approver_name",
           "approved_on",
           "sha256",
+          "text_number",
           "recorded_at"
         ],
         "title": "ApprovalOut",
@@ -2013,6 +2037,24 @@
         "title": "CheckReference",
         "type": "object"
       },
+      "ChoiceOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "ChoiceOut",
+        "type": "object"
+      },
       "Citation": {
         "properties": {
           "catalog_version": {
@@ -2232,6 +2274,34 @@
           "erase_after"
         ],
         "title": "ClosureOut",
+        "type": "object"
+      },
+      "ColumnOut": {
+        "properties": {
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "letter": {
+            "title": "Letter",
+            "type": "string"
+          },
+          "sample": {
+            "title": "Sample",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "letter",
+          "title",
+          "sample"
+        ],
+        "title": "ColumnOut",
         "type": "object"
       },
       "ConnectionDetail": {
@@ -3469,6 +3539,36 @@
           "checks"
         ],
         "title": "ControlDetail",
+        "type": "object"
+      },
+      "ControlTitle": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en"
+        ],
+        "title": "ControlTitle",
         "type": "object"
       },
       "CorrectiveActionOut": {
@@ -5356,6 +5456,15 @@
         "title": "FeedEvent",
         "type": "object"
       },
+      "FieldKind": {
+        "enum": [
+          "text",
+          "choice",
+          "number",
+          "date"
+        ],
+        "type": "string"
+      },
       "FileOut": {
         "description": "An uploaded document (evidence-file-uploads spec). The storage key stays in the API.\n\nscan_status: the malware scan (evidence-malware-scanning spec); only `no_threats_found`, or\n`not_scanned` in local development, can be downloaded.",
         "properties": {
@@ -6156,6 +6265,245 @@
           "implemented"
         ],
         "type": "string"
+      },
+      "ImportChange": {
+        "properties": {
+          "after": {
+            "title": "After",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "before",
+          "after"
+        ],
+        "title": "ImportChange",
+        "type": "object"
+      },
+      "ImportFieldOut": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FieldKind"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "kind",
+          "required",
+          "choices"
+        ],
+        "title": "ImportFieldOut",
+        "type": "object"
+      },
+      "ImportPreview": {
+        "properties": {
+          "columns": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Columns",
+            "type": "object"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/State"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ImportFieldOut"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "file_columns": {
+            "items": {
+              "$ref": "#/components/schemas/ColumnOut"
+            },
+            "title": "File Columns",
+            "type": "array"
+          },
+          "fingerprint": {
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "header_row": {
+            "title": "Header Row",
+            "type": "integer"
+          },
+          "key_field": {
+            "title": "Key Field",
+            "type": "string"
+          },
+          "missing_values": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Missing Values",
+            "type": "object"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ImportRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "sheets": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sheets",
+            "type": "array"
+          },
+          "unknown_values": {
+            "items": {
+              "$ref": "#/components/schemas/UnknownValue"
+            },
+            "title": "Unknown Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sheets",
+          "sheet",
+          "header_row",
+          "file_columns",
+          "fields",
+          "columns",
+          "key_field",
+          "unknown_values",
+          "missing_values",
+          "rows",
+          "counts",
+          "fingerprint"
+        ],
+        "title": "ImportPreview",
+        "type": "object"
+      },
+      "ImportProblem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "code",
+          "message"
+        ],
+        "title": "ImportProblem",
+        "type": "object"
+      },
+      "ImportResult": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "added",
+          "changed"
+        ],
+        "title": "ImportResult",
+        "type": "object"
+      },
+      "ImportRow": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ImportChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/ImportProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "row",
+          "title",
+          "state",
+          "changes",
+          "problems"
+        ],
+        "title": "ImportRow",
+        "type": "object"
       },
       "IncidentCriterion": {
         "additionalProperties": false,
@@ -8507,37 +8855,155 @@
         "title": "PendingProposal",
         "type": "object"
       },
-      "PolicyIn": {
+      "PolicyDetail": {
         "properties": {
-          "location_url": {
-            "maxLength": 2000,
-            "minLength": 9,
-            "pattern": "^https://\\S+$",
-            "title": "Location Url",
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/RecordedApproval"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlTitle"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
             "type": "string"
           },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Url"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "review_months": {
-            "maximum": 36.0,
-            "minimum": 1.0,
             "title": "Review Months",
             "type": "integer"
           },
+          "template_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "template_reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Reviewed By"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
+          "texts": {
+            "items": {
+              "$ref": "#/components/schemas/TextInfo"
+            },
+            "title": "Texts",
+            "type": "array"
+          },
           "title": {
-            "maxLength": 200,
-            "minLength": 1,
             "title": "Title",
             "type": "string"
           }
         },
         "required": [
+          "id",
           "title",
           "location_url",
-          "review_months"
+          "template_key",
+          "review_months",
+          "created_at",
+          "text_number",
+          "latest",
+          "next_review_on",
+          "retired",
+          "text",
+          "texts",
+          "approvals",
+          "template_reviewed_by",
+          "controls"
         ],
-        "title": "PolicyIn",
+        "title": "PolicyDetail",
         "type": "object"
       },
-      "PolicyOut": {
+      "PolicyForKey": {
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -8575,9 +9041,41 @@
             ],
             "title": "Next Review On"
           },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "review_months": {
             "title": "Review Months",
             "type": "integer"
+          },
+          "template_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
           },
           "title": {
             "title": "Title",
@@ -8588,12 +9086,226 @@
           "id",
           "title",
           "location_url",
+          "template_key",
           "review_months",
           "created_at",
+          "text_number",
           "latest",
-          "next_review_on"
+          "next_review_on",
+          "retired"
+        ],
+        "title": "PolicyForKey",
+        "type": "object"
+      },
+      "PolicyIn": {
+        "description": "A template, a link, or neither: an empty policy to write in Atesta.",
+        "properties": {
+          "locale": {
+            "$ref": "#/components/schemas/Locale",
+            "default": "es"
+          },
+          "location_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Url"
+          },
+          "review_months": {
+            "default": 12,
+            "maximum": 36.0,
+            "minimum": 1.0,
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "template_key": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "PolicyIn",
+        "type": "object"
+      },
+      "PolicyOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Url"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "retired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetirementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "template_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Key"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "location_url",
+          "template_key",
+          "review_months",
+          "created_at",
+          "text_number",
+          "latest",
+          "next_review_on",
+          "retired"
         ],
         "title": "PolicyOut",
+        "type": "object"
+      },
+      "PolicyTemplateOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlTitle"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "purpose",
+          "body",
+          "review_months",
+          "reviewed_by",
+          "controls"
+        ],
+        "title": "PolicyTemplateOut",
         "type": "object"
       },
       "PortfolioOut": {
@@ -9145,6 +9857,72 @@
           "impact"
         ],
         "title": "RatingOut",
+        "type": "object"
+      },
+      "RecordedApproval": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded By"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "text_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "approver_name",
+          "approved_on",
+          "sha256",
+          "text_number",
+          "recorded_at",
+          "recorded_by"
+        ],
+        "title": "RecordedApproval",
         "type": "object"
       },
       "RecordedKind": {
@@ -9797,6 +10575,40 @@
           "controls"
         ],
         "title": "RequirementDetail",
+        "type": "object"
+      },
+      "RetirementIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RetirementIn",
+        "type": "object"
+      },
+      "RetirementOut": {
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "retired_at": {
+            "format": "date-time",
+            "title": "Retired At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "retired_at"
+        ],
+        "title": "RetirementOut",
         "type": "object"
       },
       "ReviewIn": {
@@ -10720,6 +11532,16 @@
         "title": "SnapshotSummary",
         "type": "object"
       },
+      "State": {
+        "enum": [
+          "new",
+          "change",
+          "same",
+          "skipped",
+          "error"
+        ],
+        "type": "string"
+      },
       "StatementIn": {
         "additionalProperties": false,
         "properties": {
@@ -11491,6 +12313,128 @@
         "title": "TermLabelOut",
         "type": "object"
       },
+      "TextIn": {
+        "properties": {
+          "based_on": {
+            "minimum": 0.0,
+            "title": "Based On",
+            "type": "integer"
+          },
+          "body": {
+            "maxLength": 60000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "based_on"
+        ],
+        "title": "TextIn",
+        "type": "object"
+      },
+      "TextInfo": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          },
+          "written_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written By"
+          }
+        },
+        "required": [
+          "number",
+          "sha256",
+          "note",
+          "written_by",
+          "written_at"
+        ],
+        "title": "TextInfo",
+        "type": "object"
+      },
+      "TextOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          },
+          "written_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written By"
+          }
+        },
+        "required": [
+          "number",
+          "sha256",
+          "note",
+          "written_by",
+          "written_at",
+          "body",
+          "gaps"
+        ],
+        "title": "TextOut",
+        "type": "object"
+      },
       "TokenIn": {
         "properties": {
           "expires_in_days": {
@@ -11769,6 +12713,41 @@
           "ended"
         ],
         "title": "TrialOut",
+        "type": "object"
+      },
+      "UnknownValue": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "value",
+          "count",
+          "meaning"
+        ],
+        "title": "UnknownValue",
         "type": "object"
       },
       "UnsubscribedOut": {
@@ -16148,6 +17127,230 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/apply": {
+      "post": {
+        "operationId": "apply_register_api_v1_orgs__org_id__frameworks__framework_key__import_apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Register",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/preview": {
+      "post": {
+        "operationId": "preview_register_api_v1_orgs__org_id__frameworks__framework_key__import_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Register",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/template.xlsx": {
+      "get": {
+        "operationId": "register_template_api_v1_orgs__org_id__frameworks__framework_key__import_template_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Template",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/incidents.xml": {
       "get": {
         "operationId": "export_incidents_api_v1_orgs__org_id__frameworks__framework_key__incidents_xml_get",
@@ -18607,6 +19810,64 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/policies/{policy_id}": {
+      "get": {
+        "operationId": "read_policy_api_v1_orgs__org_id__policies__policy_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Policy",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/policies/{policy_id}/approvals": {
       "post": {
         "operationId": "approve_policy_api_v1_orgs__org_id__policies__policy_id__approvals_post",
@@ -18670,6 +19931,275 @@
           }
         ],
         "summary": "Approve Policy",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/retirement": {
+      "post": {
+        "operationId": "retire_policy_api_v1_orgs__org_id__policies__policy_id__retirement_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetirementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Retire Policy",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/texts": {
+      "post": {
+        "operationId": "save_policy_text_api_v1_orgs__org_id__policies__policy_id__texts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Policy Text",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/texts/{number}": {
+      "get": {
+        "operationId": "read_policy_text_api_v1_orgs__org_id__policies__policy_id__texts__number__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "title": "Number",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TextOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Policy Text",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/policy-templates": {
+      "get": {
+        "operationId": "list_policy_templates_api_v1_orgs__org_id__policy_templates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyTemplateOut"
+                  },
+                  "title": "Response List Policy Templates Api V1 Orgs  Org Id  Policy Templates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Policy Templates",
         "tags": [
           "compliance"
         ]
@@ -18786,6 +20316,58 @@
           }
         ],
         "summary": "Monthly Report",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/retired-policies": {
+      "get": {
+        "operationId": "list_retired_policies_api_v1_orgs__org_id__retired_policies_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyOut"
+                  },
+                  "title": "Response List Retired Policies Api V1 Orgs  Org Id  Retired Policies Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Retired Policies",
         "tags": [
           "compliance"
         ]
@@ -19259,6 +20841,203 @@
           }
         ],
         "summary": "Create Supplier",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/import/apply": {
+      "post": {
+        "operationId": "apply_suppliers_api_v1_orgs__org_id__suppliers_import_apply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Suppliers",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/import/preview": {
+      "post": {
+        "operationId": "preview_suppliers_api_v1_orgs__org_id__suppliers_import_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "description": "JSON: see the import spec",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Suppliers",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/suppliers/import/template.xlsx": {
+      "get": {
+        "operationId": "supplier_template_api_v1_orgs__org_id__suppliers_import_template_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Supplier Template",
         "tags": [
           "compliance"
         ]
@@ -20337,7 +22116,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/PolicyOut"
+                    "$ref": "#/components/schemas/PolicyForKey"
                   },
                   "title": "Response List Policies Api V1 Policies Get",
                   "type": "array"

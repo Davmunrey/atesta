@@ -6,6 +6,7 @@ import { PoliciesView } from "@/components/policies-view";
 import { parseAccounts } from "@/lib/api/routines";
 import { renderWithProviders, stubApi } from "./render";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const base = "/api/v1/orgs/primary";

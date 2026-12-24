@@ -3,7 +3,8 @@
 - Requirement ids: FR-22 (brought forward from v2), FR-01, NFR-03, NFR-10
 - Issue: #583. Builds on `identity-auth.md` and `web-shell.md`.
 - ADRs: ADR-019 (proposed), ADR-007, ADR-012
-- Status: draft. Off by default: nothing here runs until a provider is configured.
+- Status: built, never tried against the real Microsoft or Google (the owner's steps are in the
+  runbook). Off by default: nothing here runs until a provider is configured.
 
 ## Problem
 
@@ -14,35 +15,35 @@ rules to it, and removing an employee there does nothing here.
 ## Acceptance criteria
 
 **Second factor**
-- [ ] Stays mandatory (identity-auth spec). A sign-in is accepted only when the ID token's `amr`
+- [x] Stays mandatory (identity-auth spec). A sign-in is accepted only when the ID token's `amr`
       contains `mfa`. A missing `amr` counts as no second factor.
 
 **Identity**
-- [ ] The stored subject is `microsoft:<tid>:<oid>` or `google:<sub>`. Cognito subjects are bare
+- [x] The stored subject is `microsoft:<tid>:<oid>` or `google:<sub>`. Cognito subjects are bare
       UUIDs, so the three never collide. The email is contact data and never the key.
-- [ ] The email must be vouched for by the provider, otherwise the sign-in is refused:
+- [x] The email must be vouched for by the provider, otherwise the sign-in is refused:
       Microsoft, `xms_edov` true; Google, `email_verified` true and either `hd` present or a
       `@gmail.com` address.
-- [ ] Two sign-in methods with the same email are two accounts. Atesta never joins them. The screen
+- [x] Two sign-in methods with the same email are two accounts. Atesta never joins them. The screen
       a person without organizations sees names the account and the method they used, where there is more than one method.
-- [ ] Personal Microsoft accounts are refused.
-- [ ] The members list and the question before removing someone say who uses Microsoft or Google.
+- [x] Personal Microsoft accounts are refused.
+- [x] The members list and the question before removing someone say who uses Microsoft or Google.
 
 **Tokens and session**
-- [ ] ID tokens: RS256 by the provider's published keys, exact audience, expiry, nonce, exact
+- [x] ID tokens: RS256 by the provider's published keys, exact audience, expiry, nonce, exact
       issuer. For Microsoft, the issuer is that of the token's own `tid`, and the signing key's own
       `issuer` must match it too.
-- [ ] Authorization Code with PKCE S256, `state` and `nonce`, one redirect URI per provider. A
+- [x] Authorization Code with PKCE S256, `state` and `nonce`, one redirect URI per provider. A
       sign-in started with one provider cannot finish at another's callback.
-- [ ] Scopes: `openid profile email` (Microsoft), `openid email` (Google). No offline access, and no
+- [x] Scopes: `openid profile email` (Microsoft), `openid email` (Google). No offline access, and no
       token from either is stored.
-- [ ] The session is the sealed cookie with the subject and the start time. It ends 12 hours after
+- [x] The session is the sealed cookie with the subject and the start time. It ends 12 hours after
       sign-in, and is never extended.
-- [ ] Sign-out ends, on the server, every Microsoft or Google session of that person that started
+- [x] Sign-out ends, on the server, every Microsoft or Google session of that person that started
       before it. A copied cookie stops working. It then passes through Cognito, whose own cookie may
       remain from an earlier email session.
-- [ ] A sign-in that replaces another session in the same browser ends the replaced one too.
-- [ ] Turning a provider off ends its sessions.
+- [x] A sign-in that replaces another session in the same browser ends the replaced one too.
+- [x] Turning a provider off ends its sessions.
 
 **Routes**
 
@@ -54,25 +55,25 @@ rules to it, and removing an employee there does nothing here.
 | `GET /auth/login?via=microsoft` or `google` | That provider; 404 `auth.unknown_provider` when off |
 | `GET /auth/callback/microsoft`, `/google` | Ends the sign-in; every refusal goes to `/signin?error=<code>` |
 
-- [ ] Refusals: `cancelled`, `mfa_required`, `email_unverified`, `work_account_required`,
+- [x] Refusals: `cancelled`, `mfa_required`, `email_unverified`, `work_account_required`,
       `unavailable` and `failed`. The provider's own error text is never shown or logged.
-- [ ] `return_to` keeps its open-redirect check and survives a refusal.
-- [ ] `GET /api/v1/me` adds `sign_in`: `email`, `microsoft` or `google`.
+- [x] `return_to` keeps its open-redirect check and survives a refusal.
+- [x] `GET /api/v1/me` adds `sign_in`: `email`, `microsoft` or `google`.
 
 **Web**
-- [ ] `/signin`: one button per configured provider and one for email and password. Each refusal
+- [x] `/signin`: one button per configured provider and one for email and password. Each refusal
       says what happened and what to do. ES and EN. Not indexed.
 
 **Operations**
-- [ ] Microsoft reuses the "Atesta Sign-in" app and its certificate, never a client secret (#363),
+- [x] Microsoft reuses the "Atesta Sign-in" app and its certificate, never a client secret (#363),
       behind its own switch, `ATESTA_SIGNIN_MICROSOFT=1`. The switch without the app's settings stops the API from
       starting.
-- [ ] Google needs `ATESTA_SIGNIN_GOOGLE_CLIENT_ID` and `ATESTA_SIGNIN_GOOGLE_CLIENT_SECRET`; one
+- [x] Google needs `ATESTA_SIGNIN_GOOGLE_CLIENT_ID` and `ATESTA_SIGNIN_GOOGLE_CLIENT_SECRET`; one
       without the other stops the API from starting. Google offers web clients only a secret.
-- [ ] `accounts.google.com` is opened by the browser. The API calls `oauth2.googleapis.com` and
+- [x] `accounts.google.com` is opened by the browser. The API calls `oauth2.googleapis.com` and
       `www.googleapis.com` (keys); the second is new in the DNS allowlist.
-- [ ] The owner's steps in each provider are in `docs/runbooks/company-sign-in.md`.
-- [ ] A stand-in for both providers runs locally. Its address is accepted only in local, dev or
+- [x] The owner's steps in each provider are in `docs/runbooks/company-sign-in.md`.
+- [x] A stand-in for both providers runs locally. Its address is accepted only in local, dev or
       test environments.
 
 ## Out of scope

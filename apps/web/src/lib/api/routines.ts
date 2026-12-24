@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
@@ -7,6 +8,9 @@ export type AccessReviewSummary = components["schemas"]["AccessReviewSummary"];
 export type AccessReview = components["schemas"]["AccessReviewOut"];
 export type AccountInput = components["schemas"]["AccountIn"];
 export type Policy = components["schemas"]["PolicyOut"];
+export type PolicyDetail = components["schemas"]["PolicyDetail"];
+export type PolicyText = components["schemas"]["TextOut"];
+export type PolicyTemplate = components["schemas"]["PolicyTemplateOut"];
 export type DueItem = components["schemas"]["DueItem"];
 export type TrainingCampaign = components["schemas"]["CampaignOut"];
 export type Incident = components["schemas"]["IncidentOut"];
@@ -93,6 +97,44 @@ export function useApprovePolicy(orgId: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/policies/{policy_id}/approvals", { params: { path: { org_id: orgId, policy_id: policyId } }, body })));
 }
 
+const onePolicy = (orgId: string, policyId: string) => ({ params: { path: { org_id: orgId, policy_id: policyId } } });
+
+export function useRetiredPolicies(orgId: string) {
+  return useQuery({ queryKey: ["policies", orgId, "retired"], queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/retired-policies", org(orgId))) });
+}
+
+export function usePolicyTemplates(orgId: string, locale: "es" | "en") {
+  return useQuery({
+    queryKey: ["policy-templates", orgId, locale], staleTime: Infinity,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/policy-templates", { params: { path: { org_id: orgId }, query: { locale } } })),
+  });
+}
+
+export function usePolicy(orgId: string, policyId: string) {
+  return useQuery({
+    queryKey: ["policies", orgId, policyId], retry: false,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/policies/{policy_id}", onePolicy(orgId, policyId))),
+  });
+}
+
+/** One saved text; null asks for none. Saved texts never change. */
+export function usePolicyText(orgId: string, policyId: string, number: number | null) {
+  return useQuery({
+    queryKey: ["policy-text", orgId, policyId, number], retry: false, staleTime: Infinity, enabled: number !== null,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/policies/{policy_id}/texts/{number}", { params: { path: { org_id: orgId, policy_id: policyId, number: number ?? 0 } } })),
+  });
+}
+
+export function useSavePolicyText(orgId: string, policyId: string) {
+  return useRoutineMutation(orgId, (body: components["schemas"]["TextIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/policies/{policy_id}/texts", { ...onePolicy(orgId, policyId), body })));
+}
+
+export function useRetirePolicy(orgId: string, policyId: string) {
+  return useRoutineMutation(orgId, (body: components["schemas"]["RetirementIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/policies/{policy_id}/retirement", { ...onePolicy(orgId, policyId), body })));
+}
+
 export function useRoutinesDue(orgId: string) {
   return useQuery({ queryKey: ["routines-due", orgId], retry: false, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/routines/due", org(orgId))) });
 }
@@ -176,4 +218,15 @@ export function incidentFileUrl(orgId: string, frameworkKey: string, year: numbe
 export async function sha256Of(file: File): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** One request at a time: a double click arrives before React can disable the button, and the
+ *  second one would create a second policy or show an error for something that worked. */
+export function useSingleMutate<TData, TVariables>(mutation: UseMutationResult<TData, Error, TVariables>) {
+  const busy = useRef(false);
+  return (variables: TVariables, options?: { onSuccess?: (data: TData) => void }) => {
+    if (busy.current) return;
+    busy.current = true;
+    mutation.mutate(variables, { ...options, onSettled: () => { busy.current = false; } });
+  };
 }

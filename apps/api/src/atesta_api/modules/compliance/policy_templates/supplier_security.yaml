@@ -1,0 +1,78 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: supplier_security
+order: 8
+review_months: 12
+reviewed_by: null
+controls: [ctl.supplier_cloud_review]
+es:
+  title: Política de seguridad con proveedores
+  purpose: Qué se exige a un proveedor antes de contratarlo, durante el servicio y al terminar.
+  body: |
+    ## Objetivo
+
+    Que contratar un servicio fuera no reduzca la protección de la información ni la capacidad de seguir trabajando.
+
+    ## Alcance
+
+    Se aplica a los proveedores que tratan información de {{organization}}, acceden a sus sistemas o prestan un servicio del que depende su actividad, incluida la nube.
+
+    ## Antes de contratar
+
+    - Se valora qué pasaría si el proveedor falla o sufre un ataque, y con ello se decide si es crítico.
+    - Se piden pruebas de su seguridad en proporción a esa importancia, como certificados vigentes o respuestas a un cuestionario.
+    - Se comprueba en qué países se tratan los datos y qué otros proveedores intervienen.
+    - [[Responsable de seguridad]] da su visto bueno a los proveedores críticos.
+
+    ## En el contrato
+
+    - Las medidas de seguridad y la confidencialidad exigidas.
+    - El plazo para avisar de un incidente: [[Horas para que un proveedor avise de un incidente]] horas como máximo.
+    - El tratamiento de datos personales, cuando lo hay.
+    - El derecho a pedir pruebas o a auditar, y las condiciones para subcontratar.
+    - La devolución y el borrado de la información al terminar.
+
+    ## Durante el servicio
+
+    - Cada proveedor tiene una persona responsable dentro de {{organization}}, y todos figuran en [[Dónde está el registro de proveedores]].
+    - Los críticos se revisan al menos una vez al año: incidentes, certificados caducados, cambios y cumplimiento.
+    - Sus accesos se limitan a lo necesario y se revisan junto a los del resto.
+
+    ## Al terminar
+
+    Se retiran los accesos, se recupera la información y se pide constancia de su borrado. Para los críticos existe un plan de salida preparado de antemano.
+en:
+  title: Supplier security policy
+  purpose: What is required of a supplier before signing, during the service and at the end.
+  body: |
+    ## Purpose
+
+    Contracting a service outside reduces neither the protection of information nor the ability to keep working.
+
+    ## Scope
+
+    It applies to suppliers that process {{organization}}'s information, access its systems or provide a service its activity depends on, the cloud included.
+
+    ## Before contracting
+
+    - What would happen if the supplier failed or were attacked is assessed, and that decides whether it is critical.
+    - Proof of its security is requested in proportion, such as valid certificates or answers to a questionnaire.
+    - The countries where data is processed and the other suppliers involved are checked.
+    - [[Security officer]] signs off critical suppliers.
+
+    ## In the contract
+
+    - The security measures and confidentiality required.
+    - The deadline to report an incident: [[Hours for a supplier to report an incident]] hours at most.
+    - The processing of personal data, when there is any.
+    - The right to request proof or to audit, and the conditions for subcontracting.
+    - The return and deletion of information at the end.
+
+    ## During the service
+
+    - Each supplier has a person in charge inside {{organization}}, and all are listed in [[Where the supplier register is]].
+    - Critical ones are reviewed at least once a year: incidents, expired certificates, changes and compliance.
+    - Their access is limited to what is needed and reviewed with everyone else's.
+
+    ## At the end
+
+    Access is removed, information is recovered and proof of its deletion is requested. Critical suppliers have an exit plan prepared in advance.
