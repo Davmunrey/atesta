@@ -2,7 +2,7 @@
 
 - Issue: #570
 - Builds on `console-shell.md`, `console-unification.md`, `ui-polish.md` and DESIGN.md.
-- Status: draft. The owner has not yet approved the visual direction.
+- Status: approved. The owner chose "Sí, aplicarla" for the visual direction on 2026-12-24.
 - Owner request, 2026-12-24: "Full audit visual de la app, no me gusta nada… piensa como Product Owner y como cliente
   para mejorar todo".
 
@@ -34,7 +34,7 @@ Seen on synthetic data at 1440 and 390 px, light and dark:
 
 ## Out of scope
 
-Next steps once the direction is approved, each with its own issue:
+Next steps, each with its own issue:
 
 - creation forms opened from a button in the page header instead of standing open below each register;
 - the open measure's inner layout, and working through measures one after another;

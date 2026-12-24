@@ -118,7 +118,7 @@ components:
 
 # Design System: Atesta
 
-> **Console redesign, 2026-12-24 (#570, `docs/specs/console-redesign.md`; direction proposed, waiting for the
+> **Console redesign, 2026-12-24 (#570, `docs/specs/console-redesign.md`; direction approved by the
 > owner):** the signed-in apps leave the paper. Where this section and an older one below differ, this one wins.
 > - **Palette:** white panels on a cool grey page, neutral greys, ink top bar, light and dark. The paper palette
 >   (`.public-surface` in tokens.css) belongs to the public pages, which do not change.
