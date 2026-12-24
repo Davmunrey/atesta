@@ -4,6 +4,7 @@ import json
 import uuid
 from collections.abc import Iterator
 from datetime import date
+from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
@@ -11,6 +12,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from .conftest import auth
+from .test_evidence_files import upload
+from .test_evidence_malware import ScanningStore, key_of, scan_result
+from .test_evidence_malware import scanning as scanning
 from .test_members import events, org_with
 from .test_overview import overview_catalog as overview_catalog
 from .test_rbac import _add, _future
@@ -101,6 +105,48 @@ def test_the_dossier_gathers_the_pieces_for_the_auditor(
     assert [p["title"] for p in dossier["routines"]["policies"]] == ["Política de seguridad"]
     assert dossier["summary"]["routines"]["policies_unapproved"] == 0
     assert events(superuser, org, "framework.dossier_viewed") == 1
+
+
+def _control(client: TestClient, org: str, framework: str, sub: str) -> dict[str, Any]:
+    """The control behind m.cat, with the measure's own mark beside it."""
+    body = client.get(base(org, framework) + "/dossier", headers=auth(sub)).json()
+    measure = next(r for r in body["requirements"] if r["code"] == "m.cat")
+    return {**measure["controls"][0], "has_evidence": measure["has_evidence"]}
+
+
+def test_an_uploaded_document_is_in_the_dossier_and_a_blocked_one_is_no_proof(
+    client: TestClient,
+    superuser: Engine,
+    app_engine: Engine,
+    mapped: tuple[str, str],
+    scanning: ScanningStore,
+) -> None:
+    """Issue #668: the auditor sees each file with its hash; a blocked file proves nothing."""
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    item = upload(client, org, control, subs["owner"]).json()
+    seen = _control(client, org, framework, subs["owner"])
+    (piece,) = seen["evidence"]
+    assert piece["file_name"] == item["file"]["name"]
+    assert piece["sha256"] == item["file"]["sha256"]
+    assert (piece["statement"], piece["scan_status"]) == (None, "pending")
+    assert (seen["evidence_total"], seen["has_evidence"]) == (1, True)
+    key = key_of(superuser, item["id"])
+    scan_result(app_engine, org, item["id"], key, "threats_found")
+    seen = _control(client, org, framework, subs["owner"])
+    assert seen["evidence"][0]["scan_status"] == "threats_found"
+    assert seen["has_evidence"] is False
+
+
+def test_a_control_with_more_evidence_than_the_dossier_lists_says_how_much(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str]
+) -> None:
+    framework, control = mapped
+    org, subs = org_with(client, superuser)
+    for n in range(21):
+        _statement(client, org, control, subs["owner"], f"Copy {n}")
+    seen = _control(client, org, framework, subs["owner"])
+    assert (len(seen["evidence"]), seen["evidence_total"]) == (20, 21)
 
 
 def test_an_unknown_framework_has_no_dossier(client: TestClient, superuser: Engine) -> None:

@@ -3162,6 +3162,10 @@
             "title": "Evidence",
             "type": "array"
           },
+          "evidence_total": {
+            "title": "Evidence Total",
+            "type": "integer"
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -3206,7 +3210,8 @@
           "manual",
           "observed_status",
           "review",
-          "evidence"
+          "evidence",
+          "evidence_total"
         ],
         "title": "DossierControl",
         "type": "object"
@@ -3559,11 +3564,23 @@
         "type": "string"
       },
       "EvidenceItem": {
+        "description": "A written statement, or an uploaded document with its file name and hash.",
         "properties": {
           "collected_at": {
             "format": "date-time",
             "title": "Collected At",
             "type": "string"
+          },
+          "file_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Name"
           },
           "reference_url": {
             "anyOf": [
@@ -3576,13 +3593,51 @@
             ],
             "title": "Reference Url"
           },
+          "scan_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pending",
+                  "no_threats_found",
+                  "threats_found",
+                  "unsupported",
+                  "access_denied",
+                  "failed",
+                  "not_scanned"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scan Status"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
           "source_type": {
             "title": "Source Type",
             "type": "string"
           },
           "statement": {
-            "title": "Statement",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement"
           },
           "title": {
             "title": "Title",
@@ -3594,7 +3649,10 @@
           "statement",
           "reference_url",
           "collected_at",
-          "source_type"
+          "source_type",
+          "file_name",
+          "sha256",
+          "scan_status"
         ],
         "title": "EvidenceItem",
         "type": "object"

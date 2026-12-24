@@ -22,7 +22,7 @@ const dossier = {
   groups_es: [{ prefix: "op.acc", title: "Control de acceso", title_en: null }],
   requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "", has_evidence: true,
     controls: [{ key: "ctl.admin_mfa", title_es: "MFA de administradores", title_en: "Administrator MFA", manual: false, observed_status: "pass", review: null,
-      evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api" }] }] }],
+      evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api", file_name: null, sha256: null, scan_status: null }], evidence_total: 1 }] }],
   routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", contracts: 1, certificates: 0, expired: 1,
     last_review: { reviewed_on: "2026-11-01", outcome: "with_measures", impact: "i", measures: "m", recorded_at: "2026-11-01T00:00:00Z" }, next_review_on: "2027-11-01" }] },
 };
@@ -77,14 +77,43 @@ it("lists the active suppliers with their last review and counts what is pending
 it("names the evidence each manual review cites, and says when a review cites none (issue 321)", async () => {
   const review = { id: "r1", control_key: "ctl.paper", status: "pass" as const, rationale: "Acta.", valid_until: "2027-10-01", reviewed_by: "u1",
     reviewed_at: "2026-10-02T09:30:00Z", expired: false, evidence: [{ id: "e1", title: "Acta del comité", kind: "attestation", collected_at: "2026-10-01T10:00:00Z" }] };
-  const paper = { key: "ctl.paper", title_es: "Política", title_en: "Policy", manual: true, observed_status: "manual", review, evidence: [] };
-  const old = { ...paper, key: "ctl.old", title_es: "Antigua", review: { ...review, evidence: [] } };
+  const paper = { key: "ctl.paper", title_es: "Política", title_en: "Policy", manual: true, observed_status: "manual", review, evidence: [], evidence_total: 0 };
+  const old = { ...paper, key: "ctl.old", title_es: "Antigua", review: { ...review, evidence: [], evidence_total: 0 } };
   const withReviews = { ...dossier, requirements: [{ ...dossier.requirements[0]!, controls: [paper, old] }] };
   stubApi({ [`GET ${url}`]: [200, withReviews] });
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
   const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });
   expect(within(evidence).getByText("Cita una evidencia: Acta del comité.")).toBeTruthy();
   expect(within(evidence).getByText("La revisión no cita evidencias.")).toBeTruthy();
+});
+
+it("says what each review found and whether it still holds, with its reasons, on screen and in the files (#668)", async () => {
+  const review = { id: "r1", control_key: "ctl.a", status: "fail" as const, rationale: "No hay registro de la prueba.", valid_until: "2027-10-01", reviewed_by: "u1",
+    reviewed_at: "2026-10-02T09:30:00Z", expired: false, evidence: [] };
+  const failed = { key: "ctl.a", title_es: "Copias", title_en: "Backups", manual: true, observed_status: "manual", review, evidence: [], evidence_total: 0 };
+  const expired = { ...failed, key: "ctl.b", title_es: "Accesos", review: { ...review, status: "pass" as const, valid_until: "2026-11-01", expired: true } };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...dossier.requirements[0]!, controls: [failed, expired] }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });
+  const lines = ["No implantado, según la revisión del 2 oct 2026. Vigente hasta el 1 oct 2027.",
+    "Revisión caducada el 1 nov 2026: ya no vale como prueba. La del 2 oct 2026 dio «Implantado».", "No hay registro de la prueba."];
+  for (const line of lines) expect(evidence.textContent).toContain(line);
+  const { text } = await downloaded("md");
+  for (const line of lines) expect(text).toContain(line);
+});
+
+it("shows an uploaded document with its hash, does not count a blocked one, and says when it lists only the newest (#668)", async () => {
+  const file = { title: "Acta", statement: null, reference_url: null, collected_at: "2026-11-22T08:00:00Z", source_type: "upload", file_name: "acta.pdf", sha256: "ab12", scan_status: "no_threats_found" as const };
+  const blocked = { ...file, title: "Otra", file_name: "otra.pdf", scan_status: "threats_found" as const };
+  const control = { ...dossier.requirements[0]!.controls[0]!, evidence: [file, blocked], evidence_total: 25 };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [{ ...dossier.requirements[0]!, controls: [control] }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });
+  expect(evidence.querySelector(".dossier-pieces")!.textContent).toBe("1 evidencia o más · última, 22 nov 2026");
+  const lines = ["Archivo acta.pdf. SHA-256: ab12.", "Bloqueado por el análisis antimalware: no cuenta como evidencia.", "Se muestran las 2 más recientes de 25."];
+  for (const line of lines) expect(evidence.textContent).toContain(line);
+  const { text } = await downloaded("csv");
+  for (const line of lines) expect(text).toContain(line);
 });
 
 it("lists its sections first, and leaves the catalog and the signature for the end (#636)", async () => {
@@ -164,8 +193,8 @@ it("counts the measures as the report does, and unfolds the index and the reason
 it("keeps one closed row per measure, names first the implemented ones without evidence, and opens them to print", async () => {
   const [first] = dossier.requirements;
   const shared = { ...first!.controls[0]!, key: "ctl.other" }; // the same statement on another control counts once
-  const requirements = [{ ...first!, controls: [first!.controls[0]!, shared] }, { ...first!, code: "op.acc.7", has_evidence: false, controls: [{ ...shared, evidence: [] }] },
-    { ...first!, code: "op.acc.8", implementation: "not_implemented", has_evidence: false, controls: [{ ...shared, evidence: [] }] }];
+  const requirements = [{ ...first!, controls: [first!.controls[0]!, shared] }, { ...first!, code: "op.acc.7", has_evidence: false, controls: [{ ...shared, evidence: [], evidence_total: 0 }] },
+    { ...first!, code: "op.acc.8", implementation: "not_implemented", has_evidence: false, controls: [{ ...shared, evidence: [], evidence_total: 0 }] }];
   stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements }] });
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
   const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });

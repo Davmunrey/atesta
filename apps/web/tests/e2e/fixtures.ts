@@ -30,7 +30,7 @@ export const dossier = {
   requirements: [{ code: "m.cat", title_es: "Medida sintética", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "", has_evidence: true,
     controls: [{ key: "ctl.paper", title_es: "Política", title_en: "Policy", manual: true, observed_status: "manual", review: null,
       evidence: [{ title: "Política de seguridad", statement: "Aprobada por el comité.", reference_url: "https://intranet.example.test/politicas/seguridad-de-la-informacion-v2.pdf",
-        collected_at: "2026-11-22T08:00:00Z", source_type: "user" }] }] }],
+        collected_at: "2026-11-22T08:00:00Z", source_type: "user", file_name: null, sha256: null, scan_status: null }], evidence_total: 1 }] }],
   routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Proveedor de nube con un nombre bastante largo", service: "Alojamiento", criticality: "critical",
     contracts: 1, certificates: 0, expired: 1, last_review: null, next_review_on: null }] },
 };

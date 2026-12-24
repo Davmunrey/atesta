@@ -3510,6 +3510,8 @@ export interface components {
         DossierControl: {
             /** Evidence */
             evidence: components["schemas"]["EvidenceItem"][];
+            /** Evidence Total */
+            evidence_total: number;
             /** Key */
             key: string;
             /** Manual */
@@ -3607,19 +3609,28 @@ export interface components {
         };
         /** @enum {string} */
         EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem";
-        /** EvidenceItem */
+        /**
+         * EvidenceItem
+         * @description A written statement, or an uploaded document with its file name and hash.
+         */
         EvidenceItem: {
             /**
              * Collected At
              * Format: date-time
              */
             collected_at: string;
+            /** File Name */
+            file_name: string | null;
             /** Reference Url */
             reference_url: string | null;
+            /** Scan Status */
+            scan_status: ("pending" | "no_threats_found" | "threats_found" | "unsupported" | "access_denied" | "failed" | "not_scanned") | null;
+            /** Sha256 */
+            sha256: string | null;
             /** Source Type */
             source_type: string;
             /** Statement */
-            statement: string;
+            statement: string | null;
             /** Title */
             title: string;
         };

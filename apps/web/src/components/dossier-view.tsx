@@ -172,16 +172,18 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
       <span className="dossier-pieces">{text.pieces(r)}</span><Icon name="chevron" size={16} /></summary>
     {r.expected_evidence ? <ExpectedEvidence evidence={r.expected_evidence} variant="print" /> : null}
     {r.controls.map((c) => {
-      const citation = text.citation(c);
+      const [rationale, citation, more] = [text.rationale(c), text.citation(c), text.more(c)];
       return <div key={c.key} className="dossier-control">
         <p><strong>{text.title(c)}</strong> · {text.control(c)}</p>
+        {rationale ? <p className="text-sm">{rationale}</p> : null}
         {citation ? <p className="text-sm">{citation}</p> : null}
         {c.evidence.length === 0 ? <p className="text-sm text-muted">{t("noEvidence")}</p>
           : <ul className="dossier-list">{c.evidence.map((e, i) => <li key={i}>
             <span className="text-sm text-muted">{text.day(e.collected_at)} · {t(`sources.${e.source_type}`)}</span>
-            <span className="block"><strong>{e.title}</strong>. {e.statement}</span>
+            <span className="block"><strong>{e.title}</strong>. {e.statement ?? text.file(e)}</span>
             {e.reference_url ? <a href={e.reference_url} className="text-link underline text-sm" rel="noopener noreferrer" target="_blank">{e.reference_url}</a> : null}
           </li>)}</ul>}
+        {more ? <p className="text-sm text-muted">{more}</p> : null}
       </div>;
     })}
     {action}

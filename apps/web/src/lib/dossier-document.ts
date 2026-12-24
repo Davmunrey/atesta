@@ -14,6 +14,7 @@ export type Entry = [title: string, detail: string];
 export function useDossierText() {
   const t = useTranslations("dossier");
   const observations = useTranslations("framework.observations");
+  const review = useTranslations("framework.review");
   const states = useTranslations("register.states");
   const actions = useTranslations("correctiveActions");
   const supplier = useTranslations("routines.suppliers");
@@ -38,12 +39,25 @@ export function useDossierText() {
       a.due_on ? `${actions("due")}: ${day(a.due_on, "long")}` : null].filter(Boolean).join(" · ")],
     /** How much evidence a measure shows, and how recent. One statement can support several controls. */
     pieces: (r: Requirement) => {
-      const found = r.controls.flatMap((c) => c.evidence);
-      const count = new Set(found.map((e) => JSON.stringify([e.collected_at, e.title, e.statement]))).size;
+      const found = r.controls.flatMap((c) => c.evidence).filter((e) => e.scan_status !== "threats_found");
+      const count = new Set(found.map((e) => JSON.stringify([e.collected_at, e.title, e.statement, e.sha256]))).size;
       if (count === 0) return t(r.has_evidence ? "citedOnly" : "noPieces");
-      return t("pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+      return t(r.controls.some((c) => c.evidence_total > c.evidence.length) ? "piecesOrMore" : "pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
     },
-    control: (c: Control) => c.manual ? (c.review ? t("reviewed", { date: day(c.review.reviewed_at) }) : t("notReviewed")) : observations(c.observed_status ?? "missing"),
+    /** A manual control's result is the reviewer's, with its date and how long it holds (issue 668). */
+    control: (c: Control) => {
+      if (!c.manual) return observations(c.observed_status ?? "missing");
+      if (!c.review) return t("notReviewed");
+      const facts = { result: review(`status.${c.review.status}`), date: day(c.review.reviewed_at), until: day(c.review.valid_until) };
+      return t(c.review.expired ? "reviewExpired" : "reviewed", facts);
+    },
+    /** What the reviewer wrote. */
+    rationale: (c: Control) => c.manual ? c.review?.rationale ?? null : null,
+    /** An uploaded document: its name and hash, and what the malware scan leaves in doubt. */
+    file: (e: Control["evidence"][number]) => e.file_name === null ? null : [t("file", { name: e.file_name, sha256: e.sha256 ?? "" }),
+      e.scan_status === "threats_found" ? t("fileBlocked") : e.scan_status === "no_threats_found" ? null : t("fileUnchecked")].filter(Boolean).join(" "),
+    /** The dossier lists the newest pieces of each control; it never cuts them in silence. */
+    more: (c: Control) => c.evidence_total > c.evidence.length ? t("moreEvidence", { shown: c.evidence.length, total: c.evidence_total }) : null,
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
     /** Every kind of record, in the page's order, with its entries. */
@@ -103,9 +117,9 @@ export function useDossierDocument() {
     const applicability: Table = { name: t("applicability"), columns: [t("code"), t("measure"), t("decision"), t("implementation"), t("justification")],
       rows: d.applicability.map((r) => [r.code, r.title_es, t(`decisions.${r.decision}`), text.implementation(r), r.justification]) };
     const evidence = (r: Requirement): Cell[][] => r.controls.flatMap((c) => {
-      const control: Cell[] = [text.title(c), [text.control(c), text.citation(c)].filter(Boolean).join(". ")];
+      const control: Cell[] = [text.title(c), [text.control(c), text.rationale(c), text.citation(c), text.more(c)].filter(Boolean).join(". ")];
       return c.evidence.length === 0 ? [[...control, null, null, null, null, null]]
-        : c.evidence.map((e): Cell[] => [...control, { date: localDay(e.collected_at, zone) }, t(`sources.${e.source_type}`), e.title, e.statement, e.reference_url]);
+        : c.evidence.map((e): Cell[] => [...control, { date: localDay(e.collected_at, zone) }, t(`sources.${e.source_type}`), e.title, e.statement ?? text.file(e), e.reference_url]);
     });
     const evidenceColumns = [f("control"), f("controlState"), f("date"), f("source"), f("title"), f("text"), f("link")];
     const rows = new Map(d.applicability.map((r) => [r.code, r]));
@@ -122,8 +136,8 @@ export function useDossierDocument() {
       ] satisfies Block[] : []),
       ...r.controls.flatMap((c): Block[] => [
         { kind: "facts", items: [[text.title(c), text.control(c)]] },
-        ...[text.citation(c)].filter((x) => x !== null).map((x): Block => ({ kind: "text", text: x })),
-        list(c.evidence.map((e) => ({ text: `${text.day(e.collected_at)} · ${t(`sources.${e.source_type}`)}\n${e.title}. ${e.statement}`, link: e.reference_url })), t("noEvidence")),
+        ...[text.rationale(c), text.citation(c), text.more(c)].filter((x) => x !== null).map((x): Block => ({ kind: "text", text: x })),
+        list(c.evidence.map((e) => ({ text: `${text.day(e.collected_at)} · ${t(`sources.${e.source_type}`)}\n${e.title}. ${e.statement ?? text.file(e)}`, link: e.reference_url })), t("noEvidence")),
       ]),
     ];
 

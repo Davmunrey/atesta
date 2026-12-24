@@ -1,6 +1,6 @@
 # Spec: auditor dossier
 
-- Issues: #185, #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
+- Issues: #185, #668 (results, documents and blocked files), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 ## Problem
@@ -33,8 +33,11 @@ the pieces on separate pages, and assembling them by hand takes days.
   shows every decision and justification; paper always prints them.
 - [ ] **Evidence by requirement:** for each requirement, its common controls, with:
   - the latest scan observation of each automated control;
-  - the current review of each manual control;
-  - the evidence statements linked to each control (title, date, source, text, link).
+  - the latest review of each manual control: its result, its date, until when it holds and the
+    reasoning. An expired one says that it no longer counts (issue #668);
+  - the evidence linked to each control: statements (title, date, source, text, link) and uploaded
+    documents (title, date, file name, SHA-256). A file the malware scan blocked says so and does not
+    count as evidence. When a control has more than the 20 newest, the dossier says how many (issue #668).
 
   Requirement text stays official; nothing is paraphrased. On screen each measure is one closed row with
   how many pieces it has and the date of the latest; a link to a measure opens its row, and one button opens

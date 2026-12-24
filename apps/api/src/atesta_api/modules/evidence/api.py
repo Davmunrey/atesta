@@ -3,12 +3,14 @@
 import os
 import re
 import uuid
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import cast
 
 from fastapi import FastAPI
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, or_, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
@@ -19,6 +21,7 @@ from atesta_api.modules.evidence.links import (
 )
 from atesta_api.modules.evidence.malware import (
     MALWARE_FOUND,
+    PENDING,
     SCAN_RESULTS,
     RecordedScan,
     ScanEvent,
@@ -27,6 +30,7 @@ from atesta_api.modules.evidence.malware import (
     record_file_scan,
 )
 from atesta_api.modules.evidence.models import Evidence, EvidenceControl
+from atesta_api.modules.evidence.schemas import ScanStatus
 from atesta_api.modules.evidence.store import (
     EvidenceStore,
     LocalEvidenceStore,
@@ -75,57 +79,82 @@ def statements_in_org(
 
 
 @dataclass(frozen=True, slots=True)
-class StatementView:
-    """An evidence statement as an auditor reads it (auditor-dossier spec)."""
+class EvidenceView:
+    """One piece of evidence as an auditor reads it (auditor-dossier spec): a written statement, or
+    an uploaded document with its file name, hash and malware scan."""
 
     title: str
-    statement: str
+    statement: str | None
     reference_url: str | None
     collected_at: datetime
     source_type: str
+    file_name: str | None
+    sha256: str | None
+    scan_status: ScanStatus | None
 
 
-def statements_by_control(
+@dataclass(frozen=True, slots=True)
+class ControlEvidence:
+    """The newest evidence of one control, and how much it has in all."""
+
+    total: int
+    items: list[EvidenceView]
+
+
+def evidence_by_control(
     session: Session, organization_id: uuid.UUID, control_keys: Iterable[str], limit: int = 20
-) -> dict[str, list[StatementView]]:
-    """The newest statements linked to each control, at most `limit` per control."""
-    from atesta_api.modules.evidence.models import EvidenceStatement
+) -> dict[str, ControlEvidence]:
+    """The statements and uploaded documents linked to each control, at most `limit` of each."""
+    from atesta_api.modules.evidence.models import EvidenceFileScan, EvidenceStatement
 
     keys = set(control_keys)
     if not keys:
         return {}
     rows = session.execute(
-        select(EvidenceControl.control_key, Evidence, EvidenceStatement)
+        select(EvidenceControl.control_key, Evidence, EvidenceStatement, EvidenceFileScan.status)
         .join(
             Evidence,
             (Evidence.organization_id == EvidenceControl.organization_id)
             & (Evidence.id == EvidenceControl.evidence_id),
         )
-        .join(
+        .outerjoin(
             EvidenceStatement,
             (EvidenceStatement.organization_id == Evidence.organization_id)
             & (EvidenceStatement.evidence_id == Evidence.id),
         )
+        .outerjoin(
+            EvidenceFileScan,
+            (EvidenceFileScan.organization_id == Evidence.organization_id)
+            & (EvidenceFileScan.evidence_id == Evidence.id),
+        )
         .where(
             EvidenceControl.organization_id == organization_id,
             EvidenceControl.control_key.in_(keys),
+            or_(EvidenceStatement.evidence_id.is_not(None), Evidence.source_type == "upload"),
         )
         .order_by(EvidenceControl.control_key, Evidence.collected_at.desc(), Evidence.id)
     )
-    out: dict[str, list[StatementView]] = {}
-    for key, evidence, statement in rows:
+    totals: Counter[str] = Counter()
+    out: dict[str, list[EvidenceView]] = {}
+    for key, evidence, statement, status in rows:
+        totals[key] += 1
         found = out.setdefault(key, [])
-        if len(found) < limit:
-            found.append(
-                StatementView(
-                    title=evidence.title,
-                    statement=statement.statement,
-                    reference_url=statement.reference_url,
-                    collected_at=evidence.collected_at,
-                    source_type=evidence.source_type,
-                )
+        if len(found) >= limit:
+            continue
+        file_key = evidence.storage_key if evidence.source_type == "upload" else None
+        found.append(
+            EvidenceView(
+                title=evidence.title,
+                statement=statement.statement if statement else None,
+                reference_url=statement.reference_url if statement else None,
+                collected_at=evidence.collected_at,
+                source_type=evidence.source_type,
+                file_name=file_key.rsplit("/", 1)[1] if file_key else None,
+                sha256=evidence.sha256 if file_key else None,
+                scan_status=cast(ScanStatus, status or PENDING) if file_key else None,
             )
-    return out
+        )
+    return {key: ControlEvidence(totals[key], items) for key, items in out.items()}
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,11 +197,21 @@ def cited_evidence(
 
 
 def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> set[str]:
-    """The controls this organization has evidence for."""
+    """The controls this organization has evidence for. A file the malware scan blocked does not
+    count: nobody can open it, so it proves nothing."""
+    from atesta_api.modules.evidence.models import EvidenceFileScan
+
+    blocked = select(EvidenceFileScan.evidence_id).where(
+        EvidenceFileScan.organization_id == organization_id,
+        EvidenceFileScan.status == "threats_found",
+    )
     return set(
         session.scalars(
             select(EvidenceControl.control_key)
-            .where(EvidenceControl.organization_id == organization_id)
+            .where(
+                EvidenceControl.organization_id == organization_id,
+                EvidenceControl.evidence_id.not_in(blocked),
+            )
             .distinct()
         )
     )
@@ -336,6 +375,7 @@ __all__ = [
     "RecordedScan",
     "SCAN_RESULTS",
     "ScanEvent",
+    "ScanStatus",
     "S3EvidenceStore",
     "StoreUnavailableError",
     "carries_credential",
