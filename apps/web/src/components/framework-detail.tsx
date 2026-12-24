@@ -92,8 +92,8 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         {register ? null : requirements}
         {register && query.data.preparation_controls?.length
-          ? <details className="catalog-about"><summary id="preparation-controls-heading">{p("controls")}</summary><PreparationGuides orgId={orgId} controls={query.data.preparation_controls} folded /></details>
-          : <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />}
+          ? <details className="catalog-about"><summary id="preparation-controls-heading">{p("controls")}</summary><PreparationGuides canRecord={isContributor(role)} orgId={orgId} controls={query.data.preparation_controls} folded /></details>
+          : <PreparationGuides canRecord={isContributor(role)} orgId={orgId} controls={query.data.preparation_controls ?? []} />}
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
           <details className="technical-details"><summary>{t("technicalDetails")}</summary>
@@ -249,7 +249,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
       {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
       {crosswalks.map((crosswalk) => <CrosswalkRow key={crosswalk.framework_key} crosswalk={crosswalk} code={r.code} />)}
-      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}
+      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} canRecord={isContributor(review.role ?? "member")} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}
       {item ? <MeasureQuestions orgId={review.orgId} frameworkKey={review.frameworkKey} code={r.code} role={review.role ?? "member"} /> : null}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}
       {r.applies_to.length > 0 ? <p className="text-sm text-muted">{t("applicability")}: {r.applies_to.join(", ")}</p> : null}
@@ -266,7 +266,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
           {control.checks.length > 0 ? <ul className="configuration-checks" aria-label={t("checks")}>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}>
             <span><span className="requirement-code">{check.check_id}</span><span className="check-engine">{check.engine}</span></span><span>{t(`observations.${check.observed_status ?? "missing"}`)}</span>
           </li>)}</ul> : null}
-          {item ? null : <ControlEvidence orgId={review.orgId} controlKey={control.key} />}
+          {item ? null : <ControlEvidence orgId={review.orgId} canRecord={isContributor(review.role ?? "member")} controlKey={control.key} />}
           {control.manual ? <ControlReview {...review} controlKey={control.key} review={control.review ?? null} /> : null}
           <div className="control-references"><h5>{t("applyGuide")}</h5>{control.remediation_refs.length ? <ul>{control.remediation_refs.map((value, i) => <li key={i}><Reference value={value} /></li>)}</ul> : <p>{t("missingReferences")}</p>}</div>
         </article>)}

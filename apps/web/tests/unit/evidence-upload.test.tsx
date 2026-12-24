@@ -19,7 +19,7 @@ const download = `GET /api/v1/orgs/primary/evidence/${stored.id}/file`;
 const pdf = (name = "Política de acceso v2.pdf", size = 12) => new File([new Uint8Array(size)], name, { type: "application/pdf" });
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
-const render = () => renderWithProviders(<ControlEvidence orgId="primary" controlKey="ctl.paper" />);
+const render = () => renderWithProviders(<ControlEvidence orgId="primary" controlKey="ctl.paper" canRecord />);
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Ver evidencias" }));
 const choose = (file: File) => fireEvent.change(screen.getByLabelText("Archivo"), { target: { files: [file] } });
 async function startUpload() {

@@ -101,7 +101,7 @@ function roman(value: number): string {
   return out || String(value);
 }
 
-export function PreparationGuides({ orgId, controls, folded = false }: { orgId: string; controls: Control[]; /** Inside a disclosure that already names it. */ folded?: boolean }) {
+export function PreparationGuides({ orgId, controls, canRecord, folded = false }: { orgId: string; controls: Control[]; canRecord: boolean; /** Inside a disclosure that already names it. */ folded?: boolean }) {
   const t = useTranslations("preparation");
   const framework = useTranslations("framework");
   const english = useLocale() === "en";
@@ -114,7 +114,7 @@ export function PreparationGuides({ orgId, controls, folded = false }: { orgId: 
       <p className="control-description">{english ? control.description_en : control.description_es}</p>
       {control.checks.length > 0 ? <div className="configuration-checks"><h3>{t("candidateChecks")}</h3><ul>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}><span className="requirement-code">{check.check_id}</span><span>{check.engine}</span></li>)}</ul></div> : null}
       <div className="control-references"><h3>{framework("applyGuide")}</h3><ul>{control.remediation_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul></div>
-      <ControlEvidence orgId={orgId} controlKey={control.key} />
+      <ControlEvidence orgId={orgId} controlKey={control.key} canRecord={canRecord} />
     </details>)}
   </section>;
 }
