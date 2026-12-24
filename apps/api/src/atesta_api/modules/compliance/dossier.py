@@ -23,6 +23,9 @@ from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
     ApplicabilityRow,
     AssessmentReviewOut,
+    GroupTitle,
+    _framework,
+    _groups,
     _review,
     applicability_statement,
 )
@@ -117,6 +120,7 @@ class Dossier(BaseModel):
     signer: dict[str, str | None]
     summary: DossierSummary
     applicability: list[ApplicabilityRow]
+    groups_es: list[GroupTitle]  # the official headings, for the index
     requirements: list[DossierRequirement]
     routines: DossierRoutines
 
@@ -198,6 +202,7 @@ def dossier(
             ),
         ),
         applicability=statement.rows,
+        groups_es=_groups(_framework(session, framework_key)),
         requirements=requirements,
         routines=DossierRoutines(
             policies=list_policies(member, session),

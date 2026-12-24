@@ -3042,6 +3042,13 @@
             "title": "Generated At",
             "type": "string"
           },
+          "groups_es": {
+            "items": {
+              "$ref": "#/components/schemas/GroupTitle"
+            },
+            "title": "Groups Es",
+            "type": "array"
+          },
           "requirements": {
             "items": {
               "$ref": "#/components/schemas/DossierRequirement"
@@ -3084,6 +3091,7 @@
           "signer",
           "summary",
           "applicability",
+          "groups_es",
           "requirements",
           "routines"
         ],

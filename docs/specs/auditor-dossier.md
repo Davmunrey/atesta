@@ -1,6 +1,6 @@
 # Spec: auditor dossier
 
-- Issues: #185, #226 (expected evidence). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
+- Issues: #185, #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 ## Problem
@@ -14,8 +14,11 @@ the pieces on separate pages, and assembling them by hand takes days.
 - [ ] **One dossier per framework,** at `GET /orgs/{org}/frameworks/{key}/dossier` and a printable web
   page. Any member may read it, auditors included. Opening it records an audit event,
   `framework.dossier_viewed`.
-- [ ] **Cover:** organization, framework name and version, catalog version, and when it was
-  generated. It also states that the dossier is not a certification (claims-honesty).
+- [ ] **Index** (issue #636): the sections and, under the evidence, the framework's groups of measures,
+  each linked. It stays in view beside the document on a wide screen, lists only the sections on a
+  phone, and prints on the first page. In the statement of applicability, each code leads to its evidence.
+- [ ] **Cover:** framework, organization and when it was generated. The framework version, the catalog
+  version and the empty signature lines close the document (issue #636). The cover also states that the dossier is not a certification (claims-honesty).
 - [ ] **Management summary:**
   - measures assessed, implemented, partial, not implemented and not applicable;
   - overdue measures;
@@ -44,7 +47,7 @@ the pieces on separate pages, and assembling them by hand takes days.
 ## Out of scope
 
 - Server-side PDF rendering and file attachments (evidence storage needs AWS).
-- Signing inside Atesta: the cover has an empty signature block, as in the applicability export.
+- Signing inside Atesta: the last section has an empty signature block, as in the applicability export.
 
 ## Test plan
 

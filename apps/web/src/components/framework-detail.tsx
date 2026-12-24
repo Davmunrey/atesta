@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
-import { groupByPrefix, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
+import { groupByPrefix, orderGroups, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
 import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
@@ -277,12 +277,6 @@ function openWithParents(row: HTMLElement) {
   for (let node: HTMLElement | null = row; node; node = node.parentElement) {
     if (node instanceof HTMLDetailsElement) node.open = true;
   }
-}
-
-/** Groups in the order the pack declares its headings (the source's own order), then the rest. */
-function orderGroups<T>(groups: [string, T][], declared: string[]): [string, T][] {
-  const rank = (prefix: string) => { const i = declared.indexOf(prefix); return i === -1 ? declared.length : i; };
-  return [...groups].sort(([a], [b]) => rank(a) - rank(b));
 }
 
 /** Inline when nothing competes for attention; a disclosure when the assessment form leads. */

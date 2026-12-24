@@ -3407,6 +3407,8 @@ export interface components {
              * Format: date-time
              */
             generated_at: string;
+            /** Groups Es */
+            groups_es: components["schemas"]["GroupTitle"][];
             /** Requirements */
             requirements: components["schemas"]["DossierRequirement"][];
             routines: components["schemas"]["DossierRoutines"];

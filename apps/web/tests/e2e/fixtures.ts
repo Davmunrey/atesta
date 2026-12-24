@@ -13,6 +13,7 @@ export const dossier = {
   },
   applicability: [{ code: "m.cat", title_es: "Medida sintética con un título bastante largo para comprobar el ajuste", decision: "applies", decided_by_person: true,
     rule: null, level: null, justification: "Aplica a todos los sistemas del alcance declarado por la organización.", implementation: "implemented" }],
+  groups_es: [{ prefix: "m", title: "Medidas sintéticas", title_en: null }],
   requirements: [{ code: "m.cat", title_es: "Medida sintética", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "",
     controls: [{ key: "ctl.paper", title_es: "Política", title_en: "Policy", manual: true, observed_status: "manual", review: null,
       evidence: [{ title: "Política de seguridad", statement: "Aprobada por el comité.", reference_url: "https://intranet.example.test/politicas/seguridad-de-la-informacion-v2.pdf",

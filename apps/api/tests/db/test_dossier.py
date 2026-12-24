@@ -91,6 +91,7 @@ def test_the_dossier_gathers_the_pieces_for_the_auditor(
     counts = dossier["summary"]["counts"]
     assert (counts["total"], counts["assessed"], counts["implemented"]) == (3, 1, 1)
     assert len(dossier["applicability"]) == 3
+    assert dossier["groups_es"] == []  # this pack declares no headings
     by_code = {r["code"]: r for r in dossier["requirements"]}
     mapped_controls = by_code["m.cat"]["controls"]
     assert [c["key"] for c in mapped_controls] == [control]

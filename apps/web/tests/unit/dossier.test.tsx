@@ -2,7 +2,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { DossierView } from "@/components/dossier-view";
-import { renderWithProviders, stubApi } from "./render";
+import { downloaded, renderWithProviders, stubApi } from "./render";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const auditor = { organization_id: "primary", organization_name: "Synthetic Team", role: "auditor" as const, access_expires_on: "2027-01-01", closure_erase_after: null };
@@ -19,6 +19,7 @@ const dossier = {
     routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0 },
   },
   applicability: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", decision: "applies", decided_by_person: true, rule: null, level: null, justification: "Usuarios internos.", implementation: "implemented" }],
+  groups_es: [{ prefix: "op.acc", title: "Control de acceso", title_en: null }],
   requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "",
     controls: [{ key: "ctl.admin_mfa", title_es: "MFA de administradores", title_en: "Administrator MFA", manual: false, observed_status: "pass", review: null,
       evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api" }] }] }],
@@ -45,7 +46,7 @@ it("reads in English, keeping official Spanish titles marked", async () => {
   stubApi({ [`GET ${url}`]: [200, dossier] });
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />, "en");
   expect(await screen.findByRole("region", { name: "Management summary" })).toBeTruthy();
-  const title = screen.getByRole("region", { name: "Evidence by requirement" }).querySelector("h3 [lang='es']");
+  const title = screen.getByRole("region", { name: "Evidence by requirement" }).querySelector("h4 [lang='es']");
   expect(title?.textContent).toBe("Mecanismo de autenticación");
   expect(screen.getByText("Administrator MFA")).toBeTruthy();
 });
@@ -68,7 +69,7 @@ it("shows the expected evidence of a requirement that has no controls yet, opene
 it("lists the active suppliers with their last review and counts what is pending", async () => {
   stubApi({ [`GET ${url}`]: [200, dossier] });
   renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
-  const item = (await screen.findByText("Nube Ejemplo")).closest("li")!;
+  const item = (await screen.findByText("Nube Ejemplo (Correo)")).closest("li")!;
   expect(item.textContent).toBe("Nube Ejemplo (Correo): criticidad: Crítica · 1 contrato y 0 certificados en vigor · 1 documento vencido · revisado el 1 nov 2026: Aceptable con medidas · próxima revisión: 1 nov 2027");
   expect(screen.getByText("1 proveedor sin ninguna revisión")).toBeTruthy();
 });
@@ -84,4 +85,55 @@ it("names the evidence each manual review cites, and says when a review cites no
   const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });
   expect(within(evidence).getByText("Cita una evidencia: Acta del comité.")).toBeTruthy();
   expect(within(evidence).getByText("La revisión no cita evidencias.")).toBeTruthy();
+});
+
+it("lists its sections first, and leaves the catalog and the signature for the end (#636)", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const index = await screen.findByRole("navigation", { name: "Índice" });
+  const links = within(index).getAllByRole("link");
+  expect(links.map((l) => l.textContent)).toEqual(["Resumen para dirección", "Declaración de aplicabilidad", "Evidencias por requisito", "Registros periódicos (últimos 12 meses)", "Firma y datos técnicos"]);
+  for (const link of [...links, screen.getByRole("link", { name: "Ver las evidencias de op.acc.6" })]) expect(document.getElementById(link.getAttribute("href")!.slice(1)), link.textContent!).toBeTruthy();
+  const closing = screen.getByRole("region", { name: "Firma y datos técnicos" });
+  expect(within(closing).getByText("abc123")).toBeTruthy();
+  expect(within(closing).getByRole("group", { name: "Firma de la dirección" })).toBeTruthy();
+});
+
+it("downloads what the page shows, in every format (#635)", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  await screen.findByRole("navigation", { name: "Índice" });
+  const md = await downloaded("md");
+  expect(md.name).toBe("dossier-para-el-auditor-ens-rd-311-2022-synthetic-team-2026-11-23.md");
+  // Every heading of the page, in its order, is a heading of the file.
+  const headings = [...document.querySelectorAll(".dossier-pages :is(h2, h3, h4)")].slice(1).map((h) => h.textContent!.replace(/ op\.acc$/, " (op.acc)"));
+  expect([...md.text.matchAll(/^##+ (.*)$/gm)].map((m) => m[1])).toEqual(headings);
+  for (const text of ["No es una certificación", "Ana Pérez (Responsable de seguridad)", "Activar MFA · Hecha", "Activado en todas las cuentas", "Restauración correcta.", "Nube Ejemplo (Correo): criticidad: Crítica", "abc123"]) expect(md.text).toContain(text);
+  const csv = await downloaded("csv");
+  expect(csv.text).toContain("op.acc.6,Mecanismo de autenticación,Aplica,Implantada,,MFA de administradores,Comprobación superada,2026-11-22,Enviada por una herramienta,Prueba de restauración,Restauración correcta.,https://ci.example.test/run/1");
+  expect((await downloaded("xlsx")).text).toContain("Evidencias por requisito");
+  expect((await downloaded("docx")).text).toContain("Mecanismo de autenticación");
+});
+
+it("keeps the official order and every measure, whatever its headings and controls (#635, #636)", async () => {
+  const [first] = dossier.requirements;
+  const item = { es: "Acta", en: "Minutes", ref: { guide: "Guía", edition: "2026-04", section: "1", page: 2 } };
+  const requirements = ["6.1.1", "6.1.2", "6.2"].map((code) => ({ ...first!, code, controls: [], expected_evidence: { items: [item], reviewed_by: null, reviewed_on: null } }));
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements, groups_es: [{ prefix: "6", title: "Planificación", title_en: null }, { prefix: "6.1", title: "Riesgos", title_en: null }] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  await screen.findByRole("navigation", { name: "Índice" });
+  expect([...document.querySelectorAll(".dossier-requirement h4 .font-mono")].map((e) => e.textContent)).toEqual(["6.1.1", "6.1.2", "6.2"]);
+  const { text } = await downloaded("xlsx");
+  expect(text).toContain("Lo que propone la guía");
+  expect(text.match(/>6\.2</g)).toHaveLength(2); // its row among the evidence, and what the guide suggests
+  expect(text).toContain("Activado en todas las cuentas");
+});
+
+it("downloads in English when the page is in English (#635)", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />, "en");
+  await screen.findByRole("navigation", { name: "Contents" });
+  const { text } = await downloaded("md");
+  expect(text).toContain("## Management summary");
+  expect(text).toContain("Administrator MFA");
 });

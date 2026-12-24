@@ -132,6 +132,12 @@ export function groupByPrefix<T extends { code: string }>(items: T[]): [string, 
   return [...groups.entries()];
 }
 
+/** Groups in the order the pack declares its headings (the source's own order), then the rest. */
+export function orderGroups<T>(groups: [string, T][], declared: string[]): [string, T][] {
+  const rank = (prefix: string) => { const i = declared.indexOf(prefix); return i === -1 ? declared.length : i; };
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b));
+}
+
 export type HistoryPoint = components["schemas"]["HistoryPoint"];
 export type AssignmentInput = components["schemas"]["AssignmentIn"];
 
