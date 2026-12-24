@@ -1,0 +1,585 @@
+requirements:
+- id: art.1
+  title_es: Perfil de riesgo general y complejidad · artículo 1
+  title_en: Overall risk profile and complexity · Article 1
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_1
+  attributes:
+    official_text_es: 'Las entidades financieras tendrán en cuenta su tamaño y su perfil de riesgo global,
+      así como la naturaleza, la escala y los elementos de mayor o menor complejidad de sus servicios,
+      actividades y operaciones, en particular los relativos a:
+
+
+      a) el tipo de servicios de TIC que sustenten funciones esenciales o importantes cubiertas por el
+      acuerdo contractual entre la entidad financiera y el proveedor tercero de servicios de TIC;
+
+
+      b) el tipo de servicios de TIC cubiertos por el acuerdo contractual entre el proveedor tercero de
+      servicios de TIC y sus subcontratistas;
+
+
+      c) la ubicación del subcontratista de TIC que preste servicios de TIC que sustenten funciones esenciales
+      o importantes, o partes sustanciales de ellas, o de su sociedad matriz;
+
+
+      d) la longitud y complejidad de la cadena de subcontratistas que presten servicios de TIC que sustenten
+      funciones esenciales o importantes, o partes sustanciales de ellas, utilizados por el proveedor
+      tercero de servicios de TIC;
+
+
+      e) la naturaleza de los datos compartidos con los subcontratistas de TIC que presten servicios de
+      TIC y sustenten funciones esenciales o importantes, o partes sustanciales de ellas;
+
+
+      f) si la prestación de servicios de TIC que sustentan funciones esenciales o importantes, o partes
+      sustanciales de ellas, corre a cargo de subcontratistas situados en un Estado miembro o en un tercer
+      país, incluidas la ubicación desde la que se prestan realmente los servicios de TIC y la ubicación
+      en la que se tratan y almacenan realmente los datos;
+
+
+      g) si los subcontratistas de TIC que prestan servicios de TIC que sustentan funciones esenciales
+      o importantes, o partes sustanciales de ellas, forman parte del mismo grupo que la entidad financiera
+      a la que se prestan dichos servicios;
+
+
+      h) si los subcontratistas de TIC que prestan servicios de TIC que sustentan funciones esenciales
+      o importantes, o partes sustanciales de ellas, están autorizados, registrados o sujetos a supervisión
+      por parte de una autoridad competente de un Estado miembro, o están sujetos al marco de supervisión
+      previsto en el capítulo V, sección II, del Reglamento (UE) 2022/2554;
+
+
+      i) si los proveedores terceros de servicios de TIC que sustentan funciones esenciales o importantes,
+      o partes sustanciales de ellas, están autorizados, registrados o sujetos a supervisión por parte
+      de una autoridad de supervisión de un tercer país;
+
+
+      j) si la prestación de servicios de TIC que sustentan funciones esenciales o importantes, o partes
+      sustanciales de ellas, se concentra en un único subcontratista de un proveedor tercero de servicios
+      de TIC o en un número reducido de tales subcontratistas;
+
+
+      k) si la subcontratación de servicios de TIC que sustentan funciones esenciales o importantes, o
+      partes sustanciales de ellas, afectaría a la transferibilidad de dichos servicios a otro proveedor
+      tercero de servicios de TIC;
+
+
+      l) los posibles efectos de las perturbaciones en la continuidad y disponibilidad de los servicios
+      de TIC que sustentan funciones esenciales o importantes, o partes sustanciales de ellas, prestados
+      por el proveedor tercero de servicios de TIC cuando recurra a un subcontratista que preste servicios
+      de TIC que sustenten funciones esenciales o importantes, o partes sustanciales de ellas.'
+    official_text_en: 'Financial entities shall take into account their size and their overall risk profile
+      and the nature, scale, and elements of increased or reduced complexity of their services, activities
+      and operations, including elements relating to:
+
+
+      (a) the type of ICT services that support critical or important functions covered by the contractual
+      arrangement between the financial entity and the ICT third-party service provider;
+
+
+      (b) the type of ICT services covered by the contractual arrangement between the ICT-third party
+      service provider and its subcontractors;
+
+
+      (c) the location of the ICT subcontractor providing ICT services that support critical or important
+      functions or a material part thereof, or of its parent company;
+
+
+      (d) the length and complexity of the chain of subcontractors providing ICT services that support
+      critical or important functions or material parts thereof used by the ICT third-party service provider;
+
+
+      (e) the nature of the data shared with the ICT subcontractors providing ICT services that support
+      critical or important functions or material parts thereof;
+
+
+      (f) whether the ICT services that support critical or important functions or material parts thereof
+      are provided by subcontractors, located within a Member State or in a third country, including the
+      location where the ICT services are actually provided from and the location where the data are actually
+      processed and stored;
+
+
+      (g) whether the ICT subcontractors providing ICT services that support critical or important functions
+      or material parts thereof are part of the same group as the financial entity to which those services
+      are provided;
+
+
+      (h) whether the ICT subcontractors providing ICT services that support critical or important functions
+      or material parts thereof are authorised, registered or subject to supervision or oversight by a
+      competent authority in a Member State, or are subject to the oversight framework under Chapter V,
+      Section II, of Regulation (EU) 2022/2554;
+
+
+      (i) whether the ICT third-party service providers that support critical or important functions or
+      material parts thereof are authorised, registered or subject to supervision or oversight by a supervisory
+      authority from a third country;
+
+
+      (j) whether the provision of ICT services supporting critical or important functions or material
+      parts thereof is concentrated to a single subcontractor of an ICT third-party service provider or
+      a small number of such subcontractors;
+
+
+      (k) whether the subcontracting of ICT services that support critical or important functions or material
+      parts would impact the transferability of those ICT services to another ICT third-party service
+      provider;
+
+
+      (l) the potential impact of disruptions on the continuity and availability of the ICT services that
+      support critical or important functions or material parts thereof provided by the ICT third-party
+      service provider when using a subcontractor providing ICT services that support critical or important
+      functions or material parts thereof.'
+    section: Artículo 1
+    source_sha256: bf538461b7fb83bc9440783e81e3279e302d59da0b28a8d01909f25f93ef840d
+- id: art.2
+  title_es: Aplicación a nivel de grupo · artículo 2
+  title_en: Group application · Article 2
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_2
+  attributes:
+    official_text_es: Cuando el presente Reglamento se aplique de forma subconsolidada o consolidada,
+      la sociedad matriz responsable de proporcionar los estados financieros consolidados o subconsolidados
+      del grupo velará por que las condiciones para subcontratar el uso de servicios de TIC que sustenten
+      funciones esenciales o importantes, o partes sustanciales de ellas (cuando dicha subcontratación
+      esté permitida en virtud de los acuerdos contractuales sobre el uso de servicios de TIC), se apliquen
+      de manera coherente en todas las entidades financieras que formen parte del grupo y sean adecuadas
+      para la aplicación efectiva del presente Reglamento a todos los niveles pertinentes.
+    official_text_en: Where this Regulation applies on a sub-consolidated or consolidated basis, the parent
+      undertaking that is responsible for providing the consolidated or sub-consolidated financial statements
+      for the group shall ensure that the conditions for subcontracting the use of ICT services that support
+      critical or important functions or material parts thereof, where such subcontracting is permitted
+      under the contractual arrangements on the use of ICT services, are implemented consistently in all
+      financial entities that are part of the group and are adequate for the effective application of
+      this Regulation at all relevant levels.
+    section: Artículo 2
+    source_sha256: 5b001aa59b689dc96c42e66ab61ffc794e390e85d93e1da10f657694320299c3
+- id: art.3
+  title_es: Diligencia debida y evaluación de riesgos en relación con el uso de subcontratistas que sustenten
+    funciones esenciales o importantes · artículo 3
+  title_en: Due diligence and risk assessment regarding the use of subcontractors that support critical
+    or important functions · Article 3
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_3
+  attributes:
+    official_text_es: '1. Antes de celebrar un acuerdo contractual con un proveedor tercero de servicios
+      de TIC, la entidad financiera decidirá si dicho proveedor puede subcontratar un servicio de TIC
+      que sustente funciones esenciales o importantes, o partes sustanciales de ellas. La entidad financiera
+      solo celebrará dicho acuerdo contractual si considera que se han cumplido todas las condiciones
+      siguientes:
+
+
+      a) que los procesos de diligencia debida sobre el proveedor tercero de servicios de TIC garanticen
+      que es capaz de seleccionar y evaluar las capacidades operativas y financieras de los posibles subcontratistas
+      de TIC para prestar los servicios de TIC que sustenten funciones esenciales o importantes, o partes
+      sustanciales de ellas, en particular participando, cuando así lo requiera la entidad financiera,
+      en las pruebas de resiliencia operativa digital a que se refiere el capítulo IV del Reglamento (UE)
+      2022/2554;
+
+
+      b) que el proveedor tercero de servicios de TIC pueda identificar a todos los subcontratistas que
+      presten servicios de TIC que sustenten funciones esenciales o importantes, o partes sustanciales
+      de ellas, así como notificar dichos subcontratistas e informar de ellos a la entidad financiera,
+      y proporcionar a la entidad financiera toda la información que pueda ser necesaria para evaluar
+      las condiciones establecidas en el presente artículo;
+
+
+      c) que el proveedor tercero de servicios de TIC garantice que los acuerdos contractuales con los
+      subcontratistas que presten servicios de TIC que sustenten funciones esenciales o importantes, o
+      partes sustanciales de ellas, permiten a la entidad financiera cumplir sus propias obligaciones
+      derivadas del Reglamento (UE) 2022/2554 y de la legislación nacional y de la Unión aplicable;
+
+
+      d) que el subcontratista conceda a la entidad financiera y a las autoridades competentes y de resolución
+      los mismos derechos contractuales de acceso e inspección que los concedidos por el proveedor tercero
+      de servicios de TIC;
+
+
+      e) que, sin perjuicio de la responsabilidad final de la entidad financiera de cumplir sus obligaciones
+      jurídicas y normativas, el propio proveedor tercero de servicios de TIC disponga de capacidad, conocimientos
+      especializados y recursos financieros, humanos y técnicos suficientes para llevar a cabo un seguimiento
+      de los riesgos de TIC de los subcontratistas, en particular aplicando normas adecuadas de seguridad
+      de la información y estableciendo una estructura organizativa, una gestión de riesgos y controles
+      internos apropiados, así como la notificación de incidentes y la respuesta a ellos;
+
+
+      f) que la entidad financiera disponga de capacidades, conocimientos especializados y recursos financieros,
+      humanos y técnicos suficientes para llevar a cabo un seguimiento de los riesgos de TIC relacionados
+      con el servicio que sustente funciones esenciales o importantes, o partes sustanciales de ellas,
+      que se haya subcontratado, en particular aplicando normas adecuadas de seguridad de la información
+      y estableciendo una estructura organizativa y una gestión de riesgos apropiadas, la respuesta a
+      incidentes, un sistema de gestión de la continuidad de las actividades y controles internos;
+
+
+      g) que la entidad financiera haya evaluado el impacto en la resiliencia operativa digital y la solidez
+      financiera de la entidad financiera de un posible fallo de un subcontratista que preste servicios
+      de TIC que sustenten funciones esenciales o importantes, o partes sustanciales de ellas;
+
+
+      h) que la entidad financiera haya evaluado los riesgos asociados a la ubicación de los posibles
+      subcontratistas en relación con los servicios de TIC que sustenten funciones esenciales o importantes,
+      o partes sustanciales de ellas, prestados por el proveedor tercero de servicios de TIC;
+
+
+      i) que la entidad financiera haya evaluado los riesgos de concentración de TIC a nivel de entidad
+      de conformidad con el artículo 29 del Reglamento (UE) 2022/2554;
+
+
+      j) que la entidad financiera haya evaluado si existen obstáculos para el ejercicio de los derechos
+      de auditoría, inspección y acceso por parte de las autoridades competentes, las autoridades de resolución
+      o la entidad financiera, incluidas las personas designadas por ellas.
+
+
+      2. Las entidades financieras que recurran a proveedores terceros de servicios de TIC que subcontraten
+      servicios de TIC que sustenten funciones esenciales o importantes, o partes sustanciales de ellas
+      llevarán a cabo periódicamente la evaluación de riesgos a que se refiere el apartado 1, letras f)
+      a j), frente a posibles cambios en su entorno empresarial, en particular los cambios en las funciones
+      empresariales sustentadas, en las evaluaciones de riesgos que incluyan las amenazas de las TIC,
+      los riesgos de concentración de TIC y los riesgos geopolíticos.
+
+
+      3. El hecho de que se basen en los resultados de la evaluación de riesgos realizada por sus proveedores
+      terceros de servicios de TIC sobre sus subcontratistas en el cumplimiento de las obligaciones establecidas
+      en el presente artículo no limitará la responsabilidad final de las entidades financieras de cumplir
+      sus obligaciones jurídicas y normativas en virtud del Reglamento (UE) 2022/2554.'
+    official_text_en: '1. A financial entity shall, before entering into a contractual arrangement with
+      an ICT third-party service provider, decide whether that ICT third-party service provider may subcontract
+      an ICT service that supports critical or important functions or material parts thereof. The financial
+      entity shall only enter into such contractual arrangement where it has assessed that all of the
+      following conditions have been complied with:
+
+
+      (a) the due diligence processes on the ICT third-party service provider ensure that it is able to
+      select and assess the operational and financial abilities of potential ICT subcontractors to provide
+      the ICT services that support critical or important functions or material parts thereof, including
+      by participating, when required to do so by the financial entity, in digital operational resilience
+      testing as referred to in Chapter IV of Regulation (EU) 2022/2554;
+
+
+      (b) the ICT third-party service provider is able to identify all subcontractors that provide ICT
+      services that support critical or important functions or material parts thereof, to notify and inform
+      the financial entity of those subcontractors, and is able to provide to the financial entity all
+      information that may be necessary for the assessment of the conditions under this Article;
+
+
+      (c) the ICT third-party service provider ensures that the contractual arrangements with the subcontractors
+      that provide ICT services that support critical or important functions or material parts thereof
+      enable the financial entity to comply with its own obligations stemming from Regulation (EU) 2022/2554
+      and applicable Union and national legislation;
+
+
+      (d) the subcontractor grants the financial entity and competent and resolution authorities the same
+      contractual rights of access and inspection as those granted by the ICT third-party service provider;
+
+
+      (e) without prejudice to the financial entity’s final responsibility to comply with its legal and
+      regulatory obligations, the ICT third-party service provider itself has sufficient ability, expertise,
+      and adequate financial, human, and technical resources to monitor the ICT risks at the level of
+      subcontractors, including by applying appropriate information security standards and by having in
+      place an appropriate organisational structure, risk management and internal controls, and incidents
+      reporting and responses;
+
+
+      (f) the financial entity has sufficient abilities, expertise, and adequate financial, human and
+      technical resources to monitor the ICT risks relating to the service supporting critical or important
+      functions or material parts thereof that has been subcontracted, including by applying appropriate
+      information security standards and by having in place an appropriate organisational structure and
+      risk management, incident response, business continuity management and internal controls;
+
+
+      (g) the financial entity has assessed the impact on the financial entity’s digital operational resilience
+      and financial soundness of a possible failure of a subcontractor that provides ICT services that
+      support critical or important functions or a material part thereof;
+
+
+      (h) the financial entity has assessed the risks associated with the location of the potential subcontractors
+      in relation to the ICT services that support critical or important functions or a material part
+      thereof provided by the ICT third-party service provider;
+
+
+      (i) the financial entity has assessed the ICT concentration risks at entity level in accordance
+      with Article 29 of Regulation (EU) 2022/2554;
+
+
+      (j) the financial entity has assessed whether there are any obstacles to the exercise of audit,
+      inspection and access rights by the competent authorities, resolution authorities, or the financial
+      entity, including persons appointed by them.
+
+
+      2. Financial entities that use ICT third-party service providers that subcontract ICT services that
+      support critical or important functions or material parts thereof shall periodically carry out the
+      risk assessment referred to in paragraph 1, points (f) to (j), against possible changes in their
+      business environment, including against changes in the supported business functions, in risk assessments
+      including ICT threats, ICT concentration risks, and geopolitical risks.
+
+
+      3. Reliance on the results of the risk assessment carried out by their ICT third-party service providers
+      on their subcontractors in complying with the obligations set out in this article shall not limit
+      the final responsibility of financial entities to comply with their legal and regulatory obligations
+      under Regulation (EU) 2022/2554.'
+    section: Artículo 3
+    source_sha256: 08eeb6b4af629c07ac4df460a218ee45e4d07525945243bc4f7c5b3a43f7aee8
+- id: art.4
+  title_es: Condiciones en las que pueden subcontratarse servicios de TIC que sustenten funciones esenciales
+    o importantes, o partes sustanciales de ellas · artículo 4
+  title_en: Conditions under which ICT services that support critical or important functions or a material
+    part thereof may be subcontracted · Article 4
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_4
+  attributes:
+    official_text_es: '1. En el acuerdo contractual celebrado entre la entidad financiera y el proveedor
+      tercero de servicios de TIC se determinará qué servicios de TIC que sustenten funciones esenciales
+      o importantes, o partes sustanciales de ellas, pueden ser objeto de subcontratación y en qué condiciones.
+      En dicho contrato se especificará:
+
+
+      a) que el proveedor tercero de servicios de TIC es responsable de los servicios prestados por los
+      subcontratistas;
+
+
+      b) que el proveedor tercero de servicios de TIC está obligado a supervisar todos los servicios de
+      TIC subcontratados que sustenten funciones esenciales o importantes, o partes sustanciales de ellas,
+      a fin de garantizar el cumplimiento continuado de sus obligaciones contractuales con la entidad
+      financiera;
+
+
+      c) las obligaciones de seguimiento y notificación del proveedor tercero de servicios de TIC con
+      respecto a la entidad financiera en relación con los subcontratistas que presten servicios de TIC
+      que sustenten funciones esenciales o importantes, o partes sustanciales de ellas;
+
+
+      d) que el proveedor tercero de servicios de TIC debe evaluar todos los riesgos asociados a la ubicación
+      de los subcontratistas actuales o potenciales que presten servicios de TIC que sustenten funciones
+      esenciales o importantes, o partes sustanciales de ellas, a su sociedad matriz y a la ubicación
+      desde la que se presta el servicio de TIC de que se trate;
+
+
+      e) la ubicación de los datos tratados o almacenados por el subcontratista, cuando proceda;
+
+
+      f) que el proveedor tercero de servicios de TIC debe especificar en el contrato que formalice con
+      sus subcontratistas las obligaciones de seguimiento y notificación de dicho subcontratista con respecto
+      al proveedor tercero de servicios de TIC y, cuando así se acuerde, con la entidad financiera;
+
+
+      g) que el proveedor tercero de servicios de TIC debe garantizar la continuidad de los servicios
+      de TIC que sustenten funciones esenciales o importantes a lo largo de toda la cadena de subcontratistas
+      en caso de incumplimiento de las obligaciones contractuales por parte de un subcontratista de TIC;
+
+
+      h) que el acuerdo contractual entre el proveedor tercero de servicios de TIC y sus subcontratistas
+      contiene los requisitos relativos a los planes de contingencia empresarial a que se refiere el artículo
+      30, apartado 3, letra c), del Reglamento (UE) 2022/2554 y especifica los niveles de servicio que
+      deben cumplir los subcontratistas de TIC en relación con dichos planes;
+
+
+      i) que en el acuerdo contractual formalizado entre el proveedor tercero de servicios de TIC y sus
+      subcontratistas se especifican las normas de seguridad de las TIC y los requisitos de seguridad
+      adicionales a que se refiere el artículo 30, apartado 3, letra c), del Reglamento (UE) 2022/2554;
+
+
+      j) que el subcontratista debe conceder a la entidad financiera y a las autoridades competentes y
+      de resolución pertinentes los mismos derechos de acceso, inspección y auditoría a que se refiere
+      el artículo 30, apartado 3, letra e), del Reglamento (UE) 2022/2554;
+
+
+      k) que el proveedor tercero de servicios de TIC debe notificar a la entidad financiera cualquier
+      cambio significativo introducido en los acuerdos de subcontratación;
+
+
+      l) que la entidad financiera tiene derecho a rescindir el contrato con el proveedor tercero de servicios
+      de TIC cuando se cumplan las condiciones establecidas en el artículo 6 del presente Reglamento o
+      las condiciones establecidas en el artículo 28, apartado 7, del Reglamento (UE) 2022/2554.
+
+
+      2. Los cambios relativos a los acuerdos contractuales entre la entidad financiera y los proveedores
+      terceros de servicios de TIC que presten un servicio de TIC que sustente funciones esenciales o
+      importantes, o partes sustanciales de ellas, que sean necesarios para cumplir el presente Reglamento
+      se aplicarán de manera oportuna y tan pronto como sea posible. La entidad financiera documentará
+      el calendario previsto para la aplicación.'
+    official_text_en: '1. The contractual arrangement concluded between the financial entity and the ICT
+      third-party service provider shall identify which ICT services that support critical or important
+      functions or material parts thereof are eligible for subcontracting and under which conditions.
+      That contract shall specify:
+
+
+      (a) that the ICT third-party service provider is responsible for the provision of the services provided
+      by the subcontractors;
+
+
+      (b) that the ICT third-party service provider is required to monitor all subcontracted ICT services
+      that support critical or important functions or material parts thereof to ensure that its contractual
+      obligations with the financial entity are continuously met;
+
+
+      (c) the monitoring and reporting obligations of the ICT third-party service provider towards the
+      financial entity regarding subcontractors that provide ICT services that support critical or important
+      functions or material parts thereof;
+
+
+      (d) that the ICT third-party service provider is to assess all risks associated with the location
+      of the current or potential subcontractors that provide ICT service that support critical or important
+      functions or material parts thereof, and their parent company and with the location where the ICT
+      service concerned is provided from;
+
+
+      (e) the location of data processed or stored by the subcontractor, where relevant;
+
+
+      (f) that the ICT third-party service provider is to specify in its contract with its subcontractors
+      the monitoring and reporting obligations of that subcontractor towards the ICT third-party service
+      provider, and where agreed, towards the financial entity;
+
+
+      (g) that the ICT third-party service provider is to ensure the continuity of the ICT services that
+      support critical or important functions throughout the chain of subcontractors in case of failure
+      by an ICT subcontractor to meet its contractual obligations;
+
+
+      (h) that the contractual arrangement between the ICT third-party service provider and its subcontractors
+      contains the requirements on business contingency plans referred to in Article 30(3), point (c),
+      of Regulation (EU) 2022/2554 and specifies the service levels to be met by the ICT subcontractors
+      in relation to those plans;
+
+
+      (i) that the contractual arrangement between the ICT third-party service provider and its subcontractors
+      specifies the ICT security standards and any additional security requirements referred to in Article
+      30(3), point (c), of Regulation (EU) 2022/2554;
+
+
+      (j) that the subcontractor is to grant to the financial entity and relevant competent and resolution
+      authorities the same rights of access, inspection, and audit as those referred to in Article 30(3),
+      point (e), of Regulation (EU) 2022/2554;
+
+
+      (k) that the ICT third-party service provider is to notify the financial entity of any material
+      change to subcontracting arrangements;
+
+
+      (l) that the financial entity has the right to terminate the contract with the ICT third-party service
+      provider when the conditions laid down in either Article 6 of this Regulation or the conditions
+      laid down in Article 28(7) of Regulation (EU) 2022/2554 have been fulfilled.
+
+
+      2. Changes relative to contractual agreements between the financial entity and ICT third-party service
+      providers that provide an ICT service supporting critical or important functions or material parts
+      thereof, made necessary to comply with this Regulation, shall be implemented in a timely manner
+      and as soon as it is possible. The financial entity shall document the planned timeline for the
+      implementation.'
+    section: Artículo 4
+    source_sha256: 1c48a4d00cd86d0cf38704be1f6ceada97bd2f2a562f77d007b1f294b49e92ed
+- id: art.5
+  title_es: Cambios significativos en los acuerdos de subcontratación de servicios de TIC que sustenten
+    funciones esenciales o importantes, o partes sustanciales de ellas · artículo 5
+  title_en: Material changes to subcontracting arrangements of ICT services that support critical or important
+    functions or material parts thereof · Article 5
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_5
+  attributes:
+    official_text_es: '1. El acuerdo contractual dispondrá que el proveedor tercero de servicios de TIC
+      informará a la entidad financiera de cualquier cambio sustancial previsto en sus acuerdos de subcontratación
+      con tiempo suficiente para que la entidad financiera pueda evaluar:
+
+
+      a) las repercusiones de dichos cambios en los riesgos a los que está o pueda estar expuesta;
+
+
+      b) si dichos cambios sustanciales pueden afectar a la capacidad del proveedor tercero de servicios
+      de TIC para cumplir sus obligaciones contractuales con la entidad financiera.
+
+
+      2. El acuerdo contractual incluirá un plazo de notificación razonable para que la entidad financiera
+      apruebe los cambios o se oponga a ellos.
+
+
+      3. El proveedor tercero de servicios de TIC solo aplicará los cambios sustanciales en sus acuerdos
+      de subcontratación una vez que la entidad financiera haya aprobado los cambios o no se haya opuesto
+      a ellos al término del plazo de notificación.
+
+
+      4. Cuando la entidad financiera considere que los cambios sustanciales a que se refiere el apartado
+      1 superan su tolerancia al riesgo, antes de que finalice el plazo de notificación:
+
+
+      a) informará de ello al proveedor tercero de servicios de TIC;
+
+
+      b) se opondrá a los cambios y solicitará modificaciones a dichos cambios antes de que se apliquen.'
+    official_text_en: '1. The contractual arrangement shall provide that the ICT third-party service provider
+      shall inform the financial entity about any intended material changes to its subcontracting arrangements
+      well in time to enable the financial entity to assess:
+
+
+      (a) the impact on the risks it is or might be exposed to;
+
+
+      (b) whether such material changes might affect the ability of the ICT third-party service provider
+      to meet its contractual obligations vis-a-vis the financial entity.
+
+
+      2. The contractual arrangement shall contain a reasonable notice period by which the financial entity
+      is to approve or object to the changes.
+
+
+      3. The ICT third-party service provider shall only implement the material changes to its subcontracting
+      arrangements after the financial entity has either approved or not objected to the changes by the
+      end of the notice period.
+
+
+      4. Where the financial entity is of the opinion that the material changes referred to in paragraph
+      1 exceed the financial entity’s risk tolerance, the financial entity shall, before the end of the
+      notice period:
+
+
+      (a) inform the ICT third-party service provider thereof;
+
+
+      (b) object to the changes and request modifications to those changes before they are implemented.'
+    section: Artículo 5
+    source_sha256: 8c1f9a9641201e9fd365416d24a42d48ca3335789b6f05baa9f9ccf6fa0a12a3
+- id: art.6
+  title_es: Terminación del contrato entre la entidad financiera y el proveedor tercero de servicios de
+    TIC · artículo 6
+  title_en: Termination of the contract between the financial entity and the ICT third-party service provider
+    · Article 6
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_6
+  attributes:
+    official_text_es: 'La entidad financiera tendrá derecho a establecer en el acuerdo contractual que
+      celebre con el proveedor tercero de servicios de TIC que debe ponerse fin al acuerdo contractual
+      cuando concurra alguna de las situaciones siguientes:
+
+
+      a) que la entidad financiera se haya opuesto a la introducción de cambios sustanciales en los acuerdos
+      de subcontratación que sustenten funciones esenciales o importantes y haya solicitado modificar
+      dichos acuerdos, pero el proveedor tercero de servicios de TIC haya aplicado, no obstante, tales
+      cambios sustanciales;
+
+
+      b) que el proveedor tercero de servicios de TIC haya introducido cambios sustanciales en los acuerdos
+      de subcontratación que sustenten funciones esenciales o importantes, o partes sustanciales de ellas,
+      antes de que finalice el plazo de notificación sin la aprobación de la entidad financiera;
+
+
+      c) que el proveedor tercero de servicios de TIC subcontrate un servicio de TIC que sustente una
+      función esencial o importante, o partes sustanciales de ellas, que no esté expresamente permitido
+      subcontratar en virtud del contrato formalizado entre la entidad financiera y el proveedor tercero
+      de servicios de TIC.'
+    official_text_en: 'The financial entity shall have the right to provide in the contractual arrangement
+      with the ICT third-party service provider that the contractual arrangement is to terminate in each
+      of the following cases:
+
+
+      (a) the financial entity has objected to material changes to the subcontracting arrangements supporting
+      critical or important functions and requested for modifications to those arrangements, but the ICT
+      third-party service provider has nevertheless implemented those material changes;
+
+
+      (b) the ICT third-party service provider has implemented material changes to subcontracting arrangements
+      supporting critical or important functions or material parts thereof before the end of the notice
+      period without approval by the financial entity;
+
+
+      (c) the ICT third-party service provider subcontracts an ICT service that supports a critical or
+      important function or material part thereof not explicitly permitted to be subcontracted by the
+      contract between the financial entity and the ICT third-party service provider.'
+    section: Artículo 6
+    source_sha256: fb861adf41fcb5e6481fcc897b7baa9a9597f0cc8daba66ef30874e745665b8b

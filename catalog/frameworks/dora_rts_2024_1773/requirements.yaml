@@ -1,0 +1,916 @@
+requirements:
+- id: art.1
+  title_es: Perfil de riesgo general y complejidad · artículo 1
+  title_en: Overall risk profile and complexity · Article 1
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_1
+  attributes:
+    official_text_es: 'La política sobre el uso de servicios de TIC que sustenten funciones esenciales
+      o importantes prestados por proveedores terceros de servicios de TIC (en lo sucesivo, «política»)
+      tendrá en cuenta el tamaño y el perfil de riesgo general de la entidad financiera, así como la naturaleza,
+      la escala y los elementos que suponen un aumento o una disminución de la complejidad de sus servicios,
+      actividades y operaciones, en particular los elementos relacionados con:
+
+
+      a) el tipo de servicios de TIC incluidos en el acuerdo contractual sobre el uso de servicios de
+      TIC que sustenten funciones esenciales o importantes prestados por proveedores terceros de servicios
+      de TIC (en lo sucesivo, «acuerdo contractual») entre la entidad financiera y el proveedor tercero
+      de servicios de TIC;
+
+
+      b) la ubicación del proveedor tercero de servicios de TIC o la ubicación de su empresa matriz;
+
+
+      c) si los servicios de TIC que sustenten funciones esenciales o importantes son prestados por un
+      proveedor tercero de servicios de TIC ubicado en un Estado miembro o en un tercer país, teniendo
+      también en cuenta la ubicación desde la que se prestan los servicios de TIC y la ubicación en la
+      que se tratan y almacenan los datos;
+
+
+      d) la naturaleza de los datos compartidos con el proveedor tercero de servicios de TIC;
+
+
+      e) si el proveedor tercero de servicios de TIC forma parte del mismo grupo que la entidad financiera
+      a la que se prestan los servicios;
+
+
+      f) el recurso a proveedores terceros de servicios de TIC que estén autorizados, registrados o sujetos
+      a vigilancia o supervisión por una autoridad competente de un Estado miembro o sujetos al marco
+      de supervisión con arreglo al capítulo V, sección II, del Reglamento (UE) 2022/2554, y el recurso
+      a proveedores terceros de servicios de TIC que no lo estén;
+
+
+      g) el recurso a proveedores terceros de servicios de TIC que estén autorizados, registrados o sujetos
+      a vigilancia o supervisión por una autoridad de supervisión de un tercer país, y el recurso a proveedores
+      terceros de servicios de TIC que no lo estén;
+
+
+      h) si la prestación de servicios de TIC que sustenten funciones esenciales o importantes se concentra
+      en un único proveedor tercero de servicios de TIC o en un pequeño número de dichos proveedores de
+      servicios;
+
+
+      i) la transferibilidad de los servicios de TIC que sustenten funciones esenciales o importantes
+      a otro proveedor tercero de servicios de TIC, también como resultado de especificidades tecnológicas;
+
+
+      j) la repercusión que pueden tener las perturbaciones en la prestación de los servicios de TIC que
+      sustenten funciones esenciales o importantes en la continuidad de las actividades de la entidad
+      financiera y en la disponibilidad de sus servicios.'
+    official_text_en: 'The policy on the use of ICT services supporting critical or important functions
+      provided by ICT third-party service providers (the ‘policy’) shall take into account the size and
+      the overall risk profile of the financial entity, and the nature, scale and elements of increased
+      or reduced complexity of its services, activities and operations, including elements relating to:
+
+
+      (a) the type of ICT services included in the contractual arrangement on the use of ICT services
+      supporting critical or important functions provided by ICT third-party service providers (the ‘contractual
+      arrangement’) between the financial entity and the ICT third-party service provider;
+
+
+      (b) the location of the ICT third-party service provider or the location of its parent company;
+
+
+      (c) whether the ICT services supporting critical or important functions are provided by an ICT third-party
+      service provider located within a Member State or in a third country, also considering the location
+      from where the ICT services are provided and the location where the data is processed and stored;
+
+
+      (d) the nature of the data shared with the ICT third-party service provider;
+
+
+      (e) whether the ICT third-party service provider is part of the same group as the financial entity
+      to which the services are provided;
+
+
+      (f) the use of ICT third-party service providers that are authorised, registered or subject to supervision
+      or oversight by a competent authority in a Member State or subject to the oversight framework under
+      Chapter V, Section II, of Regulation (EU) 2022/2554, and the use of ICT third-party service providers
+      that are not;
+
+
+      (g) the use of ICT third-party service providers that are authorised, registered or subject to supervision
+      or oversight by a supervisory authority in a third country, and the use of ICT third-party service
+      providers that are not;
+
+
+      (h) whether the provision of ICT services supporting critical or important functions are concentrated
+      to a single ICT third-party service provider or a small number of such service providers;
+
+
+      (i) the transferability of the ICT services supporting critical or important functions to another
+      ICT third-party service provider, including as a result of technology specificities;
+
+
+      (j) the potential impact of disruptions in the provision of the ICT services supporting critical
+      or important functions on the continuity of the financial entity’s activities and on the availability
+      of its services.'
+    section: Artículo 1
+    source_sha256: 6e50ea43ec60eb3a863c3aa8e99f4335b6eee14f12d3b851152c528871a59d09
+- id: art.2
+  title_es: Aplicación a nivel de grupo · artículo 2
+  title_en: Group application · Article 2
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_2
+  attributes:
+    official_text_es: Cuando el presente Reglamento se aplique de forma subconsolidada o consolidada,
+      la sociedad matriz responsable de proporcionar los estados financieros consolidados o subconsolidados
+      del grupo velará por que la política se aplique de manera consistente en todas las entidades financieras
+      que formen parte del grupo y sea adecuada para la aplicación efectiva del presente Reglamento a
+      todos los niveles pertinentes del grupo.
+    official_text_en: Where this Regulation applies on a sub-consolidated or consolidated basis, the parent
+      undertaking that is responsible for providing the consolidated or sub-consolidated financial statements
+      for the group shall ensure that the policy is implemented consistently in all financial entities
+      that are part of the group and is adequate for the effective application of this Regulation at all
+      relevant levels of the group.
+    section: Artículo 2
+    source_sha256: 710129fb2486a4c0d4a888f91f3f73b554a69cdf500275d6ada0c9d5ecb334fd
+- id: art.3
+  title_es: Mecanismos de gobernanza · artículo 3
+  title_en: Governance arrangements · Article 3
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_3
+  attributes:
+    official_text_es: '1. El órgano de dirección revisará la política al menos una vez al año y la actualizará
+      cuando sea necesario. Los cambios introducidos en la política se aplicarán oportunamente y tan pronto
+      como sea posible en el marco de los acuerdos contractuales pertinentes. La entidad financiera documentará
+      el calendario previsto para la aplicación.
+
+
+      2. La política establecerá una metodología para determinar qué servicios de TIC sustentan funciones
+      esenciales o importantes, o hará referencia a ella. La política también especificará cuándo debe
+      llevarse a cabo y revisarse esta evaluación.
+
+
+      3. La política asignará claramente las responsabilidades internas relativas a la aprobación, la
+      gestión, el control y la documentación de los acuerdos contractuales pertinentes y garantizará que
+      se mantengan en la entidad financiera las capacidades, la experiencia y los conocimientos adecuados
+      para supervisar de forma efectiva los acuerdos contractuales pertinentes, incluidos los servicios
+      de TIC prestados en virtud de dichos acuerdos.
+
+
+      4. Sin perjuicio de la responsabilidad final de la entidad financiera de supervisar de forma efectiva
+      los acuerdos contractuales pertinentes, la política exigirá que se evalúe si el proveedor tercero
+      de servicios de TIC dispone de recursos suficientes para garantizar que la entidad financiera cumpla
+      todos sus requisitos legales y reglamentarios en relación con los servicios de TIC que sustenten
+      funciones esenciales o importantes que se prestan.
+
+
+      5. La política determinará claramente el cargo o el miembro de la alta dirección responsable de
+      supervisar los acuerdos contractuales pertinentes. La política especificará el modo en que dicho
+      cargo o miembro de la alta dirección cooperará con las funciones de control, a menos que forme parte
+      de estas, y establecerá los canales para informar al órgano de dirección, así como la naturaleza
+      de la información que debe comunicarse y los documentos que deben facilitarse. También establecerá
+      la frecuencia de dicha información.
+
+
+      6. La política garantizará que los acuerdos contractuales sean compatibles con lo siguiente:
+
+
+      a) el marco de gestión del riesgo relacionado con las TIC a que se refiere el artículo 6 del Reglamento
+      (UE) 2022/2554;
+
+
+      b) la política de seguridad de la información a que se refiere el artículo 9, apartado 4, del Reglamento
+      (UE) 2022/2554;
+
+
+      c) la política de continuidad de la actividad en materia de TIC a que se refiere el artículo 11
+      del Reglamento (UE) 2022/2554;
+
+
+      d) los requisitos en materia de notificación de incidentes establecidos en el artículo 19 del Reglamento
+      (UE) 2022/2554.
+
+
+      7. La política exigirá que los servicios de TIC que sustenten funciones esenciales o importantes
+      prestados por proveedores terceros de servicios de TIC sean objeto de una revisión independiente
+      y se incluyan en el plan de auditoría.
+
+
+      8. La política especificará explícitamente que los acuerdos contractuales:
+
+
+      a) no eximen a la entidad financiera ni a su órgano de dirección de sus obligaciones reglamentarias
+      ni de sus responsabilidades frente a sus clientes;
+
+
+      b) no deben impedir la supervisión efectiva de una entidad financiera y no deben contravenir ninguna
+      restricción sobre servicios y actividades impuesta por el supervisor;
+
+
+      c) deben exigir que los proveedores terceros de servicios de TIC cooperen con las autoridades competentes;
+
+
+      d) deben exigir que la entidad financiera, sus auditores y las autoridades competentes tengan acceso
+      efectivo a los datos y locales relacionados con el uso de servicios de TIC que sustenten funciones
+      esenciales o importantes.'
+    official_text_en: '1. The management body shall review the policy at least once a year and update
+      it where necessary. Changes made to the policy shall be implemented in a timely manner and as soon
+      as it is possible within the relevant contractual arrangements. The financial entity shall document
+      the planned timeline for the implementation.
+
+
+      2. The policy shall establish or refer to a methodology for determining which ICT services support
+      critical or important functions. The policy shall also specify when this assessment is to be conducted
+      and reviewed.
+
+
+      3. The policy shall clearly assign the internal responsibilities for the approval, management, control,
+      and documentation of relevant contractual arrangements and shall ensure that appropriate skills,
+      experience and knowledge are maintained within the financial entity to effectively oversee the relevant
+      contractual arrangements, including the ICT services provided under those arrangements.
+
+
+      4. Without prejudice to the final responsibility of the financial entity to effectively oversee
+      relevant contractual arrangements, the policy shall require that the ICT third party service provider
+      is assessed to have sufficient resources to ensure that the financial entity complies with all its
+      legal and regulatory requirements regarding the ICT services supporting critical or important functions
+      that are provided.
+
+
+      5. The policy shall clearly identify the role or member of senior management responsible for monitoring
+      the relevant contractual arrangements. The policy shall specify how that role or member of senior
+      management shall cooperate with the control functions, unless it is part of it, and shall set out
+      the reporting lines to the management body, including the nature of the information to report and
+      the documents to provide. It shall also set out the frequency of such reporting.
+
+
+      6. The policy shall ensure that the contractual arrangements are consistent with the following:
+
+
+      (a) the ICT risk management framework referred to in Article 6 of Regulation (EU) 2022/2554;
+
+
+      (b) the information security policy referred to in Article 9(4) of Regulation (EU) 2022/2554;
+
+
+      (c) the ICT business continuity policy referred to in Article 11 of Regulation (EU) 2022/2554;
+
+
+      (d) the requirements on incident reporting set out in Article 19 of Regulation (EU) 2022/2554.
+
+
+      7. The policy shall require that ICT services supporting critical or important functions provided
+      by ICT third party service providers are subject to independent review and are included in the audit
+      plan.
+
+
+      8. The policy shall explicitly specify that the contractual arrangements:
+
+
+      (a) do not relieve the financial entity and its management body of its regulatory obligations and
+      its responsibilities to its clients;
+
+
+      (b) are not to prevent effective supervision of a financial entity and are not to contravene any
+      supervisory restrictions on services and activities;
+
+
+      (c) are to require that the ICT third party service providers cooperate with the competent authorities;
+
+
+      (d) are to require that the financial entity, its auditors, and competent authorities have effective
+      access to data and premises relating to the use of ICT services supporting critical or important
+      functions.'
+    section: Artículo 3
+    source_sha256: 8abe331c8798c5398103d7fe296ff9241f25c5f9ea0fb5726b1104174c7bfec8
+- id: art.4
+  title_es: Principales fases del ciclo de vida para la adopción y la aplicación de los acuerdos contractuales
+    · artículo 4
+  title_en: Main phases of the life cycle for the adoption and use of contractual arrangements · Article
+    4
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_4
+  attributes:
+    official_text_es: 'La política especificará los requisitos, incluidas las normas, las responsabilidades
+      y los procesos, para cada una de las fases principales del ciclo de vida del acuerdo contractual,
+      que abarcarán, como mínimo, lo siguiente:
+
+
+      a) las responsabilidades del órgano de dirección, incluida su participación, según proceda, en el
+      proceso de toma de decisiones sobre el uso de servicios de TIC que sustenten funciones esenciales
+      o importantes prestados por proveedores terceros de servicios de TIC;
+
+
+      b) la planificación de los acuerdos contractuales, incluida la evaluación de riesgos y la diligencia
+      debida establecidas en los artículos 5 y 6, así como el proceso de aprobación de cambios nuevos
+      o significativos en los acuerdos contractuales establecido en el artículo 8, apartado 4;
+
+
+      c) la participación de unidades operativas, controles internos y otras unidades pertinentes en relación
+      con los acuerdos contractuales;
+
+
+      d) la aplicación, el seguimiento y la gestión de los acuerdos contractuales a que se refieren los
+      artículos 7, 8 y 9, también a nivel consolidado y subconsolidado, cuando proceda;
+
+
+      e) la documentación y la conservación de registros, teniendo en cuenta los requisitos relativos
+      al registro de información establecidos en el artículo 28, apartado 3, del Reglamento (UE) 2022/2554;
+
+
+      f) las estrategias de salida y los procesos de extinción establecidos en el artículo 10.'
+    official_text_en: 'The policy shall specify the requirements, including the rules, the responsibilities
+      and the processes, for each main phase of the lifecycle of the contractual arrangement, covering
+      at least the following:
+
+
+      (a) the responsibilities of the management body, including its involvement, as appropriate, in the
+      decision-making process on the use of ICT services supporting critical or important functions provided
+      by ICT third-party service providers;
+
+
+      (b) the planning of contractual arrangements, including the risk assessment, the due diligence as
+      set out in Articles 5 and 6 and the approval process regarding new or material changes to contractual
+      arrangements as set out in Article 8(4);
+
+
+      (c) the involvement of business units, internal controls and other relevant units in respect of
+      contractual arrangements;
+
+
+      (d) the implementation, monitoring and management of contractual arrangements as referred to in
+      Articles 7, 8 and 9, including at consolidated and sub-consolidated level, where applicable;
+
+
+      (e) the documentation and record-keeping, taking into account the requirements with regard to the
+      register of information laid down in Article 28(3) of Regulation (EU) 2022/2554;
+
+
+      (f) the exit strategies and termination processes as set out in Article 10.'
+    section: Artículo 4
+    source_sha256: 4179c58ffe0ccb21c565b52d5ae443012e39e7735668dc7e9051d1f9000aba7d
+- id: art.5
+  title_es: Evaluación de riesgos ex ante · artículo 5
+  title_en: Ex-ante risk assessment · Article 5
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_5
+  attributes:
+    official_text_es: '1. La política exigirá que se definan las necesidades empresariales de la entidad
+      financiera antes de la celebración de un acuerdo contractual.
+
+
+      2. La política exigirá que se lleve a cabo una evaluación de riesgos a nivel de la entidad financiera
+      y, cuando proceda, a nivel consolidado y subconsolidado antes de la celebración de un acuerdo contractual.
+
+
+      La evaluación de riesgos tendrá en cuenta todos los requisitos pertinentes establecidos en el Reglamento
+      (UE) 2022/2554 y en la legislación sectorial de la Unión aplicable. Tendrá en cuenta, en particular,
+      los efectos para la entidad financiera derivados de la prestación de servicios de TIC que sustenten
+      funciones esenciales o importantes por parte de proveedores terceros de servicios de TIC, así como
+      todos los riesgos que plantee la prestación de dichos servicios de TIC que sustenten funciones esenciales
+      o importantes por parte de proveedores terceros de servicios de TIC, en particular los siguientes:
+
+
+      a) los riesgos operativos;
+
+
+      b) los riesgos jurídicos;
+
+
+      c) los riesgos relacionados con las TIC;
+
+
+      d) los riesgos de reputación;
+
+
+      e) los riesgos relacionados con la protección de datos confidenciales o personales;
+
+
+      f) los riesgos relacionados con la disponibilidad de datos;
+
+
+      g) los riesgos relacionados con la ubicación en la que se tratan y almacenan los datos;
+
+
+      h) los riesgos relacionados con la ubicación del proveedor tercero de servicios de TIC;
+
+
+      i) los riesgos de concentración de TIC a nivel de la entidad.'
+    official_text_en: '1. The policy shall require that the business needs of the financial entity are
+      defined before a contractual arrangement is concluded.
+
+
+      2. The policy shall require that a risk assessment is conducted at financial entity level and, where
+      applicable, at consolidated and sub-consolidated level before a contractual arrangement is concluded.
+
+
+      The risk assessment shall take into account all the relevant requirements laid down in Regulation
+      (EU) 2022/2554 and applicable sectoral Union legislation. It shall consider, in particular, the
+      impact of the provision of ICT services supporting critical or important functions by ICT third-party
+      service providers on the financial entity and all the risks posed by the provision of those ICT
+      services supporting critical or important functions by ICT third-party service providers, including
+      the following:
+
+
+      (a) operational risks;
+
+
+      (b) legal risks;
+
+
+      (c) ICT risks;
+
+
+      (d) reputational risks;
+
+
+      (e) risks linked to the protection of confidential or personal data;
+
+
+      (f) risks linked to the availability of data;
+
+
+      (g) risks linked to the location where the data is processed and stored;
+
+
+      (h) risks linked to the location of the ICT third-party service provider;
+
+
+      (i) ICT concentration risks at entity level.'
+    section: Artículo 5
+    source_sha256: 5a2b6d51d1813a39993fcd9816c3134317f2ff670b5ec6fbeb02ae2a9c7b7920
+- id: art.6
+  title_es: Diligencia debida · artículo 6
+  title_en: Due diligence · Article 6
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_6
+  attributes:
+    official_text_es: '1. La política establecerá un proceso adecuado y proporcionado para la selección
+      y evaluación de los posibles proveedores terceros de servicios de TIC, teniendo en cuenta si estos
+      son o no proveedores intragrupo de servicios de TIC, y exigirá que la entidad financiera evalúe,
+      antes de celebrar un acuerdo contractual, si el proveedor tercero de servicios de TIC:
+
+
+      a) cuenta con la reputación empresarial, las capacidades y los conocimientos especializados suficientes
+      y los recursos financieros, humanos y técnicos adecuados, los estándares en materia de seguridad
+      de la información, la estructura organizativa adecuada, la gestión del riesgo y los controles internos
+      y, cuando proceda, las autorizaciones o registros necesarios para prestar los servicios de TIC que
+      sustenten funciones esenciales o importantes de manera fiable y profesional;
+
+
+      b) tiene capacidad para seguir los avances tecnológicos pertinentes y determinar las prácticas punteras
+      en materia de seguridad de las TIC y aplicarlas cuando proceda con el fin de disponer de un marco
+      de resiliencia operativa digital efectivo y sólido;
+
+
+      c) recurre o tiene la intención de recurrir a subcontratistas de TIC para prestar los servicios
+      de TIC que sustenten funciones esenciales o importantes o partes sustanciales de dichos servicios;
+
+
+      d) está ubicado o procesa o almacena los datos en un tercer país y, en tal caso, si ello afecta
+      a la magnitud de riesgos operativos o de reputación o al riesgo de verse afectado por medidas restrictivas,
+      como embargos y sanciones, que puedan afectar a su capacidad para prestar los servicios de TIC o
+      a la capacidad de la entidad financiera para recibir dichos servicios de TIC;
+
+
+      e) acepta los acuerdos contractuales que garanticen la posibilidad de que la propia entidad financiera,
+      terceros designados y las autoridades competentes puedan llevar a cabo auditorías de dicho proveedor
+      tercero de servicios de TIC, también in situ;
+
+
+      f) actúa de manera ética y socialmente responsable, respeta los derechos humanos y los derechos
+      de la infancia, incluida la prohibición del trabajo infantil, respeta los principios aplicables
+      en materia de protección del medio ambiente y garantiza unas condiciones de trabajo adecuadas.
+
+
+      2. La política especificará el nivel de garantía requerido respecto a la eficacia del marco de gestión
+      del riesgo de los proveedores terceros de servicios de TIC para los servicios de TIC que sustenten
+      funciones esenciales o importantes que haya de prestar un proveedor tercero de servicios de TIC.
+      La política exigirá que en el proceso de diligencia debida se contemple una evaluación de la existencia
+      de medidas de reducción del riesgo y de continuidad de las actividades, así como de la manera en
+      que se garantiza su funcionamiento con respecto al proveedor tercero de servicios de TIC.
+
+
+      3. La política determinará el proceso de diligencia debida con vistas a la selección y evaluación
+      de los posibles proveedores terceros de servicios de TIC e indicará cuáles de los siguientes elementos
+      deben utilizarse para alcanzar el nivel de garantía requerido respecto del desempeño del proveedor
+      tercero de servicios de TIC:
+
+
+      a) auditorías o evaluaciones independientes realizadas por la propia entidad financiera o en su
+      nombre;
+
+
+      b) informes de auditoría independientes elaborados a petición del proveedor tercero de servicios
+      de TIC;
+
+
+      c) informes de auditoría elaborados por la función de auditoría interna del proveedor tercero de
+      servicios de TIC;
+
+
+      d) certificaciones adecuadas de terceros;
+
+
+      e) otras informaciones pertinentes de que disponga la entidad financiera o facilitadas por el proveedor
+      tercero de servicios de TIC.
+
+
+      4. Las entidades financieras garantizarán un nivel de garantía adecuado respecto del desempeño del
+      proveedor tercero de servicios de TIC, teniendo en cuenta los elementos enumerados en el apartado
+      3, letras a) a e). Cuando proceda, se utilizará más de un elemento de los enumerados en dichas letra
+      s).'
+    official_text_en: '1. The policy shall set out an appropriate and proportionate process for selecting
+      and assessing the prospective ICT third-party service providers taking into account whether or not
+      the ICT third party service provider is an intragroup ICT service provider, and shall require that
+      the financial entity assesses, before entering into a contractual arrangement, whether the ICT third-party
+      service provider:
+
+
+      (a) has the business reputation, sufficient abilities, expertise and adequate financial, human and
+      technical resources, information security standards, appropriate organisational structure, risk
+      management and internal controls and, if applicable, the required authorisations or registrations
+      to provide the ICT services supporting the critical or important function in a reliable and professional
+      manner;
+
+
+      (b) has the ability to monitor relevant technological developments and identify ICT security leading
+      practices and implement them where appropriate to have an effective and sound digital operational
+      resilience framework;
+
+
+      (c) uses or intends to use ICT sub-contractors to perform the ICT services supporting critical or
+      important functions or material parts thereof;
+
+
+      (d) is located, or processes or stores the data in a third country and, if this is the case, whether
+      this practice affects the level of operational or reputational risks or the risk of being affected
+      by restrictive measures, including embargos and sanctions, that may impact the ability of the ICT
+      third-party service provider to provide the ICT services or the financial entity to receive those
+      ICT services;
+
+
+      (e) consents to contractual arrangements that ensure that it is effectively possible to conduct
+      audits at the ICT third-party service provider, including onsite, by the financial entity itself,
+      appointed third parties, and competent authorities;
+
+
+      (f) acts in an ethical and socially responsible manner, respects human rights and children’s rights,
+      including the prohibition of child labour, respects applicable principles on environmental protection,
+      and ensures appropriate working conditions.
+
+
+      2. The policy shall specify the required level of assurance concerning the effectiveness of ICT
+      third-party service providers’ risk management framework for the ICT services supporting critical
+      or important functions to be provided by an ICT third-party service provider. The policy shall require
+      that the due diligence process includes an assessment of the existence of risk mitigation and business
+      continuity measures and of how their functioning within the ICT third-party service provider is
+      ensured.
+
+
+      3. The policy shall determine the due diligence process for selecting and assessing the prospective
+      ICT third-party service providers and shall indicate which of the following elements are to be used
+      for the required level of assurance on the ICT third-party service provider’s performance:
+
+
+      (a) audits or independent assessments performed by the financial entity itself or on its behalf;
+
+
+      (b) the use of independent audit reports made on request by the ICT third-party service provider;
+
+
+      (c) the use of audit reports made by the internal audit function of the ICT third-party service
+      provider;
+
+
+      (d) the use of appropriate third-party certifications;
+
+
+      (e) the use of other relevant information available to the financial entity or other information
+      provided by the ICT third-party service provider.
+
+
+      4. Financial entities shall ensure an appropriate level of assurance on the ICT third-party service
+      provider’s performance, taking into account the elements listed in paragraph 3, points (a) to (e).
+      Where appropriate, more than one element listed in those points shall be used.'
+    section: Artículo 6
+    source_sha256: 93ed065d08ff48cabbbacb2ab99a9fe9189edbf5a38af8cda6f0c72095df11fb
+- id: art.7
+  title_es: Conflictos de intereses · artículo 7
+  title_en: Conflicts of interest · Article 7
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_7
+  attributes:
+    official_text_es: '1. La política especificará las medidas adecuadas para detectar, prevenir y gestionar
+      los conflictos de intereses reales o potenciales que se deriven del recurso a proveedores terceros
+      de servicios de TIC que deban adoptarse antes de celebrar los acuerdos contractuales pertinentes
+      y establecerá un seguimiento continuo de dichos conflictos de intereses.
+
+
+      2. Cuando los proveedores intragrupo de servicios de TIC presten servicios de TIC que sustenten
+      funciones esenciales o importantes, la política especificará que las decisiones sobre las condiciones
+      de los servicios de TIC, incluidas las condiciones financieras, deben adoptarse de manera objetiva.'
+    official_text_en: '1. The policy shall specify the appropriate measures to identify, prevent and manage
+      actual or potential conflicts of interest arising from the use of ICT third-party service providers
+      that are to be taken before entering relevant contractual arrangements and shall provide for an
+      ongoing monitoring of such conflicts of interest.
+
+
+      2. Where ICT services supporting critical or important functions are provided by ICT intra-group
+      service providers, the policy shall specify that decisions on the conditions, including the financial
+      conditions, for the ICT services are to be taken objectively.'
+    section: Artículo 7
+    source_sha256: e933519289aff50cf118088a3f6e5eaaf3d3beb44217dea3a8a93f749f1d1937
+- id: art.8
+  title_es: Cláusulas contractuales · artículo 8
+  title_en: Contractual clauses · Article 8
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_8
+  attributes:
+    official_text_es: '1. La política especificará que el acuerdo contractual pertinente debe presentarse
+      por escrito e incluir todos los elementos mencionados en el artículo 30, apartados 2 y 3, del Reglamento
+      (UE) 2022/2554. La política también incluirá elementos relativos a los requisitos a que se refiere
+      el artículo 1, apartado 1, letra a), del Reglamento (UE) 2022/2554, así como otras normas de carácter
+      legislativo pertinentes del Derecho de la Unión y nacional, según proceda.
+
+
+      2. La política especificará que los acuerdos contractuales pertinentes deben incluir el derecho
+      de la entidad financiera a acceder a la información, a llevar a cabo inspecciones y auditorías y
+      a realizar pruebas de TIC. A tal efecto, la política exigirá que la entidad financiera utilice los
+      siguientes métodos, sin perjuicio de su responsabilidad final:
+
+
+      a) su propia auditoría interna o una auditoría realizada por un tercero designado;
+
+
+      b) cuando proceda, auditorías conjuntas y pruebas conjuntas de TIC, incluidas pruebas de penetración
+      guiadas por amenazas, organizadas conjuntamente con otras entidades financieras o empresas adjudicadoras
+      que utilicen servicios de TIC del mismo proveedor tercero de servicios de TIC y que sean realizadas
+      por dichas entidades financieras o empresas adjudicadoras o por un tercero designado por ellas;
+
+
+      c) cuando proceda, certificaciones de terceros;
+
+
+      d) cuando proceda, informes de auditoría interna o externa facilitados por el proveedor tercero
+      de servicios de TIC.
+
+
+      3. La entidad financiera no se basará de manera indefinida únicamente en las certificaciones a que
+      se refiere el apartado 2, letra c), ni en los informes de auditoría a que se refiere la letra d)
+      de dicho apartado. La política solo permitirá el uso de los métodos a que se refiere el apartado
+      2, letras c) y d), cuando la entidad financiera:
+
+
+      a) considere satisfactorio el plan de auditoría del proveedor tercero de servicios de TIC para los
+      acuerdos contractuales pertinentes;
+
+
+      b) garantice que las certificaciones o los informes de auditoría cubran los sistemas y controles
+      clave determinados por la entidad financiera y garantice el cumplimiento de los requisitos reglamentarios
+      pertinentes;
+
+
+      c) evalúe exhaustivamente el contenido de las certificaciones o de los informes de auditoría de
+      forma continua y verifica que los informes o certificaciones no estén obsoletos;
+
+
+      d) garantice que las futuras versiones de la certificación o del informe de auditoría abarquen los
+      sistemas y controles clave;
+
+
+      e) esté convencida de la aptitud de la parte certificadora o auditora;
+
+
+      f) tenga la convicción de que las certificaciones se han expedido y de que las auditorías se llevan
+      a cabo con arreglo a normas profesionales pertinentes ampliamente reconocidas e incluyen una prueba
+      de la eficacia operativa de los controles clave establecidos;
+
+
+      g) tenga el derecho contractual a solicitar, con una frecuencia razonable y legítima desde el punto
+      de vista de la gestión del riesgo, modificaciones del alcance de las certificaciones o informes
+      de auditoría ampliándolo a otros sistemas y controles pertinentes;
+
+
+      h) tenga el derecho contractual a realizar auditorías individuales y conjuntas discrecionales en
+      relación con los acuerdos contractuales y a ejecutar dichos derechos de acuerdo con la frecuencia
+      acordada.
+
+
+      4. La política garantizará que los cambios significativos en el acuerdo contractual se formalicen
+      en un documento escrito fechado y firmado por todas las partes y especificará el proceso de reconducción
+      de los acuerdos contractuales.'
+    official_text_en: '1. The policy shall specify that the relevant contractual arrangement are to be
+      in written form and are to include all the elements referred to in Article 30(2) and (3) of Regulation
+      (EU) 2022/2554. The policy shall also include elements regarding requirements referred to in Article
+      1(1), point (a), of Regulation (EU) 2022/2554, as well as other relevant Union and national law
+      as appropriate.
+
+
+      2. The policy shall specify that the relevant contractual arrangements are to include the right
+      for the financial entity to access information, to carry out inspections and audits, and to perform
+      tests on ICT. For that purpose, the policy shall require that the financial entity uses the following
+      methods, without prejudice to the ultimate responsibility of the financial entity:
+
+
+      (a) its own internal audit or an audit by an appointed third party;
+
+
+      (b) where appropriate, pooled audits and pooled ICT testing, including threat-led penetration testing,
+      that are organised jointly with other contracting financial entities or firms that use ICT services
+      of the same ICT third-party service provider and that are performed by those contracting financial
+      entities or firms or by a third party appointed by them;
+
+
+      (c) where appropriate, third-party certifications;
+
+
+      (d) where appropriate, internal or third-party audit reports made available by the ICT third-party
+      service provider.
+
+
+      3. The financial entity shall not over time rely solely on certifications referred to in paragraph
+      2, point (c), or audit reports referred to in point (d) of that paragraph. The policy shall only
+      permit the use of the methods referred to in paragraph 2, points (c) and (d), where the financial
+      entity:
+
+
+      (a) is satisfied with the audit plan of the ICT third-party service provider for the relevant contractual
+      arrangements;
+
+
+      (b) ensures that the scope of the certifications or audit reports cover the systems and key controls
+      identified by it and ensures compliance with relevant regulatory requirements;
+
+
+      (c) thoroughly assesses the content of the certifications or audit reports on an ongoing basis and
+      verifies that the reports or certifications are not obsolete;
+
+
+      (d) ensures that key systems and controls are covered in future versions of the certification or
+      audit report;
+
+
+      (e) is satisfied with the aptitude of the certifying or auditing party;
+
+
+      (f) is satisfied that the certifications are issued, and the audits are performed against widely
+      recognised relevant professional standards and include a test of the operational effectiveness of
+      the key controls in place;
+
+
+      (g) has the contractual right to request, with a frequency that is reasonable and legitimate from
+      a risk management perspective, modifications of the scope of the certifications or audit reports
+      to other relevant systems and controls;
+
+
+      (h) has the contractual right to perform individual and pooled audits at its discretion with regard
+      to the contractual arrangements and execute those rights in line with the agreed frequency.
+
+
+      4. The policy shall ensure that material changes to the contractual agreement are to be formalised
+      in a written document which is dated and signed by all parties and shall specify the renewal process
+      for the contractual arrangements.'
+    section: Artículo 8
+    source_sha256: 71e61e747e108c960d40bfeae515cdc1f08e20b7c8f2c048d7664a618f7d8b86
+- id: art.9
+  title_es: Seguimiento de los acuerdos contractuales · artículo 9
+  title_en: Monitoring of the contractual arrangements · Article 9
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_9
+  attributes:
+    official_text_es: '1. La política exigirá que los acuerdos contractuales especifiquen las medidas
+      e indicadores clave que deben permitir supervisar, de forma continua, el desempeño de los proveedores
+      terceros de servicios de TIC, incluidas las medidas de supervisión del cumplimiento de los requisitos
+      relativos a la confidencialidad, disponibilidad, integridad y autenticidad de los datos y la información,
+      y el cumplimiento por parte de los proveedores terceros de servicios de TIC de las políticas y procedimientos
+      pertinentes de la entidad financiera. La política también especificará las medidas aplicables cuando
+      no se cumplan los acuerdos de nivel de servicio, incluidas, en su caso, las sanciones contractuales.
+
+
+      2. La política especificará el modo en que la entidad financiera debe evaluar si los proveedores
+      terceros de servicios de TIC a los que se recurre para los servicios de TIC que sustenten funciones
+      esenciales o importantes cumplen normas de desempeño y calidad adecuadas en consonancia con el acuerdo
+      contractual y las políticas propias de la entidad financiera. La política garantizará, en particular,
+      lo siguiente:
+
+
+      a) que los proveedores terceros de servicios de TIC faciliten informes adecuados sobre sus actividades
+      y servicios a la entidad financiera, incluidos informes periódicos, informes de incidentes, informes
+      sobre la prestación de servicios, sobre la seguridad de las TIC y sobre las medidas y las pruebas
+      relacionadas con la continuidad de las actividades;
+
+
+      b) que el desempeño de los proveedores terceros de servicios de TIC se evalúe con indicadores clave
+      de desempeño, indicadores clave de control, auditorías, autocertificaciones y revisiones independientes
+      en consonancia con el marco de gestión del riesgo relacionado con las TIC de la entidad financiera;
+
+
+      c) que la entidad financiera reciba otras informaciones pertinentes facilitadas por los proveedores
+      terceros de servicios de TIC;
+
+
+      d) que se notifique a la entidad financiera, cuando proceda, los incidentes relacionados con las
+      TIC y los incidentes operativos o de seguridad relacionados con los pagos;
+
+
+      e) que se lleven a cabo una revisión y auditorías independientes que verifiquen el cumplimiento
+      de los requisitos y las políticas legales y reglamentarios.
+
+
+      3. La política especificará que debe documentarse la evaluación a que se refiere el apartado 2 y
+      que deben utilizarse sus resultados para actualizar la evaluación de riesgos de la entidad financiera
+      a que se refiere el artículo 6.
+
+
+      4. La política establecerá las medidas adecuadas que debe adoptar la entidad financiera si detecta
+      deficiencias en los proveedores terceros de servicios de TIC, incluidos los incidentes relacionados
+      con las TIC y los incidentes operativos o de seguridad relacionados con los pagos, en la prestación
+      de los servicios de TIC que sustenten funciones esenciales o importantes o en el cumplimiento de
+      acuerdos contractuales o requisitos legales. También especificará el modo en que debe supervisarse
+      la aplicación de dichas medidas a fin de garantizar su cumplimiento efectivo en un plazo definido,
+      teniendo en cuenta la importancia de las deficiencias.'
+    official_text_en: '1. The policy shall require that the contractual arrangements specify the measures
+      and key indicators to monitor, on an ongoing basis, the performance of ICT third party service providers,
+      including measures to monitor compliance with requirements regarding the confidentiality, availability,
+      integrity and authenticity of data and information, and the compliance of the ICT third-party service
+      providers with the financial entity’s relevant policies and procedures. The policy shall also specify
+      measures that apply when service level agreements are not met, including contractual penalties where
+      appropriate.
+
+
+      2. The policy shall specify how the financial entity is to assess whether the ICT third-party service
+      providers used for the ICT services supporting critical or important functions meet appropriate
+      performance and quality standards in line with the contractual arrangement and the financial entity’s
+      own policies. The policy shall, in particular, ensure the following:
+
+
+      (a) that the ICT third-party service providers provide appropriate reports on their activities and
+      services to the financial entity, including periodic reports, incidents reports, service delivery
+      reports, reports on ICT security and reports on business continuity measures and testing;
+
+
+      (b) that the performance of ICT third-party service providers is assessed with key performance indicators,
+      key control indicators, audits, self-certifications and independent reviews in line with the financial
+      entity’s ICT risk management framework;
+
+
+      (c) that the financial entity receives other relevant information from the ICT third-party service
+      providers;
+
+
+      (d) that the financial entity is notified, where appropriate, of ICT-related incidents and operational
+      or security payment-related incidents;
+
+
+      (e) that an independent review and audits verifying compliance with legal and regulatory requirements
+      and policies are performed.
+
+
+      3. The policy shall specify that the assessment referred to in paragraph 2 is to be documented and
+      its results to be used to update the financial entity’s risk assessment referred to in Article 6.
+
+
+      4. The policy shall establish the appropriate measures that the financial entity is to adopt if
+      it identifies shortcomings of the ICT third-party service providers, including ICT-related incidents
+      and operational or security payment related incidents, in the provision of the ICT services supporting
+      critical or important functions or in the compliance with contractual arrangements or legal requirements.
+      It shall also specify how the implementation of such measures is to be monitored in order to ensure
+      that they are effectively complied with within a defined timeframe, taking into account the materiality
+      of the shortcomings.'
+    section: Artículo 9
+    source_sha256: f0b735917ab628ee6bfadfffe2cda6a1d15643ff260abce772601093ea2b7983
+- id: art.10
+  title_es: Abandono y extinción de los acuerdos contractuales · artículo 10
+  title_en: Exit from and termination of the contractual arrangements · Article 10
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R1773#art_10
+  attributes:
+    official_text_es: 'La política establecerá la exigencia de documentar el plan de salida de cada acuerdo
+      contractual y de revisar y probar periódicamente dicho plan de salida documentado. Al establecer
+      el plan de salida, se tendrán en cuenta los siguientes elementos:
+
+
+      a) las interrupciones imprevistas y persistentes del servicio;
+
+
+      b) la prestación inadecuada de servicios o la falta de prestación de servicios;
+
+
+      c) la extinción imprevista del acuerdo contractual.
+
+
+      El plan de salida será realista y viable, se basará en escenarios verosímiles y en hipótesis razonables,
+      y tendrá un calendario de ejecución planificado compatible con las condiciones de salida y extinción
+      establecidas en los acuerdos contractuales.'
+    official_text_en: 'The policy shall contain requirements for a documented exit plan for each contractual
+      arrangement and for the periodic review and testing of the documented exit plan. When establishing
+      the exit plan, the following shall be taken into account:
+
+
+      (a) unforeseen and persistent service interruptions;
+
+
+      (b) inappropriate or failed service delivery;
+
+
+      (c) the unexpected termination of the contractual arrangement.
+
+
+      The exit plan shall be realistic, feasible, based on plausible scenarios and reasonable assumptions
+      and shall have a planned implementation schedule compatible with the exit and termination terms
+      established in the contractual arrangements.'
+    section: Artículo 10
+    source_sha256: 9549d451b8079c5998ccfec70315f224ba313d6611aedcb2241db5e68eafc431
