@@ -582,6 +582,9 @@
     "ownGuideNote": "Título y guía escritos por Atesta. No es el texto de la norma, que tiene derechos de autor: consúltalo en tu copia con licencia."
   },
   "evidence": {
+    "measure": "Evidencias de esta medida",
+    "control": "Control",
+    "shared": "Pertenecen al control «{control}», así que sirven también para las demás medidas que lo usan.",
     "show": "Ver evidencias",
     "hide": "Ocultar evidencias",
     "boundary": "Declaraciones, referencias y archivos aportados por el equipo. Atesta no valida su contenido ni aprueba el control.",
@@ -682,7 +685,7 @@
       "not_applicable": "No aplican"
     },
     "groupProgress": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}}",
-    "configurationAndEvidence": "Configuración, evidencias y revisión ({count, plural, one {# control} other {# controles}})",
+    "configurationAndEvidence": "Configuración y revisión ({count, plural, one {# control} other {# controles}})",
     "states": {
       "pending": "Pendiente",
       "implemented": "Implantada",

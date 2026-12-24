@@ -582,6 +582,9 @@
     "ownGuideNote": "Title and guide written by Atesta. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
+    "measure": "Evidence for this measure",
+    "control": "Control",
+    "shared": "They belong to the control “{control}”, so they also serve the other measures that use it.",
     "show": "View evidence",
     "hide": "Hide evidence",
     "boundary": "Statements, references and files provided by the team. Atesta does not validate their content or approve the control.",
@@ -682,7 +685,7 @@
       "not_applicable": "Do not apply"
     },
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
-    "configurationAndEvidence": "Configuration, evidence and review ({count, plural, one {# control} other {# controls}})",
+    "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
       "pending": "Pending",
       "implemented": "Implemented",

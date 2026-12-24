@@ -14,7 +14,7 @@ import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./ca
 import { ExpectedEvidence } from "./expected-evidence";
 import { CatalogReference as Reference } from "./catalog-reference";
 import { ControlReview } from "./control-review";
-import { ControlEvidence } from "./control-evidence";
+import { ControlEvidence, MeasureEvidence } from "./control-evidence";
 import { Icon } from "@atesta/ui/icons";
 import { MeasureSheet } from "./measure-sheet";
 import { NationalTransposition } from "./national-transposition";
@@ -177,6 +177,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
     }
     row.current.scrollIntoView({ block: "start" });
   }, [r.code]);
+  const [opened, setOpened] = useState(initiallyOpen);
   useEffect(() => { // its turn in the queue: open, in view and focused
     if (!assessing || !row.current) return;
     row.current.open = true;
@@ -186,12 +187,13 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
   // Recorded results explain the scan; with the register leading they sit with the configurations.
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;
-  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen }} ref={row}
+  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, onToggle: setOpened }} ref={row}
     state={<>{item ? <AssessmentBadge item={item} /> : null}
       {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>}
     record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess}
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
-      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}</>}
+      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
+      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}
       {r.applies_to.length > 0 ? <p className="text-sm text-muted">{t("applicability")}: {r.applies_to.join(", ")}</p> : null}
       {r.guidance ? <RequirementGuidance guidance={r.guidance} /> : null}</>}>
@@ -207,7 +209,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
           {control.checks.length > 0 ? <ul className="configuration-checks" aria-label={t("checks")}>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}>
             <span><span className="requirement-code">{check.check_id}</span><span className="check-engine">{check.engine}</span></span><span>{t(`observations.${check.observed_status ?? "missing"}`)}</span>
           </li>)}</ul> : null}
-          <ControlEvidence orgId={review.orgId} controlKey={control.key} />
+          {item ? null : <ControlEvidence orgId={review.orgId} controlKey={control.key} />}
           {control.manual ? <ControlReview {...review} controlKey={control.key} review={control.review ?? null} /> : null}
           <div className="control-references"><h5>{t("applyGuide")}</h5>{control.remediation_refs.length ? <ul>{control.remediation_refs.map((value, i) => <li key={i}><Reference value={value} /></li>)}</ul> : <p>{t("missingReferences")}</p>}</div>
         </article>)}

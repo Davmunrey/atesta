@@ -136,3 +136,17 @@ it("opens the form from the home's task, and only for whoever can assign (#574)"
   await waitFor(() => expect(row("R1")).toBeTruthy());
   expect(screen.queryByText("Asignar varias medidas")).toBeNull();
 });
+
+it("shows a measure's evidence and its actions once it is open, without the technical section (#575)", async () => {
+  const url = "/api/v1/orgs/primary/controls/ctl.example/evidence";
+  const requests = stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, open], [`GET ${url}`]: [200, { total: 0, items: [], file_uploads: { enabled: true, max_bytes: 1, extensions: [".pdf"] } }] }); render();
+  await waitFor(() => expect(row("R1")).toBeTruthy());
+  expect(requests.some((r) => new URL(r.url).pathname === url)).toBe(false); // nothing is asked for a closed measure
+  row("R1").open = true;
+  fireEvent(row("R1"), new Event("toggle"));
+  const evidence = within(row("R1")).getByRole("region", { name: "Evidencias de esta medida" });
+  expect(await within(evidence).findByText("0 evidencias registradas")).toBeTruthy();
+  expect(evidence.closest("details")).toBe(row("R1"));
+  fireEvent.click(within(evidence).getByRole("button", { name: "Registrar evidencia" }));
+  expect(within(evidence).getByLabelText("Nombre de la evidencia")).toBeTruthy();
+});

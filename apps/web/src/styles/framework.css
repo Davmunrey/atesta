@@ -4,7 +4,7 @@
   .evidence-toggle:hover { text-decoration-thickness: 2px; }
   .evidence-workspace { padding-block: 0.5rem 1rem; }
   .evidence-workspace > p, .evidence-workspace > button { margin-block: 0.75rem; }
-  .control-evidence .evidence-count, .evidence-metadata { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  :is(.control-evidence, .measure-evidence) .evidence-count, .evidence-metadata { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
   .evidence-list { list-style: none; margin-block: 1rem; }
   .evidence-list li { padding-block: 1rem; border-block-start: 1px solid var(--color-border); overflow-wrap: anywhere; }
   .evidence-list strong { font-weight: 500; }

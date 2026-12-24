@@ -57,7 +57,7 @@ it("renders the console's measure as the shared sheet: the record beside the law
   // The guide and the official text are the law column now, never a second disclosure.
   expect(screen.queryByText("Guía y texto oficial")).toBeNull();
   const below = row.querySelector(".requirement-body > .measure-sheet-body ~ details.row-section > summary");
-  expect(below?.textContent).toMatch(/Configuración, evidencias y revisión/);
+  expect(below?.textContent).toMatch(/Configuración y revisión/);
 });
 
 it("shows the same state badge, proposal and recorded fields in the public sample and the console", async () => {
