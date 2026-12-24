@@ -4,12 +4,13 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
-import { groupByPrefix, useRegister, type Register } from "@/lib/api/register-hooks";
+import { groupByPrefix, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
 import { orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./catalog-preparation";
+import { CrosswalkFilters, CrosswalkRow, matchesCrosswalk, type CrosswalkFilter } from "./crosswalk";
 import { ExpectedEvidence } from "./expected-evidence";
 import { CatalogReference as Reference } from "./catalog-reference";
 import { ControlReview } from "./control-review";
@@ -38,6 +39,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const registerQuery = useRegister(orgId, frameworkKey);
   // A framework with no register (404) or no requirements keeps the recorded-results view only.
   const register = registerQuery.data && registerQuery.data.items.length > 0 ? registerQuery.data : null;
+  const crosswalks = useCrosswalks(orgId, frameworkKey, Boolean(register)).data ?? [];
   const canEdit = canReviewControls(role);
   const crumbs = [{ label: orgName || t("back"), href: orgHome(orgId) }, { label: c("frameworks"), href: orgFrameworks(orgId) }];
   return <section className="framework-page">
@@ -65,7 +67,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
-        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} />
+        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} />
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
@@ -90,7 +92,7 @@ function matchesAssessment(item: Item | undefined, filter: AssessmentFilter): bo
   return a?.applicability === "applies" && a.implementation === "implemented";
 }
 
-function RequirementRegister({ detail, register, review }: { detail: Detail; register: Register | null; review: ReviewContext }) {
+function RequirementRegister({ detail, register, crosswalks, review }: { detail: Detail; register: Register | null; crosswalks: Crosswalk[]; review: ReviewContext }) {
   const t = useTranslations("framework");
   const r9 = useTranslations("register");
   const locale = useLocale();
@@ -98,6 +100,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [assessment, setAssessment] = useState<AssessmentFilter>("all");
+  const [related, setRelated] = useState<CrosswalkFilter>(null);
   const items = new Map((register?.items ?? []).map((item) => [item.code, item]));
   const english = locale === "en";
   // Group headings are official: the English heading when the act has one, else Spanish.
@@ -105,6 +108,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   const needle = search.trim().toLocaleLowerCase(locale);
   const visible = detail.requirements.filter((r) => (filter === "all" || r.status === filter)
     && (!register || matchesAssessment(items.get(r.code), assessment))
+    && matchesCrosswalk(crosswalks, r.code, related)
     && [r.code, r.title_es, r.title_en, ...r.controls.flatMap((c) => [c.key, c.title_es, c.title_en, ...c.checks.map((check) => check.check_id)])].join(" ").toLocaleLowerCase(locale).includes(needle))
     .sort((a, b) => statuses.indexOf(a.status) - statuses.indexOf(b.status) || (a.guidance?.section ?? a.code).localeCompare(b.guidance?.section ?? b.code, locale, { numeric: true }));
   return <section aria-labelledby="requirements-heading" className="requirement-register">
@@ -120,6 +124,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
           {t(`states.${state}`)} <span>{state === "all" ? detail.requirements.length : detail.requirements.filter((r) => r.status === state).length}</span>
         </button>)}
       </div> : null}
+      {crosswalks.map((crosswalk) => <CrosswalkFilters key={crosswalk.framework_key} crosswalk={crosswalk} value={related} onChange={setRelated} />)}
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
@@ -129,15 +134,15 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
             : <span className="requirement-code">{prefix}</span>}</span>
             <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span></h3>
-          {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)} />)}
+          {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} crosswalks={crosswalks} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)} />)}
         </section>)}</div>
         : <div className="requirement-list">{visible.map((requirement, index) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={index === 0} review={review} />)}</div>}
-      {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setSearch(""); }}>{t("clear")}</button></div> : null}
+      {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setRelated(null); setSearch(""); }}>{t("clear")}</button></div> : null}
     </>}
   </section>;
 }
 
-function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded = true }: { requirement: Requirement; initiallyOpen: boolean; review: ReviewContext; item?: Item; recorded?: boolean }) {
+function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = [], item, recorded = true }: { requirement: Requirement; initiallyOpen: boolean; review: ReviewContext; crosswalks?: Crosswalk[]; item?: Item; recorded?: boolean }) {
   const t = useTranslations("framework");
   const r9 = useTranslations("register");
   const english = useLocale() === "en";
@@ -159,7 +164,8 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
     state={<>{item ? <AssessmentBadge item={item} /> : null}
       {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>}
     record={<>{item ? <AssessmentForm item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} /> : status}
-      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}</>}
+      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
+      {crosswalks.map((crosswalk) => <CrosswalkRow key={crosswalk.framework_key} crosswalk={crosswalk} code={r.code} />)}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}
       {r.applies_to.length > 0 ? <p className="text-sm text-muted">{t("applicability")}: {r.applies_to.join(", ")}</p> : null}
       {r.guidance ? <RequirementGuidance guidance={r.guidance} /> : null}</>}>

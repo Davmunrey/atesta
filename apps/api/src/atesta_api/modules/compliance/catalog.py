@@ -13,6 +13,7 @@ from atesta_core.applicability import axis_levels
 from atesta_api.modules.compliance.catalog_schema import (
     ControlContent,
     Coverage,
+    Crosswalk,
     Mappings,
     Pack,
     PackMetadata,
@@ -52,8 +53,8 @@ class Catalog:
         return [self.controls[key] for key in sorted(keys)]
 
     def fingerprint(self, pack: Pack) -> str:
-        # A pack without a transposition record keeps the fingerprint it had before records.
-        absent = set() if pack.transposition else {"transposition"}
+        # A pack without an optional record keeps the fingerprint it had before that record existed.
+        absent = {field for field in ("transposition", "crosswalks") if not getattr(pack, field)}
         content = pack.model_dump(mode="json", exclude=absent)
         # Likewise a requirement with official text: the guide fields came later.
         for requirement in content["requirements"]:
@@ -97,12 +98,17 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
         coverage = Coverage.model_validate(_yaml(coverage_file)) if coverage_file.exists() else None
         record_file = directory / "transposition.yaml"
         record = Transposition.model_validate(_yaml(record_file)) if record_file.exists() else None
+        crosswalk_files = sorted((directory / "crosswalks").glob("*.yaml"))
+        crosswalks = [Crosswalk.model_validate(_yaml(path)) for path in crosswalk_files]
+        if [c.framework for c in crosswalks] != [path.stem for path in crosswalk_files]:
+            raise ValueError("a crosswalk file is named after the pack it relates to")
         pack = Pack(
             metadata=metadata,
             **requirements.model_dump(),
             **mappings.model_dump(),
             coverage=coverage,
             transposition=record,
+            crosswalks=crosswalks,
         )
         if metadata.id != directory.name:
             raise ValueError("pack id must match its directory")
@@ -139,7 +145,24 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
             raise ValueError("candidate mappings must retain documentary review")
         catalog.packs.append(pack)
     _unique([p.metadata.id for p in catalog.packs], "framework")
+    _check_crosswalks(catalog.packs)
     return catalog
+
+
+def _check_crosswalks(packs: list[Pack]) -> None:
+    """A crosswalk accounts for every requirement of its pack and names real references."""
+    codes = {p.metadata.id: {r.id for r in p.requirements} for p in packs}
+    for pack in packs:
+        own = pack.metadata.id
+        for crosswalk in pack.crosswalks:
+            other = crosswalk.framework
+            if other == own or other not in codes:
+                raise ValueError(f"crosswalk of {own} names an unknown pack")
+            _unique([row.requirement for row in crosswalk.rows], "crosswalk row")
+            if {row.requirement for row in crosswalk.rows} != codes[own]:
+                raise ValueError(f"crosswalk to {other} must cover every requirement of {own}")
+            if {c for row in crosswalk.rows for c in row.main + row.supporting} - codes[other]:
+                raise ValueError(f"crosswalk of {own} names an unknown reference of {other}")
 
 
 def _check_guide(pack: Pack, axes: dict[str, dict[str, list[str]]]) -> None:

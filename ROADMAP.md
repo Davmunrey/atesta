@@ -53,7 +53,8 @@ score, and is released only after a qualified reviewer signs it off and the owne
   - Qualified review, the Spanish NIS2 transposition, Implementing Regulation (EU) 2024/2690, the LOPDGDD and the DORA technical standards are still to come.
 - **ISO/IEC 27001:2022 and SOC 2:** clause and control identifiers with Atesta-authored guides
   only; no ISO or AICPA text is stored. In as drafts (#544, #545); qualified review pending.
-- **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001.
+- **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001: in as a candidate
+  from CCN-STIC 825 (#553); qualified review pending.
 
 ## Gate B: live, read-only tenant collection
 

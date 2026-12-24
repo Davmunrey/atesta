@@ -1501,6 +1501,29 @@
     },
     "needs": "{list}."
   },
+  "crosswalk": {
+    "title": "Si ya trabajas con {name}",
+    "intro": "Una guía oficial relaciona cada medida con {name}. Filtra las medidas según lo que ya tienes preparado. Es orientación: no rellena tu autoevaluación ni cambia ninguna puntuación.",
+    "closed": "Tu plan no abre {name}, así que solo ves los identificadores.",
+    "filter": "Filtrar por relación con {name}",
+    "levels": {
+      "analogous": "Análoga",
+      "partial": "Parcialmente análoga",
+      "none": "Sin equivalente"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "Lo que pide {name} en estas referencias es comparable. Comprueba igualmente los requisitos de esta medida.",
+      "partial": "{name} prepara una parte. Revisa qué exige esta medida que tus referencias no cubren.",
+      "none": "{name} no cubre esta medida. Trátala como trabajo nuevo, aunque haya referencias próximas."
+    },
+    "main": "principal",
+    "unrecorded": "Sin registrar",
+    "about": "Origen y límites",
+    "candidate": "Relación transcrita por Atesta a partir de la guía citada. Pendiente de revisión cualificada.",
+    "reviewed": "Relación transcrita por Atesta a partir de la guía citada y revisada por {name} el {date}.",
+    "source": "Fuente"
+  },
   "expectedEvidence": {
     "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
     "candidate": "Lista orientativa redactada por Atesta a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
