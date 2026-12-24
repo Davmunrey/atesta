@@ -1,0 +1,75 @@
+# Words of the reviewer's workbook (docs/specs/expert-review-pack.md), Spanish first.
+es:
+  sheets: {instructions: Instrucciones, mappings: Mapeos, questions: Preguntas, text: Texto oficial, controls: Controles, signature: Firma}
+  intro:
+  - "Revisión cualificada de mapeos: {name}"
+  - "Versión del contenido: {version}. Mapeos por revisar: {pending}. Ya firmados: {signed}."
+  - ""
+  - "Qué se os pide"
+  - "Atesta relaciona cada medida con uno o varios controles propios. Un control dice qué revisar o qué configuración leer. Decidid si cada relación es correcta. No se os pide evaluar a ninguna organización."
+  - ""
+  - "Cómo hacerlo"
+  - "1. Empezad por la hoja Preguntas. Son {questions} decisiones que afectan a varios mapeos."
+  - "2. En la hoja Mapeos, elegid una decisión en cada fila. El comentario es obligatorio si pedís cambios o rechazáis."
+  - "3. Los enlaces de cada fila llevan al texto oficial de la medida y a la guía completa del control."
+  - "4. Rellenad la hoja Firma y devolved este mismo archivo. Podéis dejar filas sin decidir: seguirán pendientes."
+  - ""
+  - "Qué significa cada decisión"
+  - "Aprobar: el mapeo queda firmado con vuestro nombre y fecha, tal como está."
+  - "Aprobar con cambios: no se firma todavía. Se corrige según el comentario y os vuelve en otro archivo."
+  - "Rechazar: no se firma y se retira o se replantea."
+  - ""
+  - "Cómo leer la cobertura"
+  - "Completa: la guía o los checks del control tratan todos los requisitos base de la medida, al menos en términos generales. Parcial: tratan algunos. Sin cobertura directa: ninguno."
+  - "La cobertura y la justificación son una propuesta de Atesta y nadie cualificado las ha revisado. Corregidlas donde no estéis de acuerdo."
+  - "Los controles automáticos leen la configuración de Microsoft 365 o Google Workspace. Nunca bastan por sí solos: cada medida conserva una revisión documental."
+  - ""
+  - "Solo se pueden editar las celdas amarillas. Cada fila lleva una huella de su contenido: si el texto cambia en Atesta después de generar este archivo, la fila no se podrá firmar."
+  mapping_columns: ["Nº", "Medida", "Título", "Exigencia", "Control", "Tipo", "Cobertura", "Por qué, y qué falta", "Requisitos base sin tratar", "Refuerzos exigibles sin tratar", "Cambio propuesto", "Preguntas", "Decisión", "Comentario"]
+  question_columns: ["Pregunta", "Cuestión", "Propuesta de Atesta", "Mapeos afectados", "Decisión", "Comentario"]
+  text_columns: ["Medida", "Código", "Texto oficial", "Controles que lo tratan"]
+  control_columns: ["Control", "Título", "Tipo", "Guía completa", "Checks automáticos"]
+  signed_note: "Ya firmados en esta medida: {controls}"
+  kinds: {manual: Documental, automated: Automático}
+  coverage: {complete: Completa, partial: Parcial, none: Sin cobertura directa}
+  decisions: {approve: Aprobar, change: Aprobar con cambios, reject: Rechazar}
+  answers: {accept: Acepto la propuesta, other: Otra respuesta}
+  signature: {name: Nombre y apellidos, role: Cargo y organización, qualification: Titulación o certificación que os acredita, date: Fecha de la revisión (AAAA-MM-DD)}
+  declaration: "Al rellenar estos datos declaro que he revisado personalmente los mapeos en los que he elegido una decisión. Mi nombre y la fecha se guardarán junto a los mapeos aprobados."
+en:
+  sheets: {instructions: Instructions, mappings: Mappings, questions: Questions, text: Official text, controls: Controls, signature: Signature}
+  intro:
+  - "Qualified review of mappings: {name}"
+  - "Content version: {version}. Mappings to review: {pending}. Already signed: {signed}."
+  - ""
+  - "What we ask of you"
+  - "Atesta links each measure to one or more of its own controls. A control says what to review or which setting to read. Decide whether each link is right. You are not asked to assess any organization."
+  - ""
+  - "How to do it"
+  - "1. Start with the Questions sheet. It holds {questions} decisions that affect several mappings."
+  - "2. On the Mappings sheet, choose a decision in each row. A comment is required when you ask for changes or reject."
+  - "3. The links in each row lead to the official text of the measure and to the control's full guide."
+  - "4. Fill in the Signature sheet and return this same file. You may leave rows undecided: they stay pending."
+  - ""
+  - "What each decision means"
+  - "Approve: the mapping is signed with your name and date, as it stands."
+  - "Approve with changes: it is not signed yet. It is corrected following your comment and comes back in another file."
+  - "Reject: it is not signed, and is withdrawn or reconsidered."
+  - ""
+  - "How to read the coverage"
+  - "Complete: the control's guide or checks address every base requirement of the measure, at least in general terms. Partial: they address some. No direct coverage: none."
+  - "The coverage and the reasons are Atesta's proposal, and nobody qualified has reviewed them. Correct them wherever you disagree."
+  - "Automated controls read Microsoft 365 or Google Workspace settings. They are never enough alone: every measure keeps a documentary review."
+  - ""
+  - "Only the yellow cells can be edited. Each row carries a fingerprint of its content: if the text changes in Atesta after this file is built, the row cannot be signed."
+  mapping_columns: ["No.", "Measure", "Title", "Required", "Control", "Type", "Coverage", "Why, and what is missing", "Base requirements not addressed", "Required reinforcements not addressed", "Proposed change", "Questions", "Decision", "Comment"]
+  question_columns: ["Question", "Issue", "Atesta's proposal", "Mappings affected", "Decision", "Comment"]
+  text_columns: ["Measure", "Code", "Official text", "Controls that address it"]
+  control_columns: ["Control", "Title", "Type", "Full guide", "Automated checks"]
+  signed_note: "Already signed for this measure: {controls}"
+  kinds: {manual: Documentary, automated: Automated}
+  coverage: {complete: Complete, partial: Partial, none: No direct coverage}
+  decisions: {approve: Approve, change: Approve with changes, reject: Reject}
+  answers: {accept: I accept the proposal, other: Another answer}
+  signature: {name: Full name, role: Role and organization, qualification: Qualification or certification you hold, date: Review date (YYYY-MM-DD)}
+  declaration: "By filling in these details I declare that I have personally reviewed the mappings where I chose a decision. My name and the date will be kept with the approved mappings."
