@@ -29,7 +29,7 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
         const surface = document.querySelector(".public-surface")!;
         return { scheme: getComputedStyle(surface).colorScheme, background: getComputedStyle(surface).backgroundColor };
       });
-      expect(theme, where).toEqual({ scheme: "light", background: "rgb(244, 241, 234)" });
+      expect(theme, where).toEqual({ scheme: "light", background: "rgb(246, 247, 249)" });
       await expectPolished(page, where);
     }
     expect(csp).toEqual([]);

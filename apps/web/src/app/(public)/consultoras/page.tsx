@@ -50,9 +50,9 @@ export default function Consultoras() {
         <div className="page-hero-copy">
           <h1 id="consultoras-title" className="landing-title">{t.rich("title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href="/producto" className="landing-signin">{landing("more")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href="#cartera" className="landing-signin">{t("example")}</a></div>
         </div>
-        <div className="product-view"><PortfolioView /></div>
+        <div id="cartera" className="product-view"><PortfolioView /></div>
       </section>
 
       <section className="page-band" aria-labelledby="consultoras-how">

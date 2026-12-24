@@ -46,61 +46,23 @@
     }
   },
   "landing": {
-    "headline": "Prepara el <hl>ENS</hl> sin un consultor a tiempo completo",
-    "sub": "Cada medida del ENS con su texto oficial, junto a tu autoevaluación y tus evidencias. Para pymes que prestan servicios al sector público.",
+    "headline": "El ENS son <hl>{total, plural, one {# medida} other {# medidas}}</hl>. Atesta las pone en orden.",
+    "sub": "Para empresas que venden al sector público. Ves cuáles te tocan, qué te falta y quién lo lleva, hasta tener el dossier para tu auditor.",
     "requestAccess": "Solicitar acceso",
     "signIn": "Entrar",
     "soon": "Próximamente",
-    "problem": {
-      "title": "Qué pide el ENS a tu empresa",
-      "body": "Aplicar las medidas del anexo II que corresponden a tu categoría y poder demostrarlo con evidencias. En hojas de cálculo y carpetas, cuesta saber qué falta y quién se encarga."
-    },
-    "how": {
-      "title": "Cómo funciona",
-      "steps": {
-        "assess": {
-          "title": "Autoevalúa las 73 medidas",
-          "body": "Atesta propone si cada medida aplica a tu categoría. Tú decides y registras su estado."
-        },
-        "routines": {
-          "title": "Lleva los registros periódicos",
-          "body": "Políticas, revisiones de acceso, formación e incidentes, con sus fechas y lo que requiere acción."
-        },
-        "incidents": {
-          "title": "Registra los incidentes",
-          "body": "Qué pasó, cuándo y a quién lo notificaste, con la hora de cada anotación. Con NIS2 o el RGPD, calcula además sus plazos."
-        },
-        "dossier": {
-          "title": "Entrega el dossier al auditor",
-          "body": "Todo lo registrado en un documento, con espacio para la firma de la dirección."
-        },
-        "connect": {
-          "title": "Conecta Microsoft 365 o Google Workspace",
-          "body": "Atesta leerá su configuración con permisos de solo lectura."
-        }
-      }
-    },
     "frameworks": {
-      "title": "Si además te aplica NIS2, el RGPD o DORA",
-      "body": "Cada evidencia se guarda una vez, en un control común: una comprobación que piden varios marcos. Además del ENS, Atesta prepara NIS2, RGPD, LOPDGDD y DORA como módulos aparte.",
-      "consultancies": "Para consultoras: una organización por cliente y un solo usuario para ti.",
+      "title": "La misma evidencia, también para NIS2, RGPD y DORA",
+      "body": "Se guarda una vez, en un control común: una comprobación que piden varios marcos. Cada marco adicional es un módulo aparte.",
+      "consultancies": "¿Llevas el ENS de varios clientes? Una organización por cliente y un solo usuario para ti.",
       "consultanciesLink": "Atesta para consultoras"
     },
     "close": {
-      "title": "Escríbenos y te enseñamos Atesta en una llamada",
-      "body": "Repasamos contigo las medidas del ENS que aplican a tu categoría y cómo las llevarías en Atesta."
+      "title": "Trae el pliego y sales con tu lista de medidas",
+      "body": "En una llamada vemos tu categoría, las medidas que te tocan y cómo las llevarías en Atesta."
     },
     "sample": "Datos de ejemplo",
     "view": {
-      "label": "Resumen de una organización en Atesta",
-      "category": "Categoría {category}",
-      "bar": "{implemented, plural, one {# implantada} other {# implantadas}} · {partial, plural, one {# en parte} other {# en parte}} · {missing, plural, one {# sin implantar} other {# sin implantar}} · {na, plural, one {# no aplica} other {# no aplican}}",
-      "now": "Ahora",
-      "state": {
-        "overdue": "Revisión vencida",
-        "missing": "Sin evidencias",
-        "pending": "Sin responsable"
-      },
       "records": {
         "label": "Los registros de una organización en Atesta",
         "policies": "Políticas",
@@ -161,7 +123,86 @@
         }
       }
     },
-    "more": "Ver cómo funciona"
+    "more": "Ver cuáles me tocan",
+    "mail": {
+      "subject": "Acceso a Atesta",
+      "subjectCategory": "Acceso a Atesta: categoría {category}"
+    },
+    "story": {
+      "tender": {
+        "title": "El ENS llega con el pliego",
+        "source": "Real Decreto 311/2022, artículo 2.3 (fragmento)",
+        "body": "Si para entonces tus medidas siguen repartidas entre una hoja de cálculo, carpetas y correos, el plazo de la oferta corre igual."
+      },
+      "order": {
+        "title": "{total, plural, one {La medida, en su sitio} other {Las #, cada una en su sitio}}",
+        "body": "{org} del marco organizativo, {op} del operacional y {mp} de protección. Abres una y tienes delante su texto del BOE."
+      },
+      "category": {
+        "title": "Quizá no te toquen todas",
+        "legend": "Elige la categoría de tu sistema",
+        "result": "medidas como máximo",
+        "note": "Cuenta todas las dimensiones en el nivel de la categoría. Si alguna está más baja, serán menos.",
+        "help": "No sé mi categoría"
+      },
+      "measure": {
+        "title": "Lo que pide la ley, junto a lo que haces tú",
+        "body": "Anotas el estado, la evidencia y el responsable al lado del texto oficial. Decide una persona de tu equipo; ninguna IA da una medida por implantada.",
+        "source": "{code} en el BOE"
+      },
+      "progress": {
+        "title": "Qué falta y quién lo lleva",
+        "result": "{total, plural, one {de # medida evaluada} other {de # medidas evaluadas}}",
+        "body": "Cada medida tiene estado, responsable y fecha. A esta empresa le quedan {pending} por evaluar, y sabe cuáles son.",
+        "states": {
+          "implemented": "Implantadas",
+          "partial": "En parte",
+          "missing": "Sin implantar",
+          "na": "No aplican",
+          "pending": "Sin evaluar"
+        }
+      },
+      "dossier": {
+        "title": "El auditor recibe un solo dossier",
+        "body": "Medidas, justificaciones y evidencias en un documento, con sitio para la firma de la dirección."
+      }
+    },
+    "cycle": {
+      "title": "La auditoría vuelve, al menos cada dos años",
+      "body": "Políticas, revisiones de acceso, formación e incidentes quedan registrados con su fecha. Cuando toque repetir, no empiezas de cero.",
+      "source": "Real Decreto 311/2022, artículo 31.1"
+    },
+    "questions": {
+      "title": "Lo que conviene saber antes de escribirnos",
+      "certify": {
+        "q": "¿Atesta me certifica?",
+        "a": "No. Atesta prepara tus medidas, evidencias y dossier. La decisión es del auditor."
+      },
+      "category": {
+        "q": "¿Sirve para las categorías MEDIA y ALTA?",
+        "a": "Sí, incluye las medidas y los refuerzos de las tres. El plan depende de tu categoría y te lo decimos en la llamada."
+      },
+      "decide": {
+        "q": "¿Necesito un consultor?",
+        "a": "Atesta te da el texto, la propuesta de qué aplica y el orden de trabajo para llevarlo en tu equipo. Si ya trabajas con uno, puede entrar en tu organización."
+      },
+      "connect": {
+        "q": "¿Se conecta a Microsoft 365 o Google Workspace?",
+        "a": "Próximamente, y solo con permisos de lectura. Hoy registras tú el estado y las evidencias."
+      },
+      "review": {
+        "q": "¿Quién ha revisado el contenido?",
+        "a": "El texto de las medidas es el del BOE. La mayoría de las correspondencias entre medidas y controles son un borrador, pendiente de revisión por un especialista en el ENS."
+      },
+      "cost": {
+        "q": "¿Cuánto cuesta y qué pasa después de la prueba?",
+        "a": "El precio depende de tu categoría y te lo damos en la llamada. La prueba dura 14 días con todo el acceso. Si después no contratas, puedes seguir leyendo y exportando lo tuyo, pero no añadir ni cambiar nada."
+      },
+      "today": {
+        "q": "¿Puedo usarlo hoy?",
+        "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos en una llamada, con datos de ejemplo."
+      }
+    }
   },
   "locale": {
     "label": "Idioma",
@@ -2570,6 +2611,7 @@
   "consultoras": {
     "title": "El ENS de varios clientes, <hl>desde una sola cuenta</hl>",
     "sub": "Para consultoras y equipos de TI que preparan el ENS de varias empresas: entras con un solo usuario, cada cliente es una organización separada y la cartera muestra qué cliente tiene tareas vencidas.",
+    "example": "Ver una cartera de ejemplo",
     "how": "Cómo se trabaja con varios clientes",
     "p1": {
       "title": "Cada cliente, aislado",

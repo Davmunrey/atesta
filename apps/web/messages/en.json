@@ -46,61 +46,23 @@
     }
   },
   "landing": {
-    "headline": "Get <hl>ENS</hl>-ready without a full-time consultant",
-    "sub": "Each ENS measure with its official text, beside your self-assessment and evidence. For SMEs that serve the public sector.",
+    "headline": "The ENS is <hl>{total, plural, one {# measure} other {# measures}}</hl>. Atesta puts them in order.",
+    "sub": "For companies that sell to the Spanish public sector. See which ones apply to you, what is missing and who owns it, through to the dossier for your auditor.",
     "requestAccess": "Request access",
     "signIn": "Sign in",
     "soon": "Coming soon",
-    "problem": {
-      "title": "What the ENS asks of your company",
-      "body": "Apply the Annex II measures for your category and be able to show it with evidence. In spreadsheets and folders, it is hard to know what is missing and who owns it."
-    },
-    "how": {
-      "title": "How it works",
-      "steps": {
-        "assess": {
-          "title": "Self-assess the 73 measures",
-          "body": "Atesta proposes whether each measure applies to your category. You decide and record its state."
-        },
-        "routines": {
-          "title": "Keep the periodic records",
-          "body": "Policies, access reviews, training and incidents, with their dates and what needs action."
-        },
-        "incidents": {
-          "title": "Record incidents",
-          "body": "What happened, when, and whom you notified, with the time of every note. With NIS2 or the GDPR, it also works out their deadlines."
-        },
-        "dossier": {
-          "title": "Hand the dossier to the auditor",
-          "body": "Everything recorded in one document, with room for management to sign."
-        },
-        "connect": {
-          "title": "Connect Microsoft 365 or Google Workspace",
-          "body": "Atesta will read their settings with read-only permissions."
-        }
-      }
-    },
     "frameworks": {
-      "title": "If NIS2, the GDPR or DORA also apply to you",
-      "body": "Each piece of evidence is kept once, on a common control: a check several frameworks ask for. Besides the ENS, Atesta prepares NIS2, GDPR, LOPDGDD and DORA as separate modules.",
-      "consultancies": "For consultancies: one organization per client, and one sign-in for you.",
+      "title": "The same evidence, for NIS2, GDPR and DORA too",
+      "body": "It is kept once, on a common control: a check several frameworks ask for. Each additional framework is a separate module.",
+      "consultancies": "Do you run the ENS for several clients? One organization per client, and one sign-in for you.",
       "consultanciesLink": "Atesta for consultancies"
     },
     "close": {
-      "title": "Write to us and we will show you Atesta on a call",
-      "body": "We go through the ENS measures for your category and how you would keep them in Atesta."
+      "title": "Bring the tender and leave with your list of measures",
+      "body": "On a call we go through your category, the measures that apply to you and how you would keep them in Atesta."
     },
     "sample": "Sample data",
     "view": {
-      "label": "An organization's overview in Atesta",
-      "category": "Category {category}",
-      "bar": "{implemented, plural, one {# implemented} other {# implemented}} · {partial, plural, one {# partly} other {# partly}} · {missing, plural, one {# not implemented} other {# not implemented}} · {na, plural, one {# not applicable} other {# not applicable}}",
-      "now": "Now",
-      "state": {
-        "overdue": "Review overdue",
-        "missing": "No evidence",
-        "pending": "No owner"
-      },
       "records": {
         "label": "An organization's records in Atesta",
         "policies": "Policies",
@@ -161,7 +123,86 @@
         }
       }
     },
-    "more": "See how it works"
+    "more": "See which apply to me",
+    "mail": {
+      "subject": "Access to Atesta",
+      "subjectCategory": "Access to Atesta: category {category}"
+    },
+    "story": {
+      "tender": {
+        "title": "The ENS arrives with the tender",
+        "source": "Royal Decree 311/2022, article 2.3 (excerpt, in Spanish)",
+        "body": "Tender documents ask contractors to show ENS conformity. If your measures are still spread over a spreadsheet, folders and emails by then, the bid deadline runs all the same."
+      },
+      "order": {
+        "title": "{total, plural, one {The measure, in its place} other {All #, each in its place}}",
+        "body": "{org} organizational, {op} operational and {mp} protection measures. Open one and its official text is in front of you."
+      },
+      "category": {
+        "title": "They may not all apply to you",
+        "legend": "Choose your system's category",
+        "result": "measures at most",
+        "note": "Counts every dimension at the category's level. If one is lower, there will be fewer.",
+        "help": "I don't know my category"
+      },
+      "measure": {
+        "title": "What the law asks, beside what you do",
+        "body": "You note the state, the evidence and the owner next to the official text. A person on your team decides; no AI marks a measure as implemented.",
+        "source": "{code} in the BOE, Spain's official gazette"
+      },
+      "progress": {
+        "title": "What is missing and who owns it",
+        "result": "{total, plural, one {of # measure assessed} other {of # measures assessed}}",
+        "body": "Every measure has a state, an owner and a date. This company has {pending} left to assess, and knows which ones.",
+        "states": {
+          "implemented": "Implemented",
+          "partial": "Partly",
+          "missing": "Not implemented",
+          "na": "Not applicable",
+          "pending": "Not assessed"
+        }
+      },
+      "dossier": {
+        "title": "The auditor gets a single dossier",
+        "body": "Measures, justifications and evidence in one document, with room for management to sign."
+      }
+    },
+    "cycle": {
+      "title": "The audit comes back, at least every two years",
+      "body": "Policies, access reviews, training and incidents are recorded with their dates. When it is time to repeat, you do not start from zero.",
+      "source": "Royal Decree 311/2022, article 31.1"
+    },
+    "questions": {
+      "title": "What to know before you write to us",
+      "certify": {
+        "q": "Does Atesta certify me?",
+        "a": "No. Atesta prepares your measures, evidence and dossier. The decision is the auditor's."
+      },
+      "category": {
+        "q": "Does it work for categories MEDIA and ALTA?",
+        "a": "Yes, it holds the measures and reinforcements for all three. The plan depends on your category, and we tell you on the call."
+      },
+      "decide": {
+        "q": "Do I need a consultant?",
+        "a": "Atesta gives you the text, a proposal of what applies and an order of work, so your team can run it. If you already work with one, they can join your organization."
+      },
+      "connect": {
+        "q": "Does it connect to Microsoft 365 or Google Workspace?",
+        "a": "Coming soon, with read-only permissions. Today you record the state and the evidence yourself."
+      },
+      "review": {
+        "q": "Who has reviewed the content?",
+        "a": "The text of the measures is the official gazette's. Most mappings between measures and controls are drafts, awaiting review by an ENS specialist."
+      },
+      "cost": {
+        "q": "What does it cost, and what happens after the trial?",
+        "a": "The price depends on your category and we give it to you on the call. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
+      },
+      "today": {
+        "q": "Can I use it today?",
+        "a": "It is not open to the public yet. Write to us and we will show it to you on a call, with sample data."
+      }
+    }
   },
   "locale": {
     "label": "Language",
@@ -2570,6 +2611,7 @@
   "consultoras": {
     "title": "The ENS for several clients, <hl>from one account</hl>",
     "sub": "For consultancies and IT teams preparing the ENS for several companies: you sign in with one user, each client is a separate organization, and the portfolio shows which client has overdue work.",
+    "example": "See a sample portfolio",
     "how": "How work with several clients runs",
     "p1": {
       "title": "Each client, isolated",
