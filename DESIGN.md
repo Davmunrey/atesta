@@ -306,7 +306,7 @@ Its parts are shared too, so no other component draws them: the state badge (`As
 
 **Mapping table (shared, `components/framework-mapping.tsx`).** One common control and the requirement it answers in each framework, from signed mappings only, the reviewer's name omitted. A `table-region` data table with the `public-table` look (the portfolio sample uses it too): it stacks by its own width on a phone. References link to the official source and stay in the source's language.
 
-**Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown, readable targets (framework keys, requirement codes) stay in mono.
+**Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown. A framework reads by its name and a measure by its code and its framework. Consecutive rows that read the same are one row with its count. Legal articles read as articles everywhere, never by their catalog code.
 
 **Loading, empty and error states.** Every page load and records list uses the shared `Loading`, `LoadError` and `Empty` components. Loading is muted status text, never an empty status region; the overview alone adds static surface-coloured placeholders. A failed load shows the error and "Reintentar", which refetches. The page header and breadcrumbs stay in place while a page loads or fails. A 4xx answer is not retried, and a server or network failure is retried once, so errors show within seconds. Empty states explain the absence; search can be cleared. Refresh temporarily disables its control and changes its label. Development data stays visibly labeled and synthetic framework results are not presented as ENS/NIS2 assessments.
 

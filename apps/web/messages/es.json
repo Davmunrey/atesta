@@ -936,7 +936,8 @@
     "unknown": "Otra acción",
     "actor": {
       "atesta": "Equipo de Atesta"
-    }
+    },
+    "times": "{count, plural, one {# vez} other {# veces}}"
   },
   "myWork": {
     "measures": "Medidas asignadas a ti",
@@ -1339,7 +1340,8 @@
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
       "cancel": "Cancelar",
-      "openClassify": "Clasificar como significativo"
+      "openClassify": "Clasificar como significativo",
+      "article": "artículo {number}"
     },
     "suppliers": {
       "title": "Proveedores",

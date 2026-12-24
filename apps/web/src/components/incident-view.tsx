@@ -7,6 +7,7 @@ import { IncidentRatings } from "./incident-exchange";
 import { localInput } from "./incidents-view";
 import { type Membership, orgHome, orgIncidents } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
+import { articleOf } from "@/lib/legal-reference";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
@@ -81,7 +82,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
         : <div className="table-region" role="region" aria-label={t("clocks")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("clock")}</th><th scope="col">{t("due")}</th><th scope="col">{t("status")}</th></tr></thead>
           <tbody>{incident.clocks.map((c) => <tr key={c.ref}>
-            <td data-label={t("clock")}>{title(c)}<span className="block text-sm text-muted">{c.framework_name} · {c.requirement}</span></td>
+            <td data-label={t("clock")}>{title(c)}<span className="block text-sm text-muted">{c.framework_name} · {articleOf(c.requirement) ? t("article", { number: articleOf(c.requirement)! }) : c.requirement}</span></td>
             <td data-label={t("due")} className="tabular-nums">{c.due_at ? time(c.due_at) : "—"}</td>
             <td data-label={t("status")}><ClockStatus clock={c} time={time} />
               {canAct && (c.state === "running" || c.state === "overdue")

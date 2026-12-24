@@ -121,7 +121,7 @@
 .link-once-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .link-once-row input { flex: 1 1 16rem; min-width: 0; font-family: var(--font-mono, ui-monospace, monospace); }
 .classify-block + .table-region { margin-top: 1.25rem; }
-.clock-action { margin-top: 0.375rem; display: block; }
+.clock-action { margin-top: 0.75rem; display: block; }
 .update-list { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
 .update-list li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.75rem; overflow-wrap: anywhere; }
 @media (max-width: 40rem) { .update-list li { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }
