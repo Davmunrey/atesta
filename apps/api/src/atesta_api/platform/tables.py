@@ -34,6 +34,10 @@ TENANT = frozenset(
         "training_acknowledgements",
         "incidents",
         "incident_updates",
+        "suppliers",
+        "supplier_versions",
+        "supplier_documents",
+        "supplier_reviews",
         "api_tokens",
         "api_ingestions",
         "api_token_usage",
@@ -68,6 +72,9 @@ APPEND_ONLY = frozenset(
         "training_acknowledgements",
         "incidents",
         "incident_updates",
+        "suppliers",
+        "supplier_versions",
+        "supplier_reviews",
         "api_ingestions",
     }
 )

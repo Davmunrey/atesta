@@ -37,6 +37,7 @@ INCIDENT_CONTROL = "ctl.incident_response"
 CLOCK_SKEW = timedelta(minutes=5)
 
 type UpdateKind = Literal["note", "clock", "closed", "classified"]
+type RecordedKind = UpdateKind | Literal["rated"]  # rated: see incident_exchange.py
 
 
 def _error(status: int, code: str) -> HTTPException:
@@ -159,12 +160,21 @@ class ClockOut(BaseModel):
     late: bool
 
 
+class RatingOut(BaseModel):
+    """Class and impact in the words of a framework's incident file."""
+
+    framework_key: str
+    incident_class: str
+    impact: str
+
+
 class UpdateOut(BaseModel):
-    kind: UpdateKind
+    kind: RecordedKind
     clock: str | None
     note: str
     recorded_at: datetime
     classified_at: datetime | None = None
+    rating: RatingOut | None = None
 
 
 class IncidentSummary(BaseModel):
@@ -234,6 +244,12 @@ def _clocks(
     ]
 
 
+def _rating(update: IncidentUpdate) -> RatingOut | None:
+    if update.kind != "rated":
+        return None
+    return RatingOut.model_validate(update, from_attributes=True)
+
+
 def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]) -> IncidentOut:
     clocks = _clocks(incident, updates, defs)
     closed = next((u.recorded_at for u in updates if u.kind == "closed"), None)
@@ -253,11 +269,12 @@ def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]
         clocks=clocks,
         updates=[
             UpdateOut(
-                kind=cast(UpdateKind, u.kind),
+                kind=cast(RecordedKind, u.kind),
                 clock=u.clock_ref,
                 note=u.note,
                 recorded_at=u.recorded_at,
                 classified_at=u.classified_at,
+                rating=_rating(u),
             )
             for u in updates
         ],

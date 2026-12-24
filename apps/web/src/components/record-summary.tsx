@@ -3,7 +3,8 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
-import { incidentSummary, overdueTrainings, policySummary, reviewSummary, tokenSummary } from "@/lib/summaries";
+import type { SupplierSummary } from "@/lib/api/suppliers";
+import { incidentSummary, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
@@ -32,6 +33,12 @@ export function useRecordStates() {
       const s = incidentSummary(list);
       return { needs: some(s.overdue > 0 && t("incidents.overdue", { count: s.overdue }), s.running > 0 && t("incidents.running", { count: s.running })),
         calm: t("incidents.calm"), clock: s.overdue > 0 ? null : s.nextDue };
+    },
+    suppliers: (list: SupplierSummary[]): RecordState => {
+      const s = supplierSummary(list, today);
+      return { needs: some(s.overdue > 0 && t("suppliers.overdue", { count: s.overdue }), s.expired > 0 && t("suppliers.expired", { count: s.expired }),
+        s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })),
+        calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

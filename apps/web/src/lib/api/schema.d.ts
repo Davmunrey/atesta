@@ -843,6 +843,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/incidents.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Incidents */
+        get: operations["export_incidents_api_v1_orgs__org_id__frameworks__framework_key__incidents_xml_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Maturity */
+        get: operations["read_maturity_api_v1_orgs__org_id__frameworks__framework_key__maturity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Maturity Csv
+         * @description The rows in the reader's language, for typing into the report. Official titles stay
+         *     Spanish.
+         */
+        get: operations["maturity_csv_api_v1_orgs__org_id__frameworks__framework_key__maturity_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/proposals/{proposal_id}/confirm": {
         parameters: {
             query?: never;
@@ -854,7 +909,8 @@ export interface paths {
         put?: never;
         /**
          * Confirm
-         * @description The person's assessment, exactly as proposed; checked again against today's rules.
+         * @description The person's assessment, as proposed; checked again against today's rules. The maturity
+         *     level a person already gave the measure stays.
          */
         post: operations["confirm_api_v1_orgs__org_id__frameworks__framework_key__proposals__proposal_id__confirm_post"];
         delete?: never;
@@ -1025,6 +1081,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/incidents/exchanges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exchanges */
+        get: operations["list_exchanges_api_v1_orgs__org_id__incidents_exchanges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/incidents/{incident_id}": {
         parameters: {
             query?: never;
@@ -1036,6 +1109,26 @@ export interface paths {
         get: operations["read_incident_api_v1_orgs__org_id__incidents__incident_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/incidents/{incident_id}/ratings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rate Incident
+         * @description Allowed on a closed incident: the report is filed after the year ends.
+         */
+        post: operations["rate_incident_api_v1_orgs__org_id__incidents__incident_id__ratings_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1369,6 +1462,96 @@ export interface paths {
         get: operations["search_api_v1_orgs__org_id__search_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Suppliers */
+        get: operations["list_suppliers_api_v1_orgs__org_id__suppliers_get"];
+        put?: never;
+        /** Create Supplier */
+        post: operations["create_supplier_api_v1_orgs__org_id__suppliers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Supplier */
+        get: operations["read_supplier_api_v1_orgs__org_id__suppliers__supplier_id__get"];
+        /**
+         * Update Supplier
+         * @description The whole profile, as a new version; saving without a change records nothing.
+         */
+        put: operations["update_supplier_api_v1_orgs__org_id__suppliers__supplier_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Document */
+        post: operations["add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents/{document_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Document */
+        post: operations["withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Supplier */
+        post: operations["review_supplier_api_v1_orgs__org_id__suppliers__supplier_id__reviews_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1954,6 +2137,8 @@ export interface components {
              * @default
              */
             justification: string;
+            /** Maturity */
+            maturity?: string | null;
             /**
              * Notes
              * @default
@@ -1977,6 +2162,8 @@ export interface components {
             implementation: components["schemas"]["Implementation"];
             /** Justification */
             justification: string;
+            /** Maturity */
+            maturity?: string | null;
             /** Notes */
             notes: string;
             /** Performed By */
@@ -2560,6 +2747,8 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** @enum {string} */
+        Criticality: "low" | "important" | "critical";
         /** DayCount */
         DayCount: {
             /** Count */
@@ -2586,6 +2775,8 @@ export interface components {
              */
             note: string;
         };
+        /** @enum {string} */
+        DocumentKind: "contract" | "certificate";
         /** Done */
         Done: {
             /** Access Reviews Closed */
@@ -2608,6 +2799,8 @@ export interface components {
             people_joined: number;
             /** Policies Approved */
             policies_approved: number;
+            /** Suppliers Reviewed */
+            suppliers_reviewed: number;
             /** Trainings Closed */
             trainings_closed: number;
         };
@@ -2685,6 +2878,8 @@ export interface components {
             incidents: components["schemas"]["IncidentSummary"][];
             /** Policies */
             policies: components["schemas"]["PolicyOut"][];
+            /** Suppliers */
+            suppliers: components["schemas"]["SupplierSummary"][];
             /** Trainings */
             trainings: components["schemas"]["CampaignOut"][];
         };
@@ -2708,11 +2903,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Item Id */
+            item_id?: string | null;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document";
             /** Overdue */
             overdue: boolean;
             /** Title */
@@ -2787,6 +2984,36 @@ export interface components {
             items: components["schemas"]["EvidenceOut"][];
             /** Total */
             total: number;
+        };
+        /** ExchangeOut */
+        ExchangeOut: {
+            /** Classes */
+            classes: string[];
+            /** Classification Guide */
+            classification_guide: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Impacts */
+            impacts: string[];
+            /** Platform */
+            platform: string;
+            /** Refs */
+            refs: components["schemas"]["GuideRef"][];
+            /** Refused Names */
+            refused_names: string[];
+            /** Years */
+            years: components["schemas"]["ExchangeYear"][];
+        };
+        /** ExchangeYear */
+        ExchangeYear: {
+            /** Incidents */
+            incidents: number;
+            /** Rated */
+            rated: number;
+            /** Year */
+            year: number;
         };
         /**
          * ExpectedAccess
@@ -3122,6 +3349,29 @@ export interface components {
             requirement?: string | null;
             text?: components["schemas"]["CriterionText"] | null;
         };
+        /**
+         * IncidentExchange
+         * @description The classes and impact levels of a guide's yearly incident file, verbatim
+         *     (status-report-exchange spec).
+         */
+        IncidentExchange: {
+            /** Classes */
+            classes: string[];
+            /** Classification Guide */
+            classification_guide: string;
+            /** Impacts */
+            impacts: string[];
+            /** Platform */
+            platform: string;
+            /** Refs */
+            refs: components["schemas"]["GuideReference"][];
+            /** Refused Names */
+            refused_names?: string[];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on?: string | null;
+        };
         /** IncidentIn */
         IncidentIn: {
             /**
@@ -3205,6 +3455,17 @@ export interface components {
             significant: boolean;
             /** Title */
             title: string;
+        };
+        /** IndexOut */
+        IndexOut: {
+            /** Rated */
+            rated: number;
+            /** Target */
+            target: number;
+            /** Total */
+            total: number;
+            /** Value */
+            value: number | null;
         };
         /** IngestIn */
         IngestIn: {
@@ -3309,6 +3570,109 @@ export interface components {
         M365SignInOut: {
             /** Authorize Url */
             authorize_url: string;
+        };
+        /**
+         * MaturityLevel
+         * @description One step of a maturity scale. The names are Atesta's summary of the guide's levels.
+         */
+        MaturityLevel: {
+            /** En */
+            en: string;
+            /** Es */
+            es: string;
+            /** Key */
+            key: string;
+            /** Points */
+            points: number;
+        };
+        /** MaturityLevelOut */
+        MaturityLevelOut: {
+            /** En */
+            en: string;
+            /** Es */
+            es: string;
+            /** Key */
+            key: string;
+            /** Points */
+            points: number;
+        };
+        /** MaturityReport */
+        MaturityReport: {
+            /** Category */
+            category: string | null;
+            compliance: components["schemas"]["IndexOut"] | null;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            maturity: components["schemas"]["IndexOut"] | null;
+            /** Rows */
+            rows: components["schemas"]["MaturityRow"][];
+            scale: components["schemas"]["MaturityScaleOut"];
+            /** Undecided */
+            undecided: number;
+        };
+        /** MaturityRow */
+        MaturityRow: {
+            /** Adjusted */
+            adjusted: number | null;
+            /** Applies */
+            applies: boolean | null;
+            /** Code */
+            code: string;
+            /** Level */
+            level: string | null;
+            /** Points */
+            points: number | null;
+            /** Required */
+            required: boolean;
+            /** Title Es */
+            title_es: string;
+        };
+        /**
+         * MaturityScale
+         * @description The maturity levels a person may give a measure, and what each category requires
+         *     (status-report-exchange spec).
+         */
+        MaturityScale: {
+            /** Category Axis */
+            category_axis: string;
+            /** Compliance Target */
+            compliance_target: number;
+            /** Levels */
+            levels: components["schemas"]["MaturityLevel"][];
+            /** Refs */
+            refs: components["schemas"]["GuideReference"][];
+            /** Required By Category */
+            required_by_category: {
+                [key: string]: string;
+            };
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on?: string | null;
+        };
+        /**
+         * MaturityScaleOut
+         * @description The levels a person may give a measure, from the pack (status-report-exchange spec).
+         */
+        MaturityScaleOut: {
+            /** Category Axis */
+            category_axis: string;
+            /** Compliance Target */
+            compliance_target: number;
+            /** Levels */
+            levels: components["schemas"]["MaturityLevelOut"][];
+            /** Refs */
+            refs: components["schemas"]["GuideRef"][];
+            /** Required By Category */
+            required_by_category: {
+                [key: string]: string;
+            };
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on?: string | null;
         };
         /** MeOut */
         MeOut: {
@@ -3550,6 +3914,8 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** @enum {string} */
+        Outcome: "acceptable" | "with_measures" | "not_acceptable";
         /** OverviewOut */
         OverviewOut: {
             /** Development */
@@ -3581,10 +3947,12 @@ export interface components {
             groups_es?: components["schemas"]["GroupHeading"][];
             /** Incident Criteria */
             incident_criteria?: components["schemas"]["IncidentCriterion"][];
+            incident_exchange?: components["schemas"]["IncidentExchange"] | null;
             /** Limitations En */
             limitations_en: string;
             /** Limitations Es */
             limitations_es: string;
+            maturity_scale?: components["schemas"]["MaturityScale"] | null;
             /** Preparation Controls */
             preparation_controls: string[];
             /** Reporting Clocks */
@@ -3794,6 +4162,8 @@ export interface components {
              * @default
              */
             justification: string;
+            /** Maturity */
+            maturity?: null;
             /**
              * Notes
              * @default
@@ -3861,6 +4231,28 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** RatingIn */
+        RatingIn: {
+            /** Framework Key */
+            framework_key: string;
+            /** Impact */
+            impact: string;
+            /** Incident Class */
+            incident_class: string;
+        };
+        /**
+         * RatingOut
+         * @description Class and impact in the words of a framework's incident file.
+         */
+        RatingOut: {
+            /** Framework Key */
+            framework_key: string;
+            /** Impact */
+            impact: string;
+            /** Incident Class */
+            incident_class: string;
+        };
+        RecordedKind: components["schemas"]["UpdateKind"] | "rated";
         /** @enum {string} */
         RecordedStatus: "pass" | "fail" | "manual" | "not_applicable";
         /** Register */
@@ -3881,6 +4273,7 @@ export interface components {
             groups_es: components["schemas"]["GroupTitle"][];
             /** Items */
             items: components["schemas"]["RegisterItem"][];
+            maturity_scale?: components["schemas"]["MaturityScaleOut"] | null;
             /** Profiles */
             profiles: components["schemas"]["ProfileOut"][];
             review: components["schemas"]["AssessmentReviewOut"] | null;
@@ -4091,6 +4484,12 @@ export interface components {
             policies_due: number;
             /** Policies Unapproved */
             policies_unapproved: number;
+            /** Supplier Documents Due */
+            supplier_documents_due: number;
+            /** Suppliers Due */
+            suppliers_due: number;
+            /** Suppliers Unreviewed */
+            suppliers_unreviewed: number;
             /** Trainings Unclosed */
             trainings_unclosed: number;
         };
@@ -4376,6 +4775,254 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SupplierDocumentIn */
+        SupplierDocumentIn: {
+            /** Expires On */
+            expires_on?: string | null;
+            /**
+             * Issuer
+             * @default
+             */
+            issuer: string;
+            kind: components["schemas"]["DocumentKind"];
+            /** Location Url */
+            location_url?: string | null;
+            /** Replaces */
+            replaces?: string | null;
+            /**
+             * Scope
+             * @default
+             */
+            scope: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Terms */
+            terms?: components["schemas"]["Term"][];
+            /** Title */
+            title: string;
+        };
+        /** SupplierDocumentOut */
+        SupplierDocumentOut: {
+            /** Expires On */
+            expires_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issuer */
+            issuer: string;
+            kind: components["schemas"]["DocumentKind"];
+            /** Location Url */
+            location_url: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Scope */
+            scope: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Terms */
+            terms: components["schemas"]["Term"][];
+            /** Title */
+            title: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /** SupplierIn */
+        SupplierIn: {
+            /** Cloud */
+            cloud: boolean;
+            criticality: components["schemas"]["Criticality"];
+            /**
+             * Data Location
+             * @default
+             */
+            data_location: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /** Name */
+            name: string;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /**
+             * Security Contact
+             * @default
+             */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /**
+             * Subcontractors
+             * @default
+             */
+            subcontractors: string;
+        };
+        /** SupplierOut */
+        SupplierOut: {
+            /** Certificates */
+            certificates: number;
+            /** Cloud */
+            cloud: boolean;
+            /** Contracts */
+            contracts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Documents */
+            documents: components["schemas"]["SupplierDocumentOut"][];
+            /** Ended On */
+            ended_on: string | null;
+            /** Expired */
+            expired: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last_review: components["schemas"]["SupplierReviewOut"] | null;
+            /** Name */
+            name: string;
+            /** Next Expiry On */
+            next_expiry_on: string | null;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /** Reviews */
+            reviews: components["schemas"]["SupplierReviewOut"][];
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+            /** Versions */
+            versions: components["schemas"]["SupplierVersionOut"][];
+        };
+        /** SupplierReviewIn */
+        SupplierReviewIn: {
+            /** Impact */
+            impact: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** SupplierReviewOut */
+        SupplierReviewOut: {
+            /** Impact */
+            impact: string;
+            /** Measures */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** SupplierSummary */
+        SupplierSummary: {
+            /** Certificates */
+            certificates: number;
+            /** Cloud */
+            cloud: boolean;
+            /** Contracts */
+            contracts: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Ended On */
+            ended_on: string | null;
+            /** Expired */
+            expired: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            last_review: components["schemas"]["SupplierReviewOut"] | null;
+            /** Name */
+            name: string;
+            /** Next Expiry On */
+            next_expiry_on: string | null;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Review Months */
+            review_months: number;
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+        };
+        /** SupplierVersionOut */
+        SupplierVersionOut: {
+            /** Cloud */
+            cloud: boolean;
+            criticality: components["schemas"]["Criticality"];
+            /** Data Location */
+            data_location: string;
+            /** Ended On */
+            ended_on: string | null;
+            /** Name */
+            name: string;
+            /** Personal Data */
+            personal_data: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Review Months */
+            review_months: number;
+            /** Security Contact */
+            security_contact: string;
+            /** Service */
+            service: string;
+            /** Subcontractors */
+            subcontractors: string;
+        };
+        /** @enum {string} */
+        Term: "service_levels" | "responsibilities" | "security_requirements" | "incident_notice" | "audit_right" | "subcontracting" | "vulnerabilities" | "continuity" | "exit";
         /**
          * TermLabel
          * @description A readable label for an official scope term (axis, dimension key or level). Authored text,
@@ -4527,9 +5174,10 @@ export interface components {
             classified_at?: string | null;
             /** Clock */
             clock: string | null;
-            kind: components["schemas"]["UpdateKind"];
+            kind: components["schemas"]["RecordedKind"];
             /** Note */
             note: string;
+            rating?: components["schemas"]["RatingOut"] | null;
             /**
              * Recorded At
              * Format: date-time
@@ -6396,6 +7044,102 @@ export interface operations {
             };
         };
     };
+    export_incidents_api_v1_orgs__org_id__frameworks__framework_key__incidents_xml_get: {
+        parameters: {
+            query: {
+                year: number;
+            };
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_maturity_api_v1_orgs__org_id__frameworks__framework_key__maturity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaturityReport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    maturity_csv_api_v1_orgs__org_id__frameworks__framework_key__maturity_csv_get: {
+        parameters: {
+            query?: {
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     confirm_api_v1_orgs__org_id__frameworks__framework_key__proposals__proposal_id__confirm_post: {
         parameters: {
             query?: never;
@@ -6799,6 +7543,37 @@ export interface operations {
             };
         };
     };
+    list_exchanges_api_v1_orgs__org_id__incidents_exchanges_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExchangeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_incident_api_v1_orgs__org_id__incidents__incident_id__get: {
         parameters: {
             query?: never;
@@ -6813,6 +7588,42 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncidentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_incident_api_v1_orgs__org_id__incidents__incident_id__ratings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RatingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7574,6 +8385,245 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_suppliers_api_v1_orgs__org_id__suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_supplier_api_v1_orgs__org_id__suppliers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_supplier_api_v1_orgs__org_id__suppliers__supplier_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_supplier_api_v1_orgs__org_id__suppliers__supplier_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                document_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_supplier_api_v1_orgs__org_id__suppliers__supplier_id__reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"];
                 };
             };
             /** @description Validation Error */

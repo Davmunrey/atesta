@@ -6,7 +6,7 @@
 Both are append-only for the application: SELECT and INSERT.
 
 Revision ID: 0040
-Revises: 0037
+Revises: 0039
 """
 
 from typing import Any
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0040"
-down_revision = "0037"
+down_revision = "0039"
 branch_labels = None
 depends_on = None
 

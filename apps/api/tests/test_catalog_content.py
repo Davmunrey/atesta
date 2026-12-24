@@ -616,3 +616,64 @@ def test_a_scope_guide_is_checked_against_the_packs_axes(
     _guided(tmp_path, guide)
     with pytest.raises(ValueError, match=message):
         read(tmp_path)
+
+
+MATURITY = {
+    "category_axis": "categoría",
+    "levels": [
+        {"key": "L0", "points": 0, "es": "Nada", "en": "None"},
+        {"key": "L1", "points": 50, "es": "Algo", "en": "Some"},
+    ],
+    "required_by_category": {"BÁSICA": "L1"},
+    "compliance_target": 95,
+    "refs": [STEP["ref"]],
+    "reviewed_by": None,
+}
+EXCHANGE = {
+    "platform": "Platform",
+    "classification_guide": "Guide 2",
+    "classes": ["Otros"],
+    "impacts": ["I0"],
+    "refs": [STEP["ref"]],
+    "reviewed_by": None,
+}
+
+
+def _reporting(root: Path, **attributes: object) -> None:
+    _guided(root, GUIDE)
+    change(
+        root,
+        "frameworks/sample/pack.yaml",
+        lambda d: d["attributes"].update(attributes),
+    )
+
+
+def test_a_pack_may_declare_a_maturity_scale_and_an_incident_file(tmp_path: Path) -> None:
+    _reporting(tmp_path, maturity_scale=MATURITY, incident_exchange=EXCHANGE)
+    attributes = read(tmp_path).packs[0].metadata.attributes
+    assert attributes.maturity_scale is not None and attributes.incident_exchange is not None
+
+
+@pytest.mark.parametrize(
+    ("attributes", "message"),
+    [
+        ({"maturity_scale": {**MATURITY, "category_axis": "nivel"}}, "every category"),
+        ({"maturity_scale": {**MATURITY, "required_by_category": {}}}, "every category"),
+        (
+            {"maturity_scale": {**MATURITY, "required_by_category": {"BÁSICA": "L0"}}},
+            "worth points",
+        ),
+        (
+            {"maturity_scale": {**MATURITY, "levels": MATURITY["levels"][::-1]}},  # type: ignore[index]
+            "fewest points to most",
+        ),
+        ({"maturity_scale": {**MATURITY, "reviewed_by": "Ana"}}, "reviewer and the review date"),
+        ({"incident_exchange": {**EXCHANGE, "classes": ["Otros", "Otros"]}}, "listed once"),
+    ],
+)
+def test_a_scale_or_incident_file_is_checked(
+    tmp_path: Path, attributes: dict[str, object], message: str
+) -> None:
+    _reporting(tmp_path, **attributes)
+    with pytest.raises(ValueError, match=message):
+        read(tmp_path)

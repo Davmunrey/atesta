@@ -158,6 +158,15 @@ WITH i AS (INSERT INTO incidents (id, organization_id, title, aware_at, signific
   RETURNING id)
 INSERT INTO incident_updates (id, organization_id, incident_id, kind, note, recorded_by)
   SELECT gen_random_uuid(), :o, id, 'note', 'n', :u FROM i;
+WITH s AS (INSERT INTO suppliers (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO supplier_versions (id, organization_id, supplier_id, name, service, criticality,
+  cloud, personal_data, review_months, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 's', 'low', false, false, 12, :u FROM s),
+d AS (INSERT INTO supplier_documents (id, organization_id, supplier_id, kind, title, starts_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'contract', 't', current_date, :u FROM s)
+INSERT INTO supplier_reviews (id, organization_id, supplier_id, reviewed_on, outcome, impact,
+  recorded_by) SELECT gen_random_uuid(), :o, id, current_date, 'acceptable', 'i', :u FROM s;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')

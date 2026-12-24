@@ -14,6 +14,7 @@ import { useGuideReference } from "./expected-evidence";
 import type { Role } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
+import { MaturityField, MaturityStep, useMaturityLabel } from "./maturity-step";
 import { ScopeGuide } from "./scope-guide";
 import { Icon } from "@atesta/ui/icons";
 
@@ -36,6 +37,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
         <p className="text-sm text-muted">{t("breakdown", { applies: progress.applies, implemented: progress.implemented, partial: progress.partial, notApplicable: progress.notApplicable })}</p>
       </li>
       <li data-done={register.review ? "true" : "false"}><ReviewStep register={register} {...ctx} /></li>
+      {register.maturity_scale ? <li data-done="false"><MaturityStep orgId={ctx.orgId} frameworkKey={ctx.frameworkKey} scale={register.maturity_scale} /></li> : null}
       <li data-done="false">
         <h3>{t("stepExport")}</h3>
         <p className="text-sm text-muted">{t("exportHelp")}</p>
@@ -175,8 +177,9 @@ export function StateBadge({ item }: { item: RegisterItem }) {
 }
 
 /** The organization's own assessment of one requirement; the API decides who may write. */
-export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit }: Ctx & { item: RegisterItem; canAssess?: boolean }) {
+export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit, scale = null }: Ctx & { item: RegisterItem; canAssess?: boolean; scale?: Register["maturity_scale"] }) {
   const t = useTranslations("register");
+  const levelName = useMaturityLabel(scale);
   const format = useFormatter();
   const save = useRecordAssessment(orgId, frameworkKey);
   const a = item.assessment;
@@ -186,18 +189,20 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
     implementation: a?.implementation ?? "not_implemented",
     regularly_reviewed: a?.regularly_reviewed ?? false,
     justification: a?.justification ?? "", performed_by: a?.performed_by ?? "",
-    performed_on: a?.performed_on ?? null, evidence_statement_ids: a?.evidence_statement_ids ?? [], notes: a?.notes ?? "",
+    performed_on: a?.performed_on ?? null, evidence_statement_ids: a?.evidence_statement_ids ?? [], notes: a?.notes ?? "", maturity: a?.maturity ?? null,
   });
   const ids = { impl: useId(), by: useId(), on: useId(), just: useId(), notes: useId(), rev: useId() };
   const differs = item.proposal.decision !== "undecided" && item.proposal.decision !== form.applicability;
   const needsJustification = form.applicability === "not_applicable" || differs;
-  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate({ code: item.code, body: form }, { onSuccess: () => setEditing(false) }); };
+  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate({ code: item.code, body: { ...form, maturity: scale && form.applicability === "applies" ? form.maturity : null } }, { onSuccess: () => setEditing(false) }); };
   return <div className="assessment-card">
     <OwnerField item={item} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} />
     <AgentProposal item={item} orgId={orgId} frameworkKey={frameworkKey} canAssess={canAssess} />
     <AssessmentIntro proposal={item.proposal} />
     {a && !editing ? <>
-      <AssessmentFields value={a} dated={a.performed_on ? format.dateTime(new Date(a.performed_on), { dateStyle: "medium" }) : undefined} />
+      <AssessmentFields value={a} dated={a.performed_on ? format.dateTime(new Date(a.performed_on), { dateStyle: "medium" }) : undefined}>
+        {a.maturity ? <div><dt>{t("maturity.level")}</dt><dd>{levelName(a.maturity)}</dd></div> : null}
+      </AssessmentFields>
       <p className="text-sm text-muted">{t("recordedAt", { date: format.dateTime(new Date(a.recorded_at), { dateStyle: "medium", timeStyle: "short" }) })}</p>
       {canAssess ? <button className="dashboard-button" onClick={() => setEditing(true)}>{t("update")}</button> : null}
     </> : !canAssess ? <p className="text-sm text-muted">{t("pendingMember")}</p> : !editing && !a ? <button className="button-primary" onClick={() => setEditing(true)}>{t("assess")}</button>
@@ -211,6 +216,7 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
             {(["not_implemented", "partially_implemented", "implemented"] as const).map((v) => <option key={v} value={v}>{t(`states.${v}`)}</option>)}
           </select>
           <label className="checkbox" htmlFor={ids.rev}><input id={ids.rev} type="checkbox" checked={form.regularly_reviewed} onChange={(e) => setForm({ ...form, regularly_reviewed: e.target.checked })} />{t("regularlyReviewedQuestion")}</label>
+          {scale ? <MaturityField scale={scale} value={form.maturity ?? null} onChange={(maturity) => setForm({ ...form, maturity })} /> : null}
         </> : null}
         <label htmlFor={ids.just}>{t("justification")}{needsJustification ? ` (${t("required")})` : ""}</label>
         <textarea id={ids.just} rows={2} maxLength={2000} required={needsJustification} value={form.justification} onChange={(e) => setForm({ ...form, justification: e.target.value })} />

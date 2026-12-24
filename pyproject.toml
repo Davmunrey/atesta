@@ -23,6 +23,8 @@ dev = [
     "python-multipart>=0.0.20",
     "python-hcl2>=4.3",
     "py-ocsf-models==0.10.0",
+    "openpyxl>=3.1",  # expert review workbooks (docs/specs/expert-review-pack.md)
+    "types-openpyxl>=3.1",
 ]
 
 [tool.ruff]

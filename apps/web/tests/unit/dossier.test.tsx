@@ -16,13 +16,14 @@ const dossier = {
     review: { reviewer_name: "Ana Pérez", reviewer_role: "Responsable de seguridad", reviewed_on: "2026-11-20", conclusions: "Avance correcto.", corrective_actions: "", recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" },
     corrective_actions: [{ id: "a1", title: "Activar MFA", detail: "", requirement_code: "R1", created_at: "2026-11-20T10:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",
       history: [{ status: "done", owner_user_id: null, due_on: "2026-12-01", note: "Activado en todas las cuentas", recorded_by: "u1", recorded_at: "2026-11-28T10:00:00Z" }] }],
-    routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0 },
+    routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0 },
   },
   applicability: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", decision: "applies", decided_by_person: true, rule: null, level: null, justification: "Usuarios internos.", implementation: "implemented" }],
   requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "",
     controls: [{ key: "ctl.admin_mfa", title_es: "MFA de administradores", title_en: "Administrator MFA", manual: false, observed_status: "pass", review: null,
       evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api" }] }] }],
-  routines: { policies: [], access_reviews: [], trainings: [], incidents: [] },
+  routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", contracts: 1, certificates: 0, expired: 1,
+    last_review: { reviewed_on: "2026-11-01", outcome: "with_measures", impact: "i", measures: "m", recorded_at: "2026-11-01T00:00:00Z" }, next_review_on: "2027-11-01" }] },
 };
 
 it("gathers the management summary, applicability and evidence by requirement", async () => {
@@ -62,6 +63,14 @@ it("shows the expected evidence of a requirement that has no controls yet, opene
   window.dispatchEvent(new Event("afterprint"));
   expect(disclosure.hasAttribute("open")).toBe(false);
   expect(within(disclosure).getByText("Referencia: CCN-STIC 808 (abril de 2026), apartado 6.2.1 (org.1), pág. 18")).toBeTruthy();
+});
+
+it("lists the active suppliers with their last review and counts what is pending", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const item = (await screen.findByText("Nube Ejemplo")).closest("li")!;
+  expect(item.textContent).toBe("Nube Ejemplo (Correo): criticidad: Crítica · 1 contrato y 0 certificados en vigor · 1 documento vencido · revisado el 1 nov 2026: Aceptable con medidas · próxima revisión: 1 nov 2027");
+  expect(screen.getByText("1 proveedor sin ninguna revisión")).toBeTruthy();
 });
 
 it("names the evidence each manual review cites, and says when a review cites none (issue 321)", async () => {
