@@ -33,12 +33,17 @@ export const orgAccessReview = (orgId: string, id: string): string =>
   `/app/access-review?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 
 export const orgPolicies = (orgId: string): string => `/app/policies?org=${encodeURIComponent(orgId)}`;
+export const orgPolicy = (orgId: string, id: string): string =>
+  `/app/policy?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Where a spreadsheet comes in: a framework's self-assessment, or the suppliers without one. */
+export const orgImport = (orgId: string, framework?: string): string =>
+  `/app/import?org=${encodeURIComponent(orgId)}${framework ? `&framework=${encodeURIComponent(framework)}` : ""}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

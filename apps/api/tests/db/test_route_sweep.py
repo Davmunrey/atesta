@@ -98,6 +98,13 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/access-reviews/{{review_id}}/close"),
     ("POST", f"{ORG}/policies"),
     ("POST", f"{ORG}/policies/{{policy_id}}/approvals"),
+    # a policy's text: a person writes, approves and retires it, and keys get no document (#584)
+    ("GET", f"{ORG}/policy-templates"),
+    ("GET", f"{ORG}/retired-policies"),
+    ("GET", f"{ORG}/policies/{{policy_id}}"),
+    ("GET", f"{ORG}/policies/{{policy_id}}/texts/{{number}}"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/texts"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/retirement"),
     ("GET", f"{ORG}/training-campaigns/{{campaign_id}}"),  # names and emails of who confirmed
     ("POST", f"{ORG}/training-campaigns/{{campaign_id}}/close"),
     ("GET", f"{ORG}/incidents/exchanges"),
@@ -119,6 +126,13 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/documents/{{document_id}}/withdraw"),
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/reviews"),
     ("PUT", f"{ORG}/suppliers/{{supplier_id}}"),
+    # spreadsheet import: a person reads the preview and confirms each row
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/apply"),
+    ("GET", f"{ORG}/suppliers/import/template.xlsx"),
+    ("POST", f"{ORG}/suppliers/import/preview"),
+    ("POST", f"{ORG}/suppliers/import/apply"),
     # access
     ("GET", f"{ORG}/members"),
     ("PATCH", f"{ORG}/members/{{user_id}}"),

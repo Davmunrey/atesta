@@ -1,0 +1,80 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: backup_continuity
+order: 6
+review_months: 12
+reviewed_by: null
+controls: [ctl.continuity_restore]
+es:
+  title: Política de copias de seguridad y continuidad
+  purpose: Qué se copia, cada cuánto se prueba y cómo se sigue trabajando si algo falla.
+  body: |
+    ## Objetivo
+
+    Que {{organization}} pueda recuperar su información y seguir prestando sus servicios esenciales tras un fallo, un ataque o un desastre.
+
+    ## Alcance
+
+    Se aplica a [[Servicios y sistemas incluidos]], también cuando los presta un proveedor en la nube.
+
+    ## Qué se necesita recuperar
+
+    El responsable de cada servicio fija cuánto tiempo puede estar parado y cuántos datos se pueden perder como máximo. Las copias y los planes se diseñan para cumplir esos dos límites.
+
+    ## Copias de seguridad
+
+    - Se copian los datos, las configuraciones y lo necesario para reconstruir cada servicio.
+    - Hay al menos una copia separada de los sistemas principales, que no se pueda borrar ni cifrar con las mismas credenciales.
+    - Las copias se cifran y solo acceden a ellas personas nombradas.
+    - Los fallos de copia generan un aviso y se corrigen en un día laborable.
+    - La papelera o el historial de versiones de un servicio en la nube no cuentan como copia.
+
+    ## Pruebas
+
+    Cada [[Meses entre pruebas de restauración]] meses se restaura una muestra y se anota cuánto se tardó y si los datos estaban completos. Una copia que no se ha probado no se da por buena.
+
+    ## Continuidad
+
+    - El plan de continuidad dice quién decide, a quién se avisa, en qué orden se recupera cada servicio y cómo se trabaja mientras tanto.
+    - Se guarda una copia del plan accesible aunque los sistemas no funcionen: [[Dónde se guarda el plan de continuidad]].
+    - El plan se ensaya al menos una vez al año, y lo aprendido se incorpora.
+
+    ## Responsabilidades
+
+    [[Responsable de los sistemas]] ejecuta y vigila las copias. [[Responsable de seguridad]] comprueba las pruebas e informa a la dirección.
+en:
+  title: Backup and continuity policy
+  purpose: What is backed up, how often it is tested and how work goes on when something fails.
+  body: |
+    ## Purpose
+
+    {{organization}} can recover its information and keep delivering its essential services after a failure, an attack or a disaster.
+
+    ## Scope
+
+    It applies to [[Services and systems included]], also when a cloud supplier provides them.
+
+    ## What must be recovered
+
+    Each service owner sets how long the service can be down and how much data can be lost at most. Backups and plans are designed to meet both limits.
+
+    ## Backups
+
+    - Data, configurations and whatever is needed to rebuild each service are backed up.
+    - At least one copy is separate from the main systems and cannot be deleted or encrypted with the same credentials.
+    - Backups are encrypted and only named people can reach them.
+    - Backup failures raise an alert and are fixed within one working day.
+    - A cloud service's recycle bin or version history does not count as a backup.
+
+    ## Tests
+
+    Every [[Months between restore tests]] months a sample is restored, recording how long it took and whether the data was complete. A backup that has not been tested is not taken as good.
+
+    ## Continuity
+
+    - The continuity plan says who decides, who is told, in which order each service is recovered and how work goes on meanwhile.
+    - A copy of the plan is kept where it can be reached even if the systems are down: [[Where the continuity plan is kept]].
+    - The plan is rehearsed at least once a year, and what is learned goes into it.
+
+    ## Responsibilities
+
+    [[Systems manager]] runs and monitors the backups. [[Security officer]] checks the tests and reports to management.

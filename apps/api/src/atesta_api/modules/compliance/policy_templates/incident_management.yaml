@@ -1,0 +1,86 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: incident_management
+order: 7
+review_months: 12
+reviewed_by: null
+controls: [ctl.incident_response]
+es:
+  title: Política de gestión de incidentes de seguridad
+  purpose: Cómo se avisa, quién decide y qué se registra cuando algo va mal.
+  body: |
+    ## Objetivo
+
+    Detectar pronto los incidentes, limitar el daño, cumplir los plazos de notificación y aprender de cada caso.
+
+    ## Alcance
+
+    Se aplica a cualquier hecho que afecte o pueda afectar a la información o a los servicios de {{organization}}, también si ocurre en un proveedor.
+
+    ## Avisar
+
+    Cualquier persona que sospeche de un incidente avisa de inmediato a [[Canal para avisar de un problema]]. Avisar de buena fe nunca tiene consecuencias negativas, aunque resulte una falsa alarma.
+
+    ## Responder
+
+    1. **Registrar:** se anota qué se sabe, quién avisó y la hora en que la organización tuvo conocimiento.
+    2. **Valorar:** [[Responsable de seguridad]] decide la gravedad y si hay datos personales o servicios esenciales afectados.
+    3. **Contener:** se aísla lo afectado y se conservan los registros y las pruebas antes de borrar o reinstalar.
+    4. **Recuperar:** se elimina la causa, se restaura el servicio y se vigila que no se repita.
+    5. **Cerrar:** se documenta lo ocurrido, las decisiones y las mejoras.
+
+    ## Notificar
+
+    [[Responsable de las notificaciones oficiales]] comprueba qué autoridades y clientes deben ser avisados y en qué plazo, según la normativa y los contratos aplicables. Los plazos cuentan desde que se tiene conocimiento, por lo que la comprobación se hace el primer día y no al cerrar el incidente.
+
+    ## Comunicar
+
+    Solo las personas autorizadas por la dirección hablan del incidente fuera de la organización.
+
+    ## Aprender y ensayar
+
+    - Tras un incidente grave se analiza la causa y se asignan mejoras con responsable y fecha.
+    - Al menos una vez al año se ensaya la respuesta con un caso simulado.
+
+    ## Contactos
+
+    La lista de contactos de emergencia, incluidos proveedores y autoridades, se guarda en [[Dónde se guardan los contactos de emergencia]] y se revisa cada seis meses.
+en:
+  title: Security incident management policy
+  purpose: How to raise the alarm, who decides and what is recorded when something goes wrong.
+  body: |
+    ## Purpose
+
+    Detect incidents early, limit the harm, meet the notification deadlines and learn from each case.
+
+    ## Scope
+
+    It applies to any event that affects or may affect {{organization}}'s information or services, also when it happens at a supplier.
+
+    ## Reporting
+
+    Anyone who suspects an incident reports it at once to [[Channel to report a problem]]. Reporting in good faith never has negative consequences, even if it turns out to be a false alarm.
+
+    ## Responding
+
+    1. **Record:** what is known, who reported it and the time the organization became aware.
+    2. **Assess:** [[Security officer]] decides how serious it is and whether personal data or essential services are affected.
+    3. **Contain:** what is affected is isolated, and logs and evidence are kept before anything is deleted or reinstalled.
+    4. **Recover:** the cause is removed, the service is restored and it is watched for a repeat.
+    5. **Close:** what happened, the decisions and the improvements are documented.
+
+    ## Notifying
+
+    [[Person in charge of official notifications]] checks which authorities and customers must be told and by when, under the applicable law and contracts. Deadlines run from the moment of awareness, so the check is made on the first day and not when the incident closes.
+
+    ## Communicating
+
+    Only people authorized by management speak about the incident outside the organization.
+
+    ## Learning and rehearsing
+
+    - After a serious incident, its cause is analysed and improvements are assigned with an owner and a date.
+    - At least once a year the response is rehearsed with a simulated case.
+
+    ## Contacts
+
+    The list of emergency contacts, suppliers and authorities included, is kept in [[Where emergency contacts are kept]] and reviewed every six months.

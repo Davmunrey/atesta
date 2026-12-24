@@ -21,12 +21,11 @@ from atesta_api.modules.compliance.models import (
     Control,
     ControlReview,
     Framework,
-    Policy,
-    PolicyApproval,
     Requirement,
     RequirementAssignment,
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
+from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
@@ -73,21 +72,9 @@ def _control_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 
 def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
-    approvals = {
-        a.policy_id: a
-        for a in session.scalars(
-            select(PolicyApproval)
-            .where(PolicyApproval.organization_id == org)
-            .ext(distinct_on(PolicyApproval.policy_id))
-            .order_by(
-                PolicyApproval.policy_id,
-                PolicyApproval.approved_on.desc(),
-                PolicyApproval.recorded_at.desc(),
-            )
-        )
-    }
+    approvals = latest_approvals(session, org)
     items: list[DueItem] = []
-    for policy in session.scalars(select(Policy).where(Policy.organization_id == org)):
+    for policy in active_policies(session, org):
         approval = approvals.get(policy.id)
         if approval is not None:
             items.append(
@@ -97,7 +84,7 @@ def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
                     title_en=None,
                     due_on=add_months(approval.approved_on, policy.review_months),
                     owner_user_id=None,
-                    path=f"/app/policies?org={org}",
+                    path=f"/app/policy?org={org}&id={policy.id}",
                 )
             )
     return items
