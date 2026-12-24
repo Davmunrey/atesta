@@ -59,12 +59,15 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.audits import router as audits_router
+    from atesta_api.modules.compliance.authority_reports import org_router as org_reports_router
+    from atesta_api.modules.compliance.authority_reports import router as reports_for_authority
     from atesta_api.modules.compliance.continuity import router as continuity_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
     from atesta_api.modules.compliance.corrective import router as corrective_router
     from atesta_api.modules.compliance.crosswalks import router as crosswalks_router
     from atesta_api.modules.compliance.detail import router as detail_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
+    from atesta_api.modules.compliance.forms import router as forms_router
     from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
     from atesta_api.modules.compliance.maturity import router as maturity_router
@@ -120,6 +123,9 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(maturity_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
+    app.include_router(forms_router)
+    app.include_router(reports_for_authority)
+    app.include_router(org_reports_router)
     app.include_router(dossier_router)
     app.include_router(report_router)
     app.include_router(token_router)

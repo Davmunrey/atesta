@@ -184,6 +184,21 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/risks/{{risk_id}}/evaluations"),
     ("POST", f"{ORG}/risks/{{risk_id}}/reopen"),
     ("PUT", f"{ORG}/risks/{{risk_id}}"),
+    # official forms: no scope yet, as the suppliers they are filled in from
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/form"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/form/rows"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/form/rows"),
+    ("PUT", f"{ORG}/frameworks/{{framework_key}}/form/rows/{{row_id}}"),
+    ("DELETE", f"{ORG}/frameworks/{{framework_key}}/form/rows/{{row_id}}"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/form/bring-in"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/form/package"),
+    # reports for an authority: no scope yet, as official forms
+    ("GET", f"{ORG}/authority-reports"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/reports"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/reports/records"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/reports/records/{{report_id}}"),
+    ("PUT", f"{ORG}/frameworks/{{framework_key}}/reports/records/{{report_id}}"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/reports/records/{{report_id}}/workbook"),
     # spreadsheet import: a person reads the preview and confirms each row
     ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),

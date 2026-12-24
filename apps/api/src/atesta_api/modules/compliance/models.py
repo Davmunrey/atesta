@@ -11,6 +11,7 @@ from typing import Any
 
 from sqlalchemy import (
     CHAR,
+    BigInteger,
     Boolean,
     CheckConstraint,
     Computed,
@@ -19,7 +20,9 @@ from sqlalchemy import (
     Double,
     ForeignKey,
     ForeignKeyConstraint,
+    Identity,
     Index,
+    Integer,
     Numeric,
     PrimaryKeyConstraint,
     Text,
@@ -1690,6 +1693,128 @@ class RiskAppetite(TenantMixin, Base):
     statement: Mapped[str] = mapped_column(Text, server_default="")
     approver_name: Mapped[str] = mapped_column(Text)
     approved_on: Mapped[date] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+# --- Official forms (official-forms spec). Append-only. ----------------------------------------
+
+
+class FormRow(TenantMixin, Base):
+    """A row of an official form (official-forms spec); what it holds is in its versions.
+
+    framework_key has no FK to the global catalog, as in framework_scopes. A row brought in from
+    the supplier register keeps which supplier or contract it came from."""
+
+    __tablename__ = "form_rows"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "supplier_id"],
+            ["suppliers.organization_id", "suppliers.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "document_id"],
+            ["supplier_documents.organization_id", "supplier_documents.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("num_nonnulls(supplier_id, document_id) <= 1", name="one_origin"),
+        Index("ix_form_rows_form", "organization_id", "framework_key"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    table_code: Mapped[str] = mapped_column(Text)
+    supplier_id: Mapped[uuid.UUID | None]
+    document_id: Mapped[uuid.UUID | None]
+    position: Mapped[int] = mapped_column(BigInteger, Identity(always=True))
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FormRowVersion(TenantMixin, Base):
+    """Append-only: the latest version of a row is the current one, and may say it was removed."""
+
+    __tablename__ = "form_row_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "row_id"],
+            ["form_rows.organization_id", "form_rows.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("jsonb_typeof(cells) = 'object'", name="cells_object"),
+        Index("ix_form_row_versions_latest", "organization_id", "row_id", "number"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    row_id: Mapped[uuid.UUID]
+    number: Mapped[int] = mapped_column(BigInteger, Identity(always=True))
+    cells: Mapped[dict[str, str]] = mapped_column(JSONB)
+    removed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class AuthorityReport(TenantMixin, Base):
+    """A report for an authority (incident-reports spec); its answers are in its versions.
+
+    framework_key has no FK to the global catalog, as in framework_scopes. A report about an
+    incident is the only one of its kind for that incident."""
+
+    __tablename__ = "authority_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "incident_id"],
+            ["incidents.organization_id", "incidents.id"],
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "uq_authority_reports_incident",
+            "organization_id",
+            "incident_id",
+            "framework_key",
+            "report_code",
+            unique=True,
+            postgresql_where=text("incident_id IS NOT NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    report_code: Mapped[str] = mapped_column(Text)
+    incident_id: Mapped[uuid.UUID | None]
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuthorityReportVersion(TenantMixin, Base):
+    """Append-only: the highest number is the current one. Two people who save over the same
+    version ask for the same number, and the second is refused."""
+
+    __tablename__ = "authority_report_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "report_id", "number"),
+        ForeignKeyConstraint(
+            ["organization_id", "report_id"],
+            ["authority_reports.organization_id", "authority_reports.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("jsonb_typeof(answers) = 'object'", name="answers_object"),
+        CheckConstraint("number > 0", name="number_positive"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    report_id: Mapped[uuid.UUID]
+    number: Mapped[int] = mapped_column(Integer)
+    answers: Mapped[dict[str, str | list[str]]] = mapped_column(JSONB)
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

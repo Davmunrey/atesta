@@ -20,6 +20,10 @@ export const orgFrameworks = (orgId: string): string => `/app/frameworks?org=${e
 export const orgFramework = (orgId: string, key: string): string =>
   `/app/framework?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}`;
 
+/** The official form of a framework, or one of its tables (official-forms spec). */
+export const orgForm = (orgId: string, key: string, table?: string): string =>
+  `/app/form?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}${table ? `&table=${encodeURIComponent(table)}` : ""}`;
+
 export const orgMembers = (orgId: string): string => `/app/members?org=${encodeURIComponent(orgId)}`;
 
 export const orgInvitations = (orgId: string): string =>
@@ -65,6 +69,9 @@ export const orgRisk = (orgId: string, id: string): string => `/app/risk?org=${e
 export const orgRiskAnalyses = (orgId: string): string => `/app/risk-analyses?org=${encodeURIComponent(orgId)}`;
 export const orgRiskAnalysis = (orgId: string, id: string): string =>
   `/app/risk-analysis?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** A report for an authority (incident-reports spec). */
+export const orgAuthorityReport = (orgId: string, key: string, id: string): string =>
+  `/app/authority-report?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}&id=${encodeURIComponent(id)}`;
 
 export const orgNotifications = (orgId: string): string => `/app/notifications?org=${encodeURIComponent(orgId)}`;
 export const orgConnections = (orgId: string): string => `/app/connections?org=${encodeURIComponent(orgId)}`;

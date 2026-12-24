@@ -8,7 +8,7 @@ contacts one.
 
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal, cast
@@ -284,6 +284,56 @@ def _rows(session: Session, org: uuid.UUID, only: uuid.UUID | None = None) -> li
         for s in session.scalars(suppliers)
     ]
     return sorted(rows, key=lambda r: (r.profile.name.casefold(), r.supplier.id))
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentSupplier:
+    """A supplier that has not ended, with its contracts in force, for official forms."""
+
+    id: uuid.UUID
+    name: str
+    contracts: list[SupplierDocument]
+
+
+def current_suppliers(session: Session, org: uuid.UUID) -> list[CurrentSupplier]:
+    today = _today()
+    return [
+        CurrentSupplier(
+            row.supplier.id,
+            row.profile.name,
+            [d for d in reversed(row.documents) if d.kind == "contract" and _in_force(d, today)],
+        )
+        for row in _rows(session, org)
+        if row.profile.ended_on is None
+    ]
+
+
+def origin_names(
+    session: Session, org: uuid.UUID, ids: Iterable[uuid.UUID | None]
+) -> dict[uuid.UUID | None, str]:
+    """The current names of these suppliers, and these documents' titles with their supplier's."""
+    wanted = {i for i in ids if i is not None}
+    if not wanted:
+        return {}
+    documents = session.scalars(
+        select(SupplierDocument).where(
+            SupplierDocument.organization_id == org, SupplierDocument.id.in_(wanted)
+        )
+    )
+    of = {d.id: d for d in documents}
+    suppliers = wanted - of.keys() | {d.supplier_id for d in of.values()}
+    latest = (
+        select(SupplierVersion)
+        .where(SupplierVersion.organization_id == org, SupplierVersion.supplier_id.in_(suppliers))
+        .ext(distinct_on(SupplierVersion.supplier_id))
+        .order_by(
+            SupplierVersion.supplier_id,
+            SupplierVersion.recorded_at.desc(),
+            SupplierVersion.id.desc(),
+        )
+    )
+    names: dict[uuid.UUID | None, str] = {v.supplier_id: v.name for v in session.scalars(latest)}
+    return names | {i: f"{d.title} ({names[d.supplier_id]})" for i, d in of.items()}
 
 
 def _row(session: Session, org: uuid.UUID, supplier_id: uuid.UUID) -> _Row:

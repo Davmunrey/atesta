@@ -18,6 +18,8 @@ export const STATE_SEVERITY = {
   // Business continuity (business-continuity spec): the service, and each test by the outcome a person chose.
   continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
   testWorked: "done", testProblems: "missing", testFailed: "overdue", objectiveMet: "done", objectiveMissed: "overdue",
+  // Official forms (official-forms spec): a table or a row; what blocks stops the file.
+  formBlocked: "overdue", formIncomplete: "missing", formComplete: "done", formEmpty: "pending",
   // Supplier assessments (supplier-assessment spec): a questionnaire sent, and the risk evaluated from it.
   assessmentWaiting: "pending", assessmentLate: "overdue", assessmentAnswered: "missing", assessmentEvaluated: "done", assessmentCancelled: "pending",
   riskLow: "done", riskMedium: "pending", riskHigh: "missing", riskVeryHigh: "overdue",

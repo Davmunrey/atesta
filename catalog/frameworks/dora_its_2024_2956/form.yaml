@@ -1,0 +1,2286 @@
+form:
+  id: dora_its_2024_2956.register
+  title_es: Registro de información
+  title_en: Register of information
+  sources:
+  - title: EBA, List of possible values for all data fields with drop downs, 3 March 2025
+    url: https://www.eba.europa.eu/sites/default/files/2025-03/213f539f-0742-44a8-8657-a5c4ecb0a202/List%20of%20possible%20values%20for%20all%20data%20fields%20with%20drop%20downs%20%28updated%203%20March%202025%29%20.xlsx
+    sha256: a0fed557cc6837f909227088338408581cd413cce046566dcc7b4253ba009c9f
+  - title: EBA, Data Model for DORA RoI
+    url: https://www.eba.europa.eu/sites/default/files/2025-04/035dd2b6-c7e3-4c7d-954f-6ffd41903de2/Data%20Model%20for%20DORA%20RoI.pdf
+    sha256: 6ce5b150bd746b638b116341baac421310154f5c8b4e7180b06e6e2ddc94741a
+  - title: EBA, Overview of the RoI reporting technical checks and validation rules, 28 April 2025
+    url: https://www.eba.europa.eu/sites/default/files/2025-04/10100a51-275f-4c98-96a1-f81342a8f57d/Overview%20of%20the%20RoI%20reporting%20technical%20checks%20and%20validation%20rules%20%28updated%2028%20April%202025%29%20%284%29.xlsx
+    sha256: 7e08314f17eca27a18c94b09a24f667c2046f09d57e7f1d4d20b5393ac43bd4e
+  - title: EBA, Preparing .csv and .zip files for reporting, framework 4.0
+    url: https://eba.europa.eu/sites/default/files/2025-01/1e5ffe22-64b2-4260-8fbf-8dcf095dfe4b/Preparing%20Plain%20csv%20reporting%20package%20for%20DORA.pdf
+    sha256: 016b832c8375609187228514c71660a321b09d8dd334ca00f8b65f39d7a905dc
+  package:
+    entry_point: http://www.eba.europa.eu/eu/fr/xbrl/crr/fws/dora/4.0/mod/dora.json
+    framework: DORA010100
+    module: DORA
+    entity_table: B_01.01
+    entity_code: c0010
+    entity_country: c0030
+    parameters:
+      baseCurrency: iso4217:EUR
+      decimalsInteger: '0'
+      decimalsMonetary: '-3'
+  bring_in:
+    supplier:
+    - table: B_05.01
+      values:
+        c0050: name
+        c0060: name
+    contract:
+    - table: B_02.01
+    - table: B_02.02
+      values:
+        c0070: starts_on
+        c0080: expires_on
+      links:
+        c0010: B_02.01
+        c0020: B_01.02
+        c0030: B_05.01
+    - table: B_03.01
+      links:
+        c0010: B_02.01
+        c0020: B_01.02
+    - table: B_03.02
+      links:
+        c0010: B_02.01
+        c0020: B_05.01
+    - table: B_04.01
+      links:
+        c0010: B_02.01
+        c0020: B_01.02
+    - table: B_05.02
+      links:
+        c0010: B_02.01
+        c0030: B_05.01
+      fixed:
+        c0050: '1'
+  options:
+    yes_no:
+    - code: eba_BT:x28
+      es: Sí
+      en: 'Yes'
+    - code: eba_BT:x29
+      es: 'No'
+      en: 'No'
+    yes_no_unassessed:
+    - code: eba_BT:x28
+      es: Sí
+      en: 'Yes'
+    - code: eba_BT:x29
+      es: 'No'
+      en: 'No'
+    - code: eba_BT:x21
+      es: No se ha evaluado
+      en: Assessment not performed
+    entity_type:
+    - code: eba_CT:x12
+      es: Entidades de crédito
+      en: credit institutions
+    - code: eba_CT:x300
+      es: Entidades de pago, incluidas las exentas en virtud de la Directiva (UE) 2015/2366
+      en: payment institutions, including payment institutions exempted pursuant to Directive (EU) 2015/2366
+    - code: eba_CT:x301
+      es: Proveedores de servicios de información sobre cuentas
+      en: account information service providers
+    - code: eba_CT:x302
+      es: Entidades de dinero electrónico, incluidas las exentas en virtud de la Directiva 2009/110/CE
+      en: electronic money institutions, including electronic money institutions exempted pursuant to
+        Directive 2009/110/EC
+    - code: eba_CT:x599
+      es: Empresas de servicios de inversión
+      en: investment firms
+    - code: eba_CT:x303
+      es: Proveedores de servicios de criptoactivos autorizados en virtud del Reglamento (UE) 2023/1114
+      en: crypto-asset service providers authorised under Regulation (EU) 2023/1114
+    - code: eba_CT:x310
+      es: Emisores de fichas referenciadas a activos autorizados en virtud del Reglamento (UE) 2023/1114
+      en: issuers of asset-referenced tokens authorised under Regulation (EU) 2023/1114
+    - code: eba_CT:x304
+      es: Depositarios centrales de valores
+      en: central securities depositories
+    - code: eba_CT:x643
+      es: Entidades de contrapartida central
+      en: central counterparties
+    - code: eba_CT:x305
+      es: Centros de negociación
+      en: trading venues
+    - code: eba_CT:x306
+      es: Registros de operaciones
+      en: trade repositories
+    - code: eba_CT:x307
+      es: Gestores de fondos de inversión alternativos
+      en: managers of alternative investment funds
+    - code: eba_CT:x639
+      es: Sociedades de gestión
+      en: management companies
+    - code: eba_CT:x308
+      es: Proveedores de servicios de suministro de datos
+      en: data reporting service providers
+    - code: eba_CT:x309
+      es: Empresas de seguros y de reaseguros
+      en: insurance and reinsurance undertakings
+    - code: eba_CT:x320
+      es: Intermediarios de seguros, intermediarios de reaseguros e intermediarios de seguros complementarios
+      en: insurance intermediaries, reinsurance intermediaries and ancillary insurance intermediaries
+    - code: eba_CT:x311
+      es: Fondos de pensiones de empleo
+      en: institutions for occupational retirement provision
+    - code: eba_CT:x312
+      es: Agencias de calificación crediticia
+      en: credit rating agencies
+    - code: eba_CT:x313
+      es: Administradores de índices de referencia cruciales
+      en: administrators of critical benchmarks
+    - code: eba_CT:x314
+      es: Proveedores de servicios de financiación participativa
+      en: crowdfunding service providers
+    - code: eba_CT:x315
+      es: Registros de titulizaciones
+      en: securitisation repositories
+    - code: eba_CT:x316
+      es: Otras entidades financieras
+      en: other financial entity
+    - code: eba_CT:x317
+      es: 'Entidad no financiera: proveedor intragrupo de servicios de TIC'
+      en: 'non-financial entity: ICT intra-group service provider'
+    - code: eba_CT:x318
+      es: 'Entidad no financiera: otras'
+      en: 'non-financial entity: other'
+    reporting_entity_type:
+    - code: eba_CT:x12
+      es: Entidades de crédito
+      en: credit institutions
+    - code: eba_CT:x300
+      es: Entidades de pago, incluidas las exentas en virtud de la Directiva (UE) 2015/2366
+      en: payment institutions, including payment institutions exempted pursuant to Directive (EU) 2015/2366
+    - code: eba_CT:x301
+      es: Proveedores de servicios de información sobre cuentas
+      en: account information service providers
+    - code: eba_CT:x302
+      es: Entidades de dinero electrónico, incluidas las exentas en virtud de la Directiva 2009/110/CE
+      en: electronic money institutions, including electronic money institutions exempted pursuant to
+        Directive 2009/110/EC
+    - code: eba_CT:x599
+      es: Empresas de servicios de inversión
+      en: investment firms
+    - code: eba_CT:x303
+      es: Proveedores de servicios de criptoactivos autorizados en virtud del Reglamento (UE) 2023/1114
+      en: crypto-asset service providers authorised under Regulation (EU) 2023/1114
+    - code: eba_CT:x310
+      es: Emisores de fichas referenciadas a activos autorizados en virtud del Reglamento (UE) 2023/1114
+      en: issuers of asset-referenced tokens authorised under Regulation (EU) 2023/1114
+    - code: eba_CT:x304
+      es: Depositarios centrales de valores
+      en: central securities depositories
+    - code: eba_CT:x643
+      es: Entidades de contrapartida central
+      en: central counterparties
+    - code: eba_CT:x305
+      es: Centros de negociación
+      en: trading venues
+    - code: eba_CT:x306
+      es: Registros de operaciones
+      en: trade repositories
+    - code: eba_CT:x307
+      es: Gestores de fondos de inversión alternativos
+      en: managers of alternative investment funds
+    - code: eba_CT:x639
+      es: Sociedades de gestión
+      en: management companies
+    - code: eba_CT:x308
+      es: Proveedores de servicios de suministro de datos
+      en: data reporting service providers
+    - code: eba_CT:x309
+      es: Empresas de seguros y de reaseguros
+      en: insurance and reinsurance undertakings
+    - code: eba_CT:x320
+      es: Intermediarios de seguros, intermediarios de reaseguros e intermediarios de seguros complementarios
+      en: insurance intermediaries, reinsurance intermediaries and ancillary insurance intermediaries
+    - code: eba_CT:x311
+      es: Fondos de pensiones de empleo
+      en: institutions for occupational retirement provision
+    - code: eba_CT:x312
+      es: Agencias de calificación crediticia
+      en: credit rating agencies
+    - code: eba_CT:x313
+      es: Administradores de índices de referencia cruciales
+      en: administrators of critical benchmarks
+    - code: eba_CT:x314
+      es: Proveedores de servicios de financiación participativa
+      en: crowdfunding service providers
+    - code: eba_CT:x315
+      es: Registros de titulizaciones
+      en: securitisation repositories
+    - code: eba_CT:x316
+      es: Otras entidades financieras
+      en: other financial entity
+    hierarchy:
+    - code: eba_RP:x53
+      es: La entidad financiera es la sociedad matriz última en el ámbito de consolidación
+      en: The financial entity is the ultimate parent undertaking in the consolidation
+    - code: eba_RP:x551
+      es: La entidad financiera es la sociedad matriz de una parte subconsolidada en el ámbito de consolidación
+      en: The financial entity is the parent undertaking of a sub-consolidated part in the consolidation
+    - code: eba_RP:x56
+      es: La entidad financiera es una filial en el ámbito de consolidación y no es una sociedad matriz
+        de una parte subconsolidada
+      en: The financial entity is a subsidiary in the consolidation and is not a parent undertaking of
+        a sub-consolidated part
+    - code: eba_RP:x21
+      es: La entidad financiera no forma parte de un grupo
+      en: The financial entity is not part of a group
+    - code: eba_RP:x210
+      es: La entidad financiera es un prestador de servicios al que la entidad financiera (o el proveedor
+        tercero de servicios que actúa en su nombre) externaliza todas sus actividades operativas
+      en: The financial entity is a service provider to which the financial entity (or the third-party
+        service provider acting on its behalf) is outsourcing all its operational activities
+    arrangement:
+    - code: eba_CO:x1
+      es: Acuerdo independiente
+      en: standalone arrangement
+    - code: eba_CO:x2
+      es: Acuerdo contractual general o principal
+      en: overarching / master contractual arrangement
+    - code: eba_CO:x3
+      es: Acuerdo posterior o asociado
+      en: subsequent or associated arrangement
+    termination:
+    - code: eba_CO:x4
+      es: 'Extinción sin una causa específica: ha finalizado el plazo estipulado y ninguna de las partes
+        ha renovado el acuerdo contractual'
+      en: 'Termination not for cause: The contractual arrangement has expired/ended and has not been renewed
+        by any of the parties'
+    - code: eba_CO:x5
+      es: 'Extinción por una causa específica: se ha extinguido el acuerdo contractual debido al incumplimiento
+        de las disposiciones legales, reglamentarias o contractuales aplicables por parte del proveedor
+        tercero de servicios de TIC'
+      en: 'Termination for cause: The contractual arrangement has been terminated, the ICT third-party
+        service provider being in a breach of applicable law, regulations or contractual provisions'
+    - code: eba_CO:x6
+      es: 'Extinción por una causa específica: se ha extinguido el acuerdo contractual debido a la detección
+        de impedimentos por parte del proveedor tercero de servicios de TIC que podrían interferir en
+        la función sustentada'
+      en: 'Termination for cause: The contractual arrangement has been terminated, due to the fact that
+        impediments of the ICT third-party service provider capable of altering the supported function
+        have been identified'
+    - code: eba_CO:x7
+      es: 'Extinción por una causa específica: se ha extinguido el acuerdo contractual debido a deficiencias
+        del proveedor tercero de servicios de TIC en relación con la gestión y la seguridad de los datos
+        o la información sensibles de cualquiera de las contrapartes'
+      en: 'Termination for cause: The contractual arrangement has been terminated due to weaknesses of
+        the ICT third-party service provider regarding the management and security of sensitive data or
+        information of any of the counterparties'
+    - code: eba_CO:x8
+      es: 'Extinción a petición de una autoridad competente: se ha extinguido el acuerdo contractual a
+        petición de una autoridad competente'
+      en: 'Termination following a request by a competent authority: The contractual arrangement has been
+        terminated following a request by a competent Authority'
+    - code: eba_CO:x9
+      es: 'Otras causas: cualquiera de las partes ha decidido poner fin al acuerdo contractual por una
+        causa distinta de las enumeradas en los puntos 1 a 5'
+      en: 'Other: The contractual arrangement has been terminated by any of the parties for any other
+        reason than the reasons referred to in points 1 to 5'
+    sensitivity:
+    - code: eba_ZZ:x791
+      es: Bajo
+      en: Low
+    - code: eba_ZZ:x792
+      es: Medio
+      en: Medium
+    - code: eba_ZZ:x793
+      es: Alto
+      en: High
+    reliance:
+    - code: eba_ZZ:x794
+      es: No significativo
+      en: Not significant
+    - code: eba_ZZ:x795
+      es: Escasa dependencia
+      en: Low reliance
+    - code: eba_ZZ:x796
+      es: Dependencia sustancial
+      en: Material reliance
+    - code: eba_ZZ:x797
+      es: Dependencia total
+      en: Full reliance
+    entity_nature:
+    - code: eba_ZZ:x838
+      es: La entidad financiera que utiliza los servicios de TIC es una sucursal de una entidad financiera
+      en: The financial entity making use of the ICT service(s) is a branch of a financial entity
+    - code: eba_ZZ:x839
+      es: La entidad financiera que utiliza los servicios de TIC no es una sucursal
+      en: The financial entity making use of the ICT service(s) is not a branch
+    person:
+    - code: eba_CT:x212
+      es: Persona jurídica, excluida la persona física que actúa en capacidad empresarial
+      en: Legal person, excluding individuals acting in business capacity
+    - code: eba_CT:x213
+      es: Persona física que actúa en capacidad empresarial
+      en: Individual acting in a business capacity
+    code_type:
+    - code: eba_qCO:qx2000
+      es: LEI
+      en: LEI
+    - code: eba_qCO:qx2002
+      es: EUID
+      en: EUID
+    - code: eba_qCO:qx2003
+      es: 'CRN: número de registro de la sociedad'
+      en: 'CRN: corporate registration number'
+    - code: eba_qCO:qx2004
+      es: 'VAT: número de IVA'
+      en: 'VAT: VAT number'
+    - code: eba_qCO:qx2005
+      es: 'PNR: número de pasaporte'
+      en: 'PNR: passport number'
+    - code: eba_qCO:qx2001
+      es: 'NIN: número del documento nacional de identidad'
+      en: 'NIN: national identity number'
+    impact:
+    - code: eba_ZZ:x791
+      es: Baja
+      en: Low
+    - code: eba_ZZ:x792
+      es: Media
+      en: Medium
+    - code: eba_ZZ:x793
+      es: Alta
+      en: High
+    - code: eba_ZZ:x799
+      es: No se ha evaluado
+      en: Assessment not performed
+    substitutability:
+    - code: eba_ZZ:x959
+      es: No sustituible
+      en: Not substitutable
+    - code: eba_ZZ:x960
+      es: Sustituibilidad muy compleja
+      en: Highly complex substitutability
+    - code: eba_ZZ:x961
+      es: Sustituibilidad medianamente compleja
+      en: Medium complexity in terms of substitutability
+    - code: eba_ZZ:x962
+      es: Fácilmente sustituible
+      en: Easily substitutable
+    not_substitutable:
+    - code: eba_ZZ:x963
+      es: Falta de alternativas reales, siquiera parciales, debido al número limitado de proveedores terceros
+        de servicios de TIC activos en un mercado específico, o a la cuota de mercado del proveedor tercero
+        de servicios de TIC de que se trate, o a la complejidad o dificultad técnica existente, entre
+        otras cosas en relación con tecnologías protegidas por derechos, o a las características específicas
+        de la organización o la actividad del proveedor tercero de servicios de TIC
+      en: The lack of real alternatives, even partial, due to the limited number of ICT third-party service
+        providers active on a specific market, or the market share of the relevant ICT third-party service
+        provider, or the technical complexity or sophistication involved, including in relation to any
+        proprietary technology, or the specific features of the ICT third-party service provider’s organisation
+        or activity
+    - code: eba_ZZ:x964
+      es: Dificultades relacionadas con la migración parcial o total de los datos y cargas de trabajo
+        pertinentes del proveedor tercero de servicios de TIC en cuestión a otro, o relacionadas con la
+        reincorporación de esos datos y cargas de trabajo a las operaciones de la entidad financiera,
+        al ser considerables los costes financieros, el tiempo u otros recursos que el proceso de migración
+        o reincorporación podría implicar, o debido al aumento del riesgo de TIC o de otros riesgos operativos
+        a los que podría verse expuesta la entidad financiera
+      en: Difficulties in relation to a partial or full migration of the relevant data and workloads from
+        the relevant ICT third- party service provider to another ICT third-party service provider or
+        by reintegrating them in the financial entity’s operations, due either to significant financial
+        costs, time or other resources that the migration process may entail, or to an increased ICT risk
+        or other operational risks to which the financial entity might be exposed
+    - code: eba_ZZ:x965
+      es: Ambos motivos mencionados en los puntos 1 y 2
+      en: Both reasons referred to in points 1 and 2
+    reintegration:
+    - code: eba_ZZ:x798
+      es: Fácil
+      en: Easy
+    - code: eba_ZZ:x966
+      es: Difícil
+      en: Difficult
+    - code: eba_ZZ:x967
+      es: Muy compleja
+      en: Highly complex
+    - code: eba_ZZ:x0
+      es: No aplicable
+      en: Not applicable
+    service:
+    - code: eba_TA:S01
+      es: Gestión de proyectos de TIC
+      en: ICT project management
+    - code: eba_TA:S02
+      es: Desarrollo de ICT
+      en: ICT Development
+    - code: eba_TA:S03
+      es: Servicio de asistencia en materia de TIC y soporte de primer nivel
+      en: ICT help desk and first level support
+    - code: eba_TA:S04
+      es: Servicios de gestión de la seguridad de las TIC
+      en: ICT security management services
+    - code: eba_TA:S05
+      es: Provisión de datos
+      en: Provision of data
+    - code: eba_TA:S06
+      es: Análisis de datos
+      en: Data analysis
+    - code: eba_TA:S07
+      es: TIC, instalaciones y servicios de alojamiento (excluidos los servicios en la nube)
+      en: ICT, facilities and hosting services (excluding Cloud services)
+    - code: eba_TA:S08
+      es: Procesamiento
+      en: Computation
+    - code: eba_TA:S09
+      es: Almacenamiento de datos no en la nube
+      en: Non-Cloud Data storage
+    - code: eba_TA:S10
+      es: Operador de telecomunicaciones
+      en: Telecom carrier
+    - code: eba_TA:S11
+      es: Infraestructura de red
+      en: Network infrastructure
+    - code: eba_TA:S12
+      es: Hardware y dispositivos físicos
+      en: Hardware and physical devices
+    - code: eba_TA:S13
+      es: Licencias de software (excepto SaaS)
+      en: Software licencing (excluding SaaS)
+    - code: eba_TA:S14
+      es: Gestión del funcionamiento de las TIC (incluido el mantenimiento)
+      en: ICT operation management (including maintenance)
+    - code: eba_TA:S15
+      es: Consultoría en el ámbito de las TIC
+      en: ICT Consulting
+    - code: eba_TA:S16
+      es: Gestión del riesgo relacionado con las TIC
+      en: ICT Risk management
+    - code: eba_TA:S17
+      es: 'Servicios en la nube: IaaS'
+      en: 'Cloud services: IaaS'
+    - code: eba_TA:S18
+      es: 'Servicios en la nube: PaaS'
+      en: 'Cloud services: PaaS'
+    - code: eba_TA:S19
+      es: 'Servicios en la nube: SaaS'
+      en: 'Cloud services: SaaS'
+    activity:
+    - code: eba_TA:x227
+      en: Account information services
+    - code: eba_TA:x217
+      en: activity as approved publication arrangement
+    - code: eba_TA:x219
+      en: activity as approved reporting mechanism
+    - code: eba_TA:x218
+      en: activity as consolidated tape provider
+    - code: eba_TA:x207
+      en: administering the arrangements for determining a benchmark
+    - code: eba_TA:x144
+      en: Advice to undertakings on capital structure, industrial strategy and related matters and advice
+        and services relating to mergers and the purchase of undertakings
+    - code: eba_TA:x170
+      en: Advisory services
+    - code: eba_TA:x212
+      en: ancillary non-securitisation services
+    - code: eba_TA:x213
+      en: ancillary securitisation services
+    - code: eba_TA:x275
+      en: Ancillary services
+    - code: eba_TA:x258
+      en: Any other NCA-permitted Banking-type ancillary services not specified in Annex of Regulation
+        (EU) No 909/2014 (CSDR) - Section C
+    - code: eba_TA:x257
+      en: Any other NCA-permitted non-banking-type ancillary services not specified in Annex of Regulation
+        (EU) No 909/2014 (CSDR) - Section B
+    - code: eba_TA:x239
+      en: central maintenance service
+    - code: eba_TA:x242
+      en: collateral management services
+    - code: eba_TA:x208
+      en: collecting, analysing or processing input data for the purpose of determining a benchmark
+    - code: eba_TA:x214
+      en: collection and maintenance of the records of derivatives (non-SFTs)
+    - code: eba_TA:x216
+      en: collection and maintenance of the records of securitisations
+    - code: eba_TA:x215
+      en: collection and maintenance of the records of SFTs
+    - code: eba_TA:x269
+      en: contract settlements (including certificate dispatch)
+    - code: eba_TA:x179
+      en: Credit reference services
+    - code: eba_TA:x262
+      en: customer inquiries
+    - code: eba_TA:x173
+      en: Dealing on own account
+    - code: eba_TA:x209
+      en: determining a benchmark through the application of a formula or other method of calculation
+        or by an assessment of input data provided for that purpose
+    - code: eba_TA:x270
+      en: distribution of income
+    - code: eba_TA:x244
+      en: Establishing CSD links, providing, maintaining or operating securities accounts in relation
+        to the settlement service, collateral management, other ancillary services
+    - code: eba_TA:x231
+      en: exchange of crypto-assets for funds
+    - code: eba_TA:x232
+      en: exchange of crypto-assets for other crypto-assets
+    - code: eba_TA:x233
+      en: execution of orders for crypto-assets on behalf of clients
+    - code: eba_TA:x134
+      en: Execution of orders on behalf of clients
+    - code: eba_TA:x223
+      en: Execution of payment transactions where the funds are covered by a credit line for a payment
+        service user
+    - code: eba_TA:x222
+      en: Execution of payment transactions, including transfers of funds on a payment account with the
+        user’s payment service provider or with another payment service provider
+    - code: eba_TA:x164
+      en: Financial leasing
+    - code: eba_TA:x104
+      en: Foreign exchange services
+    - code: eba_TA:x243
+      en: general collateral management services
+    - code: eba_TA:x143
+      en: Granting credits or loans to investors
+    - code: eba_TA:x166
+      en: Guarantees and commitments
+    - code: eba_TA:x167
+      en: Guarantees and commitments related to securities lending and borrowing, within the meaning of
+        point 6 of Annex I to Directive 2013/36/EU
+    - code: eba_TA:x249
+      en: Instruction routing and processing, fee collection and processing and related reporting
+    - code: eba_TA:x202
+      en: insurance distribution
+    - code: eba_TA:x259
+      en: interposition between counterparties
+    - code: eba_TA:x137
+      en: Investment advice
+    - code: eba_TA:x274
+      en: investment advice concerning one or more of the instruments listed in Annex I, Section C to
+        Directive 2004/39/EC
+    - code: eba_TA:x146
+      en: Investment research and financial analysis
+    - code: eba_TA:x204
+      en: Investment services related to the underlying of the derivatives
+    - code: eba_TA:x237
+      en: issuance of asset-referenced tokens
+    - code: eba_TA:x206
+      en: issuance of credit ratings
+    - code: eba_TA:x165
+      en: Issuing and administering other means of payment
+    - code: eba_TA:x180
+      en: Issuing electronic money
+    - code: eba_TA:x224
+      en: Issuing of payment instruments and/or acquiring of payment transactions
+    - code: eba_TA:x261
+      en: legal and fund management accounting services
+    - code: eba_TA:x163
+      en: Lending activities
+    - code: eba_TA:x198
+      en: 'Life Insurance: Capital redemption operations, referred to in point (b)(ii) of Article 2(3)'
+    - code: eba_TA:x199
+      en: 'Life Insurance: Management of group pension funds, referred to in point (b)(iii) and (iv) of
+        Article 2(3)'
+    - code: eba_TA:x194
+      en: 'Life Insurance: Marriage assurance, birth assurance'
+    - code: eba_TA:x196
+      en: 'Life Insurance: Permanent health insurance, referred to in point (a)(iv) of Article 2(3)'
+    - code: eba_TA:x195
+      en: 'Life Insurance: The insurance referred to in points (a)(i) and (ii) of Article 2(3), which
+        are linked to investment funds'
+    - code: eba_TA:x193
+      en: 'Life Insurance: The life insurance referred to in points (a)(i), (ii) and (iii) of Article
+        2(3) excluding those referred to in II and III'
+    - code: eba_TA:x201
+      en: 'Life Insurance: The operations referred to in Article 2(3)(c)'
+    - code: eba_TA:x200
+      en: 'Life Insurance: The operations referred to in point (b)(v) of Article 2(3)'
+    - code: eba_TA:x197
+      en: 'Life Insurance: Tontines, referred to in point (b)(i) of Article 2(3)'
+    - code: eba_TA:qx278
+      en: Life-reinsurance activities
+    - code: eba_TA:x265
+      en: maintenance of unit-/shareholder register
+    - code: eba_TA:x267
+      en: maintenance of unit-holder register
+    - code: eba_TA:x183
+      en: management of portfolios of investments (AIFMD)
+    - code: eba_TA:x184
+      en: management of portfolios of investments (UCITSD)
+    - code: eba_TA:x272
+      en: Marketing
+    - code: eba_TA:x171
+      en: Money broking
+    - code: eba_TA:x225
+      en: Money remittance
+    - code: eba_TA:x248
+      en: New issue services, including allocation and management of ISIN codes and similar codes
+    - code: eba_TA:x177
+      en: non-core services (safekeeping and administration in relation to units of collective investment
+        undertakings)
+    - code: eba_TA:x192
+      en: 'Non-Life Insurance: All classes, at the choice of the Member States, which shall notify the
+        other Member States and the Commission of their choice'
+    - code: eba_TA:x186
+      en: 'Non-Life Insurance: Classes 1 (fourth indent), 3, 7 and 10: ‘Motor Insurance’'
+    - code: eba_TA:x187
+      en: 'Non-Life Insurance: Classes 1 (fourth indent), 4, 6, 7 and 12: ‘Marine and Transport Insurance’'
+    - code: eba_TA:x188
+      en: 'Non-Life Insurance: Classes 1 (fourth indent), 5, 7 and 11: ‘Aviation Insurance’'
+    - code: eba_TA:x185
+      en: 'Non-Life Insurance: Classes 1 and 2: ‘Accident and Health Insurance’'
+    - code: eba_TA:x190
+      en: 'Non-Life Insurance: Classes 10, 11, 12 and 13: ‘Liability Insurance’'
+    - code: eba_TA:x191
+      en: 'Non-Life Insurance: Classes 14 and 15: ‘Credit and Suretyship Insurance’'
+    - code: eba_TA:x189
+      en: 'Non-Life Insurance: Classes 8 and 9: ‘Insurance against Fire and other Damage to Property’'
+    - code: eba_TA:qx277
+      en: Non-life reinsurance activities
+    - code: eba_TA:x238
+      en: notary service
+    - code: eba_TA:x230
+      en: Operation of a Regulated Market
+    - code: eba_TA:x229
+      en: operation of a trading platform for crypto-assets
+    - code: eba_TA:x140
+      en: Operation of an MTF
+    - code: eba_TA:x141
+      en: Operation of an OTF
+    - code: eba_TA:x241
+      en: Organising a securities lending mechanism, as agent among participants of a securities settlement
+        system
+    - code: eba_TA:x169
+      en: Participation in securities issues and the provision of services relating to such issues
+    - code: eba_TA:x226
+      en: Payment initiation services
+    - code: eba_TA:x28
+      en: Payment services
+    - code: eba_TA:x255
+      en: Payment services involving processing of cash and foreign exchange transactions, within the
+        meaning of point 4 of Annex I to Directive 2013/36/EU
+    - code: eba_TA:x234
+      en: placing of crypto-assets
+    - code: eba_TA:x139
+      en: Placing of financial instruments without a firm commitment basis
+    - code: eba_TA:x136
+      en: Portfolio management
+    - code: eba_TA:x172
+      en: Portfolio management and advice
+    - code: eba_TA:x182
+      en: Portfolio management on crypto-assets
+    - code: eba_TA:x235
+      en: providing advice on crypto-assets
+    - code: eba_TA:x253
+      en: Providing cash accounts to, and accepting deposits from, participants in a securities settlement
+        system and holders of securities accounts, within the meaning of point 1 of Annex I to Directive
+        2013/36/EU
+    - code: eba_TA:x254
+      en: Providing cash credit for reimbursement no later than the following business day, cash lending
+        to pre-finance corporate actions and lending securities to holders of securities accounts, within
+        the meaning of point 2 of Annex I to Directive 2013/36/EU
+    - code: eba_TA:x228
+      en: Providing custody and administration of crypto-assets on behalf of clients
+    - code: eba_TA:x251
+      en: Providing information, data and statistics to market/census bureaus or other governmental or
+        inter-governmental entities
+    - code: eba_TA:x252
+      en: Providing IT services
+    - code: eba_TA:x250
+      en: Providing regulatory reporting
+    - code: eba_TA:x236
+      en: providing transfer services for crypto-assets on behalf of clients
+    - code: eba_TA:x211
+      en: Provision of crowdfunding services
+    - code: eba_TA:x210
+      en: publication of benchmark
+    - code: eba_TA:x133
+      en: Reception and transmission of orders
+    - code: eba_TA:x181
+      en: reception and transmission of orders for crypto-assets on behalf of clients
+    - code: eba_TA:x271
+      en: record keeping
+    - code: eba_TA:x264
+      en: regulatory compliance monitoring
+    - code: eba_TA:x203
+      en: reinsurance distribution
+    - code: eba_TA:x205
+      en: Retirement-benefit related operations and activities arising therefrom
+    - code: eba_TA:x260
+      en: risk management
+    - code: eba_TA:x178
+      en: Safe custody services
+    - code: eba_TA:x176
+      en: safe-keeping and administration in relation to shares or units of collective investment undertakings
+    - code: eba_TA:x175
+      en: Safekeeping and administration of financial instruments for the account of clients
+    - code: eba_TA:x174
+      en: Safekeeping and administration of securities
+    - code: eba_TA:x220
+      en: Services enabling cash to be placed on a payment account as well as all the operations required
+        for operating a payment account
+    - code: eba_TA:x221
+      en: Services enabling cash withdrawals from a payment account as well as all the operations required
+        for operating a payment account
+    - code: eba_TA:x273
+      en: services necessary to meet the fiduciary duties of the AIFM
+    - code: eba_TA:x246
+      en: Services related to shareholders’ registers
+    - code: eba_TA:x147
+      en: Services related to underwriting
+    - code: eba_TA:x245
+      en: Settlement matching, instruction routing, trade confirmation, trade verification
+    - code: eba_TA:x240
+      en: settlement service
+    - code: eba_TA:x276
+      en: supporting function
+    - code: eba_TA:x247
+      en: Supporting the processing of corporate actions, including tax, general meetings and information
+        services
+    - code: eba_TA:x162
+      en: Taking deposits and other repayable funds
+    - code: eba_TA:x168
+      en: Trading for own account or for account of customers
+    - code: eba_TA:x256
+      en: Treasury activities involving foreign exchange and transferable securities related to managing
+        participants’ long balances
+    - code: eba_TA:x138
+      en: Underwriting of financial instruments and/or placing of financial instruments on a firm commitment
+        basis
+    - code: eba_TA:x268
+      en: unit issues and redemptions
+    - code: eba_TA:x266
+      en: unit/shares issues and redemptions
+    - code: eba_TA:x263
+      en: valuation and pricing, including tax returns
+    country:
+    - code: eba_GA:AD
+    - code: eba_GA:AE
+    - code: eba_GA:AF
+    - code: eba_GA:AG
+    - code: eba_GA:AI
+    - code: eba_GA:AL
+    - code: eba_GA:AM
+    - code: eba_GA:AO
+    - code: eba_GA:AQ
+    - code: eba_GA:AR
+    - code: eba_GA:AS
+    - code: eba_GA:AT
+    - code: eba_GA:AU
+    - code: eba_GA:AW
+    - code: eba_GA:AX
+    - code: eba_GA:AZ
+    - code: eba_GA:BA
+    - code: eba_GA:BB
+    - code: eba_GA:BD
+    - code: eba_GA:BE
+    - code: eba_GA:BF
+    - code: eba_GA:BG
+    - code: eba_GA:BH
+    - code: eba_GA:BI
+    - code: eba_GA:BJ
+    - code: eba_GA:BL
+    - code: eba_GA:BM
+    - code: eba_GA:BN
+    - code: eba_GA:BO
+    - code: eba_GA:BQ
+    - code: eba_GA:BR
+    - code: eba_GA:BS
+    - code: eba_GA:BT
+    - code: eba_GA:BV
+    - code: eba_GA:BW
+    - code: eba_GA:BY
+    - code: eba_GA:BZ
+    - code: eba_GA:CA
+    - code: eba_GA:CC
+    - code: eba_GA:CD
+    - code: eba_GA:CF
+    - code: eba_GA:CG
+    - code: eba_GA:CH
+    - code: eba_GA:CI
+    - code: eba_GA:CK
+    - code: eba_GA:CL
+    - code: eba_GA:CM
+    - code: eba_GA:CN
+    - code: eba_GA:CO
+    - code: eba_GA:CR
+    - code: eba_GA:CU
+    - code: eba_GA:CV
+    - code: eba_GA:CW
+    - code: eba_GA:CX
+    - code: eba_GA:CY
+    - code: eba_GA:CZ
+    - code: eba_GA:DE
+    - code: eba_GA:DJ
+    - code: eba_GA:DK
+    - code: eba_GA:DM
+    - code: eba_GA:DO
+    - code: eba_GA:DZ
+    - code: eba_GA:EC
+    - code: eba_GA:EE
+    - code: eba_GA:EG
+    - code: eba_GA:EH
+    - code: eba_GA:ER
+    - code: eba_GA:ES
+    - code: eba_GA:ET
+    - code: eba_GA:FI
+    - code: eba_GA:FJ
+    - code: eba_GA:FK
+    - code: eba_GA:FM
+    - code: eba_GA:FO
+    - code: eba_GA:FR
+    - code: eba_GA:GA
+    - code: eba_GA:GB
+    - code: eba_GA:GD
+    - code: eba_GA:GE
+    - code: eba_GA:GF
+    - code: eba_GA:GG
+    - code: eba_GA:GH
+    - code: eba_GA:GI
+    - code: eba_GA:GL
+    - code: eba_GA:GM
+    - code: eba_GA:GN
+    - code: eba_GA:GP
+    - code: eba_GA:GQ
+    - code: eba_GA:GR
+    - code: eba_GA:GS
+    - code: eba_GA:GT
+    - code: eba_GA:GU
+    - code: eba_GA:GW
+    - code: eba_GA:GY
+    - code: eba_GA:HK
+    - code: eba_GA:HM
+    - code: eba_GA:HN
+    - code: eba_GA:HR
+    - code: eba_GA:HT
+    - code: eba_GA:HU
+    - code: eba_GA:ID
+    - code: eba_GA:IE
+    - code: eba_GA:IL
+    - code: eba_GA:IM
+    - code: eba_GA:IN
+    - code: eba_GA:IO
+    - code: eba_GA:IQ
+    - code: eba_GA:IR
+    - code: eba_GA:IS
+    - code: eba_GA:IT
+    - code: eba_GA:JE
+    - code: eba_GA:JM
+    - code: eba_GA:JO
+    - code: eba_GA:JP
+    - code: eba_GA:KE
+    - code: eba_GA:KG
+    - code: eba_GA:KH
+    - code: eba_GA:KI
+    - code: eba_GA:KM
+    - code: eba_GA:KN
+    - code: eba_GA:KP
+    - code: eba_GA:KR
+    - code: eba_GA:KW
+    - code: eba_GA:KY
+    - code: eba_GA:KZ
+    - code: eba_GA:LA
+    - code: eba_GA:LB
+    - code: eba_GA:LC
+    - code: eba_GA:LI
+    - code: eba_GA:LK
+    - code: eba_GA:LR
+    - code: eba_GA:LS
+    - code: eba_GA:LT
+    - code: eba_GA:LU
+    - code: eba_GA:LV
+    - code: eba_GA:LY
+    - code: eba_GA:MA
+    - code: eba_GA:MC
+    - code: eba_GA:MD
+    - code: eba_GA:ME
+    - code: eba_GA:MF
+    - code: eba_GA:MG
+    - code: eba_GA:MH
+    - code: eba_GA:MK
+    - code: eba_GA:ML
+    - code: eba_GA:MM
+    - code: eba_GA:MN
+    - code: eba_GA:MO
+    - code: eba_GA:MP
+    - code: eba_GA:MQ
+    - code: eba_GA:MR
+    - code: eba_GA:MS
+    - code: eba_GA:MT
+    - code: eba_GA:MU
+    - code: eba_GA:MV
+    - code: eba_GA:MW
+    - code: eba_GA:MX
+    - code: eba_GA:MY
+    - code: eba_GA:MZ
+    - code: eba_GA:NA
+    - code: eba_GA:NC
+    - code: eba_GA:NE
+    - code: eba_GA:NF
+    - code: eba_GA:NG
+    - code: eba_GA:NI
+    - code: eba_GA:NL
+    - code: eba_GA:NO
+    - code: eba_GA:NP
+    - code: eba_GA:NR
+    - code: eba_GA:NU
+    - code: eba_GA:NZ
+    - code: eba_GA:OM
+    - code: eba_GA:PA
+    - code: eba_GA:PE
+    - code: eba_GA:PF
+    - code: eba_GA:PG
+    - code: eba_GA:PH
+    - code: eba_GA:PK
+    - code: eba_GA:PL
+    - code: eba_GA:PM
+    - code: eba_GA:PN
+    - code: eba_GA:PR
+    - code: eba_GA:PS
+    - code: eba_GA:PT
+    - code: eba_GA:PW
+    - code: eba_GA:PY
+    - code: eba_GA:QA
+    - code: eba_GA:RE
+    - code: eba_GA:RO
+    - code: eba_GA:RS
+    - code: eba_GA:RU
+    - code: eba_GA:RW
+    - code: eba_GA:SA
+    - code: eba_GA:SB
+    - code: eba_GA:SC
+    - code: eba_GA:SD
+    - code: eba_GA:SE
+    - code: eba_GA:SG
+    - code: eba_GA:SH
+    - code: eba_GA:SI
+    - code: eba_GA:SJ
+    - code: eba_GA:SK
+    - code: eba_GA:SL
+    - code: eba_GA:SM
+    - code: eba_GA:SN
+    - code: eba_GA:SO
+    - code: eba_GA:SR
+    - code: eba_GA:SS
+    - code: eba_GA:ST
+    - code: eba_GA:SV
+    - code: eba_GA:SX
+    - code: eba_GA:SY
+    - code: eba_GA:SZ
+    - code: eba_GA:TC
+    - code: eba_GA:TD
+    - code: eba_GA:TF
+    - code: eba_GA:TG
+    - code: eba_GA:TH
+    - code: eba_GA:TJ
+    - code: eba_GA:TK
+    - code: eba_GA:TL
+    - code: eba_GA:TM
+    - code: eba_GA:TN
+    - code: eba_GA:TO
+    - code: eba_GA:TR
+    - code: eba_GA:TT
+    - code: eba_GA:TV
+    - code: eba_GA:TW
+    - code: eba_GA:TZ
+    - code: eba_GA:UA
+    - code: eba_GA:UG
+    - code: eba_GA:UM
+    - code: eba_GA:US
+    - code: eba_GA:UY
+    - code: eba_GA:UZ
+    - code: eba_GA:VA
+    - code: eba_GA:VC
+    - code: eba_GA:VE
+    - code: eba_GA:VG
+    - code: eba_GA:VI
+    - code: eba_GA:VN
+    - code: eba_GA:VU
+    - code: eba_GA:WF
+    - code: eba_GA:WS
+    - code: eba_GA:XK
+    - code: eba_GA:YE
+    - code: eba_GA:YT
+    - code: eba_GA:ZA
+    - code: eba_GA:ZM
+    - code: eba_GA:ZW
+    - code: eba_GA:x28
+      en: Other Countries
+    country_or_none:
+    - code: eba_GA:qx2007
+      es: No aplicable
+      en: Not applicable
+    - code: eba_GA:AD
+    - code: eba_GA:AE
+    - code: eba_GA:AF
+    - code: eba_GA:AG
+    - code: eba_GA:AI
+    - code: eba_GA:AL
+    - code: eba_GA:AM
+    - code: eba_GA:AO
+    - code: eba_GA:AQ
+    - code: eba_GA:AR
+    - code: eba_GA:AS
+    - code: eba_GA:AT
+    - code: eba_GA:AU
+    - code: eba_GA:AW
+    - code: eba_GA:AX
+    - code: eba_GA:AZ
+    - code: eba_GA:BA
+    - code: eba_GA:BB
+    - code: eba_GA:BD
+    - code: eba_GA:BE
+    - code: eba_GA:BF
+    - code: eba_GA:BG
+    - code: eba_GA:BH
+    - code: eba_GA:BI
+    - code: eba_GA:BJ
+    - code: eba_GA:BL
+    - code: eba_GA:BM
+    - code: eba_GA:BN
+    - code: eba_GA:BO
+    - code: eba_GA:BQ
+    - code: eba_GA:BR
+    - code: eba_GA:BS
+    - code: eba_GA:BT
+    - code: eba_GA:BV
+    - code: eba_GA:BW
+    - code: eba_GA:BY
+    - code: eba_GA:BZ
+    - code: eba_GA:CA
+    - code: eba_GA:CC
+    - code: eba_GA:CD
+    - code: eba_GA:CF
+    - code: eba_GA:CG
+    - code: eba_GA:CH
+    - code: eba_GA:CI
+    - code: eba_GA:CK
+    - code: eba_GA:CL
+    - code: eba_GA:CM
+    - code: eba_GA:CN
+    - code: eba_GA:CO
+    - code: eba_GA:CR
+    - code: eba_GA:CU
+    - code: eba_GA:CV
+    - code: eba_GA:CW
+    - code: eba_GA:CX
+    - code: eba_GA:CY
+    - code: eba_GA:CZ
+    - code: eba_GA:DE
+    - code: eba_GA:DJ
+    - code: eba_GA:DK
+    - code: eba_GA:DM
+    - code: eba_GA:DO
+    - code: eba_GA:DZ
+    - code: eba_GA:EC
+    - code: eba_GA:EE
+    - code: eba_GA:EG
+    - code: eba_GA:EH
+    - code: eba_GA:ER
+    - code: eba_GA:ES
+    - code: eba_GA:ET
+    - code: eba_GA:FI
+    - code: eba_GA:FJ
+    - code: eba_GA:FK
+    - code: eba_GA:FM
+    - code: eba_GA:FO
+    - code: eba_GA:FR
+    - code: eba_GA:GA
+    - code: eba_GA:GB
+    - code: eba_GA:GD
+    - code: eba_GA:GE
+    - code: eba_GA:GF
+    - code: eba_GA:GG
+    - code: eba_GA:GH
+    - code: eba_GA:GI
+    - code: eba_GA:GL
+    - code: eba_GA:GM
+    - code: eba_GA:GN
+    - code: eba_GA:GP
+    - code: eba_GA:GQ
+    - code: eba_GA:GR
+    - code: eba_GA:GS
+    - code: eba_GA:GT
+    - code: eba_GA:GU
+    - code: eba_GA:GW
+    - code: eba_GA:GY
+    - code: eba_GA:HK
+    - code: eba_GA:HM
+    - code: eba_GA:HN
+    - code: eba_GA:HR
+    - code: eba_GA:HT
+    - code: eba_GA:HU
+    - code: eba_GA:ID
+    - code: eba_GA:IE
+    - code: eba_GA:IL
+    - code: eba_GA:IM
+    - code: eba_GA:IN
+    - code: eba_GA:IO
+    - code: eba_GA:IQ
+    - code: eba_GA:IR
+    - code: eba_GA:IS
+    - code: eba_GA:IT
+    - code: eba_GA:JE
+    - code: eba_GA:JM
+    - code: eba_GA:JO
+    - code: eba_GA:JP
+    - code: eba_GA:KE
+    - code: eba_GA:KG
+    - code: eba_GA:KH
+    - code: eba_GA:KI
+    - code: eba_GA:KM
+    - code: eba_GA:KN
+    - code: eba_GA:KP
+    - code: eba_GA:KR
+    - code: eba_GA:KW
+    - code: eba_GA:KY
+    - code: eba_GA:KZ
+    - code: eba_GA:LA
+    - code: eba_GA:LB
+    - code: eba_GA:LC
+    - code: eba_GA:LI
+    - code: eba_GA:LK
+    - code: eba_GA:LR
+    - code: eba_GA:LS
+    - code: eba_GA:LT
+    - code: eba_GA:LU
+    - code: eba_GA:LV
+    - code: eba_GA:LY
+    - code: eba_GA:MA
+    - code: eba_GA:MC
+    - code: eba_GA:MD
+    - code: eba_GA:ME
+    - code: eba_GA:MF
+    - code: eba_GA:MG
+    - code: eba_GA:MH
+    - code: eba_GA:MK
+    - code: eba_GA:ML
+    - code: eba_GA:MM
+    - code: eba_GA:MN
+    - code: eba_GA:MO
+    - code: eba_GA:MP
+    - code: eba_GA:MQ
+    - code: eba_GA:MR
+    - code: eba_GA:MS
+    - code: eba_GA:MT
+    - code: eba_GA:MU
+    - code: eba_GA:MV
+    - code: eba_GA:MW
+    - code: eba_GA:MX
+    - code: eba_GA:MY
+    - code: eba_GA:MZ
+    - code: eba_GA:NA
+    - code: eba_GA:NC
+    - code: eba_GA:NE
+    - code: eba_GA:NF
+    - code: eba_GA:NG
+    - code: eba_GA:NI
+    - code: eba_GA:NL
+    - code: eba_GA:NO
+    - code: eba_GA:NP
+    - code: eba_GA:NR
+    - code: eba_GA:NU
+    - code: eba_GA:NZ
+    - code: eba_GA:OM
+    - code: eba_GA:PA
+    - code: eba_GA:PE
+    - code: eba_GA:PF
+    - code: eba_GA:PG
+    - code: eba_GA:PH
+    - code: eba_GA:PK
+    - code: eba_GA:PL
+    - code: eba_GA:PM
+    - code: eba_GA:PN
+    - code: eba_GA:PR
+    - code: eba_GA:PS
+    - code: eba_GA:PT
+    - code: eba_GA:PW
+    - code: eba_GA:PY
+    - code: eba_GA:QA
+    - code: eba_GA:RE
+    - code: eba_GA:RO
+    - code: eba_GA:RS
+    - code: eba_GA:RU
+    - code: eba_GA:RW
+    - code: eba_GA:SA
+    - code: eba_GA:SB
+    - code: eba_GA:SC
+    - code: eba_GA:SD
+    - code: eba_GA:SE
+    - code: eba_GA:SG
+    - code: eba_GA:SH
+    - code: eba_GA:SI
+    - code: eba_GA:SJ
+    - code: eba_GA:SK
+    - code: eba_GA:SL
+    - code: eba_GA:SM
+    - code: eba_GA:SN
+    - code: eba_GA:SO
+    - code: eba_GA:SR
+    - code: eba_GA:SS
+    - code: eba_GA:ST
+    - code: eba_GA:SV
+    - code: eba_GA:SX
+    - code: eba_GA:SY
+    - code: eba_GA:SZ
+    - code: eba_GA:TC
+    - code: eba_GA:TD
+    - code: eba_GA:TF
+    - code: eba_GA:TG
+    - code: eba_GA:TH
+    - code: eba_GA:TJ
+    - code: eba_GA:TK
+    - code: eba_GA:TL
+    - code: eba_GA:TM
+    - code: eba_GA:TN
+    - code: eba_GA:TO
+    - code: eba_GA:TR
+    - code: eba_GA:TT
+    - code: eba_GA:TV
+    - code: eba_GA:TW
+    - code: eba_GA:TZ
+    - code: eba_GA:UA
+    - code: eba_GA:UG
+    - code: eba_GA:UM
+    - code: eba_GA:US
+    - code: eba_GA:UY
+    - code: eba_GA:UZ
+    - code: eba_GA:VA
+    - code: eba_GA:VC
+    - code: eba_GA:VE
+    - code: eba_GA:VG
+    - code: eba_GA:VI
+    - code: eba_GA:VN
+    - code: eba_GA:VU
+    - code: eba_GA:WF
+    - code: eba_GA:WS
+    - code: eba_GA:XK
+    - code: eba_GA:YE
+    - code: eba_GA:YT
+    - code: eba_GA:ZA
+    - code: eba_GA:ZM
+    - code: eba_GA:ZW
+    - code: eba_GA:x28
+      en: Other Countries
+    currency:
+    - code: eba_CU:AED
+    - code: eba_CU:AFN
+    - code: eba_CU:ALL
+    - code: eba_CU:AMD
+    - code: eba_CU:ANG
+    - code: eba_CU:AOA
+    - code: eba_CU:ARS
+    - code: eba_CU:AUD
+    - code: eba_CU:AWG
+    - code: eba_CU:AZN
+    - code: eba_CU:BAM
+    - code: eba_CU:BBD
+    - code: eba_CU:BDT
+    - code: eba_CU:BGN
+    - code: eba_CU:BHD
+    - code: eba_CU:BIF
+    - code: eba_CU:BMD
+    - code: eba_CU:BND
+    - code: eba_CU:BOB
+    - code: eba_CU:BOV
+    - code: eba_CU:BRL
+    - code: eba_CU:BSD
+    - code: eba_CU:BTN
+    - code: eba_CU:BWP
+    - code: eba_CU:BYN
+    - code: eba_CU:BYR
+    - code: eba_CU:BZD
+    - code: eba_CU:CAD
+    - code: eba_CU:CDF
+    - code: eba_CU:CHE
+    - code: eba_CU:CHF
+    - code: eba_CU:CHW
+    - code: eba_CU:CLF
+    - code: eba_CU:CLP
+    - code: eba_CU:CNH
+    - code: eba_CU:CNY
+    - code: eba_CU:COP
+    - code: eba_CU:COU
+    - code: eba_CU:CRC
+    - code: eba_CU:CUC
+    - code: eba_CU:CUP
+    - code: eba_CU:CVE
+    - code: eba_CU:CZK
+    - code: eba_CU:DJF
+    - code: eba_CU:DKK
+    - code: eba_CU:DOP
+    - code: eba_CU:DZD
+    - code: eba_CU:EGP
+    - code: eba_CU:ERN
+    - code: eba_CU:ETB
+    - code: eba_CU:EUR
+    - code: eba_CU:FJD
+    - code: eba_CU:FKP
+    - code: eba_CU:GBP
+    - code: eba_CU:GEL
+    - code: eba_CU:GHS
+    - code: eba_CU:GIP
+    - code: eba_CU:GMD
+    - code: eba_CU:GNF
+    - code: eba_CU:GTQ
+    - code: eba_CU:GYD
+    - code: eba_CU:HKD
+    - code: eba_CU:HNL
+    - code: eba_CU:HRK
+    - code: eba_CU:HTG
+    - code: eba_CU:HUF
+    - code: eba_CU:IDR
+    - code: eba_CU:ILS
+    - code: eba_CU:INR
+    - code: eba_CU:IQD
+    - code: eba_CU:IRR
+    - code: eba_CU:ISK
+    - code: eba_CU:JMD
+    - code: eba_CU:JOD
+    - code: eba_CU:JPY
+    - code: eba_CU:KES
+    - code: eba_CU:KGS
+    - code: eba_CU:KHR
+    - code: eba_CU:KMF
+    - code: eba_CU:KPW
+    - code: eba_CU:KRW
+    - code: eba_CU:KWD
+    - code: eba_CU:KYD
+    - code: eba_CU:KZT
+    - code: eba_CU:LAK
+    - code: eba_CU:LBP
+    - code: eba_CU:LKR
+    - code: eba_CU:LRD
+    - code: eba_CU:LSL
+    - code: eba_CU:LTL
+    - code: eba_CU:LVL
+    - code: eba_CU:LYD
+    - code: eba_CU:MAD
+    - code: eba_CU:MDL
+    - code: eba_CU:MGA
+    - code: eba_CU:MKD
+    - code: eba_CU:MMK
+    - code: eba_CU:MNT
+    - code: eba_CU:MOP
+    - code: eba_CU:MRO
+    - code: eba_CU:MUR
+    - code: eba_CU:MVR
+    - code: eba_CU:MWK
+    - code: eba_CU:MXN
+    - code: eba_CU:MYR
+    - code: eba_CU:MZN
+    - code: eba_CU:NAD
+    - code: eba_CU:NGN
+    - code: eba_CU:NIO
+    - code: eba_CU:NOK
+    - code: eba_CU:NPR
+    - code: eba_CU:NZD
+    - code: eba_CU:OMR
+    - code: eba_CU:PAB
+    - code: eba_CU:PEN
+    - code: eba_CU:PGK
+    - code: eba_CU:PHP
+    - code: eba_CU:PKR
+    - code: eba_CU:PLN
+    - code: eba_CU:PYG
+    - code: eba_CU:QAR
+    - code: eba_CU:RON
+    - code: eba_CU:RSD
+    - code: eba_CU:RUB
+    - code: eba_CU:RWF
+    - code: eba_CU:SAR
+    - code: eba_CU:SBD
+    - code: eba_CU:SCR
+    - code: eba_CU:SDG
+    - code: eba_CU:SEK
+    - code: eba_CU:SGD
+    - code: eba_CU:SHP
+    - code: eba_CU:SLL
+    - code: eba_CU:SOS
+    - code: eba_CU:SRD
+    - code: eba_CU:SSP
+    - code: eba_CU:STD
+    - code: eba_CU:SVC
+    - code: eba_CU:SYP
+    - code: eba_CU:SZL
+    - code: eba_CU:THB
+    - code: eba_CU:TJS
+    - code: eba_CU:TMT
+    - code: eba_CU:TND
+    - code: eba_CU:TOP
+    - code: eba_CU:TRY
+    - code: eba_CU:TTD
+    - code: eba_CU:TWD
+    - code: eba_CU:TZS
+    - code: eba_CU:UAH
+    - code: eba_CU:UGX
+    - code: eba_CU:USD
+    - code: eba_CU:UYI
+    - code: eba_CU:UYU
+    - code: eba_CU:UZS
+    - code: eba_CU:VEF
+    - code: eba_CU:VND
+    - code: eba_CU:VUV
+    - code: eba_CU:WST
+    - code: eba_CU:XCD
+    - code: eba_CU:XPF
+    - code: eba_CU:YER
+    - code: eba_CU:ZAR
+    - code: eba_CU:ZMK
+    - code: eba_CU:ZMW
+    - code: eba_CU:ZWL
+    - code: eba_CU:x46
+      en: Other Currency (open axis tables)
+  tables:
+  - code: B_01.01
+    title_es: Entidad financiera responsable del mantenimiento del registro de información
+    title_en: Financial entity maintaining the register of information
+    requirement: anx1.b0101
+    single: true
+    at_least_one: true
+    columns:
+    - code: c0010
+      title_es: LEI de la entidad financiera responsable del mantenimiento del registro de información
+      title_en: LEI of the financial entity maintaining the register of information
+      type: text
+      key: true
+      essential: true
+      patterns:
+      - expression: '[A-Z0-9]{18}[0-9]{2}'
+    - code: c0020
+      title_es: Nombre de la entidad financiera
+      title_en: Name of the financial entity
+      type: text
+      required: true
+    - code: c0030
+      title_es: País de la entidad financiera
+      title_en: Country of the financial entity
+      type: choice
+      required: true
+      essential: true
+      options: country
+    - code: c0040
+      title_es: Tipo de entidad financiera
+      title_en: Type of financial entity
+      type: choice
+      required: true
+      options: reporting_entity_type
+    - code: c0050
+      title_es: Autoridad competente
+      title_en: Competent authority
+      type: text
+      required: true
+    - code: c0060
+      title_es: Fecha de la comunicación de información
+      title_en: Date of the reporting
+      type: date
+      required: true
+  - code: B_01.02
+    title_es: Lista de entidades financieras incluidas en el alcance del registro de información
+    title_en: List of financial entities within the scope of the register of information
+    requirement: anx1.b0102
+    at_least_one: true
+    columns:
+    - code: c0010
+      title_es: LEI de la entidad financiera
+      title_en: LEI of the financial entity
+      type: text
+      key: true
+      patterns:
+      - expression: '[A-Z0-9]{18}[0-9]{2}'
+    - code: c0020
+      title_es: Nombre de la entidad financiera
+      title_en: Name of the financial entity
+      type: text
+      required: true
+    - code: c0030
+      title_es: País de la entidad financiera
+      title_en: Country of the financial entity
+      type: choice
+      required: true
+      options: country
+    - code: c0040
+      title_es: Tipo de entidad financiera
+      title_en: Type of financial entity
+      type: choice
+      required: true
+      options: entity_type
+    - code: c0050
+      title_es: Posición jerárquica de la entidad financiera dentro del grupo (cuando proceda)
+      title_en: Hierarchy of the financial entity within the group (where applicable)
+      type: choice
+      required: true
+      options: hierarchy
+    - code: c0060
+      title_es: LEI de la sociedad matriz directa de la entidad financiera
+      title_en: LEI of the direct parent undertaking of the financial entity
+      type: reference
+      required: true
+      table: B_01.02
+      field: c0010
+    - code: c0070
+      title_es: Fecha de la última actualización
+      title_en: Date of last update
+      type: date
+      required: true
+    - code: c0080
+      title_es: Fecha de incorporación al registro de información
+      title_en: Date of integration in the register of information
+      type: date
+      required: true
+    - code: c0090
+      title_es: Fecha de supresión del registro de información
+      title_en: Date of deletion in the register of information
+      type: date
+      required: true
+    - code: c0100
+      title_es: Moneda
+      title_en: Currency
+      type: choice
+      required_when:
+      - column: c0110
+        values: []
+        negated: true
+      options: currency
+    - code: c0110
+      title_es: Valor de los activos totales de la entidad financiera
+      title_en: Value of total assets of the financial entity
+      type: money
+      required_when:
+      - column: c0040
+        values:
+        - eba_CT:x317
+        - eba_CT:x318
+        negated: true
+  - code: B_01.03
+    title_es: Lista de sucursales
+    title_en: List of branches
+    requirement: anx1.b0103
+    columns:
+    - code: c0010
+      title_es: Código de identificación de la sucursal
+      title_en: Identification code of the branch
+      type: text
+      key: true
+    - code: c0020
+      title_es: LEI de la sede central de la entidad financiera a la que pertenece la sucursal
+      title_en: LEI of the financial entity head office of the branch
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+    - code: c0030
+      title_es: Nombre de la sucursal
+      title_en: Name of the branch
+      type: text
+      required: true
+    - code: c0040
+      title_es: País de la sucursal
+      title_en: Country of the branch
+      type: choice
+      required: true
+      options: country
+  - code: B_02.01
+    title_es: 'Acuerdos contractuales: información general'
+    title_en: Contractual arrangements – General information
+    requirement: anx1.b0201
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: text
+      key: true
+    - code: c0020
+      title_es: Tipo de acuerdo contractual
+      title_en: Type of contractual arrangement
+      type: choice
+      required: true
+      options: arrangement
+    - code: c0030
+      title_es: Número de referencia del acuerdo contractual general
+      title_en: Overarching contractual arrangement reference number
+      type: reference
+      required_when:
+      - column: c0020
+        values:
+        - eba_CO:x3
+      table: B_02.01
+      field: c0010
+    - code: c0040
+      title_es: Moneda del importe consignado en B_02.01.0050
+      title_en: Currency of the amount reported in B_02.01.0050
+      type: choice
+      required: true
+      options: currency
+    - code: c0050
+      title_es: Gastos o costes estimados anuales del acuerdo contractual en el año anterior
+      title_en: Annual expense or estimated cost of the contractual arrangement for the past year
+      type: money
+      required: true
+  - code: B_02.02
+    title_es: 'Acuerdos contractuales: información específica'
+    title_en: Contractual arrangements – Specific information
+    requirement: anx1.b0202
+    listed_in:
+    - table: B_04.01
+      columns:
+        c0010: c0010
+        c0020: c0020
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: LEI de la entidad financiera usuaria de los servicios de TIC
+      title_en: LEI of the financial entity making use of the ICT service(s)
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+    - code: c0030
+      title_es: Código de identificación del proveedor tercero de servicios de TIC
+      title_en: Identification code of the ICT third-party service provider
+      type: reference
+      key: true
+      table: B_05.01
+      field: c0010
+    - code: c0040
+      title_es: Tipo de código para la identificación del proveedor tercero de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0030
+    - code: c0050
+      title_es: Identificador de función
+      title_en: Function identifier
+      type: reference
+      key: true
+      table: B_06.01
+      field: c0010
+    - code: c0060
+      title_es: Tipo de servicios de TIC
+      title_en: Type of ICT services
+      type: choice
+      key: true
+      options: service
+    - code: c0070
+      title_es: Fecha de inicio del acuerdo contractual
+      title_en: Start date of the contractual arrangement
+      type: date
+      required: true
+    - code: c0080
+      title_es: Fecha de finalización del acuerdo contractual
+      title_en: End date of the contractual arrangement
+      type: date
+      required: true
+    - code: c0090
+      title_es: Motivo de la finalización o la extinción del acuerdo contractual
+      title_en: Reason of the termination or ending of the contractual arrangement
+      type: choice
+      options: termination
+    - code: c0100
+      title_es: Plazo de notificación para la entidad financiera usuaria de los servicios de TIC
+      title_en: Notice period for the financial entity making use of the ICT service(s)
+      type: integer
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+    - code: c0110
+      title_es: Plazo de notificación para el proveedor tercero de servicios de TIC
+      title_en: Notice period for the ICT third-party service provider
+      type: integer
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+    - code: c0120
+      title_es: País de la legislación por la que se rige el acuerdo contractual
+      title_en: Country of the governing law of the contractual arrangement
+      type: choice
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+      options: country
+    - code: c0130
+      title_es: País de prestación de los servicios de TIC
+      title_en: Country of provision of the ICT services
+      type: choice
+      key: true
+      options: country_or_none
+    - code: c0140
+      title_es: Almacenamiento de datos
+      title_en: Storage of data
+      type: choice
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+      options: yes_no
+    - code: c0150
+      title_es: Ubicación de los datos en reposo (almacenamiento)
+      title_en: Location of the data at rest (storage)
+      type: choice
+      key: true
+      options: country_or_none
+    - code: c0160
+      title_es: Ubicación de la gestión de los datos (tratamiento)
+      title_en: Location of management of the data (processing)
+      type: choice
+      key: true
+      options: country_or_none
+    - code: c0170
+      title_es: Sensibilidad de los datos almacenados por el proveedor tercero de servicios de TIC
+      title_en: Sensitiveness of the data stored by the ICT third-party service provider
+      type: choice
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+      - column: c0140
+        values:
+        - eba_BT:x28
+      options: sensitivity
+    - code: c0180
+      title_es: Nivel de dependencia del servicio de TIC que sustenta la función esencial o importante
+      title_en: Level of reliance on the ICT service supporting the critical or important function.
+      type: choice
+      required_when:
+      - column: c0050
+        field: c0050
+        values:
+        - eba_BT:x28
+      options: reliance
+  - code: B_02.03
+    title_es: Lista de acuerdos contractuales intragrupo
+    title_en: List of intra-group contractual arrangements
+    requirement: anx1.b0203
+    constants:
+      c0030: 'true'
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: Acuerdo contractual vinculado al acuerdo contractual contemplado en B_02.03.0010
+      title_en: Contractual arrangement linked to the contractual arrangement referred in B_02.03.0010
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+  - code: B_03.01
+    title_es: Entidades que firman los acuerdos contractuales para la recepción de servicios de TIC en
+      nombre de las entidades financieras usuarias de los servicios de TIC
+    title_en: Entities signing the contractual arrangements for receiving ICT service(s) on behalf of
+      the financial entities making use of the ICT service(s)
+    requirement: anx1.b0301
+    constants:
+      c0030: 'true'
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: LEI de la entidad que firma el acuerdo contractual
+      title_en: LEI of the entity signing the contractual arrangement
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+  - code: B_03.02
+    title_es: Proveedores terceros de servicios de TIC que firman los acuerdos contractuales para la prestación
+      de servicios de TIC
+    title_en: ICT third-party service providers signing the contractual arrangements for providing ICT
+      service(s)
+    requirement: anx1.b0302
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: Código de identificación del proveedor tercero de servicios de TIC
+      title_en: Identification code of ICT third-party service provider
+      type: reference
+      key: true
+      table: B_05.01
+      field: c0010
+    - code: c0030
+      title_es: Tipo de código para la identificación del proveedor tercero de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0020
+  - code: B_03.03
+    title_es: Entidades financieras que firman los acuerdos contractuales para la prestación de servicios
+      de TIC a otras entidades financieras incluidas en el ámbito de consolidación
+    title_en: Financial entities signing the contractual arrangements for providing ICT service(s) to
+      other financial entities in the consolidation
+    requirement: anx1.b0303
+    constants:
+      c0031: 'true'
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: LEI de la entidad financiera prestadora de servicios de TIC
+      title_en: LEI of the financial entity providing ICT services
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+  - code: B_04.01
+    title_es: Entidades financieras usuarias de los servicios de TIC
+    title_en: Financial entities making use of the ICT services
+    requirement: anx1.b0401
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: LEI de la entidad financiera usuaria de los servicios de TIC
+      title_en: LEI of the financial entity making use of the ICT service(s)
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+    - code: c0030
+      title_es: Naturaleza de la entidad financiera usuaria de los servicios de TIC
+      title_en: Nature of the financial entity making use of the ICT service(s)
+      type: choice
+      required: true
+      options: entity_nature
+    - code: c0040
+      title_es: Código de identificación de la sucursal
+      title_en: Identification code of the branch
+      type: reference
+      key: true
+      required_when:
+      - column: c0030
+        values:
+        - eba_ZZ:x838
+      table: B_01.03
+      field: c0010
+      default: Not Applicable
+  - code: B_05.01
+    title_es: Proveedor tercero de servicios de TIC
+    title_en: ICT third-party service provider
+    requirement: anx1.b0501
+    columns:
+    - code: c0010
+      title_es: Código de identificación del proveedor tercero de servicios de TIC
+      title_en: Identification code of ICT third-party service provider
+      type: text
+      key: true
+      patterns:
+      - expression: '[A-Z0-9]{18}[0-9]{2}'
+        when:
+          column: c0020
+          values:
+          - eba_qCO:qx2000
+      - expression: '[A-Z]{2}[A-Z0-9]*\..+'
+        when:
+          column: c0020
+          values:
+          - eba_qCO:qx2002
+    - code: c0020
+      title_es: Tipo de código para la identificación del proveedor tercero de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider
+      type: choice
+      required: true
+      options: code_type
+    - code: c0030
+      title_es: Código adicional de identificación del proveedor tercero de servicios de TIC
+      title_en: Additional identification code of ICT third-party service provider
+      type: text
+      patterns:
+      - expression: '[A-Z0-9]{18}[0-9]{2}'
+        when:
+          column: c0040
+          values:
+          - eba_qCO:qx2000
+      - expression: '[A-Z]{2}[A-Z0-9]*\..+'
+        when:
+          column: c0040
+          values:
+          - eba_qCO:qx2002
+    - code: c0040
+      title_es: Tipo de código adicional para la identificación del proveedor tercero de servicios de
+        TIC
+      title_en: Type of additional identification code to identify the ICT third-party service provider
+      type: choice
+      required_when:
+      - column: c0030
+        values: []
+        negated: true
+      options: code_type
+    - code: c0050
+      title_es: Razón social del proveedor tercero de servicios de TIC
+      title_en: Legal name of the ICT third-party service provider
+      type: text
+      required: true
+    - code: c0060
+      title_es: Nombre del proveedor tercero de servicios de TIC en alfabeto latino
+      title_en: Name of the ICT third-party service provider in Latin alphabet
+      type: text
+      required: true
+    - code: c0070
+      title_es: Tipo de persona del proveedor tercero de servicios de TIC
+      title_en: Type of person of the ICT third-party service provider
+      type: choice
+      required: true
+      options: person
+    - code: c0080
+      title_es: País de la sede del proveedor tercero de servicios de TIC
+      title_en: Country of the ICT third-party service provider’s headquarters
+      type: choice
+      required: true
+      options: country
+    - code: c0090
+      title_es: Moneda del importe consignado en B_05.01.0100
+      title_en: Currency of the amount reported in B_05.01.0100
+      type: choice
+      required_when:
+      - column: c0100
+        values: []
+        negated: true
+      options: currency
+    - code: c0100
+      title_es: Total de los gastos o costes estimados anuales del proveedor tercero de servicios de TIC
+      title_en: Total annual expense or estimated cost of the ICT third-party service provider
+      type: money
+    - code: c0110
+      title_es: Código de identificación de la sociedad matriz última del proveedor tercero de servicios
+        de TIC
+      title_en: Identification code of the ICT third-party service provider’s ultimate parent undertaking
+      type: reference
+      required: true
+      table: B_05.01
+      field: c0010
+    - code: c0120
+      title_es: Tipo de código para la identificación de la sociedad matriz última del proveedor tercero
+        de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider’s ultimate parent undertaking
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0110
+  - code: B_05.02
+    title_es: Cadenas de suministro de servicios de TIC
+    title_en: ICT service supply chains
+    requirement: anx1.b0502
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: Tipo de servicios de TIC
+      title_en: Type of ICT services
+      type: choice
+      key: true
+      options: service
+    - code: c0030
+      title_es: Código de identificación del proveedor tercero de servicios de TIC
+      title_en: Identification code of the ICT third-party service provider
+      type: reference
+      key: true
+      table: B_05.01
+      field: c0010
+    - code: c0040
+      title_es: Tipo de código para la identificación del proveedor tercero de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0030
+    - code: c0050
+      title_es: Posición
+      title_en: Rank
+      type: integer
+      key: true
+    - code: c0060
+      title_es: Código de identificación del destinatario de los servicios de TIC subcontratados
+      title_en: Identification code of the recipient of sub-contracted ICT services
+      type: reference
+      key: true
+      required_when:
+      - column: c0050
+        values:
+        - '1'
+        negated: true
+      table: B_05.01
+      field: c0010
+      same_as: c0030
+    - code: c0070
+      title_es: Tipo de código para la identificación del destinatario de los servicios de TIC subcontratados
+      title_en: Type of code to identify the recipient of sub-contracted ICT services
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0060
+  - code: B_06.01
+    title_es: Identificación de funciones
+    title_en: Functions identification
+    requirement: anx1.b0601
+    columns:
+    - code: c0010
+      title_es: Identificador de función
+      title_en: Function Identifier
+      type: text
+      key: true
+      patterns:
+      - expression: F[1-9][0-9]*
+    - code: c0020
+      title_es: Actividad autorizada
+      title_en: Licenced activity
+      type: choice
+      required: true
+      options: activity
+    - code: c0030
+      title_es: Nombre de la función
+      title_en: Function name
+      type: text
+      required: true
+    - code: c0040
+      title_es: LEI de la entidad financiera
+      title_en: LEI of the financial entity
+      type: reference
+      key: true
+      table: B_01.02
+      field: c0010
+    - code: c0050
+      title_es: Evaluación del carácter esencial o la importancia
+      title_en: Criticality or importance assessment
+      type: choice
+      required: true
+      options: yes_no_unassessed
+    - code: c0060
+      title_es: Justificación del carácter esencial o la importancia
+      title_en: Reasons for criticality or importance
+      type: text
+    - code: c0070
+      title_es: Fecha de la última evaluación del carácter esencial o la importancia
+      title_en: Date of the last assessment of criticality or importance
+      type: date
+      required: true
+    - code: c0080
+      title_es: Objetivo de tiempo de recuperación de la función
+      title_en: Recovery time objective of the function
+      type: integer
+      required: true
+    - code: c0090
+      title_es: Objetivo de punto de recuperación de la función
+      title_en: Recovery point objective of the function
+      type: integer
+      required: true
+    - code: c0100
+      title_es: Repercusión de la interrupción de la función
+      title_en: Impact of discontinuing the function
+      type: choice
+      required: true
+      options: impact
+  - code: B_07.01
+    title_es: Evaluación de los servicios de TIC
+    title_en: Assessment of the ICT services
+    requirement: anx1.b0701
+    columns:
+    - code: c0010
+      title_es: Número de referencia del acuerdo contractual
+      title_en: Contractual arrangement reference number
+      type: reference
+      key: true
+      table: B_02.01
+      field: c0010
+    - code: c0020
+      title_es: Código de identificación del proveedor tercero de servicios de TIC
+      title_en: Identification code of the ICT third-party service provider
+      type: reference
+      key: true
+      table: B_05.01
+      field: c0010
+    - code: c0030
+      title_es: Tipo de código para la identificación del proveedor tercero de servicios de TIC
+      title_en: Type of code to identify the ICT third-party service provider
+      type: choice
+      options: code_type
+      field: c0020
+      via: c0020
+    - code: c0040
+      title_es: Tipo de servicios de TIC
+      title_en: Type of ICT services
+      type: choice
+      key: true
+      options: service
+    - code: c0050
+      title_es: Sustituibilidad del proveedor tercero de servicios de TIC
+      title_en: Substitutability of the ICT third-party service provider
+      type: choice
+      required: true
+      options: substitutability
+    - code: c0060
+      title_es: Razón por la que se considera que el proveedor tercero de servicios de TIC no es sustituible
+        o es difícilmente sustituible
+      title_en: Reason where the ICT third-party service provider is considered not substitutable or difficult
+        to be substitutable
+      type: choice
+      required_when:
+      - column: c0050
+        values:
+        - eba_ZZ:x959
+        - eba_ZZ:x960
+      options: not_substitutable
+    - code: c0070
+      title_es: Fecha de la última auditoría del proveedor tercero de servicios de TIC
+      title_en: Date of the last audit on the ICT third-party service provider
+      type: date
+      required: true
+    - code: c0080
+      title_es: Existencia de un plan de salida
+      title_en: Existence of an exit plan
+      type: choice
+      required: true
+      options: yes_no
+    - code: c0090
+      title_es: Posibilidad de reincorporación del servicio de TIC contratado
+      title_en: Possibility of reintegration of the contracted ICT service
+      type: choice
+      required: true
+      options: reintegration
+    - code: c0100
+      title_es: Repercusión de la interrupción de los servicios de TIC
+      title_en: Impact of discontinuing the ICT services
+      type: choice
+      required: true
+      options: impact
+    - code: c0110
+      title_es: ¿Existen proveedores terceros de servicios de TIC alternativos?
+      title_en: Are there alternative ICT third-party service providers identified?
+      type: choice
+      required: true
+      options: yes_no_unassessed
+    - code: c0120
+      title_es: Identificación de proveedores terceros de servicios de TIC alternativos
+      title_en: Identification of alternative ICT TPP
+      type: text
+  - code: B_99.01
+    title_es: Terminología empleada por las entidades financieras usuarias de servicios de TIC
+    title_en: Terminology used by financial entities using the ICT services
+    requirement: anx1.b9901
+    single: true
+    columns:
+    - code: c0010
+      title_es: 'Tipo de acuerdo contractual: Acuerdo independiente'
+      title_en: 'Type of contractual arrangement: Standalone arrangement'
+      type: text
+    - code: c0020
+      title_es: 'Tipo de acuerdo contractual: Acuerdo general'
+      title_en: 'Type of contractual arrangement: Overarching arrangement'
+      type: text
+    - code: c0030
+      title_es: 'Tipo de acuerdo contractual: Acuerdo posterior o asociado'
+      title_en: 'Type of contractual arrangement: Subsequent or associated arrangement'
+      type: text
+    - code: c0040
+      title_es: 'Sensibilidad de los datos almacenados por el proveedor tercero de servicios de TIC: Baja'
+      title_en: 'Sensitiveness of the data stored by the ICT third-party service provider: Low'
+      type: text
+    - code: c0050
+      title_es: 'Sensibilidad de los datos almacenados por el proveedor tercero de servicios de TIC: Media'
+      title_en: 'Sensitiveness of the data stored by the ICT third-party service provider: Medium'
+      type: text
+    - code: c0060
+      title_es: 'Sensibilidad de los datos almacenados por el proveedor tercero de servicios de TIC: Alta'
+      title_en: 'Sensitiveness of the data stored by the ICT third-party service provider: High'
+      type: text
+    - code: c0070
+      title_es: 'Repercusión de la interrupción de la función: Baja'
+      title_en: 'Impact of discontinuing the function: Low'
+      type: text
+    - code: c0080
+      title_es: 'Repercusión de la interrupción de la función: Media'
+      title_en: 'Impact of discontinuing the function: Medium'
+      type: text
+    - code: c0090
+      title_es: 'Repercusión de la interrupción de la función: Alta'
+      title_en: 'Impact of discontinuing the function: High'
+      type: text
+    - code: c0100
+      title_es: 'Sustituibilidad del proveedor tercero de servicios de TIC: No sustituible'
+      title_en: 'Substitutability of the ICT third-party service provider: Not substitutable'
+      type: text
+    - code: c0110
+      title_es: 'Sustituibilidad del proveedor tercero de servicios de TIC: Sustituibilidad muy compleja'
+      title_en: 'Substitutability of the ICT third-party service provider: Highly complex substitutability'
+      type: text
+    - code: c0120
+      title_es: 'Sustituibilidad del proveedor tercero de servicios de TIC: Sustituibilidad medianamente
+        compleja'
+      title_en: 'Substitutability of the ICT third-party service provider: Medium complexity in terms
+        of substitutability'
+      type: text
+    - code: c0130
+      title_es: 'Sustituibilidad del proveedor tercero de servicios de TIC: Fácilmente sustituible'
+      title_en: 'Substitutability of the ICT third-party service provider: Easily substitutable'
+      type: text
+    - code: c0140
+      title_es: 'Posibilidad de reincorporación del servicio de TIC contratado: Fácil'
+      title_en: 'Possibility of reintegration of the contracted ICT service: Easy'
+      type: text
+    - code: c0150
+      title_es: 'Posibilidad de reincorporación del servicio de TIC contratado: Difícil'
+      title_en: 'Possibility of reintegration of the contracted ICT service: Difficult'
+      type: text
+    - code: c0160
+      title_es: 'Posibilidad de reincorporación del servicio de TIC contratado: Muy compleja'
+      title_en: 'Possibility of reintegration of the contracted ICT service: Highly complex'
+      type: text
+    - code: c0170
+      title_es: 'Repercusión de la interrupción de los servicios de TIC: Baja'
+      title_en: 'Impact of discontinuing the ICT services: Low'
+      type: text
+    - code: c0180
+      title_es: 'Repercusión de la interrupción de los servicios de TIC: Media'
+      title_en: 'Impact of discontinuing the ICT services: Medium'
+      type: text
+    - code: c0190
+      title_es: 'Repercusión de la interrupción de los servicios de TIC: Alta'
+      title_en: 'Impact of discontinuing the ICT services: High'
+      type: text

@@ -198,6 +198,14 @@ a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version
 INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
   scenario, outcome, recorded_by)
   SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
+WITH f AS (INSERT INTO form_rows (id, organization_id, framework_key, table_code, created_by)
+  VALUES (gen_random_uuid(), :o, 'f', 't', :u) RETURNING id)
+INSERT INTO form_row_versions (id, organization_id, row_id, cells, recorded_by)
+  SELECT gen_random_uuid(), :o, id, '{}', :u FROM f;
+WITH r AS (INSERT INTO authority_reports (id, organization_id, framework_key, report_code,
+  created_by) VALUES (gen_random_uuid(), :o, 'f', 'r', :u) RETURNING id)
+INSERT INTO authority_report_versions (id, organization_id, report_id, number, answers, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 1, '{}', :u FROM r;
 WITH q AS (INSERT INTO supplier_questionnaires (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO supplier_questionnaire_versions (id, organization_id, questionnaire_id, title,

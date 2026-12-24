@@ -145,6 +145,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "authority_report_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "authority_reports",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "billing_profiles",
    "operator_insert",
    "INSERT",
@@ -308,6 +326,24 @@
   ],
   [
    "findings",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "form_row_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "form_rows",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -912,6 +948,18 @@
    "INSERT,SELECT"
   ],
   [
+   "authority_report_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "authority_reports",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "billing_profiles",
    "",
    "atesta_app",
@@ -1015,6 +1063,18 @@
   ],
   [
    "findings",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "form_row_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "form_rows",
    "",
    "atesta_app",
    "INSERT,SELECT"

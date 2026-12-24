@@ -1,6 +1,6 @@
 id: dora_its_2025_302
 name: DORA · ITS (UE) 2025/302 · Plantillas de los informes de incidentes
-version: 2025-302.draft1
+version: 2025-302.draft2
 jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32025R0302
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
@@ -23,10 +23,14 @@ attributes:
     del primer bloque y confirma con tu autoridad competente el canal electrónico seguro.
   applicability_en: It applies when an incident is classified as major. Prepare the data of the first
     block in advance and confirm the secure electronic channel with your competent authority.
-  limitations_es: Atesta muestra las instrucciones de cada campo, pero no rellena ni envía el informe.
-    El contenido mínimo y los plazos están en el Reglamento Delegado (UE) 2025/301.
-  limitations_en: Atesta shows the instructions of each field, but does not fill in or send the report.
-    The minimum content and the time limits are in Delegated Regulation (EU) 2025/301.
+  limitations_es: Atesta rellena el informe y la notificación con tus datos en el Excel de la CNMV,
+    pero no los envía ni asegura que la autoridad los acepte. No cubre el informe agregado de varias
+    entidades (artículo 7) ni el canal de otras autoridades. El contenido mínimo y los plazos están en
+    el Reglamento Delegado (UE) 2025/301.
+  limitations_en: Atesta fills in the report and the notification with your data in the CNMV's Excel
+    file, but does not send them or promise that the authority will accept them. It does not cover the
+    aggregated report of several entities (Article 7) or the channel of other authorities. The minimum
+    content and the time limits are in Delegated Regulation (EU) 2025/301.
   preparation_controls:
   - ctl.incident_response
   - ctl.supplier_cloud_review

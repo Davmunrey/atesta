@@ -1,0 +1,1693 @@
+# The incident report and the cyber threat notification of Annexes II and IV, as an organization
+# fills them in (incident-reports spec). Titles, options and notes are those of the official text;
+# `written` is the option as the authority's workbook spells it. `sheet` and `column` say where the
+# workbook expects each answer.
+reports:
+  reports:
+  - id: major_incident
+    about: incident
+    title_es: Informe de incidente grave relacionado con las TIC
+    title_en: Major ICT-related incident report
+    stage_field: '1.1'
+    stages:
+    - initial_notification
+    - intermediate_report
+    - final_report
+    - major_incident_reclassified_as_non_major
+    workbook:
+      authority: CNMV
+      title: Plantilla_DORA_IR.xlsx
+      url: https://www.cnmv.es/DocPortal/Ciberseguridad/Plantilla_DORA_IR.xlsx
+      sha256: 211f057c042769455264a9dbc66678e58a67efb5ae89893cc6811471db67e006
+      code_row: 2
+      first_row: 4
+    groups:
+    - requirement: anx2.1
+      title_es: Información general sobre la entidad financiera
+      title_en: General information about the financial entity
+      fields:
+      - code: '1.1'
+        title_es: Tipo de presentación
+        title_en: Type of submission
+        sheet: Type of submission
+        column: A
+        type: choice
+        options: stage
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        - major_incident_reclassified_as_non_major
+      - code: '1.2'
+        title_es: Nombre de la entidad que presenta el informe
+        title_en: Name of the entity submitting the report
+        sheet: Initial notification
+        column: A
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: 1.3a
+        title_es: Código de identificación de la entidad que presenta el informe (LEI)
+        title_en: Identification code of the entity submitting the report (LEI)
+        sheet: Initial notification
+        column: B
+        type: lei
+        when:
+        - field: 1.3b
+          state: blank
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: 1.3b
+        title_es: Código de identificación de la entidad que presenta el informe (EUID)
+        title_en: Identification code of the entity submitting the report (EUID)
+        sheet: Initial notification
+        column: C
+        type: text
+        when:
+        - field: 1.3a
+          state: blank
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.4'
+        title_es: Tipo de entidad financiera afectada
+        title_en: Type of the affected financial entity
+        sheet: Initial notification
+        column: D
+        type: choices
+        options: entity
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.5'
+        title_es: Nombre de la entidad financiera afectada
+        title_en: Name of the financial entity affected
+        sheet: Initial notification
+        column: E
+        type: text
+        note_es: si la entidad financiera afectada por el incidente es diferente de la entidad que presenta
+          el informe y en caso de notificación agregada
+        note_en: if the financial entity affected by the incident is different from the entity submitting
+          the report and in case of aggregated reporting
+        carried: true
+      - code: '1.6'
+        title_es: Código LEI de la entidad financiera afectada
+        title_en: LEI code of the financial entity affected
+        sheet: Initial notification
+        column: F
+        type: lei
+        note_es: si la entidad financiera afectada por el incidente grave relacionado con las TIC es diferente
+          de la entidad que presenta el informe y en caso de notificación agregada
+        note_en: if the financial entity affected by the major ICT-related incident is different from
+          the entity submitting the report and in case of aggregated reporting
+        carried: true
+      - code: '1.7'
+        title_es: Nombre de la persona de contacto principal
+        title_en: Primary contact person name
+        sheet: Initial notification
+        column: G
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.8'
+        title_es: Correo electrónico de la persona de contacto principal
+        title_en: Primary contact person email
+        sheet: Initial notification
+        column: H
+        type: email
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.9'
+        title_es: Teléfono de la persona de contacto principal
+        title_en: Primary contact person telephone
+        sheet: Initial notification
+        column: I
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.10'
+        title_es: Nombre de la segunda persona de contacto
+        title_en: Second contact person name
+        sheet: Initial notification
+        column: J
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.11'
+        title_es: Correo electrónico de la segunda persona de contacto
+        title_en: Second contact person email
+        sheet: Initial notification
+        column: K
+        type: email
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.12'
+        title_es: Teléfono de la segunda persona de contacto
+        title_en: Second contact person telephone
+        sheet: Initial notification
+        column: L
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+      - code: '1.13'
+        title_es: Razón social de la empresa matriz última
+        title_en: Name of the ultimate parent undertaking
+        sheet: Initial notification
+        column: M
+        type: text
+        note_es: si la entidad financiera pertenece a un grupo
+        note_en: if the FE belongs to a group
+        carried: true
+      - code: '1.14'
+        title_es: Código LEI de la empresa matriz última
+        title_en: LEI code of the ultimate parent undertaking
+        sheet: Initial notification
+        column: N
+        type: lei
+        note_es: si la entidad financiera pertenece a un grupo
+        note_en: if the FE belongs to a group
+        carried: true
+      - code: '1.15'
+        title_es: Moneda de referencia
+        title_en: Reporting currency
+        sheet: Initial notification
+        column: O
+        type: choice
+        options: currency
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        carried: true
+    - requirement: anx2.2
+      title_es: Contenido de la notificación inicial
+      title_en: Content of the initial notification
+      fields:
+      - code: '2.1'
+        title_es: Código de referencia del incidente asignado por la entidad financiera
+        title_en: Incident reference code assigned by the financial entity
+        sheet: Initial notification
+        column: Q
+        type: text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        from_incident: reference
+      - code: '2.2'
+        title_es: Fecha y hora de detección del incidente relacionado con las TIC
+        title_en: Date and time of detection of the ICT-related incident
+        sheet: Initial notification
+        column: R
+        type: datetime
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        from_incident: aware_at
+      - code: '2.3'
+        title_es: Fecha y hora de la clasificación del incidente como grave
+        title_en: Date and time of classification of the incident as major
+        sheet: Initial notification
+        column: S
+        type: datetime
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        from_incident: classified_at
+      - code: '2.4'
+        title_es: Descripción del incidente relacionado con las TIC
+        title_en: Description of the ICT-related incident
+        sheet: Initial notification
+        column: T
+        type: long_text
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+      - code: '2.5'
+        title_es: Criterios de clasificación que activaron el informe de incidente
+        title_en: Classification criteria that triggered the incident report
+        sheet: Initial notification
+        column: U
+        type: choices
+        options: criterion
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+      - code: '2.6'
+        title_es: Umbrales de importancia para el criterio de clasificación «Distribución geográfica»
+        title_en: Materiality thresholds for the classification criterion ‘Geographical spread’
+        sheet: Initial notification
+        column: V
+        type: choices
+        options: country
+        when:
+        - field: '2.5'
+          values:
+          - geographical_spread
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+        note_es: si se alcanza el umbral de «Extensión geográfica»
+        note_en: if ‘Geographical spread’ threshold is met
+      - code: '2.7'
+        title_es: Descubrimiento del incidente grave relacionado con las TIC
+        title_en: Discovery of the major ICT-related incident
+        sheet: Initial notification
+        column: W
+        type: choice
+        options: discovery
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+      - code: '2.8'
+        title_es: Indicación de si el incidente tiene su origen en un proveedor tercero u otra entidad
+          financiera
+        title_en: Indication whether the incident originates from a third-party provider or another financial
+          entity
+        sheet: Initial notification
+        column: X
+        type: long_text
+        note_es: si el incidente procede de un proveedor tercero u otra entidad financiera
+        note_en: if the incident originates from a third-party provider or another financial entity
+      - code: '2.9'
+        title_es: Activación del plan de continuidad de la actividad, si se activa
+        title_en: Activation of business continuity plan, if activated
+        sheet: Initial notification
+        column: Y
+        type: choice
+        options: yes_no
+        required_in:
+        - initial_notification
+        - intermediate_report
+        - final_report
+      - code: '2.10'
+        title_es: Otros datos de interés
+        title_en: Other relevant information
+        sheet: Initial notification
+        column: Z
+        type: long_text
+        note_es: si hay otra información no incluida en la plantilla o si el incidente grave relacionado
+          con las TIC se ha reclasificado como no grave
+        note_en: if there is other information not covered in the template or if the major ICT-related
+          incident has been reclassified as non-major
+        required_in:
+        - major_incident_reclassified_as_non_major
+    - requirement: anx2.3
+      title_es: Contenido del informe intermedio
+      title_en: Content of the intermediate report
+      fields:
+      - code: '3.1'
+        title_es: Código de referencia del incidente facilitado por la autoridad competente
+        title_en: Incident reference code provided by the competent authority
+        sheet: Intermediate report
+        column: A
+        type: text
+        note_es: si procede
+        note_en: if applicable
+      - code: '3.2'
+        title_es: Fecha y hora en que se produjo el incidente
+        title_en: Date and time of occurrence of the incident
+        sheet: Intermediate report
+        column: B
+        type: datetime
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.3'
+        title_es: Fecha y hora en que se han recuperado los servicios, actividades u operaciones
+        title_en: Date and time when services, activities or operations have been recovered
+        sheet: Intermediate report
+        column: C
+        type: datetime
+        when:
+        - field: '3.16'
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se ha cumplimentado el campo de datos 3.16, «Duración de la interrupción del servicio»
+        note_en: if data field 3.16. ‘Service downtime’ has been populated
+      - code: '3.4'
+        title_es: Número de clientes afectados
+        title_en: Number of clients affected
+        sheet: Intermediate report
+        column: D
+        type: integer
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.5'
+        title_es: Porcentaje de clientes afectados
+        title_en: Percentage of clients affected
+        sheet: Intermediate report
+        column: E
+        type: percent
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.6'
+        title_es: Número de contrapartes financieras afectadas
+        title_en: Number of financial counterparts affected
+        sheet: Intermediate report
+        column: F
+        type: integer
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.7'
+        title_es: Porcentaje de contrapartes financieras afectadas
+        title_en: Percentage of financial counterparts affected
+        sheet: Intermediate report
+        column: G
+        type: percent
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.8'
+        title_es: Repercusión en los clientes o las contrapartes financieras pertinentes
+        title_en: Impact on relevant clients or financial counterparts
+        sheet: Intermediate report
+        column: H
+        type: choice
+        options: yes_no
+        note_es: si se alcanza el umbral de «Pertinencia de los clientes y las contrapartes financieras»
+        note_en: if ‘Relevance of clients and financial counterparts’ threshold is met
+      - code: '3.9'
+        title_es: Número de transacciones afectadas
+        title_en: Number of affected transactions
+        sheet: Intermediate report
+        column: I
+        type: integer
+        note_es: si alguna transacción se ha visto afectada por el incidente
+        note_en: if any transaction has been affected by the incident
+      - code: '3.10'
+        title_es: Porcentaje de transacciones afectadas
+        title_en: Percentage of affected transactions
+        sheet: Intermediate report
+        column: J
+        type: percent
+        note_es: si alguna transacción se ha visto afectada por el incidente
+        note_en: if any transaction has been affected by the incident
+      - code: '3.11'
+        title_es: Valor de las transacciones afectadas
+        title_en: Value of affected transactions
+        sheet: Intermediate report
+        column: K
+        type: money
+        note_es: si alguna transacción se ha visto afectada por el incidente
+        note_en: if any transaction has been affected by the incident
+      - code: '3.12'
+        title_es: Información sobre si las cifras son reales o estimadas, o si no se ha producido ninguna
+          repercusión
+        title_en: Information on whether the numbers are actual or estimates, or whether there has not
+          been any impact
+        sheet: Intermediate report
+        column: L
+        type: choices
+        options: figures
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.13'
+        title_es: Repercusión en la reputación
+        title_en: Reputational impact
+        sheet: Intermediate report
+        column: M
+        type: choices
+        options: reputation
+        when:
+        - field: '2.5'
+          values:
+          - reputational_impact
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se cumple el criterio «Repercusión en la reputación»
+        note_en: if ‘Reputational impact’ criterion met
+      - code: '3.14'
+        title_es: Información contextual sobre la repercusión en la reputación
+        title_en: Contextual information about the reputational impact
+        sheet: Intermediate report
+        column: N
+        type: long_text
+        when:
+        - field: '2.5'
+          values:
+          - reputational_impact
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se cumple el criterio «Repercusión en la reputación»
+        note_en: if ‘Reputational impact’ criterion met
+      - code: '3.15'
+        title_es: Duración del incidente
+        title_en: Duration of the incident
+        sheet: Intermediate report
+        column: O
+        type: duration
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.16'
+        title_es: Duración de la interrupción del servicio
+        title_en: Service downtime
+        sheet: Intermediate report
+        column: P
+        type: duration
+        note_es: si el incidente ha provocado una interrupción del servicio
+        note_en: if the incident has caused a service downtime
+      - code: '3.17'
+        title_es: Información sobre si las cifras correspondientes a la duración del incidente y a la
+          duración de la interrupción del servicio son reales o estimadas
+        title_en: Information on whether the numbers for duration and service downtime are actual or estimates
+        sheet: Intermediate report
+        column: Q
+        type: choice
+        options: estimates
+        when:
+        - field: '2.5'
+          values:
+          - duration_and_service_downtime
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se cumple el criterio de «Duración del incidente y a la duración de la interrupción
+          del servicio»
+        note_en: if ‘Duration and service downtime’ criterion met
+      - code: '3.18'
+        title_es: Tipos de repercusiones en los Estados miembros
+        title_en: Types of impact in the Member States
+        sheet: Intermediate report
+        column: R
+        type: choices
+        options: state_impact
+        when:
+        - field: '2.5'
+          values:
+          - geographical_spread
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se alcanza el umbral de «Extensión geográfica»
+        note_en: if ‘Geographical spread’ threshold is met
+      - code: '3.19'
+        title_es: Descripción de la repercusión del incidente en otros Estados miembros
+        title_en: Description of how the incident has an impact in other Member States
+        sheet: Intermediate report
+        column: S
+        type: long_text
+        when:
+        - field: '2.5'
+          values:
+          - geographical_spread
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se alcanza el umbral de «Extensión geográfica»
+        note_en: if ‘Geographical spread’ threshold is met
+      - code: '3.20'
+        title_es: Umbrales de importancia para el criterio de clasificación «Pérdidas de datos»
+        title_en: Materiality thresholds for the classification criterion ‘Data losses’
+        sheet: Intermediate report
+        column: T
+        type: choices
+        options: data_loss
+        when:
+        - field: '2.5'
+          values:
+          - data_losses
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se cumple el criterio «Pérdidas de datos»
+        note_en: if ‘Data losses’ criterion is met
+      - code: '3.21'
+        title_es: Descripción de las pérdidas de datos
+        title_en: Description of the data losses
+        sheet: Intermediate report
+        column: U
+        type: long_text
+        when:
+        - field: '2.5'
+          values:
+          - data_losses
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se cumple el criterio «Pérdidas de datos»
+        note_en: if ‘Data losses’ criterion is met
+      - code: '3.22'
+        title_es: Criterio de clasificación «Servicios esenciales afectados»
+        title_en: Classification criterion ‘Critical services affected’
+        sheet: Intermediate report
+        column: V
+        type: long_text
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.23'
+        title_es: Tipo de incidente
+        title_en: Type of the incident
+        sheet: Intermediate report
+        column: W
+        type: choices
+        options: incident_type
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.24'
+        title_es: Otros tipos de incidentes
+        title_en: Other types of incidents
+        sheet: Intermediate report
+        column: X
+        type: long_text
+        when:
+        - field: '3.23'
+          values:
+          - other_please_specify
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se selecciona «otros» tipos de incidentes en el campo de datos 3.23
+        note_en: if ‘other’ type of incidents is selected in data field 3.23
+      - code: '3.25'
+        title_es: Amenazas y técnicas utilizadas por el agente de riesgo
+        title_en: Threats and techniques used by the threat actor
+        sheet: Intermediate report
+        column: Y
+        type: choices
+        options: technique
+        when:
+        - field: '3.23'
+          values:
+          - cybersecurity_related
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si el tipo de incidente relacionado con las TIC está «relacionado con la ciberseguridad»
+          en el campo 3.23
+        note_en: if the type of the ICT-related incident is ‘cybersecurity-related’ in field 3.23
+      - code: '3.26'
+        title_es: Otros tipos de técnicas
+        title_en: Other types of techniques
+        sheet: Intermediate report
+        column: Z
+        type: long_text
+        when:
+        - field: '3.25'
+          values:
+          - other_please_specify
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se selecciona «otros» tipos de técnicas en el campo de datos 3.25
+        note_en: if ‘other’ type of techniques is selected in data field 3.25
+      - code: '3.27'
+        title_es: Información sobre las áreas funcionales y los procesos empresariales afectados
+        title_en: Information about affected functional areas and business processes
+        sheet: Intermediate report
+        column: AA
+        type: long_text
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.28'
+        title_es: Componentes de la infraestructura afectados que apoyan los procesos empresariales
+        title_en: Affected infrastructure components supporting business processes
+        sheet: Intermediate report
+        column: AB
+        type: choice
+        options: known
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.29'
+        title_es: Información sobre los componentes de la infraestructura afectados que apoyan los procesos
+          empresariales
+        title_en: Information about affected infrastructure components supporting business processes
+        sheet: Intermediate report
+        column: AC
+        type: long_text
+        when:
+        - field: '3.28'
+          values:
+          - 'yes'
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si el incidente ha afectado a los componentes de la infraestructura que apoyan los procesos
+          empresariales
+        note_en: if the incident has affected infrastructure components supporting business processes
+      - code: '3.30'
+        title_es: Repercusiones en los intereses financieros de los clientes
+        title_en: Impact on the financial interest of clients
+        sheet: Intermediate report
+        column: AD
+        type: choice
+        options: known
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.31'
+        title_es: Notificación a otras autoridades
+        title_en: Reporting to other authorities
+        sheet: Intermediate report
+        column: AE
+        type: choices
+        options: authority
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.32'
+        title_es: Especificación de «otras» autoridades
+        title_en: Specification of ‘other’ authorities
+        sheet: Intermediate report
+        column: AF
+        type: long_text
+        when:
+        - field: '3.31'
+          values:
+          - other_please_specify
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si la entidad financiera ha informado a otro tipo de autoridades sobre el incidente grave
+          relacionado con las TIC
+        note_en: if ‘other’ type of authorities have been informed by the financial entity about the major
+          ICT-related incident
+      - code: '3.33'
+        title_es: Acciones/medidas temporales adoptadas o previstas para recuperarse del incidente
+        title_en: Temporary actions/measures taken or planned to be taken to recover from the incident
+        sheet: Intermediate report
+        column: AG
+        type: choice
+        options: yes_no
+        required_in:
+        - intermediate_report
+        - final_report
+      - code: '3.34'
+        title_es: Descripción de las acciones y medidas temporales adoptadas o previstas para recuperarse
+          del incidente
+        title_en: Description of any temporary actions and measures taken or planned to be taken to recover
+          from the incident
+        sheet: Intermediate report
+        column: AH
+        type: long_text
+        when:
+        - field: '3.33'
+          values:
+          - 'yes'
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se han adoptado acciones o medidas temporales o está previsto que se adopten (campo
+          de datos 3.33)
+        note_en: if temporary actions/measures have been taken or are planned to be taken (data field
+          3.33)
+      - code: '3.35'
+        title_es: Indicadores de compromiso
+        title_en: Indicators of compromise
+        sheet: Intermediate report
+        column: AI
+        type: long_text
+        when:
+        - field: '3.23'
+          values:
+          - cybersecurity_related
+        required_in:
+        - intermediate_report
+        - final_report
+        note_es: si se selecciona «relacionado con la ciberseguridad» como tipo de incidente en el campo
+          de datos 3.23
+        note_en: if cybersecurity-related is selected as a type of incident in data field 3.23
+    - requirement: anx2.4
+      title_es: Contenido del informe final
+      title_en: Content of the final report
+      fields:
+      - code: '4.1'
+        title_es: Clasificación de alto nivel de las causas profundas del incidente
+        title_en: High-level classification of root causes of the incident
+        sheet: Final report
+        column: A
+        type: choices
+        options: cause
+        required_in:
+        - final_report
+      - code: '4.2'
+        title_es: Clasificación detallada de las causas profundas del incidente
+        title_en: Detailed classification of root causes of the incident
+        sheet: Final report
+        column: B
+        type: choices
+        options: detailed_cause
+        required_in:
+        - final_report
+      - code: '4.3'
+        title_es: Clasificación adicional de las causas profundas del incidente
+        title_en: Additional classification of root causes of the incident
+        sheet: Final report
+        column: C
+        type: choices
+        options: additional_cause
+        when:
+        - field: '4.2'
+          values:
+          - process_failure_insufficient_monitoring_or_failure_of_monitoring_and_control
+          - process_failure_ict_risk_management_process_failure
+          - process_failure_insufficient_or_failure_of_ict_operations_and_ict_security_operations
+          - process_failure_inadequate_ict_systems_acquisition_development_and_maintenance
+        required_in:
+        - final_report
+        note_es: si en el campo de datos 4.2 se indican categorías específicas que requieren un mayor
+          nivel de detalle
+        note_en: if specific categories that require further granularity are reported in data field 4.2
+      - code: '4.4'
+        title_es: Otros tipos de causas profundas
+        title_en: Other types of root cause types
+        sheet: Final report
+        column: D
+        type: long_text
+        when:
+        - field: '4.2'
+          values:
+          - process_failure_other_please_specify
+          - system_failure_other_please_specify
+          - human_error_other_please_specify
+          - external_event_other_please_specify
+        required_in:
+        - final_report
+        note_es: si se selecciona «otros» tipos de causas subyacentes en el campo de datos 4.2
+        note_en: if ‘other’ type of root causes is selected in data field 4.2
+      - code: '4.5'
+        title_es: Información sobre las causas profundas del incidente
+        title_en: Information about the root causes of the incident
+        sheet: Final report
+        column: E
+        type: long_text
+        required_in:
+        - final_report
+      - code: '4.6'
+        title_es: Resolución de incidentes
+        title_en: Incident resolution
+        sheet: Final report
+        column: F
+        type: long_text
+        required_in:
+        - final_report
+      - code: '4.7'
+        title_es: Fecha y hora en que se abordó la causa profunda del incidente
+        title_en: Date and time when the incident root cause was addressed
+        sheet: Final report
+        column: G
+        type: datetime
+        required_in:
+        - final_report
+      - code: '4.8'
+        title_es: Fecha y hora en que se resolvió el incidente
+        title_en: Date and time when the incident was resolved
+        sheet: Final report
+        column: H
+        type: datetime
+        required_in:
+        - final_report
+      - code: '4.9'
+        title_es: Información si la fecha de resolución permanente de los incidentes difiere de la fecha
+          de aplicación inicialmente prevista
+        title_en: Information if the permanent resolution date of the incidents differs from the initially
+          planned implementation date
+        sheet: Final report
+        column: I
+        type: long_text
+        required_in:
+        - final_report
+      - code: '4.10'
+        title_es: Evaluación del riesgo para las funciones esenciales a efectos de resolución
+        title_en: Assessment of risk to critical functions for resolution purposes
+        sheet: Final report
+        column: J
+        type: long_text
+        note_es: si el incidente plantea un riesgo para las funciones esenciales de las entidades financieras
+          en el sentido del artículo 2, apartado 1, punto 35, de la Directiva 2014/59/UE
+        note_en: if the incident poses a risk to critical functions of financial entities under Article
+          2(1), point 35, of Directive 2014/59/EU
+      - code: '4.11'
+        title_es: Información pertinente para las autoridades de resolución
+        title_en: Information relevant for resolution authorities
+        sheet: Final report
+        column: K
+        type: long_text
+        note_es: si el incidente ha afectado a la resolubilidad de la entidad o del grupo
+        note_en: if the incident has affected the resolvability of the entity or the group
+      - code: '4.12'
+        title_es: Umbral de importancia para el criterio de clasificación «Consecuencias económicas»
+        title_en: Materiality threshold for the classification criterion ‘Economic impact’
+        sheet: Final report
+        column: L
+        type: long_text
+        required_in:
+        - final_report
+      - code: '4.13'
+        title_es: Importe de los costes y pérdidas directos e indirectos brutos
+        title_en: Amount of gross direct and indirect costs and losses
+        sheet: Final report
+        column: M
+        type: money
+        required_in:
+        - final_report
+      - code: '4.14'
+        title_es: Importe de las recuperaciones financieras
+        title_en: Amount of financial recoveries
+        sheet: Final report
+        column: N
+        type: money
+        required_in:
+        - final_report
+      - code: '4.15'
+        title_es: Información sobre si los incidentes no graves han sido recurrentes
+        title_en: Information on whether the non-major incidents have been recurring
+        sheet: Final report
+        column: O
+        type: long_text
+        note_es: si el incidente grave comprende más de un incidente no grave recurrente
+        note_en: if the major incident comprises more than one non-major recurring incidents
+      - code: '4.16'
+        title_es: Fecha y hora en que se produjeron los incidentes recurrentes
+        title_en: Date and time of occurrence of recurring incidents
+        sheet: Final report
+        column: P
+        type: datetime
+        note_es: en el caso de los incidentes recurrentes
+        note_en: for recurring incidents
+  - id: cyber_threat
+    about: threat
+    title_es: Notificación de ciberamenaza importante
+    title_en: Significant cyber threat notification
+    stages:
+    - notification
+    workbook:
+      authority: CNMV
+      title: Plantilla_DORA_SCT.xlsx
+      url: https://www.cnmv.es/DocPortal/Ciberseguridad/Plantilla_DORA_SCT.xlsx
+      sha256: d27b4f1c7147b550daccf2abbf057368d52ba8241b2215e84c84d833f626451e
+      code_row: 2
+      first_row: 4
+    groups:
+    - requirement: anx4.1
+      title_es: Campos de la notificación de ciberamenazas importantes
+      title_en: Fields of the notification of significant cyber threats
+      fields:
+      - code: '1'
+        title_es: Nombre de la entidad que presenta la notificación
+        title_en: Name of the entity submitting the notification
+        sheet: 'Significant Cyber Threats '
+        column: A
+        type: text
+        required_in:
+        - notification
+        carried: true
+      - code: 2a
+        title_es: Código de identificación de la entidad que presenta la notificación (LEI)
+        title_en: Identification code of the entity submitting the notification (LEI)
+        sheet: 'Significant Cyber Threats '
+        column: B
+        type: lei
+        when:
+        - field: 2b
+          state: blank
+        required_in:
+        - notification
+        carried: true
+      - code: 2b
+        title_es: Código de identificación de la entidad que presenta la notificación (EUID)
+        title_en: Identification code of the entity submitting the notification (EUID)
+        sheet: 'Significant Cyber Threats '
+        column: C
+        type: text
+        when:
+        - field: 2a
+          state: blank
+        required_in:
+        - notification
+        carried: true
+      - code: '3'
+        title_es: Tipo de entidad financiera que presenta el informe
+        title_en: Type of financial entity submitting the report
+        sheet: 'Significant Cyber Threats '
+        column: D
+        type: choices
+        options: entity
+        note_es: si la entidad financiera afectada no presenta el informe directamente
+        note_en: if the report is not provided by the affected financial entity directly
+        carried: true
+      - code: '4'
+        title_es: Nombre de la entidad financiera
+        title_en: Name of the financial entity
+        sheet: 'Significant Cyber Threats '
+        column: E
+        type: text
+        note_es: si la entidad financiera es diferente de la entidad que presenta la notificación
+        note_en: if the financial entity is different from the entity submitting the notification
+        carried: true
+      - code: '5'
+        title_es: Código LEI de la entidad financiera
+        title_en: LEI code of the financial entity
+        sheet: 'Significant Cyber Threats '
+        column: F
+        type: lei
+        note_es: si la entidad financiera que notifica la ciberamenaza importante es diferente de la entidad
+          que presenta el informe
+        note_en: if the financial entity notifying the significant cyber threat is different from the
+          entity submitting the report
+        carried: true
+      - code: '6'
+        title_es: Nombre de la persona de contacto principal
+        title_en: Primary contact person name
+        sheet: 'Significant Cyber Threats '
+        column: G
+        type: text
+        required_in:
+        - notification
+        carried: true
+      - code: '7'
+        title_es: Correo electrónico de la persona de contacto principal
+        title_en: Primary contact person email
+        sheet: 'Significant Cyber Threats '
+        column: H
+        type: email
+        required_in:
+        - notification
+        carried: true
+      - code: '8'
+        title_es: Teléfono de la persona de contacto principal
+        title_en: Primary contact person telephone
+        sheet: 'Significant Cyber Threats '
+        column: I
+        type: text
+        required_in:
+        - notification
+        carried: true
+      - code: '9'
+        title_es: Nombre de la segunda persona de contacto
+        title_en: Second contact person name
+        sheet: 'Significant Cyber Threats '
+        column: J
+        type: text
+        note_es: si se dispone del nombre y los apellidos de la segunda persona de contacto de la entidad
+          financiera o de una entidad que presente la notificación en nombre de la entidad financiera
+        note_en: if name and surname of the second contact person of the financial entity or an entity
+          submitting the notification for the financial entity is available
+        carried: true
+      - code: '10'
+        title_es: Correo electrónico de la segunda persona de contacto
+        title_en: Second contact person email
+        sheet: 'Significant Cyber Threats '
+        column: K
+        type: email
+        note_es: si se dispone de la dirección de correo electrónico de la segunda persona de contacto
+          o de una dirección de correo electrónico funcional del equipo que pueda utilizar la autoridad
+          competente para la comunicación de seguimiento
+        note_en: if email address of the second contact person or a functional email address of the team
+          that can be used by the competent authority for follow-up communication is available
+        carried: true
+      - code: '11'
+        title_es: Teléfono de la segunda persona de contacto
+        title_en: Second contact person telephone
+        sheet: 'Significant Cyber Threats '
+        column: L
+        type: text
+        note_es: si se dispone del número de teléfono de la segunda persona de contacto que puede utilizar
+          la autoridad competente para la comunicación de seguimiento
+        note_en: if the telephone number of the second contact person that can be used by the competent
+          authority for follow-up communication is available
+        carried: true
+      - code: '12'
+        title_es: Fecha y hora de detección de la ciberamenaza
+        title_en: Date and time of detection of the cyber threat
+        sheet: 'Significant Cyber Threats '
+        column: M
+        type: datetime
+        required_in:
+        - notification
+      - code: '13'
+        title_es: Descripción de la ciberamenaza importante
+        title_en: Description of the significant cyber threat
+        sheet: 'Significant Cyber Threats '
+        column: N
+        type: long_text
+        required_in:
+        - notification
+      - code: '14'
+        title_es: Información sobre la posible repercusión
+        title_en: Information about potential impact
+        sheet: 'Significant Cyber Threats '
+        column: O
+        type: long_text
+        required_in:
+        - notification
+      - code: '15'
+        title_es: Criterios de clasificación de posibles incidentes
+        title_en: Potential incident classification criteria
+        sheet: 'Significant Cyber Threats '
+        column: P
+        type: choices
+        options: criterion
+        required_in:
+        - notification
+      - code: '16'
+        title_es: Situación de la ciberamenaza
+        title_en: Status of the cyber threat
+        sheet: 'Significant Cyber Threats '
+        column: Q
+        type: choice
+        options: threat_status
+        required_in:
+        - notification
+      - code: '17'
+        title_es: Medidas adoptadas para evitar la materialización
+        title_en: Actions taken to prevent materialisation
+        sheet: 'Significant Cyber Threats '
+        column: R
+        type: long_text
+        required_in:
+        - notification
+      - code: '18'
+        title_es: Notificación a otras partes interesadas
+        title_en: Notification to other stakeholders
+        sheet: 'Significant Cyber Threats '
+        column: S
+        type: long_text
+        note_es: si otras entidades financieras o autoridades han sido informadas de la ciberamenaza
+        note_en: if other financial entities or authorities have been informed about the cyber threat
+      - code: '19'
+        title_es: Indicadores de compromiso
+        title_en: Indicators of compromise
+        sheet: 'Significant Cyber Threats '
+        column: T
+        type: long_text
+        note_es: si se dispone de información sobre los indicadores de compromiso relacionados con la
+          ciberamenaza
+        note_en: if information about indicators of compromise connected with the cyber threat are available
+      - code: '20'
+        title_es: Otros datos de interés
+        title_en: Other relevant information
+        sheet: 'Significant Cyber Threats '
+        column: U
+        type: long_text
+        note_es: si procede y si se dispone de más información que no se haya incluido en la plantilla
+        note_en: if applicable and if there is other information available, not covered in the template
+  options:
+    stage:
+    - code: initial_notification
+      es: Notificación inicial
+      en: Initial notification
+    - code: intermediate_report
+      es: Informe intermedio
+      en: Intermediate report
+    - code: final_report
+      es: Informe final
+      en: Final report
+    - code: major_incident_reclassified_as_non_major
+      es: Incidente grave reclasificado como no grave
+      en: Major incident reclassified as non-major
+    entity:
+    - code: credit_institution
+      es: Entidad de crédito
+      en: Credit institution
+    - code: payment_institution
+      es: Entidad de pago
+      en: Payment institution
+    - code: exempted_payment_institution
+      es: Entidad de pago exenta
+      en: Exempted payment institution
+    - code: account_information_service_provider
+      es: Proveedor de servicios de información sobre cuentas
+      en: Account information service provider
+    - code: electronic_money_institution
+      es: Entidad de dinero electrónico
+      en: Electronic money institution
+    - code: exempted_electronic_money_institution
+      es: Entidad de dinero electrónico exenta
+      en: Exempted electronic money institution
+    - code: investment_firm
+      es: Empresa de servicios de inversión
+      en: Investment firm
+    - code: crypto_asset_service_provider
+      es: Proveedor de servicios de criptoactivos
+      en: Crypto-asset service provider
+    - code: issuer_of_asset_referenced_tokens
+      es: Emisor de fichas referenciadas a activos
+      en: Issuer of asset-referenced tokens
+    - code: central_securities_depository
+      es: Depositario central de valores
+      en: Central securities depository
+    - code: central_counterparty
+      es: Entidad de contrapartida central
+      en: Central counterparty
+    - code: trading_venue
+      es: Centro de negociación
+      en: Trading venue
+    - code: trade_repository
+      es: Registro de operaciones
+      en: Trade repository
+    - code: manager_of_alternative_investment_fund
+      es: Gestor de fondos de inversión alternativos
+      en: Manager of alternative investment fund
+    - code: management_company
+      es: Sociedad de gestión
+      en: Management company
+    - code: data_reporting_service_provider
+      es: Proveedor de servicios de suministro de datos
+      en: Data reporting service provider
+    - code: insurance_and_reinsurance_undertaking
+      es: Empresas de seguros y de reaseguros
+      en: Insurance and reinsurance undertaking
+    - code: insurance_intermediary_reinsurance_intermediary_and_ancillary_insurance_intermediary
+      es: Intermediario de seguros, intermediario de reaseguros e intermediario de seguros complementarios
+      en: Insurance intermediary, reinsurance intermediary and ancillary insurance intermediary
+    - code: institution_for_occupational_retirement_provision
+      es: Fondo de pensiones de empleo
+      en: Institution for occupational retirement provision
+    - code: credit_rating_agency
+      es: Agencia de calificación crediticia
+      en: Credit rating agency
+    - code: administrator_of_critical_benchmarks
+      es: Administrador de índices de referencia cruciales
+      en: Administrator of critical benchmarks
+    - code: crowdfunding_service_provider
+      es: Proveedor de servicios de financiación participativa
+      en: Crowdfunding service provider
+    - code: securitisation_repository
+      es: Registro de titulizaciones
+      en: Securitisation repository
+    currency:
+    - code: EUR
+    - code: BGN
+    - code: CZK
+    - code: DKK
+    - code: HUF
+    - code: PLN
+    - code: RON
+    - code: SEK
+    - code: ISK
+    - code: CHF
+    - code: NOK
+    criterion:
+    - code: clients_financial_counterparts_and_transactions_affected
+      es: Clientes, contrapartes financieras y transacciones afectados
+      en: Clients, financial counterparts and transactions affected
+    - code: reputational_impact
+      es: Repercusión en la reputación
+      en: Reputational impact
+    - code: duration_and_service_downtime
+      es: Duración del incidente y duración de la interrupción del servicio
+      en: Duration and service downtime
+    - code: geographical_spread
+      es: Extensión geográfica
+      en: Geographical spread
+    - code: data_losses
+      es: Pérdidas de datos
+      en: Data losses
+    - code: critical_services_affected
+      es: Servicios esenciales afectados
+      en: Critical services affected
+    - code: economic_impact
+      es: Consecuencias económicas
+      en: Economic impact
+    country:
+    - code: AT
+    - code: BE
+    - code: BG
+    - code: HR
+    - code: CY
+    - code: CZ
+    - code: DK
+    - code: EE
+    - code: FI
+    - code: FR
+    - code: DE
+    - code: GR
+    - code: HU
+    - code: IS
+    - code: IE
+    - code: IT
+    - code: LV
+    - code: LI
+    - code: LT
+    - code: LU
+    - code: MT
+    - code: NL
+    - code: 'NO'
+    - code: PL
+    - code: PT
+    - code: RO
+    - code: SK
+    - code: SI
+    - code: ES
+    - code: SE
+    discovery:
+    - code: it_security
+      es: Seguridad informática
+      en: IT Security
+    - code: staff
+      es: Personal
+      en: Staff
+    - code: internal_audit
+      es: Auditoría interna
+      en: Internal audit
+    - code: external_audit
+      es: Auditoría externa
+      en: External audit
+    - code: clients
+      es: Clientes
+      en: Clients
+    - code: financial_counterparts
+      es: Contrapartes financieras
+      en: Financial counterparts
+    - code: third_party_provider
+      es: Proveedor tercero
+      en: Third-party provider
+    - code: attacker
+      es: Atacante
+      en: Attacker
+    - code: monitoring_systems
+      es: Sistemas de control
+      en: Monitoring systems
+    - code: authority_agency_law_enforcement_body
+      es: Autoridad/agencia/autoridad policial
+      en: Authority/agency/ law enforcement body
+      written: Authority / agency / law enforcement body
+    - code: other
+      es: Otros
+      en: Other
+    yes_no:
+    - code: 'yes'
+      es: Sí
+      en: 'Yes'
+    - code: 'no'
+      es: 'No'
+      en: 'No'
+    figures:
+    - code: actual_figures_for_clients_affected
+      es: Cifras reales de los clientes afectados
+      en: Actual figures for clients affected
+    - code: actual_figures_for_financial_counterparts_affected
+      es: Cifras reales de las contrapartes financieras afectadas
+      en: Actual figures for financial counterparts affected
+    - code: actual_figures_for_transactions_affected
+      es: Cifras reales de las transacciones afectadas
+      en: Actual figures for transactions affected
+    - code: estimates_for_clients_affected
+      es: Estimaciones de los clientes afectados
+      en: Estimates for clients affected
+    - code: estimates_for_financial_counterparts_affected
+      es: Estimaciones de las contrapartes financieras afectadas
+      en: Estimates for financial counterparts affected
+    - code: estimates_for_transactions_affected
+      es: Estimaciones de las transacciones afectadas
+      en: Estimates for transactions affected
+    - code: no_impact_on_clients
+      es: Ninguna repercusión en los clientes
+      en: No impact on clients
+    - code: no_impact_on_financial_counterparts
+      es: Ninguna repercusión en las contrapartes financieras
+      en: No impact on financial counterparts
+    - code: no_impact_on_transactions
+      es: Ninguna repercusión en las transacciones
+      en: No impact on transactions
+    reputation:
+    - code: the_major_ict_related_incident_has_been_reflected_in_the_media
+      es: El incidente grave relacionado con las TIC se ha reflejado en los medios de comunicación
+      en: The major ICT-related incident has been reflected in the media
+    - code: the_major_ict_related_incident_has_resulted_in_repetitive_complaints_from_different_clients_or_financial_counterparts_on_client_facing_services_or_critical_business_relationships
+      es: El incidente grave relacionado con las TIC ha dado lugar a quejas reiteradas de distintos clientes
+        o contrapartes financieras sobre servicios de cara al cliente o relaciones comerciales esenciales
+      en: The major ICT-related incident has resulted in repetitive complaints from different clients
+        or financial counterparts on client-facing services or critical business relationships
+    - code: the_financial_entity_will_not_be_able_to_or_is_likely_not_to_be_able_to_meet_regulatory_requirements_as_a_result_of_the_major_ict_related_incident
+      es: La entidad financiera no podrá cumplir los requisitos reglamentarios, o es probable que no pueda
+        cumplirlos, como consecuencia del incidente grave relacionado con las TIC
+      en: The financial entity will not be able to or is likely not to be able to meet regulatory requirements
+        as a result of the major ICT-related incident
+    - code: the_financial_entity_will_or_is_likely_to_lose_clients_or_financial_counterparts_with_a_material_impact_on_its_business_as_a_result_of_the_major_ict_related_incident
+      es: La entidad financiera perderá, o es probable que pierda, clientes o contrapartes financieras
+        como consecuencia del incidente grave relacionado con las TIC, lo que acarreará consecuencias
+        importantes para sus actividades
+      en: The financial entity will or is likely to lose clients or financial counterparts with a material
+        impact on its business as a result of the major ICT-related incident
+    estimates:
+    - code: actual_figures
+      es: Cifras reales
+      en: Actual figures
+    - code: estimates
+      es: Estimaciones
+      en: Estimates
+    - code: actual_figures_and_estimates
+      es: Cifras reales y estimaciones
+      en: Actual figures and estimates
+    - code: no_information_available
+      es: No hay información disponible
+      en: No information available
+    state_impact:
+    - code: clients
+      es: Clientes
+      en: Clients
+    - code: financial_counterparts
+      es: Contrapartes financieras
+      en: Financial counterparts
+    - code: branch_of_the_financial_entity
+      es: Sucursal de la entidad financiera
+      en: Branch of the financial entity
+    - code: financial_entities_within_the_group_carrying_out_activities_in_the_respective_member_state
+      es: Entidades financieras del grupo que lleven a cabo actividades en el Estado miembro en cuestión
+      en: Financial entities within the group carrying out activities in the respective Member State
+    - code: financial_market_infrastructure
+      es: Infraestructuras de los mercados financieros
+      en: Financial market infrastructure
+    - code: third_party_providers_that_may_be_common_with_other_financial_entities
+      es: Proveedores terceros que pueden ser comunes a otras entidades financieras
+      en: Third-party providers that may be common to other financial entities
+      written: Third-party providers that may be common with other financial entities
+    data_loss:
+    - code: availability
+      es: Disponibilidad
+      en: Availability
+    - code: authenticity
+      es: Autenticidad
+      en: Authenticity
+    - code: integrity
+      es: Integridad
+      en: Integrity
+    - code: confidentiality
+      es: Confidencialidad
+      en: Confidentiality
+    incident_type:
+    - code: cybersecurity_related
+      es: Relacionado con la ciberseguridad
+      en: Cybersecurity-related
+    - code: process_failure
+      es: Fallo de proceso
+      en: Process failure
+    - code: system_failure
+      es: Fallo del sistema
+      en: System failure
+    - code: external_event
+      es: Acontecimiento externo
+      en: External event
+    - code: payment_related
+      es: Relacionado con los pagos
+      en: Payment-related
+    - code: other_please_specify
+      es: Otros (especifíquense)
+      en: Other (please specify)
+    technique:
+    - code: social_engineering_including_phishing
+      es: Ingeniería social (incluido el phishing),
+      en: Social engineering (including phishing)
+    - code: d_dos
+      es: (D)DoS,
+      en: (D)DoS
+    - code: identity_theft
+      es: Usurpación de identidad
+      en: Identity theft
+    - code: data_encryption_for_impact_including_ransomware
+      es: Cifrado de datos para la repercusión, incluidos los programas de secuestro
+      en: Data encryption for impact, including ransomware
+    - code: resource_hijacking
+      es: Secuestro de recursos,
+      en: Resource hijacking
+    - code: data_exfiltration_and_manipulation_including_identity_theft
+      es: Exfiltración y manipulación de datos, incluida la usurpación de identidad,
+      en: Data exfiltration and manipulation, including identity theft
+    - code: data_destruction
+      es: Destrucción de datos,
+      en: Data destruction
+    - code: defacement
+      es: Degradación,
+      en: Defacement
+    - code: supply_chain_attack
+      es: Ataque a la cadena de suministro,
+      en: Supply-chain attack
+    - code: other_please_specify
+      es: Otros (especifíquense)
+      en: Other (please specify)
+    known:
+    - code: 'yes'
+      es: Sí
+      en: 'Yes'
+    - code: 'no'
+      es: 'No'
+      en: 'No'
+    - code: information_not_available
+      es: No se dispone de la información
+      en: Information not available
+    authority:
+    - code: police_law_enforcement
+      es: Policía/Fuerzas o cuerpos de seguridad
+      en: Police/Law Enforcement
+    - code: csirt
+      es: Equipo de respuesta a incidentes de seguridad informática (CSIRT)
+      en: CSIRT
+    - code: data_protection_authority
+      es: Autoridad de protección de datos personales
+      en: Data Protection Authority
+    - code: national_cybersecurity_agency
+      es: Agencia Nacional de Ciberseguridad
+      en: National Cybersecurity Agency
+    - code: none
+      es: Ninguna
+      en: None
+    - code: other_please_specify
+      es: Otras (especifíquense)
+      en: Other (please specify)
+    cause:
+    - code: malicious_actions
+      es: Acciones malintencionadas
+      en: Malicious actions
+    - code: process_failure
+      es: Fallo de proceso
+      en: Process failure
+    - code: system_failure_malfunction
+      es: Fallo/mal funcionamiento del sistema
+      en: System failure / malfunction
+    - code: human_error
+      es: Error humano
+      en: Human error
+    - code: external_event
+      es: Evento externo
+      en: External event
+    detailed_cause:
+    - code: malicious_actions_deliberate_internal_actions
+      es: 'Acciones malintencionadas: acciones internas deliberadas'
+      en: 'Malicious actions: deliberate internal actions'
+    - code: malicious_actions_deliberate_physical_damage_manipulation_theft
+      es: 'Acciones malintencionadas: daños físicos, manipulación o robo deliberados'
+      en: 'Malicious actions: deliberate physical damage/manipulation/theft'
+    - code: malicious_actions_fraudulent_actions
+      es: 'Acciones malintencionadas: acciones fraudulentas'
+      en: 'Malicious actions: fraudulent actions'
+    - code: process_failure_insufficient_monitoring_or_failure_of_monitoring_and_control
+      es: 'Fallo de proceso: supervisión insuficiente o fallo de la supervisión y el control'
+      en: 'Process failure: insufficient monitoring or failure of monitoring and control'
+    - code: process_failure_insufficient_unclear_roles_and_responsibilities
+      es: 'Fallo de proceso: funciones y responsabilidades insuficientes o poco claras'
+      en: 'Process failure: insufficient/unclear roles and responsibilities'
+    - code: process_failure_ict_risk_management_process_failure
+      es: 'Fallo de proceso: fallo del proceso de gestión del riesgo relacionado con las TIC'
+      en: 'Process failure: ICT risk management process failure'
+    - code: process_failure_insufficient_or_failure_of_ict_operations_and_ict_security_operations
+      es: 'Fallo de proceso: insuficiencia o fracaso de las operaciones de TIC y de las operaciones relativas
+        a la seguridad de estas'
+      en: 'Process failure: insufficient or failure of ICT operations and ICT security operations'
+    - code: process_failure_insufficient_or_failure_of_ict_project_management
+      es: 'Fallo de proceso: insuficiencia o fracaso de la gestión de proyectos relacionados con las TIC'
+      en: 'Process failure: insufficient or failure of ICT project management'
+    - code: process_failure_inadequacy_of_internal_policies_procedures_and_documentation
+      es: 'Fallo de proceso: políticas, procedimientos y documentación internos inadecuados'
+      en: 'Process failure: inadequacy of internal policies, procedures and documentation'
+    - code: process_failure_inadequate_ict_systems_acquisition_development_and_maintenance
+      es: 'Fallo de proceso: adquisición, desarrollo y mantenimiento inadecuados de los sistemas de TIC'
+      en: 'Process failure: inadequate ICT systems acquisition, development, and maintenance'
+    - code: process_failure_other_please_specify
+      es: 'Fallo de proceso: otros (especifíquense)'
+      en: 'Process failure: other (please specify)'
+    - code: system_failure_hardware_capacity_and_performance
+      es: 'Fallo del sistema: capacidad y rendimiento del hardware'
+      en: 'System failure: hardware capacity and performance'
+    - code: system_failure_hardware_maintenance
+      es: 'Fallo del sistema: mantenimiento del hardware'
+      en: 'System failure: hardware maintenance'
+    - code: system_failure_hardware_obsolescence_ageing
+      es: 'Fallo del sistema: obsolescencia/antigüedad del hardware'
+      en: 'System failure: hardware obsolescence/ageing'
+    - code: system_failure_software_compatibility_configuration
+      es: 'Fallo del sistema: compatibilidad/configuración del software'
+      en: 'System failure: software compatibility/configuration'
+    - code: system_failure_software_performance
+      es: 'Fallo del sistema: rendimiento del software'
+      en: 'System failure: software performance'
+    - code: system_failure_network_configuration
+      es: 'Fallo del sistema: configuración de red'
+      en: 'System failure: network configuration'
+    - code: system_failure_physical_damage
+      es: 'Fallo del sistema: daños físicos'
+      en: 'System failure: physical damage'
+    - code: system_failure_other_please_specify
+      es: 'Fallo del sistema: otros (especifíquense)'
+      en: 'System failure: other (please specify)'
+    - code: human_error_omission
+      es: 'Error humano: omisión'
+      en: 'Human error: omission'
+    - code: human_error_mistake
+      es: 'Error humano: error'
+      en: 'Human error: mistake'
+    - code: human_error_skills_knowledge
+      es: 'Error humano: capacidades y conocimientos'
+      en: 'Human error: skills & knowledge'
+    - code: human_error_inadequate_human_resources
+      es: 'Error humano: recursos humanos inadecuados'
+      en: 'Human error: inadequate human resources'
+    - code: human_error_miscommunication
+      es: 'Error humano: problemas de comunicación'
+      en: Human error miscommunication
+      written: 'Human error: miscommunication'
+    - code: human_error_other_please_specify
+      es: 'Error humano: otros (especifíquense)'
+      en: 'Human error: other (please specify)'
+    - code: external_event_natural_disasters_force_majeure
+      es: 'Evento externo: catástrofes naturales/fuerza mayor'
+      en: 'External event: natural disasters/force majeure'
+    - code: external_event_third_party_failures
+      es: 'Evento externo: fallos de terceros'
+      en: 'External event: third-party failures'
+    - code: external_event_other_please_specify
+      es: 'Evento externo: otros (especifíquense)'
+      en: 'External event: other (please specify)'
+    additional_cause:
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_monitoring_of_policy_adherence
+      es: Seguimiento del cumplimiento de las políticas
+      en: Monitoring of policy adherence
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Monitoring of
+        policy adherence'
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_monitoring_of_third_party_service_providers
+      es: Supervisión de proveedores terceros de servicios de TIC
+      en: Monitoring of third-party service providers
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Monitoring of
+        third-party service providers'
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_monitoring_and_verification_of_remediation_of_vulnerabilities
+      es: Seguimiento y verificación de la subsanación de las vulnerabilidades
+      en: Monitoring and verification of remediation of vulnerabilities
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Monitoring and
+        verification of remediation of vulnerabilities'
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_identity_and_access_management
+      es: Gestión de la identidad y del acceso
+      en: Identity and access management
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Identity and
+        access management'
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_encryption_and_cryptography
+      es: Cifrado y criptografía
+      en: Encryption and cryptography
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Encryption and
+        cryptography'
+    - code: process_failure_insufficient_and_or_failure_of_monitoring_and_control_logging
+      es: Registro
+      en: Logging
+      written: 'Process failure: insufficient and/or failure of monitoring and control - Logging'
+    - code: process_failure_ict_risk_management_process_failure_failure_in_specifying_accurate_risk_tolerance_levels
+      es: Incumplimiento de la especificación de niveles exactos de tolerancia al riesgo
+      en: Failure in specifying accurate risk tolerance levels
+      written: 'Process failure: ICT risk management process failure - Failure in specifying accurate
+        risk tolerance levels'
+    - code: process_failure_ict_risk_management_process_failure_insufficient_vulnerability_and_threat_assessments
+      es: Evaluaciones insuficientes de la vulnerabilidad y las amenazas
+      en: Insufficient vulnerability and threat assessments
+      written: 'Process failure: ICT risk management process failure - Insufficient vulnerability and
+        threat assessments'
+    - code: process_failure_ict_risk_management_process_failure_inadequate_risk_treatment_measures
+      es: Medidas inadecuadas de tratamiento del riesgo
+      en: Inadequate risk treatment measures
+      written: 'Process failure: ICT risk management process failure - Inadequate risk treatment measures'
+    - code: process_failure_ict_risk_management_process_failure_poor_management_of_residual_ict_risks
+      es: Gestión deficiente de los riesgos residuales relacionados con las TIC
+      en: Poor management of residual ICT risks
+      written: 'Process failure: ICT risk management process failure - Poor management of residual ICT
+        risks'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_vulnerability_and_patch_management
+      es: Gestión de las vulnerabilidades y los parches
+      en: Vulnerability and patch management
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - Vulnerability and patch management'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_change_management
+      es: Gestión de los cambios
+      en: Change management
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - Change management'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_capacity_and_performance_management
+      es: Gestión de la capacidad y el rendimiento
+      en: Capacity and performance management
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - Capacity and performance management'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_ict_asset_management_and_information_classification
+      es: Gestión de activos de TIC y clasificación de la información
+      en: ICT asset management and information classification
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - ICT asset management and information classification'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_backup_and_restore
+      es: Copia de seguridad y restablecimiento
+      en: Backup and restore
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - Backup and restore'
+    - code: process_failure_insufficient_and_or_failure_of_ict_operations_and_ict_security_operations_error_handling
+      es: Gestión de errores
+      en: Error handling
+      written: 'Process failure: insufficient and/or failure of ICT operations and ICT security operations
+        - Error Handling'
+    - code: process_failure_inadequate_ict_systems_acquisition_development_and_maintenance_inadequate_ict_systems_acquisition_development_and_maintenance
+      es: Adquisición, desarrollo y mantenimiento inadecuados de los sistemas de TIC
+      en: Inadequate ICT systems acquisition, development, and maintenance
+      written: 'Process failure: inadequate ICT Systems Acquisition, Development, and Maintenance - Inadequate
+        ICT Systems Acquisition, Development, and Maintenance'
+    - code: process_failure_inadequate_ict_systems_acquisition_development_and_maintenance_insufficient_or_failure_of_software_testing
+      es: Pruebas insuficientes del software o fallo de estas
+      en: Insufficient or failure of software testing
+      written: 'Process failure: inadequate ICT Systems Acquisition, Development, and Maintenance - Insufficient
+        or failure of software testing'
+    threat_status:
+    - code: active
+      es: Activa
+      en: Active
+    - code: inactive
+      es: Inactiva
+      en: Inactive
