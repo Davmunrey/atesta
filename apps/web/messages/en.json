@@ -698,6 +698,7 @@
       "implemented": "Implemented",
       "not_applicable": "Do not apply"
     },
+      "unevidenced": "Implemented without evidence",
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
     "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
@@ -1056,6 +1057,7 @@
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
         "clockOverdue": "was due on {time}",
+      "unevidenced": "{count, plural, one {# implemented measure without any evidence} other {# implemented measures without any evidence}} in {framework}",
         "clockRunning": "due on {time}",
         "supplier_unreviewed": "Record the first review of the supplier “{title}”",
         "supplier_review": "Review the supplier “{title}” by {date}",

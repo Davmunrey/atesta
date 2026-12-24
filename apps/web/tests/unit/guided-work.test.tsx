@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; }
 
 const done: RegisterItem["assessment"] = { applicability: "applies", implementation: "implemented", regularly_reviewed: false, justification: "", performed_by: "", performed_on: null,
   evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-21T10:00:00Z" };
-const item = (code: string, more: Partial<RegisterItem> = {}): RegisterItem => ({ code, title_es: `Medida sintética ${code}`, title_en: null, selection_basis: null,
+const item = (code: string, more: Partial<RegisterItem> = {}): RegisterItem => ({ code, title_es: `Medida sintética ${code}`, title_en: null, has_evidence: false, selection_basis: null,
   proposal: { decision: "applies", rule: "aplica", level: "MID" }, assessment: null, assignment: null, ...more });
 const register = (items: RegisterItem[]): Register => ({ framework_key: "synthetic_alpha", framework_version: "2", catalog_version: "synthetic-2", axes: {}, scope: null, review: null,
   groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null, items });

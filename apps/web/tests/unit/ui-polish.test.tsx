@@ -83,7 +83,7 @@ it("never shows an action code or a UUID: unknown actions get a generic label, i
 
 it("shows every self-assessment state with a drawn icon beside its label", async () => {
   const { StateBadge } = await import("@/components/self-assessment");
-  const base = { code: "a.1", title_es: "a", title_en: null, selection_basis: null, proposal: { decision: "undecided" as const, rule: null, level: null }, assignment: null };
+  const base = { code: "a.1", title_es: "a", title_en: null, has_evidence: false, selection_basis: null, proposal: { decision: "undecided" as const, rule: null, level: null }, assignment: null };
   const assessed = (implementation: "implemented" | "partially_implemented" | "not_implemented", applicability: "applies" | "not_applicable" = "applies") => ({
     applicability, implementation, regularly_reviewed: false, justification: "", performed_by: "", performed_on: null, evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-20T10:00:00Z",
   });

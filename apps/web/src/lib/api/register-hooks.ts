@@ -166,8 +166,8 @@ export function isMyWorkOverdue(item: MyWorkItem, today: string): boolean {
 }
 
 type OrganizationReadiness = components["schemas"]["OrganizationReadiness"];
-/** The counts everywhere; whether it is followed, its audit date and its groups on the home. */
-export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups">>;
+/** The counts everywhere; whether it is followed, its audit date, its groups and what lacks evidence on the home. */
+export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups" | "unevidenced">>;
 
 /** Self-assessment counts per framework for the dashboard cockpit (readiness-cockpit spec). */
 export function useReadiness(orgId: string) {

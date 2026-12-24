@@ -6,7 +6,7 @@ import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useRegister, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, ASSIGN_HASH, GROUP_HASH, orgFrameworks, orgHome } from "@/lib/org";
+import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { BulkAssign } from "./bulk-assign";
@@ -81,7 +81,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
 }
 
 type ReviewContext = { orgId: string; frameworkKey: string; canReview: boolean; role?: Role; userId?: string; scale?: Register["maturity_scale"] };
-const assessmentFilters = ["all", "pending", "applies", "implemented", "not_applicable"] as const;
+const assessmentFilters = ["all", "pending", "applies", "implemented", "unevidenced", "not_applicable"] as const;
 type AssessmentFilter = typeof assessmentFilters[number];
 type Item = Register["items"][number];
 
@@ -91,7 +91,8 @@ function matchesAssessment(item: Item | undefined, filter: AssessmentFilter): bo
   if (filter === "pending") return !a;
   if (filter === "not_applicable") return a?.applicability === "not_applicable";
   if (filter === "applies") return a?.applicability === "applies";
-  return a?.applicability === "applies" && a.implementation === "implemented";
+  const implemented = a?.applicability === "applies" && a.implementation === "implemented";
+  return filter === "unevidenced" ? implemented && !item?.has_evidence : implemented;
 }
 
 function RequirementRegister({ detail, register, review }: { detail: Detail; register: Register | null; review: ReviewContext }) {
@@ -101,7 +102,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   const searchId = useId();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [assessment, setAssessment] = useState<AssessmentFilter>("all");
+  const [assessment, setAssessment] = useState<AssessmentFilter>(() => window.location.hash === EVIDENCE_HASH ? "unevidenced" : "all");
   const items = new Map((register?.items ?? []).map((item) => [item.code, item]));
   const english = locale === "en";
   // Group headings are official: the English heading when the act has one, else Spanish.
@@ -143,6 +144,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
         {(["all", ...statuses] as const).map((state) => <button key={state} aria-pressed={filter === state} onClick={() => setFilter(state)} className="dashboard-button">
           {t(`states.${state}`)} <span>{state === "all" ? detail.requirements.length : detail.requirements.filter((r) => r.status === state).length}</span>
         </button>)}
+    if (ready && window.location.hash === EVIDENCE_HASH) document.getElementById("requirements-heading")?.scrollIntoView({ block: "start" });
       </div> : null}
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />

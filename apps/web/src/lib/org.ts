@@ -61,3 +61,6 @@ export const ASSIGN_HASH = "#assign";
 
 /** Followed by a group's prefix: where the home's weakest areas land. */
 export const GROUP_HASH = "#group-";
+/** Where the home's "implantadas sin evidencia" lands: the register with that filter on. */
+export const EVIDENCE_HASH = "#without-evidence";
+

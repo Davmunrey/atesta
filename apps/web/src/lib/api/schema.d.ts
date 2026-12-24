@@ -4048,6 +4048,8 @@ export interface components {
             scope_defined: boolean;
             /** Total */
             total: number;
+            /** Unevidenced */
+            unevidenced: number;
             /** Unowned Open */
             unowned_open: number;
         };
@@ -4437,6 +4439,8 @@ export interface components {
             assignment: components["schemas"]["AssignmentOut"] | null;
             /** Code */
             code: string;
+            /** Has Evidence */
+            has_evidence: boolean;
             pending_proposal?: components["schemas"]["PendingProposal"] | null;
             proposal: components["schemas"]["ProposalOut"];
             /** Selection Basis */

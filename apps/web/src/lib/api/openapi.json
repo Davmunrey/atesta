@@ -6326,6 +6326,10 @@
             "title": "Total",
             "type": "integer"
           },
+          "unevidenced": {
+            "title": "Unevidenced",
+            "type": "integer"
+          },
           "unowned_open": {
             "title": "Unowned Open",
             "type": "integer"
@@ -6349,6 +6353,7 @@
           "last_assessed_at",
           "followed",
           "audit_on",
+          "unevidenced",
           "groups"
         ],
         "title": "OrganizationReadiness",
@@ -7483,6 +7488,10 @@
             "title": "Code",
             "type": "string"
           },
+          "has_evidence": {
+            "title": "Has Evidence",
+            "type": "boolean"
+          },
           "pending_proposal": {
             "anyOf": [
               {
@@ -7530,7 +7539,8 @@
           "selection_basis",
           "proposal",
           "assessment",
-          "assignment"
+          "assignment",
+          "has_evidence"
         ],
         "title": "RegisterItem",
         "type": "object"

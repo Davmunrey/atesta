@@ -61,6 +61,7 @@ Start with the question you have.
 - [framework-detail](specs/framework-detail.md)
 - [guided-work](specs/guided-work.md)
 - [home-goals](specs/home-goals.md)
+- [home-roles](specs/home-roles.md)
 - [hosted-environment](specs/hosted-environment.md)
 - [i18n-complete](specs/i18n-complete.md)
 - [identity-auth](specs/identity-auth.md)

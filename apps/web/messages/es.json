@@ -698,6 +698,7 @@
       "implemented": "Implantadas",
       "not_applicable": "No aplican"
     },
+      "unevidenced": "Implantadas sin evidencia",
     "groupProgress": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}}",
     "configurationAndEvidence": "Configuración y revisión ({count, plural, one {# control} other {# controles}})",
     "states": {
@@ -1056,6 +1057,7 @@
         "training_unclosed": "Cerrar la formación «{title}» y registrar la evidencia (terminaba el {date})",
         "incident_clock": "{clock} ({framework}) del incidente «{title}»: {when}",
         "clockOverdue": "venció el {time}",
+      "unevidenced": "{count, plural, one {# medida implantada sin ninguna evidencia} other {# medidas implantadas sin ninguna evidencia}} en {framework}",
         "clockRunning": "vence el {time}",
         "supplier_unreviewed": "Registrar la primera revisión del proveedor «{title}»",
         "supplier_review": "Revisar el proveedor «{title}» antes del {date}",
