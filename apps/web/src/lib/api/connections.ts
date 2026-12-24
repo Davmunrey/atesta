@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { ApiError, unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 /** Connections (scanner-connectors and web-connections specs). The API decides every action. */
 export type Connection = components["schemas"]["ConnectionOut"];

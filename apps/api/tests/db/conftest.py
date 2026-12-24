@@ -263,6 +263,7 @@ def client(
     app.state.web_origin = WEB_ORIGIN
     app.state.session_crypto = SessionCrypto(SESSION_KEY)
     app.state.oauth = oauth
+    app.state.company_sign_in = {}  # test_company_session.py turns the providers on
     yield TestClient(app, base_url="https://testserver")  # no lifespan; Secure cookies need https
     db._factory = None
     engine.dispose()

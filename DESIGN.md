@@ -273,7 +273,7 @@ Only `done` and the development store's "Sin analizar" offer "Descargar".
 
 A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`.
 
-**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
+**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits, continuity and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
@@ -290,7 +290,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
 - **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.

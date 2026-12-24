@@ -24,6 +24,9 @@ agreement and the AWS GDPR DPA when the account exists.
 - **Customers' own Microsoft 365 and Google Workspace tenants.** Atesta reads them with read-only
   consent granted by the customer. They are sources the customer controls, not services Atesta
   engages.
+- **Microsoft and Google as a member's own sign-in** (issue #583, off by default). The member's
+  company already uses that account; Atesta receives its identifier and email address and sends
+  nothing about the member.
 - **GitHub.** It hosts source code and CI. No customer data is stored there (CLAUDE.md rule 2,
   ADR-015).
 - **AI services.** None is in use. The cited AI assistant (ADR-010) is on the roadmap as "Later".

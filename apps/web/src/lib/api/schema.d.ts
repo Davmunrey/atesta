@@ -744,6 +744,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/continuity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Continuity */
+        get: operations["list_continuity_api_v1_orgs__org_id__continuity_get"];
+        put?: never;
+        /** Create Continuity */
+        post: operations["create_continuity_api_v1_orgs__org_id__continuity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/continuity/{service_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Continuity */
+        get: operations["read_continuity_api_v1_orgs__org_id__continuity__service_id__get"];
+        /**
+         * Change Continuity
+         * @description The whole analysis and plan, as a new version; saving without a change records nothing.
+         */
+        put: operations["change_continuity_api_v1_orgs__org_id__continuity__service_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve Continuity */
+        post: operations["approve_continuity_api_v1_orgs__org_id__continuity__service_id__approvals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Continuity Test */
+        post: operations["record_continuity_test_api_v1_orgs__org_id__continuity__service_id__tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/controls/{control_key}/evidence": {
         parameters: {
             query?: never;
@@ -1389,6 +1462,116 @@ export interface paths {
         put?: never;
         /** Add Update */
         post: operations["add_update_api_v1_orgs__org_id__incidents__incident_id__updates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Internal Audits */
+        get: operations["list_internal_audits_api_v1_orgs__org_id__internal_audits_get"];
+        put?: never;
+        /** Plan Internal Audit */
+        post: operations["plan_internal_audit_api_v1_orgs__org_id__internal_audits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Internal Audit */
+        get: operations["read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get"];
+        /**
+         * Change Internal Audit
+         * @description The whole plan, as a new version; saving without a change records nothing.
+         */
+        put: operations["change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conclude Internal Audit */
+        post: operations["conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Finding */
+        post: operations["record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Finding Action
+         * @description Before or after the conclusion: the follow-up outlives the audit.
+         */
+        post: operations["open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Finding */
+        post: operations["withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2358,6 +2541,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/callback/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Callback */
+        get: operations["company_callback_auth_callback__provider__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -2365,7 +2565,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Login */
+        /**
+         * Login
+         * @description Start a sign-in: with email (Cognito), Microsoft or Google. Without `via`, the page that
+         *     offers them, or straight to Cognito where there is nothing to choose.
+         */
         get: operations["login_auth_login_get"];
         put?: never;
         post?: never;
@@ -2418,6 +2622,26 @@ export interface paths {
         };
         /** Signin Callback */
         get: operations["signin_callback_auth_m365_signin_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Providers
+         * @description Which company sign-ins this environment offers. Public: the sign-in page reads it.
+         */
+        get: operations["providers_auth_providers_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2894,6 +3118,185 @@ export interface components {
             /** Assigned */
             assigned: number;
         };
+        /** AuditChangeIn */
+        AuditChangeIn: {
+            /**
+             * Auditor
+             * @default
+             */
+            auditor: string;
+            /**
+             * Cancelled Reason
+             * @default
+             */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /**
+         * AuditFindingAction
+         * @description The corrective action a finding opened, as it stands in its framework.
+         */
+        AuditFindingAction: {
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            status: components["schemas"]["ActionStatus"];
+        };
+        /** AuditFindingActionIn */
+        AuditFindingActionIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Requirement Code */
+            requirement_code?: string | null;
+        };
+        /** AuditFindingIn */
+        AuditFindingIn: {
+            /** Detail */
+            detail: string;
+            kind: components["schemas"]["AuditFindingKind"];
+            /** Title */
+            title: string;
+        };
+        /** @enum {string} */
+        AuditFindingKind: "major" | "minor" | "observation";
+        /** AuditFindingOut */
+        AuditFindingOut: {
+            action: components["schemas"]["AuditFindingAction"] | null;
+            /** Detail */
+            detail: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AuditFindingKind"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Title */
+            title: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /** AuditPlanIn */
+        AuditPlanIn: {
+            /**
+             * Auditor
+             * @default
+             */
+            auditor: string;
+            /**
+             * Cancelled Reason
+             * @default
+             */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+        };
+        /** AuditReportIn */
+        AuditReportIn: {
+            /** Auditor */
+            auditor: string;
+            /** Conclusion */
+            conclusion: string;
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /** Independence */
+            independence: string;
+            /** Report Url */
+            report_url?: string | null;
+        };
+        /** AuditReportOut */
+        AuditReportOut: {
+            /** Auditor */
+            auditor: string;
+            /** Conclusion */
+            conclusion: string;
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /** Independence */
+            independence: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Report Url */
+            report_url: string | null;
+        };
+        /** AuditVersionOut */
+        AuditVersionOut: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+        };
         /**
          * Authority
          * @description A competent authority or CSIRT, only as an official source names it.
@@ -3193,6 +3596,317 @@ export interface components {
             tenant_id: string | null;
             /** Verified At */
             verified_at: string | null;
+        };
+        /** ContinuityApprovalIn */
+        ContinuityApprovalIn: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** ContinuityApprovalOut */
+        ContinuityApprovalOut: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** ContinuityChangeIn */
+        ContinuityChangeIn: {
+            /**
+             * Depends On
+             * @default
+             */
+            depends_on: string;
+            /** Ended On */
+            ended_on?: string | null;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url?: string | null;
+            /** Purpose */
+            purpose: string;
+            review_months: components["schemas"]["Months"];
+            rpo_minutes: components["schemas"]["Minutes"];
+            rto_minutes: components["schemas"]["Minutes"];
+            test_months: components["schemas"]["Months"];
+            tolerated_minutes: components["schemas"]["Minutes"];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** @enum {string} */
+        ContinuityImpact: "none" | "low" | "moderate" | "severe";
+        /** ContinuityIn */
+        ContinuityIn: {
+            /**
+             * Depends On
+             * @default
+             */
+            depends_on: string;
+            /** Ended On */
+            ended_on?: string | null;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url?: string | null;
+            /** Purpose */
+            purpose: string;
+            review_months: components["schemas"]["Months"];
+            rpo_minutes: components["schemas"]["Minutes"];
+            rto_minutes: components["schemas"]["Minutes"];
+            test_months: components["schemas"]["Months"];
+            tolerated_minutes: components["schemas"]["Minutes"];
+        };
+        /** ContinuityOut */
+        ContinuityOut: {
+            approval: components["schemas"]["ContinuityApprovalOut"] | null;
+            /** Approvals */
+            approvals: components["schemas"]["ContinuityApprovalOut"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Depends On */
+            depends_on: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            last_test: components["schemas"]["ContinuityTestOut"] | null;
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Next Test On */
+            next_test_on: string | null;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Review Months */
+            review_months: number;
+            /** Rpo Minutes */
+            rpo_minutes: number;
+            /** Rto Minutes */
+            rto_minutes: number;
+            /** Test Months */
+            test_months: number;
+            /** Tests */
+            tests: components["schemas"]["ContinuityTestOut"][];
+            /** Tolerated Minutes */
+            tolerated_minutes: number;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Versions */
+            versions: components["schemas"]["ContinuityVersionOut"][];
+        };
+        /** ContinuitySummary */
+        ContinuitySummary: {
+            approval: components["schemas"]["ContinuityApprovalOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Depends On */
+            depends_on: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            last_test: components["schemas"]["ContinuityTestOut"] | null;
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Next Test On */
+            next_test_on: string | null;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Review Months */
+            review_months: number;
+            /** Rpo Minutes */
+            rpo_minutes: number;
+            /** Rto Minutes */
+            rto_minutes: number;
+            /** Test Months */
+            test_months: number;
+            /** Tolerated Minutes */
+            tolerated_minutes: number;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** ContinuityTestIn */
+        ContinuityTestIn: {
+            data_loss_minutes?: components["schemas"]["Minutes"] | null;
+            /**
+             * Improvements
+             * @default
+             */
+            improvements: string;
+            kind: components["schemas"]["ContinuityTestKind"];
+            outcome: components["schemas"]["ContinuityTestOutcome"];
+            recovery_minutes?: components["schemas"]["Minutes"] | null;
+            /** Scenario */
+            scenario: string;
+            /**
+             * Tested On
+             * Format: date
+             */
+            tested_on: string;
+        };
+        /** @enum {string} */
+        ContinuityTestKind: "restore" | "switch" | "desk";
+        /** ContinuityTestOut */
+        ContinuityTestOut: {
+            /** Data Loss Minutes */
+            data_loss_minutes: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Improvements */
+            improvements: string;
+            kind: components["schemas"]["ContinuityTestKind"];
+            outcome: components["schemas"]["ContinuityTestOutcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Recovery Minutes */
+            recovery_minutes: number | null;
+            /** Rpo Minutes */
+            rpo_minutes: number;
+            /** Rto Minutes */
+            rto_minutes: number;
+            /** Scenario */
+            scenario: string;
+            /**
+             * Tested On
+             * Format: date
+             */
+            tested_on: string;
+        };
+        /** @enum {string} */
+        ContinuityTestOutcome: "worked" | "with_problems" | "failed";
+        /** ContinuityVersionOut */
+        ContinuityVersionOut: {
+            /** Depends On */
+            depends_on: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url: string | null;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Review Months */
+            review_months: number;
+            /** Rpo Minutes */
+            rpo_minutes: number;
+            /** Rto Minutes */
+            rto_minutes: number;
+            /** Test Months */
+            test_months: number;
+            /** Tolerated Minutes */
+            tolerated_minutes: number;
         };
         /** ControlDetail */
         ControlDetail: {
@@ -3528,6 +4242,10 @@ export interface components {
             access_reviews_closed: number;
             /** Assessments Reviewed */
             assessments_reviewed: number;
+            /** Audits Concluded */
+            audits_concluded: number;
+            /** Continuity Tests */
+            continuity_tests: number;
             /** Deadlines Met */
             deadlines_met: number;
             /** Evidence By People */
@@ -3619,6 +4337,10 @@ export interface components {
         DossierRoutines: {
             /** Access Reviews */
             access_reviews: components["schemas"]["AccessReviewSummary"][];
+            /** Audits */
+            audits: components["schemas"]["InternalAuditSummary"][];
+            /** Continuity */
+            continuity: components["schemas"]["ContinuitySummary"][];
             /** Incidents */
             incidents: components["schemas"]["IncidentSummary"][];
             /** Policies */
@@ -3639,10 +4361,14 @@ export interface components {
         /** DueItem */
         DueItem: {
             clock?: components["schemas"]["ClockLabel"] | null;
+            /** Detected On */
+            detected_on?: string | null;
             /** Due At */
             due_at?: string | null;
             /** Due On */
             due_on: string | null;
+            /** Framework Key */
+            framework_key?: string | null;
             /**
              * Id
              * Format: uuid
@@ -3654,11 +4380,15 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened";
             /** Overdue */
             overdue: boolean;
+            /** Requirement Code */
+            requirement_code?: string | null;
             /** Title */
             title: string;
+            /** Title En */
+            title_en?: string | null;
         };
         /** EntryOut */
         EntryOut: {
@@ -4358,6 +5088,98 @@ export interface components {
              */
             evidence_id: string;
         };
+        /** InternalAuditOut */
+        InternalAuditOut: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: string;
+            /** Findings */
+            findings: components["schemas"]["AuditFindingOut"][];
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Major */
+            major: number;
+            /** Minor */
+            minor: number;
+            /** Observations */
+            observations: number;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            report: components["schemas"]["AuditReportOut"] | null;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Versions */
+            versions: components["schemas"]["AuditVersionOut"][];
+            /** Without Action */
+            without_action: number;
+        };
+        /** InternalAuditSummary */
+        InternalAuditSummary: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Major */
+            major: number;
+            /** Minor */
+            minor: number;
+            /** Observations */
+            observations: number;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            report: components["schemas"]["AuditReportOut"] | null;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Without Action */
+            without_action: number;
+        };
         /** InvitationIn */
         InvitationIn: {
             /** Access Expires On */
@@ -4404,7 +5226,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "scan_problem" | "due_digest" | "weekly_summary" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "due_digest" | "weekly_summary" | "service_notice";
         /**
          * LastVerification
          * @description What the last verification found missing or extra, and what it cannot read.
@@ -4555,6 +5377,11 @@ export interface components {
             locale: string;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+            /**
+             * Sign In
+             * @enum {string}
+             */
+            sign_in: "email" | "microsoft" | "google";
         };
         /** MeasureDetail */
         MeasureDetail: {
@@ -4608,6 +5435,11 @@ export interface components {
             email: string;
             role: components["schemas"]["Role"];
             /**
+             * Sign In
+             * @enum {string}
+             */
+            sign_in: "email" | "microsoft" | "google";
+            /**
              * User Id
              * Format: uuid
              */
@@ -4657,6 +5489,8 @@ export interface components {
             /** Suspension Reason */
             suspension_reason?: string | null;
         };
+        Minutes: number;
+        Months: number;
         /** MyAction */
         MyAction: {
             /** Due On */
@@ -5182,6 +6016,13 @@ export interface components {
              */
             status: "pending" | "confirmed" | "rejected";
         };
+        /** ProvidersOut */
+        ProvidersOut: {
+            /** Google */
+            google: boolean;
+            /** Microsoft */
+            microsoft: boolean;
+        };
         /** PublicCampaign */
         PublicCampaign: {
             /**
@@ -5492,6 +6333,18 @@ export interface components {
         RoutineState: {
             /** Access Reviews Overdue */
             access_reviews_overdue: number;
+            /** Audit Findings Without Action */
+            audit_findings_without_action: number;
+            /** Audits Due */
+            audits_due: number;
+            /** Continuity Reviews Due */
+            continuity_reviews_due: number;
+            /** Continuity Tests Due */
+            continuity_tests_due: number;
+            /** Continuity Unapproved */
+            continuity_unapproved: number;
+            /** Continuity Untested */
+            continuity_untested: number;
             /** Incident Clocks Overdue */
             incident_clocks_overdue: number;
             /** Policies Due */
@@ -7811,6 +8664,212 @@ export interface operations {
             };
         };
     };
+    list_continuity_api_v1_orgs__org_id__continuity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuitySummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_continuity_api_v1_orgs__org_id__continuity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinuityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_continuity_api_v1_orgs__org_id__continuity__service_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_continuity_api_v1_orgs__org_id__continuity__service_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinuityChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_continuity_api_v1_orgs__org_id__continuity__service_id__approvals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinuityApprovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_continuity_test_api_v1_orgs__org_id__continuity__service_id__tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinuityTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContinuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_evidence_api_v1_orgs__org_id__controls__control_key__evidence_get: {
         parameters: {
             query?: {
@@ -9231,6 +10290,282 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IncidentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_internal_audits_api_v1_orgs__org_id__internal_audits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_internal_audit_api_v1_orgs__org_id__internal_audits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditFindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditFindingActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
                 };
             };
             /** @description Validation Error */
@@ -11281,11 +12616,47 @@ export interface operations {
             };
         };
     };
+    company_callback_auth_callback__provider__get: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+                error?: string;
+            };
+            header?: never;
+            path: {
+                provider: "microsoft" | "google";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_auth_login_get: {
         parameters: {
             query?: {
                 lang?: string;
                 return_to?: string | null;
+                via?: string | null;
             };
             header?: never;
             path?: never;
@@ -11395,6 +12766,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    providers_auth_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvidersOut"];
                 };
             };
         };

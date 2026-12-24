@@ -126,6 +126,21 @@ def _out(
     )
 
 
+def actions_by_id(
+    session: Session, organization_id: uuid.UUID, ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, tuple[str, CorrectiveActionOut]]:
+    """Actions with their current state and the framework each belongs to (internal audits)."""
+    if not ids:
+        return {}
+    actions = session.scalars(
+        select(CorrectiveAction).where(
+            CorrectiveAction.organization_id == organization_id, CorrectiveAction.id.in_(ids)
+        )
+    ).all()
+    states = _with_history(session, organization_id, actions)
+    return {a.id: (a.framework_key, state) for a, state in zip(actions, states, strict=True)}
+
+
 def _with_history(
     session: Session, organization_id: uuid.UUID, actions: Sequence[CorrectiveAction]
 ) -> list[CorrectiveActionOut]:
@@ -269,13 +284,10 @@ def list_corrective_actions(
     return corrective_actions(session, member.organization_id, framework_key)
 
 
-@router.post("", status_code=201)
-def create_corrective_action(
-    framework_key: str,
-    body: ActionIn,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
-    session: DbSession,
+def open_corrective_action(
+    session: Session, member: Member, framework_key: str, body: ActionIn
 ) -> CorrectiveActionOut:
+    """The caller has checked that the member is an admin and the plan grants the framework."""
     _framework(session, framework_key)
     if body.requirement_code is not None:
         requirement_of(session, framework_key, body.requirement_code)
@@ -292,6 +304,16 @@ def create_corrective_action(
     session.flush()
     session.refresh(action)
     return _write(session, member, action, "created", status="open", plan=body)
+
+
+@router.post("", status_code=201)
+def create_corrective_action(
+    framework_key: str,
+    body: ActionIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> CorrectiveActionOut:
+    return open_corrective_action(session, member, framework_key, body)
 
 
 @router.post("/{action_id}/plan", status_code=201)

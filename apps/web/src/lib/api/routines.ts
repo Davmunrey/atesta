@@ -1,8 +1,9 @@
-import { type UseMutationResult, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type UseMutationResult, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
+import { useMutation } from "./use-mutation";
 
 export type AccessReviewSummary = components["schemas"]["AccessReviewSummary"];
 export type AccessReview = components["schemas"]["AccessReviewOut"];

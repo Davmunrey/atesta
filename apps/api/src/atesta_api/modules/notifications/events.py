@@ -24,9 +24,14 @@ TASK = "atesta:notify_event"
 QUEUE = "notifications"
 CONNECTION_ALERTS = {"connection.revoked": "revoked", "connection.over_privileged": "extra"}
 SCAN_PROBLEMS = frozenset({"scan.failed", "scan.blocked"})
+CONTROLS_WORSENED = "scan.controls_worsened"
 EVIDENCE_MALWARE = "evidence.file_malware_found"
 WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling another system
-NOTIFIABLE = frozenset(CONNECTION_ALERTS) | SCAN_PROBLEMS | {EVIDENCE_MALWARE, WEBHOOK_PAUSED}
+NOTIFIABLE = (
+    frozenset(CONNECTION_ALERTS)
+    | SCAN_PROBLEMS
+    | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CONTROLS_WORSENED}
+)
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 
 
@@ -85,6 +90,18 @@ def handle_event(
             "connection_alert.webhook.body",
             org=profile.name,
             host=str(details.get("host")),
+        )
+    elif event.action == CONTROLS_WORSENED:  # a count, never which ones: it says where to attack
+        kind, key = Kind.CONTROL_WORSENED, f"event:{event.id}"
+        link = f"/app/org?org={organization_id}"
+        many = "one" if details.get("controls") == 1 else "many"
+        subject = text(locale, "control_worsened.subject")
+        body = text(
+            locale,
+            f"control_worsened.body.{many}",
+            org=profile.name,
+            provider=provider(details.get("provider")),
+            count=str(details.get("controls")),
         )
     else:
         if details.get("trigger") == "activation":

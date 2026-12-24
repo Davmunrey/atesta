@@ -49,6 +49,8 @@ from atesta_api.modules.identity.cognito import (
     TokenVerifier,
     jwks_fetcher,
 )
+from atesta_api.modules.identity.company_routes import router as company_router
+from atesta_api.modules.identity.company_sign_in import company_sign_ins
 from atesta_api.modules.identity.context import (
     ContextReason,
     ensure_dev_organization,
@@ -134,6 +136,7 @@ def wire_identity(app: FastAPI, client: httpx.Client) -> None:
     app.state.web_origin = web_origin
     app.state.session_crypto = SessionCrypto(base64.b64decode(os.environ["ATESTA_SESSION_KEY"]))
     app.state.oauth = CognitoOAuth(settings, client, verifier, web_origin)
+    app.state.company_sign_in = company_sign_ins(client, web_origin)
     app.state.agent_oauth = AgentOAuth.from_env(os.environ, settings.issuer, settings.app_client_id)
 
 
@@ -189,6 +192,7 @@ def install_identity(app: FastAPI) -> None:
     app.include_router(key_router)
     app.include_router(feed_router)
     app.include_router(auth_router)
+    app.include_router(company_router)
     app.add_exception_handler(SessionEndedError, session_ended_handler)
     # Outside the web app's contract: MCP clients read it, the console never does.
     for path in (METADATA_PATH, METADATA_PATH + "/{rest:path}"):

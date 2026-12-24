@@ -72,3 +72,26 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
   await page.getByRole("button", { name: "Revocar la autorización de Agente de prueba" }).click();
   await expect(page.getByText(/^Revocado el /)).toBeVisible();
 });
+
+test("the polish check gives the same answer wherever the page is scrolled", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/app");
+  await page.waitForURL(/localhost:9000/);
+  await page.locator("input[name=email]").fill(`scrolled-${crypto.randomUUID()}@example.test`);
+  await page.locator("input[name=code]").fill("123456");
+  await page.getByRole("button").click();
+  await page.getByLabel("Nombre de la organización").fill("Organización con claves");
+  await page.getByRole("button", { name: "Crear organización" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con claves");
+  const org = new URL(page.url()).searchParams.get("org")!;
+  await page.goto(`/app/integrations?org=${org}`);
+  // A 24 px box, three quarters of it under the top bar: one scroll uncovers it (#656).
+  const covered = await page.getByRole("checkbox").first().evaluate((box) => {
+    const bar = document.querySelector(".topbar")!.getBoundingClientRect().height;
+    const { top, height } = box.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + top + height * 0.75 - bar, behavior: "instant" });
+    return [Math.round(height), Math.round(box.getBoundingClientRect().top - bar)];
+  });
+  expect(covered).toEqual([24, -18]);
+  await expectPolished(page, "integrations 375, scrolled");
+});

@@ -324,9 +324,10 @@ amendment be written as accepted.
   all organizations; the outbox holds only what the operator itself queued, and the operator
   cannot read even that.
 
-## Amendment 13 (proposed 2026-12-24, ADR-018, api-integrators spec, issues 579 and 580)
+## Amendment 13 (accepted 2026-12-24, ADR-018, api-integrators spec, issues 579 and 580)
 
-Status: proposed. Accepting it is the owner's decision.
+Status: accepted. The owner answered "Si" on 2026-12-24, in the project chat, when asked whether to
+accept the security rules already in use, among them what each API key may read and the webhooks.
 
 - **Keys may read more.** Amendment 6 named two read scopes. Five join them: `evidence:read`,
   `routines:read`, `reports:read`, `scans:read` and `activity:read`. How a key enters its
