@@ -57,6 +57,11 @@ def import_preview(conn: Connection, catalog: Catalog) -> list[str]:
                                 if pack.transposition
                                 else {}
                             ),
+                            **(
+                                {"crosswalks": [c.model_dump(mode="json") for c in pack.crosswalks]}
+                                if pack.crosswalks
+                                else {}
+                            ),
                             "preview_fingerprint": fingerprint,
                         },
                         "catalog_version": fingerprint,

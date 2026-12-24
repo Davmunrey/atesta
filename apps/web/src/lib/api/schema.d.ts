@@ -846,6 +846,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Crosswalks */
+        get: operations["read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/dossier": {
         parameters: {
             query?: never;
@@ -2783,6 +2800,45 @@ export interface components {
         };
         /** @enum {string} */
         Criticality: "low" | "important" | "critical";
+        /** CrosswalkItem */
+        CrosswalkItem: {
+            /** Code */
+            code: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "analogous" | "partial" | "none";
+            /** Note En */
+            note_en: string | null;
+            /** Note Es */
+            note_es: string | null;
+            /** Refs */
+            refs: components["schemas"]["GuideRef"][];
+            /** Related */
+            related: components["schemas"]["RelatedReference"][];
+        };
+        /** CrosswalkOut */
+        CrosswalkOut: {
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Items */
+            items: components["schemas"]["CrosswalkItem"][];
+            /** Limits En */
+            limits_en: string;
+            /** Limits Es */
+            limits_es: string;
+            /** Readable */
+            readable: boolean;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on: string | null;
+            /** Source */
+            source: string;
+        };
         /** DayCount */
         DayCount: {
             /** Count */
@@ -4331,6 +4387,19 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** RelatedReference */
+        RelatedReference: {
+            /** Code */
+            code: string;
+            /** Main */
+            main: boolean;
+            state?: components["schemas"]["RelatedState"] | null;
+            /** Title En */
+            title_en?: string | null;
+            /** Title Es */
+            title_es?: string | null;
+        };
+        RelatedState: components["schemas"]["Implementation"] | "not_applicable";
         /** Report */
         Report: {
             done: components["schemas"]["Done"];
@@ -7069,6 +7138,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrosswalkOut"][];
                 };
             };
             /** @description Validation Error */

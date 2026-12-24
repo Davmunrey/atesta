@@ -1,0 +1,573 @@
+# ENS Annex II measures and the ISO/IEC 27001:2022 references CCN-STIC 825 relates to them
+# (framework-crosswalk spec, issue 553). Identifiers, levels and citations; no text of the guide.
+framework: iso27001_2022
+guide: CCN-STIC 825
+edition: 2026-04
+source: https://www.ccn-cert.cni.es/es/800-guia-esquema-nacional-de-seguridad/543-ccn-stic-825-ens-iso27001/file.html
+source_sha256: 24a9e4be20d968f1d4b8d4d92ea3237d83875d1d4b0190180b80e1923fc47a5b
+limits_es: La guía orienta y advierte que la relación no es una equivalencia aritmética. Un certificado
+  ISO no da conformidad con el ENS. Comprueba siempre los requisitos y refuerzos de tu categoría en el
+  Real Decreto 311/2022.
+limits_en: The guide is advisory and warns that the relation is not arithmetic equivalence. An ISO certificate
+  does not give ENS conformity. Always check the requirements and reinforcements of your category in Royal
+  Decree 311/2022.
+reviewed_by: null
+reviewed_on: null
+rows:
+- requirement: org.1
+  level: analogous
+  main: [A.5.1, A.5.36]
+  supporting: [A.5.2, A.6.4, A.5.31, A.5.4, A.5.6, A.5.32]
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 30}
+  - {section: '7', page: 88}
+  - {section: '7', page: 89}
+- requirement: org.2
+  level: analogous
+  main: [A.5.1, A.5.10]
+  supporting: [A.5.6, A.5.11, A.5.24, A.5.36, A.6.7, A.7.7, A.7.9, A.8.1, A.5.32, A.6.6]
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 31}
+  - {section: '7', page: 90}
+  - {section: '7', page: 91}
+- requirement: org.3
+  level: analogous
+  main: [A.5.37]
+  supporting: [A.5.5, A.5.14, A.5.36]
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 31}
+- requirement: org.4
+  level: partial
+  main: [A.5.2]
+  supporting: ['5.3', A.8.1, A.5.10, A.7.10, A.8.19, A.8.20, A.8.21, A.8.32, A.5.36]
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 32}
+  - {section: '7', page: 90}
+- requirement: op.pl.1
+  level: analogous
+  main: [6.1.1, 6.1.2, 6.1.3]
+  supporting: ['8.2', '8.3']
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 33}
+- requirement: op.pl.2
+  level: analogous
+  main: [A.5.9, '4.4', A.8.27]
+  supporting: [A.8.20]
+  refs:
+  - {section: 5.2.3, page: 25}
+  - {section: '6', page: 34}
+- requirement: op.pl.3
+  level: partial
+  main: [A.5.8]
+  supporting: [A.5.19, A.5.20]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 34}
+- requirement: op.pl.4
+  level: analogous
+  main: [A.8.6]
+  supporting: [A.5.23]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 35}
+- requirement: op.pl.5
+  level: none
+  main: []
+  supporting: [A.5.19, A.5.20]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 36}
+- requirement: op.acc.1
+  level: analogous
+  main: [A.5.16]
+  supporting: [A.5.15, A.5.17]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 36}
+  - {section: '7', page: 89}
+- requirement: op.acc.2
+  level: analogous
+  main: [A.5.15]
+  supporting: [A.5.18, A.8.2, A.8.3, A.8.18, A.8.4, A.5.17]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 37}
+  - {section: '7', page: 89}
+- requirement: op.acc.3
+  level: analogous
+  main: [A.5.3]
+  supporting: [A.5.18, A.8.2, A.8.3, A.8.19]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 38}
+  - {section: '7', page: 92}
+- requirement: op.acc.4
+  level: analogous
+  main: [A.5.18, A.8.2]
+  supporting: [A.8.3]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 38}
+  - {section: '7', page: 92}
+- requirement: op.acc.5
+  level: partial
+  main: [A.5.18, A.8.5]
+  supporting: []
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 39}
+- requirement: op.acc.6
+  level: analogous
+  main: [A.8.5]
+  supporting: [A.5.15]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 39}
+- requirement: op.exp.1
+  level: analogous
+  main: [A.5.9]
+  supporting: [A.5.11, A.7.8, A.7.9, A.5.32]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 41}
+  - {section: '7', page: 89}
+- requirement: op.exp.2
+  level: partial
+  main: [A.8.9]
+  supporting: [A.8.8, A.8.12, A.8.19, A.8.20, A.8.21, A.8.34]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 42}
+  - {section: '7', page: 93}
+- requirement: op.exp.3
+  level: partial
+  main: [A.8.9]
+  supporting: [A.8.8, A.8.12, A.8.13, A.8.19, A.8.20, A.8.21, A.5.36, A.8.34]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 43}
+  - {section: '7', page: 90}
+  - {section: '7', page: 93}
+- requirement: op.exp.4
+  level: partial
+  main: [A.7.13, A.8.8]
+  supporting: [A.8.31, A.8.32, A.5.36, A.8.34]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 44}
+  - {section: '7', page: 90}
+  - {section: '7', page: 93}
+- requirement: op.exp.5
+  level: analogous
+  main: [A.8.32]
+  supporting: [A.7.13, A.8.8, A.8.31]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 45}
+- requirement: op.exp.6
+  level: analogous
+  main: [A.8.7]
+  supporting: [A.8.8, A.8.9]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 45}
+- requirement: op.exp.7
+  level: partial
+  main: [A.5.24, A.5.25]
+  supporting: [A.5.26, A.5.27, A.5.28, A.6.8, A.5.5]
+  refs:
+  - {section: 5.2.3, page: 26}
+  - {section: '6', page: 45}
+  - {section: '7', page: 89}
+  note_es: En la sección 6 la guía titula esta medida «op.exp.6» por error; el contenido es el de op.exp.7.
+  note_en: Section 6 of the guide heads this measure "op.exp.6" by mistake; the content is that of op.exp.7.
+- requirement: op.exp.8
+  level: partial
+  main: [A.8.15, A.8.17]
+  supporting: [A.5.33]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 47}
+  - {section: '7', page: 90}
+- requirement: op.exp.9
+  level: partial
+  main: [A.5.26, A.5.24, A.5.28]
+  supporting: [A.5.25, A.5.27, A.6.8]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 48}
+  note_es: 'La guía se contradice: el cuadro resumen la marca parcialmente análoga y el detalle, análoga.
+    Se recoge el nivel más bajo.'
+  note_en: 'The guide contradicts itself: the summary table marks it partly analogous and the detail,
+    analogous. The lower level is recorded.'
+- requirement: op.exp.10
+  level: partial
+  main: [A.8.24]
+  supporting: [A.5.17]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 49}
+- requirement: op.ext.1
+  level: analogous
+  main: [A.5.19, A.5.20]
+  supporting: [A.6.6, A.5.21, A.8.30]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 50}
+  - {section: '7', page: 93}
+- requirement: op.ext.2
+  level: partial
+  main: [A.5.22]
+  supporting: [A.5.19, A.5.20, A.5.21]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 51}
+- requirement: op.ext.3
+  level: analogous
+  main: [A.5.21]
+  supporting: [A.5.29, A.8.30]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 51}
+  - {section: '7', page: 93}
+- requirement: op.ext.4
+  level: none
+  main: [A.8.22]
+  supporting: [A.8.20, A.8.21]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 52}
+- requirement: op.nub.1
+  level: partial
+  main: [A.5.23]
+  supporting: [A.5.19, A.5.20, A.5.21, A.5.22]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 53}
+- requirement: op.cont.1
+  level: analogous
+  main: [A.5.29, A.5.30]
+  supporting: []
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 54}
+- requirement: op.cont.2
+  level: analogous
+  main: [A.5.29, A.5.30]
+  supporting: [A.8.14]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 54}
+- requirement: op.cont.3
+  level: analogous
+  main: [A.5.30]
+  supporting: [A.5.29, A.8.13]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 55}
+- requirement: op.cont.4
+  level: partial
+  main: [A.8.14]
+  supporting: [A.5.29, A.8.13]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 56}
+- requirement: op.mon.1
+  level: partial
+  main: [A.8.20, A.8.21]
+  supporting: [A.8.23]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 56}
+- requirement: op.mon.2
+  level: partial
+  main: ['9.1']
+  supporting: []
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 57}
+  note_es: La guía cita toda la cláusula 9; se recoge la 9.1, la única que concreta.
+  note_en: The guide cites the whole of clause 9; 9.1 is recorded, the only part it names.
+- requirement: op.mon.3
+  level: analogous
+  main: [A.5.7, A.8.16]
+  supporting: [A.8.8, A.5.33]
+  refs:
+  - {section: 5.2.3, page: 27}
+  - {section: '6', page: 57}
+  - {section: '7', page: 90}
+- requirement: mp.if.1
+  level: analogous
+  main: [A.7.1]
+  supporting: [A.7.3, A.7.6, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 58}
+  - {section: '7', page: 91}
+- requirement: mp.if.2
+  level: analogous
+  main: [A.7.2]
+  supporting: [A.7.1, A.7.6, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 59}
+  - {section: '7', page: 91}
+- requirement: mp.if.3
+  level: partial
+  main: [A.7.5, A.7.8]
+  supporting: [A.7.3, A.7.6, A.7.12, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 60}
+  - {section: '7', page: 91}
+- requirement: mp.if.4
+  level: analogous
+  main: [A.7.11]
+  supporting: [A.7.12, A.5.30, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 61}
+  - {section: '7', page: 91}
+- requirement: mp.if.5
+  level: analogous
+  main: [A.7.5]
+  supporting: [A.7.3, A.7.6, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 61}
+  - {section: '7', page: 91}
+- requirement: mp.if.6
+  level: analogous
+  main: [A.7.5]
+  supporting: [A.7.3, A.7.6, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 62}
+  - {section: '7', page: 91}
+- requirement: mp.if.7
+  level: analogous
+  main: [A.7.2]
+  supporting: [A.7.3, A.7.6, A.7.4]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 62}
+  - {section: '7', page: 91}
+- requirement: mp.per.1
+  level: analogous
+  main: [A.6.1]
+  supporting: [A.6.2, A.5.24]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 63}
+- requirement: mp.per.2
+  level: partial
+  main: [A.6.2]
+  supporting: [A.6.4, A.6.5, A.5.11, A.6.6, A.6.7]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 64}
+  - {section: '7', page: 91}
+  note_es: En la sección 6 la guía omite el número del control principal; el cuadro resumen lo identifica
+    como 6.2.
+  note_en: Section 6 of the guide omits the number of the main control; the summary table identifies it
+    as 6.2.
+- requirement: mp.per.3
+  level: analogous
+  main: [A.6.3]
+  supporting: [A.5.24]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 64}
+- requirement: mp.per.4
+  level: analogous
+  main: [A.6.3]
+  supporting: [A.5.24]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 65}
+- requirement: mp.eq.1
+  level: analogous
+  main: [A.7.7]
+  supporting: [A.7.3, A.7.8, A.5.10]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 66}
+- requirement: mp.eq.2
+  level: analogous
+  main: [A.7.7]
+  supporting: [A.8.9]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 67}
+- requirement: mp.eq.3
+  level: partial
+  main: [A.8.1, A.7.9]
+  supporting: [A.5.9, A.5.12, A.5.24, A.5.25]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 68}
+- requirement: mp.eq.4
+  level: partial
+  main: [A.8.1]
+  supporting: [A.5.9, A.5.12, A.8.9]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 69}
+- requirement: mp.com.1
+  level: partial
+  main: [A.8.20, A.8.21]
+  supporting: [A.8.9]
+  refs:
+  - {section: 5.2.3, page: 28}
+  - {section: '6', page: 70}
+- requirement: mp.com.2
+  level: partial
+  main: [A.8.21, A.8.20]
+  supporting: [A.8.24, A.8.9, A.8.26]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 71}
+- requirement: mp.com.3
+  level: partial
+  main: [A.8.21, A.8.20]
+  supporting: [A.8.24, A.8.9, A.8.26]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 72}
+- requirement: mp.com.4
+  level: analogous
+  main: [A.8.22]
+  supporting: [A.8.20, A.8.27, A.5.9]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 73}
+- requirement: mp.si.1
+  level: analogous
+  main: [A.5.13]
+  supporting: [A.5.12, A.7.10, A.8.12]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 74}
+- requirement: mp.si.2
+  level: partial
+  main: [A.8.24]
+  supporting: [A.8.13, A.8.12, A.7.9, A.7.10]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 74}
+- requirement: mp.si.3
+  level: analogous
+  main: [A.7.10]
+  supporting: [A.5.9, A.5.10, A.5.11, A.6.3, A.8.12]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 75}
+- requirement: mp.si.4
+  level: analogous
+  main: [A.7.10]
+  supporting: [A.8.24, A.8.12, A.7.2]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 76}
+- requirement: mp.si.5
+  level: analogous
+  main: [A.7.10, A.7.14, A.8.10]
+  supporting: [A.8.12]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 77}
+- requirement: mp.sw.1
+  level: analogous
+  main: [A.8.25]
+  supporting: [A.8.28, A.8.29, A.8.31, A.8.32, A.8.4, A.8.30, A.8.27, A.5.8]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 78}
+- requirement: mp.sw.2
+  level: partial
+  main: [A.8.29]
+  supporting: [A.8.31, A.8.32, A.8.33, A.8.11, A.8.30, A.8.27, A.5.8, A.8.19]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 79}
+  - {section: '7', page: 92}
+- requirement: mp.info.1
+  level: analogous
+  main: [A.5.34]
+  supporting: [A.5.31, A.7.4, A.8.11]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 80}
+  - {section: '7', page: 91}
+  - {section: '7', page: 92}
+- requirement: mp.info.2
+  level: analogous
+  main: [A.5.12]
+  supporting: [A.5.13, A.5.14, A.5.15, A.5.9, A.5.10, A.8.12]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 81}
+- requirement: mp.info.3
+  level: none
+  main: [A.8.24]
+  supporting: [A.8.26, A.5.31]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 82}
+- requirement: mp.info.4
+  level: none
+  main: [A.8.26, A.8.24]
+  supporting: [A.8.17]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 82}
+- requirement: mp.info.5
+  level: none
+  main: []
+  supporting: [A.5.13, A.8.12]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 83}
+- requirement: mp.info.6
+  level: analogous
+  main: [A.8.13]
+  supporting: [A.8.14, A.7.14, A.7.10, A.5.37, A.5.29, A.5.30, A.5.31]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 84}
+- requirement: mp.s.1
+  level: partial
+  main: [A.5.14]
+  supporting: [A.8.12, A.5.10, A.5.23, A.6.2, A.6.3]
+  refs:
+  - {section: 5.2.3, page: 29}
+  - {section: '6', page: 85}
+- requirement: mp.s.2
+  level: partial
+  main: [A.8.26]
+  supporting: [A.5.35, A.5.8, A.5.17, A.8.2, A.8.5, A.8.34]
+  refs:
+  - {section: 5.2.3, page: 30}
+  - {section: '6', page: 86}
+  - {section: '7', page: 93}
+- requirement: mp.s.3
+  level: analogous
+  main: [A.8.23]
+  supporting: [A.8.9, A.8.12, A.6.3]
+  refs:
+  - {section: 5.2.3, page: 30}
+  - {section: '6', page: 87}
+  note_es: El cuadro resumen numera el filtrado web como 8.2; el detalle lo identifica como 8.23.
+  note_en: The summary table numbers web filtering 8.2; the detail identifies it as 8.23.
+- requirement: mp.s.4
+  level: partial
+  main: [A.8.6]
+  supporting: [A.8.16]
+  refs:
+  - {section: 5.2.3, page: 30}
+  - {section: '6', page: 87}
