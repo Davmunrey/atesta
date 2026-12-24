@@ -4287,6 +4287,8 @@ export interface components {
             supplier: components["schemas"]["ReadingSupplier"] | null;
             /** Terms */
             terms: components["schemas"]["ReadingTerm"][];
+            /** Truncated */
+            truncated: boolean;
         };
         /** Done */
         Done: {

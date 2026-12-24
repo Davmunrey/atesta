@@ -4501,6 +4501,10 @@
             },
             "title": "Terms",
             "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4512,6 +4516,7 @@
           "control",
           "pages",
           "pages_read",
+          "truncated",
           "sha256"
         ],
         "title": "DocumentReadingOut",
