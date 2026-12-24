@@ -6,6 +6,7 @@ and to whom, is the organization's decision (ADR-005).
 """
 
 import uuid
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -205,6 +206,15 @@ def _updates(session: Session, org: uuid.UUID, ids: Sequence[uuid.UUID]) -> list
     )
 
 
+def _updates_by_incident(
+    session: Session, org: uuid.UUID, incidents: Sequence[Incident]
+) -> dict[uuid.UUID, list[IncidentUpdate]]:
+    found: dict[uuid.UUID, list[IncidentUpdate]] = defaultdict(list)
+    for update in _updates(session, org, [i.id for i in incidents]):
+        found[update.incident_id].append(update)
+    return found
+
+
 def _classification(updates: list[IncidentUpdate]) -> IncidentUpdate | None:
     return next((u for u in updates if u.kind == "classified"), None)
 
@@ -290,13 +300,23 @@ def _incident(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> Incid
     return row
 
 
-def open_incidents(session: Session, org: uuid.UUID) -> list[IncidentOut]:
-    """Open incidents with their clocks, for "Ahora"."""
-    incidents = list(session.scalars(select(Incident).where(Incident.organization_id == org)))
-    updates = _updates(session, org, [i.id for i in incidents])
-    defs = clock_defs(session)
-    out = [_out(i, [u for u in updates if u.incident_id == i.id], defs) for i in incidents]
-    return [o for o in out if o.closed_at is None]
+def open_incidents(
+    session: Session, org: uuid.UUID, defs: list[ClockDef] | None = None
+) -> list[IncidentOut]:
+    """Open incidents with their clocks, for "Ahora". Closed ones are never read: they pile up
+    with the years. `defs` are the catalog's clocks, when the caller already holds them."""
+    closed = select(IncidentUpdate.id).where(
+        IncidentUpdate.organization_id == org,
+        IncidentUpdate.incident_id == Incident.id,
+        IncidentUpdate.kind == "closed",
+    )
+    incidents = session.scalars(
+        select(Incident).where(Incident.organization_id == org, ~closed.exists())
+    ).all()
+    updates = _updates_by_incident(session, org, incidents)
+    if defs is None:
+        defs = clock_defs(session)
+    return [_out(i, updates[i.id], defs) for i in incidents]
 
 
 type Via = Mapping[str, str] | None  # an API key's audit metadata (api-keys-v2 spec)
@@ -422,14 +442,10 @@ def list_incidents(
             .order_by(Incident.aware_at.desc(), Incident.id)
         )
     )
-    updates = _updates(session, org, [i.id for i in incidents])
+    updates = _updates_by_incident(session, org, incidents)
     defs = clock_defs(session)
     return [
-        IncidentSummary(
-            **_out(i, [u for u in updates if u.incident_id == i.id], defs).model_dump(
-                exclude={"clocks", "updates"}
-            )
-        )
+        IncidentSummary(**_out(i, updates[i.id], defs).model_dump(exclude={"clocks", "updates"}))
         for i in incidents
     ]
 

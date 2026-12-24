@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useSyncExternalStore } from "react";
+import { type ReactNode, useSyncExternalStore } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { useAccessReviews, usePolicies, useTrainingCampaigns } from "@/lib/api/routines";
@@ -36,9 +36,10 @@ export function leadFramework(readiness: Readiness[]): Readiness | undefined {
 /**
  * Getting started (owner decision, 2026-11-23: the first value is "everything"). Each step is
  * marked done from the organization's own records; admins see it until it is complete or hidden.
- * From five of seven it folds to one line that names the next step.
+ * From five of seven it folds to one line that names the next step. `fallback` stands in when the
+ * checklist does not show, so a person never sees two starts (console-redesign spec).
  */
-export function GettingStarted({ org, readiness }: { org: Membership; readiness: Readiness[] }) {
+export function GettingStarted({ org, readiness, fallback = null }: { org: Membership; readiness: Readiness[]; fallback?: ReactNode }) {
   const t = useTranslations("gettingStarted");
   const id = org.organization_id;
   const admin = canReviewControls(org.role);
@@ -49,7 +50,7 @@ export function GettingStarted({ org, readiness }: { org: Membership; readiness:
   const trainings = useTrainingCampaigns(id);
   const tokens = useApiTokens(id, admin);
   const lead = leadFramework(readiness);
-  if (!admin || hidden || !lead) return null;
+  if (!admin || hidden || !lead) return fallback;
   const assessed = readiness.reduce((n, r) => n + r.assessed, 0);
   const steps = [
     { key: "scope", done: lead.has_axes ? lead.scope_defined : lead.assessed > 0, href: orgFramework(id, lead.key), values: { framework: lead.name } },
@@ -73,10 +74,11 @@ export function GettingStarted({ org, readiness }: { org: Membership; readiness:
   }
   return <Panel title={t("title")} description={t("progress", { done, total: steps.length })}
     actions={<button type="button" className="dashboard-button" onClick={hide}>{t("hide")}</button>}>
-    <ol className="getting-started">{steps.map((s) => <li key={s.key} data-done={s.done ? "true" : "false"}>
-      <Icon name={s.done ? "done" : "pending"} />
-      <span className="min-w-0"><Link href={s.href} className="text-link underline">{t(`steps.${s.key}.title`, s.values)}</Link>
+    <ol className="getting-started">{steps.map((s, i) => <li key={s.key} data-done={s.done ? "true" : "false"} data-next={s === next ? "true" : undefined}>
+      {s.done ? <Icon name="done" size={24} /> : <span className="step-number" aria-hidden="true">{i + 1}</span>}
+      <span className="min-w-0"><Link href={s.href} className="step-link">{t(`steps.${s.key}.title`, s.values)}</Link>
         <span className="block text-sm text-muted">{s.done ? t("done") : t(`steps.${s.key}.help`)}</span></span>
+      {s === next ? <Link href={s.href} className="button-primary" aria-label={`${t("begin")}: ${t(`steps.${s.key}.title`, s.values)}`}>{t("begin")}</Link> : null}
     </li>)}</ol>
   </Panel>;
 }

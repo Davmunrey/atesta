@@ -164,6 +164,8 @@ def refresh_profile(
         info = provider.userinfo(access_token)
     except InvalidTokenError:
         raise error(401, "auth.invalid_token") from None
+    except ProviderUnavailableError:
+        raise error(503, "auth.provider_unavailable") from None
     if info.sub != sub:
         raise error(401, "auth.invalid_token")
     return upsert_user(session, info)

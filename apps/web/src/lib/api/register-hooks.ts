@@ -30,7 +30,7 @@ export function useCrosswalks(orgId: string, frameworkKey: string, enabled: bool
   });
 }
 
-function useRegisterMutation<T>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<unknown>) {
+function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
   // Invalidating the register prefix also refreshes its history.
   return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
@@ -48,9 +48,15 @@ export function useRecordAssessment(orgId: string, frameworkKey: string) {
     })));
 }
 
+/** One owner and due date for many measures, all or nothing (guided-work spec). */
+export function useRecordAssignments(orgId: string, frameworkKey: string) {
+  return useRegisterMutation(orgId, frameworkKey, (body: components["schemas"]["AssignmentsIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: path(orgId, frameworkKey), body })));
+}
+
 /** A person confirms or rejects an API key's proposal (mcp-server spec, ADR-005). */
 export function useDecideProposal(orgId: string, frameworkKey: string) {
-  return useRegisterMutation(orgId, frameworkKey, ({ id, verb }: { id: string; verb: "confirm" | "reject" }) => {
+  return useRegisterMutation<{ id: string; verb: "confirm" | "reject" }, unknown>(orgId, frameworkKey, ({ id, verb }) => {
     const params = { path: { org_id: orgId, framework_key: frameworkKey, proposal_id: id } };
     return verb === "confirm"
       ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/proposals/{proposal_id}/confirm", { params }))

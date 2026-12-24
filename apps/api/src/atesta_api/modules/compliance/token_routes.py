@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import entitlements, has_framework
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidenceItem, RequirementContext
+from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.detail_context import public_context
 from atesta_api.modules.compliance.incidents import (
     IncidentIn,
@@ -37,7 +38,7 @@ from atesta_api.modules.compliance.incidents import (
 from atesta_api.modules.compliance.models import Mapping
 from atesta_api.modules.compliance.proposal_view import pending_proposals
 from atesta_api.modules.compliance.proposals import framework_for_key
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_readiness
+from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
     AssessmentOut,
     ProposalOut,
@@ -132,10 +133,7 @@ def _granted(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
 @router.get("/frameworks")
 def list_frameworks(caller: ComplianceReader, session: DbSession) -> list[FrameworkReadiness]:
     org, today = caller.organization_id, _today()
-    found = (
-        framework_readiness(session, org, f.key, f.name, today) for f in _granted(session, org)
-    )
-    return [f for f in found if f is not None]
+    return framework_counts(session, org, framework_shapes(session, _granted(session, org)), today)
 
 
 @router.get("/frameworks/{framework_key}/measures")

@@ -6,9 +6,10 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
+import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 
 export type Step = { kind: "scope" | "assess" | "review" | "export"; count: number };
@@ -81,7 +82,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     items.push({ key: `review:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
   }
   for (const r of readiness.filter((x) => started(x) && x.unowned_open > 0)) {
-    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: at(r) });
+    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${admin ? ASSIGN_HASH : ""}` });
   }
   for (const r of readiness.filter((x) => x.assessed > 0 && x.has_axes && !x.scope_defined)) {
     items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
@@ -124,7 +125,7 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
   const orgId = org.organization_id;
   const next = readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
   return <Panel title={t("now")} className="attention"
-    actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link underline text-sm action-link">{t("allMyWork")}</Link> : null}>
+    actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link text-sm action-link">{t("allMyWork")}</Link> : null}>
     {items.length === 0 ? <p className="text-muted">
       {t("calm")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
@@ -133,6 +134,7 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
         {item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
           : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>}
         <Link href={item.href}>{item.text}</Link>
+        <Icon name="chevron" size={16} />
       </li>)}
     </ul>}
   </Panel>;

@@ -342,6 +342,53 @@ def test_only_a_member_of_the_organization_can_own_a_requirement(
     assert response.json()["detail"]["code"] == "compliance.owner_not_member"
 
 
+def test_an_admin_assigns_many_requirements_in_one_step(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = _scoped(client, superuser, pack)
+    ana = _uid(client, subs["ana"])
+    url = base(org, pack) + "/assignments"
+    codes = ["m.cat", "m.dim", "m.cat"]  # a repeated code counts once
+    body = {"requirement_codes": codes, "owner_user_id": ana, "due_on": "2026-12-31"}
+    assert client.post(url, json=body, headers=auth(subs["ana"])).status_code == 403
+    response = client.post(url, json=body, headers=auth(subs["owner"]))
+    assert (response.status_code, response.json()) == (201, {"assigned": 2})
+    items = client.get(base(org, pack) + "/register", headers=auth(subs["ana"])).json()["items"]
+    owned = {i["code"]: i["assignment"]["due_on"] for i in items if i["assignment"]}
+    assert owned == {"m.cat": "2026-12-31", "m.dim": "2026-12-31"}
+    with superuser.connect() as conn:
+        targets = conn.execute(
+            text(
+                "SELECT target_id FROM audit_events WHERE organization_id = :o"
+                " AND action = 'requirement.assigned'"
+            ),
+            {"o": org},
+        ).scalars()
+        assert sorted(targets) == [f"{pack}:m.cat", f"{pack}:m.dim"]
+
+
+def test_assigning_many_changes_nothing_when_one_part_is_wrong(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = _scoped(client, superuser, pack)
+    _, other_subs = org_with(client, superuser)
+    url = base(org, pack) + "/assignments"
+    owner = _uid(client, subs["owner"])
+    outsider = _uid(client, other_subs["owner"])
+
+    def post(codes: list[str], user: str) -> int:
+        body = {"requirement_codes": codes, "owner_user_id": user}
+        return int(client.post(url, json=body, headers=auth(subs["owner"])).status_code)
+
+    assert post(["m.cat", "m.unknown"], owner) == 404
+    assert post(["m.cat", "m.dim"], outsider) == 422
+    assert post([], owner) == 422
+    body = {"requirement_codes": ["m.cat"], "owner_user_id": outsider}
+    assert client.post(url, json=body, headers=auth(other_subs["owner"])).status_code in (403, 404)
+    items = client.get(base(org, pack) + "/register", headers=auth(subs["owner"])).json()["items"]
+    assert all(i["assignment"] is None for i in items)
+
+
 def test_history_replays_assessments_day_by_day(
     client: TestClient, superuser: Engine, pack: str
 ) -> None:

@@ -27,7 +27,8 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
   const progress = registerProgress(register.items);
   return <section aria-labelledby="self-assessment-heading" className="self-assessment">
     <h2 id="self-assessment-heading">{t("title")}</h2>
-    <p className="text-muted">{t("intro")}</p>
+    {/* The explanation is for the first visit; once there is a scope, the steps speak for themselves. */}
+    {register.scope ? null : <p className="text-muted">{t("intro")}</p>}
     <ol className="assessment-steps">
       <li data-done={register.scope ? "true" : "false"}><ScopeStep register={register} {...ctx} /></li>
       <li data-done={progress.assessed === progress.total && progress.total > 0 ? "true" : "false"}>
@@ -177,13 +178,15 @@ export function StateBadge({ item }: { item: RegisterItem }) {
 }
 
 /** The organization's own assessment of one requirement; the API decides who may write. */
-export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit, scale = null }: Ctx & { item: RegisterItem; canAssess?: boolean; scale?: Register["maturity_scale"] }) {
+export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess = canEdit, startOpen = false, onSavedNext, scale = null }: Ctx & {
+  item: RegisterItem; canAssess?: boolean; startOpen?: boolean; scale?: Register["maturity_scale"]; /** Moves on to the next pending measure (guided-work spec). */ onSavedNext?: () => void;
+}) {
   const t = useTranslations("register");
   const levelName = useMaturityLabel(scale);
   const format = useFormatter();
   const save = useRecordAssessment(orgId, frameworkKey);
   const a = item.assessment;
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startOpen && !item.assessment);
   const [form, setForm] = useState<AssessmentInput>({
     applicability: a?.applicability ?? (item.proposal.decision === "not_applicable" ? "not_applicable" : "applies"),
     implementation: a?.implementation ?? "not_implemented",
@@ -191,10 +194,20 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
     justification: a?.justification ?? "", performed_by: a?.performed_by ?? "",
     performed_on: a?.performed_on ?? null, evidence_statement_ids: a?.evidence_statement_ids ?? [], notes: a?.notes ?? "", maturity: a?.maturity ?? null,
   });
+  // A new assessment starts without a level: moving fast through the queue must not record one nobody chose.
+  const [chosen, setChosen] = useState(Boolean(a));
   const ids = { impl: useId(), by: useId(), on: useId(), just: useId(), notes: useId(), rev: useId() };
   const differs = item.proposal.decision !== "undecided" && item.proposal.decision !== form.applicability;
   const needsJustification = form.applicability === "not_applicable" || differs;
-  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate({ code: item.code, body: { ...form, maturity: scale && form.applicability === "applies" ? form.maturity : null } }, { onSuccess: () => setEditing(false) }); };
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const stay = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === "stay";
+    try { // awaited, not a mutate callback: under the "Pendientes" filter this row is gone once it is saved
+      await save.mutateAsync({ code: item.code, body: { ...form, maturity: scale && form.applicability === "applies" ? form.maturity : null } });
+    } catch { return; } // the form keeps what was typed and shows the error
+    setEditing(false);
+    if (!stay) onSavedNext?.();
+  };
   return <div className="assessment-card">
     <OwnerField item={item} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} />
     <AgentProposal item={item} orgId={orgId} frameworkKey={frameworkKey} canAssess={canAssess} />
@@ -212,7 +225,8 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
         </fieldset>
         {form.applicability === "applies" ? <>
           <label htmlFor={ids.impl}>{t("implementation")}</label>
-          <select id={ids.impl} value={form.implementation} onChange={(e) => setForm({ ...form, implementation: e.target.value as AssessmentInput["implementation"] })}>
+          <select id={ids.impl} required value={chosen ? form.implementation : ""} onChange={(e) => { setChosen(true); setForm({ ...form, implementation: e.target.value as AssessmentInput["implementation"] }); }}>
+            {chosen ? null : <option value="" disabled>{t("chooseImplementation")}</option>}
             {(["not_implemented", "partially_implemented", "implemented"] as const).map((v) => <option key={v} value={v}>{t(`states.${v}`)}</option>)}
           </select>
           <label className="checkbox" htmlFor={ids.rev}><input id={ids.rev} type="checkbox" checked={form.regularly_reviewed} onChange={(e) => setForm({ ...form, regularly_reviewed: e.target.checked })} />{t("regularlyReviewedQuestion")}</label>
@@ -228,7 +242,9 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
         <label htmlFor={ids.notes}>{t("notes")}</label>
         <textarea id={ids.notes} rows={2} maxLength={2000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         {save.isError ? <ErrorMessage error={save.error} /> : null}
-        <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("save")}</button>
+        <div className="form-actions">
+          {onSavedNext ? <button type="submit" className="button-primary" disabled={save.isPending}>{t("saveNext")}</button> : null}
+          <button type="submit" value="stay" className={onSavedNext ? "dashboard-button" : "button-primary"} disabled={save.isPending}>{t("save")}</button>
           <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button></div>
       </form>}
   </div>;

@@ -186,6 +186,8 @@ def callback(request: Request, code: str, state: str) -> RedirectResponse:
         verifier.verify(tokens.access_token)
     except InvalidTokenError:
         raise _error(401, "auth.invalid_token") from None
+    except ProviderUnavailableError:
+        raise _error(503, "auth.provider_unavailable") from None
     if not hmac.compare_digest(nonce, str(pending["nonce"])):
         raise _error(400, "auth.bad_nonce")
     response = RedirectResponse(pending["return_to"], status_code=302)

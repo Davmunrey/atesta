@@ -4,7 +4,7 @@
   .evidence-toggle:hover { text-decoration-thickness: 2px; }
   .evidence-workspace { padding-block: 0.5rem 1rem; }
   .evidence-workspace > p, .evidence-workspace > button { margin-block: 0.75rem; }
-  .control-evidence .evidence-count, .evidence-metadata { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+  :is(.control-evidence, .measure-evidence) .evidence-count, .evidence-metadata { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
   .evidence-list { list-style: none; margin-block: 1rem; }
   .evidence-list li { padding-block: 1rem; border-block-start: 1px solid var(--color-border); overflow-wrap: anywhere; }
   .evidence-list strong { font-weight: 500; }
@@ -32,32 +32,34 @@
   .framework-title { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
   .framework-title > div { flex: 1; min-width: min(100%, 16rem); }
   .framework-title .page-title { font-size: 2.25rem; }
-  .framework-environment { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); }
+  .framework-environment { margin-top: 0; font-size: 0.8125rem; color: var(--color-muted); }
   .framework-record { margin-block: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
   .framework-record p + p { margin-top: 0.25rem; font-size: 0.875rem; color: var(--color-muted); }
   .framework-notice { margin-block: 1rem; padding: 1rem; background: var(--color-surface); border-radius: 0.375rem; }
   .requirement-register { margin-top: 2rem; }
-  .requirement-register h2, .framework-catalog h2 { font-size: 1.25rem; font-weight: 500; }
+  .requirement-register h2, .framework-catalog h2 { font-size: 1.0625rem; font-weight: 600; }
   .requirement-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem; }
   .requirement-filters button { display: inline-flex; align-items: center; gap: 0.625rem; }
   .requirement-filters button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-fg); }
   .requirement-filters span, .requirement-match { font-variant-numeric: tabular-nums; }
   .requirement-match { font-size: 0.8125rem; color: var(--color-muted); margin-block: 0.75rem; }
-  .requirement-row { border-top: 1px solid var(--color-border); }
-  .requirement-row:last-child { border-bottom: 1px solid var(--color-border); }
-  .requirement-row > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; gap: 1rem; align-items: center; padding: 1.25rem 0.25rem; cursor: pointer; }
+  .requirement-row { border-top: 1px solid var(--color-border-subtle); }
+  .requirement-row > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; gap: 1rem; align-items: center; padding: 0.625rem 0.5rem; border-radius: var(--radius-sm); cursor: pointer; }
   .requirement-row > summary::-webkit-details-marker { display: none; }
   .requirement-row > summary:hover { background: var(--color-surface); }
   .requirement-row[open] > summary .disclosure-icon { transform: rotate(90deg); }
   .requirement-heading { display: grid; gap: 0.25rem; }
   .requirement-heading strong { font-weight: 500; }
+  /* A closed measure is one line on a desktop: its code, its title, its state (console-redesign spec). */
+  @media (min-width: 48rem) { .requirement-row > summary .requirement-heading { grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 1rem; } }
+  .requirement-row > summary .requirement-code { color: var(--color-muted); }
   .requirement-code { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
   .requirement-state { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
   .requirement-state svg, .overdue-flag svg { flex: none; }
   .requirement-state[data-state="fail"] { color: var(--color-danger); }
   .requirement-state[data-state="pass"] { color: var(--color-success); }
   .requirement-state[data-state="manual"] { color: var(--color-warning); }
-  .requirement-body { padding: 0.25rem 0.25rem 2rem; }
+  .requirement-body { padding: 0.25rem 0.5rem 2rem; }
   .requirement-body p, .control-description, .framework-catalog p { max-width: 72ch; }
   .requirement-body h3, .measure-sheet-section { margin-top: 1.25rem; margin-bottom: 0.375rem; font-weight: 500; }
   .requirement-source { font-size: 0.875rem; overflow-wrap: anywhere; }
@@ -66,6 +68,7 @@
      official text sit side by side. */
   .measure-sheet { container-type: inline-size; }
   .measure-sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+  .measure-sheet-record p + .button-primary { margin-top: 0.75rem; }
   .measure-sheet-body { display: grid; column-gap: 3rem; }
   .measure-sheet .assessment-card { margin-bottom: 0; }
   .measure-sheet .expected-evidence { padding-bottom: 0.5rem; }
@@ -143,14 +146,19 @@
   /* Self-assessment workspace (requirement-register spec). Paper, ruled rows, highlighter for the
      primary action; no shadows (DESIGN.md). */
   .self-assessment { margin-top: 2rem; padding: 1.5rem; background: var(--color-surface); border-radius: 0.375rem; }
-  .self-assessment h2 { font-size: 1.25rem; font-weight: 500; }
+  .self-assessment h2 { font-size: 1.0625rem; font-weight: 600; }
   .assessment-steps { list-style: none; counter-reset: step; display: grid; gap: 0; margin-top: 1.25rem; }
   @media (min-width: 64rem) { .assessment-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; } }
-  .assessment-steps > li { counter-increment: step; padding-block: 1rem; border-block-start: 1px solid var(--color-border); min-width: 0; }
-  .assessment-steps h3 { font-weight: 500; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+  .assessment-steps > li { counter-increment: step; padding-block: 1rem; border-block-start: 1px solid var(--color-border-subtle); min-width: 0; }
+  .assessment-steps { font-size: 0.9375rem; }
+  .assessment-steps h3 { font-weight: 600; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
   .assessment-steps h3::before { content: counter(step); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .assessment-steps li[data-done="true"] h3::before { content: "✓"; background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-fg); }
-  .assessment-steps progress { width: 100%; height: 0.375rem; margin-block: 0.5rem; accent-color: var(--color-link); }
+  .assessment-steps li[data-done="true"] h3::before { content: "✓"; background: var(--color-success-soft); color: var(--color-success); border-color: transparent; }
+  /* Drawn from the tokens: the browser's own bar is green on some systems and blue on others. */
+  .assessment-steps progress { appearance: none; display: block; width: 100%; height: 0.5rem; margin-block: 0.5rem; border: 0; border-radius: 999px; overflow: hidden; background: var(--color-border-subtle); }
+  .assessment-steps progress::-webkit-progress-bar { background: var(--color-border-subtle); }
+  .assessment-steps progress::-webkit-progress-value { background: var(--color-success); }
+  .assessment-steps progress::-moz-progress-bar { background: var(--color-success); }
   .assessment-steps p + button, .assessment-steps p + .button-primary { margin-top: 0.75rem; }
   .export-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.75rem; }
   .export-links a.dashboard-button { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -162,6 +170,10 @@
   .register-form input:not([type="radio"]):not([type="checkbox"]), .register-form select, .register-form textarea, .axis-select select {
     width: 100%; min-width: 0; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: 0.375rem; background: var(--color-bg); padding: 0.5rem 0.625rem; color: var(--color-fg); caret-color: var(--color-link); }
   .register-form textarea { resize: vertical; }
+  .bulk-assign { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+  .bulk-assign-form { max-width: none; padding: 1.25rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+  .bulk-assign-form h3 { font-weight: 600; }
+  .bulk-assign-form .form-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
   .register-form .radio, .register-form .checkbox { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; margin-inline-end: 1.25rem; font-weight: 400; }
   .register-form .radio input, .register-form .checkbox input { width: 1.125rem; height: 1.125rem; accent-color: var(--color-link); }
   .form-row { display: grid; gap: 0.75rem; }
@@ -183,7 +195,7 @@
   .requirement-state[data-assessment="not_applicable"], .requirement-state[data-assessment="pending"] { color: var(--color-muted); }
   .proposal-hint { font-weight: 400; }
   .requirement-group { margin-top: 1.5rem; }
-  .requirement-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-block-end: 2px solid var(--color-fg); }
+  .requirement-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid var(--color-fg); font-weight: 600; }
   .row-section { margin-top: 0.75rem; border-block-start: 1px solid var(--color-border); }
   .row-section > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 500; font-size: 0.875rem; }
   /* The assessment card's bottom rule already separates it from the section that follows (issue 295). */
@@ -200,8 +212,8 @@
   .technical-details { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
   .technical-details > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
   /* A visible disclosure cue (issue 374): the flex summary drops the native marker. */
-  .technical-details > summary::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
-  .technical-details[open] > summary::before { transform: rotate(45deg); }
+  :is(.technical-details, .row-section, .catalog-about) > summary::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
+  :is(.technical-details, .row-section, .catalog-about)[open] > summary::before { transform: rotate(45deg); }
   .technical-details > summary:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 0.2em; }
   .catalog-about { margin-top: 1.5rem; border-block: 1px solid var(--color-border); }
   .catalog-about > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--color-muted); }
@@ -254,12 +266,12 @@
   .ranked-value { font-weight: 600; text-align: end; }
   .is-refetching { opacity: 0.6; }
   /* Corrective actions (requirement-register spec): one task per row, its forms inline. */
-  .corrective-actions { scroll-margin-top: 5rem; display: grid; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-block-start: 1px solid var(--color-border); }
+  .corrective-actions { scroll-margin-top: 5rem; display: grid; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-block-start: 1px solid var(--color-border-subtle); }
   .corrective-actions > .dashboard-button { justify-self: start; margin-top: 0.5rem; }
-  .corrective-actions h3 { font-weight: 500; }
+  .corrective-actions h3 { font-weight: 600; }
   .action-list { display: grid; list-style: none; }
   .action-list > li { display: grid; gap: 0.25rem; min-width: 0; padding-block: 0.75rem; border-block-start: 1px solid var(--color-border-subtle); }
-  .action-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; font-weight: 500; overflow-wrap: anywhere; }
+  .action-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; font-weight: 600; overflow-wrap: anywhere; }
   .action-text { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 70ch; }
   .action-history summary { padding-block: 0.75rem; cursor: pointer; font-size: 0.875rem; }
   .owner-line { margin-bottom: 0.75rem; }
