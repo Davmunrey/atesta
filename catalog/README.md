@@ -38,7 +38,8 @@ copyrighted and never stored (`docs/specs/reference-packs.md`).
 `nis2` contains 23 requirements from Articles 20, 21 and 23 of Directive (EU) 2022/2555 in
 Spanish and English (read its `SOURCES.md`). `gdpr_art32` contains 14 requirements from
 Articles 32 to 34 of Regulation (EU) 2016/679, and `dora` 22 articles of Regulation (EU)
-2022/2554, both in Spanish and English. Official EU text is captured with
+2022/2554, both in Spanish and English. The DORA technical standards that bind a financial entity
+have one pack each (`docs/specs/dora-technical-standards.md`). Official EU text is captured with
 `apps/api/devtools/eu_act.py`.
 
 `ens_rd311_2022` contains the 73 Annex II measures from the official BOE publication, with

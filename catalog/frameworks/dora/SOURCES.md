@@ -30,7 +30,8 @@ This pack cannot be scored, including when development draft visibility is enabl
   - 22 requirements in total.
 - **Coverage:** `coverage.yaml` accounts for all 64 articles; every article not imported carries its reason in Spanish and English.
 - **Not imported:**
-  - the delegated and implementing technical standards that detail the articles;
+  - the delegated and implementing technical standards that detail the articles: those that bind the
+    financial entity have their own packs (`docs/specs/dora-technical-standards.md`);
   - the oversight framework for critical ICT third-party providers (Articles 31 to 44).
 - **Reuse:** under Commission Decision 2011/833/EU, © European Union.
 
@@ -43,6 +44,7 @@ This pack cannot be scored, including when development draft visibility is enabl
 
 ## Candidate mappings
 
+- Draft9 (#564) adds four candidates: `ctl.security_testing` for Articles 24 to 27.
 - 47 candidate mappings link the 22 articles to existing common guides.
 - Each article keeps at least one documentary review.
 - Technical observations (administrator MFA, Workspace 2-step verification, legacy authentication, mailbox audit bypass) support Articles 9 and 10 only partially.

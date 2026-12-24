@@ -1,0 +1,100 @@
+source: Commission Delegated Regulation (EU) 2025/1190 of 13 February 2025, OJ L, 2025/1190, 18.6.2025
+  (CELEX 32025R1190), with corrigendum 32025R1190R(02)
+entries:
+- units:
+  - art1
+  status: excluded
+  reason_es: 'Definiciones: no son una medida.'
+  reason_en: 'Definitions: not a measure.'
+- units:
+  - art2
+  status: excluded
+  reason_es: 'Criterios con los que la autoridad decide qué entidades deben hacer la prueba: tarea de
+    la autoridad. Consúltalos para saber si pueden requerírtela.'
+  reason_en: 'Criteria the authority uses to decide which entities must perform the test: a task of the
+    authority. Read them to know whether it may be required of you.'
+- units:
+  - art3
+  status: excluded
+  reason_es: 'Equipo y gestores de pruebas de la autoridad: tarea de la autoridad.'
+  reason_en: 'Test team and test managers of the authority: a task of the authority.'
+- units:
+  - art4
+  - art5
+  - art6
+  - art7
+  - art8
+  - art9
+  - art10
+  - art11
+  - art12
+  - art13
+  - art15
+  status: covered
+  requirements:
+  - art.4
+  - art.5
+  - art.6
+  - art.7
+  - art.8
+  - art.9
+  - art.10
+  - art.11
+  - art.12
+  - art.13
+  - art.15
+- units:
+  - art14
+  status: excluded
+  reason_es: 'Informe de validación que emite la autoridad: tarea de la autoridad.'
+  reason_en: 'Attestation issued by the authority: a task of the authority.'
+- units:
+  - art16
+  status: excluded
+  reason_es: 'Cooperación entre autoridades y reconocimiento mutuo: tarea de las autoridades.'
+  reason_en: 'Cooperation between authorities and mutual recognition: a task of the authorities.'
+- units:
+  - art17
+  status: excluded
+  reason_es: 'Entrada en vigor: no es una medida.'
+  reason_en: 'Entry into force: not a measure.'
+- units:
+  - annex1
+  status: covered
+  requirements:
+  - anx.1
+- units:
+  - annex2
+  status: covered
+  requirements:
+  - anx.2
+- units:
+  - annex3
+  status: covered
+  requirements:
+  - anx.3
+- units:
+  - annex4
+  status: covered
+  requirements:
+  - anx.4
+- units:
+  - annex5
+  status: covered
+  requirements:
+  - anx.5
+- units:
+  - annex6
+  status: covered
+  requirements:
+  - anx.6
+- units:
+  - annex7
+  status: covered
+  requirements:
+  - anx.7
+- units:
+  - annex8
+  status: excluded
+  reason_es: 'Contenido del informe de validación que emite la autoridad: tarea de la autoridad.'
+  reason_en: 'Content of the attestation issued by the authority: a task of the authority.'

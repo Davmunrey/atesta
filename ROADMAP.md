@@ -50,8 +50,8 @@ score, and is released only after a qualified reviewer signs it off and the owne
 - **Status (2026-12-24):**
   - Content model v2 and coverage ledgers are in (#148).
   - NIS2 Art. 20, 21 and 23 are in (#148), as are GDPR Art. 32 to 34 (#150) and DORA Chapters II to V (#152), in official ES and EN.
-  - Implementing Regulation (EU) 2024/2690, the LOPDGDD security provisions and the DORA RTS (EU) 2024/1774 are in as drafts.
-  - Qualified review is the main gap: 19 of 469 mappings name a reviewer. Spain had notified no NIS2 transposition measure on 2026-11-24 (#437), and the other DORA technical standards are still to come.
+  - Implementing Regulation (EU) 2024/2690, the LOPDGDD security provisions and seven DORA technical standards are in as drafts: (EU) 2024/1773, 2024/1774, 2024/2956, 2025/301, 2025/302, 2025/532 and 2025/1190.
+  - Qualified review is the main gap: 19 of 1,172 mappings name a reviewer. Spain had notified no NIS2 transposition measure on 2026-11-24 (#437). The DORA standards left out bind authorities and critical providers (`docs/specs/dora-technical-standards.md`).
 - **ISO/IEC 27001:2022 and SOC 2:** clause and control identifiers with Atesta-authored guides
   only; no ISO or AICPA text is stored. In as drafts (#544, #545); qualified review pending.
 - **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001.

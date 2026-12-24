@@ -40,9 +40,9 @@ entries:
   - art20
   status: excluded
   reason_es: Mandatos a las Autoridades Europeas de Supervisión para elaborar normas técnicas; las normas
-    adoptadas se importarán en una versión posterior.
+    adoptadas tienen su propio marco.
   reason_en: Mandates for the European Supervisory Authorities to draft technical standards; the adopted
-    standards will be imported in a later version.
+    standards have their own framework.
 - units:
   - art17
   - art18

@@ -40,6 +40,21 @@ def _articles(units: set[str]) -> set[str]:
         ("dora", {f"art{n}" for n in range(1, 65)}),
         ("nis2_ir_2024_2690", {f"art{n}" for n in range(1, 17)} | {"annex"}),
         ("dora_rts_2024_1774", {f"art{n}" for n in range(1, 43)}),
+        ("dora_rts_2024_1773", {f"art{n}" for n in range(1, 12)}),
+        ("dora_rts_2025_532", {f"art{n}" for n in range(1, 8)}),
+        (
+            "dora_its_2024_2956",
+            {f"art{n}" for n in range(1, 8)} | {f"annex{n}" for n in range(1, 5)},
+        ),
+        ("dora_rts_2025_301", {f"art{n}" for n in range(1, 8)}),
+        (
+            "dora_its_2025_302",
+            {f"art{n}" for n in range(1, 10)} | {f"annex{n}" for n in range(1, 5)},
+        ),
+        (
+            "dora_rts_2025_1190",
+            {f"art{n}" for n in range(1, 18)} | {f"annex{n}" for n in range(1, 9)},
+        ),
         (
             "lopdgdd",
             {f"art{n}" for n in range(1, 98)}
