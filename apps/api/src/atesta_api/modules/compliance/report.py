@@ -37,7 +37,7 @@ from atesta_api.modules.compliance.readiness import (
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, due_items
 from atesta_api.modules.compliance.scoring import active_frameworks
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.identity.api import Member, organization_created_at, require_member
 from atesta_api.platform.audit import AuditEvent, record
 from atesta_api.platform.db import DbSession
 
@@ -271,6 +271,10 @@ def management_report(
     return report
 
 
+def _dated(item: DueItem) -> bool:
+    return item.due_on is not None or item.due_at is not None
+
+
 def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts | None":
     """The report's figures for the email; None for a month with nothing to tell."""
     from atesta_api.modules.notifications.api import (  # noqa: PLC0415 - lazy, see api.py
@@ -279,6 +283,8 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
     )
 
     report = build_report(session, org, month)
+    if organization_created_at(session, org) >= report.ends:
+        return None  # it was not here yet
     done = sum(report.done.model_dump().values())
     if done == 0 and not report.frameworks:
         return None
@@ -308,6 +314,7 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
         objectives=(sum(bool(o.on_target) for o in report.objectives), len(report.objectives))
         if report.objectives
         else None,
-        due_soon=sum(not d.overdue for d in report.due),
+        due_soon=sum(not d.overdue and _dated(d) for d in report.due),
+        undated=sum(not d.overdue and not _dated(d) for d in report.due),
         overdue=sum(d.overdue for d in report.due),
     )

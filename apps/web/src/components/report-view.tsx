@@ -148,6 +148,7 @@ function Body({ report, orgId, orgName, short }: { report: Report; orgId: string
 function ShortFacts({ report: r }: { report: Report }) {
   const t = useTranslations("report");
   const late = r.due.filter((d) => d.overdue).length;
+  const undated = r.due.filter((d) => !d.overdue && !d.due_on && !d.due_at).length;
   const current = r.risks.filter((x) => x.accepted_on);
   const register = r.register_risks?.categories ?? [];
   const total = (k: "open" | "unevaluated" | "review_overdue") => register.reduce((n, c) => n + c[k], 0);
@@ -158,7 +159,7 @@ function ShortFacts({ report: r }: { report: Report }) {
       ...(r.risks.length > 0 ? [[t("shortAnalyses"), t("shortRisks", { current: current.length, late: current.filter((x) => x.overdue).length, open: r.risks.length - current.length })] as const] : []),
       ...(r.actions ? [[t("actions"), t("shortActions", r.actions)] as const] : []),
       ...(r.objectives.length > 0 ? [[t("objectives"), t("shortObjectives", { on: r.objectives.filter((o) => o.on_target).length, total: r.objectives.length })] as const] : []),
-      [t("due"), t("shortDue", { soon: r.due.length - late, late })],
+      [t("due"), t("shortDue", { soon: r.due.length - late - undated, late, undated })],
     ]} />
   </section>;
 }

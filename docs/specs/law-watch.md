@@ -43,7 +43,7 @@ reads a change that nobody has looked at.
   it enters into force when known, the provisions with the kind of change (amended, added or
   repealed), the requirements of each framework that cite those provisions, and `recorded_on`.
 - [x] `history: true` marks a change recorded when the watch started. It is shown and never
-  notified.
+  notified. Until a person has checked it at the BOE, its requirements stay unknown (`null`).
 - [x] The file is refused if it names an unknown framework, requirement or act, or repeats a change.
 
 **Detection: `uv run python -m apps.api.devtools.law_watch`**
@@ -73,8 +73,9 @@ reads a change that nobody has looked at.
   and a stale one gets 409.
 - [x] The page says that no measure is affected only when a person checked it. It says apart when
   nobody could tell, and when the measures belong to a framework outside the plan.
-- [x] A change is **pending** when it is not history, was recorded on or after the day the
-  organization was created, and has no review.
+- [x] A change is **pending** when it is not history, has no review, and the organization already
+  existed or joined within 30 days of its recording, so that nobody who joins before the release
+  misses it.
 
 **Notices**
 - [x] `GET /routines/due` lists pending changes as `law_change`, so they show among pending work.

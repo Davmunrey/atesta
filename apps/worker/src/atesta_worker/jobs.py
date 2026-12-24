@@ -11,11 +11,6 @@ from atesta_api.modules.compliance.api import (
     assigned_measures,
     due_items,
     incident_clocks,
-    weekly_compliance,
-)
-from atesta_api.modules.compliance.api import (
-    due_items,
-    incident_clocks,
     law_notices,
     monthly_facts,
     weekly_compliance,

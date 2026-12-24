@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from fastapi import FastAPI
-from sqlalchemy import func, insert, select
+from sqlalchemy import exists, func, insert, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.api import active_control_keys, control_is_active
@@ -26,7 +26,7 @@ from atesta_api.modules.evidence.malware import (
     parse_scan_result,
     record_file_scan,
 )
-from atesta_api.modules.evidence.models import Evidence, EvidenceControl
+from atesta_api.modules.evidence.models import Evidence, EvidenceControl, EvidenceFileScan
 from atesta_api.modules.evidence.store import (
     EvidenceStore,
     LocalEvidenceStore,
@@ -57,7 +57,8 @@ def wire_evidence(app: FastAPI) -> None:
 
 
 def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> dict[str, datetime]:
-    """The controls this organization has evidence for, and when the first was recorded."""
+    """The controls this organization has evidence for, and when the first was recorded. A file with
+    malware is none: nobody can open it."""
     rows = session.execute(
         select(EvidenceControl.control_key, func.min(Evidence.created_at))
         .join(
@@ -65,7 +66,14 @@ def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> dict
             (Evidence.organization_id == EvidenceControl.organization_id)
             & (Evidence.id == EvidenceControl.evidence_id),
         )
-        .where(EvidenceControl.organization_id == organization_id)
+        .where(
+            EvidenceControl.organization_id == organization_id,
+            ~exists().where(
+                EvidenceFileScan.organization_id == organization_id,
+                EvidenceFileScan.evidence_id == Evidence.id,
+                EvidenceFileScan.status == "threats_found",
+            ),
+        )
         .group_by(EvidenceControl.control_key)
     )
     return {control: first for control, first in rows}

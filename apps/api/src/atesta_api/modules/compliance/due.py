@@ -37,8 +37,7 @@ from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
-from atesta_api.modules.notifications.api import AssignedMeasure, DueItem
-from atesta_api.modules.notifications.api import DueItem, LawNotice
+from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
 SOON_DAYS = 7
 

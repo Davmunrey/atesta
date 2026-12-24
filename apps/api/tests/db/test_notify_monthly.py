@@ -12,6 +12,7 @@ from atesta_api.modules.notifications.api import (
     reported_month,
     send_monthly_report,
 )
+from atesta_core.dates import add_months
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
@@ -37,6 +38,7 @@ FACTS = MonthlyFacts(
     risks=(2, 1),
     objectives=(1, 3),
     due_soon=5,
+    undated=8,
     overdue=2,
 )
 
@@ -59,7 +61,7 @@ def test_owners_and_administrators_get_one_email_a_month(
     assert len(mailer.sent) == 2
     mail = mailer.sent[0]
     assert "diciembre de 2026" in mail.subject
-    for figure in ("30 de 73", "2 menos", "12", "9", "7 abiertos y 3 por encima"):
+    for figure in ("30 de 73", "2 menos", "12", "9", "7 abiertos y 3 por encima", "sin fecha: 8"):
         assert figure in mail.body, mail.body
     assert f"/app/report?org={org}&month=2026-12" in mail.body
     assert "evaluación de conformidad" in mail.body
@@ -113,6 +115,9 @@ def test_the_email_says_what_the_page_says_and_nothing_when_there_is_nothing(
     client.post(base(org, pack) + "/register/m.cat", json=assessment(), headers=auth(subs["owner"]))
     with in_org(db_commit, org) as session:
         found = monthly_facts(session, uuid.UUID(org), month)
+    last_month = add_months(date.today(), -1).strftime("%Y-%m")
+    with in_org(db_commit, org) as session:  # it joined this month
+        assert monthly_facts(session, uuid.UUID(org), last_month) is None
     assert found is not None and found.month == date.today().replace(day=1)
     [framework] = found.frameworks
     assert (framework.assessed, framework.implemented, framework.change) == (1, 1, 1)

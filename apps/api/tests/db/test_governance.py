@@ -335,6 +335,8 @@ def test_minutes_are_written_together_without_losing_text(
     held = (409, "compliance.meeting_cancelled")
     assert ana.refused("PUT", one, saved(off, minutes="x")) == held
     assert ana.refused("POST", one + "/decisions", {"title": "x"}) == held
+    for bad in ({"title": "Contratar\x07"}, {"title": "x", "detail": "\x02"}):  # no action takes it
+        assert api.send("POST", one + "/decisions", bad)[0] == 422
     assert api.refused("POST", one + "/approve", api.approval(one)) == held
     assert api.ok("PUT", one, saved(off, cancelled_reason=""))["cancelled"] is False
 

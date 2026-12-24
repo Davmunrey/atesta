@@ -108,6 +108,22 @@ def test_a_change_shows_its_provisions_and_only_this_organizations_record(
     assert {r["state"] for r in theirs["requirements"]} == {None}
 
 
+def test_who_joins_between_the_record_and_its_release_is_told(
+    client: TestClient, superuser: Engine, watched: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, subs = org_with(client, superuser)
+    today = date.today()
+    changes = [
+        _change(watched, 12, recorded_on=today - timedelta(days=9)),
+        _change(watched, 11, recorded_on=today - timedelta(days=40)),
+    ]
+    acts = law_catalog.law_watch().acts
+    watch = LawWatch.model_validate({"acts": [a.model_dump() for a in acts], "changes": changes})
+    monkeypatch.setattr(law_catalog, "law_watch", lambda: watch)
+    found = read(client, org, subs["owner"])["changes"]
+    assert [c["pending"] for c in found] == [True, False]
+
+
 def test_an_admin_reviews_and_nobody_else(
     client: TestClient, superuser: Engine, watched: str
 ) -> None:

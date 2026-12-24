@@ -156,8 +156,16 @@ class MeetingDecisionIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     detail: str = Field(default="", max_length=2000)
 
-    _title = field_validator("title")(filled)
-    _detail = field_validator("detail")(collapse)
+    # A decision can become a corrective action, so it holds only what an action accepts.
+    @field_validator("title")
+    @classmethod
+    def title_text(cls, value: str) -> str:
+        return _clean(collapse(value), 200, 1)
+
+    @field_validator("detail")
+    @classmethod
+    def detail_text(cls, value: str) -> str:
+        return _clean(collapse(value), 2000)
 
 
 class DecisionActionIn(ActionPlanIn):

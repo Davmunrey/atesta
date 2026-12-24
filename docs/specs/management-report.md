@@ -77,7 +77,7 @@ A director reads the first three lines. They were a signature block and a grid o
 
   Each names its figure and links to the page that settles it. With nothing to say, it says so.
 - [ ] **Without evidence:** beside the measures implemented, how many have none: no evidence on any of
-  their common controls (ADR-011) and none cited by their assessment, replayed at the end of each
+  their common controls (ADR-011), a file with malware not counting, and none cited by their assessment, replayed at the end of each
   month like the rest. Every page that says this figure reads `compliance/coverage.py`.
 - [ ] **Order:** the essentials, frameworks, what was done, then the detail. The signature is last.
 - [ ] **One page:** a second version with the essentials, the frameworks and the counts, and no title

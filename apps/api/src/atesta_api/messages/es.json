@@ -255,7 +255,7 @@
       "register": "Riesgos: {open} abiertos y {above} por encima del límite aceptable.",
       "risks": "Análisis de riesgos: {current} en vigor y {overdue} con la revisión vencida.",
       "objectives": "Objetivos: {on} de {total} están en su meta con el último valor registrado.",
-      "due": "Vencimientos en los próximos 30 días: {soon}. Vencidos: {overdue}.",
+      "due": "Vencimientos en los próximos 30 días: {soon}. Vencidos: {overdue}. Pendientes sin fecha: {undated}.",
       "not_an_assessment": "Son recuentos de lo registrado en Atesta, no una evaluación de conformidad.",
       "open": "Abre el informe completo: {url}"
     }

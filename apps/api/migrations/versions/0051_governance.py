@@ -4,8 +4,8 @@ monthly report email (#607).
 Tenant tables with the standard RLS policy. meeting_decisions is updated once, to withdraw a
 decision or to name its corrective action; the others are append-only.
 
-Revision ID: 0050
-Revises: 0049
+Revision ID: 0051
+Revises: 0050
 """
 
 import rls_v1
@@ -31,8 +31,8 @@ KINDS = (
     " 'scan_problem', 'due_digest', 'weekly_summary', 'monthly_report', 'service_notice')"
 )
 
-revision = "0050"
-down_revision = "0049"
+revision = "0051"
+down_revision = "0050"
 branch_labels = None
 depends_on = None
 

@@ -7,7 +7,7 @@ it becomes a corrective action of the framework, followed up like any other.
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal, cast
 from zoneinfo import ZoneInfo
 
@@ -152,8 +152,17 @@ def _reviewed(session: Session, org: uuid.UUID) -> set[uuid.UUID]:
     )
 
 
+# A change is recorded when its draft is checked and reaches customers with the next release. Who
+# joined in between is told too: a notice too many beats an amendment nobody mentions.
+RELEASE_MARGIN = timedelta(days=30)
+
+
 def _is_pending(change: LawChange, since: date, reviewed: set[uuid.UUID]) -> bool:
-    return not change.history and change.recorded_on >= since and change.id not in reviewed
+    return (
+        not change.history
+        and change.recorded_on + RELEASE_MARGIN >= since
+        and change.id not in reviewed
+    )
 
 
 def _since(session: Session, org: uuid.UUID) -> date:

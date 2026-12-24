@@ -208,6 +208,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "committee_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "committees",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "connections",
    "operator_metadata_read",
    "SELECT",
@@ -433,6 +451,51 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "law_change_reviews",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "meeting_approvals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "meeting_decisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "meeting_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "meetings",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "memberships",
    "operator_metadata_read",
    "SELECT",
@@ -470,6 +533,33 @@
   ],
   [
    "notification_preferences",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "objective_measurements",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "objective_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "objectives",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -897,6 +987,18 @@
    "SELECT"
   ],
   [
+   "committee_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "committees",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "connections",
    "",
    "atesta_app",
@@ -1047,10 +1149,40 @@
    "DELETE,INSERT,SELECT,UPDATE"
   ],
   [
+   "law_change_reviews",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "mappings",
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "meeting_approvals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "meeting_decisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "meeting_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "meetings",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "memberships",
@@ -1069,6 +1201,24 @@
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "objective_measurements",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "objective_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "objectives",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "organizations",

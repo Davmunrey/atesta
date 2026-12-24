@@ -23,6 +23,8 @@ export function useReviewLawChange(orgId: string, changeId: string) {
     onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: ["law-changes", orgId] }),
       client.invalidateQueries({ queryKey: ["routines-due", orgId] }),
+      client.invalidateQueries({ queryKey: ["corrective-actions", orgId] }), // "action needed" opens one
+      client.invalidateQueries({ queryKey: ["my-corrective-actions", orgId] }),
     ]),
   });
 }

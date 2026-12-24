@@ -26,9 +26,8 @@ from atesta_api.modules.compliance.scoring import (
 
 if TYPE_CHECKING:
     from atesta_api.modules.compliance.due import ComplianceWeek
-    from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, IncidentClocks
-    from atesta_api.modules.notifications.api import DueItem, IncidentClocks, MonthlyFacts
     from atesta_api.modules.notifications.api import (
+        AssignedMeasure,
         DueItem,
         IncidentClocks,
         LawNotice,

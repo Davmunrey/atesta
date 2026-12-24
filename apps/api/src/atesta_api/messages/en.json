@@ -255,7 +255,7 @@
       "register": "Risks: {open} open and {above} above the acceptable limit.",
       "risks": "Risk analyses: {current} in force and {overdue} with an overdue review.",
       "objectives": "Objectives: {on} of {total} meet their target with the last value recorded.",
-      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}.",
+      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}. Pending with no date: {undated}.",
       "not_an_assessment": "These are counts of what is recorded in Atesta, not a conformity assessment.",
       "open": "Open the full report: {url}"
     }

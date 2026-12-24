@@ -41,6 +41,7 @@ class MonthlyFacts:
     register: tuple[int, int] | None = None  # open risks, above the limit
     objectives: tuple[int, int] | None = None  # on target, open
     due_soon: int = 0
+    undated: int = 0  # pending with no date, as a policy to approve
     overdue: int = 0
 
 
@@ -80,7 +81,7 @@ def _lines(facts: MonthlyFacts, organization_id: uuid.UUID, name: str, locale: L
         lines.append(say("risks", current=facts.risks[0], overdue=facts.risks[1]))
     if facts.objectives:
         lines.append(say("objectives", on=facts.objectives[0], total=facts.objectives[1]))
-    lines.append(say("due", soon=facts.due_soon, overdue=facts.overdue))
+    lines.append(say("due", soon=facts.due_soon, overdue=facts.overdue, undated=facts.undated))
     url = app_url(f"/app/report?org={organization_id}&month={month}")
     return [*lines, say("not_an_assessment"), "", say("open", url=url)]
 

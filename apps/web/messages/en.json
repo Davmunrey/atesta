@@ -2442,7 +2442,7 @@
     "shortRegister": "{open, plural, one {# open} other {# open}}, {above, plural, one {# above the limit} other {# above the limit}}; {unevaluated} not evaluated, {late, plural, one {# with an overdue review} other {# with an overdue review}}",
     "shortActions": "{open, plural, one {# open} other {# open}}, {overdue, plural, one {# overdue} other {# overdue}}; {closed, plural, one {# closed} other {# closed}} in the month",
     "shortObjectives": "{on} of {total, plural, one {# on target} other {# on target}}",
-    "shortDue": "{soon, plural, one {# coming up} other {# coming up}}, {late, plural, one {# overdue} other {# overdue}}",
+    "shortDue": "{soon, plural, one {# coming up} other {# coming up}}, {late, plural, one {# overdue} other {# overdue}}, {undated} with no date",
     "sign": "Signature"
   },
   "summary": {
@@ -4045,7 +4045,7 @@
     "pending": "Changes to review",
     "pendingHelp": "Read the text in the BOE, Spain’s official gazette, and record what your organization has decided.",
     "watched": "Laws Atesta watches",
-    "watchedHelp": "Atesta checks the BOE, Spain’s official gazette, and reviews each change before publishing it here. The date shows how far each law has been compared.",
+    "watchedHelp": "Atesta checks the BOE, Spain’s official gazette, and a person reviews each change before you are told. The changes from before the watch started come from a copy of the BOE’s data and have not been compared with it yet. The date shows how far each law has been compared.",
     "noActs": "None of your frameworks relies on a law that Atesta watches.",
     "act": "Law",
     "frameworks": "Frameworks",
@@ -4081,7 +4081,7 @@
     "actionIn": "Corrective action in {framework}",
     "panelHelp": "The laws behind your frameworks and what has changed in them.",
     "see": "See regulatory changes",
-    "unknownAffected": "Atesta cannot tell which measures it affects: your frameworks do not cite this law measure by measure. Check it in the BOE.",
+    "unknownAffected": "Atesta cannot tell which measures it affects. Check it in the BOE.",
     "elsewhereAffected": "It affects measures of a framework your plan does not include.",
     "provisionInForce": "from {date}"
   }

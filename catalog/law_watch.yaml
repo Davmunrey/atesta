@@ -14,7 +14,7 @@
 # 76/2019 (BOE-A-2019-9548), which annuls part of final provision 3 of the LOPDGDD, is not an
 # amendment and is not listed.
 # requirements: {} says a person checked that no requirement of the pack is affected; null says
-# nobody could tell. The NIS2 pack quotes the EU directive, so amendments of the Spanish acts under
+# nobody could tell. The history changes stay null until someone checks them at the BOE. The NIS2 pack quotes the EU directive, so amendments of the Spanish acts under
 # it cannot be matched to its requirements.
 acts:
 - id: BOE-A-2022-7191
@@ -45,7 +45,7 @@ changes:
   in_force_on: 2025-12-28
   provisions:
   - {name: Artículo 23, change: amended}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2022-7191
@@ -55,7 +55,7 @@ changes:
   in_force_on: 2024-11-07
   provisions:
   - {name: Disposición adicional segunda, change: amended}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2018-16673
@@ -73,7 +73,7 @@ changes:
   - {name: Artículo 75, change: amended}
   - {name: Artículo 77, change: amended}
   - {name: Disposición adicional vigésima tercera, change: added}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2018-16673
@@ -82,7 +82,7 @@ changes:
   published_on: 2023-02-21
   provisions:
   - {name: Artículo 24, change: amended}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2018-12257
@@ -103,7 +103,7 @@ changes:
   - {name: Artículo 2, change: amended}
   - {name: Artículo 44, change: amended}
   - {name: Disposición adicional decimoquinta, change: amended}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2018-16673
@@ -112,7 +112,7 @@ changes:
   published_on: 2020-12-30
   provisions:
   - {name: Artículo 83, change: amended}
-  requirements: {}
+  requirements: null
   recorded_on: 2026-12-24
   history: true
 - act: BOE-A-2018-12257

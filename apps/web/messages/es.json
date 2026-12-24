@@ -2442,7 +2442,7 @@
     "shortRegister": "{open, plural, one {# abierto} other {# abiertos}}, {above, plural, one {# por encima del límite} other {# por encima del límite}}; {unevaluated} sin valorar, {late, plural, one {# con la revisión vencida} other {# con la revisión vencida}}",
     "shortActions": "{open, plural, one {# abierta} other {# abiertas}}, {overdue, plural, one {# vencida} other {# vencidas}}; {closed, plural, one {# cerrada} other {# cerradas}} en el mes",
     "shortObjectives": "{on} de {total, plural, one {# en su meta} other {# en su meta}}",
-    "shortDue": "{soon, plural, one {# próximo} other {# próximos}}, {late, plural, one {# vencido} other {# vencidos}}",
+    "shortDue": "{soon, plural, one {# próximo} other {# próximos}}, {late, plural, one {# vencido} other {# vencidos}}, {undated} sin fecha",
     "sign": "Firma"
   },
   "summary": {
@@ -4045,7 +4045,7 @@
     "pending": "Cambios por revisar",
     "pendingHelp": "Lee el texto en el BOE y registra qué ha decidido tu organización.",
     "watched": "Normas vigiladas",
-    "watchedHelp": "Atesta consulta el BOE y revisa cada cambio antes de publicarlo aquí. La fecha indica hasta cuándo se ha cotejado cada norma.",
+    "watchedHelp": "Atesta consulta el BOE y una persona revisa cada cambio antes de avisarte. Los cambios anteriores a la vigilancia vienen de una copia de los datos del BOE y falta cotejarlos con él. La fecha indica hasta cuándo se ha cotejado cada norma.",
     "noActs": "Ninguno de tus marcos se apoya en una norma que Atesta vigile.",
     "act": "Norma",
     "frameworks": "Marcos",
@@ -4081,7 +4081,7 @@
     "actionIn": "Acción correctora en {framework}",
     "panelHelp": "Las normas que hay detrás de tus marcos y lo que ha cambiado en ellas.",
     "see": "Ver cambios normativos",
-    "unknownAffected": "Atesta no puede decir qué medidas afecta: tus marcos no citan esta norma medida a medida. Revísalo en el BOE.",
+    "unknownAffected": "Atesta no puede decir a qué medidas afecta. Revísalo en el BOE.",
     "elsewhereAffected": "Afecta a medidas de un marco que tu plan no incluye.",
     "provisionInForce": "desde el {date}"
   }

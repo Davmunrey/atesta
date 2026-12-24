@@ -69,7 +69,7 @@ it("offers one page to forward, with no title a person wrote", async () => {
   expect(screen.getAllByRole("heading", { level: 2 }).slice(1).map((h) => h.textContent)).toEqual(["Lo esencial", "Estado de los marcos", "Hecho en noviembre de 2026", "Riesgos, acciones y objetivos", "Firma"]);
   expect(screen.queryByText(/Política de uso aceptable/)).toBeNull();
   expect(said("Acciones correctoras").textContent).toBe("2 abiertas, 1 vencida; 0 cerradas en el mes");
-  expect(said("Lo que vence").textContent).toBe("1 próximo, 0 vencidos");
+  expect(said("Lo que vence").textContent).toBe("0 próximos, 0 vencidos, 1 sin fecha");
 });
 
 const REGISTER = { categories: [{ category: "financial", open: 2, above: 1, unevaluated: 0, review_overdue: 1 }, { category: "legal", open: 1, above: null, unevaluated: 1, review_overdue: 0 },

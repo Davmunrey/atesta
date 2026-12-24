@@ -93,7 +93,7 @@ it("is reached from the frameworks page, and stays out of it when no law is watc
   expect(container.textContent).toBe("");
 });
 
-it.each([["unknown", /no puede decir qué medidas afecta/], ["elsewhere", /un marco que tu plan no incluye/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
+it.each([["unknown", /no puede decir a qué medidas afecta/], ["elsewhere", /un marco que tu plan no incluye/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
   stubApi({ [`GET ${base}`]: [200, answer({ changes: [change({ affected, frameworks: [] })] })] });
   renderWithProviders(<LawChangesView org={org("member")} />);
   expect(await screen.findByText(words)).toBeTruthy();
