@@ -673,3 +673,150 @@ class IncidentUpdate(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+SUPPLIER_CRITICALITIES = ("low", "important", "critical")
+SUPPLIER_OUTCOMES = ("acceptable", "with_measures", "not_acceptable")
+CONTRACT_TERMS = (
+    "service_levels",
+    "responsibilities",
+    "security_requirements",
+    "incident_notice",
+    "audit_right",
+    "subcontracting",
+    "vulnerabilities",
+    "continuity",
+    "exit",
+)
+
+
+def _sql_list(values: tuple[str, ...]) -> str:
+    return ", ".join(f"'{v}'" for v in values)
+
+
+class Supplier(TenantMixin, Base):
+    """A supplier's identity (supplier-register spec); what is known of it is in its versions."""
+
+    __tablename__ = "suppliers"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def _of_supplier() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", "supplier_id"],
+        ["suppliers.organization_id", "suppliers.id"],
+        ondelete="RESTRICT",
+    )
+
+
+class SupplierVersion(TenantMixin, Base):
+    """Append-only: the latest version of a supplier is the current one."""
+
+    __tablename__ = "supplier_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_supplier(),
+        CheckConstraint("length(btrim(name)) BETWEEN 1 AND 200", name="name_length"),
+        CheckConstraint("length(btrim(service)) BETWEEN 1 AND 500", name="service_length"),
+        CheckConstraint(
+            f"criticality IN ({_sql_list(SUPPLIER_CRITICALITIES)})", name="criticality"
+        ),
+        CheckConstraint("length(data_location) <= 200", name="data_location_length"),
+        CheckConstraint("length(subcontractors) <= 1000", name="subcontractors_length"),
+        CheckConstraint("length(security_contact) <= 320", name="security_contact_length"),
+        CheckConstraint("review_months BETWEEN 1 AND 36", name="review_months"),
+        Index("ix_supplier_versions_latest", "organization_id", "supplier_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    supplier_id: Mapped[uuid.UUID]
+    name: Mapped[str] = mapped_column(Text)
+    service: Mapped[str] = mapped_column(Text)
+    criticality: Mapped[str] = mapped_column(Text)
+    cloud: Mapped[bool] = mapped_column(Boolean)
+    personal_data: Mapped[bool] = mapped_column(Boolean)
+    data_location: Mapped[str] = mapped_column(Text, server_default="")
+    subcontractors: Mapped[str] = mapped_column(Text, server_default="")
+    security_contact: Mapped[str] = mapped_column(Text, server_default="")
+    review_months: Mapped[int]
+    ended_on: Mapped[date | None] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SupplierDocument(TenantMixin, Base):
+    """A contract or a certificate. Updated once, to withdraw it."""
+
+    __tablename__ = "supplier_documents"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_supplier(),
+        CheckConstraint("kind IN ('contract', 'certificate')", name="kind"),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(scope) <= 1000", name="scope_length"),
+        CheckConstraint("length(issuer) <= 200", name="issuer_length"),
+        CheckConstraint("kind = 'certificate' OR issuer = ''", name="issuer_for_certificates"),
+        CheckConstraint(
+            "location_url IS NULL"
+            " OR (left(location_url, 8) = 'https://' AND length(location_url) <= 2000)",
+            name="location_https",
+        ),
+        CheckConstraint("expires_on IS NULL OR expires_on >= starts_on", name="dates_in_order"),
+        CheckConstraint(f"terms <@ ARRAY[{_sql_list(CONTRACT_TERMS)}]::text[]", name="terms"),
+        CheckConstraint("kind = 'contract' OR cardinality(terms) = 0", name="terms_for_contracts"),
+        CheckConstraint(
+            "(withdrawn_at IS NULL) = (withdrawn_by IS NULL)", name="withdrawn_together"
+        ),
+        Index("ix_supplier_documents_supplier", "organization_id", "supplier_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    supplier_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(Text, server_default="")
+    issuer: Mapped[str] = mapped_column(Text, server_default="")
+    location_url: Mapped[str | None] = mapped_column(Text)
+    starts_on: Mapped[date] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    terms: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=_EMPTY_ARRAY)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_by: Mapped[uuid.UUID | None]
+
+
+class SupplierReview(TenantMixin, Base):
+    """Append-only: a person's review of a supplier. Atesta never chooses the outcome (ADR-005)."""
+
+    __tablename__ = "supplier_reviews"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_supplier(),
+        CheckConstraint(f"outcome IN ({_sql_list(SUPPLIER_OUTCOMES)})", name="outcome"),
+        CheckConstraint("length(btrim(impact)) BETWEEN 1 AND 2000", name="impact_length"),
+        CheckConstraint("length(measures) <= 2000", name="measures_length"),
+        CheckConstraint(
+            "outcome = 'acceptable' OR btrim(measures) <> ''", name="measures_when_needed"
+        ),
+        Index("ix_supplier_reviews_latest", "organization_id", "supplier_id", "reviewed_on"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    supplier_id: Mapped[uuid.UUID]
+    reviewed_on: Mapped[date] = mapped_column(Date)
+    outcome: Mapped[str] = mapped_column(Text)
+    impact: Mapped[str] = mapped_column(Text)
+    measures: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

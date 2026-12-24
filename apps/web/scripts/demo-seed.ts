@@ -79,6 +79,15 @@ const inc = demo.incident;
 const incident = await call(api, "POST", `${o}/incidents`, { title: inc.title, aware_at: new Date(Date.now() - inc.hours_ago * 3_600_000).toISOString(), significant: false, personal_data: true });
 await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note", note: inc.note });
 
+const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+for (const s of demo.suppliers) {
+  const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);
+  for (const { starts_days_ago, ends_in_days, ...document } of s.documents) {
+    await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
+  }
+  if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
+}
+
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });
 if (![200, 201, 422].includes(ingest.status())) throw new Error(`ingest -> ${ingest.status()}`);

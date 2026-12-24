@@ -1,7 +1,7 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
-The same rules as Rutinas (policies and access reviews), Mi trabajo (assigned measures) and
-manual control reviews (valid_until), read once for the daily digest and the weekly summary.
+The same rules as Rutinas (policies, access reviews and suppliers), Mi trabajo (assigned
+measures) and manual control reviews (valid_until), read once for the daily digest and the weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
@@ -26,6 +26,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.scoring import active_frameworks
+from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
 
 SOON_DAYS = 7
@@ -168,12 +169,28 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
     return items
 
 
+def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=d.kind,
+            title_es=d.title,
+            title_en=None,
+            due_on=d.due_on,
+            owner_user_id=None,
+            path=f"/app/supplier?org={org}&id={d.supplier_id}",
+        )
+        for d in supplier_dues(session, org)
+        if d.kind != "supplier_unreviewed" and d.due_on is not None
+    ]
+
+
 def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         *_control_reviews(session, org),
         *_policies(session, org),
         *_access_reviews(session, org),
         *_assignments(session, org),
+        *_suppliers(session, org),
     ]
 
 

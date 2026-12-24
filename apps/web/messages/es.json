@@ -199,7 +199,11 @@
       "classified_before_aware": "La clasificación no puede ser anterior a la constancia del incidente.",
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
-      "proposal_not_found": "No encontramos esa propuesta."
+      "proposal_not_found": "No encontramos esa propuesta.",
+      "supplier_not_found": "No encontramos ese proveedor.",
+      "supplier_ended": "La relación con este proveedor ha terminado. Quita la fecha de fin para añadir documentos o revisiones.",
+      "supplier_document_not_found": "No encontramos ese contrato o certificado.",
+      "supplier_document_withdrawn": "Este documento ya estaba retirado."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -852,7 +856,12 @@
       "operator_erasure_approved": "Aprobó borrar los datos",
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
-      "agent_grant_revoked": "Revocó la autorización de un agente de IA"
+      "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "supplier_created": "Registró un proveedor",
+      "supplier_updated": "Cambió la ficha de un proveedor",
+      "supplier_document_added": "Añadió un contrato o certificado de un proveedor",
+      "supplier_document_withdrawn": "Retiró un contrato o certificado de un proveedor",
+      "supplier_reviewed": "Revisó un proveedor"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -947,7 +956,10 @@
         "training_unclosed": "Cerrar la formación «{title}» y registrar la evidencia (terminaba el {date})",
         "incident_clock": "{clock} ({framework}) del incidente «{title}»: {when}",
         "clockOverdue": "venció el {time}",
-        "clockRunning": "vence el {time}"
+        "clockRunning": "vence el {time}",
+        "supplier_unreviewed": "Registrar la primera revisión del proveedor «{title}»",
+        "supplier_review": "Revisar el proveedor «{title}» antes del {date}",
+        "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}"
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}"
@@ -1009,7 +1021,8 @@
     "connections": "Conexiones",
     "integrations": "Integraciones",
     "report": "Informe mensual",
-    "searchShort": "Buscar"
+    "searchShort": "Buscar",
+    "suppliers": "Proveedores"
   },
   "routines": {
     "access": {
@@ -1163,6 +1176,132 @@
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
       "cancel": "Cancelar"
+    },
+    "suppliers": {
+      "title": "Proveedores",
+      "intro": "De quién dependes, qué contrato o certificado lo cubre y cuándo toca revisarlo. Cada revisión queda como evidencia.",
+      "loading": "Cargando…",
+      "list": "Registro de proveedores",
+      "empty": "Aún no hay proveedores registrados.",
+      "supplier": "Proveedor",
+      "criticality": "Criticidad",
+      "documents": "Contratos y certificados",
+      "review": "Revisión",
+      "criticalities": {
+        "low": "Baja",
+        "important": "Importante",
+        "critical": "Crítica"
+      },
+      "criticalityHelp": {
+        "low": "Baja: si falla, el trabajo sigue",
+        "important": "Importante: si falla, el servicio se resiente",
+        "critical": "Crítica: si falla, un servicio esencial se detiene"
+      },
+      "inForce": "{contracts, plural, one {# contrato} other {# contratos}} y {certificates, plural, one {# certificado} other {# certificados}} en vigor",
+      "expiredCount": "{count, plural, one {# documento vencido} other {# documentos vencidos}}",
+      "ended": "Terminó el {date}",
+      "unreviewed": "Sin revisar",
+      "reviewOverdue": "Revisión vencida el {date}",
+      "reviewBy": "Revisar antes del {date}",
+      "create": "Nuevo proveedor",
+      "createHelp": "Después podrás añadir sus contratos, sus certificados y la primera revisión.",
+      "add": "Añadir proveedor",
+      "name": "Nombre del proveedor",
+      "service": "Servicio que presta",
+      "reviewMonths": "Revisar cada (meses)",
+      "choose": "Elige una opción",
+      "cloud": "Es un servicio en la nube",
+      "personalData": "Trata datos personales",
+      "dataLocation": "Dónde están los datos",
+      "securityContact": "Contacto de seguridad",
+      "subcontractors": "Subcontratistas",
+      "endedOn": "Fin de la relación",
+      "endedHelp": "Déjalo vacío mientras siga activo. Al ponerlo, el proveedor se conserva en el registro y deja de generar avisos.",
+      "profile": "Ficha",
+      "edit": "Editar la ficha",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "yes": "Sí",
+      "no": "No",
+      "reviewPeriod": "Periodo de revisión",
+      "months": "{count, plural, one {Cada mes} other {Cada # meses}}",
+      "notRecorded": "Sin registrar",
+      "documentsHelp": "Atesta no copia los documentos ni comprueba los enlaces.",
+      "noDocuments": "Aún no hay contratos ni certificados.",
+      "kinds": {
+        "contract": "Contrato",
+        "certificate": "Certificado"
+      },
+      "issuedBy": "emitido por {issuer}",
+      "since": "desde el {date}",
+      "covers": "Cláusulas registradas: {list}.",
+      "notCovered": "Sin registrar: {list}.",
+      "terms": {
+        "service_levels": "niveles de servicio",
+        "responsibilities": "responsabilidades",
+        "security_requirements": "requisitos de seguridad",
+        "incident_notice": "aviso de incidentes",
+        "audit_right": "derecho de auditoría",
+        "subcontracting": "subcontratación",
+        "vulnerabilities": "gestión de vulnerabilidades",
+        "continuity": "continuidad",
+        "exit": "salida y devolución de datos"
+      },
+      "termLabels": {
+        "service_levels": "Niveles de servicio",
+        "responsibilities": "Responsabilidades y consecuencias del incumplimiento",
+        "security_requirements": "Requisitos de seguridad",
+        "incident_notice": "Aviso de incidentes",
+        "audit_right": "Derecho de auditoría o a recibir informes",
+        "subcontracting": "Condiciones de subcontratación",
+        "vulnerabilities": "Gestión de vulnerabilidades",
+        "continuity": "Continuidad del servicio",
+        "exit": "Salida y devolución de los datos"
+      },
+      "withdrawn": "Retirado el {date}",
+      "expiredOn": "Venció el {date}",
+      "startsOnDate": "Empieza el {date}",
+      "inForceUntil": "En vigor hasta el {date}",
+      "inForceOpen": "En vigor",
+      "withdraw": "Retirar",
+      "withdrawWhich": "«{title}»",
+      "withdrawConfirm": "Se conservará como retirado y no podrás volver a activarlo. ¿Retirarlo?",
+      "addDocument": "Añadir un contrato o certificado",
+      "addDocumentHelp": "Enlaza el documento donde lo guardas. Si renueva a otro, indícalo y el anterior quedará retirado.",
+      "kind": "Tipo",
+      "documentTitle": "Nombre del documento",
+      "location": "Enlace al documento (https, opcional)",
+      "startsOn": "Fecha de inicio",
+      "expiresOn": "Fecha de fin (opcional)",
+      "issuer": "Emitido por (opcional)",
+      "replaces": "Sustituye a",
+      "replacesNone": "Ninguno",
+      "scope": "Qué cubre (opcional)",
+      "termsLegend": "Cláusulas del contrato",
+      "termsHelp": "Marca las que el contrato recoge. Las demás se mostrarán como sin registrar.",
+      "addDocumentAction": "Añadir documento",
+      "reviews": "Revisiones",
+      "reviewsHelp": "La revisión con la fecha más reciente es la vigente.",
+      "noReviews": "Aún no hay revisiones.",
+      "outcomes": {
+        "acceptable": "Aceptable",
+        "with_measures": "Aceptable con medidas",
+        "not_acceptable": "No aceptable"
+      },
+      "impactLine": "Impacto si falla: {text}",
+      "measuresLine": "Medidas acordadas: {text}",
+      "addReview": "Registrar una revisión",
+      "addReviewHelp": "El resultado lo decides tú. Queda como evidencia en el control de proveedores y nube.",
+      "reviewedOn": "Fecha de la revisión",
+      "outcome": "Resultado",
+      "impact": "Qué pasa si este proveedor falla o sufre un incidente",
+      "measures": "Medidas acordadas",
+      "measuresOptional": "Medidas acordadas (opcional)",
+      "recordReview": "Registrar la revisión",
+      "reviewRecorded": "Revisión registrada como evidencia.",
+      "history": "Historial de la ficha",
+      "recorded": "Proveedor registrado",
+      "changed": "Cambió: {fields}"
     }
   },
   "trainingLink": {
@@ -1324,7 +1463,10 @@
       "policiesUnapproved": "{count, plural, one {# política sin aprobar} other {# políticas sin aprobar}}",
       "accessReviewsOverdue": "{count, plural, one {# revisión de accesos vencida} other {# revisiones de accesos vencidas}}",
       "trainingsUnclosed": "{count, plural, one {# formación por cerrar} other {# formaciones por cerrar}}",
-      "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}"
+      "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}",
+      "suppliersDue": "{count, plural, one {# proveedor por revisar} other {# proveedores por revisar}}",
+      "suppliersUnreviewed": "{count, plural, one {# proveedor sin ninguna revisión} other {# proveedores sin ninguna revisión}}",
+      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}"
     },
     "applicability": "Declaración de aplicabilidad",
     "code": "Código",
@@ -1361,7 +1503,11 @@
     "trainingClosed": "{count, plural, one {# confirmación} other {# confirmaciones}}; cerrada el {date}",
     "incidentClosed": "constancia el {aware}; cerrado el {date}",
     "reviewCites": "{count, plural, one {Cita una evidencia: {titles}.} other {Cita # evidencias: {titles}.}}",
-    "reviewCitesNone": "La revisión no cita evidencias."
+    "reviewCitesNone": "La revisión no cita evidencias.",
+    "suppliers": "Proveedores activos",
+    "noSuppliers": "Ninguno.",
+    "supplierFacts": "criticidad: {criticality}",
+    "supplierReviewed": "revisado el {date}: {outcome}"
   },
   "portfolio": {
     "title": "Tus organizaciones",
@@ -1442,7 +1588,8 @@
       "incidents_recorded": "Incidentes registrados",
       "incidents_closed": "Incidentes cerrados",
       "deadlines_met": "Plazos de notificación cumplidos",
-      "people_joined": "Personas incorporadas"
+      "people_joined": "Personas incorporadas",
+      "suppliers_reviewed": "Proveedores revisados"
     },
     "status": "Estado de los marcos",
     "statusHelp": "Es el estado actual, no el del final del mes.",
@@ -1493,7 +1640,15 @@
       "none": "Ningún token activo: ninguna herramienta puede registrar evidencias",
       "calm": "Hay al menos un token activo."
     },
-    "needs": "{list}."
+    "needs": "{list}.",
+    "suppliers": {
+      "overdue": "{count, plural, one {# proveedor con la revisión vencida} other {# proveedores con la revisión vencida}}",
+      "expired": "{count, plural, one {# contrato o certificado vencido} other {# contratos o certificados vencidos}}",
+      "unreviewed": "{count, plural, one {# proveedor sin revisar} other {# proveedores sin revisar}}",
+      "uncovered": "{count, plural, one {# proveedor crítico sin contrato en vigor} other {# proveedores críticos sin contrato en vigor}}",
+      "calm": "Todos los proveedores están revisados y sin documentos vencidos.",
+      "calmNone": "No hay proveedores activos."
+    }
   },
   "expectedEvidence": {
     "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
@@ -1718,7 +1873,7 @@
       "list_measures_api_v1_frameworks__framework_key__measures_get": "Las medidas de un marco: código, títulos, la propuesta de aplicabilidad de Atesta, la última autoevaluación, la fecha límite y la propuesta pendiente, si la hay.",
       "read_measure_api_v1_frameworks__framework_key__measures__code__get": "Una medida con su texto oficial y su cita (fuente, sección, SHA-256 de la fuente y versión del catálogo), la evidencia que se suele pedir y los controles comunes a los que se vincula.",
       "list_gaps_api_v1_gaps_get": "Las medidas sin evaluar, no implantadas o implantadas en parte, por marco.",
-      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar y plazos de notificación de incidentes.",
+      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar, plazos de notificación de incidentes y revisiones, contratos y certificados de proveedores.",
       "list_incidents_api_v1_incidents_get": "Los incidentes abiertos con sus plazos de notificación.",
       "read_incident_api_v1_incidents__incident_id__get": "Un incidente con sus anotaciones y sus plazos de notificación.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Propone una autoevaluación de una medida, con su motivo. Queda pendiente y no cambia nada hasta que una persona la confirma en la aplicación.",
@@ -2030,7 +2185,7 @@
       },
       "due_digest": {
         "name": "Vencimientos próximos",
-        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso y medidas asignadas."
+        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores y medidas asignadas."
       },
       "weekly_summary": {
         "name": "Resumen semanal",

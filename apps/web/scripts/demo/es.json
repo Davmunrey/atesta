@@ -89,5 +89,60 @@
     "scopes": [
       "evidence:write"
     ]
-  }
+  },
+  "suppliers": [
+    {
+      "profile": {
+        "name": "Nube Ejemplo",
+        "service": "Correo y archivos en la nube",
+        "criticality": "critical",
+        "cloud": true,
+        "personal_data": true,
+        "data_location": "Unión Europea",
+        "subcontractors": "Centros de datos en Irlanda y Países Bajos",
+        "security_contact": "seguridad@nube.example.test",
+        "review_months": 12
+      },
+      "documents": [
+        {
+          "kind": "contract",
+          "title": "Contrato de servicio 2026",
+          "scope": "Correo, archivos y soporte",
+          "location_url": "https://intranet.example.test/contratos/nube.pdf",
+          "terms": [
+            "service_levels",
+            "responsibilities",
+            "security_requirements",
+            "incident_notice",
+            "exit"
+          ],
+          "starts_days_ago": 200,
+          "ends_in_days": 165
+        },
+        {
+          "kind": "certificate",
+          "title": "Certificado ENS, categoría MEDIA",
+          "issuer": "Entidad de certificación de ejemplo",
+          "starts_days_ago": 700,
+          "ends_in_days": 20
+        }
+      ],
+      "review": {
+        "outcome": "with_measures",
+        "impact": "La plantilla se queda sin correo ni archivos compartidos.",
+        "measures": "Copia semanal fuera del proveedor y contacto telefónico de emergencia."
+      }
+    },
+    {
+      "profile": {
+        "name": "Gestoría Ejemplo",
+        "service": "Nóminas y contabilidad",
+        "criticality": "important",
+        "cloud": false,
+        "personal_data": true,
+        "review_months": 12
+      },
+      "documents": []
+    }
+  ]
 }
