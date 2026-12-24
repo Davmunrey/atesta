@@ -1,8 +1,12 @@
 name: ci
 
 on:
+  # The ruleset requires an up-to-date branch, so a merge holds the files its pull request tested
+  # and only fills GitHub's queue (#614). It runs again when it changes what the caches are made
+  # from: pull requests read the caches of main, never each other's.
   push:
     branches: [main]
+    paths: [uv.lock, pnpm-lock.yaml, '.github/workflows/**']
   pull_request:
   # Weekly, so an advisory or a stale pin surfaces on a quiet week; a failure lands on main.
   schedule:
@@ -257,7 +261,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 2 # a pull request's merge commit and its parent on main
       # Every input is pinned, so a pull request that changes none of them would rebuild the same
-      # image. Runs on main, the weekly run and manual runs always build it (#590).
+      # image. Every other run builds it: weekly, manual, and on main (#590).
       - name: Does this change reach the scanner image?
         id: reach
         env:

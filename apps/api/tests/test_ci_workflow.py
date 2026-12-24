@@ -277,6 +277,20 @@ def test_ci_also_runs_weekly_and_on_demand() -> None:
     assert triggers["schedule"][0]["cron"]
 
 
+def test_a_merge_repeats_ci_only_to_refill_the_caches() -> None:
+    """The pull request tested the same files, because the ruleset wants an up-to-date branch
+    (#614). Without that rule, every merge would have to run again."""
+    triggers = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())[True]
+    assert triggers["push"] == {
+        "branches": ["main"],
+        "paths": ["uv.lock", "pnpm-lock.yaml", ".github/workflows/**"],
+    }
+    assert triggers["pull_request"] is None  # every pull request, whatever it changes
+    rules = {r["type"]: r.get("parameters", {}) for r in json.loads(RULESET.read_text())["rules"]}
+    assert rules["required_status_checks"]["strict_required_status_checks_policy"] is True
+    assert "push" not in yaml.safe_load((WORKFLOWS / "scorecard.yml").read_text())[True]
+
+
 def test_pull_request_only_work_stays_off_other_runs() -> None:
     jobs = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]
     assert jobs["changes"]["if"] == "github.event_name == 'pull_request'"
