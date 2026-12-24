@@ -40,15 +40,13 @@ This pack cannot be scored, including when development draft visibility is enabl
 - **Source of the list:** the Publications Office SPARQL endpoint (`https://publications.europa.eu/webapi/rdf/sparql`, `cdm:resource_legal_corrects_resource_legal`) lists four corrigenda, `32024R2690R(01)` to `R(04)`.
 - **Languages:** they cover Polish (R(01)), Swedish (R(02)) and Dutch (R(03), R(04)). None covers Spanish or English, so the imported texts are unaffected.
 
-## Candidate mappings
+## Candidate mappings (draft3)
 
-- **162 candidate mappings,** one per requirement, to the documentary guide of the requirement's Annex section. For example:
-  - 1 and 7 → `ctl.security_governance`;
-  - 2 and Article 2 → `ctl.risk_analysis`;
-  - 3 → `ctl.incident_response`;
-  - 11 → `ctl.access_review`;
-  - 13 → `ctl.physical_security`.
-- **No automated control is mapped yet.** The scanner's controls can be added point by point once a reviewer agrees on them.
+- **298 candidate mappings** for the 162 requirements, chosen by the subject of each point and not by its section. For example:
+  - 3.2 (monitoring and logging) → `ctl.threat_monitoring` and `ctl.activity_logging_review`;
+  - 6.7 and 6.8 (network security, segmentation) → `ctl.security_architecture`;
+  - 11.7 (multi-factor authentication) → `ctl.authentication_review` and the MFA checks.
+- **Automated controls are mapped where the text names what they observe.** They are partial: every requirement keeps a documentary control.
 - **No reviewer identity is invented;** every `reviewed_by` is null. Mappings are preparation aids, not equivalence claims.
 
 ## Incident criteria (draft2)
