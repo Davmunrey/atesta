@@ -100,6 +100,7 @@ class Words:
         self.numbers = {name: i for i, names in enumerate(dates["numbers"], 1) for name in names}
         self.laws = _pattern(dates["laws"])
         self.not_period = _pattern(dates["not_period"])
+        self.not_expires = _pattern(dates["not_expires"])
         self.not_after = {k: _pattern(v) for k, v in dates["not_after"].items()}
         self.table_heads = _pattern(dates["table_heads"])
         self.dates = _date_patterns("|".join(sorted(self.months, key=len, reverse=True)))
@@ -152,6 +153,7 @@ class Words:
             for k in ("certificate", "contract")
         }
         self.not_durations = _pattern(contract["not_durations"])
+        self.contract_names = _pattern(contract["names"])
         self.indefinite = _pattern(contract["indefinite"])
         self.scope_verbs = _pattern(contract["scope_verbs"])
         self.terms = {k: tuple(_pattern(s) for s in v) for k, v in raw["terms"].items()}
@@ -162,10 +164,11 @@ class Words:
         # "Revisión: 15 de mayo" and "Revisión: 12 meses" are a day and a period, not versions.
         after = "|".join([*sorted(self.months, key=len, reverse=True), units])
         after = re.sub(r"\?P<[ym]>", "?:", after)
-        self.no_version = _pattern(rf" ?(?:de |of )?(?:{after})\b")
+        self.no_version = _pattern(rf"[^\S\n]*(?:de |of )?(?:{after})\b")
         self.approvers = labels("policy", "approver_labels")
         self.approver_ends = _pattern(policy["approver_ends"])
         self.approved = labels("policy", "approved_labels")
+        self.not_approved = _pattern(policy["not_approved"])
         self.date_labels = labels("policy", "date_labels")
 
 
@@ -302,7 +305,8 @@ class _Dates:
         if i == len(on) or on[i].start - at > reach:
             return None
         found = on[i]
-        if other.search(page.folded, at, found.start):
+        between = re.sub(r"\([^()]*\)", " ", page.folded[at : found.start])
+        if other.search(between):
             return None
         breaks = page.folded[at : found.start].count("\n")
         if breaks:  # a line of several dates belongs to a line of several headings: _in_table
@@ -380,6 +384,13 @@ def _period(pages: Sequence[_Page], dates: _Dates) -> tuple[list[Candidate], lis
     return starts, ends
 
 
+def _an_aside(before: str, after: str) -> bool:
+    """Whether a label is only part of a parenthesis: "Expiry date (3 years from issue): ...\""""
+    opened = before.rfind("(")
+    inside = opened > before.rfind(")") and before[opened + 1 :].strip() != ""
+    return inside and ")" in after
+
+
 def _labelled_date(
     pages: Sequence[_Page],
     dates: _Dates,
@@ -403,6 +414,8 @@ def _labelled_date(
                     if hit is None or (id(page), hit.start) in taken:
                         continue
                     if refuse and refuse.search(page.folded[m.start() : hit.start]):
+                        continue
+                    if _an_aside(page.folded[line : m.start()], page.folded[m.end() : hit.start]):
                         continue
                     taken.add((id(page), hit.start))
                     found += _from_date(page, hit, m.start())
@@ -450,9 +463,11 @@ def same_company(one: str, other: str) -> bool:
 
 def _company(page: _Page, m: re.Match[str], words: Words) -> _Company | None:
     start, name = m.start(1), m[0]
-    lead = words.lead_ins.match(fold(name))
-    if lead:
-        start, name = start + lead.end(), name[lead.end() :]
+    line = max(page.folded.rfind("\n", 0, start) + 1, start - 90)
+    lead = words.lead_ins.match(page.folded[line : m.end()])
+    if lead and line + lead.end() > start:
+        name = name[line + lead.end() - start :]
+        start = line + lead.end()
     while " " in name:
         first, rest = name.split(" ", 1)
         if fold(first).strip(".") not in words.openers:
@@ -724,13 +739,22 @@ def _term(
     )
     starts = _settle([*labelled, *first])
     until = _labelled_date(
-        pages, dates, words.expires[kind], words.not_period, words.not_after["expires"]
+        pages, dates, words.expires[kind], words.not_expires, words.not_after["expires"]
     )
     opening = {c.value for c in first}  # "Validity: 1 March 2025 to 28 February 2028"
     ends = _settle([*(c for c in until if c.value not in opening), *last])
     if ends == Finding():
         ends = _duration(pages, words.durations[kind], words, starts, open_ended=kind == "contract")
     return starts, ends
+
+
+def _of_something_else(before: str, period: str, words: Words) -> bool:
+    """Whether the period is that of a warranty, a notice... and not the contract's."""
+    _, colon, said = period.rpartition(":")
+    if colon and words.contract_names.search(said):  # "Duración y prórroga: el contrato ..."
+        before, period = "", said
+    text = words.contract_names.sub(" ", before.rpartition(":")[2] + period)
+    return bool(words.not_durations.search(text))
 
 
 def _duration(
@@ -747,7 +771,7 @@ def _duration(
         for pattern in durations:
             for m in pattern.finditer(page.folded):
                 sentence = re.split(r"[.;\n]", page.folded[max(0, m.start() - 200) : m.start()])[-1]
-                if words.not_durations.search(sentence + m[0]):
+                if _of_something_else(sentence, m[0], words):
                     continue
                 said = m["p"] or m["n"]
                 count = int(said) if said.isdigit() else words.numbers[said]
@@ -812,14 +836,17 @@ def _version(pages: Sequence[_Page], words: Words, dates: _Dates) -> Finding:
     rows = []
     for start, line, folded in _first_lines(page, 200):
         row = re.match(rf"{_VERSION}\s", folded)
-        if row is None or start < heading or words.no_version.match(folded, row.end(1)):
+        if row is None or ("." not in row[1] and words.no_version.match(folded, row.end(1))):
             continue
         on = dates.between(page, start, start + len(line))
         if on and on[0].start > start:
             key = tuple(int(n) for n in row[1].split("."))
-            rows.append((key, Candidate(row[1], page.number, page.quote(start, start + 1))))
+            version = Candidate(row[1], page.number, page.quote(start, start + 1))
+            rows.append((start, key, version))
+    if len(rows) < 2:  # alone and under no heading, it may be the number of a section
+        rows = [row for row in rows if row[0] > heading]
     if labelled or rows:  # of a table of changes, only the last version may be the current one
-        return _settle([*labelled, *([max(rows, key=lambda r: r[0])[1]] if rows else [])])
+        return _settle([*labelled, *([max(rows, key=lambda r: r[1])[2]] if rows else [])])
     alone = re.search(rf"^v\.?\s?{_VERSION[4:]}", page.folded, re.M)
     if alone:
         return Finding(Candidate(alone[1], page.number, page.quote(alone.start(), alone.end())))
@@ -832,9 +859,11 @@ def _other_number(
     """Whether the number after "revisión" is part of a date or a period."""
     line = page.folded[page.folded.rfind("\n", 0, start) + 1 : start]
     at = value.start(1)
+    # "Versión 2.0 Enero 2026" is a version and its month; "Revisión: 15 de mayo" is a day.
+    plain = "." not in value[1] and not page.folded.startswith(("version", "edicion"), start)
     return bool(
         words.not_versions.search(line)
-        or words.no_version.match(page.folded, value.end())
+        or (plain and words.no_version.match(page.folded, value.end()))
         or any(d.start <= at < d.end for d in dates.between(page, start, at + 1))
     )
 
@@ -862,7 +891,9 @@ def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
                     approved += _from_date(page, near, near.start)
         if approvers:
             break
-    labelled = _labelled_date(pages, dates, tuple((p,) for p in words.approved), other, other)
+    labelled = _labelled_date(
+        pages, dates, tuple((p,) for p in words.approved), words.not_approved, other
+    )
     # The newest first, so that the one in force is among the options of a long history.
     history = sorted(labelled or approved, key=lambda c: c.value, reverse=True)
     return Reading(

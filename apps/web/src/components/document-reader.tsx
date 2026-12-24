@@ -173,9 +173,9 @@ function SupplierDocumentForm({ org, seen, kind, chosenId, onDone }: {
   const chosen = active.find((x) => x.id === supplier);
   const other = chosenId && seen.supplier && seen.supplier.id !== chosenId && supplier === chosenId;
   const pick = (c: Candidate) => {
-    const known = active.find((x) => plain(x.name) === plain(c.value));
+    const known = seen.party_suppliers[c.value]?.id ?? chosenId;
     setNamed(c);
-    setSupplier(known?.id ?? "");
+    setSupplier(known ?? "");
     setAdding(!known);
   };
   return <>
@@ -192,13 +192,14 @@ function SupplierDocumentForm({ org, seen, kind, chosenId, onDone }: {
             <option value="" disabled>{s("choose")}</option>
             {active.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select></span> : null}
-        {!adding ? <div><button type="button" className="dashboard-button" onClick={() => { setSupplier(""); setAdding(true); }}>{t("newSupplier")}</button></div> : null}
+        {!adding ? <div><button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{t("newSupplier")}</button></div> : null}
       </div>
-      {!chosen && adding ? <SupplierForm key={party?.value} initialName={party?.value} pending={create.isPending} error={create.error} submitLabel={s("add")}
+      {adding ? <SupplierForm key={party?.value} initialName={party?.value} pending={create.isPending} error={create.error} submitLabel={s("add")}
         onSubmit={(body) => create.mutate(body, { onSuccess: (made) => { setSupplier(made.id); setAdding(false); } })}
         cancel={<button type="button" className="dashboard-button" onClick={() => { create.reset(); setAdding(false); }}>{s("cancel")}</button>} /> : null}
     </Panel>
-    {chosen ? <DocumentForm orgId={orgId} supplierId={chosen.id} supplierName={chosen.name} seen={seen} kind={kind} onDone={onDone} /> : null}
+    {/* Hidden and not removed, so that a cancelled new supplier loses no correction. */}
+    {chosen ? <div hidden={adding}><DocumentForm orgId={orgId} supplierId={chosen.id} supplierName={chosen.name} seen={seen} kind={kind} onDone={onDone} /></div> : null}
   </>;
 }
 

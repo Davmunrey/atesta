@@ -2599,6 +2599,47 @@
         "title": "CampaignOut",
         "type": "object"
       },
+      "Candidate": {
+        "properties": {
+          "basis": {
+            "enum": [
+              "stated",
+              "calculated"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "maxLength": 200,
+            "title": "Quote",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 400,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "page",
+          "quote",
+          "basis"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
       "Category": {
         "enum": [
           "legal",
@@ -5072,6 +5113,98 @@
         ],
         "type": "string"
       },
+      "DocumentReadingOut": {
+        "properties": {
+          "control": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingControl"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fields": {
+            "$ref": "#/components/schemas/ReadingFields"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "certificate",
+                  "contract",
+                  "policy"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "ours": {
+            "title": "Ours",
+            "type": "boolean"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "pages_read": {
+            "title": "Pages Read",
+            "type": "integer"
+          },
+          "party_suppliers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReadingSupplier"
+            },
+            "title": "Party Suppliers",
+            "type": "object"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "supplier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingSupplier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingTerm"
+            },
+            "title": "Terms",
+            "type": "array"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "fields",
+          "terms",
+          "supplier",
+          "party_suppliers",
+          "ours",
+          "control",
+          "pages",
+          "pages_read",
+          "truncated",
+          "sha256"
+        ],
+        "title": "DocumentReadingOut",
+        "type": "object"
+      },
       "Done": {
         "properties": {
           "access_reviews_closed": {
@@ -6449,6 +6582,35 @@
           "extensions"
         ],
         "title": "FileUploads",
+        "type": "object"
+      },
+      "Finding": {
+        "description": "One value, or several that a person tells apart, or nothing.",
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "maxItems": 5,
+            "title": "Options",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Candidate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "value",
+          "options"
+        ],
+        "title": "Finding",
         "type": "object"
       },
       "FindingOut": {
@@ -10984,6 +11146,139 @@
           "impact"
         ],
         "title": "RatingOut",
+        "type": "object"
+      },
+      "ReadingControl": {
+        "description": "The common control where the register it belongs to leaves its evidence.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en"
+        ],
+        "title": "ReadingControl",
+        "type": "object"
+      },
+      "ReadingFields": {
+        "description": "What a kind of document does not have stays empty.",
+        "properties": {
+          "approved_on": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "approver": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "expires_on": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "party": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "starts_on": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "title": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          },
+          "version": {
+            "$ref": "#/components/schemas/Finding",
+            "default": {
+              "options": []
+            }
+          }
+        },
+        "title": "ReadingFields",
+        "type": "object"
+      },
+      "ReadingSupplier": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ReadingSupplier",
+        "type": "object"
+      },
+      "ReadingTerm": {
+        "properties": {
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "quote": {
+            "title": "Quote",
+            "type": "string"
+          },
+          "term": {
+            "$ref": "#/components/schemas/Term"
+          }
+        },
+        "required": [
+          "term",
+          "page",
+          "quote"
+        ],
+        "title": "ReadingTerm",
         "type": "object"
       },
       "RecordedApproval": {
@@ -18317,6 +18612,82 @@
           }
         ],
         "summary": "Record Review",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/document-readings": {
+      "post": {
+        "description": "Propose what a certificate, a contract or a policy says. Records nothing in a register.",
+        "operationId": "read_api_v1_orgs__org_id__document_readings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "certificate",
+                      "contract",
+                      "policy"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReadingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read",
         "tags": [
           "compliance"
         ]

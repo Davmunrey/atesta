@@ -200,6 +200,10 @@ def test_only_the_duration_of_the_contract_gives_its_end(clause: str) -> None:
         ("Valid from Valid until\n01 March 2025 28 February 2028", "2025-03-01", "2028-02-28"),
         ("Emisión Caducidad\n13/03/2025 13/03/2027", "2025-03-13", "2027-03-13"),
         ("Fecha de emisión Fecha de caducidad\n13/03/2025 13/03/2027", "2025-03-13", "2027-03-13"),
+        ("Date issued Date expires\n01 March 2025 28 February 2028", "2025-03-01", "2028-02-28"),
+        ("Expiry date (3 years from issue): 13 March 2027", None, "2027-03-13"),
+        ("Válido hasta (3 años desde la emisión): 13/03/2027", None, "2027-03-13"),
+        ("Complies with Regulation (EU) 2016/679, issued on 27 April 2016", None, None),
     ],
 )
 def test_each_date_of_a_certificate_belongs_to_its_own_label(
@@ -218,6 +222,14 @@ def test_each_date_of_a_certificate_belongs_to_its_own_label(
         ("Versión: 2.1\nPróxima revisión: 15 de mayo de 2027", "2.1", None),
         ("Versión: 2.1\nRevisión: 12 meses", "2.1", None),
         ("Versión 2.1\n12 de marzo de 2024\nAprobada por: Comité", "2.1", None),
+        ("Versión 2.0 Enero 2026", "2.0", None),
+        ("Versión 2.1\nMayo 2025", "2.1", None),
+        ("Última versión: 3.0", "3.0", None),
+        ("N.º Fecha Motivo\n1.0 10/01/2024 Primera\n2.0 12/01/2025 Segunda", "2.0", None),
+        ("Sustituye a la anterior y fue aprobada el 12/03/2024.", None, "2024-03-12"),
+        ("Esta política deroga la aprobada el 12/03/2024.", None, None),
+        ("Versión vigente, aprobada el 12/03/2024", None, "2024-03-12"),
+        ("Effective date: 1 May 2024 Approval date: 12 March 2024", None, "2024-03-12"),
         ("Versión 2.1\n5 Aprobada el 12/03/2024 por Ana Ruiz", "2.1", "2024-03-12"),
         ("Rev. 3\nAprobada por Ana Ruiz el 12/03/2024. Próxima revisión: 2025", "3", "2024-03-12"),
     ],
@@ -243,8 +255,13 @@ def test_the_words_before_a_name_are_cut_only_when_they_are_not_part_of_it() -> 
 
     name = "Tecnologías de la Información de Aragón S.L."
     assert holder(f"Empresa certificada: {name}") == name
-    system = "Sistema de Gestión de Seguridad de la Información de"
-    assert holder(f"Certifica que el {system} Nube Clara S.L. cumple la norma") == "Nube Clara S.L."
+    for system in (
+        "Sistema de Gestión de Seguridad de la Información",
+        "Sistema de Gestión de la Calidad y Seguridad de la Información",
+        "Sistema de Seguridad de la Información",
+    ):
+        said_so = f"Certifica que el {system} de Nube Clara S.L. cumple la norma"
+        assert holder(said_so) == "Nube Clara S.L."
 
 
 @pytest.mark.parametrize(
@@ -269,6 +286,19 @@ def test_the_supplier_is_told_apart_from_us_and_from_the_customer(
 ) -> None:
     party = said("# SERVICE AGREEMENT\n" + text, us=us).fields["party"]
     assert (value(party), offered(party)) == (supplier, set())
+
+
+@pytest.mark.parametrize(
+    "clause, end",
+    [
+        ("El contrato de soporte tendrá una duración de 2 años.", "2028-01-14"),
+        ("Duración y prórroga: el contrato tendrá una duración de un año.", "2027-01-14"),
+        ("Tras el periodo de prueba, el contrato estará vigente hasta el 31/12/2027", "2027-12-31"),
+        ("Precio garantizado hasta el 31/12/2026", None),
+    ],
+)
+def test_the_end_of_the_contract_is_found_among_other_periods(clause: str, end: str | None) -> None:
+    assert value(said(CONTRACT + clause).fields["expires_on"]) == end
 
 
 def test_two_versions_or_approvers_of_a_policy_are_left_for_the_person() -> None:

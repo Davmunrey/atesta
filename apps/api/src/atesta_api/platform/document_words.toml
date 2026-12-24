@@ -21,7 +21,7 @@ months = [
 ]
 # A date after one of these is the date of a law, not of the document, unless the sentence goes on
 # to say how long the document is valid.
-laws = '''\b(real decreto|r\.? ?d\.?|ley|reglamento|directiva|decision \(|decision de ejecucion|orden (ministerial|[a-z]{2,4}/)|boe|regulation|directive|act)(?!\w)(?:(?!\b(valid|validez|caduc|expir|emitid|expedid|issued|hasta|until))[^.;\n]){0,60}\Z'''
+laws = '''\b(real decreto|r\.? ?d\.?|ley|reglamento|directiva|decision \(|decision de ejecucion|orden (ministerial|[a-z]{2,4}/)|boe|regulation|directive|act)(?!\w)(?:(?!\b(valid[oa]? (desde|from)|con validez|caduc|expir|hasta|until))[^.;\n]){0,60}\Z'''
 numbers = [
   ["un", "uno", "una", "one"], ["dos", "two"], ["tres", "three"], ["cuatro", "four"], ["cinco", "five"], ["seis", "six"],
   ["siete", "seven"], ["ocho", "eight"], ["nueve", "nine"], ["diez", "ten"], ["once", "eleven"], ["doce", "twelve"],
@@ -29,8 +29,10 @@ numbers = [
 years = '''(anos?|years?|anualidad(es)?)'''
 months_unit = '''(meses|mes|months?)'''
 
+# The same before "until", in its own clause and with no contract in between.
+not_expires = '''\b(precios?|promocion(al)?|oferta|descuento|tarifas?|cuotas?|prueba|price|pricing|fees?|discount|promotion(al)?|offer|trial)\b(?:(?!\b(contrato|acuerdo|agreement|contract)\b)[^.;,\n]){0,60}\Z'''
 # The heading of a column of dates.
-table_heads = '''\b(fecha|date)( (de |of |del )?(la |the )?(emision|expedicion|concesion|renovacion|certificacion|inicio|fin|alta|efectos?|firma|caducidad|vencimiento|expiracion|validez|aprobacion|revision|issue|expiry|expiration|approval|review))?\b|\b(emision|expedicion|caducidad|vencimiento|expiracion|inicio|fin)\b|\b(issued?|start|end|effective|expiry|expiration|expires|review|approval)( date| on| from)?\b|\b(valid[oa]?|vigente|validez|vigencia)( (from|until|to|through|desde|hasta))?\b'''
+table_heads = '''\b(fecha|date)( (de |of |del )?(la |the )?(primera |ultima |proxima |first |last |next )?(emision|issued|expires|approved|expedicion|concesion|renovacion|certificacion|inicio|fin|alta|efectos?|firma|caducidad|vencimiento|expiracion|validez|aprobacion|revision|issue|expiry|expiration|approval|review))?\b|\b(emision|expedicion|caducidad|vencimiento|expiracion|inicio|fin)\b|\b(issued?|start|end|effective|expiry|expiration|expires|review|approval)( date| on| from)?\b|\b(valid[oa]?|vigente|validez|vigencia)( (from|until|to|through|desde|hasta))?\b'''
 
 # A period after one of these is that of a price or an offer, not the document's.
 not_period = '''\b(precios?|promocion(al)?|oferta|descuento|tarifas?|cuotas?|factura(cion)?|prueba|price|pricing|fees?|discount|promotion(al)?|offer|trial|invoices?)\b[^.;\n]{0,60}\Z'''
@@ -46,7 +48,7 @@ approved = '''\b((proxima|next|fecha de( la)?) (revision|review|actualizacion)|r
 suffixes = '''(?:S\. ?L\. ?U\.?|S\. ?L\. ?P\.?|S\. ?A\. ?U\.?|S\. ?L\. ?L\.?|S\. ?L\.?|S\. ?A\.?|S\. ?C\. ?P\.?|S\. ?C\.?|S\. ?Coop\.?|SLU|SAU|SLP|SLL|SL|SA|SARL|SAS|S\.A\.S\.|S\.p\.A\.|S\.r\.l\.|Ltd\.?|Limited|LLC|LLP|Inc\.?|Corp\.?|Corporation|GmbH|AG|SE|PLC|plc|B\.V\.|BV|N\.V\.|Oy|AB|ApS|Lda\.?|Pty Ltd\.?)'''
 joiners = ["de", "del", "la", "las", "los", "el", "y", "e", "i", "and", "of", "for", "the", "&", "-", "+"]
 # What the company has certified, written in capitals before its name.
-lead_ins = '''^.*\b(management systems?|sistemas? de gestion( de (la )?(seguridad|calidad|continuidad|privacidad|servicios)( de la informacion| de negocio| del negocio)?)?) (of|de) '''
+lead_ins = '''^.*\b(management systems?|sistemas? de gestion|sistemas? de seguridad de la informacion)(( de| y| e|,)( la)? (seguridad|calidad|continuidad|privacidad|servicios|medio ?ambiente|gestion ambiental)( de la informacion| de negocio| del negocio)?)* (of|de) '''
 # Words that open a sentence before a name and are not part of it.
 openers = ["que", "entre", "el", "la", "los", "las", "y", "e", "a", "de", "con", "por", "between", "and", "the", "to", "by", "this", "from", "entidad", "empresa", "organizacion", "organization", "company", "body", "cliente", "proveedor", "titular", "fecha", "reunidos", "partes", "operador", "vendor", "contractor", "prestador", "suministrador", "certificador", "vendedor", "seller", "comprador", "buyer", "por", "service", "supplier", "provider", "client", "customer"]
 
@@ -124,7 +126,7 @@ starts = [
 # Labels that contain one of the above and mean another date.
 not_starts = '''(primera|inicial|first|original|initial|initially|auditoria|audit|registration|informe|modificacion|modified)[^\n]{0,30}$|\b(expiry|expiration|end|review|renewal|next)\s*$'''
 expires = [
-  ['''(valid[oa]|vigente|vigencia|en vigor|validez)[^\n.;]{0,40}? hasta( el)?''', '''valid (until|to|through)''', '''(fecha de )?(caducidad|expiracion|vencimiento)''', '''(fecha|fin) de (la )?validez''', '''(caduca|expira|vence)( el)?''', '''validity''', '''(certificate )?(expiry|expiration)( date)?''', '''expires( on)?''', '''hasta( el)?''', '''until'''],
+  ['''(valid[oa]|vigente|vigencia|en vigor|validez)[^\n.;]{0,40}? hasta( el)?''', '''valid (until|to|through)''', '''(fecha de )?(caducidad|expiracion|vencimiento)''', '''(fecha|fin) de (la )?validez''', '''(caduca|expira|vence)( el)?''', '''validity''', '''(certificate )?(expiry|expiration)( date)?''', '''date (of )?(expires|expiry|expiration)''', '''expires( on)?''', '''hasta( el)?''', '''until'''],
 ]
 
 # "This certificate is valid for two years"
@@ -148,6 +150,8 @@ expires = [
 ]
 # "a term of three (3) years"; N is a figure or a word.
 durations = ['''\b(duracion|vigencia|prorroga inicial)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(plazo|periodo) (inicial|contractual|contratado|de (vigencia|duracion|contratacion))\b[^.;]{0,50}?\bN (Y|M)\b''', '''^[\W\d]{0,12}(plazo|periodo|term|duration)( ?: ?| )N (Y|M)$''', '''\b(initial|subscription|service|contract|agreement) (term|period)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(term|duration) of (this|the) (agreement|contract)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(agreement|contract)\b[^.;]{0,100}?\b(for|lasts|has) (a |an )?((initial )?(term|period|duration) of )?N (Y|M)\b''', '''\b(contrato|acuerdo|convenio)\b[^.;]{0,60}?\b(por|durante|tendra|tiene) (un )?(plazo |periodo )?(inicial )?(de )?N (Y|M)\b''']
+# Its own name, which may hold one of the words below: "contrato de soporte".
+names = '''\b((contrato|acuerdo|convenio)( de [a-z]+)?|([a-z]+ )?(agreement|contract))\b'''
 # In the same sentence: a period of something else than the contract, or once it has ended.
 not_durations = '''\b(garantias?|garantiza|warrant(y|ies|s)|confidencial(idad)?|confidential(ity)?|secreto|secrecy|conserva(cion|ra|ran|r)|retention|retain(s|ed)?|preaviso|notice|prueba|trial|pago|pagos|payments?|formacion|training|sesion|incidencias?|corte|parada|soporte|support(s|ed)?|renovar[a-z]*|renovacion|renew(s|ed|al|able)?|terminacion|terminado|finalizad[oa]|resolucion|terminat(ion|es|ed)|expiry|expiration|surviv(e|es|al)|(se )?prorroga(ra|ble|do)?s?(?! inicial))\b'''
 # A contract with no end: nothing is calculated.
@@ -172,8 +176,10 @@ after = '''[^.;\n]{0,20}?\b(no (aplican?|procede)|no se (incluyen?|contemplan?|e
 
 [policy]
 version_labels = ['''(numero de )?version''', '''edicion''', '''(revision|rev\.)''']
+# Just before "approved": the policy that this one replaces.
+not_approved = '''\b(deroga|sustituye|anula|reemplaza|supersedes|replaces)( a)?( la| the)?( one| politica| policy| version)?( anterior| previous)?( version| policy)?,?\s*\Z'''
 # Before "revision", in the same line: that of the calendar, not of the text.
-not_versions = '''\b(proxima|siguiente|next|ultima|last|fecha( de)?( la)?|periodo de|frecuencia de|plazo de)\s*\Z'''
+not_versions = '''\b(proxima|siguiente|next|fecha( de)?( la)?|periodo de|frecuencia de|plazo de)\s*\Z'''
 approver_labels = ['''visto bueno (de|del)( la| el)?''', '''vo ?bo (de|del)( la| el)?''', '''(aprobad[oa]|autorizad[oa]) por( el| la| los)?''', '''approved by( the)?''', '''approver''', '''aprobacion''', '''(aprobad[oa]|approved)[^\n]{0,60}? (por|by)( la| el| the)?''', '''(fue|ha sido) aprobad[oa] por( el| la)?''', '''aprobad[oa]''', '''approved''']
 approver_ends = '''(:| en (su|la) (reunion|sesion)| el \d| el dia| con fecha| de fecha| en fecha| on \d| on [a-z]+ \d| at its|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}| fecha\b| date\b| firma\b|[|;.]( |$))'''
 approved_labels = ['''fecha de (aprobacion|autorizacion)''', '''(approved on|approval date|date of approval|date approved)''', '''(aprobad[oa]|approved)[^\n]{0,140}?( el( dia)?| de| on|,)''']

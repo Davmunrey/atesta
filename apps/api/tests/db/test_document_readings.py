@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 from atesta_api.modules.compliance import document_readings
-from document_samples import pdf, samples
+from document_samples import docx, pdf, samples
 from fastapi.testclient import TestClient
 from httpx import Response
 from sqlalchemy import Engine, text
@@ -97,6 +97,22 @@ def test_two_suppliers_that_fit_are_left_for_the_person(
     assert body(send(client, org, owner))["supplier"] is None
     whole = add(client, org, owner, name="Nube Clara Hosting")  # the whole name leaves no doubt
     assert body(send(client, org, owner))["supplier"]["id"] == whole["id"]
+
+
+def test_each_company_a_contract_may_mean_is_matched_and_none_is_preselected(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    norte = add(client, org, owner, name="Papeles Norte")
+    words = "# Contrato de servicios\nEntre Papeles Norte, S.L. y Acme Sur, S.L. se acuerda esto."
+    data = docx({"id": "x", "layout": "docx", "pages": [words]})
+    path = f"/api/v1/orgs/{org}/document-readings"
+    seen = body(client.post(path, headers=auth(owner), files={"file": ("x.docx", data)}))
+    assert seen["supplier"] is None
+    assert {k: v["id"] for k, v in seen["party_suppliers"].items()} == {
+        "Papeles Norte, S.L.": norte["id"]
+    }
 
 
 def test_members_read_and_auditors_do_not(client: TestClient, superuser: Engine) -> None:

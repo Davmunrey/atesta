@@ -88,6 +88,7 @@ class DocumentReadingOut(BaseModel):
     fields: ReadingFields
     terms: list[ReadingTerm]
     supplier: ReadingSupplier | None  # already in the register, by its name
+    party_suppliers: dict[str, ReadingSupplier]  # by the name the document gives
     ours: bool  # a certificate of the organization itself
     control: ReadingControl | None
     pages: int  # 0 for a Word file, which has no pages of its own
@@ -96,10 +97,12 @@ class DocumentReadingOut(BaseModel):
     sha256: str
 
 
-def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> ReadingSupplier | None:
-    """The one registered supplier that the document names, whatever its legal form."""
+def _known_suppliers(
+    session: Session, org: uuid.UUID, party: Finding
+) -> dict[str, ReadingSupplier]:
+    """For each company that the document may mean, the one registered supplier with that name,
+    whatever its legal form."""
     named = [party.value] if party.value else party.options
-    keys = [company_key(c.value) for c in named]
     current = session.execute(
         select(SupplierVersion.supplier_id, SupplierVersion.name, SupplierVersion.ended_on)
         .where(SupplierVersion.organization_id == org)
@@ -111,10 +114,14 @@ def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> Reading
         )
     )
     active = [(company_key(name), id_, name) for id_, name, ended_on in current if ended_on is None]
-    # The whole name first: "Nube Clara" says nothing when "Nube Clara Hosting" is there too.
-    exact = [s for s in active if s[0] in keys]
-    found = exact or [s for s in active if any(same_company(s[0], key) for key in keys)]
-    return ReadingSupplier(id=found[0][1], name=found[0][2]) if len(found) == 1 else None
+    out = {}
+    for company in named:
+        key = company_key(company.value)
+        # The whole name first: "Nube Clara" says nothing when "Nube Clara Hosting" is there too.
+        found = [s for s in active if s[0] == key] or [s for s in active if same_company(s[0], key)]
+        if len(found) == 1:
+            out[company.value] = ReadingSupplier(id=found[0][1], name=found[0][2])
+    return out
 
 
 def _control(session: Session, kind: Kind | None) -> ReadingControl | None:
@@ -198,14 +205,15 @@ def _read(
         actor_user_id=member.user_id,
         metadata={"kind": reading.kind or "unknown", "size_bytes": len(data)},
     )
-    supplier = None
+    known: dict[str, ReadingSupplier] = {}
     if reading.kind in ("certificate", "contract"):
-        supplier = _known_supplier(session, org, fields.party)
+        known = _known_suppliers(session, org, fields.party)
     return DocumentReadingOut(
         kind=reading.kind,
         fields=fields,
         terms=[ReadingTerm.model_validate(t.model_dump()) for t in reading.terms],
-        supplier=supplier,
+        supplier=known.get(fields.party.value.value) if fields.party.value else None,
+        party_suppliers=known,
         ours=reading.ours,
         control=_control(session, reading.kind),
         pages=reading.pages,
