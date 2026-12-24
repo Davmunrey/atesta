@@ -45,7 +45,8 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   const orgHome = ownerPage.url();
   await expectAccessible(ownerPage, "organization home");
 
-  await ownerPage.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Invitaciones", exact: true }).click();
+  await ownerPage.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Miembros", exact: true }).click();
+  await ownerPage.getByRole("main").getByRole("link", { name: "Invitaciones" }).click();
   await ownerPage.getByLabel("Correo electrónico").fill(guest);
   await ownerPage.getByRole("button", { name: "Invitar" }).click();
   const link = await ownerPage.getByLabel("Enlace de invitación").inputValue();
@@ -75,7 +76,7 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   // The role is no longer repeated under the heading (workspace-ux spec); the guest lands in the
   // organization, and a member sees no invitations section.
   await expect(guestPage.getByRole("heading", { name: org })).toBeVisible();
-  await expect(guestPage.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Invitaciones", exact: true })).toHaveCount(0);
+  await expect(guestPage.getByRole("link", { name: "Invitaciones", exact: true })).toHaveCount(0);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBeNull();
 
   await ownerPage.goto(orgHome);
@@ -175,7 +176,7 @@ test("organization navigation, local fonts and long content work across sizes an
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 850 });
-      for (const name of ["Resumen", "Miembros", "Invitaciones"]) {
+      for (const name of ["Resumen", "Miembros"]) {
         const nav = page.getByRole("navigation", { name: "Secciones de la organización" });
         // Below 64rem the navigation is a drawer behind the menu button (console-shell spec).
         if (width < 1024) await page.getByRole("button", { name: "Mostrar el menú" }).click();

@@ -41,7 +41,7 @@ it("states progress once, on the lead framework, and lists only what truly needs
   const items = now.getAllByRole("listitem").map((li) => li.textContent);
   expect(items).toEqual([
     "Vencido2 medidas con fecha límite vencida en Synthetic Alpha",
-    "Pendiente3 medidas abiertas sin responsable en Synthetic Alpha",
+    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
   ]);
   expect(now.getByRole("link", { name: /vencida/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });

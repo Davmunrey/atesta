@@ -79,8 +79,9 @@ export function applicabilityUrl(orgId: string, frameworkKey: string, format: "c
 export type MaturityReport = components["schemas"]["MaturityReport"];
 
 /** Levels and indices for the yearly status report (status-report-exchange spec). */
-export function useMaturity(orgId: string, frameworkKey: string) {
+export function useMaturity(orgId: string, frameworkKey: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...key(orgId, frameworkKey), "maturity"], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity", { params: path(orgId, frameworkKey) })),
   });
@@ -162,9 +163,9 @@ export function workload(items: RegisterItem[]): Map<string | null, number> {
 export type MyWorkItem = components["schemas"]["MyWorkItem"];
 
 /** Mi trabajo: the measures assigned to the signed-in person, across frameworks (rbac spec). */
-export function useMyWork(orgId: string) {
+export function useMyWork(orgId: string, enabled = true) {
   return useQuery({
-    queryKey: ["my-work", orgId], retry: false,
+    queryKey: ["my-work", orgId], retry: false, enabled,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work", { params: { path: { org_id: orgId } } })),
   });
 }
@@ -175,13 +176,35 @@ export function isMyWorkOverdue(item: MyWorkItem, today: string): boolean {
   return Boolean(item.due_on && item.due_on < today && !done);
 }
 
-export type Readiness = components["schemas"]["FrameworkReadiness"];
+type OrganizationReadiness = components["schemas"]["OrganizationReadiness"];
+/** The counts everywhere; whether it is followed, its audit date, its groups and what lacks evidence on the home. */
+export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups" | "unevidenced">>;
 
 /** Self-assessment counts per framework for the dashboard cockpit (readiness-cockpit spec). */
 export function useReadiness(orgId: string) {
   return useQuery({
     queryKey: ["readiness", orgId], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/readiness", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+export type RecordKey = components["schemas"]["RecordUse"]["key"];
+
+/** Which records a followed framework asks for, and which hold something (console-navigation spec). */
+export function useRecordUse(orgId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/record-use", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+/** Whether the organization follows a framework, and when its audit is (home-goals spec). */
+export function useSetGoal(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
+      unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["readiness", orgId] }), client.invalidateQueries({ queryKey: ["my-work", orgId] }), client.invalidateQueries({ queryKey: ["record-use", orgId] })]),
   });
 }
 

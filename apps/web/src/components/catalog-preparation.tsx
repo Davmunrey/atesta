@@ -101,13 +101,13 @@ function roman(value: number): string {
   return out || String(value);
 }
 
-export function PreparationGuides({ orgId, controls }: { orgId: string; controls: Control[] }) {
+export function PreparationGuides({ orgId, controls, folded = false }: { orgId: string; controls: Control[]; /** Inside a disclosure that already names it. */ folded?: boolean }) {
   const t = useTranslations("preparation");
   const framework = useTranslations("framework");
   const english = useLocale() === "en";
   if (!controls.length) return null;
-  return <section className="preparation-guides" aria-labelledby="preparation-controls-heading">
-    <h2 id="preparation-controls-heading">{t("controls")}</h2><p>{t("controlsHelp")}</p>
+  return <section className="preparation-guides" aria-label={t("controls")}>
+    {folded ? null : <h2 id="preparation-controls-heading">{t("controls")}</h2>}<p>{t("controlsHelp")}</p>
     {controls.map((control) => <details className="catalog-disclosure preparation-control" key={control.key}>
       <summary><span>{english ? control.title_en : control.title_es}</span><span className="text-muted">{t(control.manual ? "manual" : "technical")}</span></summary>
       <p className="requirement-code">{control.key}</p>

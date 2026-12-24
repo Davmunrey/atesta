@@ -14,7 +14,7 @@ export function NotificationsView({ org }: { org: Membership }) {
   const change = useChangePreference(org.organization_id);
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]}
-      title={t("title")} description={t("intro", { org: org.organization_name })} />
+      title={t("title")} help={t("intro", { org: org.organization_name })} />
     <p className="notice" role="status">{t("notYetSending")}</p>
     <Panel title={t("types")}>
       {prefs.isPending ? <Loading label={t("loading")} /> : prefs.isError ? <LoadError error={prefs.error} onRetry={() => void prefs.refetch()} />

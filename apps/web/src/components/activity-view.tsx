@@ -22,7 +22,7 @@ export function ActivityView({ org }: { org: Membership }) {
   const query = useActivity(org.organization_id, days);
   if (!canReviewControls(org.role)) return <p className="text-muted">{t("adminsOnly")}</p>;
   return <div className="activity-page panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={<div role="group" aria-label={t("period")} className="requirement-filters">
         {PERIODS.map((d) => <button key={d} type="button" className="dashboard-button" aria-pressed={days === d} onClick={() => setDays(d)}>{t("lastDays", { days: d })}</button>)}
       </div>} />
@@ -32,7 +32,7 @@ export function ActivityView({ org }: { org: Membership }) {
         {query.data.daily.filter((d) => d.count > 0).length < CHART_MIN_DAYS ? null : <Panel><ColumnChart title={t("perDay")} periodLabel={t("day")} valueLabel={t("events")} tableLabel={t("showTable")}
           points={query.data.daily.map((d) => ({ label: format.dateTime(new Date(`${d.day}T00:00:00`), { day: "numeric", month: "short" }), value: d.count }))} /></Panel>}
         <Panel title={t("latest")}>
-        {query.data.events.length === 0 ? <Empty>{t("empty")}</Empty> : <div className="table-region" role="group" aria-label={t("latest")} tabIndex={0}><table className="activity-table">
+        {query.data.events.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty> : <div className="table-region" role="group" aria-label={t("latest")} tabIndex={0}><table className="activity-table">
           <thead><tr><th scope="col">{t("when")}</th><th scope="col">{t("who")}</th><th scope="col">{t("what")}</th></tr></thead>
           <tbody>{query.data.events.map((e, i) => <tr key={`${e.occurred_at}-${i}`}>
             <td data-label={t("when")}><time dateTime={e.occurred_at}>{format.dateTime(new Date(e.occurred_at), { dateStyle: "medium", timeStyle: "short" })}</time></td>

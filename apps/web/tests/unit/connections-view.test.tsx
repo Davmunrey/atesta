@@ -135,9 +135,12 @@ it("adds a connection of the chosen service, named after it when the name is lef
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
   expect(await screen.findByText(/Aún no hay conexiones/)).toBeTruthy();
   expect(screen.queryByText("Próximamente")).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Añadir una conexión" }));
   fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("no POST"); });
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ provider: "m365", display_name: "Microsoft 365" });
+  await vi.waitFor(() => expect(screen.queryByRole("combobox", { name: "Servicio" })).toBeNull()); // closed once saved
+  fireEvent.click(await screen.findByRole("button", { name: "Añadir una conexión" }));
   fireEvent.change(screen.getByRole("combobox", { name: "Servicio" }), { target: { value: "google_workspace" } });
   fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
   await vi.waitFor(() => { if (requests.filter((r) => r.method === "POST").length < 2) throw new Error("no second POST"); });

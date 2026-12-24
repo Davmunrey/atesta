@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId } from "react";
 import { ErrorMessage } from "./error-message";
+import { HelpTip } from "./overlay";
 
 export type Crumb = { label: string; href?: string };
 
@@ -17,13 +18,14 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
 }
 
 /** Breadcrumbs and the page header every console page starts with (console-shell spec);
- *  the shell names the tab after its heading. */
-export function PageHeader({ crumbs = [], title, description, actions }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; actions?: ReactNode }) {
+ *  the shell names the tab after its heading. `description` is what a
+ * person must read or the page's facts; `help` explains the page and stays behind its button (less-text spec). */
+export function PageHeader({ crumbs = [], title, description, help, actions }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; help?: ReactNode; actions?: ReactNode }) {
   return <div className="page-header">
     {crumbs.length > 0 ? <Breadcrumbs crumbs={crumbs} /> : null}
     <div className="page-header-row">
       <div className="page-header-text">
-        <h1 className="page-title">{title}</h1>
+        {help ? <div className="title-with-help"><h1 className="page-title">{title}</h1><HelpTip title={String(title)}>{help}</HelpTip></div> : <h1 className="page-title">{title}</h1>}
         {description ? <div className="page-description">{description}</div> : null}
       </div>
       {actions ? <div className="page-actions">{actions}</div> : null}
@@ -32,11 +34,11 @@ export function PageHeader({ crumbs = [], title, description, actions }: { crumb
 }
 
 /** A titled container; panels never nest (console-shell spec). */
-export function Panel({ title, description, actions, children, className }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({ title, description, help, actions, children, className }: { title?: ReactNode; description?: ReactNode; help?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   const id = useId();
   return <section className={`panel${className ? ` ${className}` : ""}`} aria-labelledby={title ? id : undefined}>
     {title ? <header className="panel-header">
-      <div><h2 id={id} className="panel-title">{title}</h2>{description ? <p className="panel-description">{description}</p> : null}</div>
+      <div><div className="title-with-help"><h2 id={id} className="panel-title">{title}</h2>{help ? <HelpTip title={String(title)}>{help}</HelpTip> : null}</div>{description ? <p className="panel-description">{description}</p> : null}</div>
       {actions ? <div className="panel-actions">{actions}</div> : null}
     </header> : null}
     <div className="panel-body">{children}</div>

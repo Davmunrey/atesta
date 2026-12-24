@@ -59,8 +59,8 @@ it("puts one ordered task list first: legal clocks, overdue, my week, then the r
     "Vencidoop.1 Medida op.1 · venció el 20 nov 2026",
     "Vencido1 medida más con fecha límite vencida en Synthetic Alpha",
     "27 nov 2026op.2 Medida op.2",
-    "Pendiente3 medidas abiertas sin responsable en Synthetic Alpha",
-    "FaltaRegistrar la aprobación de la política «Uso aceptable»",
+    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
+    "PolíticasRegistrar la aprobación de la política «Uso aceptable»",
   ]);
   // My later measures live in Mi trabajo, linked from the panel.
   expect(now.queryByText(/op\.3/)).toBeNull();
@@ -93,7 +93,8 @@ it("leaves the KPI strip, team, activity and scans off the home, and shows each 
   expect(key).toHaveLength(1);
   expect(key[0]!.textContent).toBe("6");
   expect(frameworks.queryByText("Synthetic Delta")).toBeNull();
-  expect(screen.getAllByText(/6 de 10/)).toHaveLength(1);
+  // One column repeats it above the tasks and hides it here (console.css), so it is seen once at any width.
+  expect(screen.getByRole("link", { name: "Synthetic Alpha: 6 de 10 medidas evaluadas" }).closest(".home-figure")).toBeTruthy();
 });
 
 const tokens = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${i}` }));

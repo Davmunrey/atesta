@@ -19,10 +19,10 @@ const register: Register = {
   axes: { tier: { keys: [], levels: ["LOW", "MID", "HIGH"] }, level: { keys: ["C", "I"], levels: ["L", "M", "H"] } },
   scope: null, review: null, groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null,
   items: [
-    { code: "R1", title_es: "Protección de cuentas de prueba", title_en: null, selection_basis: "tier · Todas", proposal: { decision: "applies", rule: "+ R1", level: "MID" }, assessment: null, assignment: null },
-    { code: "R2", title_es: "Registro de revisión", title_en: null, selection_basis: "tier · Todas", proposal: { decision: "not_applicable", rule: "n.a.", level: "MID" }, assessment: null, assignment: null },
-    { code: "R3", title_es: "Configuración pendiente de evaluar", title_en: null, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null },
-    { code: "R4", title_es: "Registro comprobado", title_en: null, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null },
+    { code: "R1", title_es: "Protección de cuentas de prueba", title_en: null, has_evidence: false, selection_basis: "tier · Todas", proposal: { decision: "applies", rule: "+ R1", level: "MID" }, assessment: null, assignment: null },
+    { code: "R2", title_es: "Registro de revisión", title_en: null, has_evidence: false, selection_basis: "tier · Todas", proposal: { decision: "not_applicable", rule: "n.a.", level: "MID" }, assessment: null, assignment: null },
+    { code: "R3", title_es: "Configuración pendiente de evaluar", title_en: null, has_evidence: false, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null },
+    { code: "R4", title_es: "Registro comprobado", title_en: null, has_evidence: false, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null },
       assessment: { applicability: "applies", implementation: "implemented", regularly_reviewed: true, justification: "", performed_by: "Ana", performed_on: "2026-11-20", evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-21T10:00:00Z" }, assignment: null },
   ],
 };
@@ -33,7 +33,7 @@ const render = (role: "admin" | "member" = "admin") =>
 it("leads with the self-assessment and shows each requirement's decision or proposal", async () => {
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register] }); render();
   expect(await screen.findByRole("heading", { name: "Autoevaluación de tu organización" })).toBeTruthy();
-  expect(screen.getByText("1 de 4 medidas evaluadas")).toBeTruthy();
+  expect(screen.getByText("1 de 4 medidas")).toBeTruthy();
   const row = (code: string) => Array.from(document.querySelectorAll("details.requirement-row")).find((r) => r.querySelector(".requirement-code")?.textContent === code)!;
   expect(within(row("R1") as HTMLElement).getByText(/Pendiente/).textContent).toContain("Aplica");
   expect(within(row("R4") as HTMLElement).getByText("Implantada")).toBeTruthy();
@@ -142,6 +142,7 @@ it("lets members read the register but not edit it", async () => {
 
 it("links the statement of applicability export and says it is not a certification", async () => {
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register] }); render();
+  fireEvent.click(await screen.findByRole("button", { name: /^Exportar/ }));
   const csv = await screen.findByRole("link", { name: "Descargar CSV" });
   expect(csv.getAttribute("href")).toBe(`${base}/applicability.csv?lang=es`);
   expect(screen.getByText(/No es una certificación/)).toBeTruthy();
@@ -151,7 +152,7 @@ it("titles each group with the pack's official heading, keeping the code", async
   const dotted = { ...unassessed, requirements: unassessed.requirements.map((r) => ({ ...r, code: `R.${r.code}` })) };
   stubApi({ [`GET ${base}`]: [200, dotted], [`GET ${base}/register`]: [200, { ...register, items: register.items.map((i) => ({ ...i, code: `R.${i.code}` })) }] });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  const group = await screen.findByRole("region", { name: "Requisitos sintéticos" });
+  const group = await screen.findByRole("group", { name: "Requisitos sintéticos" });
   expect(within(group).getByText("R")).toBeTruthy();
 });
 
@@ -161,7 +162,7 @@ it("orders groups as the pack declares its headings, not alphabetically", async 
   const items = codes.map((code, i) => ({ ...register.items[i]!, code }));
   stubApi({ [`GET ${base}`]: [200, detailRows], [`GET ${base}/register`]: [200, { ...register, items, groups_es: [{ prefix: "b", title: "Primero" }, { prefix: "a", title: "Segundo" }] }] });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  await screen.findByRole("region", { name: "Primero" });
+  await screen.findByRole("group", { name: "Primero" });
   const names = Array.from(document.querySelectorAll(".requirement-group")).map((g) => g.getAttribute("aria-label"));
   expect(names).toEqual(["Primero", "Segundo"]);
 });

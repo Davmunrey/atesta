@@ -448,6 +448,8 @@
     "back": "Back to overview",
     "loading": "Loading requirements…",
     "intro": "The framework's requirements and where each stands in your organization.",
+    "measureTitle": "Measure {code}",
+    "allMeasures": "See {count, plural, one {the only measure} other {all # measures}}",
     "development": "Development environment. Synthetic frameworks are examples, not regulatory assessments.",
     "recordedScore": "Recorded score:",
     "unassessed": "There is no recorded assessment for this framework yet.",
@@ -543,7 +545,9 @@
     },
     "technicalDetails": "Catalog technical details",
     "aboutContent": "About this content: draft under review, sources and scope",
-    "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Atesta does not translate them."
+    "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Atesta does not translate them.",
+    "openGroups": "Open all groups",
+    "closeGroups": "Close all groups"
   },
   "dashboard": {
     "viewRequirements": "View requirements and configuration",
@@ -713,7 +717,6 @@
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",
     "scopeHelp": "Choose the system category and the level of each security dimension. Atesta then proposes which measures apply.",
-    "noAxes": "This framework defines no selection levels.",
     "saveScope": "Save scope",
     "assessmentSaved": "{code}: assessment saved.",
     "ownerSaved": "{code}: owner saved.",
@@ -722,10 +725,8 @@
     "changeScope": "Change scope",
     "scopeRecorded": "Scope recorded on {date}.",
     "scopeMissingMember": "An administrator must define the scope.",
-    "stepAssess": "Assess each measure",
     "progress": "{assessed} of {total, plural, one {# measure assessed} other {# measures assessed}}",
     "progressLabel": "Measures assessed",
-    "breakdown": "{applies, plural, one {# applies} other {# apply}}: {implemented} implemented and {partial} partially. {notApplicable, plural, one {# does not apply} other {# do not apply}}.",
     "stepReview": "Security officer review",
     "reviewHelp": "Your organization's security officer analyses the self-assessment and records conclusions and corrective actions.",
     "reviewRecorded": "Reviewed by {name} ({role}) on {date}.",
@@ -749,6 +750,7 @@
       "pending": "Pending",
       "applies": "Apply",
       "implemented": "Implemented",
+      "unevidenced": "Implemented without evidence",
       "not_applicable": "Do not apply"
     },
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
@@ -844,6 +846,19 @@
       "candidate": "Scale Atesta extracted from the cited guide, pending qualified review.",
       "level": "Maturity level",
       "noLevel": "No level"
+    },
+    "step": {
+      "scope": "Scope",
+      "scoped": "Set",
+      "assess": "Assessment",
+      "review": "Review",
+      "notReviewed": "Not reviewed",
+      "maturity": "Maturity",
+      "actions": "Corrective actions",
+      "openActions": "{count, plural, =0 {None open} one {# open} other {# open}}",
+      "export": "Export",
+      "exportFormats": "Dossier and CSV",
+      "ofMeasures": "{rated} of {count, plural, one {# measure} other {# measures}}"
     }
   },
   "insights": {
@@ -877,6 +892,7 @@
     "showTable": "Show the data as a table",
     "latest": "Latest actions",
     "empty": "No activity in this period.",
+    "emptyHelp": "Who did what, and when, is kept here. Try a longer period.",
     "when": "When",
     "who": "Who",
     "what": "What",
@@ -891,6 +907,7 @@
       "membership_removed": "Removed a member",
       "framework_scope_recorded": "Defined the scope",
       "requirement_assessed": "Assessed a measure",
+      "framework_goal_set": "Set whether a framework is followed or its audit date",
       "requirement_assigned": "Assigned an owner",
       "framework_assessment_reviewed": "Recorded the security officer review",
       "framework_applicability_exported": "Exported the statement of applicability",
@@ -980,9 +997,13 @@
     }
   },
   "myWork": {
+    "measures": "Measures assigned to you",
+    "routines": "The organization's tasks",
+    "routinesHelp": "Policies, access reviews, training and incidents with something pending. They have no assigned person: anyone on the team with permission can solve them.",
+    "routinesEmpty": "Nothing is pending in the records.",
     "title": "My work",
-    "intro": "The measures assigned to you, by due date.",
-    "empty": "No measures are assigned to you. Whoever administers the organization assigns them from each framework's register.",
+    "intro": "What you have pending: your measures by due date and the organization's tasks.",
+    "empty": "You have no pending measures. Your organization's administrators assign them from each framework's register.",
     "framework": "Framework",
     "measure": "Measure",
     "due": "Due date",
@@ -992,7 +1013,7 @@
     "pending": "Not assessed",
     "loading": "Loading…",
     "open": "Open {code}",
-    "emptyAdmin": "No measures are assigned to you.",
+    "emptyAdmin": "You have no pending measures.",
     "assign": "Assign measures from Frameworks",
     "actions": "Corrective actions",
     "actionsHelp": "The open actions you are in charge of. Close them from their framework.",
@@ -1066,8 +1087,37 @@
     }
   },
   "cockpit": {
+    "audit": {
+      "label": "Audit date",
+      "set": "Set the audit date",
+      "change": "Change",
+      "save": "Save date",
+      "cancel": "Cancel",
+      "left": "{days, plural, =0 {Audit today, {date}} one {# day left until the audit ({date})} other {# days left until the audit ({date})}}",
+      "past": "The audit date passed on {date}",
+      "pace": "{count, plural, one {# measure still open} other {# measures still open}}: at {perWeek} a week you arrive on time.",
+      "open": "{count, plural, one {# measure still open} other {# measures still open}}.",
+      "none": "No measures left open."
+    },
+    "areas": {
+      "title": "Where most is left to do",
+      "open": "{open} of {total, plural, other {#}} open"
+    },
+    "choice": {
+      "title": "Frameworks you follow",
+      "unfollowed": "{count, plural, one {# framework you do not follow} other {# frameworks you do not follow}}",
+      "help": "The ones you untick leave the home and the tasks. Nothing recorded is deleted, and you can follow them again at any time.",
+      "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}."
+    },
     "now": "Now",
     "calm": "Nothing urgent. Next step:",
+    "calmMine": "Nothing urgent for you.",
+    "auditor": {
+      "title": "Your auditor access",
+      "help": "It is read-only. The dossier brings together the self-assessment, the evidence and the activity of each framework.",
+      "empty": "The organization has not started any framework yet.",
+      "dossier": "Dossier for {framework}"
+    },
     "severity": {
       "overdue": "Overdue",
       "missing": "Missing",
@@ -1078,6 +1128,7 @@
       "overdue": "{count, plural, one {# measure past its due date} other {# measures past their due date}} in {framework}",
       "review": "Security officer's review of {framework}: the whole self-assessment is complete",
       "unowned": "{count, plural, one {# open measure without an owner} other {# open measures without an owner}} in {framework}",
+      "unevidenced": "{count, plural, one {# implemented measure without any evidence} other {# implemented measures without any evidence}} in {framework}",
       "scope": "Scope of {framework}",
       "auditor": "{email}'s auditor access ends on {date}",
       "due": {
@@ -1121,9 +1172,22 @@
       "scope": "Define the scope",
       "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
       "review": "Record the review",
-      "export": "Export the statement"
+      "export": "Export the statement",
+      "myWork": "See my work",
+      "dossier": "Open the dossier"
     },
-    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
+    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}",
+    "figure": "{framework}: {assessed} of {total, plural, one {# measure assessed} other {# measures assessed}}",
+    "moreTasks": "See {count, plural, one {# more task} other {# more tasks}}",
+    "area": {
+      "measures": "Measures",
+      "policies": "Policies",
+      "access": "Access",
+      "training": "Training",
+      "incidents": "Incidents",
+      "suppliers": "Suppliers",
+      "people": "People"
+    }
   },
   "console": {
     "skip": "Skip to content",
@@ -1131,11 +1195,12 @@
     "menuHide": "Hide the menu",
     "frameworks": "Frameworks",
     "groups": {
-      "general": "General",
-      "team": "Team",
-      "oversight": "Oversight",
+      "compliance": "Compliance",
+      "risks": "Risks",
+      "people": "People",
+      "audit": "Audit",
       "organization": "Organization",
-      "records": "Records"
+      "more": "{count, plural, one {More records (#)} other {More records (#)}}"
     },
     "searchLabel": "Search Atesta",
     "searchPlaceholder": "Search measures, frameworks and pages",
@@ -1167,7 +1232,12 @@
     "integrations": "Integrations",
     "report": "Monthly report",
     "searchShort": "Search",
-    "suppliers": "Suppliers"
+    "suppliers": "Suppliers",
+    "helpAbout": "Help: {title}",
+    "close": "Close",
+    "unsaved": "There are unsaved changes.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "routines": {
     "access": {
@@ -1176,6 +1246,7 @@
       "loading": "Loading…",
       "list": "Reviews",
       "empty": "No access reviews yet.",
+      "emptyHelp": "This shows that only the right people have access. Start with the administrator accounts of your main system.",
       "review": "Review",
       "progress": "Progress",
       "state": "State",
@@ -1208,6 +1279,7 @@
       "loading": "Loading…",
       "list": "Policy register",
       "empty": "No policies registered yet.",
+      "emptyHelp": "An auditor asks for each policy, approved and reviewed on time. Start with the security policy: link the document and record who approved it.",
       "unapproved": "Not approved",
       "reviewOverdue": "Review overdue since {date}",
       "reviewBy": "Review by {date}",
@@ -1234,6 +1306,7 @@
       "loading": "Loading…",
       "list": "Trainings",
       "empty": "No trainings yet.",
+      "emptyHelp": "This shows that your team knows the security rules. Start with a short document: each person confirms that they have read it.",
       "campaign": "Training",
       "count": "{count, plural, =0 {No confirmations} one {# confirmation} other {# confirmations}}",
       "state": "Status",
@@ -1262,10 +1335,12 @@
     },
     "incidents": {
       "title": "Incidents",
-      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the active frameworks; deciding whether to notify is yours.",
+      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the active frameworks.",
+      "yourDecision": "Deciding whether to notify is yours.",
       "loading": "Loading…",
       "list": "Incidents",
       "empty": "No incidents recorded.",
+      "emptyHelp": "Incidents and their legal notification deadlines are kept here. If there have been none, there is nothing to do.",
       "incident": "Incident",
       "aware": "Became aware",
       "state": "Status",
@@ -1321,7 +1396,8 @@
       "classificationMissingNotice": "This incident is significant, but the time it was classified is missing. Deadlines that run from classification show only their outer limit until you record it.",
       "closeConfirm": "{count, plural, one {# notice not sent yet. Close anyway?} other {# notices not sent yet. Close anyway?}}",
       "closeAnyway": "Close",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "openClassify": "Classify as significant"
     },
     "suppliers": {
       "saved": "Supplier saved.",
@@ -1330,6 +1406,7 @@
       "loading": "Loading…",
       "list": "Supplier register",
       "empty": "No suppliers recorded yet.",
+      "emptyHelp": "This shows that you know who you depend on and what covers it. Start with the supplier whose failure would stop your company.",
       "supplier": "Supplier",
       "criticality": "Criticality",
       "documents": "Contracts and certificates",
@@ -1492,6 +1569,7 @@
     "loading": "Loading…",
     "list": "Tokens",
     "empty": "No tokens yet.",
+    "emptyHelp": "A token lets your backups, CI or scanners record evidence on their own. Create one for each tool.",
     "name": "Name",
     "namePlaceholder": "For example, GitHub Actions",
     "expiry": "Expires in",
@@ -1606,7 +1684,8 @@
         "deployment": "Run it at the end of the job that deploys.",
         "vulnerability_scan": "Run it when the scan finishes.",
         "log_review": "Run it when the review finishes."
-      }
+      },
+      "see": "See the script"
     },
     "webhooks": {
       "title": "Webhooks",

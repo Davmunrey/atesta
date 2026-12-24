@@ -167,6 +167,17 @@ def cited_evidence(
     }
 
 
+def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> set[str]:
+    """The controls this organization has evidence for."""
+    return set(
+        session.scalars(
+            select(EvidenceControl.control_key)
+            .where(EvidenceControl.organization_id == organization_id)
+            .distinct()
+        )
+    )
+
+
 def evidence_count(session: Session, organization_id: uuid.UUID) -> int:
     """Count tenant records without loading document contents or storage metadata."""
     return session.execute(

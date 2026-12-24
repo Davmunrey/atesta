@@ -271,6 +271,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "framework_goals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "framework_scopes",
    "tenant_isolation",
    "ALL",
@@ -751,6 +760,12 @@
   ],
   [
    "findings",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "framework_goals",
    "",
    "atesta_app",
    "INSERT,SELECT"

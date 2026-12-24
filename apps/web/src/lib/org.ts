@@ -20,6 +20,10 @@ export const orgFrameworks = (orgId: string): string => `/app/frameworks?org=${e
 export const orgFramework = (orgId: string, key: string): string =>
   `/app/framework?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}`;
 
+/** One measure on its own (home-roles spec): what a link to a measure opens. */
+export const orgMeasure = (orgId: string, key: string, code: string): string =>
+  `${orgFramework(orgId, key)}&measure=${encodeURIComponent(code)}`;
+
 export const orgMembers = (orgId: string): string => `/app/members?org=${encodeURIComponent(orgId)}`;
 
 export const orgInvitations = (orgId: string): string =>
@@ -58,3 +62,9 @@ export const ASSESS_HASH = "#assess";
 
 /** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
 export const ASSIGN_HASH = "#assign";
+
+/** Where the home's "implantadas sin evidencia" lands: the register with that filter on. */
+export const EVIDENCE_HASH = "#without-evidence";
+
+/** Followed by a group's prefix: where the home's weakest areas land. */
+export const GROUP_HASH = "#group-";

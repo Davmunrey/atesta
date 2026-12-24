@@ -1,0 +1,22 @@
+"use client";
+
+import { type ReactNode, useState } from "react";
+import { SidePanel } from "@atesta/ui/overlay";
+
+export type CreateState = { open: boolean; show: () => void; close: () => void };
+
+/** The state a list page shares between its header button and the form it opens (create-panel spec). */
+export function useCreatePanel(): CreateState {
+  const [open, setOpen] = useState(false);
+  return { open, show: () => setOpen(true), close: () => setOpen(false) };
+}
+
+/** The page's main action. A page with a second form gives that one `secondary`. */
+export function CreateButton({ panel, secondary = false, children }: { panel: CreateState; secondary?: boolean; children: ReactNode }) {
+  return <button type="button" className={secondary ? "dashboard-button" : "button-primary"} aria-haspopup="dialog" onClick={panel.show}>{children}</button>;
+}
+
+/** The form in the side panel, only while it is open: the list stays where it was. */
+export function CreatePanel({ panel, title, description, children }: { panel: CreateState; title: string; description?: ReactNode; children: ReactNode }) {
+  return panel.open ? <SidePanel title={title} description={description} onClose={panel.close}>{children}</SidePanel> : null;
+}

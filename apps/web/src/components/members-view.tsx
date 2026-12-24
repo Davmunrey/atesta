@@ -2,11 +2,12 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
-import { orgHome as homeOf } from "@/lib/org";
+import { orgHome as homeOf, orgInvitations } from "@/lib/org";
+import Link from "next/link";
 import { useState } from "react";
 import { useChangeRole, useMembers, useRemoveMember } from "@/lib/api/hooks";
 import type { Membership } from "@/lib/org";
-import { ROLES, type Role, auditorWindow, canChangeRoles, canRemove } from "@/lib/permissions";
+import { ROLES, type Role, auditorWindow, canChangeRoles, canInvite, canRemove } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
@@ -22,7 +23,8 @@ export function MembersView({ org }: { org: Membership }) {
   const range = auditorWindow();
 
   const header = <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("org.members") }]}
-    title={t("members.title", { org: org.organization_name })} description={t("org.membersHelp")} />;
+    title={t("members.title", { org: org.organization_name })} help={t("org.membersHelp")}
+    actions={canInvite(org.role) ? <Link href={orgInvitations(org.organization_id)} className="dashboard-button">{t("org.invitations")}</Link> : null} />;
   if (list.isPending) return <>{header}<Loading /></>;
   if (list.isError) return <>{header}<LoadError error={list.error} onRetry={() => void list.refetch()} /></>;
   const failure = changeRole.error ?? remove.error;

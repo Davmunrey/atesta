@@ -1,12 +1,13 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, ASSIGN_HASH, orgFrameworks, orgHome } from "@/lib/org";
+import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { BulkAssign } from "./bulk-assign";
@@ -17,6 +18,7 @@ import { CatalogReference as Reference } from "./catalog-reference";
 import { ControlReview } from "./control-review";
 import { ControlEvidence, MeasureEvidence } from "./control-evidence";
 import { Icon } from "@atesta/ui/icons";
+import { HelpTip } from "@atesta/ui/overlay";
 import { MeasureSheet } from "./measure-sheet";
 import { NationalTransposition } from "./national-transposition";
 import { OwnerInsights, ProgressInsights } from "./insights";
@@ -27,13 +29,16 @@ const RESULT_ICON: Record<string, "done" | "missing" | "pending" | "notApplicabl
 
 type Detail = components["schemas"]["FrameworkDetail"];
 type Requirement = components["schemas"]["RequirementDetail"];
+/** Past this many measures the register folds by group (register-groups spec). */
+const FOLD_ABOVE = 20;
 const statuses = ["fail", "manual", "not_evaluated", "pass", "not_applicable"] as const;
 type Filter = "all" | typeof statuses[number];
 
 /** role is a UI hint only: it hides the forms a role cannot use. The API decides. */
-export function FrameworkDetailView({ orgId, frameworkKey, role = "member", userId = "", orgName = "" }: { orgId: string; frameworkKey: string; role?: Role; userId?: string; orgName?: string }) {
+export function FrameworkDetailView({ orgId, frameworkKey, role = "member", userId = "", orgName = "", measure }: { orgId: string; frameworkKey: string; measure?: string; role?: Role; userId?: string; orgName?: string }) {
   const c = useTranslations("console");
   const t = useTranslations("framework");
+  const p = useTranslations("preparation");
   const dashboard = useTranslations("dashboard");
   const format = useFormatter();
   const locale = useLocale();
@@ -44,13 +49,26 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const crosswalks = useCrosswalks(orgId, frameworkKey, Boolean(register)).data ?? [];
   const canEdit = canReviewControls(role);
   const crumbs = [{ label: orgName || t("back"), href: orgHome(orgId) }, { label: c("frameworks"), href: orgFrameworks(orgId) }];
+  const single = measure === undefined ? undefined : query.data?.requirements.find((r) => r.code === measure);
+  if (query.data && single) {
+    const all = orgFramework(orgId, frameworkKey);
+    const item = register?.items.find((i) => i.code === single.code);
+    return <section className="framework-page">
+      <PageHeader crumbs={[...crumbs, { label: query.data.name, href: all }, { label: single.code }]} title={t("measureTitle", { code: single.code })}
+        actions={<Link href={all} className="dashboard-button">{t("allMeasures", { count: query.data.requirements.length })}</Link>} />
+      {locale === "en" && !single.title_en && single.title_es ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
+      {registerQuery.isPending ? <Loading label={t("loading")} /> : <section aria-label={single.code} className="requirement-register"><div className="requirement-list"><RequirementRow requirement={single} initiallyOpen item={item} crosswalks={crosswalks} recorded={Boolean(query.data.snapshot)}
+        review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }}
+        mayAssess={item !== undefined && canAssess(role, item.assignment?.owner_user_id, userId)} /></div></section>}
+    </section>;
+  }
   const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} crosswalks={crosswalks} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} /> : null;
   return <section className="framework-page">
     {query.data ? null : <PageHeader crumbs={crumbs} title={c("frameworks")} />}
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       : <>
-        <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} description={t("intro")}
+        <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} help={t("intro")}
           actions={query.data.snapshot ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{dashboard(query.isFetching ? "refreshing" : "refresh")}</button> : null} />
         {query.data.development ? <p className="framework-environment">{t("development")}</p> : null}
         {locale === "en" && query.data.requirements.some((r) => !r.title_en && r.title_es) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
@@ -72,7 +90,9 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         {register ? null : requirements}
-        <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
+        {register && query.data.preparation_controls?.length
+          ? <details className="catalog-about"><summary id="preparation-controls-heading">{p("controls")}</summary><PreparationGuides orgId={orgId} controls={query.data.preparation_controls} folded /></details>
+          : <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />}
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
           <details className="technical-details"><summary>{t("technicalDetails")}</summary>
@@ -83,7 +103,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
 }
 
 type ReviewContext = { orgId: string; frameworkKey: string; canReview: boolean; role?: Role; userId?: string; scale?: Register["maturity_scale"] };
-const assessmentFilters = ["all", "pending", "applies", "implemented", "not_applicable"] as const;
+const assessmentFilters = ["all", "pending", "applies", "implemented", "unevidenced", "not_applicable"] as const;
 type AssessmentFilter = typeof assessmentFilters[number];
 type Item = Register["items"][number];
 
@@ -93,7 +113,8 @@ function matchesAssessment(item: Item | undefined, filter: AssessmentFilter): bo
   if (filter === "pending") return !a;
   if (filter === "not_applicable") return a?.applicability === "not_applicable";
   if (filter === "applies") return a?.applicability === "applies";
-  return a?.applicability === "applies" && a.implementation === "implemented";
+  const implemented = a?.applicability === "applies" && a.implementation === "implemented";
+  return filter === "unevidenced" ? implemented && !item?.has_evidence : implemented;
 }
 
 function RequirementRegister({ detail, register, crosswalks, review }: { detail: Detail; register: Register | null; crosswalks: Crosswalk[]; review: ReviewContext }) {
@@ -103,7 +124,7 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
   const searchId = useId();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [assessment, setAssessment] = useState<AssessmentFilter>("all");
+  const [assessment, setAssessment] = useState<AssessmentFilter>(() => window.location.hash === EVIDENCE_HASH ? "unevidenced" : "all");
   const [related, setRelated] = useState<CrosswalkFilter>(null);
   const items = new Map((register?.items ?? []).map((item) => [item.code, item]));
   const english = locale === "en";
@@ -124,6 +145,22 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
     const at = queue.indexOf(code);
     return [...queue.slice(at + 1), ...queue.slice(0, Math.max(at, 0))].find(pending);
   };
+  // A search or a filter shows what it found; otherwise only the group with the next pending measure is open.
+  const narrowed = needle !== "" || assessment !== "all" || filter !== "all";
+  const prefixes = groups.map(([prefix]) => prefix);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => {
+    if (detail.requirements.length <= FOLD_ABOVE) return new Set(prefixes);
+    const next = groups.find(([, group]) => group.some((r) => pending(r.code)))?.[0] ?? prefixes[0];
+    const linked = window.location.hash.startsWith(GROUP_HASH) ? decodeURIComponent(window.location.hash.slice(GROUP_HASH.length)) : undefined;
+    return new Set([next, linked].filter((p) => p !== undefined));
+  });
+  const allOpen = prefixes.every((p) => openGroups.has(p));
+  const setGroup = (prefix: string, open: boolean) => setOpenGroups((now) => {
+    if (now.has(prefix) === open) return now;
+    const next = new Set(now);
+    if (open) next.add(prefix); else next.delete(prefix);
+    return next;
+  });
   const [assessing, setAssessing] = useState<string | null>(null);
   const [fromHome, setFromHome] = useState(() => window.location.hash === ASSESS_HASH);
   const [assignFromHome] = useState(() => window.location.hash === ASSIGN_HASH);
@@ -131,8 +168,13 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
     setFromHome(false);
     setAssessing(queue.find(pending) ?? null);
   }
+  const ready = register !== null;
+  useEffect(() => { // the groups arrive after the page, so the browser cannot scroll to one by itself
+    if (ready && window.location.hash === EVIDENCE_HASH) document.getElementById("requirements-heading")?.scrollIntoView({ block: "start" });
+    if (ready && window.location.hash.startsWith(GROUP_HASH)) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start" });
+  }, [ready]);
   return <section aria-labelledby="requirements-heading" className="requirement-register">
-    <h2 id="requirements-heading" tabIndex={-1}>{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
+    <div className="title-with-help"><h2 id="requirements-heading" tabIndex={-1}>{t("requirements")}</h2><HelpTip title={t("requirements")}>{t("registerHelp")}</HelpTip></div>
     {detail.requirements.length === 0 ? <div className="dashboard-empty"><h3>{t("empty")}</h3><p>{t("emptyHelp")}</p></div> : <>
       {register ? <div role="group" aria-label={r9("filter")} className="requirement-filters">
         {assessmentFilters.map((state) => <button key={state} aria-pressed={assessment === state} onClick={() => setAssessment(state)} className="dashboard-button">
@@ -145,20 +187,23 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
         </button>)}
       </div> : null}
       {crosswalks.map((crosswalk) => <CrosswalkFilters key={crosswalk.framework_key} crosswalk={crosswalk} value={related} onChange={setRelated} />)}
-      <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
-      <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
+      <div className="register-bar"><div className="register-search"><label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
+      <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <div className="register-tools">{register && !narrowed && prefixes.length > 1 ? <button type="button" className="dashboard-button" onClick={() => setOpenGroups(new Set(allOpen ? [] : prefixes))}>{t(allOpen ? "closeGroups" : "openGroups")}</button> : null}
       {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
-        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}
+        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}</div></div>
+      <p className="requirement-match" role="status">{narrowed ? t("matches", { shown: visible.length, total: detail.requirements.length }) : null}</p>
       {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
-        <section key={prefix} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
-          <h3 className="requirement-group-heading"><span>{titles.get(prefix)
+        <details key={prefix} id={`${GROUP_HASH.slice(1)}${prefix}`} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix} open={narrowed || openGroups.has(prefix)}
+          onToggle={(e) => { if (e.target === e.currentTarget && !narrowed) setGroup(prefix, e.currentTarget.open); }}>
+          <summary className="requirement-group-heading"><h3>{titles.get(prefix)
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
-            : <span className="requirement-code">{prefix}</span>}</span>
-            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span></h3>
+            : <span className="requirement-code">{prefix}</span>}</h3>
+            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span>
+            <Icon name="chevron" size={16} /></summary>
           {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} crosswalks={crosswalks} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)}
             mayAssess={mayAssess(requirement.code)} assessing={assessing === requirement.code} next={pending(requirement.code) ? following(requirement.code) : undefined} onNext={setAssessing} />)}
-        </section>)}</div>
+        </details>)}</div>
         : <div className="requirement-list">{visible.map((requirement, index) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={index === 0} review={review} />)}</div>}
       {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setRelated(null); setSearch(""); }}>{t("clear")}</button></div> : null}
     </>}
@@ -178,9 +223,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
   useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
     const show = () => {
       if (window.location.hash !== `#req-${r.code}` || !row.current) return;
-      for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
-        if (node instanceof HTMLDetailsElement) node.open = true;
-      }
+      openWithParents(row.current);
       row.current.scrollIntoView({ block: "start" });
       row.current.querySelector("summary")?.focus({ preventScroll: true });
     };
@@ -191,7 +234,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
   const [opened, setOpened] = useState(initiallyOpen);
   useEffect(() => { // its turn in the queue: open, in view and focused
     if (!assessing || !row.current) return;
-    row.current.open = true;
+    openWithParents(row.current);
     row.current.scrollIntoView({ block: "start" });
     row.current.querySelector("summary")?.focus({ preventScroll: true });
   }, [assessing]);
@@ -228,6 +271,12 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
       </div>
     </Collapsible>
   </MeasureSheet>;
+}
+
+function openWithParents(row: HTMLElement) {
+  for (let node: HTMLElement | null = row; node; node = node.parentElement) {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  }
 }
 
 /** Groups in the order the pack declares its headings (the source's own order), then the rest. */

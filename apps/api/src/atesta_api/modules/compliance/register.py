@@ -30,6 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.coverage import requirements_with_control_evidence
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
     Framework,
@@ -173,6 +174,7 @@ class RegisterItem(BaseModel):
     assessment: AssessmentOut | None
     assignment: AssignmentOut | None
     pending_proposal: PendingProposal | None = None  # an API key's, until a person decides
+    has_evidence: bool  # on one of its controls, or cited by the assessment
 
 
 class HistoryPoint(BaseModel):
@@ -541,6 +543,10 @@ def read_register(
     assessments = _assessments(session, member.organization_id, framework_key)
     assignments = _assignments(session, member.organization_id, framework_key)
     pending = pending_proposals(session, member.organization_id, framework_key)
+    evidenced = requirements_with_control_evidence(
+        session, member.organization_id, [framework_key]
+    )[framework_key]
+    evidenced |= {code for code, a in assessments.items() if a.evidence_statement_ids}
     items = [
         RegisterItem(
             code=r.code,
@@ -551,6 +557,7 @@ def read_register(
             assessment=assessments.get(r.code),
             assignment=assignments.get(r.code),
             pending_proposal=pending.get(r.code),
+            has_evidence=r.code in evidenced,
         )
         for r in requirements
     ]

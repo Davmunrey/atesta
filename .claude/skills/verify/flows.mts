@@ -50,6 +50,12 @@ await flow("assess a measure", async () => {
 
   await owner.goto(`${base}/app/framework?org=${org}&framework=${FRAMEWORK}`);
   const row = owner.locator("details.requirement-row").filter({ has: owner.getByText(target.code, { exact: true }) });
+  // A long register folds by group, and only the one with the next pending measure starts open.
+  const openGroups = async () => {
+    await row.waitFor({ state: "attached" });
+    if (!(await row.isVisible())) await owner.getByRole("button", { name: "Abrir todos los grupos" }).click();
+  };
+  await openGroups();
   await row.locator("summary").first().click();
   await row.getByRole("button", { name: "Evaluar esta medida" }).click();
   await row.getByRole("radio", { name: "No aplica" }).check();
@@ -57,6 +63,7 @@ await flow("assess a measure", async () => {
   await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await row.locator("summary").first().getByText("No aplica").waitFor();
   await owner.reload();
+  await openGroups();
   await row.locator("summary").first().getByText("No aplica").waitFor();
 
   const after = await register();

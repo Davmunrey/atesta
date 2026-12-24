@@ -9,7 +9,9 @@ import { type Membership, orgHome } from "@/lib/org";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
+import { SidePanel } from "@atesta/ui/overlay";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SecretOnce } from "./secret-once";
 import { WebhooksPanel } from "./webhooks-panel";
@@ -22,20 +24,25 @@ export function IntegrationsView({ org }: { org: Membership }) {
   const t = useTranslations("integrations");
   const list = useApiTokens(org.organization_id);
   const states = useRecordStates();
+  const form = useCreatePanel();
+  const agentForm = useCreatePanel();
+  const clients = useAgentClients(org.organization_id).data ?? [];
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
+      actions={<>{clients.length > 0 ? <CreateButton panel={agentForm} secondary>{t("agent.title")}</CreateButton> : null}
+        <CreateButton panel={form}>{t("create")}</CreateButton></>} />
+    <CreateToken orgId={org.organization_id} panel={form} />
+    <AuthorizeAgent orgId={org.organization_id} clients={clients} panel={agentForm} />
     {list.data?.length ? <RecordSummary state={states.tokens(list.data)} /> : null}
     <p className="text-sm">{t.rich("docs", { api: (c) => <Link href="/docs/api" className="underline">{c}</Link>, mcp: (c) => <Link href="/docs/mcp" className="underline">{c}</Link> })}</p>
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-        : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
+        : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
         : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("name")}</th><th scope="col">{t("lastUsed")}</th><th scope="col">{t("state")}</th><th scope="col"><span className="sr-only">{t("actions")}</span></th></tr></thead>
           <tbody>{list.data.map((token) => <TokenRow key={token.id} token={token} orgId={org.organization_id} />)}</tbody>
         </table></div>}
     </Panel>
-    <CreateToken orgId={org.organization_id} />
-    <AuthorizeAgent orgId={org.organization_id} />
     <Templates />
     <WebhooksPanel orgId={org.organization_id} />
   </div>;
@@ -78,7 +85,7 @@ function Usage({ token, orgId }: { token: ApiToken; orgId: string }) {
   </details>;
 }
 
-function CreateToken({ orgId }: { orgId: string }) {
+function CreateToken({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("integrations");
   const create = useCreateApiToken(orgId);
   const ids = { name: useId(), example: useId() };
@@ -92,7 +99,7 @@ function CreateToken({ orgId }: { orgId: string }) {
     create.mutate({ name: String(new FormData(form).get("name") ?? ""), ...chosen },
       { onSuccess: (created) => { form.reset(); access.clear(); setToken(created.token); } });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="name" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <AccessFields access={access} />
@@ -103,7 +110,7 @@ function CreateToken({ orgId }: { orgId: string }) {
       <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
       <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
     </SecretOnce> : null}
-  </Panel>;
+  </CreatePanel>;
 }
 
 /** What a key or an agent may do and for how long: permissions, none ticked by default, expiry
@@ -145,13 +152,11 @@ function AccessFields({ access }: { access: ReturnType<typeof useAccess> }) {
 
 /** Lets an approved agent act for the person signed in (mcp-oauth spec, issue 459). Shown only
  *  when the API lists an approved client, so nothing appears while sign-in for agents is off. */
-function AuthorizeAgent({ orgId }: { orgId: string }) {
+function AuthorizeAgent({ orgId, clients, panel }: { orgId: string; clients: { client_id: string; name: string }[]; panel: CreateState }) {
   const t = useTranslations("integrations.agent");
-  const clients = useAgentClients(orgId);
   const grant = useCreateAgentGrant(orgId);
   const access = useAccess();
   const client = useId();
-  if (!clients.data?.length) return null;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -159,16 +164,16 @@ function AuthorizeAgent({ orgId }: { orgId: string }) {
     if (!chosen) return;
     grant.mutate({ client_id: String(new FormData(form).get("client_id") ?? ""), ...chosen }, { onSuccess: () => { form.reset(); access.clear(); } });
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <CreatePanel panel={panel} title={t("title")} description={t("help")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={client}>{t("client")}</label>
-        <select id={client} name="client_id" required>{clients.data.map((c) => <option key={c.client_id} value={c.client_id}>{c.name}</option>)}</select></span>
+        <select id={client} name="client_id" required>{clients.map((c) => <option key={c.client_id} value={c.client_id}>{c.name}</option>)}</select></span>
       <AccessFields access={access} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={grant.isPending}>{t("add")}</button></div>
       {grant.isError ? <ErrorMessage error={grant.error} /> : null}
     </form>
     {grant.isSuccess ? <p className="notice" role="status">{t("done", { name: grant.data.name })}</p> : null}
-  </Panel>;
+  </CreatePanel>;
 }
 
 /** Ready-made scripts per use case and runner (evidence-ingestion-api spec, templates). */
@@ -178,6 +183,7 @@ function Templates() {
   const [useCase, setUseCase] = useState<UseCase>("backup");
   const [format, setFormat] = useState<TemplateFormat>("powershell");
   const [copied, setCopied] = useState(false);
+  const [seen, setSeen] = useState(false);
   const script = evidenceTemplate(useCase, format, window.location.origin, {
     title: t(`cases.${useCase}.title`), statement: t(`cases.${useCase}.statement`), when: t(`when.${useCase}`), secret: t("secret"),
   });
@@ -189,7 +195,7 @@ function Templates() {
       setCopied(false); // the text area stays selectable for a manual copy
     }
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <Panel title={t("title")} help={t("help")}>
     <div className="routine-form">
       <span><label htmlFor={ids.useCase}>{t("useCase")}</label>
         <select id={ids.useCase} value={useCase} onChange={(e) => { setUseCase(e.target.value as UseCase); setCopied(false); }}>
@@ -199,9 +205,13 @@ function Templates() {
         <select id={ids.format} value={format} onChange={(e) => { setFormat(e.target.value as TemplateFormat); setCopied(false); }}>
           {(["powershell", "bash", "github"] as const).map((f) => <option key={f} value={f}>{t(`formats.${f}`)}</option>)}
         </select></span>
-      <span className="routine-form-wide"><label htmlFor={ids.script}>{t("script")}</label>
-        <textarea id={ids.script} readOnly rows={14} className="code-example" value={script} onFocus={(e) => e.currentTarget.select()} /></span>
-      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button></div>
+      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button>
+        <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setSeen(true)}>{t("see")}</button></div>
     </div>
+    {seen ? <SidePanel title={t(`cases.${useCase}.label`)} description={t(`formats.${format}`)} onClose={() => setSeen(false)}>
+      <div className="routine-form"><span className="routine-form-wide"><label htmlFor={ids.script}>{t("script")}</label>
+        <textarea id={ids.script} readOnly rows={18} className="code-example" value={script} onFocus={(e) => e.currentTarget.select()} /></span>
+        <div className="form-actions"><button type="button" className="button-primary" onClick={() => void copy()}>{copied ? t("copied") : t("copy")}</button></div></div>
+    </SidePanel> : null}
   </Panel>;
 }

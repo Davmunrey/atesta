@@ -10,7 +10,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const base = "/api/v1/orgs/primary/frameworks/synthetic_alpha";
 const item = (code: string, over: Partial<Register["items"][number]> = {}): Register["items"][number] => ({
-  code, title_es: code, title_en: null, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null, ...over,
+  code, title_es: code, title_en: null, has_evidence: false, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null, ...over,
 });
 const assessed = (implementation: "implemented" | "not_implemented", applicability: "applies" | "not_applicable" = "applies") => ({
   applicability, implementation, regularly_reviewed: false, justification: "", performed_by: "", performed_on: null, evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-20T10:00:00Z",

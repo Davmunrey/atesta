@@ -35,7 +35,7 @@ export function FrameworkLedger({ frameworks, orgId, readiness = [], headless = 
   const visible = matching.filter((f) => f.requirements > 0);
   const templates = matching.filter((f) => f.requirements === 0);
   return (
-    <Panel title={headless ? undefined : t("frameworks")} description={t("frameworksHelp")} className="framework-section"
+    <Panel title={headless ? undefined : t("frameworks")} help={t("frameworksHelp")} className="framework-section"
       actions={<span className="dashboard-count" aria-label={t("frameworkCount", { count: frameworks.length })}>{format.number(frameworks.length)}</span>}>
       {frameworks.length === 0 ? <div className="dashboard-empty">
         {headless ? <h2>{t("emptyFrameworks")}</h2> : <h3>{t("emptyFrameworks")}</h3>}<p>{t("emptyFrameworksHelp")}</p>

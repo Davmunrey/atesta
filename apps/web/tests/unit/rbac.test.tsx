@@ -33,7 +33,7 @@ it("lists my measures with their framework, due date, state and a link to each",
   expect(within(rows[0]!).getByText("Vencida")).toBeTruthy();
   expect(within(rows[0]!).getByText("Sin evaluar")).toBeTruthy();
   expect(within(rows[0]!).getByRole("link", { name: "Abrir op.acc.1" }).getAttribute("href"))
-    .toBe("/app/framework?org=primary&framework=synthetic_alpha#req-op.acc.1");
+    .toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.acc.1");
   expect(within(rows[1]!).getByText("Sin fecha")).toBeTruthy();
   expect(within(rows[1]!).getByText("Implantada en parte")).toBeTruthy();
 });
@@ -41,11 +41,11 @@ it("lists my measures with their framework, due date, state and a link to each",
 it("says what to do when nothing is assigned", async () => {
   stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []] });
   renderWithProviders(<MyWorkView org={org} />);
-  expect(await screen.findByText(/No tienes medidas asignadas/)).toBeTruthy();
+  expect(await screen.findByText(/No tienes medidas pendientes/)).toBeTruthy();
 });
 
 const item: Register["items"][number] = {
-  code: "a.1", title_es: "a.1", title_en: null, selection_basis: null,
+  code: "a.1", title_es: "a.1", title_en: null, has_evidence: false, selection_basis: null,
   proposal: { decision: "undecided", rule: null, level: null }, assessment: null,
   assignment: { owner_user_id: "u-ana", due_on: null, assigned_at: "2026-11-20T10:00:00Z" },
 };

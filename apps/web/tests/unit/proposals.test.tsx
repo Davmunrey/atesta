@@ -15,7 +15,7 @@ const pending: NonNullable<Register["items"][number]["pending_proposal"]> = {
   proposed_at: "2026-11-20T10:00:00Z", token_name: "Agente de Claude", token_prefix: "atesta_abcde",
 };
 const item: Register["items"][number] = {
-  code: "a.1", title_es: "a.1", title_en: null, selection_basis: null,
+  code: "a.1", title_es: "a.1", title_en: null, has_evidence: false, selection_basis: null,
   proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null,
   pending_proposal: pending,
 };

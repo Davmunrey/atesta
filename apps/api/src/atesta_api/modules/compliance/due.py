@@ -16,6 +16,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.goals import followed_frameworks, not_followed
 from atesta_api.modules.compliance.models import (
     AccessReview,
     Control,
@@ -27,7 +28,6 @@ from atesta_api.modules.compliance.models import (
     RequirementAssignment,
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
-from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
 
@@ -138,7 +138,12 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
             RequirementAssignment.assigned_at.desc(),
         )
     ).all()
-    owned = [a for a in latest if a.owner_user_id is not None and a.due_on is not None]
+    hidden = not_followed(session, org)
+    owned = [
+        a
+        for a in latest
+        if a.owner_user_id is not None and a.due_on is not None and a.framework_key not in hidden
+    ]
     names = {f.key: f.name for f in session.scalars(select(Framework))} if owned else {}
     titles = (
         {
@@ -218,7 +223,7 @@ def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> list[
 
 
 def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> ComplianceWeek:
-    frameworks = active_frameworks(session)
+    frameworks = followed_frameworks(session, org)
     snapshots = latest_snapshots(session, org, [f.key for f in frameworks])
     items = _all(session, org)
     soon = today + timedelta(days=SOON_DAYS)

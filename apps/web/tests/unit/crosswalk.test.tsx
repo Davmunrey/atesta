@@ -9,7 +9,7 @@ import { renderWithProviders, stubApi } from "./render";
 const base = "/api/v1/orgs/primary/frameworks/synthetic_alpha";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const item = (code: string) => ({ code, title_es: `Medida ${code}`, title_en: null, selection_basis: null, proposal: { decision: "undecided" as const, rule: null, level: null }, assessment: null, assignment: null });
+const item = (code: string) => ({ code, title_es: `Medida ${code}`, title_en: null, selection_basis: null, proposal: { decision: "undecided" as const, rule: null, level: null }, assessment: null, assignment: null, has_evidence: false });
 const register: Register = {
   framework_key: "synthetic_alpha", framework_version: "2", catalog_version: "synthetic-2", axes: {}, scope: null, review: null,
   groups_es: [], term_labels: [], profiles: [], scope_guide: null, items: ["R1", "R2", "R3", "R4"].map(item),

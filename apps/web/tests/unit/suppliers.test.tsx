@@ -67,7 +67,7 @@ it("shows clauses that are not recorded, the expired contract and what changed",
   expect(screen.getByText(/^Sin registrar: responsabilidades, .* y salida y devolución de datos\.$/)).toBeTruthy();
   expect(screen.getByText("Venció el 1 dic 2026").closest(".badge")?.getAttribute("data-severity")).toBe("overdue");
   expect(screen.getByText("Cambió: Criticidad y Periodo de revisión")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull(); // an auditor only reads
+  expect(screen.queryByRole("button", { name: /^(?!Ayuda)/ })).toBeNull(); // an auditor only reads
 });
 
 it("lets a contributor add documents but not review", async () => {
