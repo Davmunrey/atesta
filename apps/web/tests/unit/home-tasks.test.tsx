@@ -112,7 +112,7 @@ it("folds getting started to one line from five of seven steps, and hides it at 
   renderWithProviders(<GettingStarted org={owner} readiness={[ens]} />);
   await vi.waitFor(() => { if (!document.querySelector(".getting-started-line")) throw new Error("loading"); });
   const next = screen.getByRole("link", { name: "Invita a tu equipo" });
-  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 6 de 7 · Invita a tu equipo\u00a0→");
+  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 6 de 7 pasos. Siguiente: Invita a tu equipo\u00a0→");
   expect(next.getAttribute("href")).toBe("/app/invitations?org=primary");
   expect(screen.queryByRole("list")).toBeNull();
   cleanup();

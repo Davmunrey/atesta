@@ -71,9 +71,19 @@ it("a member only reads the list", async () => {
 });
 
 it("the API's refusal is shown in Spanish", async () => {
-  show("owner", { [`DELETE ${PATH}/u-ana`]: [409, { detail: { code: "identity.last_owner" } }] });
+  // Two owners in this list, but the other one has just left.
+  show("owner", { [`GET ${PATH}`]: [200, MEMBERS.map((m) => m.user_id === "u-bea" ? { ...m, role: "owner" } : m)], [`DELETE ${PATH}/u-ana`]: [409, { detail: { code: "identity.last_owner" } }] });
   const ana = await row("ana@example.com");
   fireEvent.click(ana.getByRole("button", { name: "Quitar" }));
   fireEvent.click(ana.getByRole("button", { name: "Confirmar" }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/al menos un propietario/);
+});
+
+it("does not offer the only owner to remove themself, and offers it with two (issue 663)", async () => {
+  show("owner");
+  expect((await row("ana@example.com")).queryByRole("button", { name: "Quitar" })).toBeNull();
+  expect((await row("cai@example.com")).getByRole("button", { name: "Quitar" })).toBeTruthy();
+  cleanup();
+  show("owner", { [`GET ${PATH}`]: [200, MEMBERS.map((m) => m.user_id === "u-bea" ? { ...m, role: "owner" } : m)] });
+  expect((await row("ana@example.com")).getByRole("button", { name: "Quitar" })).toBeTruthy();
 });

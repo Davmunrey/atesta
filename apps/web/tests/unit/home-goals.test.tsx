@@ -64,12 +64,15 @@ it("stops following a framework, keeps its date, and never leaves the organizati
   const requests = stubApi({ "POST /api/v1/orgs/primary/frameworks/synthetic_alpha/goal": [200, {}] });
   const two = overview.frameworks.slice(0, 2).map((f, i) => ({ ...f, key: ["synthetic_alpha", "synthetic_beta"][i]!, name: ["Alpha", "Beta"][i]! }));
   const { unmount } = renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ audit_on: "2027-03-01" }), r({ key: "synthetic_beta" })]} />);
+  expect(screen.queryByRole("checkbox")).toBeNull(); // behind the page's button (issue 663)
+  fireEvent.click(screen.getByRole("button", { name: "Elegir marcos" }));
   expect(screen.getByText("Sigues 2 marcos de 2.")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Alpha"));
   await waitFor(() => expect(requests.some((q) => q.method === "POST")).toBe(true));
   expect(await requests.find((q) => q.method === "POST")!.clone().json()).toEqual({ followed: false, audit_on: "2027-03-01" });
   unmount();
   renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ followed: false }), r({ key: "synthetic_beta" })]} />);
+  fireEvent.click(screen.getByRole("button", { name: "Elegir marcos" }));
   expect((screen.getByLabelText("Beta") as HTMLInputElement).disabled).toBe(true);
   expect((screen.getByLabelText("Alpha") as HTMLInputElement).disabled).toBe(false);
 });

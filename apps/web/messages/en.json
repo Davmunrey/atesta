@@ -348,7 +348,6 @@
     "auditor": "External auditor"
   },
   "members": {
-    "title": "Members of {org}",
     "member": "Person",
     "role": "Role",
     "actions": "Actions",
@@ -363,7 +362,6 @@
     "apply": "Apply"
   },
   "invitations": {
-    "title": "Invitations for {org}",
     "email": "Email",
     "role": "Role",
     "invite": "Invite",
@@ -567,7 +565,8 @@
     "start": "Start with {framework}",
     "templates": "{count, plural, one {# framework in preparation, no requirements yet} other {# frameworks in preparation, no requirements yet}}",
     "supporting": "Work and activity",
-    "frameworkCount": "{count, plural, one {# framework} other {# frameworks}}"
+    "frameworkCount": "{count, plural, one {# framework} other {# frameworks}}",
+    "allDraft": "The content of all these frameworks is a draft under review."
   },
   "preparation": {
     "states": {
@@ -995,7 +994,6 @@
     "listing": "See the list in EUR-Lex"
   },
   "settings": {
-    "title": "{org} settings",
     "ownersOnly": "Only the organization's owner can see its settings.",
     "exportTitle": "Export the data",
     "exportHelp": "Download everything the organization has recorded in Atesta as a JSON file: members, scope, assessments, reviews, evidence and activity. Credentials are never included.",
@@ -1050,7 +1048,8 @@
       "title": "Frameworks you follow",
       "unfollowed": "{count, plural, one {# framework you do not follow} other {# frameworks you do not follow}}",
       "help": "The ones you untick leave the home and the tasks. Nothing recorded is deleted, and you can follow them again at any time.",
-      "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}."
+      "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}.",
+      "open": "Choose frameworks"
     },
     "now": "Now",
     "calm": "Nothing urgent. Next step:",
@@ -1765,7 +1764,7 @@
         "help": "The security officer reviews; management reads the summary and signs."
       }
     },
-    "line": "{done} of {total, plural, other {#}}",
+    "line": "Getting started: {done} of {total, plural, one {# step} other {# steps}}. Next:",
     "begin": "Start"
   },
   "report": {

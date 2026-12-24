@@ -291,7 +291,7 @@
   .owner-form { margin-bottom: 1rem; }
   .assessment-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; }
   .overdue-flag { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-danger); border: 1px solid currentColor; border-radius: 0.25rem; padding: 0 0.375rem; }
-  .activity-target { display: block; font-family: var(--font-mono, monospace); font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
+  .activity-target { display: block; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
 }
 @media (pointer: coarse) {
   .control-review-form input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; }

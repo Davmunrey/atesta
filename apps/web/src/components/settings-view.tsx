@@ -25,7 +25,7 @@ export function SettingsView({ org }: { org: Membership }) {
   const closing = org.closure_erase_after;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("crumb") }]} title={t("title", { org: org.organization_name })} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("crumb") }]} title={t("crumb")} />
 
     {org.suspended ? null : <LanguagePanel org={org} />}
 

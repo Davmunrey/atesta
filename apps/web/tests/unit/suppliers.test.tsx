@@ -34,6 +34,7 @@ it("leads the register with what needs action and lists each supplier with its s
   renderWithProviders(<SuppliersView org={org("member")} />);
   const lead = (await screen.findByText(/sin revisar y/)).closest(".record-summary")!;
   expect(lead.textContent).toBe("Requiere acción 1 proveedor sin revisar y 1 proveedor crítico sin contrato en vigor.");
+  expect(lead.querySelector(".badge")?.getAttribute("data-severity")).toBe("missing"); // nothing is late: amber, not red (issue 663)
   const table = screen.getByRole("region", { name: "Registro de proveedores" });
   expect(within(table).getByRole("link", { name: "Nube Ejemplo" }).getAttribute("href")).toBe("/app/supplier?org=primary&id=s1");
   expect(within(table).getByText("0 contratos y 1 certificado en vigor")).toBeTruthy();

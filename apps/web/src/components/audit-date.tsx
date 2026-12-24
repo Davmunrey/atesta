@@ -35,13 +35,13 @@ export function AuditDate({ r, orgId, canEdit }: { r: Readiness; orgId: string; 
     <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("save")}</button>
       <button type="button" className="dashboard-button" onClick={close}>{t("cancel")}</button></div>
   </form>;
-  if (!r.audit_on) return canEdit ? <p className="audit-date"><button ref={button} type="button" className="text-link underline" onClick={() => setEditing(true)}>{t("set")}</button></p> : null;
+  if (!r.audit_on) return canEdit ? <p className="audit-date"><button ref={button} type="button" className="text-link text-sm action-link" onClick={() => setEditing(true)}>{t("set")}</button></p> : null;
   const open = r.total - r.implemented - r.not_applicable;
   const { days, perWeek } = auditPace(open, r.audit_on, today);
   const date = format.dateTime(new Date(`${r.audit_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" });
   return <div className="audit-date">
     <p><strong>{days < 0 ? t("past", { date }) : t("left", { date, days })}</strong>
-      {canEdit ? <> <button ref={button} type="button" className="text-link underline" onClick={() => { setValue(r.audit_on ?? ""); setEditing(true); }}>{t("change")}</button></> : null}</p>
+      {canEdit ? <> <button ref={button} type="button" className="text-link text-sm action-link" onClick={() => { setValue(r.audit_on ?? ""); setEditing(true); }}>{t("change")}</button></> : null}</p>
     <p className="text-sm text-muted">{open === 0 ? t("none") : days < 0 ? t("open", { count: open }) : t("pace", { count: open, perWeek })}</p>
   </div>;
 }

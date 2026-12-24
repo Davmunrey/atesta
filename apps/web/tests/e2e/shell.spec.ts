@@ -183,7 +183,7 @@ test("organization navigation, local fonts and long content work across sizes an
         await nav.getByRole("link", { name, exact: true }).click();
         if (width < 1024) await page.getByRole("button", { name: "Mostrar el menú" }).click();
         await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
-        const title = name === "Resumen" ? longName : `${name} de ${longName}`;
+        const title = name === "Resumen" ? longName : name;
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
         // The route attribute can update before the browser applies its selected styles.
         const active = nav.getByRole("link", { name, exact: true });
@@ -193,7 +193,7 @@ test("organization navigation, local fonts and long content work across sizes an
         await expectAccessible(page, `${name} ${width} ${colorScheme}`);
         if (width < 1024) await page.getByRole("button", { name: "Ocultar el menú" }).click();
         if (name === "Miembros") {
-          const table = page.getByRole("region", { name: `Miembros de ${longName}` });
+          const table = page.getByRole("region", { name: "Miembros", exact: true });
           await expect(table).toHaveAttribute("tabindex", "0");
           await table.focus();
           await expect(table).toBeFocused();
