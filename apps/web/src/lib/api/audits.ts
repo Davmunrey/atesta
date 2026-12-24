@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "./use-mutation";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
