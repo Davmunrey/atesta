@@ -224,6 +224,14 @@ WITH w AS (INSERT INTO webhook_endpoints (id, organization_id, url, description,
 INSERT INTO webhook_deliveries (id, organization_id, endpoint_id, event_id, event_type,
   object_type, object_id, occurred_at) SELECT gen_random_uuid(), :o, id, gen_random_uuid(),
   'scan.failed', 'scan', 'x', now() FROM w;
+WITH a AS (INSERT INTO risk_analyses (id, organization_id, title, method, created_by)
+  VALUES (gen_random_uuid(), :o, 't', 'm', :u) RETURNING id),
+x AS (INSERT INTO risk_asset_revisions (id, organization_id, analysis_id, asset_id, revision, name,
+  asset_type, values, depends_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, gen_random_uuid(), 1, 'n', 'S', '{}', '[]', :u FROM a)
+INSERT INTO risk_threat_revisions (id, organization_id, analysis_id, asset_id, threat, revision,
+  likelihood, degradation, control_keys, recorded_by)
+  SELECT gen_random_uuid(), :o, id, gen_random_uuid(), 'A.1', 1, 'B', '{}', '[]', :u FROM a;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

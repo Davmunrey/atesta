@@ -28,6 +28,7 @@ from atesta_api.modules.compliance.models import (
     AccessReviewEntry,
 )
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
+from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
@@ -400,6 +401,7 @@ class DueItem(BaseModel):
         "continuity_untested",
         "continuity_test",
         "control_worsened",
+        "risk_review",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -504,6 +506,13 @@ def due_items(
         )
         for c in continuity_dues(session, org)
         if c.due_on is None or c.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind="risk_review", id=a.id, title=a.title, due_on=review_on, overdue=review_on < today
+        )
+        for a, review_on in current_reviews(session, org)
+        if review_on <= soon
     ]
     items += [
         DueItem(

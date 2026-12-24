@@ -1230,3 +1230,116 @@ class ContinuityTest(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+# --- Risk analysis (risk-analysis spec).
+
+
+class RiskAnalysis(TenantMixin, Base):
+    """One analysis under a method. Updated once, to record who accepted the residual risk."""
+
+    __tablename__ = "risk_analyses"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "copied_from"],
+            ["risk_analyses.organization_id", "risk_analyses.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(scope) <= 2000", name="scope_length"),
+        CheckConstraint(
+            "num_nonnulls(approved_at, approved_by, approver_name, accepted_on, review_on)"
+            " IN (0, 5)",
+            name="approved_together",
+        ),
+        CheckConstraint("review_on > accepted_on", name="review_after_acceptance"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    title: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(Text, server_default="")
+    method: Mapped[str] = mapped_column(Text)
+    copied_from: Mapped[uuid.UUID | None]
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    approver_name: Mapped[str | None] = mapped_column(Text)
+    accepted_on: Mapped[date | None] = mapped_column(Date)
+    review_on: Mapped[date | None] = mapped_column(Date)
+    approved_by: Mapped[uuid.UUID | None]
+    approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RiskAssetRevision(TenantMixin, Base):
+    """The latest revision of an asset wins; a removal is a revision."""
+
+    __tablename__ = "risk_asset_revisions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "analysis_id", "asset_id", "revision"),
+        ForeignKeyConstraint(
+            ["organization_id", "analysis_id"],
+            ["risk_analyses.organization_id", "risk_analyses.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("length(btrim(name)) BETWEEN 1 AND 200", name="name_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    analysis_id: Mapped[uuid.UUID]
+    asset_id: Mapped[uuid.UUID]
+    revision: Mapped[int]
+    removed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    name: Mapped[str] = mapped_column(Text)
+    asset_type: Mapped[str] = mapped_column(Text)
+    owner: Mapped[str] = mapped_column(Text, server_default="")
+    values: Mapped[dict[str, str]] = mapped_column(JSONB)  # dimension -> level
+    depends_on: Mapped[list[str]] = mapped_column(JSONB)  # asset ids
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class RiskThreatRevision(TenantMixin, Base):
+    """A threat to an asset, before and after safeguards. The latest revision wins."""
+
+    __tablename__ = "risk_threat_revisions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "analysis_id", "asset_id", "threat", "revision"),
+        ForeignKeyConstraint(
+            ["organization_id", "analysis_id"],
+            ["risk_analyses.organization_id", "risk_analyses.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "treatment IS NULL OR treatment IN ('mitigate', 'avoid', 'share', 'finance', 'accept')",
+            name="treatment",
+        ),
+        CheckConstraint(
+            "(residual_likelihood IS NULL) = (residual_degradation IS NULL)",
+            name="residual_together",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    analysis_id: Mapped[uuid.UUID]
+    asset_id: Mapped[uuid.UUID]
+    threat: Mapped[str] = mapped_column(Text)
+    revision: Mapped[int]
+    removed: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    likelihood: Mapped[str] = mapped_column(Text)
+    degradation: Mapped[dict[str, str]] = mapped_column(JSONB)  # dimension -> degradation
+    safeguards: Mapped[str] = mapped_column(Text, server_default="")
+    control_keys: Mapped[list[str]] = mapped_column(JSONB)
+    residual_likelihood: Mapped[str | None] = mapped_column(Text)
+    residual_degradation: Mapped[dict[str, str] | None] = mapped_column(JSONB(none_as_null=True))
+    treatment: Mapped[str | None] = mapped_column(Text)
+    action: Mapped[str] = mapped_column(Text, server_default="")
+    responsible: Mapped[str] = mapped_column(Text, server_default="")
+    due_on: Mapped[date | None] = mapped_column(Date)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

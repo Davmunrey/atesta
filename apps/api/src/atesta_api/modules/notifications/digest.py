@@ -42,6 +42,7 @@ type DueKind = Literal[
     "continuity_review",
     "continuity_test",
     "corrective_action",
+    "risk_review",
 ]
 
 

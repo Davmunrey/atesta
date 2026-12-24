@@ -541,6 +541,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "risk_analyses",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_asset_revisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "risk_threat_revisions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "scan_check_results",
    "tenant_isolation",
    "ALL",
@@ -1087,6 +1114,24 @@
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "risk_analyses",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "risk_asset_revisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "risk_threat_revisions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "scan_check_results",

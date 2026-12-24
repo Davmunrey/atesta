@@ -66,6 +66,7 @@ function Summary({ d }: { d: Dossier }) {
     ["auditsDue", r.audits_due], ["auditFindingsWithoutAction", r.audit_findings_without_action],
     ["continuityUnapproved", r.continuity_unapproved], ["continuityReviewsDue", r.continuity_reviews_due],
     ["continuityUntested", r.continuity_untested], ["continuityTestsDue", r.continuity_tests_due],
+    ["riskReviewsDue", r.risk_reviews_due],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>
@@ -151,7 +152,7 @@ function Routines({ d }: { d: Dossier }) {
   const a = useTranslations("routines.audits");
   const c = useTranslations("routines.continuity");
   const span = useSpan();
-  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity } = d.routines;
+  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -186,5 +187,8 @@ function Routines({ d }: { d: Dossier }) {
       {" · "}{x.last_test ? <>{c("testedOn", { date: day(x.last_test.tested_on), outcome: c(`outcomes.${x.last_test.outcome}`) })}
         {x.last_test.recovery_minutes !== null ? <> · {c("measuredRecovery", { time: span(x.last_test.recovery_minutes) })}</> : null}
         {x.last_test.data_loss_minutes !== null ? <> · {c("measuredLoss", { time: span(x.last_test.data_loss_minutes) })}</> : null}</> : c("untested")}</li>)}</ul>}
+    <h3>{t("riskAnalyses")}</h3>
+    {risk_analyses.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{risk_analyses.map((a) => <li key={a.id}>
+      <strong>{a.title}</strong> ({a.method_name}): {t("riskAccepted", { threats: a.threats, approver: a.acceptance!.approver_name, date: day(a.acceptance!.accepted_on) })} · {t("nextReview", { date: day(a.acceptance!.review_on) })}</li>)}</ul>}
   </section>;
 }

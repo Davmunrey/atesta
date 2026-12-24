@@ -28,6 +28,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
+from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
@@ -111,6 +112,20 @@ def _access_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
         )
         for r in rows
         if r.due_on is not None
+    ]
+
+
+def _risk_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="risk_review",
+            title_es=analysis.title,
+            title_en=None,
+            due_on=review_on,
+            owner_user_id=None,
+            path=f"/app/risk-analysis?org={org}&id={analysis.id}",
+        )
+        for analysis, review_on in current_reviews(session, org)
     ]
 
 
@@ -225,6 +240,7 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_control_reviews(session, org),
         *_policies(session, org),
         *_access_reviews(session, org),
+        *_risk_reviews(session, org),
         *_assignments(session, org),
         *_corrective_actions(session, org),
         *_suppliers(session, org),

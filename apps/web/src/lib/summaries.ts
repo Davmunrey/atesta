@@ -1,4 +1,5 @@
 import type { ApiToken } from "@/lib/api/tokens";
+import type { RiskAnalysisSummary } from "@/lib/api/risk";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
@@ -71,6 +72,14 @@ export function continuitySummary(services: ContinuitySummary[], today: string) 
     reviews: active.filter((s) => s.next_review_on !== null && s.next_review_on < today).length,
     untested: active.filter((s) => s.approval && !s.last_test).length,
     tests: active.filter((s) => s.next_test_on !== null && s.next_test_on < today).length,
+  };
+}
+
+/** Analyses in force: an accepted one that a later copy replaced needs nothing. */
+export function riskSummary(analyses: Pick<RiskAnalysisSummary, "acceptance" | "superseded">[], today: string) {
+  return {
+    open: analyses.filter((a) => !a.acceptance).length,
+    overdue: analyses.filter((a) => a.acceptance && !a.superseded && a.acceptance.review_on < today).length,
   };
 }
 

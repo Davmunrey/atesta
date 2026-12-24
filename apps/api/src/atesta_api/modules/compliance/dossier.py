@@ -30,6 +30,7 @@ from atesta_api.modules.compliance.register import (
     applicability_statement,
 )
 from atesta_api.modules.compliance.reviews import ReviewOut
+from atesta_api.modules.compliance.risk import AnalysisSummary, analyses
 from atesta_api.modules.compliance.routines import (
     AccessReviewSummary,
     list_access_reviews,
@@ -57,6 +58,7 @@ class RoutineState(BaseModel):
     policies_unapproved: int
     access_reviews_overdue: int
     trainings_unclosed: int
+    risk_reviews_due: int
     incident_clocks_overdue: int
     suppliers_due: int
     suppliers_unreviewed: int
@@ -116,6 +118,7 @@ class DossierRoutines(BaseModel):
         InternalAuditSummary
     ]  # covering this framework or naming none: planned, concluded lately or still unanswered
     continuity: list[ContinuitySummary]  # services that have not ended
+    risk_analyses: list[AnalysisSummary]  # accepted and not replaced by a later one
 
 
 class Dossier(BaseModel):
@@ -213,6 +216,7 @@ def dossier(
                 policies_unapproved=due["policy_unapproved"],
                 access_reviews_overdue=due["access_review_overdue"],
                 trainings_unclosed=due["training_unclosed"],
+                risk_reviews_due=due["risk_review"],
                 incident_clocks_overdue=clocks_overdue,
                 suppliers_due=due["supplier_review"],
                 suppliers_unreviewed=due["supplier_unreviewed"],
@@ -251,5 +255,6 @@ def dossier(
                 )
             ],
             continuity=[s for s in list_continuity(member, session) if s.ended_on is None],
+            risk_analyses=[a for a in analyses(session, org) if a.acceptance and not a.superseded],
         ),
     )
