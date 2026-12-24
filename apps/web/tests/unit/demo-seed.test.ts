@@ -43,6 +43,14 @@ it("sends internal audit bodies the contract accepts", () => {
   }
 });
 
+it("sends business continuity bodies the contract accepts", () => {
+  for (const c of demo.continuity) {
+    conforms(c.service, "ContinuityIn");
+    if (c.approval) conforms({ ...c.approval, version_id: crypto.randomUUID(), approved_on: "2026-01-01" }, "ContinuityApprovalIn");
+    for (const x of c.tests) conforms({ ...Object.fromEntries(Object.entries(x).filter(([k]) => k !== "days_ago")), tested_on: "2026-01-01" }, "ContinuityTestIn"); // the seed turns it into a date
+  }
+});
+
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });

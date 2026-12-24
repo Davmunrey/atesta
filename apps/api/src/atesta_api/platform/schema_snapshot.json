@@ -199,6 +199,42 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "continuity_approvals",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_service_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_services",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "continuity_tests",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "control_reviews",
    "tenant_isolation",
    "ALL",
@@ -712,6 +748,30 @@
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "continuity_approvals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_service_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_services",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "continuity_tests",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "control_checks",

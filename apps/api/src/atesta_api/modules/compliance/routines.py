@@ -19,6 +19,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -556,6 +557,10 @@ class DueItem(BaseModel):
         "supplier_document",
         "internal_audit",
         "audit_finding",
+        "continuity_unapproved",
+        "continuity_review",
+        "continuity_untested",
+        "continuity_test",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -647,6 +652,17 @@ def due_items(
         )
         for a in audit_dues(session, org)
         if a.due_on is None or a.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind=c.kind,
+            id=c.service_id,
+            title=c.name,
+            due_on=c.due_on,
+            overdue=c.due_on is not None and c.due_on < today,
+        )
+        for c in continuity_dues(session, org)
+        if c.due_on is None or c.due_on <= soon
     ]
     for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:

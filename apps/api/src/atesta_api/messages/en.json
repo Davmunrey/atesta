@@ -87,6 +87,24 @@
     "findings": "Major nonconformities: {major}; minor nonconformities: {minor}; observations: {observations}.",
     "conclusion": "Conclusion: {text}"
   },
+  "continuity": {
+    "approval_title": "Continuity: analysis and plan of {name}",
+    "test_title": "Continuity: test of {name}",
+    "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {email}.",
+    "objectives": "Longest interruption tolerated: {tolerated}. Recovery time objective: {rto}. Longest data loss: {rpo}.",
+    "leader": "Leads the plan: {text}",
+    "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {email}. Kind: {kind}. Outcome: {outcome}.",
+    "scenario": "What was tested: {text}",
+    "recovery": "Recovery time measured: {real} (objective: {goal}).",
+    "data_loss": "Data loss measured: {real} (objective: {goal}).",
+    "improvements": "What has to improve: {text}",
+    "restore": "restore of a backup",
+    "switch": "switch to alternate means",
+    "desk": "desk exercise",
+    "worked": "worked",
+    "with_problems": "worked with problems",
+    "failed": "did not work"
+  },
   "api_token": {
     "invalid": "The API key is not valid, has been revoked or has expired.",
     "scope": "This API key does not have the {scope} permission. Create a key with that permission in Integrations.",
@@ -138,7 +156,9 @@
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
-      "internal_audit": "Internal audit “{title}”: planned for {date}"
+      "internal_audit": "Internal audit “{title}”: planned for {date}",
+      "continuity_review": "Continuity of “{title}”: review on {date}",
+      "continuity_test": "Continuity of “{title}”: test on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

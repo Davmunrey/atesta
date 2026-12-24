@@ -7,7 +7,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const zero = { measures_assessed: 0, assessments_reviewed: 0, evidence_by_people: 0, evidence_by_tools: 0, policies_approved: 0, access_reviews_closed: 0,
-  trainings_closed: 0, incidents_recorded: 0, incidents_closed: 0, deadlines_met: 0, suppliers_reviewed: 0, audits_concluded: 0, people_joined: 0 };
+  trainings_closed: 0, incidents_recorded: 0, incidents_closed: 0, deadlines_met: 0, suppliers_reviewed: 0, audits_concluded: 0, continuity_tests: 0, people_joined: 0 };
 const report = (done: Partial<typeof zero>) => ({
   month: "2026-11", starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", status_is_current: true, done: { ...zero, ...done },

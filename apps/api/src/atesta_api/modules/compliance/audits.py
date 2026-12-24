@@ -33,7 +33,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.suppliers import MADRID
-from atesta_api.modules.compliance.text import collapse, filled
+from atesta_api.modules.compliance.text import collapse, filled, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
@@ -507,7 +507,7 @@ def _statement(lang: Locale, summary: InternalAuditSummary, body: AuditReportIn,
     def say(key: str, **values: object) -> str:
         return message(lang, f"internal_audits.{key}").format(**values)
 
-    return " ".join(
+    return sentences(
         [
             say(
                 "concluded",

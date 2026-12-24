@@ -183,5 +183,59 @@
       "planned_in_days": 25,
       "findings": []
     }
+  ],
+  "continuity": [
+    {
+      "service": {
+        "name": "ERP",
+        "purpose": "Pedidos, facturas y almacén",
+        "impact_4h": "low",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 2880,
+        "rto_minutes": 1440,
+        "rpo_minutes": 1440,
+        "depends_on": "Servidor de la oficina, copia diaria en la nube y proveedor de mantenimiento",
+        "leader": "Responsable de Sistemas",
+        "plan": "Restaurar la última copia en el servidor de reserva, comprobar el último pedido y avisar a ventas y almacén. Mientras tanto, los pedidos se toman en la hoja de contingencia.",
+        "review_months": 12,
+        "test_months": 6
+      },
+      "approval": {
+        "approver_name": "Dirección"
+      },
+      "tests": [
+        {
+          "days_ago": 40,
+          "kind": "restore",
+          "scenario": "Restauración de la copia de la noche anterior en el servidor de reserva",
+          "outcome": "with_problems",
+          "recovery_minutes": 1680,
+          "data_loss_minutes": 720,
+          "improvements": "Documentar la contraseña del servidor de reserva, que retrasó el arranque"
+        }
+      ]
+    },
+    {
+      "service": {
+        "name": "Correo electrónico",
+        "purpose": "Comunicación con clientes y proveedores",
+        "impact_4h": "moderate",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 1440,
+        "rto_minutes": 480,
+        "rpo_minutes": 60,
+        "depends_on": "Microsoft 365",
+        "leader": "Responsable de Sistemas",
+        "plan": "Avisar por teléfono a los clientes con pedidos abiertos y usar las cuentas de reserva hasta que el proveedor restablezca el servicio.",
+        "review_months": 12,
+        "test_months": 12
+      },
+      "approval": null,
+      "tests": []
+    }
   ]
 }

@@ -20,7 +20,7 @@ export function monthsUpTo(latest: string, count = MONTHS_BACK): string[] {
 }
 
 const DONE = ["measures_assessed", "assessments_reviewed", "evidence_by_people", "evidence_by_tools", "policies_approved",
-  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "audits_concluded", "people_joined"] as const;
+  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "audits_concluded", "continuity_tests", "people_joined"] as const;
 
 /** The monthly report for management (management-report spec): printable, counts only. */
 export function ReportView({ org, initialMonth }: { org: Membership; initialMonth: string }) {

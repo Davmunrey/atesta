@@ -11,3 +11,8 @@ def filled(value: str) -> str:
     if not cleaned:
         raise ValueError("the text is empty")
     return cleaned
+
+
+def sentences(parts: list[str]) -> str:
+    """One paragraph. What a person typed may end without a full stop, and the next would run on."""
+    return " ".join(p if p.endswith((".", "!", "?", "…", ".»", ".”")) else f"{p}." for p in parts)

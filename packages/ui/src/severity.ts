@@ -15,6 +15,9 @@ export const STATE_SEVERITY = {
   // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
   auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
   findingMajor: "overdue", findingMinor: "missing", findingObservation: "pending", findingWithdrawn: "pending",
+  // Business continuity (business-continuity spec): the service, and each test by the outcome a person chose.
+  continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
+  testWorked: "done", testProblems: "missing", testFailed: "overdue", objectiveMet: "done", objectiveMissed: "overdue",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   measureOverdue: "overdue",

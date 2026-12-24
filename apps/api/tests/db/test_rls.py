@@ -177,6 +177,19 @@ f AS (INSERT INTO internal_audit_findings (id, organization_id, audit_id, kind, 
 INSERT INTO internal_audit_reports (id, organization_id, audit_id, finished_on, auditor,
   independence, conclusion, recorded_by)
   SELECT gen_random_uuid(), :o, id, current_date, 'a', 'i', 'c', :u FROM a;
+WITH s AS (INSERT INTO continuity_services (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO continuity_service_versions (id, organization_id, service_id, name, purpose,
+  impact_4h, impact_1d, impact_3d, impact_1w, tolerated_minutes, rto_minutes, rpo_minutes, leader,
+  plan, review_months, test_months, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'p', 'low', 'low', 'low', 'low', 60, 60, 60, 'l', 'p',
+  12, 12, :u FROM s RETURNING id, service_id),
+a AS (INSERT INTO continuity_approvals (id, organization_id, service_id, version_id,
+  approver_name, approved_on, recorded_by)
+  SELECT gen_random_uuid(), :o, service_id, id, 'a', current_date, :u FROM v)
+INSERT INTO continuity_tests (id, organization_id, service_id, version_id, tested_on, kind,
+  scenario, outcome, recorded_by)
+  SELECT gen_random_uuid(), :o, service_id, id, current_date, 'desk', 's', 'worked', :u FROM v;
 WITH k AS (INSERT INTO api_tokens (id, organization_id, name, prefix, token_sha256, created_by,
   expires_at)
   VALUES (gen_random_uuid(), :o, 'n', 'atesta_xxxxx', :tok, :u, now() + interval '1 day')

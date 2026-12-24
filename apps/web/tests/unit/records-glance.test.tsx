@@ -15,7 +15,7 @@ it("counts open trainings past their closing date", () => {
   expect(overdueTrainings([campaign("a", "2026-11-01", false), campaign("b", "2026-11-01", true), campaign("c", "2026-12-01", false)], "2026-11-23")).toBe(1);
 });
 
-it("lists policies, access reviews, training, incidents, suppliers and audits in order, each with a written state and its summary", async () => {
+it("lists policies, access reviews, training, incidents, suppliers, audits and continuity in order, each with a written state and its summary", async () => {
   stubApi({
     [`GET ${base}/policies`]: [200, [{ id: "p", title: "p", location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null }]],
     [`GET ${base}/access-reviews`]: [200, []],
@@ -23,6 +23,7 @@ it("lists policies, access reviews, training, incidents, suppliers and audits in
     [`GET ${base}/incidents`]: [500, { error: { code: "internal" } }],
     [`GET ${base}/suppliers`]: [200, []],
     [`GET ${base}/internal-audits`]: [200, []],
+    [`GET ${base}/continuity`]: [200, []],
   });
   renderWithProviders(<RecordsGlance org={owner} />);
   const table = await screen.findByRole("table", { name: "Registros" });
@@ -35,6 +36,7 @@ it("lists policies, access reviews, training, incidents, suppliers and audits in
     ["Incidentes", "—", "No se pudo cargar."],
     ["Proveedores", "Sin registros", "Aún no hay proveedores registrados."],
     ["Auditorías internas", "Sin registros", "Aún no hay auditorías planificadas."],
+    ["Continuidad de negocio", "Sin registros", "Aún no hay servicios registrados."],
   ]);
   expect(within(table).getByRole("link", { name: "Políticas" }).getAttribute("href")).toBe("/app/policies?org=primary");
   expect(within(table).getByRole("link", { name: "Incidentes" }).getAttribute("href")).toBe("/app/incidents?org=primary");

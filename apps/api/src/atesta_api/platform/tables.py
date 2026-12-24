@@ -42,6 +42,10 @@ TENANT = frozenset(
         "internal_audit_versions",
         "internal_audit_findings",
         "internal_audit_reports",
+        "continuity_services",
+        "continuity_service_versions",
+        "continuity_approvals",
+        "continuity_tests",
         "api_tokens",
         "api_ingestions",
         "api_token_usage",
@@ -82,6 +86,10 @@ APPEND_ONLY = frozenset(
         "internal_audits",
         "internal_audit_versions",
         "internal_audit_reports",
+        "continuity_services",
+        "continuity_service_versions",
+        "continuity_approvals",
+        "continuity_tests",
         "api_ingestions",
     }
 )

@@ -99,6 +99,12 @@ for (const a of demo.audits) {
   if (a.report) await call(api, "POST", `${url}/conclude`, { ...a.report, finished_on: today });
 }
 
+for (const c of demo.continuity) {
+  const service = await call(api, "POST", `${o}/continuity`, c.service);
+  if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
+  for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
+}
+
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });
 if (![200, 201, 422].includes(ingest.status())) throw new Error(`ingest -> ${ingest.status()}`);

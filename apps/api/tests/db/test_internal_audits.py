@@ -224,7 +224,7 @@ def test_the_conclusion_leaves_evidence_and_fixes_the_audit(
             {"o": org},
         ).all()
     [mine] = [s for s in statements if "Auditoría interna «Control de accesos»" in s]
-    assert "Alcance: Altas, bajas y permisos" in mine
+    assert "Alcance: Altas, bajas y permisos. Criterios: Política de accesos. " in mine
     assert "Auditoría realizada por Marta Ejemplo." in mine
     assert "No conformidades mayores: 1; no conformidades menores: 0; observaciones: 1." in mine
     assert "Conclusión: El proceso {de bajas} no se cumple." in mine

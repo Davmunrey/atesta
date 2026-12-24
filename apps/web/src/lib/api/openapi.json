@@ -2367,6 +2367,797 @@
         "title": "ConnectionOut",
         "type": "object"
       },
+      "ContinuityApprovalIn": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "approver_name",
+          "approved_on"
+        ],
+        "title": "ContinuityApprovalIn",
+        "type": "object"
+      },
+      "ContinuityApprovalOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version_id",
+          "approver_name",
+          "approved_on",
+          "recorded_at"
+        ],
+        "title": "ContinuityApprovalOut",
+        "type": "object"
+      },
+      "ContinuityImpact": {
+        "enum": [
+          "none",
+          "low",
+          "moderate",
+          "severe"
+        ],
+        "type": "string"
+      },
+      "ContinuityIn": {
+        "properties": {
+          "depends_on": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "rpo_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "rto_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "test_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "tolerated_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "leader",
+          "plan",
+          "review_months",
+          "test_months"
+        ],
+        "title": "ContinuityIn",
+        "type": "object"
+      },
+      "ContinuityOut": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvals": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityApprovalOut"
+            },
+            "title": "Approvals",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "next_test_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Test On"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tests": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityTestOut"
+            },
+            "title": "Tests",
+            "type": "array"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "version_id",
+          "created_at",
+          "approval",
+          "next_review_on",
+          "last_test",
+          "next_test_on",
+          "versions",
+          "approvals",
+          "tests"
+        ],
+        "title": "ContinuityOut",
+        "type": "object"
+      },
+      "ContinuitySummary": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "next_test_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Test On"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "version_id",
+          "created_at",
+          "approval",
+          "next_review_on",
+          "last_test",
+          "next_test_on"
+        ],
+        "title": "ContinuitySummary",
+        "type": "object"
+      },
+      "ContinuityTestIn": {
+        "properties": {
+          "data_loss_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minutes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "improvements": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContinuityTestKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ContinuityTestOutcome"
+          },
+          "recovery_minutes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minutes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scenario",
+            "type": "string"
+          },
+          "tested_on": {
+            "format": "date",
+            "title": "Tested On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tested_on",
+          "kind",
+          "scenario",
+          "outcome"
+        ],
+        "title": "ContinuityTestIn",
+        "type": "object"
+      },
+      "ContinuityTestKind": {
+        "enum": [
+          "restore",
+          "switch",
+          "desk"
+        ],
+        "type": "string"
+      },
+      "ContinuityTestOut": {
+        "properties": {
+          "data_loss_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Loss Minutes"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "improvements": {
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ContinuityTestKind"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ContinuityTestOutcome"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recovery_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Minutes"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "tested_on": {
+            "format": "date",
+            "title": "Tested On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tested_on",
+          "kind",
+          "scenario",
+          "outcome",
+          "recovery_minutes",
+          "data_loss_minutes",
+          "improvements",
+          "rto_minutes",
+          "rpo_minutes",
+          "recorded_at"
+        ],
+        "title": "ContinuityTestOut",
+        "type": "object"
+      },
+      "ContinuityTestOutcome": {
+        "enum": [
+          "worked",
+          "with_problems",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "ContinuityVersionOut": {
+        "properties": {
+          "depends_on": {
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "review_months": {
+            "title": "Review Months",
+            "type": "integer"
+          },
+          "rpo_minutes": {
+            "title": "Rpo Minutes",
+            "type": "integer"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "test_months": {
+            "title": "Test Months",
+            "type": "integer"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "depends_on",
+          "leader",
+          "plan",
+          "plan_url",
+          "review_months",
+          "test_months",
+          "ended_on",
+          "id",
+          "recorded_at"
+        ],
+        "title": "ContinuityVersionOut",
+        "type": "object"
+      },
       "ControlDetail": {
         "properties": {
           "checks": {
@@ -3180,6 +3971,10 @@
             "title": "Audits Concluded",
             "type": "integer"
           },
+          "continuity_tests": {
+            "title": "Continuity Tests",
+            "type": "integer"
+          },
           "deadlines_met": {
             "title": "Deadlines Met",
             "type": "integer"
@@ -3234,6 +4029,7 @@
           "deadlines_met",
           "suppliers_reviewed",
           "audits_concluded",
+          "continuity_tests",
           "people_joined"
         ],
         "title": "Done",
@@ -3488,6 +4284,13 @@
             "title": "Audits",
             "type": "array"
           },
+          "continuity": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuitySummary"
+            },
+            "title": "Continuity",
+            "type": "array"
+          },
           "incidents": {
             "items": {
               "$ref": "#/components/schemas/IncidentSummary"
@@ -3523,7 +4326,8 @@
           "trainings",
           "incidents",
           "suppliers",
-          "audits"
+          "audits",
+          "continuity"
         ],
         "title": "DossierRoutines",
         "type": "object"
@@ -3634,7 +4438,11 @@
               "supplier_review",
               "supplier_document",
               "internal_audit",
-              "audit_finding"
+              "audit_finding",
+              "continuity_unapproved",
+              "continuity_review",
+              "continuity_untested",
+              "continuity_test"
             ],
             "title": "Kind",
             "type": "string"
@@ -6494,6 +7302,16 @@
         "title": "MembershipOut",
         "type": "object"
       },
+      "Minutes": {
+        "maximum": 527040.0,
+        "minimum": 0.0,
+        "type": "integer"
+      },
+      "Months": {
+        "maximum": 36.0,
+        "minimum": 1.0,
+        "type": "integer"
+      },
       "MyAction": {
         "properties": {
           "due_on": {
@@ -8572,6 +9390,22 @@
             "title": "Audits Due",
             "type": "integer"
           },
+          "continuity_reviews_due": {
+            "title": "Continuity Reviews Due",
+            "type": "integer"
+          },
+          "continuity_tests_due": {
+            "title": "Continuity Tests Due",
+            "type": "integer"
+          },
+          "continuity_unapproved": {
+            "title": "Continuity Unapproved",
+            "type": "integer"
+          },
+          "continuity_untested": {
+            "title": "Continuity Untested",
+            "type": "integer"
+          },
           "incident_clocks_overdue": {
             "title": "Incident Clocks Overdue",
             "type": "integer"
@@ -8611,7 +9445,11 @@
           "suppliers_unreviewed",
           "supplier_documents_due",
           "audits_due",
-          "audit_findings_without_action"
+          "audit_findings_without_action",
+          "continuity_unapproved",
+          "continuity_reviews_due",
+          "continuity_untested",
+          "continuity_tests_due"
         ],
         "title": "RoutineState",
         "type": "object"
@@ -12520,6 +13358,375 @@
         "summary": "Verify Connection",
         "tags": [
           "scanning"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity": {
+      "get": {
+        "operationId": "list_continuity_api_v1_orgs__org_id__continuity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ContinuitySummary"
+                  },
+                  "title": "Response List Continuity Api V1 Orgs  Org Id  Continuity Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Continuity",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_continuity_api_v1_orgs__org_id__continuity_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}": {
+      "get": {
+        "operationId": "read_continuity_api_v1_orgs__org_id__continuity__service_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Continuity",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole analysis and plan, as a new version; saving without a change records nothing.",
+        "operationId": "change_continuity_api_v1_orgs__org_id__continuity__service_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/approvals": {
+      "post": {
+        "operationId": "approve_continuity_api_v1_orgs__org_id__continuity__service_id__approvals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Continuity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/continuity/{service_id}/tests": {
+      "post": {
+        "operationId": "record_continuity_test_api_v1_orgs__org_id__continuity__service_id__tests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Service Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContinuityTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContinuityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Continuity Test",
+        "tags": [
+          "compliance"
         ]
       }
     },

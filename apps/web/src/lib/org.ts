@@ -42,6 +42,9 @@ export const orgSupplier = (orgId: string, id: string): string =>
 export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
 export const orgAudit = (orgId: string, id: string): string =>
   `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
+export const orgContinuityService = (orgId: string, id: string): string =>
+  `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
