@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { expectPolished } from "@atesta/ui/e2e-polish";
 
 /**
@@ -10,7 +10,7 @@ test("the landing calls no third party and sets no cookie before the visitor act
   const hosts = new Set<string>();
   page.on("request", (request) => hosts.add(new URL(request.url()).host));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prepara el ENS sin un consultor a tiempo completo");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("El ENS son 73 medidas. Atesta las pone en orden.");
   await page.waitForLoadState("networkidle");
   expect([...hosts]).toEqual(["localhost:3000"]);
   expect(await context.cookies()).toEqual([]);
@@ -68,17 +68,67 @@ test("the layout stays put while the landing loads", async ({ page }) => {
   expect(cls).toBeLessThan(0.1);
 });
 
-test("the hero is one ENS measure beside its self-assessment, with the headline at most 5rem", async ({ page }) => {
-  for (const width of [1024, 1280, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
+const sceneTop = (scene: string) => `[data-scene="${scene}"]`;
+/** Scrolls until a scene's copy is in place, and waits for the tiles to follow. */
+async function readScene(page: Page, scene: string, extra = 0) {
+  await page.locator(sceneTop(scene)).evaluate((el, by) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY + innerHeight * by), extra);
+  await expect.poll(() => page.evaluate(async () => {
+    const read = () => [...document.querySelectorAll<HTMLElement>(".story-stage .story-tile")].map((t) => t.style.transform).join();
+    const before = read();
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    return before === read();
+  })).toBe(true);
+}
+
+test("the tiles follow the story at each scene, on a phone and on a desktop", async ({ page }) => {
+  for (const [width, height] of [[390, 664], [1280, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const stage = page.locator(".story-stage");
+    await expect(stage.locator(".story-tile")).toHaveCount(73);
+    const tile = (selector: string) => stage.locator(`.story-tile${selector}`);
+
+    await readScene(page, "order");
+    // Every tile is in its place, on screen, and none is over the copy.
+    const copy = (await page.locator(`${sceneTop("order")} .story-copy-inner`).boundingBox())!;
+    const boxes = await tile("").evaluateAll((els) => els.map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] as const; }));
+    for (const [left, top, right, bottom] of boxes) {
+      expect(left >= 0 && right <= width && top >= 0 && bottom <= height, `${width}px tile on screen`).toBe(true);
+      expect(right <= copy.x || left >= copy.x + copy.width || bottom <= copy.y || top >= copy.y + copy.height, `${width}px tile over the copy`).toBe(true);
+    }
+
+    await readScene(page, "category");
+    await expect(tile('[data-off="true"]')).toHaveCount(5);
+    await page.getByRole("radio", { name: "BÁSICA" }).check({ force: true });
+    await expect(tile('[data-off="true"]')).toHaveCount(21);
+    await expect(page.locator(`${sceneTop("category")} [role="status"]`)).toContainText("52");
+
+    await readScene(page, "measure");
+    await expect(stage.locator(".story-card")).toBeVisible();
+    await expect(stage.locator(".story-dossier")).toBeHidden();
+
+    await readScene(page, "progress", width < 1024 ? 0.35 : 0.95);
+    await expect(page.locator("[data-count]")).toHaveText("58");
+    await expect(tile('[data-status="missing"]')).toHaveCount(4);
+
+    await readScene(page, "dossier");
+    await expect(stage.locator(".story-dossier")).toBeVisible();
+    await expect(stage.locator(".story-card")).toBeHidden();
+    // The stage leaves with the story: nothing of it stays over the next section.
+    await page.locator(".landing-cycle").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+    expect(await stage.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the first screen carries the headline, the request and the loose measures", async ({ page }) => {
+  for (const [width, height] of [[375, 667], [390, 664], [1024, 768], [1440, 900], [1920, 1080]] as const) {
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     const size = await page.getByRole("heading", { level: 1 }).evaluate((h) => parseFloat(getComputedStyle(h).fontSize));
     expect(size, `${width}px headline size`).toBeLessThanOrEqual(80);
-    const doc = page.locator(".landing-hero .measure-sheet");
-    await expect(doc).toBeVisible();
-    await expect(doc.locator("mark")).toContainText("[op.acc.6.r8.1]");
-    // The document starts above the fold, so the first screen shows the law, not only a headline.
-    expect(await doc.evaluate((el) => el.getBoundingClientRect().top), `${width}px document top`).toBeLessThan(900);
+    const request = (await page.locator(".story-hero .landing-cta").boundingBox())!;
+    expect(request.y + request.height, `${width}px request above the fold`).toBeLessThan(height);
+    await expect.poll(() => page.locator(".story-stage .story-tile").evaluateAll((els, h) => els.filter((el) => el.getBoundingClientRect().top < h && getComputedStyle(el).opacity === "1").length, height), `${width}px loose measures`).toBeGreaterThan(25);
   }
 });
 
@@ -87,35 +137,30 @@ test("the landing shows no proof strip (amendment A5)", async ({ page }) => {
   await expect(page.locator(".proof-strip")).toHaveCount(0);
 });
 
-test("the pinned steps show each stage at its scroll position, with no counter", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-  const pinned = page.locator(".landing-pinned");
-  await expect(page.locator(".landing-stage-counter")).toHaveCount(0);
-  for (const step of [1, 2, 3, 4, 5]) {
-    await page.locator(`.landing-steps > li[data-step="${step}"]`).evaluate((el) => el.scrollIntoView({ block: "center" }));
-    await expect(pinned).toHaveAttribute("data-stage", String(step));
-    // The connect step (5) is coming soon and has no product view.
-    await expect(page.locator(".landing-stage[data-active='true']")).toHaveCount(step === 5 ? 0 : 1);
-  }
-});
-
-test("phones and reduced motion get one step per row, each with its own frame, and no break inside a word", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
-  await expect(page.locator(".landing-stage-frame")).toBeHidden();
-  await expect(page.locator(".landing-step-stage").first()).toBeVisible();
+test("reduced motion, a very short screen and no scripting get the whole story, still", async ({ page, browser }) => {
+  const still = async (target: Page, where: string) => {
+    await expect(target.locator(".story-stage"), where).toBeHidden();
+    for (const scene of ["order", "category", "measure", "progress", "dossier"]) await expect(target.locator(`${sceneTop(scene)} .story-static`), `${where} ${scene}`).toBeVisible();
+    expect(await target.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where).toBe(0);
+  };
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [1064, 1280, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
-    await expect(page.locator(".landing-stage-frame")).toBeHidden();
-    await expect(page.locator(".landing-step-stage").nth(3)).toBeVisible();
-    const columns = await page.locator(".landing-steps > li").evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().left))).size);
-    expect(columns, `${width}px: one step per row`).toBe(1);
-    const wraps = await page.locator(".landing-step-title, .landing-step-body, .landing-sub, .landing-statement").evaluateAll((els) => els.map((el) => getComputedStyle(el).overflowWrap));
-    expect(wraps.filter((w) => w === "anywhere"), `${width}px`).toEqual([]);
+    await still(page, `reduced ${width}`);
+    await expect(page.locator("[data-count]")).toHaveText("58");
+    await expectPolished(page, `reduced motion ${width}`);
   }
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 812, height: 375 });
+  await page.goto("/");
+  await still(page, "landscape phone");
+  const context = await browser.newContext({ javaScriptEnabled: false, locale: "es-ES" });
+  const plain = await context.newPage();
+  await plain.goto("/");
+  await expect(plain.locator(".story-stage")).toBeHidden();
+  await expect(plain.locator(`${sceneTop("order")} .story-static`)).toBeVisible();
+  await context.close();
 });
 
 test("the assistant launcher stays clear of the hero on a phone and shows on ink", async ({ page }) => {
@@ -125,7 +170,7 @@ test("the assistant launcher stays clear of the hero on a phone and shows on ink
   const covers = await launcher.evaluate((el) => {
     if (getComputedStyle(el).opacity === "0") return false;
     const box = el.getBoundingClientRect();
-    const hero = document.querySelector(".landing-hero")!.getBoundingClientRect();
+    const hero = document.querySelector(".story-hero")!.getBoundingClientRect();
     return box.top < hero.bottom && box.bottom > hero.top;
   });
   expect(covers).toBe(false);
@@ -135,8 +180,8 @@ test("the assistant launcher stays clear of the hero on a phone and shows on ink
   await launcher.blur();
   await page.locator(".landing-close").scrollIntoViewIfNeeded();
   await expect(launcher).toHaveCSS("opacity", "1");
-  // On ink it keeps a paper keyline, so it does not disappear into the band.
-  expect(await launcher.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("244, 241, 234");
+  // On ink it keeps a light keyline, so it does not disappear into the band.
+  expect(await launcher.evaluate((el) => getComputedStyle(el).boxShadow)).toContain("246, 247, 249");
 });
 
 test("the landing is polished at 1440 px, light and dark, and its LCP stays fast", async ({ page }) => {

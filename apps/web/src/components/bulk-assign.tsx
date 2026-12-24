@@ -30,12 +30,17 @@ export function BulkAssign({ orgId, frameworkKey, groups, items, startOpen = fal
   const ids = { group: useId(), owner: useId(), due: useId(), replace: useId(), heading: useId() };
   const form = useRef<HTMLFormElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false); // closed by the person: focus goes back to the button once it is drawn
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (returning.current) button.current?.focus();
+      returning.current = false;
+      return;
+    }
     form.current?.scrollIntoView({ block: "start" });
     form.current?.querySelector("select")?.focus({ preventScroll: true });
   }, [open]);
-  const close = (count: number | null) => { setOpen(false); setAssigned(count); requestAnimationFrame(() => button.current?.focus()); };
+  const close = (count: number | null) => { returning.current = true; setOpen(false); setAssigned(count); };
   const targets = groups.filter((g) => !group || g.prefix === group).flatMap((g) => g.codes)
     .filter((code) => { const item = items.get(code); return item && !finished(item); });
   const owned = targets.filter((code) => items.get(code)!.assignment?.owner_user_id).length;
