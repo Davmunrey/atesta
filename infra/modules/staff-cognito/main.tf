@@ -6,7 +6,7 @@
 # Passkeys (AWS Cognito developer guide, "Authentication flows" and "Adding MFA to a user pool",
 # read 2026-11-25): with MFA required, choice-based sign-in offers WEB_AUTHN only when the pool's
 # WebAuthnConfiguration has FactorConfiguration MULTI_FACTOR_WITH_USER_VERIFICATION. The pinned
-# provider (hashicorp/aws 6.73.0) cannot set that field: web_authn_configuration has only
+# provider (hashicorp/aws 6.74.0) cannot set that field: web_authn_configuration has only
 # relying_party_id and user_verification, and SetUserPoolMfaConfig is sent without it whenever an
 # MFA argument changes. So the first apply offers password plus TOTP; the owner sets the factor
 # configuration once (deploy runbook) and then turns on var.passkeys. If the field is ever reset,
@@ -16,7 +16,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "= 6.73.0"
+      version = "= 6.74.0"
     }
   }
 }

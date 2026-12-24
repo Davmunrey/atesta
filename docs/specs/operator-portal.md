@@ -438,9 +438,9 @@ applied; the owner applies it (deploy runbook).
   - **Passkeys, and the `FactorConfiguration` candidate of ADR-017:** with MFA required,
     choice-based sign-in offers `WEB_AUTHN` only when `FactorConfiguration` is
     `MULTI_FACTOR_WITH_USER_VERIFICATION` (AWS Cognito developer guide, "Adding MFA to a user
-    pool", read 2026-11-25). The pinned provider, hashicorp/aws 6.73.0, cannot set it: its
+    pool", read 2026-11-25). The pinned provider, hashicorp/aws 6.74.0, cannot set it: its
     `web_authn_configuration` has only `relying_party_id` and `user_verification`
-    (`internal/service/cognitoidp/user_pool.go` at `v6.73.0`), and it sends
+    (`internal/service/cognitoidp/user_pool.go` at `v6.74.0`), and it sends
     `SetUserPoolMfaConfig` without the field whenever an MFA argument changes. So:
     - the first apply has user verification `required` and offers password plus TOTP;
     - the owner sets the factor configuration once with the AWS CLI, then sets

@@ -4,7 +4,7 @@
 # unchanged since 5.49.0): https://raw.githubusercontent.com/prowler-cloud/prowler/5.52.0/Dockerfile
 # The base is Python 3.13, the newest Prowler allows (<3.14), where upstream stays on 3.12 (#298);
 # it is the same tag and digest as apps/Dockerfile.
-FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM python:3.13.18-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 
 ARG POWERSHELL_VERSION=7.6.10
 ARG POWERSHELL_SHA256=e261cabc91c78a9afe8d1e5f24731ab0d38204735ab2ec94b0af55102652e10d
