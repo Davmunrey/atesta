@@ -79,6 +79,9 @@
       "not_acceptable": "not acceptable"
     }
   },
+  "law_changes": {
+    "action": "Regulatory change: {title}"
+  },
   "internal_audits": {
     "title": "Internal audit: {title}",
     "concluded": "Internal audit “{title}”, finished on {date}; recorded by {email}.",
@@ -161,6 +164,12 @@
       "before_7d": "7 days left.",
       "before_1d": "1 day left.",
       "due": "The deadline has passed and is not recorded as met in Atesta."
+    },
+    "law_change": {
+      "subject": "Atesta: a law behind your frameworks has changed",
+      "body": "{org}: a law behind one of your frameworks has been amended: {act}.",
+      "amended_by": "Amended by: {title}. Published on {date}.",
+      "limits": "Atesta shows which provisions change and which measures may be affected. This notice reports the change: it does not interpret it and changes no assessment."
     },
     "due_digest": {
       "subject": "Atesta: {count} upcoming due dates",

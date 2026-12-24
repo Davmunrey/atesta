@@ -19,6 +19,7 @@ from atesta_api.modules.identity.api import Role, organization_profile, recipien
 from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
+from atesta_api.modules.notifications.law import law_key
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import MADRID, day, madrid_day, text
 from atesta_api.platform.i18n import Locale
@@ -92,16 +93,23 @@ def is_retry_slot(now: datetime) -> bool:
     return now.astimezone(MADRID).hour >= SEND_HOUR
 
 
-def retry_daily_mail(session: Session, organization_id: uuid.UUID, *, now: datetime) -> None:
-    """After the day's digest and summary: try again later today whatever mail could not take.
-    Tomorrow has its own digest, so nothing is retried past midnight."""
+def retry_daily_mail(
+    session: Session,
+    organization_id: uuid.UUID,
+    *,
+    now: datetime,
+    amendments: Sequence[uuid.UUID] = (),
+) -> None:
+    """After the day's mail: try again later today whatever could not be sent. Tomorrow has its own
+    digest and tries the amendments again, so nothing is retried past midnight."""
     today = madrid_day(now)
     waits = [
-        retry_in(session, organization_id, kind, {key}, now=now)
-        for kind, key in (
-            (Kind.DUE_DIGEST, _digest_key(today)),
-            (Kind.WEEKLY_SUMMARY, _week_key(today)),
-            (Kind.MONTHLY_REPORT, report_key(reported_month(today))),
+        retry_in(session, organization_id, kind, keys, now=now)
+        for kind, keys in (
+            (Kind.DUE_DIGEST, {_digest_key(today)}),
+            (Kind.WEEKLY_SUMMARY, {_week_key(today)}),
+            (Kind.LAW_CHANGE, {law_key(a) for a in amendments}),
+            (Kind.MONTHLY_REPORT, {report_key(reported_month(today))}),
         )
     ]
     wait = min((w for w in waits if w is not None), default=None)

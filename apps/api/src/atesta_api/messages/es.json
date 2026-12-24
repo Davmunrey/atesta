@@ -79,6 +79,9 @@
       "not_acceptable": "no aceptable"
     }
   },
+  "law_changes": {
+    "action": "Cambio normativo: {title}"
+  },
   "internal_audits": {
     "title": "Auditoría interna: {title}",
     "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
@@ -161,6 +164,12 @@
       "before_7d": "Quedan 7 días.",
       "before_1d": "Queda 1 día.",
       "due": "El plazo ha vencido y no consta como cumplido en Atesta."
+    },
+    "law_change": {
+      "subject": "Atesta: ha cambiado una norma de tus marcos",
+      "body": "{org}: se ha modificado una norma que está detrás de alguno de tus marcos: {act}.",
+      "amended_by": "La modifica: {title}. Publicada el {date}.",
+      "limits": "En Atesta puedes ver qué preceptos cambian y qué medidas pueden verse afectadas. Este aviso informa del cambio: no lo interpreta y no cambia ninguna evaluación."
     },
     "due_digest": {
       "subject": "Atesta: {count} vencimientos próximos",

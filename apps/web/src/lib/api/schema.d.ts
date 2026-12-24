@@ -1854,6 +1854,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/law-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Law Changes */
+        get: operations["list_law_changes_api_v1_orgs__org_id__law_changes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/law-changes/{change_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Law Change */
+        post: operations["review_law_change_api_v1_orgs__org_id__law_changes__change_id__reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/locale": {
         parameters: {
             query?: never;
@@ -3739,6 +3773,27 @@ export interface components {
             target_id: string;
             /** Target Type */
             target_type: string;
+        };
+        /** @enum {string} */
+        Affected: "listed" | "none" | "unknown" | "elsewhere";
+        /** AffectedFramework */
+        AffectedFramework: {
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Requirements */
+            requirements: components["schemas"]["AffectedRequirement"][];
+        };
+        /** AffectedRequirement */
+        AffectedRequirement: {
+            /** Code */
+            code: string;
+            state: components["schemas"]["RelatedState"] | null;
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string;
         };
         /** AgentClient */
         AgentClient: {
@@ -5775,7 +5830,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting";
             /** Overdue */
             overdue: boolean;
             /** Requirement Code */
@@ -6799,7 +6854,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "law_change" | "due_digest" | "weekly_summary" | "monthly_report" | "service_notice";
         /**
          * LastVerification
          * @description What the last verification found missing or extra, and what it cannot read.
@@ -6811,6 +6866,80 @@ export interface components {
             limits: string[];
             /** Missing */
             missing: string[];
+        };
+        /** LawChangeActionOut */
+        LawChangeActionOut: {
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+        };
+        /** LawChangeOut */
+        LawChangeOut: {
+            /** Act Title */
+            act_title: string;
+            /** Act Url */
+            act_url: string;
+            affected: components["schemas"]["Affected"];
+            /** Frameworks */
+            frameworks: components["schemas"]["AffectedFramework"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** In Force On */
+            in_force_on: string | null;
+            /** Pending */
+            pending: boolean;
+            /** Provisions */
+            provisions: components["schemas"]["ProvisionOut"][];
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /** Reviews */
+            reviews: components["schemas"]["LawChangeReviewOut"][];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** LawChangeReviewIn */
+        LawChangeReviewIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            outcome: components["schemas"]["atesta_api__modules__compliance__law_changes__Outcome"];
+            /**
+             * Reviews Seen
+             * @default 0
+             */
+            reviews_seen: number;
+        };
+        /** LawChangeReviewOut */
+        LawChangeReviewOut: {
+            action: components["schemas"]["LawChangeActionOut"] | null;
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["atesta_api__modules__compliance__law_changes__Outcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** LawChangesOut */
+        LawChangesOut: {
+            /** Acts */
+            acts: components["schemas"]["WatchedActOut"][];
+            /** Changes */
+            changes: components["schemas"]["LawChangeOut"][];
+            /** Unwatched */
+            unwatched: string[];
         };
         /** LinkIn */
         LinkIn: {
@@ -7730,8 +7859,6 @@ export interface components {
             /** Name */
             name: string;
         };
-        /** @enum {string} */
-        Outcome: "acceptable" | "with_measures" | "not_acceptable";
         /** OverviewOut */
         OverviewOut: {
             /** Development */
@@ -8140,6 +8267,18 @@ export interface components {
             google: boolean;
             /** Microsoft */
             microsoft: boolean;
+        };
+        /** @enum {string} */
+        ProvisionChange: "amended" | "added" | "repealed";
+        /** ProvisionOut */
+        ProvisionOut: {
+            change: components["schemas"]["ProvisionChange"];
+            /** In Force On */
+            in_force_on: string | null;
+            /** Name */
+            name: string;
+            /** Url */
+            url: string;
         };
         /** PublicCampaign */
         PublicCampaign: {
@@ -9355,7 +9494,7 @@ export interface components {
              * @default
              */
             measures: string;
-            outcome: components["schemas"]["Outcome"];
+            outcome: components["schemas"]["atesta_api__modules__compliance__suppliers__Outcome"];
             /**
              * Reviewed On
              * Format: date
@@ -9368,7 +9507,7 @@ export interface components {
             impact: string;
             /** Measures */
             measures: string;
-            outcome: components["schemas"]["Outcome"];
+            outcome: components["schemas"]["atesta_api__modules__compliance__suppliers__Outcome"];
             /**
              * Recorded At
              * Format: date-time
@@ -9831,6 +9970,20 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WatchedActOut */
+        WatchedActOut: {
+            /**
+             * Checked Through
+             * Format: date
+             */
+            checked_through: string;
+            /** Frameworks */
+            frameworks: string[];
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** WebhookIn */
         WebhookIn: {
             /** Description */
@@ -9882,6 +10035,10 @@ export interface components {
             /** Limit */
             limit: number;
         };
+        /** @enum {string} */
+        atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
+        /** @enum {string} */
+        atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
     };
     responses: never;
     parameters: never;
@@ -13829,6 +13986,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_law_changes_api_v1_orgs__org_id__law_changes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LawChangesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_law_change_api_v1_orgs__org_id__law_changes__change_id__reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LawChangeReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LawChangesOut"];
+                };
             };
             /** @description Validation Error */
             422: {

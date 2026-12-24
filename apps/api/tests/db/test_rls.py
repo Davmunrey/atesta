@@ -174,6 +174,8 @@ d AS (INSERT INTO supplier_documents (id, organization_id, supplier_id, kind, ti
   recorded_by) SELECT gen_random_uuid(), :o, id, 'contract', 't', current_date, :u FROM s)
 INSERT INTO supplier_reviews (id, organization_id, supplier_id, reviewed_on, outcome, impact,
   recorded_by) SELECT gen_random_uuid(), :o, id, current_date, 'acceptable', 'i', :u FROM s;
+INSERT INTO law_change_reviews (id, organization_id, change_id, outcome, recorded_by)
+  VALUES (gen_random_uuid(), :o, gen_random_uuid(), 'no_action', :u);
 WITH a AS (INSERT INTO internal_audits (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO internal_audit_versions (id, organization_id, audit_id, title, scope, criteria,

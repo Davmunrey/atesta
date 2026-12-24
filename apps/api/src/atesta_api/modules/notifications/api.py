@@ -64,6 +64,7 @@ from atesta_api.modules.notifications.digest import (
 )
 from atesta_api.modules.notifications.events import NOTIFIABLE, handle_event, queue_event
 from atesta_api.modules.notifications.kinds import CRITICAL, OPTIONAL, Kind, receivable
+from atesta_api.modules.notifications.law import LawNotice, send_law_notices
 from atesta_api.modules.notifications.mail import (
     FileMailer,
     Mailer,
@@ -202,5 +203,7 @@ __all__ = [
     "schedule_clock_notices",
     "send_clock_notices",
     "send_due_digest",
+    "LawNotice",
+    "send_law_notices",
     "send_weekly_summary",
 ]

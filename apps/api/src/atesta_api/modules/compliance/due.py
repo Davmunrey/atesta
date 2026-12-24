@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.law_catalog import law_watch
+from atesta_api.modules.compliance.law_changes import pending_law_changes
 from atesta_api.modules.compliance.meetings import meeting_dues
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -36,6 +38,7 @@ from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import AssignedMeasure, DueItem
+from atesta_api.modules.notifications.api import DueItem, LawNotice
 
 SOON_DAYS = 7
 
@@ -256,6 +259,14 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
         )
         for d in supplier_dues(session, org)
         if d.kind != "supplier_unreviewed" and d.due_on is not None
+    ]
+
+
+def law_notices(session: Session, org: uuid.UUID) -> list[LawNotice]:
+    acts = {a.id: a.title for a in law_watch().acts}
+    return [
+        LawNotice(id=c.id, act=acts[c.act], amended_by=c.title, published_on=c.published_on)
+        for c in pending_law_changes(session, org)
     ]
 
 

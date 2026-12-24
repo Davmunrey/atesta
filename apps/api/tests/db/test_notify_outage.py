@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from atesta_api.modules.notifications.api import (
     DueItem,
+    LawNotice,
     MailConfig,
     MailSendError,
     MemoryMailer,
@@ -22,6 +23,7 @@ from atesta_api.modules.notifications.api import (
     retry_daily_mail,
     send_clock_notices,
     send_due_digest,
+    send_law_notices,
 )
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -188,6 +190,34 @@ def test_the_daily_digest_is_retried_the_same_day_only(  # noqa: PLR0913 - fixtu
         retry_daily_mail(session, uuid.UUID(org), now=now)
         session.commit()
     assert [task for task, _ in retries(superuser, org)] == retried
+
+
+def test_an_amendment_is_owed_until_someone_reviews_it(
+    client: TestClient,
+    superuser: Engine,
+    db_commit: sessionmaker[Session],
+    flaky: Flaky,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Still true days later, so no 24-hour limit; the same day it is retried like the digest."""
+    org, _ = org_with(client, superuser)
+    morning = datetime(2026, 12, 1, 7, 58, tzinfo=UTC)
+    notice = LawNotice(uuid.uuid4(), "Ley sintética", "Ley que modifica", morning.date())
+
+    def send() -> None:
+        with in_org(db_commit, org) as session:
+            send_law_notices(session, uuid.UUID(org), [notice], now=morning)
+            retry_daily_mail(session, uuid.UUID(org), now=morning, amendments=[notice.id])
+            session.commit()
+
+    send()
+    assert [task for task, _ in retries(superuser, org)] == ["atesta:retry_daily_mail"]
+    monkeypatch.setattr("atesta_api.modules.notifications.deliveries.GIVE_UP_AFTER", timedelta(0))
+    send()  # still down
+    flaky.down = False
+    send()
+    send()
+    assert len(flaky.sent) == 1
 
 
 def test_an_incident_clock_is_tried_again_within_the_hour(

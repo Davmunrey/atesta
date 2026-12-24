@@ -46,6 +46,7 @@ export function useRecordStates() {
         s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })),
         calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
     },
+    lawChanges: (pending: number): RecordState => ({ needs: some(pending > 0 && t("lawChanges.pending", { count: pending })), calm: t("lawChanges.calm") }),
     audits: (list: AuditSummary[]): RecordState => {
       const s = auditSummary(list, today);
       return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered })),

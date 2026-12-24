@@ -99,6 +99,11 @@
   .policy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem 1rem; }
   /* On phones a row's action keeps its own width, leaving the launcher's corner free. */
   @media (max-width: 40rem) { .policy-row { grid-template-columns: minmax(0, 1fr); } .policy-row > :is(button, .dashboard-button) { justify-self: start; } }
+  .law-change > h3 { font-size: 1rem; max-width: 72ch; }
+  .law-change > p { margin-top: 0.375rem; max-width: 72ch; }
+  .law-change > .routine-form, .law-reviews { margin-top: 1rem; }
+  .law-provisions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-block: 0.75rem; font-size: 0.875rem; }
+  .law-note { margin-top: 1rem; max-width: 72ch; }
   .policy-list .routine-form { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
 }
 

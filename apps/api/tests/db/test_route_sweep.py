@@ -143,6 +143,9 @@ PERSON_ONLY = {
     ("PUT", f"{ORG}/internal-audits/{{audit_id}}"),
     # document reading: a person checks each proposal (#627, #628)
     ("POST", f"{ORG}/document-readings"),
+    # regulatory changes: no scope yet, as suppliers
+    ("GET", f"{ORG}/law-changes"),
+    ("POST", f"{ORG}/law-changes/{{change_id}}/reviews"),
     # risk analyses and the risk register: no scope yet, as suppliers
     ("GET", f"{ORG}/risk-analyses"),
     ("GET", f"{ORG}/risk-analyses/{{analysis_id}}"),

@@ -939,6 +939,38 @@ class SupplierDocument(TenantMixin, Base):
     withdrawn_by: Mapped[uuid.UUID | None]
 
 
+class LawChangeReview(TenantMixin, Base):
+    """Append-only: what a person decided about an amendment in catalog/law_watch.yaml (law-watch
+    spec). change_id comes from that file, which no table holds, so there is no foreign key."""
+
+    __tablename__ = "law_change_reviews"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("outcome IN ('no_action', 'action_needed')", name="outcome"),
+        CheckConstraint("length(note) <= 2000", name="note_length"),
+        CheckConstraint("outcome = 'no_action' OR btrim(note) <> ''", name="note_when_needed"),
+        CheckConstraint(
+            "(outcome = 'action_needed') = (action_id IS NOT NULL)", name="action_when_needed"
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        Index("ix_law_change_reviews_latest", "organization_id", "change_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    change_id: Mapped[uuid.UUID]
+    outcome: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    action_id: Mapped[uuid.UUID | None]  # the corrective action it opened
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class SupplierReview(TenantMixin, Base):
     """Append-only: a person's review of a supplier. Atesta never chooses the outcome (ADR-005)."""
 

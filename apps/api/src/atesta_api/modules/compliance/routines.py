@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
+from atesta_api.modules.compliance.law_changes import pending_law_changes
 from atesta_api.modules.compliance.meetings import meeting_dues
 from atesta_api.modules.compliance.models import (
     AccessReview,
@@ -397,6 +398,7 @@ class DueItem(BaseModel):
         "supplier_unreviewed",
         "supplier_review",
         "supplier_document",
+        "law_change",
         "internal_audit",
         "audit_finding",
         "continuity_unapproved",
@@ -491,6 +493,10 @@ def due_items(
         )
         for d in supplier_dues(session, org)
         if d.due_on is None or d.due_on <= soon
+    ]
+    items += [
+        DueItem(kind="law_change", id=c.id, title=c.title, due_on=None, overdue=False)
+        for c in pending_law_changes(session, org)
     ]
     items += [
         DueItem(

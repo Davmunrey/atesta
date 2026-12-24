@@ -1,0 +1,126 @@
+# Acts Atesta watches and the amendments it has recorded (law-watch spec, #602).
+#
+# Facts only, copied from the BOE; no summary or interpretation of an amendment goes here.
+# `uv run python -m apps.api.devtools.law_watch` prints a draft for each new amendment. A person
+# checks it against the BOE before it enters this file, then moves `checked_through` forward.
+#
+# checked_through: the last date on which the act was compared with the BOE itself. ENS and LOPDGDD
+# dates come from their packs' SOURCES.md. The other two have not been compared since their last
+# known amendment.
+#
+# The changes marked `history` were read on 2026-12-24 from the act's own reference list in
+# github.com/legalize-dev/legalize-es, a copy of BOE data, and are pending a check at the BOE.
+# `in_force_on` is given only where the copy dates the resulting text. Constitutional Court ruling
+# 76/2019 (BOE-A-2019-9548), which annuls part of final provision 3 of the LOPDGDD, is not an
+# amendment and is not listed.
+# requirements: {} says a person checked that no requirement of the pack is affected; null says
+# nobody could tell. The NIS2 pack quotes the EU directive, so amendments of the Spanish acts under
+# it cannot be matched to its requirements.
+acts:
+- id: BOE-A-2022-7191
+  title: Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191
+  frameworks: [ens_rd311_2022]
+  checked_through: 2026-11-13
+- id: BOE-A-2018-16673
+  title: Ley Orgánica 3/2018, de 5 de diciembre, de Protección de Datos Personales y garantía de los derechos digitales
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
+  frameworks: [lopdgdd]
+  checked_through: 2026-11-23
+- id: BOE-A-2018-12257
+  title: Real Decreto-ley 12/2018, de 7 de septiembre, de seguridad de las redes y sistemas de información
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2018-12257
+  frameworks: [nis2]
+  checked_through: 2022-03-30
+- id: BOE-A-2021-1192
+  title: Real Decreto 43/2021, de 26 de enero, por el que se desarrolla el Real Decreto-ley 12/2018, de 7 de septiembre, de seguridad de las redes y sistemas de información
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2021-1192
+  frameworks: [nis2]
+  checked_through: 2021-01-28
+changes:
+- act: BOE-A-2018-16673
+  amended_by: BOE-A-2025-26698
+  title: Ley 10/2025, de 26 de diciembre, por la que se regulan los servicios de atención a la clientela
+  published_on: 2025-12-27
+  in_force_on: 2025-12-28
+  provisions:
+  - {name: Artículo 23, change: amended}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2022-7191
+  amended_by: BOE-A-2024-22935
+  title: Real Decreto 1125/2024, de 5 de noviembre, por el que se regulan la organización y los instrumentos operativos para la Administración Digital de la Administración del Estado
+  published_on: 2024-11-06
+  in_force_on: 2024-11-07
+  provisions:
+  - {name: Disposición adicional segunda, change: amended}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-16673
+  amended_by: BOE-A-2023-11022
+  title: Ley 11/2023, de 8 de mayo, de trasposición de Directivas de la Unión Europea en materia de accesibilidad de determinados productos y servicios, migración de personas altamente cualificadas, tributaria y digitalización de actuaciones notariales y registrales; y por la que se modifica la Ley 12/2011, de 27 de mayo, sobre responsabilidad civil por daños nucleares o producidos por materiales radiactivos
+  published_on: 2023-05-09
+  provisions:
+  - {name: Artículo 48, change: amended}
+  - {name: Artículo 50, change: amended}
+  - {name: Artículo 53 bis, change: added}
+  - {name: Artículo 64, change: amended}
+  - {name: Artículo 65, change: amended}
+  - {name: Artículo 66, change: amended}
+  - {name: Artículo 67, change: amended}
+  - {name: Artículo 75, change: amended}
+  - {name: Artículo 77, change: amended}
+  - {name: Disposición adicional vigésima tercera, change: added}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-16673
+  amended_by: BOE-A-2023-4513
+  title: Ley 2/2023, de 20 de febrero, reguladora de la protección de las personas que informen sobre infracciones normativas y de lucha contra la corrupción
+  published_on: 2023-02-21
+  provisions:
+  - {name: Artículo 24, change: amended}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-12257
+  amended_by: BOE-A-2022-4972
+  title: Real Decreto-ley 6/2022, de 29 de marzo, por el que se adoptan medidas urgentes en el marco del Plan Nacional de respuesta a las consecuencias económicas y sociales de la guerra en Ucrania
+  published_on: 2022-03-30
+  provisions:
+  - {name: Artículo 9, change: amended}
+  - {name: Artículo 16, change: amended}
+  requirements: null
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-16673
+  amended_by: BOE-A-2021-8806
+  title: Ley Orgánica 7/2021, de 26 de mayo, de protección de datos personales tratados para fines de prevención, detección, investigación y enjuiciamiento de infracciones penales y de ejecución de sanciones penales
+  published_on: 2021-05-27
+  provisions:
+  - {name: Artículo 2, change: amended}
+  - {name: Artículo 44, change: amended}
+  - {name: Disposición adicional decimoquinta, change: amended}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-16673
+  amended_by: BOE-A-2020-17264
+  title: Ley Orgánica 3/2020, de 29 de diciembre, por la que se modifica la Ley Orgánica 2/2006, de 3 de mayo, de Educación
+  published_on: 2020-12-30
+  provisions:
+  - {name: Artículo 83, change: amended}
+  requirements: {}
+  recorded_on: 2026-12-24
+  history: true
+- act: BOE-A-2018-12257
+  amended_by: BOE-A-2019-15790
+  title: Real Decreto-ley 14/2019, de 31 de octubre, por el que se adoptan medidas urgentes por razones de seguridad pública en materia de administración digital, contratación del sector público y telecomunicaciones
+  published_on: 2019-11-05
+  provisions:
+  - {name: Artículo 11, change: amended}
+  requirements: null
+  recorded_on: 2026-12-24
+  history: true

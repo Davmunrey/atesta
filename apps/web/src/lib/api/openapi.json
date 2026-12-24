@@ -673,6 +673,82 @@
         "title": "ActivityEvent",
         "type": "object"
       },
+      "Affected": {
+        "enum": [
+          "listed",
+          "none",
+          "unknown",
+          "elsewhere"
+        ],
+        "type": "string"
+      },
+      "AffectedFramework": {
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/AffectedRequirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "requirements"
+        ],
+        "title": "AffectedFramework",
+        "type": "object"
+      },
+      "AffectedRequirement": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RelatedState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "title_en",
+          "state"
+        ],
+        "title": "AffectedRequirement",
+        "type": "object"
+      },
       "AgentClient": {
         "properties": {
           "client_id": {
@@ -6412,6 +6488,7 @@
               "supplier_unreviewed",
               "supplier_review",
               "supplier_document",
+              "law_change",
               "internal_audit",
               "audit_finding",
               "continuity_unapproved",
@@ -9285,6 +9362,7 @@
           "incident_clock",
           "control_worsened",
           "scan_problem",
+          "law_change",
           "due_digest",
           "weekly_summary",
           "monthly_report",
@@ -9324,6 +9402,200 @@
           "limits"
         ],
         "title": "LastVerification",
+        "type": "object"
+      },
+      "LawChangeActionOut": {
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name"
+        ],
+        "title": "LawChangeActionOut",
+        "type": "object"
+      },
+      "LawChangeOut": {
+        "properties": {
+          "act_title": {
+            "title": "Act Title",
+            "type": "string"
+          },
+          "act_url": {
+            "title": "Act Url",
+            "type": "string"
+          },
+          "affected": {
+            "$ref": "#/components/schemas/Affected"
+          },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/AffectedFramework"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_force_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Force On"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "boolean"
+          },
+          "provisions": {
+            "items": {
+              "$ref": "#/components/schemas/ProvisionOut"
+            },
+            "title": "Provisions",
+            "type": "array"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/LawChangeReviewOut"
+            },
+            "title": "Reviews",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "act_title",
+          "act_url",
+          "title",
+          "url",
+          "published_on",
+          "in_force_on",
+          "provisions",
+          "affected",
+          "frameworks",
+          "pending",
+          "reviews"
+        ],
+        "title": "LawChangeOut",
+        "type": "object"
+      },
+      "LawChangeReviewIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/atesta_api__modules__compliance__law_changes__Outcome"
+          },
+          "reviews_seen": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Reviews Seen",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "LawChangeReviewIn",
+        "type": "object"
+      },
+      "LawChangeReviewOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LawChangeActionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/atesta_api__modules__compliance__law_changes__Outcome"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "note",
+          "recorded_at",
+          "action"
+        ],
+        "title": "LawChangeReviewOut",
+        "type": "object"
+      },
+      "LawChangesOut": {
+        "properties": {
+          "acts": {
+            "items": {
+              "$ref": "#/components/schemas/WatchedActOut"
+            },
+            "title": "Acts",
+            "type": "array"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/LawChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "unwatched": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unwatched",
+            "type": "array"
+          }
+        },
+        "required": [
+          "acts",
+          "unwatched",
+          "changes"
+        ],
+        "title": "LawChangesOut",
         "type": "object"
       },
       "LinkIn": {
@@ -11997,14 +12269,6 @@
         "title": "OrgOut",
         "type": "object"
       },
-      "Outcome": {
-        "enum": [
-          "acceptable",
-          "with_measures",
-          "not_acceptable"
-        ],
-        "type": "string"
-      },
       "OverviewOut": {
         "properties": {
           "development": {
@@ -13256,6 +13520,49 @@
           "google"
         ],
         "title": "ProvidersOut",
+        "type": "object"
+      },
+      "ProvisionChange": {
+        "enum": [
+          "amended",
+          "added",
+          "repealed"
+        ],
+        "type": "string"
+      },
+      "ProvisionOut": {
+        "properties": {
+          "change": {
+            "$ref": "#/components/schemas/ProvisionChange"
+          },
+          "in_force_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Force On"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "change",
+          "url",
+          "in_force_on"
+        ],
+        "title": "ProvisionOut",
         "type": "object"
       },
       "PublicCampaign": {
@@ -16662,7 +16969,7 @@
             "type": "string"
           },
           "outcome": {
-            "$ref": "#/components/schemas/Outcome"
+            "$ref": "#/components/schemas/atesta_api__modules__compliance__suppliers__Outcome"
           },
           "reviewed_on": {
             "format": "date",
@@ -16689,7 +16996,7 @@
             "type": "string"
           },
           "outcome": {
-            "$ref": "#/components/schemas/Outcome"
+            "$ref": "#/components/schemas/atesta_api__modules__compliance__suppliers__Outcome"
           },
           "recorded_at": {
             "format": "date-time",
@@ -18002,6 +18309,38 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WatchedActOut": {
+        "properties": {
+          "checked_through": {
+            "format": "date",
+            "title": "Checked Through",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url",
+          "frameworks",
+          "checked_through"
+        ],
+        "title": "WatchedActOut",
+        "type": "object"
+      },
       "WebhookIn": {
         "properties": {
           "description": {
@@ -18169,6 +18508,21 @@
         ],
         "title": "Webhooks",
         "type": "object"
+      },
+      "atesta_api__modules__compliance__law_changes__Outcome": {
+        "enum": [
+          "no_action",
+          "action_needed"
+        ],
+        "type": "string"
+      },
+      "atesta_api__modules__compliance__suppliers__Outcome": {
+        "enum": [
+          "acceptable",
+          "with_measures",
+          "not_acceptable"
+        ],
+        "type": "string"
       }
     },
     "securitySchemes": {
@@ -25040,6 +25394,122 @@
         "summary": "Revoke Invitation",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/law-changes": {
+      "get": {
+        "operationId": "list_law_changes_api_v1_orgs__org_id__law_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawChangesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Law Changes",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/law-changes/{change_id}/reviews": {
+      "post": {
+        "operationId": "review_law_change_api_v1_orgs__org_id__law_changes__change_id__reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LawChangeReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LawChangesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Law Change",
+        "tags": [
+          "compliance"
         ]
       }
     },

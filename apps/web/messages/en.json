@@ -310,7 +310,9 @@
       "decision_has_action": "This decision already has a corrective action.",
       "objective_changed": "Someone changed this objective while you had it open, and nothing was saved. Check the new version and try again.",
       "committee_changed": "Someone changed this committee while you had it open, and nothing was saved. Check the new version and try again.",
-      "minutes_changed": "Someone changed the minutes or their decisions while you were reading them, and they were not approved. Check them and try again."
+      "minutes_changed": "Someone changed the minutes or their decisions while you were reading them, and they were not approved. Check them and try again.",
+      "law_change_not_found": "We could not find that regulatory change.",
+      "law_change_reviewed": "Someone else has already reviewed this change. See their decision."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -1121,7 +1123,8 @@
       "meeting_decision_recorded": "Recorded a decision",
       "meeting_decision_withdrawn": "Withdrew a decision",
       "meeting_decision_actioned": "Opened a decision's corrective action",
-      "meeting_approved": "Recorded the approval of minutes"
+      "meeting_approved": "Recorded the approval of minutes",
+      "law_change_reviewed": "Recorded the review of a regulatory change"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1255,7 +1258,8 @@
         "continuity_test": "Test the continuity of “{title}” by {date}",
         "objective": "Close or extend the objective “{title}”, due {date}",
         "objective_check": "Record the value of the objective “{title}”, expected on {date}",
-        "meeting": "Hold “{title}”, on {date}, and approve its minutes"
+        "meeting": "Hold “{title}”, on {date}, and approve its minutes",
+        "law_change": "Review the regulatory change “{title}”"
       },
       "worsened": "Got worse",
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
@@ -2519,6 +2523,10 @@
       "unmeasured": "{count, plural, one {# objective not measured on time} other {# objectives not measured on time}}",
       "unapproved": "{count, plural, one {# meeting without approved minutes} other {# meetings without approved minutes}}",
       "calm": "Objectives are on schedule and minutes are approved."
+    },
+    "lawChanges": {
+      "pending": "{count, plural, one {# regulatory change to review} other {# regulatory changes to review}}",
+      "calm": "There are no regulatory changes to review."
     }
   },
   "crosswalk": {
@@ -3133,6 +3141,10 @@
       "monthly_report": {
         "name": "Monthly report",
         "help": "On the 1st, a summary of the month that ended: frameworks, risks, corrective actions and objectives, with a link to the report."
+      },
+      "law_change": {
+        "name": "Regulatory changes",
+        "help": "When a law behind your frameworks changes. One email per change."
       }
     }
   },
@@ -4025,5 +4037,52 @@
       "objectives": "Objectives",
       "noObjectives": "No objectives set."
     }
+  },
+  "lawChanges": {
+    "title": "Regulatory changes",
+    "intro": "Which laws behind your frameworks have changed, in which provisions, and which of your measures may be affected. Atesta reports the change: it does not interpret it, changes no assessment and does not replace legal advice.",
+    "loading": "Loading…",
+    "pending": "Changes to review",
+    "pendingHelp": "Read the text in the BOE, Spain’s official gazette, and record what your organization has decided.",
+    "watched": "Laws Atesta watches",
+    "watchedHelp": "Atesta checks the BOE, Spain’s official gazette, and reviews each change before publishing it here. The date shows how far each law has been compared.",
+    "noActs": "None of your frameworks relies on a law that Atesta watches.",
+    "act": "Law",
+    "frameworks": "Frameworks",
+    "checked": "Checked through",
+    "unwatched": "Atesta does not report changes to: {list}.",
+    "earlier": "Earlier changes",
+    "earlierHelp": "The ones you have reviewed and the ones from before you joined Atesta.",
+    "published": "Published on {date}",
+    "inForce": "Effective {date}",
+    "amends": "Amends:",
+    "provisions": "Provisions that change",
+    "kinds": {
+      "amended": "amended",
+      "added": "added",
+      "repealed": "repealed"
+    },
+    "noneAffected": "It affects none of the measures in Atesta.",
+    "affected": "{count, plural, one {# measure may be affected} other {# measures may be affected}} · {framework}",
+    "unrecorded": "Not recorded",
+    "openFramework": "Open {framework}",
+    "reviews": "Recorded reviews",
+    "review": "Record the review of {title}",
+    "outcome": "Decision",
+    "choose": "Choose an option",
+    "outcomes": {
+      "no_action": "Nothing to change",
+      "action_needed": "Action needed"
+    },
+    "note": "What has to be done",
+    "noteOptional": "Note (optional)",
+    "record": "Record the decision",
+    "opensAction": "This opens a corrective action in the framework, where you can set its owner and date.",
+    "actionIn": "Corrective action in {framework}",
+    "panelHelp": "The laws behind your frameworks and what has changed in them.",
+    "see": "See regulatory changes",
+    "unknownAffected": "Atesta cannot tell which measures it affects: your frameworks do not cite this law measure by measure. Check it in the BOE.",
+    "elsewhereAffected": "It affects measures of a framework your plan does not include.",
+    "provisionInForce": "from {date}"
   }
 }
