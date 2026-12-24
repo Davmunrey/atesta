@@ -26,6 +26,9 @@ test("an admin signs in, sees every section, and signs out", async ({ page }) =>
 test("support sees only the organizations; an unknown staff account sees why it has no access", async ({ page }) => {
   await signIn(page, "support@atesta.test");
   await expect(page.getByRole("navigation", { name: "Secciones del portal" }).getByRole("link")).toHaveText(["Organizaciones"]);
+  // Every API answer renews the session cookies, so one still on its way would sign support back
+  // in after the cookies are cleared (issue 509). The list's rows mean the last one has arrived.
+  await expect(page.getByRole("table").getByRole("row").nth(1)).toBeVisible();
   await page.context().clearCookies();
   await page.goto("/");
   await page.getByRole("link", { name: "Iniciar sesión" }).click();

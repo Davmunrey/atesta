@@ -7,6 +7,7 @@ import { BUDGET_BYTES, buildIndex, gzippedSize } from "../../scripts/assistant-i
 import { fold, queryTerms, stem, synonymTable, tokens } from "@/lib/assistant/normalize";
 import { createEngine, search } from "@/lib/assistant/search";
 import type { Doc } from "@/lib/assistant/types";
+import { countryName } from "@/lib/member-states";
 import faq from "@/content/assistant-faq.json";
 import synonyms from "@/content/assistant-synonyms.json";
 
@@ -156,6 +157,29 @@ describe("the index", () => {
     expect(unsigned.docs.filter((d) => ["evidence", "valuation", "profile"].includes(d.kind))).toEqual([]);
     expect(unsigned.flows.valuation).toBeNull();
     expect(unsigned.docs.some((d) => d.id === "ens_rd311_2022:op.acc.6")).toBe(true); // official text is public
+  });
+
+  it("cites the NIS2 transposition record only once it is signed", () => {
+    const record = (d: Doc) => d.kind === "transposition";
+    const copy = mkdtempSync(join(tmpdir(), "catalog-"));
+    cpSync(join(CATALOG, "frameworks"), join(copy, "frameworks"), { recursive: true });
+    const path = join(copy, "frameworks/nis2/transposition.yaml");
+    const sign = (by: string) => writeFileSync(path, readFileSync(path, "utf8").replace(/^reviewed_by: .*$/m, `reviewed_by: ${by}`));
+    sign("null");
+    expect(buildIndex(copy, faq).docs.filter(record)).toEqual([]);
+    sign("Synthetic Reviewer");
+    const signedIndex = buildIndex(copy, faq);
+    expect(gzippedSize(signedIndex)).toBeLessThan(BUDGET_BYTES);
+    const [hit] = search(createEngine(signedIndex.docs, table), "transposición NIS2 España");
+    expect(hit?.doc).toMatchObject({ kind: "transposition", id: "nis2:transposition:ESP" });
+    expect(hit?.doc.cite[0]).toMatchObject({ kind: "record", name: "EUR-Lex", date: "2026-11-24" });
+    expect(hit?.doc.items.map((i) => i.cite)).toHaveLength(3);
+  });
+
+  it("names every Member State the catalog lists, in both languages", () => {
+    const listed = [...readFileSync(join(CATALOG, "frameworks/nis2/transposition.yaml"), "utf8").matchAll(/^- country: (\w{3})\n {2}status/gm)].map((m) => m[1]!);
+    expect(listed).toHaveLength(27);
+    for (const country of listed) for (const locale of ["es", "en"]) expect(countryName(country, locale)).not.toBe(country);
   });
 
   it("shows the FAQ as reviewed once the owner has signed it", () => {

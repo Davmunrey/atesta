@@ -641,7 +641,7 @@ def test_the_platform_points_the_services_at_the_evidence_bucket() -> None:
     assert "ATESTA_EVIDENCE_BUCKET = module.evidence.bucket_name" in environment
     assert "AWS_DEFAULT_REGION" in environment  # boto3 takes its region from this variable
     # Later arguments win in merge(): a hand-set value cannot point the API at another bucket.
-    assert environment.startswith("${merge(var.app_environment, {")
+    assert environment.startswith("${merge(var.app_environment, local.mail_environment, {")
 
 
 # --- malware scanning (evidence-malware-scanning spec, #430) ---------------------------------
@@ -1226,7 +1226,7 @@ def test_the_operator_has_its_own_database_secret_and_session_key() -> None:
     url = "${module.database.operator_url_secret_arn}"
     assert secrets["bootstrap"]["ATESTA_OPERATOR_DATABASE_URL"] == url  # LOGIN from its URL
     for task in ("api", "worker", "migrate"):  # the customer side never holds it
-        assert url not in secrets[task].values(), task
+        assert "operator_url_secret_arn" not in str(secrets[task]), task
 
 
 OPERATOR = resources("modules/ecs/operator.tf")
@@ -1375,8 +1375,8 @@ def test_the_erasure_runner_runs_the_pending_requests_with_the_migration_credent
     task = ECS["aws_ecs_task_definition.this"]["for_each"]
     assert task["erasure"] is None  # no task role: it talks to Postgres only
     platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
-    migration = "${module.database.migration_url_secret_arn}"
-    holders = [k for k, v in platform["ecs"]["secrets"].items() if migration in v.values()]
+    migration = "module.database.migration_url_secret_arn"
+    holders = [k for k, v in platform["ecs"]["secrets"].items() if migration in str(v)]
     assert sorted(holders) == ["bootstrap", "migrate"]  # and the runner, through migrate
     for name, container in CONTAINERS.items():
         if "var.secrets.migrate" in container:
@@ -1437,3 +1437,55 @@ def test_operator_5xx_or_no_healthy_task_alarms() -> None:
     for metric in metrics.values():
         target_group = metric["dimensions"]["TargetGroup"]
         assert target_group == "${aws_lb_target_group.operator.arn_suffix}"
+
+
+# --- notification email (notifications spec PR 4, #223) ----------------------------------------
+
+
+def test_only_the_worker_sends_and_only_as_the_notices_address() -> None:
+    [send] = ECS_POLICIES["worker"]["dynamic"]
+    assert send["statement"]["for_each"] == "${var.mail == null ? [] : [var.mail]}"
+    [content] = send["statement"]["content"]
+    assert content["actions"] == ["ses:SendEmail"]
+    assert content["resources"] == [
+        "${statement.value.identity_arn}",
+        "${statement.value.configuration_set_arn}",
+    ]
+    assert content["condition"] == [
+        {
+            "test": "StringEquals",
+            "variable": "ses:FromAddress",
+            "values": ["${statement.value.from}"],
+        }
+    ]
+    for name, policy in {**ECS_POLICIES, **OPERATOR_POLICIES}.items():
+        if name != "worker":
+            assert "ses:" not in json.dumps(policy), name
+
+
+def test_mail_settings_and_the_unsubscribe_key_arrive_only_once_mail_is_enabled() -> None:
+    (values,) = [b for b in PLATFORM_FILE["locals"] if "mail_environment" in b]
+    unset = "${!local.mail_on ? {} : {"
+    assert values["mail_environment"].startswith(unset)
+    assert "ATESTA_SES_CONFIGURATION_SET" in values["mail_environment"]
+    assert "ATESTA_MAIL_FROM" in values["mail_environment"]
+    assert values["mail_on"] == "${var.mail_domain != null && var.mail_enabled}"
+    # A listed secret without a value stops the task, so the key is listed only once mail is on.
+    assert values["mail_secrets"].startswith(unset)
+    assert "aws_secretsmanager_secret.notifications_key.arn" in values["mail_secrets"]
+    platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
+    for service in ("api", "worker"):
+        assert "local.mail_secrets" in platform["ecs"]["secrets"][service], service
+    assert "local.mail_environment" in values["app_environment"]
+    key = PLATFORM["aws_secretsmanager_secret.notifications_key"]
+    assert key["kms_key_id"] == "${module.kms.secrets_key_arn}"
+
+
+def test_the_two_mail_identities_never_share_a_mail_from_domain() -> None:
+    """One MX record per MAIL FROM domain (AWS): a shared label would break one region."""
+    variables = {k: v for b in load("modules/ses/main.tf")["variable"] for k, v in b.items()}
+    platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
+    assert "mail_from_label" not in _modules("prod")["ses_cognito"]
+    label = platform["ses_notifications"]["mail_from_label"]
+    assert label != variables["mail_from_label"]["default"]
+    assert _modules("dev")["platform"]["mail_enabled"] == "${var.mail_enabled}"

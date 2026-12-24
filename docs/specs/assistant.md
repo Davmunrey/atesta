@@ -42,6 +42,7 @@ The index holds only content that is public or signed:
 - official texts (`official_text_es`, `official_text_en`) of the packs in the v1 corpus;
 - catalog blocks whose `reviewed_by` is set (808 expected evidence, 890C profiles, 803 scope
   guide); a block without a signature is left out;
+- a directive's national transposition record, once signed (nis2-transposition spec, #438);
 - reporting clocks and incident criteria, which point at official texts;
 - the product FAQ, whose cards say "Pendiente de revisión" until the owner signs it.
 

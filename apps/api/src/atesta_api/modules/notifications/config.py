@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from atesta_api.modules.notifications.mail import FileMailer, Mailer
+from atesta_api.modules.notifications.mail import FileMailer, Mailer, SesMailer
 from atesta_api.modules.notifications.tokens import UnsubscribeTokens
 
 
@@ -33,18 +33,38 @@ def mail_config() -> MailConfig | None:
     return _config
 
 
+_SES = (
+    "ATESTA_SES_CONFIGURATION_SET",
+    "ATESTA_MAIL_FROM",
+    "ATESTA_WEB_BASE_URL",
+    "ATESTA_NOTIFICATIONS_KEY",
+    "AWS_DEFAULT_REGION",
+)
+
+
 def mail_config_from_env(env: Mapping[str, str] = os.environ) -> MailConfig | None:
-    """Local development writes .eml files (ATESTA_MAIL_DIR); SES arrives with PR 4."""
+    """SES when ATESTA_SES_CONFIGURATION_SET is set; .eml files under ATESTA_MAIL_DIR in local
+    development; None when neither is. SES with a setting missing raises, so a hosted worker
+    stops at start-up instead of recording every notice as suppressed."""
     directory, sender, web = (
         env.get("ATESTA_MAIL_DIR"),
         env.get("ATESTA_MAIL_FROM"),
         env.get("ATESTA_WEB_BASE_URL"),
     )
-    if not (directory and sender and web):
+    mailer: Mailer
+    if configuration_set := env.get("ATESTA_SES_CONFIGURATION_SET"):
+        if directory:
+            raise ValueError("set ATESTA_MAIL_DIR or ATESTA_SES_CONFIGURATION_SET, not both")
+        if missing := [name for name in _SES if not env.get(name)]:
+            raise ValueError(f"sending through SES needs {', '.join(missing)}")
+        mailer = SesMailer.in_region(env["AWS_DEFAULT_REGION"], configuration_set)
+    elif directory and sender and web:
+        mailer = FileMailer(Path(directory))
+    else:
         return None
     return MailConfig(
-        mailer=FileMailer(Path(directory)),
-        sender_address=sender,
-        web_base_url=web.rstrip("/"),
+        mailer=mailer,
+        sender_address=env["ATESTA_MAIL_FROM"],
+        web_base_url=env["ATESTA_WEB_BASE_URL"].rstrip("/"),
         tokens=UnsubscribeTokens.from_env(env),
     )
