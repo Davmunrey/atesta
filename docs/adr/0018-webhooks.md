@@ -1,7 +1,7 @@
 # ADR-018: Webhooks carry ids only, to addresses the customer chooses
 
-- Status: proposed (2026-12-24). The owner asked for the API to be completed ("Adelante con todo,
-  tú siempre decides", 2026-12-24); accepting this record is still the owner's.
+- Status: accepted (2026-12-24). The owner answered "Si" on 2026-12-24, in the project chat, when
+  asked whether to accept the security rules already in use, webhooks among them.
 - Issue: #580. Spec: `docs/specs/api-integrators.md`, part B.
 
 ## Context
