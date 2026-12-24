@@ -133,6 +133,25 @@ data "aws_iam_policy_document" "apply" {
     resources = ["arn:aws:sqs:*:${local.account}:${var.name}-*"]
   }
   statement {
+    sid       = "OwnTopics"
+    actions   = ["sns:*"]
+    resources = ["arn:aws:sns:*:${local.account}:${var.name}-*"]
+  }
+  # Names inside the VPC: the scan proxy's Cloud Map name, with the hosted zone AWS creates for it
+  # (AWS Cloud Map API permissions reference), and the DNS firewall with its query log. Resolver
+  # endpoints and forwarding rules stay out: they would carry DNS around the firewall.
+  statement {
+    sid = "PrivateDns"
+    actions = [
+      "servicediscovery:*",
+      "route53:CreateHostedZone", "route53:GetHostedZone", "route53:ListHostedZonesByName",
+      "route53resolver:*Firewall*", "route53resolver:*ResolverQueryLogConfig*",
+      "route53resolver:TagResource", "route53resolver:UntagResource",
+      "route53resolver:ListTagsForResource",
+    ]
+    resources = ["*"]
+  }
+  statement {
     sid       = "OwnRules"
     actions   = ["events:*"]
     resources = ["arn:aws:events:*:${local.account}:rule/${var.name}-*"]
@@ -167,7 +186,7 @@ data "aws_iam_policy_document" "apply" {
       variable = "iam:AWSServiceName"
       values = [
         "ecs.amazonaws.com", "elasticloadbalancing.amazonaws.com", "rds.amazonaws.com",
-        "ecs.application-autoscaling.amazonaws.com",
+        "ecs.application-autoscaling.amazonaws.com", "route53resolver.amazonaws.com",
       ]
     }
   }

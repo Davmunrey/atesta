@@ -1562,3 +1562,80 @@ def test_dns_queries_are_logged_encrypted() -> None:
     assert config["destination_arn"] == "${aws_cloudwatch_log_group.dns.arn}"
     association = DNS["aws_route53_resolver_query_log_config_association.this"]
     assert association["resource_id"] == "${aws_vpc.this.id}"
+
+
+# The IAM prefix behind each resource type, longest match first.
+SERVICES = {
+    "aws_budgets_": "budgets",
+    "aws_cloudfront_": "cloudfront",
+    "aws_cloudwatch_event_": "events",
+    "aws_cloudwatch_log_": "logs",
+    "aws_cloudwatch_metric_alarm": "cloudwatch",
+    "aws_cognito_": "cognito-idp",
+    "aws_db_": "rds",
+    "aws_ecr_": "ecr",
+    "aws_ecs_": "ecs",
+    "aws_eip": "ec2",
+    "aws_flow_log": "ec2",
+    "aws_guardduty_": "guardduty",
+    "aws_iam_": "iam",
+    "aws_internet_gateway": "ec2",
+    "aws_kms_": "kms",
+    "aws_lb": "elasticloadbalancing",
+    "aws_nat_gateway": "ec2",
+    "aws_route53_resolver_": "route53resolver",
+    "aws_route_table": "ec2",
+    "aws_s3_": "s3",
+    "aws_scheduler_": "scheduler",
+    "aws_secretsmanager_": "secretsmanager",
+    "aws_security_group": "ec2",
+    "aws_service_discovery_": "servicediscovery",
+    "aws_sesv2_": "ses",
+    "aws_sns_": "sns",
+    "aws_sqs_": "sqs",
+    "aws_subnet": "ec2",
+    "aws_vpc": "ec2",
+}
+
+
+def _apply_statements() -> dict[str, dict[str, Any]]:
+    (document,) = [
+        d["aws_iam_policy_document"]["apply"]
+        for d in load("modules/github-oidc/main.tf")["data"]
+        if "apply" in d.get("aws_iam_policy_document", {})
+    ]
+    return {s["sid"]: s for s in document["statement"]}
+
+
+def test_the_apply_role_reaches_every_service_the_modules_create() -> None:
+    granted = {a.split(":")[0] for s in _apply_statements().values() for a in s["actions"]}
+    files = [p for d in ("modules", "envs") for p in sorted((INFRA / d).rglob("*.tf"))]
+    kinds = {
+        name.split(".")[0]
+        for path in files
+        if ".terraform" not in path.parts
+        for name in resources(str(path.relative_to(INFRA)))
+        if name.startswith("aws_")
+    }
+    assert "aws_sns_topic" in kinds
+    for kind in sorted(kinds):
+        matches = [prefix for prefix in SERVICES if kind.startswith(prefix)]
+        assert matches, f"{kind}: map it to its IAM prefix, and grant that to the apply role"
+        assert SERVICES[max(matches, key=len)] in granted, kind
+
+
+def test_the_apply_role_manages_dns_names_and_topics_no_wider_than_needed() -> None:
+    statements = _apply_statements()
+    assert statements["OwnTopics"]["resources"] == ["arn:aws:sns:*:${local.account}:${var.name}-*"]
+    dns = statements["PrivateDns"]["actions"]
+    # AWS Cloud Map API permissions reference: what CreatePrivateDnsNamespace needs.
+    assert {
+        "route53:CreateHostedZone",
+        "route53:GetHostedZone",
+        "route53:ListHostedZonesByName",
+    } == {a for a in dns if a.startswith("route53:")}
+    # Never resolver endpoints or forwarding rules, which would carry DNS around the firewall.
+    assert "route53resolver:*" not in dns
+    assert not any("Endpoint" in a or "ResolverRule" in a for a in dns)
+    linked = statements["ServiceLinkedRoles"]["condition"][0]["values"]
+    assert "route53resolver.amazonaws.com" in linked  # query logging
