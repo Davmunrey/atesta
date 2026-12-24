@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { Portfolio } from "@/components/portfolio";
 import { renderWithProviders, stubApi } from "./render";
@@ -15,7 +15,7 @@ const names = (table: HTMLElement) => within(table).getAllByRole("link").map((a)
 it("shows the server's rows in the server's order, from one request, and summarises them", async () => {
   // Most urgent first is decided by the API (issue 228): the page keeps the order it is given.
   const calls = stubApi({
-    "GET /api/v1/portfolio": [200, { not_shown: 0, rows: [
+    "GET /api/v1/portfolio": [200, { not_shown: 0, next_offset: null, rows: [
       row("urgent", "Urgente S.A.", "owner", summary(1, 10, 73, 3, 2, 1)),
       row("calm", "Calma S.L.", "owner", summary(1, 73, 73, 0, 0, 0, "2026-11-20T10:00:00Z")),
       row("fresh", "Nueva S.L.", "auditor", summary(0, 0, 0, 0)),
@@ -25,6 +25,9 @@ it("shows the server's rows in the server's order, from one request, and summari
   const table = await screen.findByRole("table");
   expect(names(table)).toEqual(["Calma S.L.", "Urgente S.A.", "Nueva S.L."]); // what the session knows, while loading
   expect(within(table).getAllByText("Cargando…")).toHaveLength(3);
+  // Nobody has counted yet, so no count is shown: only how far the reading is (issue 634).
+  expect(screen.getByText("Leyendo: 0 de 3")).toBeTruthy();
+  expect(screen.queryByText(/con algo vencido/)).toBeNull();
   await vi.waitFor(() => { if (names(table)[0] !== "Urgente S.A.") throw new Error(String(names(table))); });
   const rows = within(table).getAllByRole("row").slice(1);
   expect(names(table)).toEqual(["Urgente S.A.", "Calma S.L.", "Nueva S.L."]);
@@ -44,7 +47,7 @@ it("shows the server's rows in the server's order, from one request, and summari
 
 it("keeps the other rows when one organization could not be read, in English", async () => {
   stubApi({
-    "GET /api/v1/portfolio": [200, { not_shown: 0, rows: [
+    "GET /api/v1/portfolio": [200, { not_shown: 0, next_offset: null, rows: [
       row("ok", "Fine Ltd", "owner", summary(1, 5, 10, 0)),
       row("broken", "Broken Ltd", "owner", null),
     ] }],
@@ -55,7 +58,7 @@ it("keeps the other rows when one organization could not be read, in English", a
 });
 
 it("says how many organizations the server left out, and counts them", async () => {
-  stubApi({ "GET /api/v1/portfolio": [200, { not_shown: 2, rows: [row("a", "Alfa", "owner", summary(0, 0, 0, 0))] }] });
+  stubApi({ "GET /api/v1/portfolio": [200, { not_shown: 2, next_offset: null, rows: [row("a", "Alfa", "owner", summary(0, 0, 0, 0))] }] });
   renderWithProviders(<Portfolio memberships={[m("a", "Alfa"), m("b", "Beta"), m("c", "Gamma")]} />);
   expect(await screen.findByText("2 organizaciones más sin mostrar")).toBeTruthy();
   expect(screen.getByText("3 organizaciones")).toBeTruthy();
@@ -66,4 +69,40 @@ it("says every row could not be loaded when the request fails", async () => {
   renderWithProviders(<Portfolio memberships={[m("a", "Alfa"), m("b", "Beta")]} />);
   expect(await screen.findAllByText("No se ha podido cargar")).toHaveLength(2);
   expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Alfa", "Beta"]);
+});
+
+const part = (next: number | null, ...rows: ReturnType<typeof row>[]) => ({ not_shown: 0, next_offset: next, rows });
+const three = [m("a", "Alfa"), m("b", "Beta"), m("c", "Gamma")];
+
+it("fills in the first figures where each organization is, and orders by urgency once all are read (#634)", async () => {
+  let answer: (r: Response) => void = () => {};
+  vi.stubGlobal("fetch", vi.fn((request: Request) => new URL(request.url).searchParams.get("offset") === "0"
+    ? Promise.resolve(Response.json(part(25, row("b", "Beta", "owner", summary(1, 5, 10, 1)), row("a", "Alfa", "owner", summary(0, 0, 0, 0)))))
+    : new Promise<Response>((resolve) => { answer = resolve; })));
+  renderWithProviders(<Portfolio memberships={three} />);
+  const table = await screen.findByRole("table");
+  expect(await screen.findByText("Leyendo: 2 de 3")).toBeTruthy();
+  expect(names(table)).toEqual(["Alfa", "Beta", "Gamma"]); // nothing moves under the reader
+  expect(within(table).getByText("5 de 10")).toBeTruthy();
+  expect(within(table).getAllByText("Cargando…")).toHaveLength(1);
+  answer(Response.json(part(null, row("c", "Gamma", "owner", summary(1, 1, 10, 4)))));
+  await waitFor(() => expect(names(table)).toEqual(["Gamma", "Beta", "Alfa"]));
+  expect(screen.getByText("2 con algo vencido")).toBeTruthy();
+  expect(screen.queryByText(/Leyendo/)).toBeNull();
+});
+
+it("keeps what it read when a later part fails (#634)", async () => {
+  stubApi({ "GET /api/v1/portfolio": [[200, part(25, row("a", "Alfa", "owner", summary(1, 5, 10, 0)))], [500, {}]] });
+  renderWithProviders(<Portfolio memberships={three} />);
+  expect(await screen.findAllByText("No se ha podido cargar")).toHaveLength(2);
+  expect(screen.getByText("5 de 10")).toBeTruthy();
+  expect(screen.queryByText(/con algo vencido/)).toBeNull(); // still not all counted
+});
+
+it("asks for a small first part and larger ones after it when there are many (#634)", async () => {
+  const many = Array.from({ length: 30 }, (_, i) => m(`o${i}`, `Org ${i}`));
+  const calls = stubApi({ "GET /api/v1/portfolio": [[200, part(10, row("o0", "Org 0", "owner", summary(1, 5, 10, 0)))], [200, part(null, row("o1", "Org 1", "owner", summary(1, 6, 10, 0)))]] });
+  renderWithProviders(<Portfolio memberships={many} />);
+  await screen.findByText("6 de 10");
+  expect(calls.map((c) => new URL(c.url).search)).toEqual(["?offset=0&limit=10", "?offset=10&limit=50"]);
 });
