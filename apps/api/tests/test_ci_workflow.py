@@ -427,9 +427,26 @@ def test_every_workspace_app_is_typed_and_tested_in_ci() -> None:
     assert "uv run mypy" in python
     # Two runs that together select every test: the second holds what must run alone (#590).
     assert [line for line in python if "pytest" in line] == [
-        'uv run pytest -q -n auto --dist loadfile -m "not cluster_roles"',
-        "uv run pytest -q -m cluster_roles",
+        'uv run pytest -q -n auto --dist loadfile -m "not cluster_roles" --cov --cov-report=',
+        "uv run pytest -q -m cluster_roles --cov --cov-append --cov-report=term:skip-covered"
+        " --cov-fail-under=96",
     ]
+
+
+def test_coverage_counts_every_python_package_and_leaves_nothing_out() -> None:
+    """The minimum means something only if the count is complete (#613)."""
+    root = WORKFLOWS.parents[1]
+    coverage = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["coverage"]
+    packages = {p.parent.name for p in root.glob("*/*/src/atesta_*/__init__.py")}
+    assert set(coverage["run"]["source_pkgs"]) == packages | {"atesta_scanner"}
+    assert set(coverage) == {"run"} and set(coverage["run"]) == {"core", "source_pkgs"}
+    for app, extra in (("web", ["../../packages/ui/src/**/*.{ts,tsx}"]), ("operator-web", [])):
+        config = (root / "apps" / app / "vitest.config.ts").read_text()
+        block = config[config.index("coverage: {") :]
+        included = ", ".join(f'"{g}"' for g in ["src/**/*.{ts,tsx}", *extra])
+        assert f"include: [{included}]" in block, app
+        assert 'exclude: ["**/*.d.ts"]' in block, app
+        assert "thresholds: {" in block, app
 
 
 def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
@@ -451,7 +468,7 @@ def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
 
     for app in apps:
         web = runs("web", app)
-        for command in ("typecheck", "lint", "test", "build", "check-licenses"):
+        for command in ("typecheck", "lint", "test --coverage", "build", "check-licenses"):
             assert f"pnpm {command}" in web, (app, command)
         assert "pnpm build" in runs("e2e", app), app
         assert "pnpm exec playwright test --trace off" in runs("e2e", app), app
