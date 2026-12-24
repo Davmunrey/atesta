@@ -11,6 +11,8 @@ export const STATE_SEVERITY = {
   incidentOverdue: "overdue", incidentClosed: "done",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
+  webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
+  deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   recordsAct: "overdue", recordsClear: "done", recordsEmpty: "pending",
   // Evidence file malware scan (evidence-malware-scanning spec).

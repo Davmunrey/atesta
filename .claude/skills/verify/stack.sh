@@ -77,7 +77,8 @@ up() {
   export ATESTA_DATABASE_URL="postgresql+psycopg://atesta_app:local-only@127.0.0.1:$PG_PORT/atesta_dev"
   export ATESTA_EVIDENCE_STORE=local ATESTA_EVIDENCE_STORE_DIR="$STATE/evidence"
   ATESTA_SESSION_KEY=$(head -c 32 /dev/urandom | base64)
-  export ATESTA_SESSION_KEY
+  ATESTA_WEBHOOK_KEY=$(head -c 32 /dev/urandom | base64)
+  export ATESTA_SESSION_KEY ATESTA_WEBHOOK_KEY
   start api http://localhost:8000/health \
     uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
   cd apps/web

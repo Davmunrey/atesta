@@ -82,6 +82,10 @@
       "extra": {
         "subject": "Atesta: una conexión tiene permisos de más",
         "body": "{org}: una conexión de {provider} tiene más permisos de los de solo lectura que Atesta necesita. Atesta no la escanea hasta que se retiren."
+      },
+      "webhook": {
+        "subject": "Atesta: avisos a otro sistema en pausa",
+        "body": "{org}: Atesta ha dejado de enviar avisos (webhooks) a {host} porque esa dirección no los acepta. Los cambios que ocurran mientras tanto no se enviarán. Revisa la dirección y reactívala en Integraciones."
       }
     },
     "evidence_malware": {

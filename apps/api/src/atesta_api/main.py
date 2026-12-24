@@ -13,6 +13,7 @@ from atesta_api.modules.evidence.api import install_evidence, wire_evidence
 from atesta_api.modules.identity.api import agent_access, install_identity, wire_identity
 from atesta_api.modules.notifications.api import install_notifications
 from atesta_api.modules.scanning.api import router as scanning_router
+from atesta_api.modules.scanning.api import token_router as scan_results_router
 from atesta_api.platform import db
 from atesta_api.platform.errors import install_error_handlers
 from atesta_api.platform.guard import assert_safe_runtime_role
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     install_connections(created)
     install_notifications(created)
     created.include_router(scanning_router)
+    created.include_router(scan_results_router)
     created.add_api_route("/health", health, methods=["GET"])
     if os.environ.get("ATESTA_MCP_REMOTE") == "1":
         mount_remote_mcp(created)

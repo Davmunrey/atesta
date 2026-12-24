@@ -251,7 +251,8 @@
       "closure_by_operator": "El cierre lo inició Atesta: solo Atesta puede cancelarlo.",
       "agent_client_unknown": "Ese agente no está en la lista de agentes aprobados.",
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
-      "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible."
+      "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
+      "activity_event_not_found": "Esa acción no existe o ya no se conserva."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -292,7 +293,13 @@
       "not_optional": "Este aviso es de seguridad y no se puede desactivar.",
       "not_available": "Tu papel en la organización no recibe este aviso.",
       "link_invalid": "El enlace no es válido o ha caducado (dura 60 días). Puedes cambiar tus avisos dentro de la aplicación.",
-      "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde."
+      "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde.",
+      "webhooks_off": "Los webhooks no están disponibles ahora mismo.",
+      "webhook_not_found": "Ese webhook o ese envío ya no existe. Recarga la página.",
+      "webhook_limit": "Ya hay el máximo de direcciones. Quita una para añadir otra.",
+      "webhook_rotating": "El secreto anterior aún es válido. Podrás cambiarlo de nuevo cuando caduque, 24 horas después del último cambio.",
+      "webhook_paused": "Está en pausa. Reactívalo antes de enviar.",
+      "webhook_pending": "Ese aviso aún está pendiente. Espera a que termine."
     }
   },
   "app": {
@@ -879,7 +886,12 @@
       "agent_grant_revoked": "Revocó la autorización de un agente de IA",
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
-      "incidents_exported": "Descargó el fichero anual de incidentes"
+      "incidents_exported": "Descargó el fichero anual de incidentes",
+      "webhook_created": "Añadió un webhook",
+      "webhook_removed": "Quitó un webhook",
+      "webhook_resumed": "Reactivó un webhook",
+      "webhook_secret_rotated": "Cambió el secreto de un webhook",
+      "webhook_paused": "Webhook en pausa: el receptor no responde"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1285,14 +1297,24 @@
     },
     "scope": {
       "compliance:read": "Leer el estado del cumplimiento: marcos, medidas y su texto oficial, brechas y vencimientos",
+      "evidence:read": "Leer las evidencias registradas, sin descargar los archivos",
       "incidents:read": "Leer los incidentes y sus plazos de notificación",
+      "routines:read": "Leer registros periódicos: políticas, formaciones y revisiones de acceso, con las cuentas revisadas",
+      "reports:read": "Leer informes: mensual, declaración de aplicabilidad, madurez y evolución",
+      "scans:read": "Leer los análisis y sus hallazgos",
+      "activity:read": "Leer la actividad: quién hizo qué, con su email",
       "evidence:write": "Registrar evidencias",
       "assessment:propose": "Proponer autoevaluaciones (una persona las confirma o las rechaza)",
       "routines:write": "Escribir registros periódicos: incidentes, formaciones y revisiones de acceso"
     },
     "scopeShort": {
       "compliance:read": "Leer el cumplimiento",
+      "evidence:read": "Leer las evidencias",
       "incidents:read": "Leer los incidentes",
+      "routines:read": "Leer registros periódicos",
+      "reports:read": "Leer informes",
+      "scans:read": "Leer los análisis",
+      "activity:read": "Leer la actividad",
       "evidence:write": "Registrar evidencias",
       "assessment:propose": "Proponer autoevaluaciones",
       "routines:write": "Escribir registros periódicos"
@@ -1356,6 +1378,102 @@
         "deployment": "Ejecútalo al final del trabajo que despliega.",
         "vulnerability_scan": "Ejecútalo cuando termine el análisis.",
         "log_review": "Ejecútalo cuando termine la revisión."
+      }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "help": "Atesta avisa a tus sistemas cuando algo cambia. Cada aviso lleva solo identificadores: tu sistema lee el detalle con un token.",
+      "off": "Los webhooks no están disponibles ahora. No se envía ningún aviso.",
+      "empty": "Aún no hay direcciones. Añade una para recibir avisos.",
+      "docs": "Cómo recibir y verificar los avisos",
+      "full": "{limit, plural, one {Tu organización ya tiene # dirección, el máximo.} other {Tu organización ya tiene # direcciones, el máximo.}} Quita una para añadir otra.",
+      "address": "Dirección",
+      "state": "Estado",
+      "actions": "Acciones",
+      "active": "Activo",
+      "failing": "Con errores",
+      "paused": "En pausa",
+      "since": "Desde el {date}.",
+      "pausedWhy": {
+        "gone": "El receptor respondió que la dirección ya no existe (410).",
+        "failing": "Los avisos fallaron durante más de dos días. Corrige el receptor y reactívalo."
+      },
+      "allEvents": "Todos los avisos",
+      "rotating": "El secreto anterior sigue valiendo hasta el {date}.",
+      "test": "Enviar una prueba",
+      "testNamed": "Enviar una prueba a {name}",
+      "resume": "Reactivar",
+      "resumeNamed": "Reactivar {name}",
+      "rotate": "Cambiar el secreto",
+      "rotateNamed": "Cambiar el secreto de {name}",
+      "remove": "Quitar",
+      "removeNamed": "Quitar {name}",
+      "removeAsk": "Dejará de recibir avisos y los pendientes se cancelan.",
+      "removeConfirm": "Quitar la dirección",
+      "cancel": "Cancelar",
+      "logOf": "Ver el registro de {name}",
+      "loading": "Cargando…",
+      "logEmpty": "Aún no se ha enviado nada.",
+      "delivery": {
+        "pending": "Pendiente",
+        "delivered": "Entregado",
+        "failed": "Fallido",
+        "cancelled": "Cancelado"
+      },
+      "attempts": "{count, plural, =0 {sin intentos} one {# intento} other {# intentos}}",
+      "next": "siguiente intento: {date}",
+      "answered": "respuesta HTTP {status}",
+      "error": {
+        "address": "la dirección no existe o no es pública",
+        "connection": "no se pudo conectar",
+        "tls": "certificado no válido",
+        "timeout": "no respondió en 10 segundos",
+        "http_status": "respuesta de error"
+      },
+      "resend": "Reenviar",
+      "resendNamed": "Reenviar: {event}, {date}",
+      "secretTitle": "Secreto de firma",
+      "secretHelp": "Cópialo ahora: no se volverá a mostrar. Tu receptor lo usa para comprobar que el aviso viene de Atesta.",
+      "secretLabel": "Secreto de firma del webhook",
+      "copy": "Copiar el secreto",
+      "copied": "Secreto copiado",
+      "create": "Nuevo webhook",
+      "createHelp": "Atesta enviará una petición POST firmada a esta dirección.",
+      "name": "Nombre",
+      "namePlaceholder": "Por ejemplo, SIEM",
+      "url": "Dirección del receptor",
+      "urlHelp": "HTTPS, puerto 443, con un nombre público.",
+      "events": "Avisar cuando",
+      "every": "Marcar todos",
+      "eventsRequired": "Elige al menos un aviso.",
+      "add": "Añadir la dirección",
+      "group": {
+        "incidents": "Incidentes",
+        "compliance": "Cumplimiento",
+        "evidence": "Evidencias",
+        "routines": "Registros periódicos",
+        "scans": "Análisis y conexiones"
+      },
+      "event": {
+        "incident_created": "Se registra un incidente",
+        "incident_updated": "Cambia un incidente: anotación, clasificación o aviso enviado",
+        "incident_closed": "Se cierra un incidente",
+        "measure_assessed": "Se evalúa una medida",
+        "measure_assigned": "Cambia el responsable o la fecha de una medida",
+        "proposal_created": "Un agente propone una autoevaluación",
+        "proposal_decided": "Una persona confirma o rechaza una propuesta",
+        "control_reviewed": "Se revisa un control",
+        "evidence_recorded": "Se registra una evidencia",
+        "evidence_malware_found": "Se bloquea un archivo por posible malware",
+        "policy_approved": "Se aprueba una política",
+        "access_review_created": "Se abre una revisión de acceso",
+        "access_review_closed": "Se cierra una revisión de acceso",
+        "training_created": "Se abre una formación",
+        "training_closed": "Se cierra una formación",
+        "scan_finished": "Termina un análisis",
+        "scan_failed": "Un análisis falla o queda bloqueado",
+        "connection_problem": "Una conexión se revoca o tiene permisos de más",
+        "webhook_test": "Aviso de prueba"
       }
     }
   },
@@ -1805,7 +1923,42 @@
       "create_incident_api_v1_incidents_post": "Registra un incidente.",
       "update_incident_api_v1_incidents__incident_id__updates_post": "Añade una anotación a un incidente, marca un aviso como enviado, registra cuándo se clasificó como significativo o lo cierra.",
       "create_campaign_api_v1_training_campaigns_post": "Abre una campaña de formación. La respuesta incluye una sola vez el enlace para que las personas confirmen la lectura.",
-      "create_access_review_api_v1_access_reviews_post": "Abre una revisión de acceso con sus cuentas. Decidir y cerrar la revisión se hace en la aplicación."
+      "create_access_review_api_v1_access_reviews_post": "Abre una revisión de acceso con sus cuentas. Decidir y cerrar la revisión se hace en la aplicación.",
+      "read_evidence_api_v1_controls__control_key__evidence_pages__page__get": "Las evidencias de un control común, 50 por página, la más reciente primero: declaración, origen y datos de sus archivos, sin el contenido.",
+      "list_access_reviews_api_v1_access_reviews_get": "Las revisiones de acceso, con sus recuentos.",
+      "read_access_review_api_v1_access_reviews__review_id__get": "Una revisión de acceso con sus cuentas y lo decidido sobre cada una, para retirar los accesos que sobran.",
+      "list_policies_api_v1_policies_get": "Las políticas, su última aprobación y la fecha de revisión.",
+      "list_campaigns_api_v1_training_campaigns_get": "Las campañas de formación y cuántas personas han confirmado. No incluye sus nombres.",
+      "read_monthly_report_api_v1_reports_monthly__month__get": "El informe mensual de dirección. El mes se escribe AAAA-MM.",
+      "read_applicability_api_v1_frameworks__framework_key__applicability_get": "La declaración de aplicabilidad: qué medidas aplican, por qué y cómo están.",
+      "read_maturity_api_v1_frameworks__framework_key__maturity_get": "Los niveles de madurez de las medidas, en los marcos que los definen.",
+      "read_history_api_v1_frameworks__framework_key__history_get": "La evolución de la preparación de un marco.",
+      "latest_scans_api_v1_scans_get": "Los últimos análisis, con su estado y sus recuentos.",
+      "read_scan_api_v1_scans__scan_id__get": "Un análisis.",
+      "read_findings_api_v1_scans__scan_id__findings_pages__page__get": "Los hallazgos de un análisis, 100 por página.",
+      "latest_activity_api_v1_activity_get": "Las últimas 100 acciones, la más reciente primero.",
+      "activity_after_api_v1_activity_after__event_id__get": "Hasta 100 acciones posteriores a una que ya tienes, la más antigua primero. Repite con la última recibida para seguir la actividad sin perder nada. Las acciones aparecen aquí 30 segundos después de ocurrir.",
+      "activity_before_api_v1_activity_before__event_id__get": "Hasta 100 acciones anteriores a una, la más reciente primero, para ir hacia atrás."
+    },
+    "contract": {
+      "title": "Versiones y contrato",
+      "file": "El contrato completo de estas rutas y de los webhooks, en OpenAPI 3.1. Sirve para generar un cliente en tu lenguaje:",
+      "download": "Descargar atesta-v1.json",
+      "adds": "La versión está en la ruta. Dentro de v1, Atesta solo añade: rutas, campos opcionales en las peticiones, campos y valores nuevos en las respuestas, avisos y códigos de error. Tu cliente debe ignorar lo que no conozca.",
+      "breaks": "Quitar o renombrar algo, cambiar un tipo, exigir un campo o pedir otro permiso va en una versión o una ruta nueva. La anterior sigue funcionando al menos 12 meses desde que se anuncia, salvo que la seguridad o la ley obliguen a retirarla antes.",
+      "retired": "Una ruta anunciada para retirada lo dice en cada respuesta con las cabeceras Deprecation y Sunset; Sunset lleva la fecha final. Hoy no hay ninguna."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "intro": "En Integraciones, una persona administradora añade una dirección HTTPS y elige los avisos. Atesta envía un POST con identificadores, nunca con nombres, títulos ni textos; el detalle se lee con un token que tenga el permiso.",
+      "body": "Ejemplo de aviso",
+      "verify": "Comprueba la firma antes de fiarte de un aviso. Sigue la especificación Standard Webhooks, así que sirven sus librerías. En Python, sin instalar nada:",
+      "verifyLabel": "Comprobar la firma en Python",
+      "answer": "Responde con un código 2xx en menos de 10 segundos y haz el trabajo después. Una redirección cuenta como error.",
+      "retries": "Si falla, Atesta lo intenta 9 veces en algo más de dos días. Un aviso puede llegar dos veces o en otro orden: usa webhook-id para descartar los repetidos.",
+      "paused": "Una dirección que responde 410, o que falla más de dos días, queda en pausa y Atesta avisa por email a las personas administradoras.",
+      "type": "Aviso",
+      "when": "Cuándo se envía"
     }
   },
   "mcpGuide": {

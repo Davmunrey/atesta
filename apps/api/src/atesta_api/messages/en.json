@@ -82,6 +82,10 @@
       "extra": {
         "subject": "Atesta: a connection has too many permissions",
         "body": "{org}: a {provider} connection holds more permissions than the read-only ones Atesta needs. Atesta does not scan it until they are removed."
+      },
+      "webhook": {
+        "subject": "Atesta: notices to another system are paused",
+        "body": "{org}: Atesta has stopped sending notices (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
       }
     },
     "evidence_malware": {

@@ -55,7 +55,7 @@
   /* Recorded routines (recorded-routines spec). */
   .routine-form { display: grid; gap: 1rem; }
   @media (min-width: 48rem) { .routine-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .routine-form-wide, .routine-form > .form-actions, .routine-form > [role="alert"] { grid-column: 1 / -1; } }
-  .routine-form > span { display: grid; gap: 0.375rem; min-width: 0; }
+  .routine-form > span { display: grid; align-content: start; gap: 0.375rem; min-width: 0; }
   /* Console form controls look like the shared field (`.field`, packages/ui; DESIGN.md, fields). */
   .routine-form :is(input, textarea, select) { min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); caret-color: var(--color-link); }
   .routine-form textarea { font-family: var(--font-mono); font-size: 0.875rem; }
@@ -77,6 +77,15 @@
 .update-list { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
 .update-list li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.75rem; overflow-wrap: anywhere; }
 @media (max-width: 40rem) { .update-list li { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }
+/* Webhooks (api-integrators spec): the address takes two of the form's three columns. */
+@media (min-width: 48rem) { .routine-form > .webhook-url { grid-column: span 2; } }
+.routine-form fieldset fieldset .checkbox-row { flex-wrap: nowrap; }
+.routine-form fieldset fieldset .checkbox-row > input { flex: none; }
+.webhook-events { display: grid; gap: 0 1.5rem; margin-bottom: 0.75rem; }
+@media (min-width: 48rem) { .webhook-events { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+.webhook-log { display: grid; gap: 0.75rem; margin-top: 0.5rem; }
+.webhook-log li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.webhook-log-what { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
 .code-example { width: 100%; min-width: 0; max-width: 100%; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; white-space: pre; overflow-x: auto; }
 .criteria { flex-basis: 100%; display: grid; gap: 0.25rem; }
 .criteria summary { cursor: pointer; font-size: 0.875rem; }
@@ -162,9 +171,8 @@ html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
   .tag { display: inline-block; margin-inline-start: 0.375rem; padding: 0.0625rem 0.4375rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; color: var(--color-muted); vertical-align: middle; }
   .routine-form fieldset fieldset { margin-top: 0.75rem; }
   .routine-form fieldset fieldset > legend { font-size: 0.8125rem; font-weight: 500; color: var(--color-muted); }
-  .routine-form input[type="checkbox"] { width: 1.125rem; height: 1.125rem; }
+  .routine-form input[type="checkbox"] { width: 1.5rem; height: 1.5rem; } /* 24px: the WCAG 2.2 target */
 }
-@media (pointer: coarse) { .routine-form input[type="checkbox"] { width: 1.5rem; height: 1.5rem; } }
 
 /* Email notices (notifications spec): one native checkbox per type, its explanation beside it. */
 .preference-list { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }

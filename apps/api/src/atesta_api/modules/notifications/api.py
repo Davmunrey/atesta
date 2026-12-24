@@ -50,6 +50,19 @@ from atesta_api.modules.notifications.service import (
     send_service_notice,
 )
 from atesta_api.modules.notifications.tokens import TokenError, Unsubscribe, UnsubscribeTokens
+from atesta_api.modules.notifications.webhook_routes import router as webhook_router
+from atesta_api.modules.notifications.webhook_send import (
+    WebhookKeys,
+    WebhookOutcome,
+    WebhookRequest,
+    send_webhook,
+)
+from atesta_api.modules.notifications.webhooks import (
+    EVENT_TYPES,
+    configure_webhooks,
+    finish_delivery,
+    take_delivery,
+)
 
 
 def install_notifications(app: FastAPI) -> None:
@@ -57,9 +70,19 @@ def install_notifications(app: FastAPI) -> None:
     app.state.notification_tokens = UnsubscribeTokens.from_env()
     app.include_router(router)
     app.include_router(public_router)
+    configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
+    app.include_router(webhook_router)
 
 
 __all__ = [
+    "EVENT_TYPES",
+    "WebhookKeys",
+    "WebhookOutcome",
+    "WebhookRequest",
+    "configure_webhooks",
+    "finish_delivery",
+    "send_webhook",
+    "take_delivery",
     "SUPPORT_ADDRESS",
     "PendingNotice",
     "ServiceNoticeKind",

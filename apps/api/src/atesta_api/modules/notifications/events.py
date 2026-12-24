@@ -24,7 +24,8 @@ QUEUE = "notifications"
 CONNECTION_ALERTS = {"connection.revoked": "revoked", "connection.over_privileged": "extra"}
 SCAN_PROBLEMS = frozenset({"scan.failed", "scan.blocked"})
 EVIDENCE_MALWARE = "evidence.file_malware_found"
-NOTIFIABLE = frozenset(CONNECTION_ALERTS) | SCAN_PROBLEMS | {EVIDENCE_MALWARE}
+WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling another system
+NOTIFIABLE = frozenset(CONNECTION_ALERTS) | SCAN_PROBLEMS | {EVIDENCE_MALWARE, WEBHOOK_PAUSED}
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 
 
@@ -73,6 +74,16 @@ def handle_event(
         link = f"/app/activity?org={organization_id}"
         subject = text(locale, "evidence_malware.subject")
         body = text(locale, "evidence_malware.body", org=profile.name)
+    elif event.action == WEBHOOK_PAUSED:
+        kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
+        link = f"/app/integrations?org={organization_id}"
+        subject = text(locale, "connection_alert.webhook.subject")
+        body = text(
+            locale,
+            "connection_alert.webhook.body",
+            org=profile.name,
+            host=str(details.get("host")),
+        )
     else:
         if details.get("trigger") == "activation":
             return  # the admin is on the connections page, verifying

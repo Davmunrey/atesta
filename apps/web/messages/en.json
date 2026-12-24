@@ -251,7 +251,8 @@
       "closure_by_operator": "Atesta started this closure: only Atesta can cancel it.",
       "agent_client_unknown": "That agent is not on the list of approved agents.",
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
-      "agent_oauth_off": "Connecting agents with sign-in is not available yet."
+      "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
+      "activity_event_not_found": "That action does not exist or is no longer kept."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -292,7 +293,13 @@
       "not_optional": "This is a security notice and cannot be turned off.",
       "not_available": "Your role in the organization does not receive this notice.",
       "link_invalid": "The link is not valid or has expired (links last 60 days). You can change your notices inside the app.",
-      "unavailable": "Email notices are not available right now. Try again later."
+      "unavailable": "Email notices are not available right now. Try again later.",
+      "webhooks_off": "Webhooks are not available right now.",
+      "webhook_not_found": "That webhook or notice no longer exists. Reload the page.",
+      "webhook_limit": "You already have the maximum number of addresses. Remove one to add another.",
+      "webhook_rotating": "The previous secret is still valid. You can change it again when it expires, 24 hours after the last change.",
+      "webhook_paused": "It is paused. Turn it on before sending.",
+      "webhook_pending": "That notice is still pending. Wait for it to finish."
     }
   },
   "app": {
@@ -879,7 +886,12 @@
       "agent_grant_revoked": "Revoked an AI agent's authorization",
       "framework_maturity_exported": "Exported the maturity levels",
       "incident_rated": "Recorded an incident's class and impact",
-      "incidents_exported": "Downloaded the yearly incident file"
+      "incidents_exported": "Downloaded the yearly incident file",
+      "webhook_created": "Added a webhook",
+      "webhook_removed": "Removed a webhook",
+      "webhook_resumed": "Turned a webhook back on",
+      "webhook_secret_rotated": "Changed a webhook's secret",
+      "webhook_paused": "Webhook paused: the receiver does not answer"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1285,14 +1297,24 @@
     },
     "scope": {
       "compliance:read": "Read the compliance status: frameworks, measures and their official text, gaps and due items",
+      "evidence:read": "Read recorded evidence, without downloading the files",
       "incidents:read": "Read incidents and their reporting deadlines",
+      "routines:read": "Read recurring records: policies, training and access reviews, with the accounts reviewed",
+      "reports:read": "Read reports: monthly, statement of applicability, maturity and trend",
+      "scans:read": "Read scans and their findings",
+      "activity:read": "Read the activity: who did what, with their email",
       "evidence:write": "Record evidence",
       "assessment:propose": "Propose self-assessments (a person confirms or rejects them)",
       "routines:write": "Write recurring records: incidents, training and access reviews"
     },
     "scopeShort": {
       "compliance:read": "Read compliance",
+      "evidence:read": "Read evidence",
       "incidents:read": "Read incidents",
+      "routines:read": "Read recurring records",
+      "reports:read": "Read reports",
+      "scans:read": "Read scans",
+      "activity:read": "Read activity",
       "evidence:write": "Record evidence",
       "assessment:propose": "Propose self-assessments",
       "routines:write": "Write recurring records"
@@ -1356,6 +1378,102 @@
         "deployment": "Run it at the end of the job that deploys.",
         "vulnerability_scan": "Run it when the scan finishes.",
         "log_review": "Run it when the review finishes."
+      }
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "help": "Atesta tells your systems when something changes. Each notice carries ids only: your system reads the detail with a token.",
+      "off": "Webhooks are not available right now. No notice is sent.",
+      "empty": "No addresses yet. Add one to receive notices.",
+      "docs": "How to receive and verify the notices",
+      "full": "{limit, plural, one {Your organization already has # address, the maximum.} other {Your organization already has # addresses, the maximum.}} Remove one to add another.",
+      "address": "Address",
+      "state": "State",
+      "actions": "Actions",
+      "active": "Active",
+      "failing": "Failing",
+      "paused": "Paused",
+      "since": "Since {date}.",
+      "pausedWhy": {
+        "gone": "The receiver answered that the address no longer exists (410).",
+        "failing": "Notices failed for more than two days. Fix the receiver, then turn it back on."
+      },
+      "allEvents": "Every notice",
+      "rotating": "The previous secret stays valid until {date}.",
+      "test": "Send a test",
+      "testNamed": "Send a test to {name}",
+      "resume": "Turn on",
+      "resumeNamed": "Turn on {name}",
+      "rotate": "Change the secret",
+      "rotateNamed": "Change the secret of {name}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name}",
+      "removeAsk": "It stops receiving notices, and pending ones are cancelled.",
+      "removeConfirm": "Remove the address",
+      "cancel": "Cancel",
+      "logOf": "See the log of {name}",
+      "loading": "Loading…",
+      "logEmpty": "Nothing has been sent yet.",
+      "delivery": {
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "attempts": "{count, plural, =0 {no attempts} one {# attempt} other {# attempts}}",
+      "next": "next attempt: {date}",
+      "answered": "HTTP answer {status}",
+      "error": {
+        "address": "the address does not exist or is not public",
+        "connection": "could not connect",
+        "tls": "invalid certificate",
+        "timeout": "no answer in 10 seconds",
+        "http_status": "error answer"
+      },
+      "resend": "Send again",
+      "resendNamed": "Send again: {event}, {date}",
+      "secretTitle": "Signing secret",
+      "secretHelp": "Copy it now: it is not shown again. Your receiver uses it to check that a notice comes from Atesta.",
+      "secretLabel": "Webhook signing secret",
+      "copy": "Copy the secret",
+      "copied": "Secret copied",
+      "create": "New webhook",
+      "createHelp": "Atesta sends a signed POST request to this address.",
+      "name": "Name",
+      "namePlaceholder": "For example, SIEM",
+      "url": "Receiver address",
+      "urlHelp": "HTTPS, port 443, with a public name.",
+      "events": "Tell it when",
+      "every": "Tick all",
+      "eventsRequired": "Choose at least one notice.",
+      "add": "Add the address",
+      "group": {
+        "incidents": "Incidents",
+        "compliance": "Compliance",
+        "evidence": "Evidence",
+        "routines": "Recurring records",
+        "scans": "Scans and connections"
+      },
+      "event": {
+        "incident_created": "An incident is recorded",
+        "incident_updated": "An incident changes: a note, its classification or a notice sent",
+        "incident_closed": "An incident is closed",
+        "measure_assessed": "A measure is assessed",
+        "measure_assigned": "A measure's owner or due date changes",
+        "proposal_created": "An agent proposes a self-assessment",
+        "proposal_decided": "A person confirms or rejects a proposal",
+        "control_reviewed": "A control is reviewed",
+        "evidence_recorded": "Evidence is recorded",
+        "evidence_malware_found": "A file is blocked as possible malware",
+        "policy_approved": "A policy is approved",
+        "access_review_created": "An access review is opened",
+        "access_review_closed": "An access review is closed",
+        "training_created": "A training is opened",
+        "training_closed": "A training is closed",
+        "scan_finished": "A scan finishes",
+        "scan_failed": "A scan fails or is blocked",
+        "connection_problem": "A connection is revoked or has too many permissions",
+        "webhook_test": "Test notice"
       }
     }
   },
@@ -1805,7 +1923,42 @@
       "create_incident_api_v1_incidents_post": "Records an incident.",
       "update_incident_api_v1_incidents__incident_id__updates_post": "Adds a note to an incident, marks a notice as sent, records when it was classified as significant, or closes it.",
       "create_campaign_api_v1_training_campaigns_post": "Starts a training campaign. The response includes, once, the link people use to confirm they read the material.",
-      "create_access_review_api_v1_access_reviews_post": "Starts an access review with its accounts. Deciding and closing the review happen in the app."
+      "create_access_review_api_v1_access_reviews_post": "Starts an access review with its accounts. Deciding and closing the review happen in the app.",
+      "read_evidence_api_v1_controls__control_key__evidence_pages__page__get": "The evidence of a common control, 50 a page, latest first: statement, source and details of its files, without their content.",
+      "list_access_reviews_api_v1_access_reviews_get": "The access reviews, with their counts.",
+      "read_access_review_api_v1_access_reviews__review_id__get": "One access review with its accounts and what was decided on each, so unneeded access can be removed.",
+      "list_policies_api_v1_policies_get": "The policies, their latest approval and their review date.",
+      "list_campaigns_api_v1_training_campaigns_get": "The training campaigns and how many people confirmed. It does not include their names.",
+      "read_monthly_report_api_v1_reports_monthly__month__get": "The monthly management report. The month is written YYYY-MM.",
+      "read_applicability_api_v1_frameworks__framework_key__applicability_get": "The statement of applicability: which measures apply, why, and their state.",
+      "read_maturity_api_v1_frameworks__framework_key__maturity_get": "The maturity levels of the measures, in the frameworks that define them.",
+      "read_history_api_v1_frameworks__framework_key__history_get": "How a framework's readiness has changed over time.",
+      "latest_scans_api_v1_scans_get": "The latest scans, with their state and counts.",
+      "read_scan_api_v1_scans__scan_id__get": "One scan.",
+      "read_findings_api_v1_scans__scan_id__findings_pages__page__get": "A scan's findings, 100 a page.",
+      "latest_activity_api_v1_activity_get": "The latest 100 actions, latest first.",
+      "activity_after_api_v1_activity_after__event_id__get": "Up to 100 actions after one you already have, oldest first. Repeat with the last one received to follow the activity without gaps. Actions appear here 30 seconds after they happen.",
+      "activity_before_api_v1_activity_before__event_id__get": "Up to 100 actions before one, latest first, to go back in time."
+    },
+    "contract": {
+      "title": "Versions and contract",
+      "file": "The full contract of these routes and the webhooks, in OpenAPI 3.1. Use it to generate a client in your language:",
+      "download": "Download atesta-v1.json",
+      "adds": "The version is in the path. Within v1, Atesta only adds: routes, optional request fields, new fields and values in responses, notices and error codes. Your client must ignore what it does not know.",
+      "breaks": "Removing or renaming something, changing a type, requiring a field or asking for another permission goes into a new version or a new route. The old one keeps working for at least 12 months after the announcement, unless security or the law requires retiring it sooner.",
+      "retired": "A route announced for retirement says so in every response with the Deprecation and Sunset headers; Sunset holds the final date. There is none today."
+    },
+    "webhooks": {
+      "title": "Webhooks",
+      "intro": "In Integrations, an administrator adds an HTTPS address and chooses the notices. Atesta sends a POST with ids, never names, titles or text; the detail is read with a token that has the permission.",
+      "body": "Example of a notice",
+      "verify": "Check the signature before trusting a notice. It follows the Standard Webhooks specification, so its libraries work. In Python, with nothing to install:",
+      "verifyLabel": "Check the signature in Python",
+      "answer": "Answer with a 2xx code in under 10 seconds and do the work afterwards. A redirect counts as an error.",
+      "retries": "If it fails, Atesta tries 9 times over a little more than two days. A notice can arrive twice or out of order: use webhook-id to discard repeats.",
+      "paused": "An address that answers 410, or fails for more than two days, is paused, and Atesta emails the administrators.",
+      "type": "Notice",
+      "when": "When it is sent"
     }
   },
   "mcpGuide": {

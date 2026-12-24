@@ -38,6 +38,8 @@ TENANT = frozenset(
         "assessment_proposals",
         "notification_preferences",
         "notification_deliveries",
+        "webhook_endpoints",  # ADR-012 amendment 13
+        "webhook_deliveries",  # ADR-012 amendment 13
         "subscriptions",  # billing: read-only for atesta_app, set by the operator
         "billing_profiles",  # billing: read-only for atesta_app, set by the operator
     }
