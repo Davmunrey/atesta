@@ -374,3 +374,17 @@ html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
 .official-form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .official-form-edit { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
 .official-form-edit .field { background: var(--color-bg); }
+
+/* Reports for an authority (incident-reports spec): groups that open, codes, options in columns. */
+.report-group > summary { padding-block: 0.75rem; cursor: pointer; font-size: 0.875rem; color: var(--color-muted); }
+.report-group[open] > summary { margin-bottom: 0.5rem; }
+.report-code { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 400; color: var(--color-muted); }
+.report-missing { color: var(--color-text); font-weight: 500; }
+.report-fields { gap: 1.25rem 1.5rem; }
+.report-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.5rem 1rem; }
+.report-options .checkbox-row { flex-wrap: nowrap; align-items: flex-start; font-size: 0.875rem; }
+.report-options-short { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.report-options input { flex: none; width: 1.125rem; height: 1.125rem; min-height: 0; margin: 0.125rem 0 0; }
+.report-duration { display: grid; grid-template-columns: repeat(3, minmax(0, 7rem)); gap: 1rem; }
+.report-names { margin: 0 0 1rem; padding-inline-start: 1.25rem; list-style: disc; }
+@media (pointer: coarse) { .report-options input { width: 1.5rem; height: 1.5rem; margin: 0; } }

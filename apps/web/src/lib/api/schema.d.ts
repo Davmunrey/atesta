@@ -596,6 +596,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/authority-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Reports
+         * @description The reports the plan's frameworks ask for, and those this organization has started.
+         */
+        get: operations["list_reports_api_v1_orgs__org_id__authority_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/billing-profile": {
         parameters: {
             query?: never;
@@ -1410,6 +1430,85 @@ export interface paths {
         put?: never;
         /** Record Assignment */
         post: operations["record_assignment_api_v1_orgs__org_id__frameworks__framework_key__register__requirement_code__assignment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Reports
+         * @description The fields, stages and options: the same for every organization.
+         */
+        get: operations["read_reports_api_v1_orgs__org_id__frameworks__framework_key__reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Report */
+        post: operations["start_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Report */
+        get: operations["read_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__get"];
+        /**
+         * Save Report
+         * @description Every answer, as a new version; saving without a change records nothing.
+         */
+        put: operations["save_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records/{report_id}/workbook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fill Workbook
+         * @description The authority's workbook, chosen by the person, with the saved answers in it. The file is
+         *     neither stored nor logged, and Atesta sends it to nobody.
+         */
+        post: operations["fill_workbook_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__workbook_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3525,6 +3624,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * AnswersIn
+         * @description Every answer of the report, by field code. A blank one clears the field.
+         */
+        AnswersIn: {
+            /** Answers */
+            answers: {
+                [key: string]: string | string[];
+            };
+            /** Version */
+            version: number;
+        };
         /** AppetiteIn */
         AppetiteIn: {
             /**
@@ -4032,6 +4143,31 @@ export interface components {
             role: string;
             /** Source */
             source: string;
+        };
+        /**
+         * AuthorityReport
+         * @description One report, filled in stage by stage. `stage_field` is the choice that says which stage it
+         *     is; a report without it has a single stage.
+         */
+        AuthorityReport: {
+            /**
+             * About
+             * @enum {string}
+             */
+            about: "incident" | "threat";
+            /** Groups */
+            groups: components["schemas"]["Group"][];
+            /** Id */
+            id: string;
+            /** Stage Field */
+            stage_field?: string | null;
+            /** Stages */
+            stages: string[];
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+            workbook: components["schemas"]["ReportWorkbook"];
         };
         /** BillingProfileOut */
         BillingProfileOut: {
@@ -5511,8 +5647,47 @@ export interface components {
             /** Target Type */
             target_type: string;
         };
+        /** Field */
+        Field: {
+            /**
+             * Carried
+             * @default false
+             */
+            carried: boolean;
+            /** Code */
+            code: string;
+            /** Column */
+            column: string;
+            /** From Incident */
+            from_incident?: ("reference" | "aware_at" | "classified_at") | null;
+            /** Note En */
+            note_en?: string | null;
+            /** Note Es */
+            note_es?: string | null;
+            /** Options */
+            options?: string | null;
+            /**
+             * Required In
+             * @default []
+             */
+            required_in: string[];
+            /** Sheet */
+            sheet: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+            type: components["schemas"]["FieldType"];
+            /**
+             * When
+             * @default []
+             */
+            when: components["schemas"]["Requires"][];
+        };
         /** @enum {string} */
         FieldKind: "text" | "choice" | "number" | "date";
+        /** @enum {string} */
+        FieldType: "text" | "long_text" | "email" | "lei" | "datetime" | "integer" | "percent" | "money" | "duration" | "choice" | "choices";
         /**
          * FileOut
          * @description An uploaded document (evidence-file-uploads spec). The storage key stays in the API.
@@ -5694,6 +5869,7 @@ export interface components {
             name: string;
             /** Preparation Controls */
             preparation_controls?: components["schemas"]["PreparationControl"][];
+            reports?: components["schemas"]["ReportTitles"] | null;
             /** Requirements */
             requirements: components["schemas"]["RequirementDetail"][];
             snapshot: components["schemas"]["SnapshotSummary"] | null;
@@ -5795,6 +5971,17 @@ export interface components {
             rate_limit_per_minute: number;
             /** Scopes */
             scopes: components["schemas"]["Scope"][];
+        };
+        /** Group */
+        Group: {
+            /** Fields */
+            fields: components["schemas"]["Field"][];
+            /** Requirement */
+            requirement: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /** GroupHeading */
         GroupHeading: {
@@ -6705,6 +6892,13 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** NewReportIn */
+        NewReportIn: {
+            /** Incident Id */
+            incident_id?: string | null;
+            /** Report */
+            report: string;
+        };
         /** @enum {string} */
         Observation: "pass" | "fail" | "manual" | "not_evaluated";
         /**
@@ -7353,6 +7547,146 @@ export interface components {
             status_is_current: boolean;
         };
         /**
+         * ReportOffer
+         * @description A report that a framework in the plan asks for.
+         */
+        ReportOffer: {
+            /**
+             * About
+             * @enum {string}
+             */
+            about: "incident" | "threat";
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /** Report */
+            report: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /**
+         * ReportOption
+         * @description `written` is the option as the authority's workbook spells it, when it is not `en`.
+         */
+        ReportOption: {
+            /** Code */
+            code: string;
+            /** En */
+            en?: string | null;
+            /** Es */
+            es?: string | null;
+            /** Written */
+            written?: string | null;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /** Answers */
+            answers: {
+                [key: string]: string | string[];
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Framework Key */
+            framework_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incident Id */
+            incident_id: string | null;
+            /** Incident Title */
+            incident_title: string | null;
+            /** Missing */
+            missing: number;
+            /** Missing Fields */
+            missing_fields: string[];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Report */
+            report: string;
+            /** Stage */
+            stage: string;
+            /** Version */
+            version: number;
+        };
+        /**
+         * ReportSet
+         * @description The reports a framework asks for (incident-reports spec). The definition is content;
+         *     atesta_core.reports gives it its meaning.
+         */
+        ReportSet: {
+            /** Options */
+            options: {
+                [key: string]: components["schemas"]["ReportOption"][];
+            };
+            /** Reports */
+            reports: components["schemas"]["AuthorityReport"][];
+        };
+        /** ReportSummary */
+        ReportSummary: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Framework Key */
+            framework_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incident Id */
+            incident_id: string | null;
+            /** Missing */
+            missing: number;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Report */
+            report: string;
+            /** Stage */
+            stage: string;
+        };
+        /**
+         * ReportTitles
+         * @description What a framework's page says of its reports: their names.
+         */
+        ReportTitles: {
+            /** Reports */
+            reports: components["schemas"]["FormTitle"][];
+        };
+        /**
+         * ReportWorkbook
+         * @description The authority's own file, which the person downloads there: Atesta does not serve it.
+         */
+        ReportWorkbook: {
+            /** Authority */
+            authority: string;
+            /** Code Row */
+            code_row: number;
+            /** First Row */
+            first_row: number;
+            /** Sha256 */
+            sha256: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
          * ReportingClock
          * @description A reporting deadline copied from the official text (recorded-routines spec). It starts when
          *     the organization became aware of the incident, when it classified the incident as significant
@@ -7387,6 +7721,13 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+        };
+        /** ReportsOut */
+        ReportsOut: {
+            /** Offers */
+            offers: components["schemas"]["ReportOffer"][];
+            /** Records */
+            records: components["schemas"]["ReportSummary"][];
         };
         /**
          * RequirementContext
@@ -7435,6 +7776,25 @@ export interface components {
             title_en: string | null;
             /** Title Es */
             title_es: string | null;
+        };
+        /**
+         * Requires
+         * @description True when `field` holds one of `values`; without values, when it is filled in or blank.
+         */
+        Requires: {
+            /** Field */
+            field: string;
+            /**
+             * State
+             * @default filled
+             * @enum {string}
+             */
+            state: "filled" | "blank";
+            /**
+             * Values
+             * @default []
+             */
+            values: string[];
         };
         /** RetirementIn */
         RetirementIn: {
@@ -9850,6 +10210,37 @@ export interface operations {
             };
         };
     };
+    list_reports_api_v1_orgs__org_id__authority_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_billing_profile_api_v1_orgs__org_id__billing_profile_get: {
         parameters: {
             query?: never;
@@ -11736,6 +12127,179 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AssignmentOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_reports_api_v1_orgs__org_id__frameworks__framework_key__reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fill_workbook_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__workbook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                report_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -297,7 +297,14 @@
       "form_full": "El formulario ha llegado al máximo de filas.",
       "form_single_row": "Esta plantilla solo admite una fila.",
       "form_row_in_use": "Otras filas apuntan a esta. Cámbialas o quítalas antes.",
-      "form_blocked": "Hay datos que impiden generar el archivo. Están marcados en cada plantilla."
+      "form_blocked": "Hay datos que impiden generar el archivo. Están marcados en cada plantilla.",
+      "report_not_found": "No encontramos ese informe.",
+      "report_exists": "Este incidente ya tiene su informe. Recarga la página para abrirlo.",
+      "report_incident": "Este informe no se puede empezar desde aquí.",
+      "report_changed": "Otra persona ha guardado este informe después de que lo abrieras. Copia lo que hayas escrito y recarga la página para no borrar sus cambios.",
+      "report_answers": "Algún campo no es válido. Revisa las fechas, los importes, los códigos y las opciones elegidas.",
+      "report_workbook": "Ese archivo no es la plantilla que espera Atesta. Descárgala de nuevo de la web de la autoridad y elígela sin cambiarla.",
+      "report_workbook_size": "El archivo pasa de 2 MB: no es la plantilla."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -608,7 +615,10 @@
     "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó.",
     "formHelp": "Rellena las plantillas oficiales con tus proveedores y contratos y descarga el archivo para tu autoridad.",
     "formOpen": "Rellenar el formulario",
-    "formRead": "Ver el formulario"
+    "formRead": "Ver el formulario",
+    "reports": "Informes para la autoridad",
+    "reportsHelp": "Se preparan desde el registro de incidentes y se descargan en el Excel de la autoridad.",
+    "reportsOpen": "Ir a incidentes"
   },
   "dashboard": {
     "viewRequirements": "Ver requisitos y configuración",
@@ -1071,7 +1081,10 @@
       "form_row_updated": "Cambió una fila de un formulario oficial",
       "form_row_removed": "Quitó una fila de un formulario oficial",
       "form_brought_in": "Llevó proveedores y contratos a un formulario oficial",
-      "form_exported": "Descargó el archivo de un formulario oficial"
+      "form_exported": "Descargó el archivo de un formulario oficial",
+      "authority_report_started": "Empezó un informe para la autoridad",
+      "authority_report_saved": "Guardó un informe para la autoridad",
+      "authority_report_filled": "Descargó el Excel de un informe para la autoridad"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -3609,5 +3622,62 @@
       "too_many_rows": "Solo puede haber una fila."
     },
     "tablesState": "Estado de cada plantilla"
+  },
+  "authorityReport": {
+    "fallbackTitle": "Informe para la autoridad",
+    "loading": "Cargando el informe…",
+    "intro": "Un solo registro para todas las fases: lo que rellenas en la notificación inicial sigue ahí en los informes siguientes. Atesta no envía nada: tú descargas el Excel y lo presentas.",
+    "instructions": "Instrucciones oficiales",
+    "fields": "Campos",
+    "later": "No se pide en la fase elegida. Puedes adelantarlo.",
+    "missing": "{count, plural, one {Falta # dato} other {Faltan # datos}}",
+    "nothingMissing": "No falta ningún dato obligatorio de esta fase de los que Atesta comprueba.",
+    "needed": "Falta para esta fase.",
+    "mandatory": "Obligatorio {when}.",
+    "optional": "No es obligatorio en esta fase.",
+    "how": {
+      "money": "El importe completo: en el Excel se escribe en miles, como pide la plantilla.",
+      "percent": "De 0 a 100, con un decimal como máximo.",
+      "datetime": "En tu hora local: en el Excel se escribe en UTC.",
+      "lei": "20 letras y números, en mayúsculas."
+    },
+    "units": {
+      "days": "Días",
+      "hours": "Horas",
+      "minutes": "Minutos"
+    },
+    "duration": "{days, plural, one {# día} other {# días}}, {hours, plural, one {# hora} other {# horas}}, {minutes, plural, one {# minuto} other {# minutos}}",
+    "choose": "Sin indicar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saveWhich": "(todo el informe, desde «{group}»)",
+    "saved": "Guardado.",
+    "unsaved": "Hay cambios sin guardar.",
+    "noAnswers": "Aún no hay datos en este bloque.",
+    "file": {
+      "title": "Excel de la {authority}",
+      "help": "La {authority} pide su propia plantilla de Excel. Descárgala de su web, elígela aquí y Atesta te la devuelve rellena. Comprueba antes cuál es tu autoridad: otras usan su propio canal.",
+      "get": "Descargar {title} de la {authority} (se abre en otra pestaña)",
+      "choose": "Plantilla sin rellenar",
+      "chooseHelp": "Atesta no guarda este archivo.",
+      "tooLarge": "El archivo pasa de 2 MB: no es la plantilla.",
+      "action": "Rellenar y descargar",
+      "pending": "Rellenando…",
+      "saveFirst": "Guarda antes los cambios: el Excel se rellena con lo guardado.",
+      "done": "Excel descargado. Revísalo antes de presentarlo: Atesta no puede asegurar que la {authority} lo acepte."
+    },
+    "panel": {
+      "incident": "Informe para la autoridad",
+      "threat": "Notificación a la autoridad",
+      "incidentHelp": "Prepara con los datos de este incidente los informes que pide la autoridad. Si te corresponde informar, y cuándo, lo decides tú.",
+      "threatHelp": "Para una amenaza que aún no ha causado un incidente. Notificarla es voluntario.",
+      "start": "Preparar el informe",
+      "startThreat": "Preparar una notificación",
+      "open": "Abrir el informe",
+      "openThreat": "Notificación del {time}",
+      "recorded": "Último cambio: {time}",
+      "complete": "Sin datos pendientes en esta fase",
+      "none": "Nadie ha empezado este informe."
+    }
   }
 }

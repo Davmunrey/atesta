@@ -259,7 +259,7 @@ Otherwise a muted sentence or the table stands in for it.
 | `pending` | clock | muted | "Pendiente", a date, or the state | housekeeping, not late |
 | `done` | circle check | success | "Hecho", "Al día" or the state | recorded and current |
 
-An official form's tables and rows (official-forms spec) use it too: `overdue` when something stops the file, `missing` when a mandatory datum is empty or odd, `done` when complete, `pending` with no rows.
+An official form's tables and rows (official-forms spec) use it too: `overdue` when something stops the file, `missing` when a mandatory datum is empty or odd, `done` when complete, `pending` with no rows. A report to an authority (incident-reports spec) uses `missing` while its stage lacks a mandatory answer and `done` when it lacks none.
 
 A running clock is never `pending`, and nothing that has a running clock reads "Al día". Countdowns
 read the deadline the API computed; hours below 72 h, days from there.

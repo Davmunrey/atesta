@@ -58,6 +58,8 @@ TENANT = frozenset(
         "risk_appetites",
         "form_rows",
         "form_row_versions",
+        "authority_reports",
+        "authority_report_versions",
         "api_tokens",
         "api_ingestions",
         "api_token_usage",
@@ -114,6 +116,8 @@ APPEND_ONLY = frozenset(
         "risk_appetites",
         "form_rows",
         "form_row_versions",
+        "authority_reports",
+        "authority_report_versions",
         "api_ingestions",
     }
 )

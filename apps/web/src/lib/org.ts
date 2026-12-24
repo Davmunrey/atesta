@@ -63,6 +63,9 @@ export const orgRisk = (orgId: string, id: string): string => `/app/risk?org=${e
 export const orgRiskAnalyses = (orgId: string): string => `/app/risk-analyses?org=${encodeURIComponent(orgId)}`;
 export const orgRiskAnalysis = (orgId: string, id: string): string =>
   `/app/risk-analysis?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** A report for an authority (incident-reports spec). */
+export const orgAuthorityReport = (orgId: string, key: string, id: string): string =>
+  `/app/authority-report?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}&id=${encodeURIComponent(id)}`;
 
 export const orgNotifications = (orgId: string): string => `/app/notifications?org=${encodeURIComponent(orgId)}`;
 export const orgConnections = (orgId: string): string => `/app/connections?org=${encodeURIComponent(orgId)}`;

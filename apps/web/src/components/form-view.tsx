@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type FormColumn, type FormFinding, type FormOption, type FormPackage, type FormRecord, type FormRow, type FormTable, type OfficialForm, useAddFormRow, useBringIn, useForm, useFormPackage, useFormRecord, useRemoveFormRow, useUpdateFormRow } from "@/lib/api/forms";
+import { type FormColumn, type FormFinding, type FormPackage, type FormRecord, type FormRow, type FormTable, type OfficialForm, useAddFormRow, useBringIn, useForm, useFormPackage, useFormRecord, useRemoveFormRow, useUpdateFormRow } from "@/lib/api/forms";
+import { saveFile } from "@/lib/download";
 import { type Membership, orgForm, orgFramework, orgFrameworks, orgHome, orgSuppliers } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
@@ -11,29 +12,11 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Fact, Facts } from "@atesta/ui/facts";
 import { FormField } from "@atesta/ui/form";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { useOptionName, useTitle } from "./option-name";
 import { RecordSummary } from "./record-summary";
 import { isoToday } from "./supplier-form";
 
 type Context = { org: Membership; frameworkKey: string; form: OfficialForm; record: FormRecord };
-type Named = { title_es: string; title_en: string };
-
-function useTitle() {
-  const english = useLocale() === "en";
-  return (x: Named) => english ? x.title_en : x.title_es;
-}
-
-/** An option as a person reads it. Countries and currencies are ISO codes, named by the browser;
- *  a name the source has only in English is marked as such. */
-function useOptionName() {
-  const locale = useLocale();
-  return (option: FormOption): { text: string; lang?: "en" } => {
-    if (locale === "es" && option.es) return { text: option.es };
-    if (option.en) return { text: option.en, lang: locale === "en" ? undefined : "en" };
-    const iso = option.code.split(":").at(-1)!;
-    const name = new Intl.DisplayNames(locale, { type: iso.length === 2 ? "region" : "currency" }).of(iso);
-    return { text: name && name !== iso ? `${name} (${iso})` : iso };
-  };
-}
 
 /** A column's value for a person: an option by its name, a date in the reader's format. */
 function useShown(form: OfficialForm) {
@@ -149,9 +132,7 @@ function Download({ org, frameworkKey, record }: Context) {
     const data = new FormData(e.currentTarget);
     download.mutate({ reference_date: String(data.get("reference_date")), level: String(data.get("level")) as FormPackage["level"] }, {
       onSuccess: ({ name, content }) => {
-        const url = URL.createObjectURL(content);
-        Object.assign(document.createElement("a"), { href: url, download: name }).click();
-        URL.revokeObjectURL(url);
+        saveFile(content, name);
       },
     });
   }

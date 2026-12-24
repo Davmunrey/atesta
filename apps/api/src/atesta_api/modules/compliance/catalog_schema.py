@@ -7,6 +7,8 @@ from urllib.parse import urlsplit
 
 from atesta_core.filing import Package
 from atesta_core.forms import Column, Table
+from atesta_core.reports import Field as ReportField
+from atesta_core.reports import Group
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -705,6 +707,92 @@ class OfficialForm(Content):
             raise ValueError("a reference reads a stored column")
 
 
+class ReportOption(OptionItem):
+    """`written` is the option as the authority's workbook spells it, when it is not `en`."""
+
+    written: Text | None = None
+
+
+class ReportWorkbook(Content):
+    """The authority's own file, which the person downloads there: Atesta does not serve it."""
+
+    authority: Text
+    title: Text
+    url: Link
+    sha256: Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+    code_row: int = Field(ge=1)  # the row that holds each field's code
+    first_row: int = Field(ge=2)  # and the first one to fill in
+
+
+class AuthorityReport(Content):
+    """One report, filled in stage by stage. `stage_field` is the choice that says which stage it
+    is; a report without it has a single stage."""
+
+    id: Text
+    about: Literal["incident", "threat"]
+    title_es: Text
+    title_en: Text
+    stages: list[Text] = Field(min_length=1)
+    stage_field: Text | None = None
+    workbook: ReportWorkbook
+    groups: list[Group] = Field(min_length=1)
+
+    @property
+    def fields(self) -> list[ReportField]:
+        return [f for g in self.groups for f in g.fields]
+
+
+class ReportTitles(BaseModel):
+    """What a framework's page says of its reports: their names."""
+
+    reports: list[FormTitle]
+
+
+class ReportSet(Content):
+    """The reports a framework asks for (incident-reports spec). The definition is content;
+    atesta_core.reports gives it its meaning."""
+
+    reports: list[AuthorityReport] = Field(min_length=1)
+    options: dict[str, list[ReportOption]]
+
+    @model_validator(mode="after")
+    def coherent(self) -> Self:
+        if len({r.id for r in self.reports}) != len(self.reports):
+            raise ValueError("duplicate report")
+        if any(len({o.code for o in items}) != len(items) for items in self.options.values()):
+            raise ValueError("duplicate option")
+        for report in self.reports:
+            self._check_report(report)
+        return self
+
+    def _check_report(self, report: AuthorityReport) -> None:
+        fields = {f.code: f for f in report.fields}
+        if len(fields) != len(report.fields):
+            raise ValueError("duplicate report field")
+        if len({(f.sheet, f.column) for f in report.fields}) != len(fields):
+            raise ValueError("two report fields share a column")
+        if (report.stage_field is None) != (len(report.stages) == 1):
+            raise ValueError("a report with several stages names the field that tells them apart")
+        if report.stage_field is not None:
+            stage = fields.get(report.stage_field)
+            if stage is None or self._codes(stage) != set(report.stages):
+                raise ValueError("the stages are the options of the stage field")
+        for field in report.fields:
+            if (field.type in ("choice", "choices")) != (field.options in self.options):
+                raise ValueError("a choice, and only a choice, names an option list")
+            if set(field.required_in) - set(report.stages):
+                raise ValueError("unknown stage")
+            if (field.note_es is None) != (field.note_en is None):
+                raise ValueError("a note is in both languages")
+            for condition in field.when:
+                other = fields.get(condition.field)
+                if other is None or set(condition.values) - self._codes(other):
+                    raise ValueError("a condition names an unknown field or option")
+
+    def _codes(self, field: ReportField) -> set[str]:
+        return {o.code for o in self.options.get(field.options or "", [])}
+
+
 class Pack(Content):
     metadata: PackMetadata
     requirements: list[RequirementContent]
@@ -713,3 +801,4 @@ class Pack(Content):
     transposition: Transposition | None = None
     crosswalks: list[Crosswalk] = Field(default_factory=list)
     form: OfficialForm | None = None
+    reports: ReportSet | None = None

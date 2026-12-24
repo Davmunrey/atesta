@@ -1010,6 +1010,40 @@
         "title": "AnalysisSummary",
         "type": "object"
       },
+      "AnswersIn": {
+        "description": "Every answer of the report, by field code. A blank one clears the field.",
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "maxProperties": 200,
+            "title": "Answers",
+            "type": "object"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "answers"
+        ],
+        "title": "AnswersIn",
+        "type": "object"
+      },
       "AppetiteIn": {
         "properties": {
           "approved_on": {
@@ -2325,6 +2359,78 @@
           "source"
         ],
         "title": "Authority",
+        "type": "object"
+      },
+      "AuthorityReport": {
+        "additionalProperties": false,
+        "description": "One report, filled in stage by stage. `stage_field` is the choice that says which stage it\nis; a report without it has a single stage.",
+        "properties": {
+          "about": {
+            "enum": [
+              "incident",
+              "threat"
+            ],
+            "title": "About",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "minItems": 1,
+            "title": "Groups",
+            "type": "array"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "stage_field": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stage Field"
+          },
+          "stages": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Stages",
+            "type": "array"
+          },
+          "title_en": {
+            "minLength": 1,
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "minLength": 1,
+            "title": "Title Es",
+            "type": "string"
+          },
+          "workbook": {
+            "$ref": "#/components/schemas/ReportWorkbook"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "title_es",
+          "title_en",
+          "stages",
+          "workbook",
+          "groups"
+        ],
+        "title": "AuthorityReport",
         "type": "object"
       },
       "BillingProfileOut": {
@@ -6650,12 +6756,136 @@
         "title": "FeedEvent",
         "type": "object"
       },
+      "Field": {
+        "additionalProperties": false,
+        "properties": {
+          "carried": {
+            "default": false,
+            "title": "Carried",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "column": {
+            "title": "Column",
+            "type": "string"
+          },
+          "from_incident": {
+            "anyOf": [
+              {
+                "enum": [
+                  "reference",
+                  "aware_at",
+                  "classified_at"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Incident"
+          },
+          "note_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note En"
+          },
+          "note_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Es"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "required_in": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required In",
+            "type": "array"
+          },
+          "sheet": {
+            "title": "Sheet",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/FieldType"
+          },
+          "when": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Requires"
+            },
+            "title": "When",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "title_en",
+          "type",
+          "sheet",
+          "column"
+        ],
+        "title": "Field",
+        "type": "object"
+      },
       "FieldKind": {
         "enum": [
           "text",
           "choice",
           "number",
           "date"
+        ],
+        "type": "string"
+      },
+      "FieldType": {
+        "enum": [
+          "text",
+          "long_text",
+          "email",
+          "lei",
+          "datetime",
+          "integer",
+          "percent",
+          "money",
+          "duration",
+          "choice",
+          "choices"
         ],
         "type": "string"
       },
@@ -7118,6 +7348,16 @@
             "title": "Preparation Controls",
             "type": "array"
           },
+          "reports": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportTitles"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "requirements": {
             "items": {
               "$ref": "#/components/schemas/RequirementDetail"
@@ -7453,6 +7693,38 @@
           "scopes"
         ],
         "title": "GrantIn",
+        "type": "object"
+      },
+      "Group": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement",
+          "title_es",
+          "title_en",
+          "fields"
+        ],
+        "title": "Group",
         "type": "object"
       },
       "GroupHeading": {
@@ -10173,6 +10445,32 @@
         "title": "NewFormRowIn",
         "type": "object"
       },
+      "NewReportIn": {
+        "properties": {
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "report": {
+            "maxLength": 100,
+            "title": "Report",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report"
+        ],
+        "title": "NewReportIn",
+        "type": "object"
+      },
       "Observation": {
         "enum": [
           "pass",
@@ -12178,6 +12476,355 @@
         "title": "Report",
         "type": "object"
       },
+      "ReportOffer": {
+        "description": "A report that a framework in the plan asks for.",
+        "properties": {
+          "about": {
+            "enum": [
+              "incident",
+              "threat"
+            ],
+            "title": "About",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "report": {
+            "title": "Report",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "report",
+          "about",
+          "title_es",
+          "title_en"
+        ],
+        "title": "ReportOffer",
+        "type": "object"
+      },
+      "ReportOption": {
+        "additionalProperties": false,
+        "description": "`written` is the option as the authority's workbook spells it, when it is not `en`.",
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "en": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "En"
+          },
+          "es": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Es"
+          },
+          "written": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "ReportOption",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "incident_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Title"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Fields",
+            "type": "array"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "report": {
+            "title": "Report",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "report",
+          "incident_id",
+          "stage",
+          "missing",
+          "created_at",
+          "recorded_at",
+          "incident_title",
+          "version",
+          "answers",
+          "missing_fields"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportSet": {
+        "additionalProperties": false,
+        "description": "The reports a framework asks for (incident-reports spec). The definition is content;\natesta_core.reports gives it its meaning.",
+        "properties": {
+          "options": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ReportOption"
+              },
+              "type": "array"
+            },
+            "title": "Options",
+            "type": "object"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/AuthorityReport"
+            },
+            "minItems": 1,
+            "title": "Reports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reports",
+          "options"
+        ],
+        "title": "ReportSet",
+        "type": "object"
+      },
+      "ReportSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "report": {
+            "title": "Report",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "report",
+          "incident_id",
+          "stage",
+          "missing",
+          "created_at",
+          "recorded_at"
+        ],
+        "title": "ReportSummary",
+        "type": "object"
+      },
+      "ReportTitles": {
+        "description": "What a framework's page says of its reports: their names.",
+        "properties": {
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/FormTitle"
+            },
+            "title": "Reports",
+            "type": "array"
+          }
+        },
+        "required": [
+          "reports"
+        ],
+        "title": "ReportTitles",
+        "type": "object"
+      },
+      "ReportWorkbook": {
+        "additionalProperties": false,
+        "description": "The authority's own file, which the person downloads there: Atesta does not serve it.",
+        "properties": {
+          "authority": {
+            "minLength": 1,
+            "title": "Authority",
+            "type": "string"
+          },
+          "code_row": {
+            "minimum": 1.0,
+            "title": "Code Row",
+            "type": "integer"
+          },
+          "first_row": {
+            "minimum": 2.0,
+            "title": "First Row",
+            "type": "integer"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority",
+          "title",
+          "url",
+          "sha256",
+          "code_row",
+          "first_row"
+        ],
+        "title": "ReportWorkbook",
+        "type": "object"
+      },
       "ReportingClock": {
         "additionalProperties": false,
         "description": "A reporting deadline copied from the official text (recorded-routines spec). It starts when\nthe organization became aware of the incident, when it classified the incident as significant\n(`starts: classified`), or when the clock named in `after` was met. A classified clock may\nkeep an outer limit in hours from awareness, which lapses when classification is later.",
@@ -12279,6 +12926,30 @@
           "requirement"
         ],
         "title": "ReportingClock",
+        "type": "object"
+      },
+      "ReportsOut": {
+        "properties": {
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOffer"
+            },
+            "title": "Offers",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/ReportSummary"
+            },
+            "title": "Records",
+            "type": "array"
+          }
+        },
+        "required": [
+          "offers",
+          "records"
+        ],
+        "title": "ReportsOut",
         "type": "object"
       },
       "RequirementContext": {
@@ -12489,6 +13160,38 @@
           "controls"
         ],
         "title": "RequirementDetail",
+        "type": "object"
+      },
+      "Requires": {
+        "additionalProperties": false,
+        "description": "True when `field` holds one of `values`; without values, when it is filled in or blank.",
+        "properties": {
+          "field": {
+            "title": "Field",
+            "type": "string"
+          },
+          "state": {
+            "default": "filled",
+            "enum": [
+              "filled",
+              "blank"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "values": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "title": "Requires",
         "type": "object"
       },
       "RetirementIn": {
@@ -17794,6 +18497,55 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/authority-reports": {
+      "get": {
+        "description": "The reports the plan's frameworks ask for, and those this organization has started.",
+        "operationId": "list_reports_api_v1_orgs__org_id__authority_reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reports",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/billing-profile": {
       "get": {
         "description": "Read-only: the operator records them (ADR-017); owners see them, even while suspended.",
@@ -21331,6 +22083,346 @@
           }
         ],
         "summary": "Record Assignment",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports": {
+      "get": {
+        "description": "The fields, stages and options: the same for every organization.",
+        "operationId": "read_reports_api_v1_orgs__org_id__frameworks__framework_key__reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Reports",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records": {
+      "post": {
+        "operationId": "start_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Report",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records/{report_id}": {
+      "get": {
+        "operationId": "read_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Report",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "Every answer, as a new version; saving without a change records nothing.",
+        "operationId": "save_report_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Report",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records/{report_id}/workbook": {
+      "post": {
+        "description": "The authority's workbook, chosen by the person, with the saved answers in it. The file is\nneither stored nor logged, and Atesta sends it to nobody.",
+        "operationId": "fill_workbook_api_v1_orgs__org_id__frameworks__framework_key__reports_records__report_id__workbook_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fill Workbook",
         "tags": [
           "compliance"
         ]

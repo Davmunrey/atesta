@@ -26,3 +26,14 @@ The Publications Office SPARQL endpoint lists one corrigendum, `32025R0302R(01)`
 - **18 candidate mappings** for the 13 requirements, chosen by the subject each text names.
 - **Every requirement keeps a documentary control.** None of these texts describes a setting the scanner observes, so no technical control is mapped.
 - **No reviewer identity is invented;** every `reviewed_by` is null. Mappings are preparation aids, not equivalence claims.
+
+## Reports (`reports.yaml`, draft2)
+
+- **What it is:** the incident report (77 columns: the 76 fields, with field 1.3 in two) and the cyber threat notification (21 columns: 20 fields, with field 2 in two), as an organization fills them in (`docs/specs/incident-reports.md`).
+- **Titles, options and notes** are those of Annexes II and IV in Spanish and English, with the first letter in capitals. `apps/api/tests/test_authority_reports.py` compares them with `requirements.yaml`, and the stages of each field with its "Mandatory for" lines.
+- **Sheets, columns and the spelling of each option** come from the CNMV's two workbooks, `Plantilla_DORA_IR.xlsx` and `Plantilla_DORA_SCT.xlsx`, captured on 2026-12-24. Their address and SHA-256 are in `reports.yaml`. They are the English templates of the European Supervisory Authorities.
+- **The workbooks are not in this repository.** The CNMV's legal notice grants no licence by default.
+- **Procedure:** "Comunicación de incidentes" of the CNMV (20 February 2025, SHA-256 `1c2718ddb377ddf1fa1628732c34b7d7317e1e256bd3cf04669a5c72e173ef93`) asks for the workbook. The operational instructions of the European Supervisory Authorities (16 September 2026, SHA-256 `b39891ae3c337ab8fc43aac3874c67090e3782df82a2aa22628e059fc8139777`) ask for amounts in thousands.
+- **Conditions between fields** are written for the software only where the official text names another field or criterion. Any other case keeps its official words as a note.
+- **Checked by hand:** both workbooks were filled in with every field and read back; only the answer sheets changed.
+- **Not checked:** no report has been sent to the CNMV or to another authority.

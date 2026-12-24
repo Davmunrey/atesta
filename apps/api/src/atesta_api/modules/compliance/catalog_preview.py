@@ -63,6 +63,11 @@ def import_preview(conn: Connection, catalog: Catalog) -> list[str]:
                                 else {}
                             ),
                             **({"form": pack.form.model_dump(mode="json")} if pack.form else {}),
+                            **(
+                                {"reports": pack.reports.model_dump(mode="json")}
+                                if pack.reports
+                                else {}
+                            ),
                             "preview_fingerprint": fingerprint,
                         },
                         "catalog_version": fingerprint,

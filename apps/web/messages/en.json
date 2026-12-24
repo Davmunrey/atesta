@@ -297,7 +297,14 @@
       "form_full": "The form has reached the maximum number of rows.",
       "form_single_row": "This template takes only one row.",
       "form_row_in_use": "Other rows point to this one. Change or remove them first.",
-      "form_blocked": "Some data stops the file. It is marked in each template."
+      "form_blocked": "Some data stops the file. It is marked in each template.",
+      "report_not_found": "We could not find that report.",
+      "report_exists": "This incident already has its report. Reload the page to open it.",
+      "report_incident": "This report cannot be started from here.",
+      "report_changed": "Someone else saved this report after you opened it. Copy what you typed and reload the page so their changes are not lost.",
+      "report_answers": "Some field is not valid. Check the dates, amounts, codes and chosen options.",
+      "report_workbook": "That file is not the template Atesta expects. Download it again from the authority’s website and choose it unchanged.",
+      "report_workbook_size": "The file is over 2 MB: it is not the template."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -608,7 +615,10 @@
     "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Atesta does not translate them.",
     "formHelp": "Fill in the official templates with your suppliers and contracts and download the file for your authority.",
     "formOpen": "Fill in the form",
-    "formRead": "View the form"
+    "formRead": "View the form",
+    "reports": "Reports to the authority",
+    "reportsHelp": "They are prepared from the incident register and downloaded in the authority’s Excel file.",
+    "reportsOpen": "Go to incidents"
   },
   "dashboard": {
     "viewRequirements": "View requirements and configuration",
@@ -1071,7 +1081,10 @@
       "form_row_updated": "Changed a row of an official form",
       "form_row_removed": "Removed a row from an official form",
       "form_brought_in": "Brought suppliers and contracts into an official form",
-      "form_exported": "Downloaded the file of an official form"
+      "form_exported": "Downloaded the file of an official form",
+      "authority_report_started": "Started a report to the authority",
+      "authority_report_saved": "Saved a report to the authority",
+      "authority_report_filled": "Downloaded the Excel file of a report to the authority"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -3609,5 +3622,62 @@
       "too_many_rows": "There can be only one row."
     },
     "tablesState": "State of each template"
+  },
+  "authorityReport": {
+    "fallbackTitle": "Report to the authority",
+    "loading": "Loading the report…",
+    "intro": "One record for every stage: what you fill in for the initial notification is still there in the later reports. Atesta sends nothing: you download the Excel file and submit it.",
+    "instructions": "Official instructions",
+    "fields": "Fields",
+    "later": "Not asked for in the chosen stage. You can fill it in early.",
+    "missing": "{count, plural, one {# answer missing} other {# answers missing}}",
+    "nothingMissing": "Nothing mandatory in this stage is missing, among what Atesta checks.",
+    "needed": "Missing for this stage.",
+    "mandatory": "Mandatory {when}.",
+    "optional": "Not mandatory in this stage.",
+    "how": {
+      "money": "The full amount: the Excel file gets it in thousands, as the template asks.",
+      "percent": "From 0 to 100, with one decimal at most.",
+      "datetime": "In your local time: the Excel file gets it in UTC.",
+      "lei": "20 letters and digits, in capitals."
+    },
+    "units": {
+      "days": "Days",
+      "hours": "Hours",
+      "minutes": "Minutes"
+    },
+    "duration": "{days, plural, one {# day} other {# days}}, {hours, plural, one {# hour} other {# hours}}, {minutes, plural, one {# minute} other {# minutes}}",
+    "choose": "Not given",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveWhich": "(the whole report, from “{group}”)",
+    "saved": "Saved.",
+    "unsaved": "There are unsaved changes.",
+    "noAnswers": "Nothing in this block yet.",
+    "file": {
+      "title": "{authority} Excel file",
+      "help": "The {authority} asks for its own Excel template. Download it from its website, choose it here and Atesta returns it filled in. Check first which authority is yours: others use their own channel.",
+      "get": "Download {title} from the {authority} (opens in a new tab)",
+      "choose": "Blank template",
+      "chooseHelp": "Atesta does not keep this file.",
+      "tooLarge": "The file is over 2 MB: it is not the template.",
+      "action": "Fill in and download",
+      "pending": "Filling in…",
+      "saveFirst": "Save your changes first: the Excel file is filled in with what is saved.",
+      "done": "Excel file downloaded. Check it before you submit it: Atesta cannot promise that the {authority} will accept it."
+    },
+    "panel": {
+      "incident": "Report to the authority",
+      "threat": "Notification to the authority",
+      "incidentHelp": "Prepare the reports the authority asks for from this incident. Whether you must report, and when, is your decision.",
+      "threatHelp": "For a threat that has not caused an incident yet. Notifying it is voluntary.",
+      "start": "Prepare the report",
+      "startThreat": "Prepare a notification",
+      "open": "Open the report",
+      "openThreat": "Notification of {time}",
+      "recorded": "Last change: {time}",
+      "complete": "Nothing missing in this stage",
+      "none": "Nobody has started this report."
+    }
   }
 }
