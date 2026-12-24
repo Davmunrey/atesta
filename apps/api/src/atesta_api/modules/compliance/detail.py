@@ -35,6 +35,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
+from atesta_api.modules.compliance.register import official_order
 from atesta_api.modules.compliance.reviews import current_reviews
 from atesta_api.modules.compliance.scoring import active_control_checks, active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
@@ -155,7 +156,7 @@ def framework_detail(
     recorded = snapshot.requirement_results if snapshot else {}
     controls = _controls(session, member.organization_id, framework_key, snapshot, matches)
     details = []
-    for code in sorted(requirements.keys() | recorded.keys()):
+    for code in official_order(framework, requirements.keys() | recorded.keys()):
         requirement = requirements.get(code)
         status = recorded.get(code)
         details.append(

@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 import yaml
+from atesta_core.ordering import in_official_order
+
+FRAMEWORKS = Path(__file__).parents[3] / "catalog" / "frameworks"
 
 
 def catalog_files(root: Path) -> None:
@@ -677,3 +680,15 @@ def test_a_scale_or_incident_file_is_checked(
     _reporting(tmp_path, **attributes)
     with pytest.raises(ValueError, match=message):
         read(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "pack", [p.parent.name for p in sorted(FRAMEWORKS.glob("[a-z]*/pack.yaml"))]
+)
+def test_each_pack_is_listed_in_the_order_of_its_own_source(pack: str) -> None:
+    """The files follow the official text; the lists people and auditors read must too (#624)."""
+    attributes = yaml.safe_load((FRAMEWORKS / pack / "pack.yaml").read_text())["attributes"]
+    written = yaml.safe_load((FRAMEWORKS / pack / "requirements.yaml").read_text())["requirements"]
+    codes = [r["id"] for r in written]
+    headings = [g["prefix"] for g in attributes.get("groups_es", [])]
+    assert in_official_order(sorted(codes), headings) == codes

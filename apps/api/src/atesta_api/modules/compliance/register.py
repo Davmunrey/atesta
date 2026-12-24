@@ -10,7 +10,7 @@ import csv
 import io
 import re
 import uuid
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
@@ -23,6 +23,7 @@ from atesta_core.applicability import (
 )
 from atesta_core.history import Assessment as HistoryRow
 from atesta_core.history import progress_history
+from atesta_core.ordering import in_official_order
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
@@ -331,13 +332,20 @@ def _framework(session: Session, framework_key: str) -> Framework:
 
 
 def _requirements(session: Session, framework_key: str) -> list[Requirement]:
-    return list(
-        session.scalars(
-            select(Requirement)
-            .where(Requirement.framework_key == framework_key, Requirement.retired_at.is_(None))
-            .order_by(Requirement.code)
+    """The active requirements, in the official order (issue 624)."""
+    rows = session.scalars(
+        select(Requirement).where(
+            Requirement.framework_key == framework_key, Requirement.retired_at.is_(None)
         )
     )
+    by_code = {r.code: r for r in rows}
+    framework = session.get(Framework, framework_key)
+    return [by_code[c] for c in official_order(framework, by_code)]
+
+
+def official_order(framework: Framework | None, codes: Iterable[str]) -> list[str]:
+    """The order of the pack's own headings, then numerically (requirement-register spec)."""
+    return in_official_order(codes, [g.prefix for g in _groups(framework)] if framework else [])
 
 
 def _axes(requirements: list[Requirement]) -> dict[str, dict[str, list[str]]]:
