@@ -3530,6 +3530,8 @@ export interface components {
             /** Decision */
             decision: string;
             expected_evidence: components["schemas"]["ExpectedEvidence"] | null;
+            /** Has Evidence */
+            has_evidence: boolean;
             /** Implementation */
             implementation: string | null;
             /** Justification */

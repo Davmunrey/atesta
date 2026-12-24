@@ -97,6 +97,7 @@ def test_the_dossier_gathers_the_pieces_for_the_auditor(
     assert [c["key"] for c in mapped_controls] == [control]
     assert [e["title"] for e in mapped_controls[0]["evidence"]] == ["Security policy"]
     assert by_code["m.cat"]["implementation"] == "implemented"
+    assert [c for c, r in by_code.items() if r["has_evidence"]] == ["m.cat"]
     assert [p["title"] for p in dossier["routines"]["policies"]] == ["Política de seguridad"]
     assert dossier["summary"]["routines"]["policies_unapproved"] == 0
     assert events(superuser, org, "framework.dossier_viewed") == 1

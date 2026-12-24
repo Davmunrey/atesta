@@ -1913,6 +1913,12 @@
     "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas.",
     "reviewed": "Revisada el {date}",
     "notReviewed": "Sin revisión vigente",
+    "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
+    "openAll": "Abrir todas",
+    "closeAll": "Cerrar todas",
+    "pieces": "{count, plural, one {# evidencia} other {# evidencias}} · última, {date}",
+    "citedOnly": "Citadas en la evaluación",
+    "noPieces": "Sin evidencias",
     "noEvidence": "Sin evidencias registradas.",
     "sources": {
       "user": "Registrada en Atesta",

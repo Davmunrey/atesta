@@ -24,10 +24,12 @@ from atesta_api.modules.compliance.register import (
     ApplicabilityRow,
     AssessmentReviewOut,
     GroupTitle,
+    _assessments,
     _framework,
     _groups,
     _review,
     applicability_statement,
+    evidenced_codes,
 )
 from atesta_api.modules.compliance.reviews import ReviewOut
 from atesta_api.modules.compliance.routines import (
@@ -99,6 +101,7 @@ class DossierRequirement(BaseModel):
     implementation: str | None
     justification: str
     controls: list[DossierControl]
+    has_evidence: bool  # on one of its controls, or cited by the assessment
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
 
 
@@ -144,6 +147,9 @@ def dossier(
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = statements_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
+    evidenced = evidenced_codes(
+        session, org, framework_key, _assessments(session, org, framework_key)
+    )
     requirements = [
         DossierRequirement(
             code=r.code,
@@ -165,6 +171,7 @@ def dossier(
                 )
                 for c in r.controls
             ],
+            has_evidence=r.code in evidenced,
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in detail.requirements

@@ -1913,6 +1913,12 @@
     "evidenceHelp": "For each requirement, its common measures with the latest scan observation, the current review and the recorded evidence.",
     "reviewed": "Reviewed on {date}",
     "notReviewed": "No current review",
+    "unevidenced": "{count, plural, one {# implemented measure without evidence:} other {# implemented measures without evidence:}}",
+    "openAll": "Open all",
+    "closeAll": "Close all",
+    "pieces": "{count, plural, one {# piece of evidence} other {# pieces of evidence}} · latest, {date}",
+    "citedOnly": "Cited in the assessment",
+    "noPieces": "No evidence",
     "noEvidence": "No evidence recorded.",
     "sources": {
       "user": "Recorded in Atesta",

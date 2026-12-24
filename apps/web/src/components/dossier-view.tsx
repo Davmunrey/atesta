@@ -1,15 +1,17 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
-import { type EvidenceGroup, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
+import { type EvidenceGroup, evidenceGroups, unevidenced, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
 import { ExpectedEvidence } from "./expected-evidence";
 import { AssessmentState } from "./measure-sheet";
 import { SectionTitle } from "./section-title";
+import { useOpenToPrint } from "./use-open-to-print";
+import { Icon } from "@atesta/ui/icons";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 
 type Requirement = Dossier["requirements"][number];
@@ -55,14 +57,14 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
   </div>;
 }
 
-/** The contents (issue 636): on a wide screen it stays in view; on a phone it waits folded behind its
- *  button, so the document comes first; on paper it is the first page's list. */
+/** The contents (issue 636): where it fits beside the document it stays in view; otherwise it waits
+ *  folded behind its button, so the document comes first; on paper it is the first page's list. */
 function Index({ groups }: { groups: EvidenceGroup[] }) {
   const t = useTranslations("dossier");
   const [open, setOpen] = useState(false);
   const list = useId();
   return <nav className="dossier-index" aria-labelledby="dossier-index" data-open={open || undefined}><h2 id="dossier-index">{t("index")}</h2>
-    <button type="button" className="dashboard-button dossier-narrow" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{t(open ? "hideIndex" : "showIndex")}</button>
+    <button type="button" className="dashboard-button dossier-index-button" aria-expanded={open} aria-controls={list} onClick={() => setOpen(!open)}>{t(open ? "hideIndex" : "showIndex")}</button>
     <ol id={list}>{SECTIONS.map((s) => <li key={s}><a href={`#${sectionId(s)}`}>{t(s)}</a>
       {s === "evidence" && groups.length > 1 ? <ol>{groups.map((g) => <li key={g.id}><a href={`#${g.id}`} lang={g.lang}>{g.title}</a></li>)}</ol> : null}
     </li>)}</ol></nav>;
@@ -113,8 +115,7 @@ function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
     <div className="table-region" role="group" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("code")}</th><th scope="col">{t("measure")}</th><th scope="col">{t("decision")}</th><th scope="col">{t("implementation")}</th><th scope="col">{t("justification")}</th></tr></thead>
       <tbody>{d.applicability.map((row) => <tr key={row.code}>
-        <td data-label={t("code")} className="font-mono">{linked.has(row.code)
-          ? <a href={`#${measureId(row.code)}`} className="text-link underline" aria-label={t("openEvidence", { code: row.code })}>{row.code}</a> : row.code}</td>
+        <td data-label={t("code")} className="font-mono">{linked.has(row.code) ? <MeasureLink code={row.code} label={t("openEvidence", { code: row.code })} /> : row.code}</td>
         <td data-label={t("measure")} lang="es">{row.title_es}</td>
         <td data-label={t("decision")}>{t(`decisions.${row.decision}`)}</td>
         <td data-label={t("implementation")}><AssessmentState state={row.decision === "not_applicable" ? "not_applicable" : row.implementation ?? "pending"} /></td>
@@ -124,13 +125,38 @@ function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
   </section>;
 }
 
+/** A link to a measure opens its row; the browser then scrolls to it. */
+function reveal(code: string) {
+  const row = document.getElementById(measureId(code));
+  if (row instanceof HTMLDetailsElement) row.open = true;
+  return row;
+}
+
+function MeasureLink({ code, label }: { code: string; label?: string }) {
+  return <a href={`#${measureId(code)}`} className="text-link underline" aria-label={label} onClick={() => reveal(code)}>{code}</a>;
+}
+
+/** One closed row per measure, and first the ones an auditor looks for: implemented with no evidence. */
 function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: string) => ReactNode }) {
   const t = useTranslations("dossier");
-  return <section className="dossier-section" aria-labelledby={sectionId("evidence")}>
+  const section = useRef<HTMLElement>(null);
+  const [all, setAll] = useState(false);
+  const missing = groups.flatMap((g) => g.requirements).filter(unevidenced);
+  useEffect(() => { // the document arrives after the page, so the browser cannot follow the address by itself
+    const prefix = `#${measureId("")}`;
+    if (window.location.hash.startsWith(prefix)) reveal(decodeURIComponent(window.location.hash.slice(prefix.length)))?.scrollIntoView({ block: "start" });
+  }, []);
+  const toggle = () => {
+    for (const row of section.current!.querySelectorAll<HTMLDetailsElement>(".dossier-requirement")) row.open = !all;
+    setAll(!all);
+  };
+  return <section ref={section} className="dossier-section" aria-labelledby={sectionId("evidence")}>
     <SectionTitle id={sectionId("evidence")} title={t("evidence")} help={t("evidenceHelp")} />
+    {missing.length > 0 ? <p className="notice dossier-missing"><strong>{t("unevidenced", { count: missing.length })}</strong> {missing.map((r) => <MeasureLink key={r.code} code={r.code} />)}</p> : null}
+    {groups.length > 0 ? <button type="button" className="dashboard-button dossier-open-all" aria-expanded={all} onClick={toggle}>{t(all ? "closeAll" : "openAll")}</button> : null}
     {groups.map((g) => <section key={g.id} className="dossier-group" aria-labelledby={g.id}>
       <h3 id={g.id}><span lang={g.lang}>{g.title}</span>{g.title === g.prefix ? null : <> <span className="requirement-code">{g.prefix}</span></>}</h3>
-      {g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} action={ask?.(r.code)} />)}
+      <div>{g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} action={ask?.(r.code)} />)}</div>
     </section>)}
   </section>;
 }
@@ -139,8 +165,11 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
   const t = useTranslations("dossier");
   const text = useDossierText();
   const translated = useLocale() === "en" && r.title_en;
-  return <article id={measureId(r.code)} className="dossier-requirement">
-    <h4><span className="font-mono">{r.code}</span> <span lang={translated ? undefined : "es"}>{text.title(r)}</span></h4>
+  const row = useRef<HTMLDetailsElement>(null);
+  useOpenToPrint(row);
+  return <details ref={row} id={measureId(r.code)} className="dossier-requirement">
+    <summary><h4><span className="font-mono">{r.code}</span> <span lang={translated ? undefined : "es"}>{text.title(r)}</span></h4>
+      <span className="dossier-pieces">{text.pieces(r)}</span><Icon name="chevron" size={16} /></summary>
     {r.expected_evidence ? <ExpectedEvidence evidence={r.expected_evidence} variant="print" /> : null}
     {r.controls.map((c) => {
       const citation = text.citation(c);
@@ -156,7 +185,7 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
       </div>;
     })}
     {action}
-  </article>;
+  </details>;
 }
 
 function Routines({ d }: { d: Dossier }) {

@@ -36,6 +36,13 @@ export function useDossierText() {
     ] as const).filter(([, n]) => n > 0).map(([k, n]) => t(`pending.${k}`, { count: n })),
     action: (a: Dossier["summary"]["corrective_actions"][number]): Entry => [a.title, [actions(`status.${a.status}`), a.requirement_code,
       a.due_on ? `${actions("due")}: ${day(a.due_on, "long")}` : null].filter(Boolean).join(" · ")],
+    /** How much evidence a measure shows, and how recent. One statement can support several controls. */
+    pieces: (r: Requirement) => {
+      const found = r.controls.flatMap((c) => c.evidence);
+      const count = new Set(found.map((e) => JSON.stringify([e.collected_at, e.title, e.statement]))).size;
+      if (count === 0) return t(r.has_evidence ? "citedOnly" : "noPieces");
+      return t("pieces", { count, date: day(found.map((e) => e.collected_at).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1)!) });
+    },
     control: (c: Control) => c.manual ? (c.review ? t("reviewed", { date: day(c.review.reviewed_at) }) : t("notReviewed")) : observations(c.observed_status ?? "missing"),
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
@@ -55,6 +62,9 @@ export function useDossierText() {
     ],
   };
 }
+
+/** Implemented with no evidence, as the home and the framework page count it (home-roles spec). */
+export const unevidenced = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented" && !r.has_evidence;
 
 export type EvidenceGroup = { id: string; prefix: string; title: string; lang?: "es"; requirements: Requirement[] };
 
@@ -89,6 +99,7 @@ export function useDossierDocument() {
   return (d: Dossier, orgName: string): DocumentFile => {
     const { counts, review, corrective_actions, routines } = d.summary;
     const records = text.records(d.routines);
+    const missing = evidenceGroups(d, lang === "en").flatMap((g) => g.requirements).filter(unevidenced);
     const applicability: Table = { name: t("applicability"), columns: [t("code"), t("measure"), t("decision"), t("implementation"), t("justification")],
       rows: d.applicability.map((r) => [r.code, r.title_es, t(`decisions.${r.decision}`), text.implementation(r), r.justification]) };
     const evidence = (r: Requirement): Cell[][] => r.controls.flatMap((c) => {
@@ -141,6 +152,7 @@ export function useDossierDocument() {
         { kind: "heading", level: 2, text: t("routinesState") }, list(pending, t("routinesClear")),
         { kind: "heading", level: 1, text: t("applicability") }, { kind: "table", table: applicability },
         { kind: "heading", level: 1, text: t("evidence") }, { kind: "text", text: t("evidenceHelp") },
+        ...(missing.length > 0 ? [{ kind: "text", text: `${t("unevidenced", { count: missing.length })} ${missing.map((r) => r.code).join(", ")}` }] satisfies Block[] : []),
         ...evidenceGroups(d, lang === "en").flatMap((g): Block[] => [{ kind: "heading", level: 2, text: g.title === g.prefix ? g.prefix : `${g.title} (${g.prefix})` }, ...g.requirements.flatMap(requirement)]),
         { kind: "heading", level: 1, text: t("routines") },
         ...records.flatMap((r): Block[] => [{ kind: "heading", level: 2, text: r.heading }, list(r.entries.map(({ entry }) => entry.join(": ")), r.none)]),

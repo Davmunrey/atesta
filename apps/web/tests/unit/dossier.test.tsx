@@ -20,7 +20,7 @@ const dossier = {
   },
   applicability: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", decision: "applies", decided_by_person: true, rule: null, level: null, justification: "Usuarios internos.", implementation: "implemented" }],
   groups_es: [{ prefix: "op.acc", title: "Control de acceso", title_en: null }],
-  requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "",
+  requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "", has_evidence: true,
     controls: [{ key: "ctl.admin_mfa", title_es: "MFA de administradores", title_en: "Administrator MFA", manual: false, observed_status: "pass", review: null,
       evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api" }] }] }],
   routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", contracts: 1, certificates: 0, expired: 1,
@@ -159,4 +159,28 @@ it("counts the measures as the report does, and unfolds the index and the reason
   expect(statement.dataset.full).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: "Ver el índice" }));
   expect(screen.getByRole("button", { name: "Ocultar el índice" }).getAttribute("aria-expanded")).toBe("true");
+});
+
+it("keeps one closed row per measure, names first the implemented ones without evidence, and opens them to print", async () => {
+  const [first] = dossier.requirements;
+  const shared = { ...first!.controls[0]!, key: "ctl.other" }; // the same statement on another control counts once
+  const requirements = [{ ...first!, controls: [first!.controls[0]!, shared] }, { ...first!, code: "op.acc.7", has_evidence: false, controls: [{ ...shared, evidence: [] }] },
+    { ...first!, code: "op.acc.8", implementation: "not_implemented", has_evidence: false, controls: [{ ...shared, evidence: [] }] }];
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const evidence = await screen.findByRole("region", { name: "Evidencias por requisito" });
+  const rows = [...evidence.querySelectorAll<HTMLDetailsElement>(".dossier-requirement")];
+  const open = () => rows.map((r) => r.open);
+  expect(rows.map((r) => r.querySelector(".dossier-pieces")!.textContent)).toEqual(["1 evidencia · última, 22 nov 2026", "Sin evidencias", "Sin evidencias"]);
+  expect(open()).toEqual([false, false, false]);
+  expect(within(evidence).getByText("1 medida implantada sin evidencia:").parentElement!.textContent).toBe("1 medida implantada sin evidencia: op.acc.7");
+  fireEvent.click(within(evidence).getByRole("link", { name: "op.acc.7" }));
+  expect(open()).toEqual([false, true, false]);
+  window.dispatchEvent(new Event("beforeprint"));
+  expect(open()).toEqual([true, true, true]);
+  window.dispatchEvent(new Event("afterprint"));
+  expect(open()).toEqual([false, true, false]);
+  fireEvent.click(within(evidence).getByRole("button", { name: "Abrir todas" }));
+  expect(open()).toEqual([true, true, true]);
+  expect((await downloaded("md")).text).toContain("1 medida implantada sin evidencia: op.acc.7");
 });

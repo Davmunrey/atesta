@@ -564,6 +564,17 @@ def record_scope(
     )
 
 
+def evidenced_codes(
+    session: Session,
+    org: uuid.UUID,
+    framework_key: str,
+    assessments: dict[str, AssessmentOut],
+) -> set[str]:
+    """The measures with evidence: on one of their controls, or cited by their assessment."""
+    found = requirements_with_control_evidence(session, org, [framework_key])[framework_key]
+    return found | {code for code, a in assessments.items() if a.evidence_statement_ids}
+
+
 @router.get("/register")
 def read_register(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
@@ -575,10 +586,7 @@ def read_register(
     assessments = _assessments(session, member.organization_id, framework_key)
     assignments = _assignments(session, member.organization_id, framework_key)
     pending = pending_proposals(session, member.organization_id, framework_key)
-    evidenced = requirements_with_control_evidence(
-        session, member.organization_id, [framework_key]
-    )[framework_key]
-    evidenced |= {code for code, a in assessments.items() if a.evidence_statement_ids}
+    evidenced = evidenced_codes(session, member.organization_id, framework_key, assessments)
     items = [
         RegisterItem(
             code=r.code,

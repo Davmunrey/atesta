@@ -3238,6 +3238,10 @@
               }
             ]
           },
+          "has_evidence": {
+            "title": "Has Evidence",
+            "type": "boolean"
+          },
           "implementation": {
             "anyOf": [
               {
@@ -3296,6 +3300,7 @@
           "implementation",
           "justification",
           "controls",
+          "has_evidence",
           "expected_evidence"
         ],
         "title": "DossierRequirement",
