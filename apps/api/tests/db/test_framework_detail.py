@@ -4,10 +4,12 @@ import json
 import uuid
 from collections.abc import Iterator
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
+from test_transposition import record
 
 from .conftest import auth, new_sub
 from .test_members import org_with
@@ -296,3 +298,29 @@ def test_missing_scan_is_not_passing_and_development_gate_is_explicit(
     draft = client.get(url(org, detail_catalog["draft"]), headers=auth(subs["owner"]))
     assert draft.status_code == 200
     assert draft.json()["development"] is True
+
+
+def test_the_transposition_record_is_returned_only_when_it_is_valid(
+    client: TestClient, superuser: Engine, detail_catalog: dict[str, str]
+) -> None:
+    org, subs = org_with(client, superuser)
+    key = detail_catalog["active"]
+
+    def shown(attributes: dict[str, Any]) -> Any:
+        with superuser.begin() as conn:
+            conn.execute(
+                text("UPDATE frameworks SET attributes = CAST(:data AS jsonb) WHERE key = :key"),
+                {"key": key, "data": json.dumps(attributes)},
+            )
+        response = client.get(url(org, key), headers=auth(subs["owner"]))
+        assert response.status_code == 200
+        return response.json()["transposition"]
+
+    valid = record()
+    assert shown({}) is None
+    found = shown({"transposition": valid})
+    assert (found["pulled_on"], found["reviewed_by"]) == (str(valid["pulled_on"]), None)
+    assert found["member_states"][0]["measures"][0]["title"] == "Bundesgesetz (synthetisch)"
+    assert len(found["member_states"]) == 27
+    assert shown({"transposition": {**valid, "member_states": []}}) is None
+    assert shown({"transposition": {**valid, "private_note": "not public"}}) is None

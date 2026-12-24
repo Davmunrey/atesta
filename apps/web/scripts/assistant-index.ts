@@ -1,16 +1,17 @@
 /**
  * Build step (assistant spec): writes the assistant's static index from the catalog and the
  * product FAQ. It keeps only content that is public or signed: official texts, blocks with
- * `reviewed_by`, reporting clocks that point at official texts, and the FAQ (marked unreviewed
+ * `reviewed_by` (a transposition record included), reporting clocks that point at official texts, and the FAQ (marked unreviewed
  * until the owner signs it). Mappings, guides and other candidates stay out; so does any
  * customer data, which the catalog never holds.
  * Usage: node scripts/assistant-index.ts (before next build). Writes public/assistant/index.json.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { load } from "js-yaml";
+import { countryName } from "../src/lib/member-states.ts";
 import type { Citation, ClockSet, Doc, FlowData, GuideRef, Index, Item, Text } from "../src/lib/assistant/types";
 
 /** v1 corpus (assistant spec). DORA, its RTS and the NIS2 Implementing Regulation come later. */
@@ -34,13 +35,13 @@ function guideRef(value: unknown): GuideRef | null {
 }
 const guideCite = (ref: GuideRef): Citation => ({ kind: "guide", ...ref });
 
-type Pack = { id: string; name: string; attributes: Raw; requirements: Raw[] };
+type Pack = { id: string; name: string; attributes: Raw; requirements: Raw[]; transposition: Raw };
 
 function readPack(catalog: string, id: string): Pack {
   const dir = join(catalog, "frameworks", id);
   const pack = obj(load(readFileSync(join(dir, "pack.yaml"), "utf8")));
   const requirements = list(obj(load(readFileSync(join(dir, "requirements.yaml"), "utf8"))).requirements);
-  return { id, name: str(pack.name) ?? id, attributes: obj(pack.attributes), requirements };
+  return { id, name: str(pack.name) ?? id, attributes: obj(pack.attributes), requirements, transposition: existsSync(join(dir, "transposition.yaml")) ? obj(load(readFileSync(join(dir, "transposition.yaml"), "utf8"))) : {} };
 }
 
 function groupKeywords(pack: Pack, code: string): string[] {
@@ -142,6 +143,27 @@ function clocks(pack: Pack): { docs: Doc[]; flow: ClockSet[] } {
   return { docs, flow: [...sets.values()] };
 }
 
+/** What official national sources say about a directive, one card per country checked, only once
+ *  the owner has signed the record (nis2-transposition spec, issue 438). */
+function transposition(pack: Pack): Doc[] {
+  const record = pack.transposition, listing = str(record.listing), pulled = isoDay(record.pulled_on);
+  if (!signed(record) || !listing || !pulled) return [];
+  return list(record.national_context).flatMap((context): Doc[] => {
+    const country = str(context.country), body = text(context.summary_es, context.summary_en);
+    if (!country || !body.es) return [];
+    const items = list(context.references).flatMap((ref): Item[] => {
+      const url = str(ref.url), id = str(ref.id), checked = isoDay(context.checked_on);
+      return url && id && checked && str(ref.quote_es) ? [{ text: text(ref.quote_es, null), cite: { kind: "record", name: id, date: checked, url } }] : [];
+    });
+    const name = text(countryName(country, "es"), countryName(country, "en"));
+    return [{ id: `${pack.id}:transposition:${country}`, kind: "transposition", framework: pack.id, code: null, title: { es: `${pack.name} · ${name.es}`, en: `${pack.name} · ${name.en}` }, text: body, items,
+      keywords: [pack.name, "transposición", "transposition", "ley nacional", "national law", name.es ?? "", name.en ?? ""], cite: [{ kind: "record", name: "EUR-Lex", date: pulled, url: listing }, ...items.map((item) => item.cite)] }];
+  });
+}
+
+/** YAML gives a quoted date as text and a bare one as a Date. */
+const isoDay = (value: unknown): string | null => (value instanceof Date ? value.toISOString().slice(0, 10) : str(value));
+
 type Faq = { reviewed_by: string | null; entries: { id: string; question: Text; answer: Text; keywords?: string[] }[] };
 
 function faqDocs(faq: Faq): Doc[] {
@@ -157,7 +179,7 @@ export function buildIndex(catalog: string, faq: Faq): Index {
   for (const pack of packs) {
     docs.push(...requirementDocs(pack));
     const v = valuation(pack), p = profiles(pack), c = clocks(pack);
-    docs.push(...v.docs, ...p.docs, ...c.docs);
+    docs.push(...v.docs, ...p.docs, ...c.docs, ...transposition(pack));
     flows.valuation ??= v.flow;
     flows.profiles ??= p.flow;
     flows.clocks.push(...c.flow);

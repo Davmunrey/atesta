@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { expectPolished, settled } from "@atesta/ui/e2e-polish";
-import { framework, paperEvidence, passingReview, preparationFramework, requirementGuidance, withManualControl } from "../fixtures/framework";
+import { framework, paperEvidence, passingReview, preparationFramework, requirementGuidance, transposition, withManualControl } from "../fixtures/framework";
 import { overview } from "../fixtures/overview";
 
 async function createOrganization(page: Page) {
@@ -145,7 +145,7 @@ test("preparation exposes scope, missing work, official rules and configuration 
   await expect(page.getByText("Reviewed requirements and mappings are missing.")).toBeVisible();
   await expect(page.getByRole("table")).toContainText("BAJO");
   await page.locator("summary").getByText("Read full official text (Spanish)").click();
-  await expect(page.locator("blockquote.official-text", { hasText: requirementGuidance.official_text_es })).toHaveAttribute("lang", "es");
+  await expect(page.locator("blockquote.official-text", { hasText: requirementGuidance.official_text_es! })).toHaveAttribute("lang", "es");
 });
 
 test("an owner records a human review of a manual control, accessibly and within the CSP", async ({ page }) => {
@@ -268,4 +268,23 @@ test("a member uploads an evidence file, sees its malware scan and downloads it 
   await expect(item.getByRole("alert")).toContainText("ya no coincide con el que se registró");
   await expectPolished(page, "integrity failure");
   expect(csp).toEqual([]);
+});
+
+test("the transposition record reads well at a phone and a laptop width, light and dark", async ({ page }) => {
+  const org = await createOrganization(page);
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha", (route) => route.fulfill({ json: { ...framework, transposition } }));
+  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
+  const panel = page.getByRole("region", { name: "Transposición nacional" });
+  await expect(panel.getByText(/^España · Ninguna medida nacional notificada/)).toBeVisible();
+  await panel.getByText("Qué dicen las fuentes oficiales: España").click();
+  await panel.getByText("Otros 2 Estados miembros").click();
+  await panel.getByText(/^Austria/).click();
+  await expect(panel.getByRole("link", { name: "Bundesgesetz (synthetisch)" })).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectPolished(page, `transposition ${width} ${colorScheme}`);
+    }
+  }
 });

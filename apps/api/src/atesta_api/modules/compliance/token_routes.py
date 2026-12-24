@@ -98,6 +98,9 @@ class MeasureDetail(BaseModel):
     title_en: str | None
     official_text_es: str | None
     official_text_en: str | None
+    # Atesta's own guide, for a standard whose text is licensed; never the text of the standard.
+    guidance_es: str | None
+    guidance_en: str | None
     applicability_es: str | None
     citation: Citation
     expected_evidence: list[ExpectedEvidenceItem]
@@ -186,6 +189,8 @@ def read_measure(
         title_en=requirement.title_en,
         official_text_es=context.official_text_es if context else None,
         official_text_en=context.official_text_en if context else None,
+        guidance_es=context.guidance_es if context else None,
+        guidance_en=context.guidance_en if context else None,
         applicability_es=context.applicability_es if context else None,
         citation=Citation(
             source=requirement.source,

@@ -32,17 +32,24 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
         <p>{t("verified", { date: context.verified_on })}</p>
         <ul>{context.source_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul>
       </details>
-      {coverage ? <SourceCoverage coverage={coverage} /> : null}
+      {coverage ? <SourceCoverage coverage={coverage} reference={context.content_state === "reference"} /> : null}
     </div>
   </section>;
 }
 
-/** Official text of a requirement; English only when the act itself is official in English. */
+/** Official text of a requirement; English only when the act itself is official in English. A
+ *  licensed standard has Atesta's own guide instead, always labelled as ours (reference-packs). */
 export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
   const t = useTranslations("preparation");
   const english = useLocale() === "en";
   const rules = guidance.selection_rules ?? [];
   const ownLanguage = english ? guidance.official_text_en : guidance.official_text_es;
+  const guide = english ? guidance.guidance_en : guidance.guidance_es;
+  if (guide) return <div className="requirement-guidance">
+    <h3>{t("ownGuide")}</h3>
+    {guide.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+    <p className="text-sm text-muted">{t("ownGuideNote")}</p>
+  </div>;
   return <div className="requirement-guidance">
     {guidance.selection_basis && rules.length ? <>
       <h3>{t("selection")}</h3><p lang="es">{guidance.selection_basis}</p>
@@ -54,13 +61,14 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
     {guidance.applicability_es ? <p className="official-text" lang="es">{guidance.applicability_es}</p> : null}
     <details className="catalog-disclosure">
       {ownLanguage ? <><summary>{t("officialTextOwn")}</summary><OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
-        : <><summary>{t("officialText")}</summary><OfficialText text={guidance.official_text_es} lang="es" /></>}
+        : <><summary>{t("officialText")}</summary><OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
     </details>
   </div>;
 }
 
-/** Every unit of the official source, imported as requirements or excluded with its reason. */
-export function SourceCoverage({ coverage }: { coverage: Coverage }) {
+/** Every unit of the official source, imported as requirements (or, for a licensed standard,
+ *  covered by Atesta's guides) or excluded with its reason. */
+export function SourceCoverage({ coverage, reference = false }: { coverage: Coverage; reference?: boolean }) {
   const t = useTranslations("coverage");
   const english = useLocale() === "en";
   const count = (status: "covered" | "excluded") =>
@@ -74,12 +82,12 @@ export function SourceCoverage({ coverage }: { coverage: Coverage }) {
     return id;
   };
   return <details className="catalog-disclosure source-coverage"><summary>{t("title")}</summary>
-    <p>{t("summary", { covered: count("covered"), excluded: count("excluded") })}</p>
-    <p className="text-sm text-muted">{t("help")}</p>
+    <p>{t(reference ? "summaryReference" : "summary", { covered: count("covered"), excluded: count("excluded") })}</p>
+    <p className="text-sm text-muted">{t(reference ? "helpReference" : "help")}</p>
     <ul className="coverage-list">{coverage.entries.map((entry) => <li key={entry.units.join(",")}>
       <strong>{entry.units.map(unit).join(", ")}</strong>
       {" · "}<span>{entry.status === "covered"
-        ? t("covered", { count: entry.requirements?.length ?? 0 })
+        ? t(reference ? "coveredReference" : "covered", { count: entry.requirements?.length ?? 0 })
         : english ? entry.reason_en : entry.reason_es}</span>
     </li>)}</ul>
   </details>;

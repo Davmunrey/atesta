@@ -17,14 +17,15 @@ and the test behind each row. Read it before describing the product. In short:
   assistant answers from the catalog and cites it.
 - **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, GDPR Articles
   32 to 34, the LOPDGDD and DORA with one of its technical standards hold official text and
-  candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 are templates with no
-  licensed text. No pack is released.
+  candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 hold identifiers
+  with Atesta's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a
   customer's tools and AI agents record evidence and propose assessments; a person confirms a
-  proposal. Microsoft 365 can be connected from the web, on the local stack only.
-- **Not there yet.** Nothing is deployed to AWS. No customer tenant has been scanned. There is no
-  payment provider, no operator portal, no device agent and no hosted MCP server. Evidence files
-  are not scanned for malware.
+  proposal. Microsoft 365 and Google Workspace can be connected from the web, on the local stack only.
+- **Not there yet.** Nothing is deployed to AWS, so the scan runner, malware scanning, email sending
+  and the operator portal are built but have only run locally or in tests. No customer tenant has
+  been scanned. There is no payment provider (customers are invoiced), no device agent and no
+  hosted MCP server.
 
 Show only implemented actions and recorded data: no invented scores, scans or product states.
 Never say that a customer satisfies a framework: states read Superado / No superado and

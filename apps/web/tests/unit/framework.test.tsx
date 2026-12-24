@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { FrameworkDetailView } from "@/components/framework-detail";
-import { framework, preparationFramework, requirementGuidance } from "../fixtures/framework";
+import { framework, preparationFramework, requirementGuidance, transposition } from "../fixtures/framework";
 import { renderWithProviders, stubApi } from "./render";
 
 const path = "GET /api/v1/orgs/primary/frameworks/synthetic_alpha";
@@ -25,7 +25,7 @@ it("shows official selection rules separately from recorded status", async () =>
   expect(await screen.findByRole("table")).toBeTruthy();
   expect(screen.getByRole("rowheader", { name: "BAJO" })).toBeTruthy();
   expect(screen.getByText("+ [R1 o R2]")).toBeTruthy();
-  expect(screen.getByText(requirementGuidance.official_text_es).closest("blockquote")!.getAttribute("lang")).toBe("es");
+  expect(screen.getByText(requirementGuidance.official_text_es!).closest("blockquote")!.getAttribute("lang")).toBe("es");
   expect(within(document.querySelector("details.requirement-row")!).getByText("No superado")).toBeTruthy();
 });
 
@@ -113,4 +113,35 @@ it("names the reviewer and the date once the owner signs the expected evidence",
   const disclosure = (await screen.findByText(/Evidencias que propone la guía/)).closest("details")!;
   expect(within(disclosure).getByText(/revisada por David Muñoz el 23 de noviembre de 2026/)).toBeTruthy();
   expect(within(disclosure).queryByText(/Pendiente de revisión/)).toBeNull();
+});
+
+it("shows Spain's line of the transposition record with its date, caveat and review state", async () => {
+  stubApi({ [path]: [200, { ...framework, transposition }] }); render();
+  const panel = within(await screen.findByRole("region", { name: "Transposición nacional" }));
+  expect(panel.getByText(/Ninguna medida nacional notificada en EUR-Lex a 24 nov 2026/).textContent).toMatch(/^España/);
+  expect(panel.getByText("Pendiente de revisión")).toBeTruthy();
+  expect(panel.getByText(/no indica que la transposición esté completa/)).toBeTruthy();
+  expect(panel.getByText(/Oficina de Publicaciones de la UE, consultada el 24 nov 2026/)).toBeTruthy();
+  expect(panel.getByText("Otros 2 Estados miembros")).toBeTruthy();
+  const title = panel.getByText("Bundesgesetz (synthetisch)");
+  expect(title.getAttribute("lang")).toBe("de");
+  expect(panel.getByText("Loi (synthétique)").getAttribute("lang")).toBe(""); // several official languages: unknown
+  expect(panel.getByText("Cita sintética.").closest("blockquote")!.getAttribute("lang")).toBe("es");
+});
+
+it("drops the review mark once the record is signed, and reads in English", async () => {
+  stubApi({ [path]: [200, { ...framework, transposition: { ...transposition, reviewed_by: "Synthetic Reviewer", reviewed_on: "2026-12-01" } }] });
+  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" />, "en");
+  const panel = within(await screen.findByRole("region", { name: "National transposition" }));
+  expect(panel.queryByText("Awaiting review")).toBeNull();
+  expect(panel.getByText(/No national measure notified in EUR-Lex as of Nov 24, 2026/).textContent).toMatch(/^Spain/);
+  expect(panel.getByText("2 other Member States")).toBeTruthy();
+  expect(panel.getByText("Bundesgesetz (synthetisch)").getAttribute("lang")).toBe("de"); // never translated
+  expect(panel.getByText("Synthetic summary.")).toBeTruthy();
+});
+
+it("shows nothing about transposition for a framework without a record", async () => {
+  stubApi({ [path]: [200, framework] }); render();
+  await screen.findByRole("heading", { level: 1, name: "Synthetic Alpha" });
+  expect(screen.queryByText("Transposición nacional")).toBeNull();
 });

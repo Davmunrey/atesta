@@ -70,12 +70,17 @@ URL only and sign the person in with OAuth. They cannot use Atesta today.
   (429 with `Retry-After`), one usage row, tenancy by the grant's organization, and audit
   events that name the grant and the person.
 
+**Console (issue 459)**
+- [ ] Integraciones shows "Autorizar un agente de IA" only when the API lists an approved client.
+  The form has the key form's permissions (none ticked), limit and expiry, and says that the
+  authorization is for the person signed in and stops if they stop being an admin.
+- [ ] Grants sit in the key list, marked as agents with sign-in; usage and revoke work as for
+  keys. The public MCP guide explains sign-in and still says the hosted server is not available.
+
 **Languages:** every new error text exists in Spanish and English.
 
 ## Out of scope
 
-- The console screen to grant and revoke (issue 459). The API routes above are enough
-  to test the whole flow.
 - Dynamic Client Registration and Client ID Metadata Documents (ADR-016 amendment 1, Not
   chosen).
 - Registering the resource server and the clients in Cognito: owner steps in AWS, added to the

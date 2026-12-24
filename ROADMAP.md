@@ -28,9 +28,9 @@ self-assessment and keep it current.
    `security@` and `/.well-known/security.txt`, from the real legal entity.
 7. **Operations.** Restore drill with measured RTO and RPO; runbooks in ES and EN (onboarding,
    incident, deploy and rollback, offboarding); alarms and an external status page.
-   Status (2026-11-23):
+   Status (2026-12-24):
    - Onboarding, offboarding and security-incident runbooks exist (#156), and so do organization export, closure and operator erasure.
-   - Deploy, rollback, restore and alarms wait for AWS.
+   - The deploy runbook and workflow, the alarms, the operator portal and the email sender are built (#219, #220, #405, #223). None has run: they wait for AWS, and so does the restore drill.
 8. **Independent penetration test** of web, API, sessions and cross-tenant RLS, with critical
    and high findings fixed and retested.
 
@@ -47,12 +47,13 @@ score, and is released only after a qualified reviewer signs it off and the owne
 - **NIS2** (Directive (EU) 2022/2555; Spanish transposition tracked with its date), **GDPR**
   security of processing (Art. 32 and linked duties, with LOPDGDD), **DORA**
   (Reg. (EU) 2022/2554 with its RTS and ITS): official ES and EN text from EUR-Lex and BOE.
-- **Status (2026-11-23):**
+- **Status (2026-12-24):**
   - Content model v2 and coverage ledgers are in (#148).
   - NIS2 Art. 20, 21 and 23 are in (#148), as are GDPR Art. 32 to 34 (#150) and DORA Chapters II to V (#152), in official ES and EN.
-  - Qualified review, the Spanish NIS2 transposition, Implementing Regulation (EU) 2024/2690, the LOPDGDD and the DORA technical standards are still to come.
+  - Implementing Regulation (EU) 2024/2690, the LOPDGDD security provisions and the DORA RTS (EU) 2024/1774 are in as drafts.
+  - Qualified review is the main gap: 19 of 469 mappings name a reviewer. Spain had notified no NIS2 transposition measure on 2026-11-24 (#437), and the other DORA technical standards are still to come.
 - **ISO/IEC 27001:2022 and SOC 2:** clause and control identifiers with Atesta-authored guides
-  only; no ISO or AICPA text is stored.
+  only; no ISO or AICPA text is stored. In as drafts (#544, #545); qualified review pending.
 - **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001.
 
 ## Gate B: live, read-only tenant collection
@@ -61,6 +62,8 @@ Before any customer tenant is connected: the Fargate scan runner with deny-by-de
 the Microsoft 365 connector passing its live golden test on an Atesta-owned tenant, Microsoft
 publisher verification, and a penetration-test extension to the scanner and the consent flows.
 Automated coverage is always stated exactly, taken from the pack's mappings.
+
+**Status (2026-12-24):** the runner, the egress allowlist and both connectors are built (#237, #221). The live golden tests (#300), DNS filtering (#458), publisher verification and the penetration-test extension are open.
 
 ## Device agent: specification first
 
@@ -75,8 +78,8 @@ employee-notice templates come first; the build starts when customers ask for it
 
 ## Later
 
-Auditor evidence pack, the cited AI readiness assistant (ADR-010, EU-only), the Google Workspace
-connector, binary evidence upload, the MSP console, and the remaining product screens.
+The cited AI readiness assistant (ADR-010, EU-only), the hosted MCP server and the remaining
+product screens.
 
 ## Only a human can do
 

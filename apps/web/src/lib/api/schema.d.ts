@@ -2005,6 +2005,18 @@ export interface components {
             /** Owner User Id */
             owner_user_id: string | null;
         };
+        /**
+         * Authority
+         * @description A competent authority or CSIRT, only as an official source names it.
+         */
+        Authority: {
+            /** Name */
+            name: string;
+            /** Role */
+            role: string;
+            /** Source */
+            source: string;
+        };
         /** BillingProfileOut */
         BillingProfileOut: {
             /** Address Line1 */
@@ -2857,6 +2869,7 @@ export interface components {
             source: string;
             /** Status */
             status: string;
+            transposition?: components["schemas"]["Transposition"] | null;
             /** Version */
             version: string;
         };
@@ -3408,6 +3421,10 @@ export interface components {
             expected_evidence: components["schemas"]["ExpectedEvidenceItem"][];
             /** Framework Key */
             framework_key: string;
+            /** Guidance En */
+            guidance_en: string | null;
+            /** Guidance Es */
+            guidance_es: string | null;
             /** Official Text En */
             official_text_en: string | null;
             /** Official Text Es */
@@ -3446,6 +3463,18 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** MemberStateStatus */
+        MemberStateStatus: {
+            /** Country */
+            country: string;
+            /** Measures */
+            measures: components["schemas"]["NationalMeasure"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "notified" | "none_notified";
         };
         /** MembershipOut */
         MembershipOut: {
@@ -3496,6 +3525,77 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /**
+         * NationalContext
+         * @description What official national sources say about the act, checked on a date. The summary is
+         *     Atesta's own words; references quote the official text.
+         */
+        NationalContext: {
+            /** Authorities */
+            authorities?: components["schemas"]["Authority"][];
+            /**
+             * Checked On
+             * Format: date
+             */
+            checked_on: string;
+            /** Country */
+            country: string;
+            /** References */
+            references?: components["schemas"]["NationalReference"][];
+            /** Sources */
+            sources: string[];
+            /** Summary En */
+            summary_en: string;
+            /** Summary Es */
+            summary_es: string;
+        };
+        /**
+         * NationalMeasure
+         * @description A national measure a Member State notified for the act, as the Publications Office lists
+         *     it. The title is official text in the national language; `declaration` is the published code,
+         *     kept verbatim and never interpreted.
+         */
+        NationalMeasure: {
+            /** Act Type */
+            act_type?: string | null;
+            /** Celex */
+            celex: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Declaration */
+            declaration?: string | null;
+            /**
+             * Notified On
+             * Format: date
+             */
+            notified_on: string;
+            /** Reference */
+            reference?: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /**
+         * NationalReference
+         * @description A national text that cites the act, with one paragraph quoted from its official
+         *     publication (rule 10).
+         */
+        NationalReference: {
+            /** Id */
+            id: string;
+            /** Quote Es */
+            quote_es: string;
+            /** Section */
+            section: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         /** @enum {string} */
         Observation: "pass" | "fail" | "manual" | "not_evaluated";
         /** OrgIn */
@@ -3539,7 +3639,7 @@ export interface components {
              * Content State
              * @enum {string}
              */
-            content_state: "template" | "partial" | "complete";
+            content_state: "template" | "reference" | "partial" | "complete";
             /** Groups Es */
             groups_es?: components["schemas"]["GroupHeading"][];
             /** Incident Criteria */
@@ -3967,17 +4067,23 @@ export interface components {
         };
         /**
          * RequirementContext
-         * @description Official text of one requirement (content model v2). Selection tables by category or
-         *     dimension are optional; an act also published in English carries its official English text.
+         * @description Official text of one requirement (content model v2), or Atesta's own guide where the
+         *     standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
+         *     category or dimension are optional; an act also published in English carries its official
+         *     English text.
          */
         RequirementContext: {
             /** Applicability Es */
             applicability_es?: string | null;
             expected_evidence?: components["schemas"]["ExpectedEvidence"] | null;
+            /** Guidance En */
+            guidance_en?: string | null;
+            /** Guidance Es */
+            guidance_es?: string | null;
             /** Official Text En */
             official_text_en?: string | null;
             /** Official Text Es */
-            official_text_es: string;
+            official_text_es?: string | null;
             /** Section */
             section: string;
             /** Selection Basis */
@@ -3985,7 +4091,7 @@ export interface components {
             /** Selection Rules */
             selection_rules?: components["schemas"]["SelectionRule"][];
             /** Source Sha256 */
-            source_sha256: string;
+            source_sha256?: string | null;
         };
         /** RequirementDetail */
         RequirementDetail: {
@@ -4437,6 +4543,35 @@ export interface components {
             revoked_at: string | null;
             /** Scopes */
             scopes: string[];
+        };
+        /**
+         * Transposition
+         * @description National measures notified for a directive, for exactly the 27 Member States, from one
+         *     pull of the Publications Office (transposition spec, issue 437). Context, never requirements; a
+         *     candidate until the owner signs it: the reviewer's name and the date, both or neither.
+         */
+        Transposition: {
+            /** Act */
+            act: string;
+            /** Listing */
+            listing: string;
+            /** Member States */
+            member_states: components["schemas"]["MemberStateStatus"][];
+            /** National Context */
+            national_context?: components["schemas"]["NationalContext"][];
+            /**
+             * Pulled On
+             * Format: date
+             */
+            pulled_on: string;
+            /** Relation */
+            relation: string;
+            /** Reviewed By */
+            reviewed_by?: string | null;
+            /** Reviewed On */
+            reviewed_on?: string | null;
+            /** Source */
+            source: string;
         };
         /** TrendPoint */
         TrendPoint: {

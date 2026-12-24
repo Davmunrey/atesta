@@ -561,7 +561,8 @@
     "states": {
       "template": "Plantilla de preparación",
       "partial": "Contenido normativo en revisión",
-      "complete": "Contenido preparado, pendiente de publicación"
+      "complete": "Contenido preparado, pendiente de publicación",
+      "reference": "Identificadores de la norma con guías de Atesta"
     },
     "disabled": "Puntuación automática desactivada mientras el contenido está en revisión. Tu autoevaluación sí se registra y puedes exportarla.",
     "navigate": "Contenido de preparación",
@@ -582,7 +583,9 @@
     "manual": "Revisión documental",
     "technical": "Configuración técnica",
     "candidateChecks": "Comprobaciones candidatas, sin observación",
-    "officialTextOwn": "Leer texto oficial completo"
+    "officialTextOwn": "Leer texto oficial completo",
+    "ownGuide": "Guía de Atesta",
+    "ownGuideNote": "Título y guía escritos por Atesta. No es el texto de la norma, que tiene derechos de autor: consúltalo en tu copia con licencia."
   },
   "evidence": {
     "show": "Ver evidencias",
@@ -912,7 +915,25 @@
       "df": "Disposición final {n}",
       "dt": "Disposición transitoria",
       "dd": "Disposición derogatoria"
-    }
+    },
+    "summaryReference": "{covered, plural, one {# parte con guías de Atesta} other {# partes con guías de Atesta}} y {excluded, plural, one {# excluida con su motivo} other {# excluidas con su motivo}}.",
+    "helpReference": "Cada parte de la norma aparece aquí: o tiene guías de Atesta por cada referencia, o se explica por qué no. El texto de la norma no se guarda.",
+    "coveredReference": "{count, plural, one {# referencia con guía} other {# referencias con guía}}"
+  },
+  "transposition": {
+    "heading": "Transposición nacional",
+    "notified": "{count, plural, one {# medida nacional notificada} other {# medidas nacionales notificadas}} a la Comisión",
+    "noneNotified": "Ninguna medida nacional notificada en EUR-Lex a {date}",
+    "notifiedOn": "Notificada el {date}",
+    "caveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante.",
+    "unreviewed": "Pendiente de revisión",
+    "source": "Fuente: Oficina de Publicaciones de la UE, consultada el {date}",
+    "context": "Qué dicen las fuentes oficiales: {country}",
+    "references": "Normas que citan la Directiva",
+    "authorities": "Autoridades y CSIRT",
+    "checked": "Fuentes nacionales consultadas el {date}",
+    "others": "{count, plural, one {Otro Estado miembro} other {Otros # Estados miembros}}",
+    "listing": "Ver el listado en EUR-Lex"
   },
   "settings": {
     "title": "Ajustes de {org}",
@@ -1284,6 +1305,16 @@
     "usageEmpty": "Aún no se ha usado.",
     "noScope": "Ninguno",
     "docs": "Cómo usar la API: <api>referencia de la API</api> y <mcp>guía para agentes de IA</mcp>.",
+    "agent": {
+      "title": "Autorizar un agente de IA",
+      "help": "El agente se conecta con tu inicio de sesión, sin token. La autorización vale solo para ti y se detiene si dejas de ser administrador. Autoriza cada agente en una sola organización: con dos autorizaciones activas no podrá conectarse.",
+      "client": "Agente",
+      "add": "Autorizar el agente",
+      "done": "Agente autorizado: {name}. Ahora conéctalo e inicia sesión con tu cuenta de Atesta.",
+      "tag": "Agente con inicio de sesión",
+      "authorizedBy": "Autorizado por {email} el {date}",
+      "revokeNamed": "Revocar la autorización de {name}"
+    },
     "templates": {
       "title": "Plantillas de evidencias automáticas",
       "help": "Elige qué registrar y dónde se ejecuta, y copia el script en esa máquina o en tu repositorio. Cada ejecución deja una evidencia; si se repite el mismo día o el mismo flujo, no se duplica.",
@@ -1663,7 +1694,8 @@
       "profile": "Perfil de cumplimiento específico",
       "valuation": "Valoración del sistema",
       "clock": "Plazo de notificación",
-      "faq": "Preguntas frecuentes"
+      "faq": "Preguntas frecuentes",
+      "transposition": "Transposición nacional"
     },
     "cite": {
       "label": "Fuente:",
@@ -1671,7 +1703,9 @@
       "guide": "{guide} ({edition}), apartado {section}, pág. {page}",
       "official": "Texto oficial",
       "faq": "Preguntas frecuentes de Atesta",
-      "pending": "Pendiente de revisión"
+      "pending": "Pendiente de revisión",
+      "record": "{name}, consultada el {date}",
+      "recordLink": "Ver en la fuente"
     },
     "fullText": "Texto completo",
     "inOrg": "Ver en tu organización",
@@ -1717,7 +1751,8 @@
       "faq": {
         "title": "¿Qué cubre Atesta?"
       }
-    }
+    },
+    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante."
   },
   "apiDocs": {
     "title": "Referencia de la API",
@@ -1800,7 +1835,9 @@
     },
     "hosted": {
       "title": "Servidor alojado",
-      "body": "El servidor alojado aún no está disponible. Cuando lo esté, atenderá en la dirección de tu Atesta seguida de /mcp y pedirá el token en la cabecera Authorization: Bearer. Los clientes que solo se conectan con OAuth todavía no podrán usarlo."
+      "body": "El servidor alojado aún no está disponible. Cuando lo esté, atenderá en la dirección de tu Atesta seguida de /mcp y habrá dos formas de conectar un agente:",
+      "token": "Con un token de Integraciones en la cabecera Authorization: Bearer.",
+      "signIn": "Con inicio de sesión (OAuth), para los agentes que Atesta haya aprobado: un administrador autoriza el agente en Integraciones con los permisos que elija, añade la dirección en el agente e inicia sesión con su cuenta de Atesta. La autorización es solo para esa persona y se detiene si deja de ser administradora o la revoca."
     },
     "tools": {
       "title": "Herramientas",

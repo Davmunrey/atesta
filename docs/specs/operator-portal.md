@@ -302,8 +302,9 @@ Amended 2026-11-24 where the text above was ambiguous or did not fit the code:
     `record_operator`, both in the request's transaction with the same request id.
 - **Plan and billing details (#477):**
   - **`GET /plans`** (admin, billing) is added: the plan editor's plans, their connector limits
-    and features, and every known add-on. The frameworks gained or lost in the editor's preview
-    are not in it yet (open for build step 5).
+    and features, and every known add-on. Since #495 it also returns the frameworks each plan and each
+    framework add-on grants (`frameworks`, `framework_addons`), with `levels` when the grant is
+    limited, read from `catalog/plans.yaml` through `billing.api`.
   - **Plan note:** `PUT .../subscription` takes an optional `note` (at most 500 characters),
     stored in `subscriptions.note`. The note is separate from the reason: `subscriptions` is the
     customer's own row, so the note must hold nothing internal; the reason stays in the
@@ -394,8 +395,9 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit the code:
   rows became the shared `Facts`, and `FilterBar` and `Pagination` joined `@atesta/ui`.
 - **Plan and billing details (#489):** `/organization/plan?id=` and `/organization/billing?id=`,
   reached from the detail's Plan and Billing panels, shown only to admin and billing. The plan
-  editor previews the connector limit and the features gained or lost; the frameworks gained or
-  lost need data `GET /plans` does not return yet (#495). The billing form is prefilled from the
+  editor previews the connector limit and the features and frameworks gained or lost (#495). A
+  framework that stays with fewer levels is listed as lost, with the levels that remain. The
+  billing form is prefilled from the
   detail (no second read, so no second `billing_profile.viewed`), sends empty fields as null, and
   marks the field a 422 `operator.invalid_field` names. Both return to the detail when saved.
 - **Suspension, closure and erasure (#490):** admins see three danger-bordered panels under the

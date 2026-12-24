@@ -22,7 +22,8 @@ Pack order: ENS (wedge) -> NIS2 -> ISO 27001 -> RGPD art. 32 -> DORA -> SOC 2 an
 ## Rules
 
 - Requirement ids, titles and levels are copied from official sources and verified by a qualified
-  reviewer before release. Never written from memory.
+  reviewer before release. Never written from memory. A licensed standard keeps its identifiers
+  only; its titles and guides are Atesta's own and are labelled so.
 - Every mapping records `source` and `reviewed_by` (MF-06).
 - Every `prowler_checks` id must exist in the pinned Prowler version (validated in CI).
 - `manual: true` controls are organizational: evidence comes from documents, not scans.
@@ -31,8 +32,9 @@ Pack order: ENS (wedge) -> NIS2 -> ISO 27001 -> RGPD art. 32 -> DORA -> SOC 2 an
 ## Preparation content
 
 See [the preparation inventory](PREPARATION.md) for the six planned frameworks.
-ISO/IEC 27001 and SOC 2 currently contain scope/source templates and
-candidate preparation controls, with no imported normative requirements or mappings.
+`iso27001_2022` (123 references) and `soc2` (61 criteria) are reference packs: identifiers with
+titles and guides written by Atesta, and candidate mappings. The text of both standards is
+copyrighted and never stored (`docs/specs/reference-packs.md`).
 `nis2` contains 23 requirements from Articles 20, 21 and 23 of Directive (EU) 2022/2555 in
 Spanish and English (read its `SOURCES.md`). `gdpr_art32` contains 14 requirements from
 Articles 32 to 34 of Regulation (EU) 2016/679, and `dora` 22 articles of Regulation (EU)

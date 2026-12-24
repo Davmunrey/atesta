@@ -132,6 +132,19 @@ national_context:
 Measure titles are official texts in the national language and are shown as published, with
 their `lang` attribute; they are never translated.
 
+## Console, API and assistant (#438)
+
+- **API:** the framework detail returns the record as `transposition`, validated like the coverage
+  ledger; a malformed value is never exposed.
+- **Console:** a "Transposición nacional" panel in the framework view. Spain's line comes first,
+  because the console does not know the reader's country; the other 26 open on request. While
+  unsigned it says "Pendiente de revisión".
+- **`lang` of titles:** the state's language. A state that publishes in several (Belgium, Cyprus,
+  Finland, Ireland, Luxembourg, Malta) gets `lang=""`, unknown in HTML, because the source does
+  not say which one a title is in.
+- **Assistant:** one cited card per national context (Spain today), with the caveat. The
+  assistant spec admits signed content only, so the card appears once the owner signs the record.
+
 ## Refresh procedure
 
 1. `uv run python -m apps.api.devtools.eu_nim 32022L2555 > /tmp/members.yaml` (outside CI;
@@ -150,7 +163,6 @@ shows the record.
 
 ## Out of scope
 
-- The console view and the assistant's use of the record (#438).
 - National requirement texts, mappings and scoring.
 - Infringement procedures and Commission assessments of conformity.
 

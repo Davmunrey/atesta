@@ -231,6 +231,42 @@ def known_addons() -> frozenset[str]:
     return frozenset(f.value for f in Feature) | frozenset(_grants()[1])
 
 
+@dataclass(frozen=True, slots=True)
+class FrameworkGrant:
+    key: str
+    name: str  # the pack's own name
+    levels: tuple[str, ...] | None  # the applies_to values granted; None is every level
+
+
+@cache
+def _pack_names() -> Mapping[str, str]:
+    packs = [
+        yaml.safe_load(p.read_text())
+        for p in (_catalog() / "frameworks").glob("*/pack.yaml")
+        if p.parent.name != "_template"
+    ]
+    return {str(p["id"]): str(p["name"]) for p in sorted(packs, key=lambda p: str(p["name"]))}
+
+
+def _granted(grants: FrameworkGrants | Literal["all"] | None) -> list[FrameworkGrant]:
+    found = [(key, name, _grant(grants, key)) for key, name in _pack_names().items()]
+    return [
+        FrameworkGrant(key, name, None if isinstance(grant, str) else tuple(sorted(grant)))
+        for key, name, grant in found
+        if grant is not None
+    ]
+
+
+def plan_frameworks(plan: Plan) -> list[FrameworkGrant]:
+    """The frameworks a plan grants on its own, by name (catalog/plans.yaml)."""
+    return _granted(_grants()[0].get(plan))
+
+
+def addon_frameworks() -> dict[str, list[FrameworkGrant]]:
+    """Each framework add-on in catalog/plans.yaml and what it grants."""
+    return {addon: _granted(grants) for addon, grants in sorted(_grants()[1].items())}
+
+
 def subscriptions_for(
     session: Session, org_ids: Collection[uuid.UUID] | None
 ) -> dict[uuid.UUID, SubscriptionInfo]:
@@ -281,9 +317,11 @@ __all__ = [
     "BillingSummary",
     "Entitlements",
     "Feature",
+    "FrameworkGrant",
     "Plan",
     "SubscriptionInfo",
     "UnknownAddonError",
+    "addon_frameworks",
     "billing_profile",
     "billing_summaries",
     "connector_limit",
@@ -292,6 +330,7 @@ __all__ = [
     "has_framework",
     "has_plan",
     "known_addons",
+    "plan_frameworks",
     "require_connector_slot",
     "require_feature",
     "require_framework",

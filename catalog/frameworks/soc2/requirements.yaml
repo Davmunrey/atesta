@@ -1,1 +1,994 @@
-requirements: []
+# Identifiers of the standard with titles and guides written by Atesta (reference-packs spec).
+# This is not the text of the standard, which is copyrighted and never stored here.
+requirements:
+- id: CC1.1
+  title_es: Valores y conducta que se exigen de verdad
+  title_en: Values and conduct that are really enforced
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Publica un código de conducta, pide que se acepte y actúa cuando se incumple, empezando
+      por la dirección.
+
+
+      Evidencia: código aceptado y tratamiento de incumplimientos.'
+    guidance_en: 'Publish a code of conduct, have people accept it and act when it is breached, starting
+      with management.
+
+
+      Evidence: accepted code and handling of breaches.'
+    section: CC1.1
+- id: CC1.2
+  title_es: Supervisión con independencia de la gestión
+  title_en: Oversight that is independent of management
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'El consejo, o quien haga su papel, revisa la seguridad y puede cuestionar a la dirección.
+      En una pyme puede ser un socio o un asesor externo.
+
+
+      Evidencia: actas de supervisión y composición del órgano.'
+    guidance_en: 'The board, or whoever plays its part, reviews security and can challenge management.
+      In a small company it can be a partner or an outside adviser.
+
+
+      Evidence: oversight minutes and membership of the body.'
+    section: CC1.2
+- id: CC1.3
+  title_es: Organigrama, autoridad y líneas de reporte
+  title_en: Structure, authority and reporting lines
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Deja claro quién decide, quién ejecuta y a quién se informa en lo que afecta al servicio.
+
+
+      Evidencia: organigrama vigente y descripción de funciones.'
+    guidance_en: 'Make clear who decides, who executes and who is informed in matters that affect the
+      service.
+
+
+      Evidence: current organization chart and role descriptions.'
+    section: CC1.3
+- id: CC1.4
+  title_es: Contratar, formar y conservar a gente capaz
+  title_en: Hiring, developing and keeping capable people
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Define qué capacidades necesita cada puesto, compruébalas al contratar y mantenlas con
+      formación.
+
+
+      Evidencia: perfiles, comprobaciones y plan de formación.'
+    guidance_en: 'Define the skills each role needs, check them when hiring and maintain them with training.
+
+
+      Evidence: role profiles, checks and training plan.'
+    section: CC1.4
+- id: CC1.5
+  title_es: Cada persona rinde cuentas de su control
+  title_en: Each person answers for their control
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Asigna los controles a personas, mide si los cumplen y tenlo en cuenta en su evaluación.
+
+
+      Evidencia: responsable por control y evaluación del desempeño.'
+    guidance_en: 'Assign controls to people, measure whether they perform them and reflect it in their
+      appraisal.
+
+
+      Evidence: owner for each control and performance reviews.'
+    section: CC1.5
+- id: CC2.1
+  title_es: Información fiable para controlar
+  title_en: Reliable information to run controls
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Identifica qué datos necesitas para saber si los controles funcionan y asegúrate de
+      que son completos y correctos.
+
+
+      Evidencia: fuentes de datos, inventario y comprobaciones de calidad.'
+    guidance_en: 'Identify the data you need to know whether controls work, and make sure it is complete
+      and correct.
+
+
+      Evidence: data sources, inventory and quality checks.'
+    section: CC2.1
+- id: CC2.2
+  title_es: Que dentro se sepa qué hacer
+  title_en: People inside know what to do
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Comunica objetivos, responsabilidades y cambios a la plantilla y ofrece una vía para
+      avisar de problemas.
+
+
+      Evidencia: comunicados, acuses y canal de avisos.'
+    guidance_en: 'Tell staff about objectives, responsibilities and changes, and give them a way to raise
+      problems.
+
+
+      Evidence: announcements, acknowledgments and reporting channel.'
+    section: CC2.2
+- id: CC2.3
+  title_es: Hablar claro con clientes y terceros
+  title_en: Speaking plainly to customers and third parties
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Explica fuera qué servicio das, qué te comprometes a cumplir, qué debe hacer el cliente
+      y cómo contactar contigo.
+
+
+      Evidencia: descripción del servicio, contratos y avisos a clientes.'
+    guidance_en: 'Explain to outsiders what service you provide, what you commit to, what the customer
+      must do and how to reach you.
+
+
+      Evidence: service description, contracts and customer notices.'
+    section: CC2.3
+- id: CC3.1
+  title_es: Objetivos claros antes de hablar de riesgos
+  title_en: Clear objectives before talking about risks
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Escribe los compromisos del servicio y los requisitos del sistema con el detalle necesario
+      para saber qué puede fallar.
+
+
+      Evidencia: compromisos de servicio y requisitos aprobados.'
+    guidance_en: 'Write the service commitments and system requirements in enough detail to know what
+      could go wrong.
+
+
+      Evidence: approved service commitments and requirements.'
+    section: CC3.1
+- id: CC3.2
+  title_es: Identificar y valorar riesgos
+  title_en: Finding and weighing risks
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Busca qué puede impedir los objetivos, incluidos proveedores y amenazas técnicas, puntúalo
+      y decide la respuesta.
+
+
+      Evidencia: análisis de riesgos con dueño y respuesta.'
+    guidance_en: 'Look for what could stop you meeting the objectives, suppliers and technical threats
+      included, score it and decide the response.
+
+
+      Evidence: risk assessment with owner and response.'
+    section: CC3.2
+- id: CC3.3
+  title_es: Pensar también en el fraude
+  title_en: Thinking about fraud too
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Valora cómo alguien de dentro o de fuera podría engañar, robar o saltarse controles,
+      y qué se lo impide.
+
+
+      Evidencia: escenarios de fraude y controles asociados.'
+    guidance_en: 'Consider how an insider or outsider could deceive, steal or bypass controls, and what
+      stops them.
+
+
+      Evidence: fraud scenarios and related controls.'
+    section: CC3.3
+- id: CC3.4
+  title_es: Cambios que alteran el riesgo
+  title_en: Changes that shift the risk
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Revisa los riesgos cuando cambian el negocio, la tecnología, los proveedores o la dirección.
+
+
+      Evidencia: revisiones motivadas por cambios.'
+    guidance_en: 'Revisit risks when the business, technology, suppliers or leadership change.
+
+
+      Evidence: reviews triggered by change.'
+    section: CC3.4
+- id: CC4.1
+  title_es: Comprobar que los controles existen y funcionan
+  title_en: Checking that controls exist and work
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Combina supervisión diaria con evaluaciones aparte: auditorías internas, pruebas de
+      intrusión, revisiones.
+
+
+      Evidencia: plan de evaluaciones e informes.'
+    guidance_en: 'Combine daily supervision with separate evaluations: internal audits, penetration tests,
+      reviews.
+
+
+      Evidence: evaluation plan and reports.'
+    section: CC4.1
+- id: CC4.2
+  title_es: Contar los fallos a quien puede corregirlos
+  title_en: Telling the right people about failures
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Comunica cada deficiencia a su responsable y a la dirección cuando sea grave, y sigue
+      la corrección hasta cerrarla.
+
+
+      Evidencia: registro de deficiencias con plazo y cierre.'
+    guidance_en: 'Report each deficiency to its owner, and to management when serious, and follow the
+      fix until it is closed.
+
+
+      Evidence: deficiency log with deadline and closure.'
+    section: CC4.2
+- id: CC5.1
+  title_es: Controles elegidos por los riesgos
+  title_en: Controls picked because of risks
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Relaciona cada riesgo relevante con los controles que lo reducen y busca huecos y tareas
+      mal separadas.
+
+
+      Evidencia: matriz de riesgos y controles.'
+    guidance_en: 'Link each relevant risk to the controls that reduce it, and look for gaps and poorly
+      separated duties.
+
+
+      Evidence: risk and control matrix.'
+    section: CC5.1
+- id: CC5.2
+  title_es: Controles generales sobre la tecnología
+  title_en: General controls over technology
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Cubre lo que sostiene a los demás controles: infraestructura, accesos, compras y desarrollo.
+
+
+      Evidencia: controles de TI documentados y su responsable.'
+    guidance_en: 'Cover what holds up the other controls: infrastructure, access, purchasing and development.
+
+
+      Evidence: documented IT controls and their owner.'
+    section: CC5.2
+- id: CC5.3
+  title_es: De la política al procedimiento
+  title_en: From policy to procedure
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Cada política dice qué se espera; el procedimiento, quién lo hace, cómo y cuándo. Revisa
+      ambos.
+
+
+      Evidencia: políticas y procedimientos vigentes con responsable.'
+    guidance_en: 'Each policy says what is expected; the procedure, who does it, how and when. Review
+      both.
+
+
+      Evidence: current policies and procedures with an owner.'
+    section: CC5.3
+- id: CC6.1
+  title_es: Barreras lógicas alrededor de la información
+  title_en: Logical barriers around information
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Protege los sistemas con inventario, autenticación, permisos, cifrado y separación de
+      redes, de forma que solo entre quien debe.
+
+
+      Evidencia: arquitectura de accesos, configuración y cifrado.'
+    guidance_en: 'Protect systems with an inventory, authentication, permissions, encryption and network
+      separation, so only the right people get in.
+
+
+      Evidence: access architecture, settings and encryption.'
+    section: CC6.1
+- id: CC6.2
+  title_es: Altas y bajas de usuarios autorizadas
+  title_en: Authorized joiners and leavers
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Registra y autoriza a cada usuario antes de darle credenciales y retíralas en cuanto
+      deja de necesitarlas.
+
+
+      Evidencia: muestra de altas aprobadas y bajas a tiempo.'
+    guidance_en: 'Register and authorize each user before issuing credentials, and withdraw them as soon
+      as they are no longer needed.
+
+
+      Evidence: sample of approved joiners and timely removals.'
+    section: CC6.2
+- id: CC6.3
+  title_es: Permisos según la función, y ni uno más
+  title_en: Permissions by role, and not one more
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Da acceso por función, con el mínimo necesario y tareas separadas, y revísalo cuando
+      cambie el puesto.
+
+
+      Evidencia: matriz de roles y revisión de accesos.'
+    guidance_en: 'Grant access by role, with the minimum needed and duties separated, and review it when
+      the job changes.
+
+
+      Evidence: role matrix and access review.'
+    section: CC6.3
+- id: CC6.4
+  title_es: Acceso físico a instalaciones y equipos
+  title_en: Physical access to premises and equipment
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Limita quién entra donde hay sistemas o soportes. Si usas la nube, apóyate en el informe
+      de tu proveedor y cubre tus oficinas.
+
+
+      Evidencia: registro de accesos e informe del proveedor.'
+    guidance_en: 'Limit who enters places with systems or media. If you use the cloud, rely on your provider''s
+      report and cover your own offices.
+
+
+      Evidence: entry log and provider report.'
+    section: CC6.4
+- id: CC6.5
+  title_es: Retirar equipos sin dejar datos
+  title_en: Retiring equipment without leaving data
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Mantén la protección de un activo hasta haber comprobado que su información ya no puede
+      leerse.
+
+
+      Evidencia: registro de borrado o destrucción.'
+    guidance_en: 'Keep an asset protected until you have checked that its information can no longer be
+      read.
+
+
+      Evidence: erasure or destruction record.'
+    section: CC6.5
+- id: CC6.6
+  title_es: Defenderse de quien ataca desde fuera
+  title_en: Defending against outside attackers
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Pon protección en el borde: cortafuegos, segundo factor en accesos remotos y servicios
+      expuestos al mínimo.
+
+
+      Evidencia: reglas de borde, exposición revisada y accesos remotos.'
+    guidance_en: 'Put protection at the edge: firewalls, a second factor for remote access and as few
+      exposed services as possible.
+
+
+      Evidence: edge rules, reviewed exposure and remote access.'
+    section: CC6.6
+- id: CC6.7
+  title_es: Información que se mueve o sale
+  title_en: Information that moves or leaves
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Restringe quién puede enviar, copiar o llevarse información y protégela en el trayecto.
+
+
+      Evidencia: cifrado en tránsito, control de soportes y reglas de compartición.'
+    guidance_en: 'Restrict who can send, copy or carry information away, and protect it on the way.
+
+
+      Evidence: encryption in transit, media control and sharing rules.'
+    section: CC6.7
+- id: CC6.8
+  title_es: Software no autorizado o dañino
+  title_en: Unauthorized or harmful software
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Evita, detecta y elimina programas maliciosos o no aprobados, y controla quién puede
+      instalar.
+
+
+      Evidencia: cobertura de protección y permisos de instalación.'
+    guidance_en: 'Prevent, detect and remove malicious or unapproved programs, and control who can install.
+
+
+      Evidence: protection coverage and installation rights.'
+    section: CC6.8
+- id: CC7.1
+  title_es: Detectar cambios y fallos nuevos
+  title_en: Spotting changes and new flaws
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Compara los sistemas con su configuración de referencia y busca vulnerabilidades recién
+      aparecidas.
+
+
+      Evidencia: desviaciones detectadas y análisis de vulnerabilidades.'
+    guidance_en: 'Compare systems with their reference settings and look for newly discovered vulnerabilities.
+
+
+      Evidence: detected drift and vulnerability scans.'
+    section: CC7.1
+- id: CC7.2
+  title_es: Vigilar señales de ataque, avería o error
+  title_en: Watching for signs of attack, breakdown or error
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Recoge registros y alertas de los componentes del sistema y analiza lo anómalo para
+      saber si es un problema de seguridad.
+
+
+      Evidencia: alertas, cobertura y análisis realizados.'
+    guidance_en: 'Collect logs and alerts from system components and analyze anomalies to know whether
+      they are a security problem.
+
+
+      Evidence: alerts, coverage and analysis performed.'
+    section: CC7.2
+- id: CC7.3
+  title_es: Valorar si un suceso ha causado daño
+  title_en: Judging whether an event did harm
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Evalúa cada suceso con criterios fijos, decide si es un incidente y si afecta a compromisos
+      o a datos personales.
+
+
+      Evidencia: registro de valoración y decisión.'
+    guidance_en: 'Assess each event against fixed criteria, decide whether it is an incident and whether
+      it affects commitments or personal data.
+
+
+      Evidence: assessment and decision log.'
+    section: CC7.3
+- id: CC7.4
+  title_es: Ejecutar la respuesta al incidente
+  title_en: Carrying out the incident response
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Sigue el plan: contener, corregir, recuperar y comunicar, con funciones asignadas.
+
+
+      Evidencia: incidentes cerrados con cronología.'
+    guidance_en: 'Follow the plan: contain, fix, recover and communicate, with assigned roles.
+
+
+      Evidence: closed incidents with timeline.'
+    section: CC7.4
+- id: CC7.5
+  title_es: Volver a la normalidad y evitar que se repita
+  title_en: Returning to normal and preventing a repeat
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Restaura el sistema, corrige la causa y prueba la mejora en el siguiente simulacro.
+
+
+      Evidencia: informe de recuperación y acciones.'
+    guidance_en: 'Restore the system, fix the cause and test the improvement in the next drill.
+
+
+      Evidence: recovery report and actions.'
+    section: CC7.5
+- id: CC8.1
+  title_es: Cambios autorizados, probados y aprobados
+  title_en: Changes authorized, tested and approved
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Lleva todo cambio de infraestructura, datos, software o procedimientos por solicitud,
+      prueba, aprobación y puesta en marcha.
+
+
+      Evidencia: muestra de cambios de todo el periodo.'
+    guidance_en: 'Take every change to infrastructure, data, software or procedures through request, test,
+      approval and release.
+
+
+      Evidence: sample of changes across the whole period.'
+    section: CC8.1
+- id: CC9.1
+  title_es: Prepararse para interrupciones del negocio
+  title_en: Preparing for business disruption
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Decide cómo reducirás el efecto de una interrupción grave: alternativas, seguros, planes
+      de continuidad.
+
+
+      Evidencia: medidas de mitigación y pólizas.'
+    guidance_en: 'Decide how to reduce the effect of a serious disruption: alternatives, insurance, continuity
+      plans.
+
+
+      Evidence: mitigation measures and insurance policies.'
+    section: CC9.1
+- id: CC9.2
+  title_es: Riesgo de proveedores y socios
+  title_en: Risk from vendors and partners
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Evalúa a los proveedores antes de contratar y durante la relación, con exigencias por
+      escrito y salida prevista.
+
+
+      Evidencia: evaluaciones, contratos e informes SOC de proveedores.'
+    guidance_en: 'Assess vendors before signing and during the relationship, with written demands and
+      a planned exit.
+
+
+      Evidence: assessments, contracts and vendor SOC reports.'
+    section: CC9.2
+- id: A1.1
+  title_es: Capacidad vigilada y ampliada a tiempo
+  title_en: Capacity watched and expanded in time
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Mide el uso de cómputo, almacenamiento y red, y amplía antes de incumplir la disponibilidad
+      prometida.
+
+
+      Evidencia: métricas, umbrales y ampliaciones.'
+    guidance_en: 'Measure compute, storage and network use, and expand before missing the availability
+      you promised.
+
+
+      Evidence: metrics, thresholds and expansions.'
+    section: A1.1
+- id: A1.2
+  title_es: Entorno, copias e infraestructura de recuperación
+  title_en: Environment, backups and recovery infrastructure
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Protege el entorno físico, haz copias y ten preparada la infraestructura para recuperarte.
+
+
+      Evidencia: copias correctas, protección ambiental y región o sede alternativa.'
+    guidance_en: 'Protect the physical environment, take backups and have the infrastructure ready to
+      recover.
+
+
+      Evidence: successful backups, environmental protection and alternate region or site.'
+    section: A1.2
+- id: A1.3
+  title_es: Probar la recuperación
+  title_en: Testing the recovery
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Ensaya el plan de recuperación cada cierto tiempo y mide si cumples tus tiempos.
+
+
+      Evidencia: prueba fechada con tiempos y mejoras.'
+    guidance_en: 'Rehearse the recovery plan at intervals and measure whether you meet your times.
+
+
+      Evidence: dated test with times and improvements.'
+    section: A1.3
+- id: C1.1
+  title_es: Saber qué es confidencial y protegerlo
+  title_en: Knowing what is confidential and protecting it
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Identifica la información confidencial al recibirla o crearla y protégela mientras la
+      conserves.
+
+
+      Evidencia: clasificación, plazos y permisos.'
+    guidance_en: 'Identify confidential information when you receive or create it, and protect it for
+      as long as you keep it.
+
+
+      Evidence: classification, periods and permissions.'
+    section: C1.1
+- id: C1.2
+  title_es: Destruir lo confidencial cuando toca
+  title_en: Destroying confidential information on time
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Elimina la información confidencial al vencer el plazo o acabar el contrato, y deja
+      constancia.
+
+
+      Evidencia: registro de eliminación y confirmación al cliente.'
+    guidance_en: 'Dispose of confidential information when its period or contract ends, and keep a record.
+
+
+      Evidence: disposal record and confirmation to the customer.'
+    section: C1.2
+- id: PI1.1
+  title_es: Definir qué es un resultado correcto
+  title_en: Defining what a correct result is
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Describe los datos que procesa el servicio, sus especificaciones y qué se considera
+      exacto y completo.
+
+
+      Evidencia: especificaciones de datos y del servicio.'
+    guidance_en: 'Describe the data the service processes, its specifications and what counts as accurate
+      and complete.
+
+
+      Evidence: data and service specifications.'
+    section: PI1.1
+- id: PI1.2
+  title_es: Controlar lo que entra
+  title_en: Controlling what goes in
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Valida los datos de entrada, rechaza lo que no cumple y registra los errores.
+
+
+      Evidencia: reglas de validación y rechazos tratados.'
+    guidance_en: 'Validate input data, reject what does not fit and log the errors.
+
+
+      Evidence: validation rules and handled rejections.'
+    section: PI1.2
+- id: PI1.3
+  title_es: Controlar el proceso
+  title_en: Controlling the processing
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Detecta y corrige errores durante el procesamiento, sin perder ni duplicar operaciones.
+
+
+      Evidencia: conciliaciones, alertas y errores corregidos.'
+    guidance_en: 'Detect and fix errors during processing, without losing or duplicating operations.
+
+
+      Evidence: reconciliations, alerts and fixed errors.'
+    section: PI1.3
+- id: PI1.4
+  title_es: Controlar lo que sale
+  title_en: Controlling what comes out
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Entrega resultados completos y a tiempo, solo a quien corresponde.
+
+
+      Evidencia: comprobaciones de salida y registro de entregas.'
+    guidance_en: 'Deliver complete results on time, only to the right recipients.
+
+
+      Evidence: output checks and delivery log.'
+    section: PI1.4
+- id: PI1.5
+  title_es: Guardar los datos sin que se alteren
+  title_en: Storing data without alteration
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Protege entradas, trabajos en curso y resultados almacenados frente a cambios, pérdida
+      o borrado indebido.
+
+
+      Evidencia: controles de almacenamiento y pruebas de integridad.'
+    guidance_en: 'Protect stored inputs, work in progress and results from improper change, loss or deletion.
+
+
+      Evidence: storage controls and integrity tests.'
+    section: PI1.5
+- id: P1.1
+  title_es: Aviso de privacidad claro y al día
+  title_en: A clear, current privacy notice
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Explica a las personas qué datos usas, para qué y qué opciones tienen, y avisa cuando
+      cambie.
+
+
+      Evidencia: aviso publicado con versiones.'
+    guidance_en: 'Tell people what data you use, why and what choices they have, and tell them when it
+      changes.
+
+
+      Evidence: published notice with versions.'
+    section: P1.1
+- id: P2.1
+  title_es: Opciones y consentimiento
+  title_en: Choices and consent
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Ofrece las opciones que existan sobre los datos, recoge el consentimiento cuando haga
+      falta y guarda la prueba.
+
+
+      Evidencia: registro de consentimientos y retiradas.'
+    guidance_en: 'Offer the available choices about the data, obtain consent where needed and keep the
+      proof.
+
+
+      Evidence: log of consents and withdrawals.'
+    section: P2.1
+- id: P3.1
+  title_es: Recoger solo lo que se necesita
+  title_en: Collecting only what is needed
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Limita la recogida a los fines que has explicado.
+
+
+      Evidencia: inventario de datos con finalidad.'
+    guidance_en: 'Limit collection to the purposes you have explained.
+
+
+      Evidence: data inventory with purpose.'
+    section: P3.1
+- id: P3.2
+  title_es: Consentimiento explícito antes de recoger
+  title_en: Explicit consent before collecting
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Cuando el caso exija un consentimiento expreso, pídelo antes de recoger los datos y
+      explica qué pasa si no se da.
+
+
+      Evidencia: formularios y prueba del consentimiento.'
+    guidance_en: 'Where the case calls for explicit consent, ask before collecting the data and explain
+      what happens without it.
+
+
+      Evidence: forms and proof of consent.'
+    section: P3.2
+- id: P4.1
+  title_es: Usar los datos solo para lo dicho
+  title_en: Using data only as stated
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Comprueba que cada uso encaja con el aviso y con la autorización de la persona.
+
+
+      Evidencia: usos contrastados con su finalidad.'
+    guidance_en: 'Check that each use fits the notice and the person''s authorization.
+
+
+      Evidence: uses matched to their purpose.'
+    section: P4.1
+- id: P4.2
+  title_es: Conservar el tiempo justo
+  title_en: Keeping data only as long as needed
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Fija plazos por tipo de dato personal y aplícalos también a copias y proveedores.
+
+
+      Evidencia: calendario de conservación.'
+    guidance_en: 'Set periods for each type of personal data and apply them to backups and vendors too.
+
+
+      Evidence: retention schedule.'
+    section: P4.2
+- id: P4.3
+  title_es: Eliminar los datos personales con seguridad
+  title_en: Disposing of personal data safely
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Borra o anonimiza los datos al terminar el plazo o cuando proceda una petición.
+
+
+      Evidencia: registro de borrados.'
+    guidance_en: 'Delete or anonymize data when its period ends or a request applies.
+
+
+      Evidence: deletion log.'
+    section: P4.3
+- id: P5.1
+  title_es: Dar acceso a los propios datos
+  title_en: Giving people access to their data
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Atiende las peticiones de acceso tras comprobar la identidad y responde en plazo, también
+      cuando deniegues.
+
+
+      Evidencia: registro de solicitudes y respuestas.'
+    guidance_en: 'Handle access requests after checking identity and reply on time, also when you refuse.
+
+
+      Evidence: log of requests and replies.'
+    section: P5.1
+- id: P5.2
+  title_es: Corregir datos equivocados
+  title_en: Correcting wrong data
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Permite rectificar, traslada el cambio a quien recibió el dato y explica las negativas.
+
+
+      Evidencia: rectificaciones y avisos a terceros.'
+    guidance_en: 'Let people correct data, pass the change to whoever received it and explain refusals.
+
+
+      Evidence: corrections and notices to third parties.'
+    section: P5.2
+- id: P6.1
+  title_es: Ceder datos solo con permiso y motivo
+  title_en: Sharing data only with permission and purpose
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Entrega datos personales a terceros solo para los fines explicados y con la autorización
+      que corresponda.
+
+
+      Evidencia: lista de destinatarios y base de cada cesión.'
+    guidance_en: 'Give personal data to third parties only for the stated purposes and with the required
+      authorization.
+
+
+      Evidence: list of recipients and basis for each disclosure.'
+    section: P6.1
+- id: P6.2
+  title_es: Llevar registro de las cesiones
+  title_en: Keeping a record of disclosures
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Anota de forma completa y puntual a quién se han entregado datos con autorización.
+
+
+      Evidencia: registro de cesiones autorizadas.'
+    guidance_en: 'Record fully and promptly who has received data with authorization.
+
+
+      Evidence: log of authorized disclosures.'
+    section: P6.2
+- id: P6.3
+  title_es: Registrar las entregas indebidas
+  title_en: Recording improper disclosures
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Anota las divulgaciones no autorizadas, confirmadas o detectadas, incluidas las brechas.
+
+
+      Evidencia: registro de brechas.'
+    guidance_en: 'Record unauthorized disclosures, whether confirmed or detected, breaches included.
+
+
+      Evidence: breach log.'
+    section: P6.3
+- id: P6.4
+  title_es: Exigir privacidad a los proveedores
+  title_en: Demanding privacy from vendors
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Consigue compromisos de privacidad por escrito de quien accede a los datos, comprueba
+      que los cumple y actúa si no.
+
+
+      Evidencia: contratos de encargo y evaluaciones.'
+    guidance_en: 'Obtain written privacy commitments from whoever accesses the data, check they are kept
+      and act if not.
+
+
+      Evidence: processing agreements and assessments.'
+    section: P6.4
+- id: P6.5
+  title_es: Que los proveedores avisen de las brechas
+  title_en: Vendors must report breaches to you
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Pacta que te avisen de accesos no autorizados y conecta ese aviso con tu plan de respuesta.
+
+
+      Evidencia: cláusula de aviso y casos recibidos.'
+    guidance_en: 'Agree that they tell you about unauthorized access, and connect that notice to your
+      response plan.
+
+
+      Evidence: notice clause and cases received.'
+    section: P6.5
+- id: P6.6
+  title_es: Avisar de las brechas a quien corresponde
+  title_en: Telling the right people about breaches
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Notifica a personas afectadas, autoridades y clientes en los plazos legales.
+
+
+      Evidencia: plantillas, criterio y notificaciones.'
+    guidance_en: 'Notify affected people, authorities and customers within legal deadlines.
+
+
+      Evidence: templates, criteria and notifications.'
+    section: P6.6
+- id: P6.7
+  title_es: Informar de qué datos se tienen y se han cedido
+  title_en: Telling people what data is held and shared
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Entrega a quien lo pida un resumen de los datos que guardas de esa persona y de las
+      cesiones hechas.
+
+
+      Evidencia: respuestas con el detalle de cesiones.'
+    guidance_en: 'Give anyone who asks an account of the data you hold about them and the disclosures
+      made.
+
+
+      Evidence: replies with disclosure details.'
+    section: P6.7
+- id: P7.1
+  title_es: Datos personales exactos y al día
+  title_en: Accurate, current personal data
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Recoge y mantén los datos con la calidad que exige su uso.
+
+
+      Evidencia: comprobaciones de calidad y correcciones.'
+    guidance_en: 'Collect and maintain data with the quality its use requires.
+
+
+      Evidence: quality checks and corrections.'
+    section: P7.1
+- id: P8.1
+  title_es: Quejas atendidas y privacidad supervisada
+  title_en: Complaints handled and privacy monitored
+  applies_to: []
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attributes:
+    guidance_es: 'Ofrece una vía para preguntas y quejas, resuélvelas y revisa periódicamente que cumples
+      lo que prometes.
+
+
+      Evidencia: registro de quejas y revisiones de cumplimiento.'
+    guidance_en: 'Provide a route for questions and complaints, resolve them and review regularly that
+      you do what you promise.
+
+
+      Evidence: complaint log and compliance reviews.'
+    section: P8.1
