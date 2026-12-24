@@ -5,9 +5,16 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.models import Control, Mapping, Requirement
+from atesta_api.modules.compliance.models import (
+    Control,
+    FrameworkScope,
+    Mapping,
+    Requirement,
+    RequirementAssessment,
+)
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.scanning.api import open_regressions
 
@@ -22,14 +29,39 @@ class Worsened:
     requirement_code: str | None
 
 
+def _own_work(session: Session, org: uuid.UUID) -> tuple[set[str], set[tuple[str, str]]]:
+    """The frameworks the organization has scoped or assessed, and the measures it recorded as not
+    applicable."""
+    row = RequirementAssessment
+    latest = session.execute(
+        select(row.framework_key, row.requirement_code, row.applicability)
+        .where(row.organization_id == org)
+        .ext(distinct_on(row.framework_key, row.requirement_code))
+        .order_by(
+            row.framework_key.desc(),
+            row.requirement_code.desc(),
+            row.recorded_at.desc(),
+            row.id.desc(),
+        )
+    ).all()
+    scoped = session.scalars(
+        select(FrameworkScope.framework_key).where(FrameworkScope.organization_id == org).distinct()
+    )
+    return (
+        {*scoped, *(r.framework_key for r in latest)},
+        {(r.framework_key, r.requirement_code) for r in latest if r[2] == "not_applicable"},
+    )
+
+
 def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
     regressions = open_regressions(session, org)
     if not regressions:
         return []
     keys = {r.control_key for r in regressions}
     controls = {c.key: c for c in session.scalars(select(Control).where(Control.key.in_(keys)))}
+    started, excluded = _own_work(session, org)
     places: dict[str, tuple[str, str]] = {}
-    for control, framework, code in session.execute(
+    rows = session.execute(
         select(Mapping.control_key, Mapping.framework_key, Mapping.requirement_code)
         .join(
             Requirement,
@@ -43,6 +75,14 @@ def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
             Requirement.retired_at.is_(None),
         )
         .order_by(Mapping.framework_key, Mapping.requirement_code)
+    ).all()
+    # A framework it works on comes first, and there a measure that applies to it.
+    for control, framework, code in sorted(
+        rows,
+        key=lambda r: (
+            r.framework_key not in started,
+            (r.framework_key, r.requirement_code) in excluded,
+        ),
     ):
         places.setdefault(control, (framework, code))
     out = []
