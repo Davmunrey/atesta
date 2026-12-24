@@ -25,6 +25,7 @@ const file = (name: string, lines: string[]) => ({ name, mimeType: "application/
 async function expectSound(page: Page, where: string) {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(() => scrollTo(0, 0)); // reading moves the page down; the sticky bar would cover the breadcrumbs
     await expectPolished(page, `${where} ${width}`);
   }
 }

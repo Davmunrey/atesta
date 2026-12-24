@@ -150,6 +150,11 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - name: Install
         run: pnpm install --frozen-lockfile
+      # Downloads while the checks below run; "Install Safari's engine" waits for it (#657).
+      - name: Start installing Safari's engine
+        run: |
+          (code=0; pnpm exec playwright install --with-deps webkit || code=$?; echo "$code" > "$RUNNER_TEMP/webkit.exit") \
+            > "$RUNNER_TEMP/webkit.log" 2>&1 &
       - name: Types
         run: pnpm typecheck
       - name: Lint
@@ -188,7 +193,9 @@ jobs:
       - name: Install Safari's engine
         run: |
           uv sync --all-packages --locked
-          pnpm exec playwright install --with-deps webkit
+          for _ in $(seq 300); do [ -s "$RUNNER_TEMP/webkit.exit" ] && break; sleep 1; done
+          cat "$RUNNER_TEMP/webkit.log"
+          exit "$(cat "$RUNNER_TEMP/webkit.exit")"
       - name: e2e in Safari's engine
         env:
           E2E_ALL: ${{ github.event_name == 'pull_request' && '0' || '1' }}

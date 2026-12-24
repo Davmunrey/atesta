@@ -370,18 +370,6 @@
       "webhook_paused": "Está en pausa. Reactívalo antes de enviar.",
       "webhook_pending": "Ese aviso aún está pendiente. Espera a que termine."
     },
-    "documents": {
-      "length_required": "No pudimos saber el tamaño del archivo. Vuelve a intentarlo.",
-      "missing": "Elige un archivo PDF o Word.",
-      "empty": "El archivo está vacío.",
-      "too_large": "El archivo supera el límite de 10 MB.",
-      "type": "Atesta lee documentos PDF y Word (.docx). Si es un .doc, guárdalo antes como .docx o PDF.",
-      "unreadable": "No pudimos leer el documento. Ábrelo, guárdalo otra vez como PDF y vuelve a intentarlo.",
-      "protected": "El documento tiene contraseña. Guarda una copia sin contraseña y vuelve a intentarlo.",
-      "no_text": "El documento es una imagen escaneada y no tiene texto que leer. Usa el PDF original o escribe los datos a mano.",
-      "too_heavy": "El documento es demasiado grande o complejo. Guarda solo las páginas con los datos y vuelve a intentarlo.",
-      "busy": "Hay otro documento leyéndose. Espera unos segundos y vuelve a intentarlo."
-    },
     "import": {
       "file_empty": "El fichero está vacío.",
       "file_too_large": "El fichero es demasiado grande. El máximo son 5 MB; quita imágenes u hojas que no hagan falta.",
@@ -396,6 +384,18 @@
       "default_invalid": "Uno de los valores que has completado no es válido.",
       "options_invalid": "No hemos podido entender los ajustes. Vuelve a elegir el fichero.",
       "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero."
+    },
+    "documents": {
+      "length_required": "No pudimos saber el tamaño del archivo. Vuelve a intentarlo.",
+      "missing": "Elige un archivo PDF o Word.",
+      "empty": "El archivo está vacío.",
+      "too_large": "El archivo supera el límite de 10 MB.",
+      "type": "Atesta lee documentos PDF y Word (.docx). Si es un .doc, guárdalo antes como .docx o PDF.",
+      "unreadable": "No pudimos leer el documento. Ábrelo, guárdalo otra vez como PDF y vuelve a intentarlo.",
+      "protected": "El documento tiene contraseña. Guarda una copia sin contraseña y vuelve a intentarlo.",
+      "no_text": "El documento es una imagen escaneada y no tiene texto que leer. Usa el PDF original o escribe los datos a mano.",
+      "too_heavy": "El documento es demasiado grande o complejo. Guarda solo las páginas con los datos y vuelve a intentarlo.",
+      "busy": "Hay otro documento leyéndose. Espera unos segundos y vuelve a intentarlo."
     }
   },
   "app": {
@@ -981,6 +981,7 @@
       "policy_approved": "Registró la aprobación de una política",
       "scan_succeeded": "Análisis completado",
       "scan_partial": "Análisis completado en parte",
+      "scan_controls_worsened": "Detectó controles que han dejado de pasar la comprobación",
       "scan_failed": "Análisis fallido",
       "scan_blocked": "Análisis bloqueado",
       "training_created": "Abrió una formación",
@@ -1016,8 +1017,6 @@
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
       "incidents_exported": "Descargó el fichero anual de incidentes",
-      "document_read": "Leyó los datos de un documento",
-      "scan_controls_worsened": "Detectó controles que han dejado de pasar la comprobación",
       "webhook_created": "Añadió un webhook",
       "webhook_removed": "Quitó un webhook",
       "webhook_resumed": "Reactivó un webhook",
@@ -1036,7 +1035,8 @@
       "policy_text_saved": "Guardó el texto de una política",
       "policy_retired": "Retiró una política",
       "register_imported": "Importó una autoevaluación desde un fichero",
-      "suppliers_imported": "Importó proveedores desde un fichero"
+      "suppliers_imported": "Importó proveedores desde un fichero",
+      "document_read": "Leyó los datos de un documento"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1302,7 +1302,6 @@
       "location": "Enlace al documento (https)",
       "reviewMonths": "Revisar cada (meses)",
       "add": "Añadir política",
-      "readDocument": "Leer una política aprobada",
       "changes": "Cambios sin aprobar",
       "open": "Abrir",
       "openDocument": "Abrir el documento",
@@ -1321,7 +1320,8 @@
       "whereLink": "En otro sitio, con un enlace",
       "retiredList": "Retiradas",
       "retiredOn": "Retirada el {date}: {reason}",
-      "read": "He leído este texto y registro su aprobación."
+      "read": "He leído este texto y registro su aprobación.",
+      "readDocument": "Leer una política aprobada"
     },
     "training": {
       "title": "Formación",
@@ -1419,6 +1419,7 @@
       "cancel": "Cancelar"
     },
     "suppliers": {
+      "saved": "Proveedor guardado.",
       "title": "Proveedores",
       "intro": "De quién dependes, qué contrato o certificado lo cubre y cuándo toca revisarlo. Cada revisión queda como evidencia.",
       "loading": "Cargando…",
@@ -1543,10 +1544,9 @@
       "history": "Historial de la ficha",
       "recorded": "Proveedor registrado",
       "changed": "Cambió: {fields}",
+      "import": "Importar desde Excel",
       "readDocument": "Leer un contrato o certificado",
-      "fillFromDocument": "Rellenar desde el documento",
-      "saved": "Proveedor guardado.",
-      "import": "Importar desde Excel"
+      "fillFromDocument": "Rellenar desde el documento"
     },
     "exchange": {
       "title": "Fichero de incidentes: {framework}",
@@ -2337,6 +2337,29 @@
       "calmNone": "No hay servicios activos."
     }
   },
+  "crosswalk": {
+    "title": "Si ya trabajas con {name}",
+    "intro": "Una guía oficial relaciona cada medida con {name}. Filtra las medidas según lo que ya tienes preparado. Es orientación: no rellena tu autoevaluación ni cambia ninguna puntuación.",
+    "closed": "Tu plan no abre {name}, así que solo ves los identificadores.",
+    "filter": "Filtrar por relación con {name}",
+    "levels": {
+      "analogous": "Análoga",
+      "partial": "Parcialmente análoga",
+      "none": "Sin equivalente"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "Lo que pide {name} en estas referencias es comparable. Comprueba igualmente los requisitos de esta medida.",
+      "partial": "{name} prepara una parte. Revisa qué exige esta medida que tus referencias no cubren.",
+      "none": "{name} no cubre esta medida. Trátala como trabajo nuevo, aunque haya referencias próximas."
+    },
+    "main": "principal",
+    "unrecorded": "Sin registrar",
+    "about": "Origen y límites",
+    "candidate": "Relación transcrita por Atesta a partir de la guía citada. Pendiente de revisión cualificada.",
+    "reviewed": "Relación transcrita por Atesta a partir de la guía citada y revisada por {name} el {date}.",
+    "source": "Fuente"
+  },
   "expectedEvidence": {
     "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
     "candidate": "Lista orientativa redactada por Atesta a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
@@ -2925,6 +2948,22 @@
       }
     }
   },
+  "signIn": {
+    "title": "Entra en Atesta",
+    "loading": "Cargando…",
+    "microsoft": "Continuar con Microsoft",
+    "google": "Continuar con Google",
+    "email": "Continuar con email y contraseña",
+    "same": "Usa siempre el mismo método: cada uno abre una cuenta distinta, aunque el email coincida.",
+    "refused": {
+      "cancelled": "Has cancelado el acceso. Elige cómo quieres entrar.",
+      "mfa_required": "Tu proveedor no ha confirmado un segundo factor, y Atesta lo exige. Actívalo en tu cuenta de Microsoft o Google y vuelve a intentarlo, o entra con email y contraseña.",
+      "email_unverified": "Tu proveedor no confirma que ese email sea tuyo. Pide a quien administra tu cuenta que verifique el dominio, o entra con email y contraseña.",
+      "work_account_required": "Las cuentas personales de Microsoft no sirven para entrar. Usa la de tu empresa, o entra con email y contraseña.",
+      "unavailable": "No hemos podido conectar con tu proveedor. Espera un momento y vuelve a intentarlo.",
+      "failed": "No hemos podido completar el acceso. Vuelve a intentarlo."
+    }
+  },
   "unsubscribe": {
     "title": "Dejar de recibir un aviso",
     "loading": "Cargando…",
@@ -3072,6 +3111,67 @@
     "history": "Historial: {count, plural, one {# cambio} other {# cambios}}",
     "change": "{status} · Responsable: {owner} · Fecha: {due} · Registrado por: {by}"
   },
+  "import": {
+    "title": "Importar desde Excel",
+    "register": "Importar tu autoevaluación",
+    "suppliers": "Importar proveedores",
+    "intro": "Trae lo que ya tienes en Excel o CSV. Antes de guardar nada verás, fila a fila, qué se añade y qué cambia.",
+    "readOnly": "Tu papel en la organización no permite importar datos.",
+    "chooseTitle": "Elige el fichero",
+    "file": "Fichero de Excel o CSV",
+    "fileHelp": "Vale tu propia hoja: no hace falta copiarla a ningún formato. Hasta {size} y {rows, number} filas, en .xlsx o .csv. Atesta no guarda el fichero.",
+    "template": "Descargar la plantilla con lo que ya hay en Atesta",
+    "reading": "Leyendo el fichero…",
+    "understoodTitle": "Qué hemos entendido",
+    "understood": "Hoja «{sheet}», con los títulos en la fila {row}. Reconocemos {matched} de {total, plural, one {# columna} other {# columnas}}.",
+    "keyMissing": "No sabemos en qué columna está «{field}». Elígela y actualiza la vista previa.",
+    "adjust": "Ajustar la hoja y las columnas",
+    "sheet": "Hoja",
+    "headerRow": "Fila de los títulos",
+    "noColumn": "No está en el fichero",
+    "columnOption": "{letter}: {title}",
+    "untitled": "sin título, por ejemplo «{sample}»",
+    "unknownTitle": "Dinos qué significan estos valores",
+    "unknown": "«{value}» en {field} ({count, plural, one {# fila} other {# filas}})",
+    "chooseMeaning": "Elige un valor",
+    "ignore": "Dejar vacío",
+    "missingTitle": "Completa lo que no está en el fichero",
+    "missingHelp": "Se usará solo en las celdas vacías de las filas nuevas.",
+    "missing": "{field} (falta en {count, plural, one {# fila} other {# filas}})",
+    "given": "{field}",
+    "update": "Actualizar la vista previa",
+    "stale": "Has cambiado algo. Actualiza la vista previa antes de importar.",
+    "reviewTitle": "Revisa antes de importar",
+    "nothing": "No hay nada que importar en este fichero.",
+    "same": "{count, plural, one {# fila ya está igual en Atesta.} other {# filas ya están igual en Atesta.}}",
+    "skipped": "{count, plural, one {# fila no trae nada que importar.} other {# filas no traen nada que importar.}}",
+    "newTitle": "Nuevas",
+    "changeTitle": "Cambian algo que ya tienes",
+    "errorTitle": "No se pueden importar",
+    "newHelp": "Se añaden las que dejes marcadas.",
+    "changeHelp": "Marca solo las que quieras sustituir. Lo anterior queda en el historial.",
+    "errorHelp": "Responde arriba lo que Atesta no entiende, o corrígelas en tu fichero y vuelve a subirlo. Lo que ya hayas importado saldrá como igual.",
+    "all": "Marcar todas",
+    "include": "Importar la fila {row}: {title}",
+    "row": "Fila",
+    "item": "Elemento",
+    "detail": "Datos",
+    "problem": "Qué ocurre",
+    "added": "{field}: {after}",
+    "changed": "{field}: {before} → {after}",
+    "empty": "vacío",
+    "showAll": "{count, plural, other {Ver las # filas}}",
+    "submit": "{count, plural, =0 {Importar} one {Importar # fila} other {Importar # filas}}",
+    "importing": "Importando…",
+    "effect": "{added, plural, =0 {Ninguna nueva} one {# nueva} other {# nuevas}} y {changed, plural, =0 {ningún cambio} one {# cambio} other {# cambios}}.",
+    "doneTitle": "Importación terminada",
+    "done": "{added, plural, =0 {No se ha añadido ninguna fila} one {Se ha añadido # fila} other {Se han añadido # filas}} y {changed, plural, =0 {no ha cambiado ninguna} one {ha cambiado #} other {han cambiado #}}.",
+    "leftErrors": "{count, plural, one {Queda # fila con errores sin importar.} other {Quedan # filas con errores sin importar.}}",
+    "backRegister": "Ver la autoevaluación",
+    "backSuppliers": "Ver los proveedores",
+    "another": "Importar otro fichero",
+    "reload": "Volver a comprobar el fichero"
+  },
   "documentReader": {
     "title": "Leer un documento",
     "intro": "Elige un certificado, un contrato o una política. Atesta propone sus datos y te enseña de dónde sale cada uno. No se registra nada hasta que lo confirmas.",
@@ -3133,105 +3233,5 @@
     "names": "El documento nombra a «{name}».",
     "writtenHere": "«{title}» está escrita en Atesta y se aprueba en su propia página, sobre su texto.",
     "openPolicy": "Abrir la política"
-  },
-  "crosswalk": {
-    "title": "Si ya trabajas con {name}",
-    "intro": "Una guía oficial relaciona cada medida con {name}. Filtra las medidas según lo que ya tienes preparado. Es orientación: no rellena tu autoevaluación ni cambia ninguna puntuación.",
-    "closed": "Tu plan no abre {name}, así que solo ves los identificadores.",
-    "filter": "Filtrar por relación con {name}",
-    "levels": {
-      "analogous": "Análoga",
-      "partial": "Parcialmente análoga",
-      "none": "Sin equivalente"
-    },
-    "row": "{name}: {level}",
-    "meaning": {
-      "analogous": "Lo que pide {name} en estas referencias es comparable. Comprueba igualmente los requisitos de esta medida.",
-      "partial": "{name} prepara una parte. Revisa qué exige esta medida que tus referencias no cubren.",
-      "none": "{name} no cubre esta medida. Trátala como trabajo nuevo, aunque haya referencias próximas."
-    },
-    "main": "principal",
-    "unrecorded": "Sin registrar",
-    "about": "Origen y límites",
-    "candidate": "Relación transcrita por Atesta a partir de la guía citada. Pendiente de revisión cualificada.",
-    "reviewed": "Relación transcrita por Atesta a partir de la guía citada y revisada por {name} el {date}.",
-    "source": "Fuente"
-  },
-  "signIn": {
-    "title": "Entra en Atesta",
-    "loading": "Cargando…",
-    "microsoft": "Continuar con Microsoft",
-    "google": "Continuar con Google",
-    "email": "Continuar con email y contraseña",
-    "same": "Usa siempre el mismo método: cada uno abre una cuenta distinta, aunque el email coincida.",
-    "refused": {
-      "cancelled": "Has cancelado el acceso. Elige cómo quieres entrar.",
-      "mfa_required": "Tu proveedor no ha confirmado un segundo factor, y Atesta lo exige. Actívalo en tu cuenta de Microsoft o Google y vuelve a intentarlo, o entra con email y contraseña.",
-      "email_unverified": "Tu proveedor no confirma que ese email sea tuyo. Pide a quien administra tu cuenta que verifique el dominio, o entra con email y contraseña.",
-      "work_account_required": "Las cuentas personales de Microsoft no sirven para entrar. Usa la de tu empresa, o entra con email y contraseña.",
-      "unavailable": "No hemos podido conectar con tu proveedor. Espera un momento y vuelve a intentarlo.",
-      "failed": "No hemos podido completar el acceso. Vuelve a intentarlo."
-    }
-  },
-  "import": {
-    "title": "Importar desde Excel",
-    "register": "Importar tu autoevaluación",
-    "suppliers": "Importar proveedores",
-    "intro": "Trae lo que ya tienes en Excel o CSV. Antes de guardar nada verás, fila a fila, qué se añade y qué cambia.",
-    "readOnly": "Tu papel en la organización no permite importar datos.",
-    "chooseTitle": "Elige el fichero",
-    "file": "Fichero de Excel o CSV",
-    "fileHelp": "Vale tu propia hoja: no hace falta copiarla a ningún formato. Hasta {size} y {rows, number} filas, en .xlsx o .csv. Atesta no guarda el fichero.",
-    "template": "Descargar la plantilla con lo que ya hay en Atesta",
-    "reading": "Leyendo el fichero…",
-    "understoodTitle": "Qué hemos entendido",
-    "understood": "Hoja «{sheet}», con los títulos en la fila {row}. Reconocemos {matched} de {total, plural, one {# columna} other {# columnas}}.",
-    "keyMissing": "No sabemos en qué columna está «{field}». Elígela y actualiza la vista previa.",
-    "adjust": "Ajustar la hoja y las columnas",
-    "sheet": "Hoja",
-    "headerRow": "Fila de los títulos",
-    "noColumn": "No está en el fichero",
-    "columnOption": "{letter}: {title}",
-    "untitled": "sin título, por ejemplo «{sample}»",
-    "unknownTitle": "Dinos qué significan estos valores",
-    "unknown": "«{value}» en {field} ({count, plural, one {# fila} other {# filas}})",
-    "chooseMeaning": "Elige un valor",
-    "ignore": "Dejar vacío",
-    "missingTitle": "Completa lo que no está en el fichero",
-    "missingHelp": "Se usará solo en las celdas vacías de las filas nuevas.",
-    "missing": "{field} (falta en {count, plural, one {# fila} other {# filas}})",
-    "given": "{field}",
-    "update": "Actualizar la vista previa",
-    "stale": "Has cambiado algo. Actualiza la vista previa antes de importar.",
-    "reviewTitle": "Revisa antes de importar",
-    "nothing": "No hay nada que importar en este fichero.",
-    "same": "{count, plural, one {# fila ya está igual en Atesta.} other {# filas ya están igual en Atesta.}}",
-    "skipped": "{count, plural, one {# fila no trae nada que importar.} other {# filas no traen nada que importar.}}",
-    "newTitle": "Nuevas",
-    "changeTitle": "Cambian algo que ya tienes",
-    "errorTitle": "No se pueden importar",
-    "newHelp": "Se añaden las que dejes marcadas.",
-    "changeHelp": "Marca solo las que quieras sustituir. Lo anterior queda en el historial.",
-    "errorHelp": "Responde arriba lo que Atesta no entiende, o corrígelas en tu fichero y vuelve a subirlo. Lo que ya hayas importado saldrá como igual.",
-    "all": "Marcar todas",
-    "include": "Importar la fila {row}: {title}",
-    "row": "Fila",
-    "item": "Elemento",
-    "detail": "Datos",
-    "problem": "Qué ocurre",
-    "added": "{field}: {after}",
-    "changed": "{field}: {before} → {after}",
-    "empty": "vacío",
-    "showAll": "{count, plural, other {Ver las # filas}}",
-    "submit": "{count, plural, =0 {Importar} one {Importar # fila} other {Importar # filas}}",
-    "importing": "Importando…",
-    "effect": "{added, plural, =0 {Ninguna nueva} one {# nueva} other {# nuevas}} y {changed, plural, =0 {ningún cambio} one {# cambio} other {# cambios}}.",
-    "doneTitle": "Importación terminada",
-    "done": "{added, plural, =0 {No se ha añadido ninguna fila} one {Se ha añadido # fila} other {Se han añadido # filas}} y {changed, plural, =0 {no ha cambiado ninguna} one {ha cambiado #} other {han cambiado #}}.",
-    "leftErrors": "{count, plural, one {Queda # fila con errores sin importar.} other {Quedan # filas con errores sin importar.}}",
-    "backRegister": "Ver la autoevaluación",
-    "backSuppliers": "Ver los proveedores",
-    "another": "Importar otro fichero",
-    "reload": "Volver a comprobar el fichero"
   }
 }
