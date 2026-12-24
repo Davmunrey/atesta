@@ -143,6 +143,7 @@
 /* Auditor dossier (auditor-dossier spec): readable on screen, clean on paper. */
 .dossier { display: grid; gap: 1.5rem; }
 .dossier-section { display: grid; gap: 0.75rem; }
+@media screen { .dossier .print-only { display: none; } }
 .dossier-section h2 { font-size: 1.25rem; font-weight: 600; }
 .dossier-section h3 { font-size: 1.0625rem; font-weight: 600; margin-top: 0.5rem; }
 .dossier-section h4 { font-weight: 600; }

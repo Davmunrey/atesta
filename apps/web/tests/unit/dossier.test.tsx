@@ -115,6 +115,14 @@ it("downloads what the page shows, in every format (#635)", async () => {
   expect((await downloaded("docx")).text).toContain("Mecanismo de autenticación");
 });
 
+it("keeps explanations behind the help button, and prints them (#647)", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  for (const name of ["Dossier para el auditor", "Resumen para dirección", "Evidencias por requisito"]) expect(await screen.findByRole("button", { name: `Ayuda: ${name}` })).toBeTruthy();
+  expect([...document.querySelectorAll(".print-only")].map((p) => p.textContent)).toEqual([expect.stringContaining("no es una puntuación"), expect.stringContaining("Para cada requisito")]);
+  expect(screen.getByText(/No es una certificación/).className).toBe("notice"); // never behind a button
+});
+
 it("keeps the official order and every measure, whatever its headings and controls (#635, #636)", async () => {
   const [first] = dossier.requirements;
   const item = { es: "Acta", en: "Minutes", ref: { guide: "Guía", edition: "2026-04", section: "1", page: 2 } };

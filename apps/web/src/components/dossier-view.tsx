@@ -6,6 +6,7 @@ import { type EvidenceGroup, evidenceGroups, useDossierDocument, useDossierText 
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { DownloadDocument } from "./download-document";
 import { ExpectedEvidence } from "./expected-evidence";
+import { SectionTitle } from "./section-title";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 
 type Requirement = Dossier["requirements"][number];
@@ -33,7 +34,7 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
   return <div className="dossier">
     <div className="dossier-toolbar">
       <PageHeader crumbs={[...crumbs, { label: d.framework_name, href: orgFramework(org.organization_id, frameworkKey) }, { label: t("title") }]}
-        title={t("title")} description={t("intro")}
+        title={t("title")} help={t("intro")}
         actions={<><button type="button" className="button-primary" onClick={() => window.print()}>{t("print")}</button>
           <DownloadDocument describe={() => describe(d, org.organization_name)} /></>} />
     </div>
@@ -80,8 +81,7 @@ function Summary({ d }: { d: Dossier }) {
   const { counts, review, corrective_actions, routines } = d.summary;
   const pending = text.pending(routines);
   return <section className="dossier-section" aria-labelledby={sectionId("summary")}>
-    <h2 id={sectionId("summary")}>{t("summary")}</h2>
-    <p className="text-sm text-muted">{t("summaryHelp")}</p>
+    <SectionTitle id={sectionId("summary")} title={t("summary")} help={t("summaryHelp")} />
     {counts ? <dl className="dossier-counts">{text.counts(counts).map(([label, n]) =>
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{format.number(n)}</dd></div>)}</dl> : <p>{t("noRequirements")}</p>}
     <h3>{t("review")}</h3>
@@ -118,8 +118,7 @@ function Applicability({ d, linked }: { d: Dossier; linked: Set<string> }) {
 function Evidence({ groups }: { groups: EvidenceGroup[] }) {
   const t = useTranslations("dossier");
   return <section className="dossier-section" aria-labelledby={sectionId("evidence")}>
-    <h2 id={sectionId("evidence")}>{t("evidence")}</h2>
-    <p className="text-sm text-muted">{t("evidenceHelp")}</p>
+    <SectionTitle id={sectionId("evidence")} title={t("evidence")} help={t("evidenceHelp")} />
     {groups.map((g) => <section key={g.id} className="dossier-group" aria-labelledby={g.id}>
       <h3 id={g.id}><span lang={g.lang}>{g.title}</span>{g.title === g.prefix ? null : <> <span className="requirement-code">{g.prefix}</span></>}</h3>
       {g.requirements.map((r) => <RequirementEvidence key={r.code} r={r} />)}

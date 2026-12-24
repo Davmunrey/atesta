@@ -32,6 +32,10 @@ them in a board pack, filter the measures or load them in another tool copies th
 - [ ] The file name says the document, the framework and the organization, and always ends with the date,
   or with the month for the report.
 - [ ] Dates fall on the same day in every format: the reader's, as on the page.
+- [ ] **Less text at first sight** (issue #647, `less-text.md`): on both pages the intro and the sections'
+  explanations open from the help button. The notice that this is not a certification, and
+  that the report's framework figures are today's, stay in view.
+  On paper and in the downloads the explanations are written out.
 
 ## Design notes
 

@@ -13,6 +13,7 @@ test("the monthly report reads well on a phone and a laptop, and prints clean", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización del informe");
   await page.getByRole("link", { name: "Informe mensual" }).first().click();
   await expect(page.getByRole("heading", { name: /^Hecho en / })).toBeVisible();
+  // A caveat about the figures, not an explanation: always in view (#647).
   await expect(page.getByText("Es el estado actual, no el del final del mes.")).toBeVisible();
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });

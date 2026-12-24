@@ -32,7 +32,7 @@ export function ReportView({ org, initialMonth }: { org: Membership; initialMont
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }];
   return <div className="dossier">
     <div className="dossier-toolbar">
-      <PageHeader crumbs={crumbs} title={t("title")} description={t("intro")}
+      <PageHeader crumbs={crumbs} title={t("title")} help={t("intro")}
         actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={!query.data}>{t("print")}</button>
           {query.data ? <DownloadDocument describe={() => describe(query.data, org.organization_name)} /> : null}</>} />
       <p className="routine-form"><span><label htmlFor={monthId}>{t("month")}</label>
