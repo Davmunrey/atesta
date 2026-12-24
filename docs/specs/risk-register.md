@@ -77,7 +77,8 @@ together.
   `compliance.risk_changed` and saves nothing.
 - An acceptance above the limit stands while the limit is no stricter than the one it was given under
   and the category is the same. Otherwise the risk needs a decision again, and so does an accepted
-  analysis.
+  analysis. Accepting names the limit on screen; if it changed, the API answers 409
+  `compliance.risk_limit_changed`.
 - An empty register shows one panel, the first risk to record. The analyses and the limit appear with
   the first risk or accepted analysis.
 - `risk_summary(session, org, on)` is exported for the management report.
@@ -89,6 +90,8 @@ together.
   statement.
 - A summary at a past date uses the date things were recorded, not the date a person says they
   happened.
+- The page of a risk analysis does not show the technology limit. Its acceptance counts as given under
+  the limit in force at that moment.
 
 ## Test plan
 

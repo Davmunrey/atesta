@@ -79,7 +79,7 @@ export function EvaluationForm({ orgId, risk, method, limit, admin, onDone }: {
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
     save.mutate({ ...before, residual_impact: after.impact, residual_likelihood: after.likelihood, treatment: treatment as RiskEvaluationInput["treatment"], rationale: text("rationale"),
-      accepted_by: treatment === "accept" ? text("accepted_by") : null, evaluated_on: on, review_on: text("review_on") }, { onSuccess: onDone });
+      accepted_by: treatment === "accept" ? text("accepted_by") : null, limit, evaluated_on: on, review_on: text("review_on") }, { onSuccess: onDone });
   }
   const judge = (legend: string, help: string, value: Judgement, set: (v: Judgement) => void, name: string, cap?: Judgement) => <fieldset aria-describedby={`${id}-${name}-help`}>
     <legend>{legend}</legend><p id={`${id}-${name}-help`} className="form-hint">{help}</p>

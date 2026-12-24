@@ -5728,6 +5728,17 @@
             "title": "Likelihood",
             "type": "string"
           },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
           "rationale": {
             "default": "",
             "title": "Rationale",

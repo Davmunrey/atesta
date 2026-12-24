@@ -5071,6 +5071,8 @@ export interface components {
             impact: string;
             /** Likelihood */
             likelihood: string;
+            /** Limit */
+            limit?: string | null;
             /**
              * Rationale
              * @default

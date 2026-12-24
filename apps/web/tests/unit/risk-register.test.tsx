@@ -138,7 +138,7 @@ it("evaluates: nothing is preselected, the table gives the level, and accepting 
   expect((screen.getByLabelText("Próxima revisión") as HTMLInputElement).max).toBe("2027-12-01");
   fill("Próxima revisión", "2027-06-01");
   press("Registrar valoración");
-  expect(await (await sent(requests)).json()).toEqual({ impact: "A", likelihood: "B", residual_impact: "A", residual_likelihood: "B", treatment: "accept", rationale: "Lo cubre el seguro",
+  expect(await (await sent(requests)).json()).toEqual({ impact: "A", likelihood: "B", residual_impact: "A", residual_likelihood: "B", treatment: "accept", limit: "B", rationale: "Lo cubre el seguro",
     accepted_by: "Marta Ruiz", evaluated_on: "2026-12-01", review_on: "2027-06-01" });
 });
 

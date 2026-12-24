@@ -10,6 +10,7 @@ import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
 import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, registerSummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
+import { isoToday } from "./supplier-form";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
  *  `clock` is the soonest running legal deadline, when one runs and nothing is overdue. */
@@ -18,7 +19,7 @@ export type RecordState = { needs: string[]; calm: string; clock?: string | null
 /** The one reading of each register, shared by its page and the home's Registros (console-unification spec). */
 export function useRecordStates() {
   const t = useTranslations("summary");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   const some = (...parts: (string | false)[]) => parts.filter((p): p is string => Boolean(p));
   return {
     policies: (list: Policy[]): RecordState => {

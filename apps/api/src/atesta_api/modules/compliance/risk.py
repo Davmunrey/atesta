@@ -396,12 +396,13 @@ def _out(
 
 def _read(session: Session, org: uuid.UUID, analysis: RiskAnalysis) -> AnalysisOut:
     ids = [analysis.id]
+    version = _version(session, org, analysis.id)  # first: a write in between then answers 409
     return _out(
         analysis,
         _assets(session, org, ids)[analysis.id],
         _threats(session, org, ids)[analysis.id],
         _superseded(session, org),
-        _version(session, org, analysis.id),
+        version,
     )
 
 

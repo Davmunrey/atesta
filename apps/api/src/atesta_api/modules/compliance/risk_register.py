@@ -145,6 +145,7 @@ class EvaluationIn(BaseModel):
     treatment: Treatment
     rationale: str = ""
     accepted_by: str | None = Field(default=None, max_length=200)
+    limit: str | None = None  # the one on screen: an acceptance is a decision about it
     evaluated_on: date
     review_on: date
 
@@ -418,16 +419,12 @@ def _newest(appetites: Sequence[RiskAppetite]) -> RiskAppetite | None:
 def _decided(
     appetites: Sequence[RiskAppetite], method: str, category: str, accepted_at: datetime
 ) -> bool:
-    """Whether an acceptance was given knowing a limit as strict as today's. One given before the
-    limit was set or lowered says nothing about it; one given under a stricter limit stands."""
+    """Whether an acceptance was given under a limit as strict as today's. One given before there
+    was a limit, or under a looser one, says nothing about it."""
     current = _limit(_newest(appetites), method, category)
-    for row in appetites:
-        limit = _limit(row, method, category)
-        if limit is None or current is None or _exceeds(method, limit, current):
-            return False
-        if accepted_at >= row.recorded_at:
-            return True
-    return False
+    given = next((a for a in appetites if a.recorded_at <= accepted_at), None)
+    limit = _limit(given, method, category)
+    return limit is not None and current is not None and not _exceeds(method, limit, current)
 
 
 def _exceeds(method: str, level: str, limit: str) -> bool:
@@ -867,6 +864,8 @@ def evaluate_risk(
             raise _error(403, "compliance.risk_acceptance_admin")
         level = method.tables().risk[body.residual_impact, body.residual_likelihood]
         limit = _limit(_newest(_appetites(session, org)), method.id, now.category)
+        if body.limit != limit:
+            raise _error(409, "compliance.risk_limit_changed")
         if limit is not None and _exceeds(method.id, level, limit) and not body.rationale:
             raise _error(422, "compliance.risk_acceptance_reason")
     session.add(
@@ -876,7 +875,7 @@ def evaluate_risk(
             method=method.id,
             recorded_by=member.user_id,
             recorded_at=func.clock_timestamp(),
-            **body.model_dump(),
+            **body.model_dump(exclude={"limit"}),
         )
     )
     session.flush()

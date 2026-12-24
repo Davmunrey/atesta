@@ -3,11 +3,12 @@
 import csv
 import io
 import uuid
-from datetime import date, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.api import due_items
+from atesta_api.modules.compliance.suppliers import MADRID
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -20,7 +21,7 @@ from .test_notify_events import in_org
 from .test_rbac import _add, _future
 from .test_risk_analysis import SAFE, Workspace
 
-TODAY = date.today()
+TODAY = datetime.now(MADRID).date()
 REVIEW = TODAY + timedelta(days=20)
 # Impact A at likelihood M is A (important); B at B is B (low). See the method's table.
 JUDGED: dict[str, Any] = {
@@ -63,7 +64,9 @@ class Register:
         return str(self.post("/risks", "ana", **body)["id"])
 
     def judge(self, risk: str, who: str = "owner", expect: int = 201, **over: Any) -> Any:
-        return self.post(f"/risks/{risk}/evaluations", who, expect, **{**JUDGED, **over})
+        limit = self.get(f"/risks/{risk}")["limit"]
+        body = {**JUDGED, "limit": limit, **over}
+        return self.post(f"/risks/{risk}/evaluations", who, expect, **body)
 
     def limit(self, **limits: str) -> Any:
         body = {"approver_name": "Consejo", "approved_on": TODAY.isoformat()}
@@ -190,6 +193,11 @@ def test_an_acceptance_stands_only_under_the_limit_it_was_given_with(register: R
     register.judge(risk, **accept)
     register.limit(financial="M")
     assert not pending()  # accepted under a stricter one
+    register.limit(legal="B")
+    register.limit(financial="M")
+    assert not pending()  # removed for a while and back to the same
+    stale = register.judge(risk, expect=409, **{**accept, "limit": "B"})
+    assert stale == "compliance.risk_limit_changed"
     found = register.get(f"/risks/{risk}")
     register.limit(financial="M", legal="M")
     moved = {"title": "x", "category": "legal", "version_id": found["version_id"]}
