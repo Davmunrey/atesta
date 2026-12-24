@@ -431,11 +431,20 @@
   },
   "invite": {
     "unavailable": "Invitation unavailable",
-    "title": "Join the organization",
+    "title": "Join {organization}",
     "signedInAs": "You are accepting the invitation as {email}.",
     "accept": "Accept invitation",
     "loading": "Loading…",
-    "missing": "This invitation link is not valid or was already used. Ask for a new invitation."
+    "missing": "This invitation link is not valid or was already used. Ask for a new invitation.",
+    "invitedBy": "Invited by",
+    "role": "Your role",
+    "until": "Access until",
+    "can": {
+      "owner": "You can do everything, including changing roles and removing people.",
+      "admin": "You can do everything except change roles.",
+      "member": "You can see the organization's work, assess the measures assigned to you and add evidence.",
+      "auditor": "You can only read and download the organization's work, until your access ends."
+    }
   },
   "notFound": {
     "title": "This page does not exist.",

@@ -431,11 +431,20 @@
   },
   "invite": {
     "unavailable": "Invitación no disponible",
-    "title": "Únete a la organización",
+    "title": "Únete a {organization}",
     "signedInAs": "Vas a aceptar la invitación como {email}.",
     "accept": "Aceptar invitación",
     "loading": "Cargando…",
-    "missing": "Este enlace de invitación no es válido o ya se ha usado. Pide una invitación nueva."
+    "missing": "Este enlace de invitación no es válido o ya se ha usado. Pide una invitación nueva.",
+    "invitedBy": "Te invita",
+    "role": "Tu rol",
+    "until": "Acceso hasta",
+    "can": {
+      "owner": "Puedes hacer todo, también cambiar roles y quitar a personas.",
+      "admin": "Puedes hacer todo, salvo cambiar roles.",
+      "member": "Puedes ver el trabajo de la organización, evaluar las medidas que te asignen y aportar evidencias.",
+      "auditor": "Solo puedes leer y descargar el trabajo de la organización, hasta que termine tu acceso."
+    }
   },
   "notFound": {
     "title": "Esta página no existe.",

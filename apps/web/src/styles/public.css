@@ -44,4 +44,9 @@
 
   .customer-logos ul { display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; }
   .customer-logos img { height: 2rem; width: auto; }
+  /* What an invitation offers, before accepting it (identity-auth spec, issue 622). */
+  .invite-offer { display: grid; gap: 1rem; margin: 0; padding: 1.25rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); max-width: 36rem; }
+  .invite-offer dt { font-size: 0.875rem; color: var(--color-muted); }
+  .invite-offer dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  .invite-offer dd span { font-weight: 400; }
 }

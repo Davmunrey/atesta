@@ -123,6 +123,14 @@ export function useRevokeInvitation(orgId: string) {
   });
 }
 
+/** What an invitation offers, before accepting it. The token stays in the body (identity-auth spec). */
+export function useInvitationPreview(token: string | null | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["invitation-preview"], enabled: enabled && Boolean(token), retry: false, gcTime: 0,
+    queryFn: () => unwrap(api.POST("/api/v1/invitations/preview", { body: { token: token! } })),
+  });
+}
+
 export function useAcceptInvitation() {
   const client = useQueryClient();
   return useMutation({

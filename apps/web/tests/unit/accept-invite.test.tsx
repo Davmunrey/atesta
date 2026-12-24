@@ -9,6 +9,8 @@ import { renderWithProviders, stubApi } from "./render";
 vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 const ME = { id: "u", email: "eva@example.com", email_verified: true, locale: "es", memberships: [] };
 const TOKEN = "secret-token-value-1234567890";
+const PREVIEW = "POST /api/v1/invitations/preview";
+const OFFER = { organization_name: "Acme Demo", invited_by: "Ana Prueba", role: "auditor", access_expires_on: "2027-02-28" };
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -30,13 +32,13 @@ it("a signed-out visitor keeps the token and signs in, coming back to /invite", 
 
 it("accepting posts the token in the body, then forgets it and opens the org", async () => {
   const requests = stubApi({
-    "GET /api/v1/me": [200, ME],
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
     "POST /api/v1/invitations/accept": [200, { organization_id: "org-9", role: "member" }],
   });
   renderWithProviders(<AcceptInvite />);
   fireEvent.click(await screen.findByRole("button", { name: "Aceptar invitación" }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/org?org=org-9"));
-  const post = requests.find((r) => r.method === "POST")!;
+  const post = requests.find((r) => r.url.endsWith("/accept"))!;
   expect(new URL(post.url).search).toBe("");
   expect(await post.json()).toEqual({ token: TOKEN });
   expect(sessionStorage.getItem(INVITE_KEY)).toBeNull();
@@ -44,7 +46,7 @@ it("accepting posts the token in the body, then forgets it and opens the org", a
 
 it("a wrong account keeps the token so another sign-in can use it", async () => {
   stubApi({
-    "GET /api/v1/me": [200, ME],
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
     "POST /api/v1/invitations/accept": [403, { detail: { code: "identity.email_mismatch" } }],
   });
   renderWithProviders(<AcceptInvite />);
@@ -55,7 +57,7 @@ it("a wrong account keeps the token so another sign-in can use it", async () => 
 
 it("a dead invitation is forgotten", async () => {
   stubApi({
-    "GET /api/v1/me": [200, ME],
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER],
     "POST /api/v1/invitations/accept": [410, { detail: { code: "identity.invitation_invalid" } }],
   });
   renderWithProviders(<AcceptInvite />);
@@ -69,4 +71,40 @@ it("without a token it says so", async () => {
   stubApi({ "GET /api/v1/me": [200, ME] });
   renderWithProviders(<AcceptInvite />);
   expect((await screen.findByRole("alert")).textContent).toMatch(/no es válido/);
+});
+
+it("says who invites, to what and until when before accepting (#622)", async () => {
+  const requests = stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER] });
+  renderWithProviders(<AcceptInvite />);
+  expect(await screen.findByRole("heading", { name: "Únete a Acme Demo" })).toBeTruthy();
+  expect(screen.getByText("Ana Prueba")).toBeTruthy();
+  expect(screen.getByText("Auditor externo")).toBeTruthy();
+  expect(screen.getByText(/Solo puedes leer/)).toBeTruthy();
+  expect(screen.getByText("28 de febrero de 2027")).toBeTruthy();
+  const read = requests.find((r) => r.url.endsWith("/preview"))!;
+  expect(new URL(read.url).search).toBe("");
+  expect(await read.json()).toEqual({ token: TOKEN });
+});
+
+it("offers nothing to accept when the invitation is not for this account, and keeps the token (#622)", async () => {
+  stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [403, { detail: { code: "identity.email_mismatch" } }] });
+  renderWithProviders(<AcceptInvite />);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/otro correo/);
+  expect(screen.queryByRole("button", { name: "Aceptar invitación" })).toBeNull();
+  expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
+});
+
+it("a failure of the server says nothing about the link: the person can try again (#622)", async () => {
+  stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [[502, {}], [200, OFFER]] });
+  renderWithProviders(<AcceptInvite />);
+  fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+  expect(await screen.findByRole("button", { name: "Aceptar invitación" })).toBeTruthy();
+  expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
+});
+
+it("forgets an invitation that is spent before accepting (#622)", async () => {
+  stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [410, { detail: { code: "identity.invitation_invalid" } }] });
+  renderWithProviders(<AcceptInvite />);
+  await screen.findByRole("alert");
+  await vi.waitFor(() => expect(sessionStorage.getItem(INVITE_KEY)).toBeNull());
 });

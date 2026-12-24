@@ -75,6 +75,7 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   await guestPage.getByRole("button", { name: "Aceptar invitación" }).click();
   // The role is no longer repeated under the heading (workspace-ux spec); the guest lands in the
   // organization, and a member sees no invitations section.
+  await guestPage.waitForURL("**/app/org**"); // the invitation page also names the organization
   await expect(guestPage.getByRole("heading", { name: org })).toBeVisible();
   await expect(guestPage.getByRole("link", { name: "Invitaciones", exact: true })).toHaveCount(0);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBeNull();

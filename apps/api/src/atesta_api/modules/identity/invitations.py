@@ -35,6 +35,7 @@ from atesta_api.modules.identity.models import Invitation, Membership, Role, Use
 from atesta_api.modules.identity.standing import is_suspended
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.tenancy import Organization
 
 TTL = timedelta(days=7)
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
@@ -207,17 +208,15 @@ def revoke_invitation(
     return Response(status_code=204)
 
 
-@accept_router.post("/invitations/accept")
-def accept_invitation(
-    body: AcceptIn,
-    caller: CurrentCaller,
-    session: DbSession,
-    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
-) -> Accepted:
+def _open_invitation(
+    token: str, caller: CurrentCaller, session: DbSession, provider: IdentityProvider
+) -> tuple[Invitation, User]:
+    """The invitation this person may accept now, and who sent it; the organization's context is
+    entered. Reading and accepting pass the same checks, so a link tells nobody else anything."""
     if not caller.profile_refreshed:  # decide on Cognito's current email, never a stale cache
         refresh_profile(session, provider, caller.sub, caller.access_token)
     user = session.execute(select(User).where(User.id == caller.user_id)).scalar_one()
-    digest = token_hash(body.token)
+    digest = token_hash(token)
     enter_invitation_context(session, digest)
     invitation = session.execute(
         select(Invitation).where(Invitation.token_sha256 == digest)
@@ -251,6 +250,47 @@ def accept_invitation(
     inviter = roles.get(invitation.invited_by)
     if inviter is None or RANK[Role(inviter)] < max(RANK[role], RANK[Role.ADMIN]):
         raise error(410, "identity.invitation_invalid")  # inviter removed or demoted
+    sender = session.execute(select(User).where(User.id == invitation.invited_by)).scalar_one()
+    return invitation, sender
+
+
+class Preview(BaseModel):
+    organization_name: str
+    invited_by: str  # the inviter's name, or their email when they have not set one
+    role: Role
+    access_expires_on: date | None
+
+
+@accept_router.post("/invitations/preview")
+def preview_invitation(
+    body: AcceptIn,
+    caller: CurrentCaller,
+    session: DbSession,
+    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
+) -> Preview:
+    """What the person is about to accept (issue 622). It changes nothing."""
+    invitation, sender = _open_invitation(body.token, caller, session, provider)
+    organization = session.execute(
+        select(Organization.name).where(Organization.id == invitation.organization_id)
+    ).scalar_one()
+    return Preview(
+        organization_name=organization,
+        invited_by=sender.display_name or sender.email,
+        role=Role(invitation.role),
+        access_expires_on=invitation.access_expires_on,
+    )
+
+
+@accept_router.post("/invitations/accept")
+def accept_invitation(
+    body: AcceptIn,
+    caller: CurrentCaller,
+    session: DbSession,
+    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
+) -> Accepted:
+    invitation, _ = _open_invitation(body.token, caller, session, provider)
+    org_id, role = invitation.organization_id, Role(invitation.role)
+    digest = token_hash(body.token)
     claimed = session.execute(
         update(Invitation)
         .where(

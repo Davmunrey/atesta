@@ -209,3 +209,51 @@ def test_every_action_writes_one_event_with_its_actor_and_target(
         "membership.removed": [(adm, guest_id)],
     }
     uuid.UUID(org)  # targets are ids, not emails or tokens
+
+
+def preview(client: TestClient, by: str, token: str) -> tuple[int, dict[str, object]]:
+    response = client.post("/api/v1/invitations/preview", json={"token": token}, headers=auth(by))
+    return response.status_code, response.json()
+
+
+def test_the_invited_person_sees_who_invites_before_accepting(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    guest = new_sub()
+    created = invite(client, org, subs["owner"], f"{guest}@example.com")
+    token = token_of(created["accept_link"])
+    status, body = preview(client, guest, token)
+    with superuser.connect() as conn:
+        name = conn.execute(
+            text("SELECT name FROM organizations WHERE id = :o"), {"o": org}
+        ).scalar_one()
+    assert status == 200
+    assert body == {
+        "organization_name": name,
+        "invited_by": f"{subs['owner']}@example.com",
+        "role": "member",
+        "access_expires_on": None,
+    }
+    assert outcomes(superuser, created["id"]) == (False, False)  # reading decides nothing
+    assert accept(client, guest, token) == (200, "member")
+
+
+def test_nobody_else_learns_the_organization_from_a_link(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    guest, stranger = new_sub(), new_sub()
+    created = invite(client, org, subs["owner"], f"{guest}@example.com")
+    token = token_of(created["accept_link"])
+    assert preview(client, stranger, token) == (
+        403,
+        {"detail": {"code": "identity.email_mismatch"}},
+    )
+    assert client.post("/api/v1/invitations/preview", json={"token": token}).status_code == 401
+    leaky = client.post(
+        f"/api/v1/invitations/preview?token={token}", json={"token": token}, headers=auth(guest)
+    )
+    assert (leaky.status_code, leaky.json()["detail"]["code"]) == (400, "identity.token_in_query")
+    assert revoke(client, org, subs["owner"], created["id"]) == 204
+    assert preview(client, guest, token)[0] == 410
