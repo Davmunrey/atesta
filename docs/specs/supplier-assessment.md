@@ -1,7 +1,7 @@
 # Spec: supplier assessments
 
 - Issue: #601. Builds on `supplier-register.md` and `recorded-routines.md`.
-- ADR: ADR-012 amendment 13 (proposed): one named read policy for the supplier's link.
+- ADR: ADR-012 amendment 13 (accepted 2026-12-24): one named read policy for the supplier's link.
 - Status: built (2026-12-24)
 
 ## Problem

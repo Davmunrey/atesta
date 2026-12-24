@@ -324,9 +324,11 @@ amendment be written as accepted.
   all organizations; the outbox holds only what the operator itself queued, and the operator
   cannot read even that.
 
-## Amendment 13 (proposed 2026-12-24, supplier-assessment spec, issue 601)
+## Amendment 13 (accepted by the owner 2026-12-24, supplier-assessment spec, issue 601)
 
-Status: proposed. The owner decides.
+Status: accepted. The coordinator asked the owner whether to accept four security rules, one of
+them the questionnaire answered through a link, and the owner answered "Si" on 2026-12-24. The
+coordinator relayed that answer to the session that built it.
 
 - **New named read policy:** `supplier_assessments` gets `assessment_token_read`, `FOR SELECT` on
   `token_sha256 = app_setting_text('app.assessment_token_sha256')`. It works like
