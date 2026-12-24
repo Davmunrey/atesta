@@ -1,6 +1,7 @@
 # Dashboard and framework readiness
 
-Observed on 2026-11-24 at `main` `101560bc60db3b27434dae85232d48bb6d5a919a`.
+Observed on 2026-12-24 at `main` `bc4f9649f739d9017821d97c43fb94fd2b05efc6`, plus the changes of
+the pull request that last edited this file.
 
 This is an inventory of what the repository implements. It is not an assessment of any
 customer, and merged code is not a deployed service: nothing runs in AWS yet
@@ -20,27 +21,31 @@ Verified on the local stack (fake Cognito, local Postgres, fixture scans). "Spec
 | ENS scope, self-assessment per measure, reviewer analysis, statement of applicability export | `requirement-register.md`, `test_requirement_register.py` | The organization records its own assessment. Atesta proposes applicability from the BOE tables; a person decides |
 | Framework detail: measure text, selection rules, expected evidence, guides, technical observations | `framework-detail.md`, `test_framework_detail.py` | A technical observation never makes a measure pass: every ENS measure keeps a manual control |
 | Evidence statements with optional HTTPS links, per common control | `control-evidence-statements.md`, `test_evidence.py`, `test_control_workspace.py` | A statement is a declaration. Atesta does not fetch or verify the link |
-| Evidence files: upload beside a control, and download after an integrity check | `evidence-file-uploads.md`, `test_evidence_files.py`, `apps/api/tests/test_evidence_store.py`, `apps/web/tests/unit/evidence-upload.test.tsx` | Files are not scanned for malware (#401). The S3 store has not run against AWS |
+| Evidence files: upload beside a control, and download after an integrity check | `evidence-file-uploads.md`, `test_evidence_files.py`, `apps/api/tests/test_evidence_store.py`, `apps/web/tests/unit/evidence-upload.test.tsx` | The S3 store has not run against AWS |
+| Malware scanning of evidence files: a file is served only once GuardDuty reports it clean | `evidence-malware-scanning.md`, `test_evidence_malware.py`, `test_file_scan_job.py`, `apps/api/tests/test_malware_events.py` | GuardDuty runs only in AWS, so no file has been scanned yet. The local store marks files as not scanned |
 | Manual control review that cites its evidence | `manual-control-review.md`, `test_control_reviews.py` | A person approves; the AI and the scanner never do (ADR-005) |
 | Recorded routines: access reviews, policies, training acknowledgements, incident register with reporting deadlines | `recorded-routines.md`, `test_routines.py`, `test_routines_b.py` | Deadlines are computed from what the organization recorded |
 | Auditor dossier and monthly management report | `auditor-dossier.md`, `management-report.md`, `test_dossier.py`, `test_report.py` | Printed from recorded rows; no conformity statement |
-| Portfolio for people in several organizations | `consultancy-portfolio.md`, `test_portfolio.py`, `apps/web/tests/e2e/portfolio.spec.ts` | One request; the API reads each organization in its own context, at most 250 per request (ADR-012 amendment 10, proposed) |
+| Portfolio for people in several organizations | `consultancy-portfolio.md`, `test_portfolio.py`, `apps/web/tests/e2e/portfolio.spec.ts` | One request; the API reads each organization in its own context, at most 250 per request (ADR-012 amendment 10) |
 | Activity log, assignments, "Mi trabajo" | `insights.md`, `rbac.md`, `test_audit.py`, `test_rbac.py` | Audit events are append-only |
 | API keys with scopes, a rate limit and a usage log | `api-keys-v2.md`, `test_api_keys_v2.py`, `test_key_reads.py`, `test_key_writes.py` | A key reaches only its own organization |
 | Evidence ingestion API and ready-made scripts | `evidence-ingestion-api.md`, `test_ingestion.py` | Statements only; a link that is a credential is refused |
-| MCP server for AI agents, local | `mcp-server.md`, `mcp-oauth.md`, `test_mcp_contract.py`, `test_agent_grants.py`, `apps/mcp/` | The hosted server is not available. OAuth for it is built and off, with no console screen yet (ADR-016 amendment 1, proposed). An agent proposes; a person confirms (`test_proposals.py`) |
-| Email notices, daily digest, weekly summary, one-click unsubscribe | `notifications.md`, `test_notifications.py`, `test_notify_daily.py`, `test_notify_events.py` | Mail is written to a local directory (`FileMailer`). No sender for SES exists yet |
-| Plans enforced per framework | `billing-entitlements.md`, `test_billing.py`, `catalog/plans.yaml` | No payment provider. An operator sets the plan; prices are not in this repository |
-| Data export, organization closure, erasure after 30 days | `organization-closure.md`, `test_org_closure.py` | Erasure is an operator command, run as `atesta_owner` |
+| MCP server for AI agents, local | `mcp-server.md`, `mcp-oauth.md`, `test_mcp_contract.py`, `test_agent_grants.py`, `apps/mcp/` | The hosted server is not available. OAuth for it is built and off, with no console screen yet (ADR-016 amendment 1, #459). An agent proposes; a person confirms (`test_proposals.py`) |
+| Email notices, daily digest, weekly summary, one-click unsubscribe | `notifications.md`, `test_notifications.py`, `test_notify_daily.py`, `test_notify_events.py`, `apps/api/tests/test_notification_mail.py` | Locally, mail is written to a directory. The SES sender (#223) is built and has never sent: it needs the domain and AWS |
+| Plans enforced per framework | `billing-entitlements.md`, `test_billing.py`, `catalog/plans.yaml` | No payment provider. The operator portal sets the plan; prices are not in this repository |
+| Data export, organization closure, erasure after 30 days | `organization-closure.md`, `test_org_closure.py` | Erasure is requested and approved in the operator portal; a scheduled runner executes it as `atesta_owner` |
+| Operator portal for the Atesta team: organizations, plans, billing details, suspension, closure, erasure, staff and the operations log | `operator-portal.md`, `apps/operator/tests/test_organizations.py`, `apps/operator/tests/test_actions.py`, `apps/operator-web/tests/e2e/organizations.spec.ts` | Organization metadata only, never content (ADR-017). Run only against the local staff pool |
 | Microsoft 365 connection: sign-in, admin consent, read-only verification, activation | `scanner-connectors.md`, `web-connections.md`, `test_m365_onboarding.py`, `test_m365_activation.py`, `test_connection_verification.py` | Not run against a customer tenant. The live golden test is Gate B in `ROADMAP.md` |
-| Scans: queue, one container per scan, ingestion, scoring snapshots | `scanner-connectors.md`, `test_scan_jobs.py`, `test_scan_ingest.py`, `test_scan_scoring.py` | Only the fixture and local Docker runners exist (`apps/worker/src/atesta_worker/scans.py`). No Fargate runner |
+| Google Workspace connection: scopes to authorize, super admin, verification with hourly retries | `web-connections.md`, `test_google_onboarding.py`, `apps/web/tests/unit/connections-view.test.tsx` | Atesta creates each customer's service accounts with a script (`docs/runbooks/google-workspace.md`). Not run against a real domain |
+| Scans: queue, one container per scan, ingestion, scoring snapshots | `scanner-connectors.md`, `test_scan_jobs.py`, `test_scan_ingest.py`, `test_scan_scoring.py`, `apps/api/tests/test_aws_scan_runner.py` | The Fargate runner, per-customer scan roles and egress allowlist are built (#444, #453, #454) and have never run in AWS |
 | Assistant that answers from the catalog with citations | `assistant.md`, `apps/web/tests/e2e/assistant.spec.ts` | It uses no AI model. The AI module is empty (`apps/api/src/atesta_api/modules/ai/api.py`) |
 | Public site: landing, product, ENS, security, consultancies, API and MCP docs, legal pages | `landing-legal.md`, `public-api-docs.md`, `apps/web/tests/e2e/public-pages.spec.ts` | Legal pages are drafts until a lawyer reviews them; `pnpm check-legal` gates release |
 | Spanish and English everywhere | `i18n-complete.md`, `apps/web/tests/unit/i18n.test.tsx`, `apps/api/tests/test_api_messages.py` | Official text published only in Spanish stays in Spanish |
 
 ## Framework packs
 
-Counted from `catalog/frameworks/` on the commit above. Every pack is `status: draft` with
+Counted from `catalog/frameworks/`; `apps/api/tests/test_readiness_inventory.py` fails when a count
+below differs. Every pack is `status: draft` with
 `assessment_enabled: false`; the catalog schema accepts nothing else today
 (`apps/api/src/atesta_api/modules/compliance/catalog_schema.py`). A mapping counts as reviewed
 when it names its reviewer.
@@ -57,8 +62,8 @@ when it names its reviewer.
 | ISO/IEC 27001:2022 | `2022-amd1-2024.template1` | 0: template, no ISO text stored | 0 | Licensed content or identifiers with Atesta's own guides |
 | SOC 2 | `2017-tsc-2022.template1` | 0: template, no AICPA text stored | 0 | Licensed criteria |
 
-- **Common controls:** 44 in `catalog/controls/`: 20 documentary (`manual: true`) and 24 technical,
-  23 of them with a pinned scanner check. Controls are shared across packs (ADR-011).
+- **Common controls:** 43 in `catalog/controls/`: 20 documentary (`manual: true`) and 23 technical, 23
+  of them with a pinned scanner check. Controls are shared across packs (ADR-011).
 - **Sources:** each pack with requirements has a `SOURCES.md` and a `coverage.yaml` ledger of its
   official source. The ENS hashes can be recomputed from `source_records.json`
   (`apps/api/tests/test_ens_boe.py`).
@@ -67,16 +72,13 @@ when it names its reviewer.
 ## Not built, or built and not released
 
 - **Hosted environment.** OpenTofu for dev and prod exists in `infra/` and is not applied. The
-  owner postponed AWS until after the go/no-go of 2026-12-18 (`hosted-environment.md`).
+  owner postponed AWS until after the go/no-go of 2026-12-18 (`hosted-environment.md`), and no
+  later decision is recorded.
   `docs/runbooks/deploy.md` is the path from no account to a running environment.
-- **Malware scanning of evidence files.** Uploaded files are stored and verified by hash, not
-  scanned (#401).
 - **Live tenant collection.** No customer or test tenant has been scanned end to end (Gate B).
-  Google Workspace: the API prepares and verifies the connection and the scanner has its
-  read-only verifier (#390, #398); the Connections page connects Microsoft 365 only (#365), so
-  a customer cannot start it from the app.
-- **Operator portal.** Decided (ADR-017, `operator-portal.md`) and not built.
-- **Payments.** No payment provider is integrated.
+  The live goldens for Prowler 5.52.0 are open (#300).
+- **Email in production.** The SES sender has never sent (#223).
+- **Payments.** None, by decision: customers are invoiced outside the app (ADR-009 amendment 3).
 - **AI.** No generative model is called anywhere. ADR-010 sets the rules for when one is.
 - **Device agent.** Designed (`device-agent.md`, ADR-014) and not built.
 - **Released packs.** None. A pack is released by the owner after qualified review
