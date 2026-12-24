@@ -75,6 +75,9 @@ together.
 - Writes to one risk hold an advisory lock, so versions and evaluations are ordered. A change names
   the version its form was opened on; if someone saved another since, it answers 409
   `compliance.risk_changed` and saves nothing.
+- An acceptance above the limit stands while the limit is no stricter than the one it was given under
+  and the category is the same. Otherwise the risk needs a decision again, and so does an accepted
+  analysis.
 - An empty register shows one panel, the first risk to record. The analyses and the limit appear with
   the first risk or accepted analysis.
 - `risk_summary(session, org, on)` is exported for the management report.

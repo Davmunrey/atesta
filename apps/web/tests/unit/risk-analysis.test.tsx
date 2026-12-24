@@ -20,16 +20,16 @@ const method = {
   controls: [{ key: "ctl.x", title_es: "Copias de prueba", title_en: "Test backups" }],
 };
 const threat = {
-  asset_id: "srv", threat: "A.1", likelihood: "A", degradation: { D: "100" }, safeguards: "", control_keys: [], residual_likelihood: null, residual_degradation: null,
+  asset_id: "srv", revision: 4, threat: "A.1", likelihood: "A", degradation: { D: "100" }, safeguards: "", control_keys: [], residual_likelihood: null, residual_degradation: null,
   treatment: null, action: "", responsible: "", due_on: null, recorded_at: "2026-12-01T00:00:00Z", potential: { risk: "A", dimensions: { D: { impact: "A", risk: "A" } } }, residual: null, complete: false,
 };
 const done = { ...threat, residual_likelihood: "B", residual_degradation: { D: "1" }, residual: { risk: "B", dimensions: {} }, treatment: "mitigate", action: "Duplicar", responsible: "Ana", complete: true };
 const summary = { id: "r1", title: "ERP 2026", scope: "Sede", method: "synthetic", method_name: "Método sintético", copied_from: null, superseded: false, created_at: "2026-12-01T00:00:00Z", acceptance: null, assets: 2, threats: 1, incomplete: 1, residual: {} };
 const analysis = {
-  ...summary, threat_rows: [threat],
+  ...summary, version: 9, threat_rows: [threat],
   asset_rows: [
-    { asset_id: "web", name: "Portal", asset_type: "S", owner: "Ana", values: { D: "A" }, accumulated: { D: "A" }, depends_on: ["srv"] },
-    { asset_id: "srv", name: "Servidor", asset_type: "HW", owner: "", values: {}, accumulated: { D: "A" }, depends_on: [] },
+    { asset_id: "web", revision: 1, name: "Portal", asset_type: "S", owner: "Ana", values: { D: "A" }, accumulated: { D: "A" }, depends_on: ["srv"] },
+    { asset_id: "srv", revision: 1, name: "Servidor", asset_type: "HW", owner: "", values: {}, accumulated: { D: "A" }, depends_on: [] },
   ],
 };
 const post = (requests: Request[]) => vi.waitFor(() => { const r = requests.find((q) => q.method === "POST"); if (!r) throw new Error("no post"); return r; });
@@ -64,7 +64,7 @@ it("records an asset with the values and dependencies a person chooses", async (
   fireEvent.change(screen.getByLabelText("Confidencialidad"), { target: { value: "A" } });
   fireEvent.click(screen.getByLabelText("Servidor"));
   fireEvent.submit(screen.getByRole("form", { name: "Añadir activo" }));
-  expect(await (await post(requests)).clone().json()).toEqual({ asset_id: null, name: "Correo", asset_type: "S", owner: "", values: { C: "A" }, depends_on: ["srv"] });
+  expect(await (await post(requests)).clone().json()).toEqual({ asset_id: null, revision: null, name: "Correo", asset_type: "S", owner: "", values: { C: "A" }, depends_on: ["srv"] });
 });
 
 it("preselects no level, and groups the threats usual for the asset", async () => {
@@ -99,7 +99,7 @@ it("asks for the whole residual assessment once it starts, and for an action", a
   expect(action.required).toBe(true);
   fireEvent.change(action, { target: { value: "Duplicar" } });
   fireEvent.submit(screen.getByRole("form", { name: "Valorar A.1" }));
-  expect(await (await post(requests)).clone().json()).toMatchObject({ residual_likelihood: "B", residual_degradation: { D: "1" }, treatment: "mitigate", action: "Duplicar" });
+  expect(await (await post(requests)).clone().json()).toMatchObject({ revision: 4, residual_likelihood: "B", residual_degradation: { D: "1" }, treatment: "mitigate", action: "Duplicar" });
 });
 
 it("removes an asset only after confirming", async () => {
@@ -116,7 +116,7 @@ it("records who accepts the residual risk", async () => {
   expect(screen.getByText("Leve: 1")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Próxima revisión"), { target: { value: "2027-12-01" } });
   fireEvent.submit(screen.getByRole("button", { name: "Registrar aceptación" }).closest("form")!);
-  expect(await (await post(requests)).clone().json()).toMatchObject({ approver_name: "Marta Ruiz", review_on: "2027-12-01" });
+  expect(await (await post(requests)).clone().json()).toMatchObject({ version: 9, approver_name: "Marta Ruiz", review_on: "2027-12-01" });
 });
 
 it("offers no change to an auditor, nor once accepted", async () => {

@@ -63,6 +63,7 @@
   "compliance.risk_acceptance_admin",
   "compliance.risk_acceptance_reason",
   "compliance.risk_analysis_approved",
+  "compliance.risk_analysis_changed",
   "compliance.risk_analysis_not_found",
   "compliance.risk_asset_not_found",
   "compliance.risk_changed",

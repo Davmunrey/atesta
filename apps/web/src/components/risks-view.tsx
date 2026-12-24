@@ -106,7 +106,7 @@ export function RiskStatus({ risk }: { risk: RiskSummary }) {
   if (risk.status === "closed") return <Badge state="riskClosed">{t("closed")}</Badge>;
   if (!risk.evaluation) return <Badge state="riskUnevaluated">{t("unevaluated")}</Badge>;
   if (risk.review_overdue) return <Badge state="riskReviewOverdue">{t("reviewOverdue", { date: day(risk.evaluation.review_on) })}</Badge>;
-  if (risk.above_appetite) return risk.evaluation.treatment === "accept" ? <Badge state="riskAcceptedAbove">{t("acceptedAbove")}</Badge> : <Badge state="riskAboveLimit">{t("above")}</Badge>;
+  if (risk.above_appetite) return risk.needs_decision ? <Badge state="riskAboveLimit">{t("above")}</Badge> : <Badge state="riskAcceptedAbove">{t("acceptedAbove")}</Badge>;
   return risk.above_appetite === null ? <Badge state="riskNoLimit">{t("noLimit")}</Badge> : <Badge state="riskWithinLimit">{t("within")}</Badge>;
 }
 
@@ -155,6 +155,7 @@ function Analyses({ orgId, register, method }: Section) {
           <td data-label={t("threats")}>{method.risks.toReversed().filter((r) => a.residual[r.key]).map((r) => t("level", { level: term(method.risks, r.key), count: a.residual[r.key]! })).join(" · ") || "—"}
             {a.above_appetite ? <span className="block text-sm text-muted">{t("above", { count: a.above_appetite })}</span> : null}</td>
           <td data-label={t("state")}>{a.review_overdue ? <Badge state="riskReviewOverdue">{states("reviewOverdue", { date })}</Badge>
+            : a.needs_decision ? <Badge state="riskAboveLimit">{states("above")}</Badge>
             : a.above_appetite ? <Badge state="riskAcceptedAbove">{states("acceptedAbove")}</Badge> : <Badge state="riskAccepted">{t("accepted", { date })}</Badge>}</td>
         </tr>;
       })}</tbody>

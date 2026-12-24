@@ -256,6 +256,7 @@
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
       "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
       "risk_analysis_not_found": "Este análisis de riesgos no existe.",
+      "risk_analysis_changed": "Alguien ha cambiado este análisis mientras lo tenías abierto, y no se ha guardado nada. Revisa los datos nuevos y vuelve a intentarlo.",
       "risk_analysis_approved": "El riesgo residual ya está aceptado y el análisis no admite cambios. Crea uno nuevo a partir de este.",
       "risk_asset_not_found": "Este activo ya no está en el análisis. Recarga la página.",
       "risk_threat_not_found": "Esta amenaza ya no está en el análisis. Recarga la página.",

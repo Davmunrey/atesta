@@ -84,12 +84,13 @@ export function riskSummary(analyses: Pick<RiskAnalysisSummary, "acceptance" | "
   };
 }
 
-/** Open risks and accepted analyses. `above` leaves out the risks someone accepted over the limit. */
+/** Open risks and accepted analyses. `above` counts what is over the limit with nobody
+ *  having accepted that under it. */
 export function registerSummary({ risks, analyses }: Pick<RiskRegister, "risks" | "analyses">) {
   const open = risks.filter((r) => r.status === "open");
   return {
     unevaluated: open.filter((r) => !r.evaluation).length,
-    above: open.filter((r) => r.above_appetite && r.evaluation?.treatment !== "accept").length,
+    above: open.filter((r) => r.needs_decision).length + analyses.filter((a) => a.needs_decision).length,
     overdue: open.filter((r) => r.review_overdue).length + analyses.filter((a) => a.review_overdue).length,
   };
 }

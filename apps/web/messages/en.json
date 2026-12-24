@@ -256,6 +256,7 @@
       "incidents_unrated": "Some incidents of that year have no class and impact. Complete them before you download the file.",
       "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file.",
       "risk_analysis_not_found": "This risk analysis does not exist.",
+      "risk_analysis_changed": "Someone changed this analysis while you had it open, and nothing was saved. Check the new data and try again.",
       "risk_analysis_approved": "The residual risk is already accepted and the analysis cannot change. Create a new one from it.",
       "risk_asset_not_found": "This asset is no longer in the analysis. Reload the page.",
       "risk_threat_not_found": "This threat is no longer in the analysis. Reload the page.",

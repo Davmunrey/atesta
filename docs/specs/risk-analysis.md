@@ -59,6 +59,10 @@ lives elsewhere, and nobody is told when it must be reviewed.
 - Tables: `risk_analyses` (updated once, to accept), `risk_asset_revisions` and
   `risk_threat_revisions` (append-only). Writes lock the analysis row, so revisions are ordered and
   nothing is written after the acceptance.
+- A change to an asset or a threat names the revision its form was opened on, and an acceptance names
+  the version of the analysis on screen. If someone changed it since, the API answers 409
+  `compliance.risk_analysis_changed` and saves nothing.
+- An accepted analysis replaces every one it was copied from, also through drafts in between.
 
 ## Limits
 

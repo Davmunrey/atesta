@@ -3055,6 +3055,8 @@ export interface components {
              * Format: date
              */
             review_on: string;
+            /** Version */
+            version: number;
         };
         /** AcceptanceOut */
         AcceptanceOut: {
@@ -3328,6 +3330,8 @@ export interface components {
             id: string;
             /** Method Name */
             method_name: string;
+            /** Needs Decision */
+            needs_decision: boolean;
             /** Residual */
             residual: {
                 [key: string]: number;
@@ -3383,6 +3387,8 @@ export interface components {
             threats: number;
             /** Title */
             title: string;
+            /** Version */
+            version: number;
         };
         /** AnalysisSummary */
         AnalysisSummary: {
@@ -3671,6 +3677,8 @@ export interface components {
              * @default
              */
             owner: string;
+            /** Revision */
+            revision?: number | null;
             /** Values */
             values?: {
                 [key: string]: string;
@@ -3695,6 +3703,8 @@ export interface components {
             name: string;
             /** Owner */
             owner: string;
+            /** Revision */
+            revision: number;
             /** Values */
             values: {
                 [key: string]: string;
@@ -7155,6 +7165,8 @@ export interface components {
             id: string;
             /** Limit */
             limit: string | null;
+            /** Needs Decision */
+            needs_decision: boolean;
             /** Open Actions */
             open_actions: number;
             /** Owner User Id */
@@ -7226,6 +7238,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Needs Decision */
+            needs_decision: boolean;
             /** Open Actions */
             open_actions: number;
             /** Owner User Id */
@@ -8013,6 +8027,8 @@ export interface components {
              * @default
              */
             responsible: string;
+            /** Revision */
+            revision?: number | null;
             /**
              * Safeguards
              * @default
@@ -8058,6 +8074,8 @@ export interface components {
             residual_likelihood: string | null;
             /** Responsible */
             responsible: string;
+            /** Revision */
+            revision: number;
             /** Safeguards */
             safeguards: string;
             /** Threat */

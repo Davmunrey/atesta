@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskTerm, type RiskThreat, type RiskThreatInput, useAcceptRisk, useRecordAsset, useRecordThreat } from "@/lib/api/risk";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
+import { isoToday } from "./supplier-form";
 
 type Levels = Record<string, string>;
 type Base = { orgId: string; analysis: RiskAnalysis; method: RiskMethod };
@@ -53,6 +54,7 @@ export function AssetForm({ orgId, analysis, method, asset, onDone }: Base & { a
   const t = useTranslations("risk.asset");
   const save = useRecordAsset(orgId, analysis.id);
   const ids = { name: useId(), type: useId(), owner: useId(), depends: useId() };
+  const [revision] = useState(asset?.revision ?? null); // the one the form was opened on
   const [type, setType] = useState(asset?.asset_type ?? "");
   const [values, setValues] = useState<Levels>(asset?.values ?? {});
   const [depends, setDepends] = useState<string[]>(asset?.depends_on ?? []);
@@ -60,7 +62,7 @@ export function AssetForm({ orgId, analysis, method, asset, onDone }: Base & { a
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    save.mutate({ asset_id: asset?.asset_id ?? null, name: String(data.get("name") ?? ""), asset_type: type, owner: String(data.get("owner") ?? ""), values, depends_on: depends }, { onSuccess: onDone });
+    save.mutate({ asset_id: asset?.asset_id ?? null, revision, name: String(data.get("name") ?? ""), asset_type: type, owner: String(data.get("owner") ?? ""), values, depends_on: depends }, { onSuccess: onDone });
   }
   return <form onSubmit={submit} className="form-grid risk-form" aria-label={asset ? t("editNamed", { name: asset.name }) : t("add")}>
     <FormField id={ids.name} label={t("name")}><input id={ids.name} name="name" className="field" required maxLength={200} defaultValue={asset?.name} /></FormField>
@@ -81,7 +83,7 @@ type Draft = Omit<RiskThreatInput, "treatment"> & { treatment: string };
 
 function draftOf(threat: RiskThreat | undefined): Draft {
   return {
-    asset_id: threat?.asset_id ?? "", threat: threat?.threat ?? "", likelihood: threat?.likelihood ?? "", degradation: threat?.degradation ?? {},
+    asset_id: threat?.asset_id ?? "", revision: threat?.revision ?? null, threat: threat?.threat ?? "", likelihood: threat?.likelihood ?? "", degradation: threat?.degradation ?? {},
     safeguards: threat?.safeguards ?? "", control_keys: threat?.control_keys ?? [], residual_likelihood: threat?.residual_likelihood ?? "",
     residual_degradation: threat?.residual_degradation ?? {}, treatment: threat?.treatment ?? "", action: threat?.action ?? "", responsible: threat?.responsible ?? "", due_on: threat?.due_on ?? "",
   };
@@ -146,11 +148,11 @@ export function AcceptanceForm({ orgId, analysis }: { orgId: string; analysis: R
   const t = useTranslations("risk.acceptance");
   const accept = useAcceptRisk(orgId, analysis.id);
   const ids = { name: useId(), date: useId(), review: useId() };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    accept.mutate({ approver_name: String(data.get("approver") ?? ""), accepted_on: String(data.get("accepted_on") ?? ""), review_on: String(data.get("review_on") ?? "") });
+    accept.mutate({ version: analysis.version, approver_name: String(data.get("approver") ?? ""), accepted_on: String(data.get("accepted_on") ?? ""), review_on: String(data.get("review_on") ?? "") });
   }
   if (analysis.threats === 0 || analysis.incomplete > 0) return <p>{analysis.threats === 0 ? t("noThreats") : t("blocked", { count: analysis.incomplete })}</p>;
   return <form onSubmit={submit} className="form-grid">

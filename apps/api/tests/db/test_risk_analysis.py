@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from .conftest import auth
 from .test_members import events, org_with
@@ -48,15 +48,22 @@ class Workspace:
             "threat": code,
             "likelihood": "A",
             "degradation": {"D": "100"},
+            "revision": self.revision(asset, code),
             **over,
         }
         return self.post(self.url + "/threats", **body)
+
+    def revision(self, asset: str, code: str) -> int | None:
+        rows = self.get(self.url).json()["threat_rows"]
+        found = (t["revision"] for t in rows if (t["asset_id"], t["threat"]) == (asset, code))
+        return next(found, None)
 
     def accept(self, who: str = "owner", **over: Any) -> Any:
         body = {
             "approver_name": "Marta Ruiz",
             "accepted_on": TODAY.isoformat(),
             "review_on": (TODAY + timedelta(days=20)).isoformat(),
+            "version": self.get(self.url).json()["version"],
             **over,
         }
         return self.post(self.url + "/acceptance", who, **body)
@@ -137,7 +144,8 @@ def test_wrong_entries_are_refused(work: Workspace) -> None:
 def test_a_dependency_cycle_is_refused(work: Workspace) -> None:
     server = work.asset("Servidor")
     portal = work.asset("Portal", depends_on=[server])
-    body = {"name": "Servidor", "asset_type": "HW", "asset_id": server, "depends_on": [portal]}
+    body = {"name": "Servidor", "asset_type": "HW", "asset_id": server, "revision": 1}
+    body["depends_on"] = [portal]
     cycle = (422, "compliance.risk_dependency_cycle")
     assert _code(work.post(work.url + "/assets", **body)) == cycle
     assert _code(work.post(work.url + "/assets", **{**body, "depends_on": [server]})) == cycle
@@ -207,6 +215,46 @@ def test_an_accepted_copy_replaces_the_earlier_analysis(work: Workspace) -> None
     assert [d["title"] for d in work.get(due_url).json()] == ["ERP 2027"]
     listed = {a["title"]: a["superseded"] for a in work.get(work.base).json()}
     assert listed == {"ERP 2026": True, "ERP 2027": False}
+
+
+def test_a_copy_of_a_draft_also_replaces_the_accepted_one(work: Workspace) -> None:
+    work.threat(work.asset("Portal", values={"D": "A"}), **SAFE)
+    source = work.accept().json()["id"]
+    for title in ("Borrador", "ERP 2027"):
+        source = work.post(work.base, title=title, copy_from=source).json()["id"]
+    work.url = f"{work.base}/{source}"
+    assert work.accept().status_code == 201
+    due = work.get(f"/api/v1/orgs/{work.org}/routines/due").json()
+    assert [d["title"] for d in due] == ["ERP 2027"]
+    register = work.get(f"/api/v1/orgs/{work.org}/risks").json()
+    assert [a["title"] for a in register["analyses"]] == ["ERP 2027"]
+
+
+def test_nobody_overwrites_or_accepts_what_they_did_not_see(work: Workspace) -> None:
+    changed = (409, "compliance.risk_analysis_changed")
+    asset = work.asset("Portal", values={"D": "A"})
+    seen = work.threat(asset, **SAFE).json()
+    assert _code(work.threat(asset, revision=None)) == changed  # someone else added it first
+    assert work.threat(asset, **{**SAFE, "residual_likelihood": "A"}).status_code == 201
+    assert _code(work.threat(asset, revision=1)) == changed
+    assert _code(work.accept(version=seen["version"])) == changed
+    body = {"name": "Portal web", "asset_type": "S", "asset_id": asset, "values": {"D": "A"}}
+    assert work.post(work.url + "/assets", **body, revision=1).status_code == 201
+    assert _code(work.post(work.url + "/assets", **body, revision=1)) == changed
+    assert work.accept().status_code == 201
+
+
+def test_a_threat_keeps_a_control_the_catalog_retired(work: Workspace, superuser: Engine) -> None:
+    asset = work.asset("Portal", values={"D": "A"})
+    work.threat(asset)
+    with superuser.begin() as c:
+        update = (
+            "UPDATE risk_threat_revisions SET control_keys = '[\"ctl.gone\"]' WHERE asset_id = :a"
+        )
+        c.execute(text(update), {"a": asset})
+    assert work.threat(asset, control_keys=["ctl.gone"], **SAFE).status_code == 201
+    added = work.threat(asset, control_keys=["ctl.gone", "ctl.nope"], **SAFE)
+    assert _code(added) == (422, "compliance.risk_invalid")
 
 
 def test_the_digest_announces_the_review(work: Workspace, superuser: Engine) -> None:

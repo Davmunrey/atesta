@@ -1,6 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
+import { useMutation } from "./use-mutation";
 import { unwrap } from "@atesta/ui/api-error";
 
 export type RiskMethod = components["schemas"]["MethodOut"];
@@ -37,6 +38,7 @@ function useRiskMutation<I>(orgId: string, fn: (input: I) => Promise<RiskAnalysi
     onSuccess: (data) => client.setQueryData(["risk-analyses", orgId, data.id], data),
     onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: ["risk-analyses", orgId] }),
+      client.invalidateQueries({ queryKey: ["risks", orgId] }), // it lists the accepted ones
       client.invalidateQueries({ queryKey: ["routines-due", orgId] }),
     ]),
   });

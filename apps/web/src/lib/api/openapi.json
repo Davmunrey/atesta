@@ -33,12 +33,17 @@
             "format": "date",
             "title": "Review On",
             "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
           "approver_name",
           "accepted_on",
-          "review_on"
+          "review_on",
+          "version"
         ],
         "title": "AcceptanceIn",
         "type": "object"
@@ -750,6 +755,10 @@
             "title": "Method Name",
             "type": "string"
           },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
           "residual": {
             "additionalProperties": {
               "type": "integer"
@@ -789,6 +798,7 @@
           "residual_level",
           "residual",
           "above_appetite",
+          "needs_decision",
           "review_on",
           "review_overdue"
         ],
@@ -881,6 +891,10 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
@@ -897,6 +911,7 @@
           "threats",
           "incomplete",
           "residual",
+          "version",
           "asset_rows",
           "threat_rows"
         ],
@@ -1610,6 +1625,17 @@
             "title": "Owner",
             "type": "string"
           },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
           "values": {
             "additionalProperties": {
               "type": "string"
@@ -1660,6 +1686,10 @@
             "title": "Owner",
             "type": "string"
           },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
           "values": {
             "additionalProperties": {
               "type": "string"
@@ -1670,6 +1700,7 @@
         },
         "required": [
           "asset_id",
+          "revision",
           "name",
           "asset_type",
           "owner",
@@ -11951,6 +11982,10 @@
             ],
             "title": "Limit"
           },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
           "open_actions": {
             "title": "Open Actions",
             "type": "integer"
@@ -12032,6 +12067,7 @@
           "created_at",
           "evaluation",
           "above_appetite",
+          "needs_decision",
           "review_overdue",
           "open_actions",
           "version_id",
@@ -12174,6 +12210,10 @@
             "title": "Id",
             "type": "string"
           },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
           "open_actions": {
             "title": "Open Actions",
             "type": "integer"
@@ -12243,6 +12283,7 @@
           "created_at",
           "evaluation",
           "above_appetite",
+          "needs_decision",
           "review_overdue",
           "open_actions"
         ],
@@ -14315,6 +14356,17 @@
             "title": "Responsible",
             "type": "string"
           },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
           "safeguards": {
             "default": "",
             "maxLength": 2000,
@@ -14438,6 +14490,10 @@
             "title": "Responsible",
             "type": "string"
           },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
           "safeguards": {
             "title": "Safeguards",
             "type": "string"
@@ -14461,6 +14517,7 @@
         "required": [
           "asset_id",
           "threat",
+          "revision",
           "likelihood",
           "degradation",
           "safeguards",

@@ -23,12 +23,12 @@ const members = [{ user_id: "u-ana", email: "ana@example.test", display_name: "A
 const evaluation = (over: Partial<RiskEvaluation> = {}): RiskEvaluation => ({ impact: "A", likelihood: "A", level: "A", residual_impact: "B", residual_likelihood: "B", residual_level: "B", treatment: "mitigate",
   rationale: "", accepted_by: null, evaluated_on: "2026-12-01", review_on: "2999-06-01", recorded_by: "u-ana", recorded_at: "2026-12-01T10:00:00Z", ...over });
 const risk = (id: string, over: Partial<RiskSummary> = {}): RiskSummary => ({ id, title: `Riesgo ${id}`, description: "", category: "financial", owner_user_id: "u-ana", supplier_id: null, supplier_name: null,
-  control_keys: [], status: "open", created_at: "2026-12-01T09:00:00Z", evaluation: evaluation(), above_appetite: false, review_overdue: false, open_actions: 0, ...over });
+  control_keys: [], status: "open", created_at: "2026-12-01T09:00:00Z", evaluation: evaluation(), above_appetite: false, needs_decision: false, review_overdue: false, open_actions: 0, ...over });
 const detail = (over: Partial<RiskDetail> = {}): RiskDetail => ({ ...risk("r1"), version_id: "v1", limit: "B", actions: [], evaluations: [evaluation()],
   versions: [{ title: "Riesgo r1", description: "", category: "financial", owner_user_id: "u-ana", control_keys: [], status: "open", note: "", recorded_by: "u-ana", recorded_at: "2026-12-01T09:00:00Z" }], ...over });
 const high = evaluation({ residual_impact: "A", residual_likelihood: "A", residual_level: "A" });
 const appetite = { limits: { financial: "B" }, statement: "", approver_name: "Consejo", approved_on: "2026-12-01", recorded_at: "2026-12-01T00:00:00Z" };
-const analysis = { id: "a1", title: "ERP 2026", method_name: "Método sintético", residual_level: "A", residual: { A: 1, B: 3 }, above_appetite: 1, review_on: "2999-01-01", review_overdue: false };
+const analysis = { id: "a1", title: "ERP 2026", method_name: "Método sintético", residual_level: "A", residual: { A: 1, B: 3 }, above_appetite: 1, needs_decision: false, review_on: "2999-01-01", review_overdue: false };
 
 function list(risks: RiskSummary[], over: object = {}, role: "owner" | "auditor" = "owner", locale?: "en") {
   const requests = stubApi({ [`GET ${api}/risks`]: [200, { risks, analyses: [], appetite: null, ...over }], [`GET ${api}/risk-method`]: [200, method], [`GET ${api}/members`]: [200, members],
@@ -47,7 +47,7 @@ const fill = (label: string | RegExp, value: string, at: { getByLabelText: typeo
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
 it("leads with what needs action and says each risk's state in words", async () => {
-  list([risk("a", { evaluation: null, above_appetite: null }), risk("b", { evaluation: high, above_appetite: true }),
+  list([risk("a", { evaluation: null, above_appetite: null }), risk("b", { evaluation: high, above_appetite: true, needs_decision: true }),
     risk("c", { evaluation: { ...high, treatment: "accept", accepted_by: "Marta" }, above_appetite: true }), risk("d")]);
   expect((await screen.findByText(/1 riesgo por encima del límite y 1 riesgo sin valorar/)).closest(".record-summary")).toBeTruthy();
   const rows = within(await screen.findByRole("region", { name: "Tabla de riesgos" })).getAllByRole("row").slice(1);
@@ -198,4 +198,5 @@ it("links a risk's task from Mi trabajo to the risk", async () => {
 it("counts what needs action from open risks and accepted analyses", () => {
   const risks = [risk("a", { review_overdue: true }), risk("b", { status: "closed", evaluation: null }), risk("c", { evaluation: { ...high, treatment: "accept" }, above_appetite: true })];
   expect(registerSummary({ risks, analyses: [{ ...analysis, review_overdue: true }] })).toEqual({ unevaluated: 0, above: 0, overdue: 2 });
+  expect(registerSummary({ risks: [risk("d", { above_appetite: true, needs_decision: true })], analyses: [{ ...analysis, needs_decision: true }] }).above).toBe(2);
 });

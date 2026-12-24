@@ -10,7 +10,7 @@ import csv
 import io
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Annotated, Literal, cast
@@ -48,7 +48,7 @@ from atesta_api.modules.compliance.models import (
     SupplierVersion,
 )
 from atesta_api.modules.compliance.register import _cell, _clean
-from atesta_api.modules.compliance.risk import AnalysisSummary, analyses
+from atesta_api.modules.compliance.risk import AnalysisSummary, analyses, replaced
 from atesta_api.modules.compliance.risk_method import (
     ScaleTerm,
     Treatment,
@@ -57,7 +57,13 @@ from atesta_api.modules.compliance.risk_method import (
     methods,
 )
 from atesta_api.modules.compliance.text import filled
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import (
+    Member,
+    Role,
+    current_emails,
+    require_member,
+    require_role,
+)
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
@@ -241,6 +247,7 @@ class RiskSummary(BaseModel):
     created_at: datetime
     evaluation: EvaluationOut | None
     above_appetite: bool | None  # None without an evaluation or a limit
+    needs_decision: bool  # above it, and nobody has accepted that under the current limit
     review_overdue: bool
     open_actions: int
 
@@ -262,6 +269,7 @@ class AnalysisLine(BaseModel):
     residual_level: str | None  # the highest
     residual: dict[str, int]  # level -> threats
     above_appetite: int | None  # threats above the limit; None without one
+    needs_decision: bool  # some are, and the acceptance is older than the limit
     review_on: date
     review_overdue: bool
 
@@ -382,16 +390,6 @@ def _open_row(session: Session, org: uuid.UUID, risk_id: uuid.UUID) -> _Row:
     return row
 
 
-def _appetite(
-    session: Session, org: uuid.UUID, before: datetime | None = None
-) -> RiskAppetite | None:
-    query = select(RiskAppetite).where(RiskAppetite.organization_id == org)
-    if before is not None:
-        query = query.where(RiskAppetite.recorded_at < before)
-    newest = query.order_by(RiskAppetite.recorded_at.desc(), RiskAppetite.id).limit(1)
-    return session.scalar(newest)
-
-
 def _appetite_out(row: RiskAppetite | None) -> AppetiteOut | None:
     return None if row is None else AppetiteOut.model_validate(row, from_attributes=True)
 
@@ -401,6 +399,35 @@ def _limit(appetite: RiskAppetite | None, method: str, category: str) -> str | N
     if appetite is None or appetite.method != method:
         return None
     return appetite.limits.get(category)
+
+
+def _appetites(
+    session: Session, org: uuid.UUID, before: datetime | None = None
+) -> list[RiskAppetite]:
+    """Every approval, newest first."""
+    query = select(RiskAppetite).where(RiskAppetite.organization_id == org)
+    if before is not None:
+        query = query.where(RiskAppetite.recorded_at < before)
+    return list(session.scalars(query.order_by(RiskAppetite.recorded_at.desc(), RiskAppetite.id)))
+
+
+def _newest(appetites: Sequence[RiskAppetite]) -> RiskAppetite | None:
+    return appetites[0] if appetites else None
+
+
+def _decided(
+    appetites: Sequence[RiskAppetite], method: str, category: str, accepted_at: datetime
+) -> bool:
+    """Whether an acceptance was given knowing a limit as strict as today's. One given before the
+    limit was set or lowered says nothing about it; one given under a stricter limit stands."""
+    current = _limit(_newest(appetites), method, category)
+    for row in appetites:
+        limit = _limit(row, method, category)
+        if limit is None or current is None or _exceeds(method, limit, current):
+            return False
+        if accepted_at >= row.recorded_at:
+            return True
+    return False
 
 
 def _exceeds(method: str, level: str, limit: str) -> bool:
@@ -441,7 +468,7 @@ def _supplier_names(
 
 def _summary(
     row: _Row,
-    appetite: RiskAppetite | None,
+    appetites: Sequence[RiskAppetite],
     today: date,
     suppliers: Mapping[uuid.UUID, str],
     tasks: Mapping[uuid.UUID, int],
@@ -449,10 +476,17 @@ def _summary(
     now = row.versions[0]
     latest = row.evaluations[0] if row.evaluations else None
     evaluation = _evaluation(latest) if latest else None
+    limit = _limit(_newest(appetites), latest.method, now.category) if latest else None
     above = None
-    if latest and evaluation:
-        limit = _limit(appetite, latest.method, now.category)
-        above = limit and _exceeds(latest.method, evaluation.residual_level, limit)
+    decided = False
+    if latest and evaluation and limit:
+        above = _exceeds(latest.method, evaluation.residual_level, limit)
+        # accepting it as a financial risk says nothing about it as a legal one
+        decided = (
+            latest.treatment == "accept"
+            and _category_at(row, latest.recorded_at) == now.category
+            and _decided(appetites, latest.method, now.category, latest.recorded_at)
+        )
     supplier = row.risk.supplier_id
     return RiskSummary(
         id=row.risk.id,
@@ -466,10 +500,15 @@ def _summary(
         status=cast(Literal["open", "closed"], now.status),
         created_at=row.risk.created_at,
         evaluation=evaluation,
-        above_appetite=above if isinstance(above, bool) else None,
+        above_appetite=above,
+        needs_decision=now.status == "open" and above is True and not decided,
         review_overdue=now.status == "open" and latest is not None and latest.review_on < today,
         open_actions=tasks.get(row.risk.id, 0),
     )
+
+
+def _category_at(row: _Row, moment: datetime) -> str:
+    return next((v for v in row.versions if v.recorded_at <= moment), row.versions[-1]).category
 
 
 def _position(method: str, level: str) -> int:
@@ -490,11 +529,11 @@ def risks(session: Session, org: uuid.UUID) -> list[RiskSummary]:
     rows.sort(
         key=lambda r: (r.versions[0].status != "open", -_height(r), r.versions[0].title.casefold())
     )
-    appetite, today = _appetite(session, org), _today()
+    appetites, today = _appetites(session, org), _today()
     named = {r.risk.supplier_id for r in rows if r.risk.supplier_id}
     suppliers = _supplier_names(session, org, named)
     tasks = Counter(a.risk_id for a, _ in open_actions(session, org) if a.risk_id)
-    return [_summary(r, appetite, today, suppliers, tasks) for r in rows]
+    return [_summary(r, appetites, today, suppliers, tasks) for r in rows]
 
 
 def _in_force(found: list[AnalysisSummary], before: datetime | None) -> list[AnalysisSummary]:
@@ -503,13 +542,15 @@ def _in_force(found: list[AnalysisSummary], before: datetime | None) -> list[Ana
     accepted = [
         a for a in found if a.acceptance and (before is None or a.acceptance.recorded_at < before)
     ]
-    replaced = {a.copied_from for a in accepted}
-    return [a for a in accepted if a.id not in replaced]
+    gone = replaced({a.id: a.copied_from for a in found}, [a.id for a in accepted])
+    return [a for a in accepted if a.id not in gone]
 
 
-def _line(analysis: AnalysisSummary, appetite: RiskAppetite | None, today: date) -> AnalysisLine:
+def _line(
+    analysis: AnalysisSummary, appetites: Sequence[RiskAppetite], today: date
+) -> AnalysisLine:
     assert analysis.acceptance is not None  # noqa: S101 - only accepted ones get here
-    limit = _limit(appetite, analysis.method, ANALYSIS_CATEGORY)
+    limit = _limit(_newest(appetites), analysis.method, ANALYSIS_CATEGORY)
     above = None
     if limit is not None:
         above = sum(n for k, n in analysis.residual.items() if _exceeds(analysis.method, k, limit))
@@ -522,6 +563,10 @@ def _line(analysis: AnalysisSummary, appetite: RiskAppetite | None, today: date)
         ),
         residual=analysis.residual,
         above_appetite=above,
+        needs_decision=bool(above)
+        and not _decided(
+            appetites, analysis.method, ANALYSIS_CATEGORY, analysis.acceptance.recorded_at
+        ),
         review_on=analysis.acceptance.review_on,
         review_overdue=analysis.acceptance.review_on < today,
     )
@@ -529,12 +574,12 @@ def _line(analysis: AnalysisSummary, appetite: RiskAppetite | None, today: date)
 
 def _detail(session: Session, org: uuid.UUID, risk_id: uuid.UUID) -> RiskDetail:
     row = _row(session, org, risk_id)
-    appetite = _appetite(session, org)
+    appetites = _appetites(session, org)
     supplier = row.risk.supplier_id
     actions = corrective_actions(session, org, Parent(risk_id=risk_id))
     summary = _summary(
         row,
-        appetite,
+        appetites,
         _today(),
         _supplier_names(session, org, [supplier] if supplier else []),
         {risk_id: sum(a.status == "open" for a in actions)},
@@ -542,7 +587,7 @@ def _detail(session: Session, org: uuid.UUID, risk_id: uuid.UUID) -> RiskDetail:
     return RiskDetail(
         **summary.model_dump(),
         version_id=row.versions[0].id,
-        limit=_limit(appetite, current_method().id, summary.category),
+        limit=_limit(_newest(appetites), current_method().id, summary.category),
         versions=[RiskVersionOut.model_validate(v, from_attributes=True) for v in row.versions],
         evaluations=[_evaluation(e) for e in row.evaluations],
         actions=actions,
@@ -576,13 +621,14 @@ def risk_summary(session: Session, org: uuid.UUID, on: date | None = None) -> Ri
     today = _today()
     day = min(on or today, today)
     before = _end_of(day)
-    appetite = _appetite(session, org, before)
+    appetites = _appetites(session, org, before)
+    appetite = _newest(appetites)
     found = [
-        _summary(r, appetite, day, {}, {})
+        _summary(r, appetites, day, {}, {})
         for r in _rows(session, org, before=before)
         if r.versions[0].status == "open"
     ]
-    lines = [_line(a, appetite, day) for a in _in_force(analyses(session, org), before)]
+    lines = [_line(a, appetites, day) for a in _in_force(analyses(session, org), before)]
     threats: Counter[str] = Counter()
     for line in lines:
         threats.update(line.residual)
@@ -636,11 +682,11 @@ def _category(
 @router.get("/risks")
 def list_risks(member: Reader, session: DbSession) -> RegisterOut:
     org = member.organization_id
-    appetite = _appetite(session, org)
+    appetites = _appetites(session, org)
     return RegisterOut(
         risks=risks(session, org),
-        analyses=[_line(a, appetite, _today()) for a in _in_force(analyses(session, org), None)],
-        appetite=_appetite_out(appetite),
+        analyses=[_line(a, appetites, _today()) for a in _in_force(analyses(session, org), None)],
+        appetite=_appetite_out(_newest(appetites)),
     )
 
 
@@ -653,13 +699,11 @@ def read_summary(member: Reader, session: DbSession, on: date | None = None) -> 
 def export_risks(member: Reader, session: DbSession, lang: Locale = "es") -> Response:
     org = member.organization_id
     found = risks(session, org)
-    appetite = _appetite(session, org)
+    appetite = _newest(_appetites(session, org))
     method = current_method()
-    people = {  # an auditor reads the register without the team's addresses
-        owner: person(session, owner)[0]
-        for owner in {r.owner_user_id for r in found}
-        if owner is not None and member.role != Role.AUDITOR
-    }
+    owners = {r.owner_user_id for r in found if r.owner_user_id is not None}
+    # an auditor reads the register without the team's addresses
+    people = {} if member.role == Role.AUDITOR else current_emails(session, owners)
 
     def label(scale: list[ScaleTerm], key: str | None) -> str:
         term = next((t for t in scale if t.key == key), None)
@@ -822,7 +866,7 @@ def evaluate_risk(
         if member.role not in (Role.OWNER, Role.ADMIN):
             raise _error(403, "compliance.risk_acceptance_admin")
         level = method.tables().risk[body.residual_impact, body.residual_likelihood]
-        limit = _limit(_appetite(session, org), method.id, now.category)
+        limit = _limit(_newest(_appetites(session, org)), method.id, now.category)
         if limit is not None and _exceeds(method.id, level, limit) and not body.rationale:
             raise _error(422, "compliance.risk_acceptance_reason")
     session.add(
@@ -919,11 +963,7 @@ def reopen_task(
 @router.get("/risk-appetite")
 def list_appetites(member: Reader, session: DbSession) -> list[AppetiteOut]:
     """Every approval, newest first."""
-    rows = session.scalars(
-        select(RiskAppetite)
-        .where(RiskAppetite.organization_id == member.organization_id)
-        .order_by(RiskAppetite.recorded_at.desc(), RiskAppetite.id)
-    )
+    rows = _appetites(session, member.organization_id)
     return [AppetiteOut.model_validate(r, from_attributes=True) for r in rows]
 
 

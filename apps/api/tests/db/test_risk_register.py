@@ -171,6 +171,44 @@ def test_the_appetite_marks_what_exceeds_it_and_rules_its_acceptance(
     )
 
 
+def test_an_acceptance_stands_only_under_the_limit_it_was_given_with(register: Register) -> None:
+    def pending() -> bool:
+        return bool(register.get(f"/risks/{risk}")["needs_decision"])
+
+    risk = register.risk()
+    accept = {**HIGH, "treatment": "accept", "accepted_by": "Marta Ruiz", "rationale": "Seguro"}
+    register.judge(risk, **accept)
+    assert not pending()  # no limit yet
+    register.limit(financial="M")
+    assert pending()  # accepted before there was one
+    register.judge(risk, **accept)
+    assert not pending()
+    register.limit(financial="M", legal="B")
+    assert not pending()  # another category's limit changes nothing here
+    register.limit(financial="B")
+    assert pending()  # stricter than the one it was accepted under
+    register.judge(risk, **accept)
+    register.limit(financial="M")
+    assert not pending()  # accepted under a stricter one
+    found = register.get(f"/risks/{risk}")
+    register.limit(financial="M", legal="M")
+    moved = {"title": "x", "category": "legal", "version_id": found["version_id"]}
+    assert register.put(f"/risks/{risk}", **moved).json()["needs_decision"]
+
+
+def test_the_export_leaves_out_an_owner_who_left(register: Register) -> None:
+    register.risk(owner_user_id=register.ana)
+    gone = register.client.delete(
+        f"{register.base}/members/{register.ana}", headers=auth(register.subs["owner"])
+    )
+    assert gone.status_code == 204, gone.text
+    response = register.client.get(
+        register.base + "/risks/export.csv", headers=auth(register.subs["owner"])
+    )
+    assert response.status_code == 200
+    assert "Impago de un cliente" in response.text
+
+
 def test_a_task_of_a_risk_reaches_its_owner(
     register: Register, db_commit: sessionmaker[Session]
 ) -> None:

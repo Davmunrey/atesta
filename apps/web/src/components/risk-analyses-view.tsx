@@ -10,6 +10,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { isoToday } from "./supplier-form";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** Risk analyses (risk-analysis spec): each one's size, and whether its residual risk is accepted. */
@@ -45,7 +46,7 @@ export function RiskState({ analysis }: { analysis: Pick<RiskAnalysisSummary, "a
   if (analysis.superseded) return <Badge state="riskReplaced">{t("replaced")}</Badge>;
   const { review_on } = analysis.acceptance;
   const date = format.dateTime(new Date(`${review_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
-  return review_on < new Date().toISOString().slice(0, 10)
+  return review_on < isoToday()
     ? <Badge state="riskReviewOverdue">{t("overdue", { date })}</Badge>
     : <Badge state="riskAccepted">{t("accepted", { date })}</Badge>;
 }

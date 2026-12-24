@@ -8,7 +8,7 @@ import csv
 import io
 import uuid
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from typing import Annotated, cast
 
@@ -16,9 +16,9 @@ from atesta_core import risk as core
 from atesta_core.dates import add_months
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
-from sqlalchemy.orm import Session, aliased
+from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.control_access import control_is_visible
 from atesta_api.modules.compliance.models import (
@@ -36,6 +36,7 @@ from atesta_api.modules.compliance.risk_method import (
     keys,
     methods,
 )
+from atesta_api.modules.compliance.suppliers import MADRID
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
@@ -102,6 +103,7 @@ class AnalysisIn(BaseModel):
 
 class AssetIn(BaseModel):
     asset_id: uuid.UUID | None = None  # None adds an asset
+    revision: int | None = None  # the one the form was opened on; None for a new asset
     name: str = Field(min_length=1, max_length=200)
     asset_type: str = Field(max_length=20)
     owner: str = Field(default="", max_length=200)
@@ -118,6 +120,7 @@ class ThreatRef(BaseModel):
 
 
 class ThreatIn(ThreatRef):
+    revision: int | None = None  # the one the form was opened on; None for a new threat
     likelihood: str = Field(max_length=20)
     degradation: dict[str, str] = Field(min_length=1, max_length=20)
     safeguards: str = Field(default="", max_length=2000)
@@ -144,12 +147,13 @@ class AcceptanceIn(BaseModel):
     approver_name: str = Field(min_length=1, max_length=200)
     accepted_on: date
     review_on: date
+    version: int  # of the analysis on screen: nobody accepts what they did not see
 
     _name = field_validator("approver_name")(filled)
 
     @model_validator(mode="after")
     def dates(self) -> "AcceptanceIn":
-        if self.accepted_on > datetime.now().astimezone().date():
+        if self.accepted_on > datetime.now(MADRID).date():
             raise ValueError("the acceptance is in the future")
         if not self.accepted_on < self.review_on <= add_months(self.accepted_on, MAX_REVIEW_MONTHS):
             raise ValueError("the next review is within 36 months of the acceptance")
@@ -167,6 +171,7 @@ class RiskOut(BaseModel):
 
 
 class ThreatOut(ThreatRef):
+    revision: int
     likelihood: str
     degradation: dict[str, str]
     safeguards: str
@@ -185,6 +190,7 @@ class ThreatOut(ThreatRef):
 
 class AssetOut(BaseModel):
     asset_id: uuid.UUID
+    revision: int
     name: str
     asset_type: str
     owner: str
@@ -217,6 +223,7 @@ class AnalysisSummary(BaseModel):
 
 
 class AnalysisOut(AnalysisSummary):
+    version: int  # grows with every change to its assets or threats
     asset_rows: list[AssetOut]
     threat_rows: list[ThreatOut]
 
@@ -260,15 +267,38 @@ def _threats(
     return out
 
 
+def replaced(
+    copies: Mapping[uuid.UUID, uuid.UUID | None], accepted: Iterable[uuid.UUID]
+) -> set[uuid.UUID]:
+    """What the accepted analyses were copied from, through any draft in between."""
+    out: set[uuid.UUID] = set()
+    for analysis in accepted:
+        source = copies.get(analysis)
+        while source is not None and source not in out:
+            out.add(source)
+            source = copies.get(source)
+    return out
+
+
 def _superseded(session: Session, org: uuid.UUID) -> set[uuid.UUID]:
-    rows = session.scalars(
-        select(RiskAnalysis.copied_from).where(
-            RiskAnalysis.organization_id == org,
-            RiskAnalysis.copied_from.is_not(None),
-            RiskAnalysis.approved_at.is_not(None),
+    a = RiskAnalysis
+    rows = session.execute(
+        select(a.id, a.copied_from, a.approved_at).where(a.organization_id == org)
+    ).all()
+    return replaced({r.id: r.copied_from for r in rows}, [r.id for r in rows if r.approved_at])
+
+
+def _version(session: Session, org: uuid.UUID, analysis_id: uuid.UUID) -> int:
+    """Every change is a new row, so their number tells one state of the analysis from the next."""
+    return sum(
+        session.scalar(
+            select(func.count())
+            .select_from(model)
+            .where(model.organization_id == org, model.analysis_id == analysis_id)
         )
+        or 0
+        for model in (RiskAssetRevision, RiskThreatRevision)
     )
-    return {row for row in rows if row is not None}
 
 
 def _risk(tables: core.Tables, found: Mapping[str, core.Exposure]) -> RiskOut:
@@ -287,6 +317,7 @@ def _threat_out(tables: core.Tables, value: core.Levels, row: RiskThreatRevision
     return ThreatOut(
         asset_id=row.asset_id,
         threat=row.threat,
+        revision=row.revision,
         likelihood=row.likelihood,
         degradation=row.degradation,
         safeguards=row.safeguards,
@@ -320,6 +351,7 @@ def _out(
     assets: list[RiskAssetRevision],
     threats: list[RiskThreatRevision],
     superseded: set[uuid.UUID],
+    version: int = 0,  # a list leaves it out
 ) -> AnalysisOut:
     method = methods()[analysis.method]
     tables = method.tables()
@@ -344,9 +376,11 @@ def _out(
         threats=len(rows),
         incomplete=sum(not t.complete for t in rows),
         residual=Counter(t.residual.risk for t in rows if t.residual and t.residual.risk),
+        version=version,
         asset_rows=[
             AssetOut(
                 asset_id=a.asset_id,
+                revision=a.revision,
                 name=a.name,
                 asset_type=a.asset_type,
                 owner=a.owner,
@@ -367,6 +401,7 @@ def _read(session: Session, org: uuid.UUID, analysis: RiskAnalysis) -> AnalysisO
         _assets(session, org, ids)[analysis.id],
         _threats(session, org, ids)[analysis.id],
         _superseded(session, org),
+        _version(session, org, analysis.id),
     )
 
 
@@ -421,7 +456,7 @@ def analyses(session: Session, org: uuid.UUID) -> list[AnalysisSummary]:
     return [
         AnalysisSummary(
             **_out(r, assets[r.id], threats[r.id], superseded).model_dump(
-                exclude={"asset_rows", "threat_rows"}
+                exclude={"version", "asset_rows", "threat_rows"}
             )
         )
         for r in rows
@@ -441,19 +476,12 @@ def read_analysis(analysis_id: uuid.UUID, member: Reader, session: DbSession) ->
 
 def current_reviews(session: Session, org: uuid.UUID) -> list[tuple[RiskAnalysis, date]]:
     """Accepted analyses and their next review, without those that a later copy replaced."""
-    later = aliased(RiskAnalysis)
     rows = session.scalars(
         select(RiskAnalysis)
         .where(
             RiskAnalysis.organization_id == org,
             RiskAnalysis.approved_at.is_not(None),
-            ~select(later.id)
-            .where(
-                later.organization_id == org,
-                later.copied_from == RiskAnalysis.id,
-                later.approved_at.is_not(None),
-            )
-            .exists(),
+            RiskAnalysis.id.not_in(_superseded(session, org)),
         )
         .order_by(RiskAnalysis.review_on, RiskAnalysis.id)
     )
@@ -535,6 +563,8 @@ def record_asset(
     assets = {a.asset_id: a for a in _assets(session, org, [analysis_id])[analysis_id]}
     if body.asset_id is not None and body.asset_id not in assets:
         raise _error(404, "compliance.risk_asset_not_found")
+    if body.asset_id is not None and body.revision != assets[body.asset_id].revision:
+        raise _error(409, "compliance.risk_analysis_changed")
     if body.asset_id is None and len(assets) >= MAX_ASSETS:
         raise _error(409, "compliance.risk_limit")
     asset_id = body.asset_id or uuid.uuid4()
@@ -638,7 +668,6 @@ def record_threat(
         and _known(method.dimensions, *body.degradation)
         and _known(method.degradations, *body.degradation.values(), *after.values())
         and _known(method.likelihoods, body.likelihood, body.residual_likelihood)
-        and all(control_is_visible(session, k) for k in body.control_keys)
     ):
         raise _error(422, "compliance.risk_invalid")
     if not _residual_fits(method, body):
@@ -647,8 +676,14 @@ def record_threat(
     if body.asset_id not in live:
         raise _error(404, "compliance.risk_asset_not_found")
     threats = [t for t in _threats(session, org, [analysis_id])[analysis_id] if t.asset_id in live]
-    known = any((t.asset_id, t.threat) == (body.asset_id, body.threat) for t in threats)
-    if not known and len(threats) >= MAX_THREATS:
+    ref = (body.asset_id, body.threat)
+    now = next((t for t in threats if (t.asset_id, t.threat) == ref), None)
+    if body.revision != (now.revision if now else None):  # saving would undo another's change
+        raise _error(409, "compliance.risk_analysis_changed")
+    added = set(body.control_keys) - set(now.control_keys if now else [])
+    if not all(control_is_visible(session, k) for k in added):  # one since retired may stay named
+        raise _error(422, "compliance.risk_invalid")
+    if now is None and len(threats) >= MAX_THREATS:
         raise _error(409, "compliance.risk_limit")
     session.add(
         RiskThreatRevision(
@@ -656,7 +691,10 @@ def record_threat(
             analysis_id=analysis_id,
             revision=_last_revision(session, org, analysis_id, body) + 1,
             recorded_by=member.user_id,
-            **{**body.model_dump(), "control_keys": sorted(set(body.control_keys))},
+            **{
+                **body.model_dump(exclude={"revision"}),
+                "control_keys": sorted(set(body.control_keys)),
+            },
         )
     )
     session.flush()
@@ -712,6 +750,8 @@ def accept_residual_risk(
     org = member.organization_id
     analysis = _open(session, org, analysis_id)
     before = _read(session, org, analysis)
+    if body.version != before.version:
+        raise _error(409, "compliance.risk_analysis_changed")
     if before.threats == 0 or before.incomplete:
         raise _error(409, "compliance.risk_incomplete")
     analysis.approver_name = body.approver_name
