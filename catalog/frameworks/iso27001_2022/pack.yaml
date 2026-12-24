@@ -1,60 +1,129 @@
 id: iso27001_2022
 name: ISO/IEC 27001:2022
-version: 2022-amd1-2024.template1
+version: 2022-amd1-2024.draft1
 jurisdiction: international
 source: https://www.iso.org/standard/27001
-license_notes: ISO material is copyrighted. No clauses, Annex A control text or licensed tables are reproduced.
-  A licensed source and appropriate reuse authorization are required before content import.
+license_notes: ISO material is copyrighted. The pack stores identifiers only (clause and Annex A numbers),
+  with titles and guides written by Atesta. No clause, control text, control title or table of the standard
+  is reproduced.
 status: draft
 attributes:
-  content_state: template
+  content_state: reference
   assessment_enabled: false
-  summary_es: Plantilla de preparación de un sistema de gestión de seguridad de la información. ISO/IEC
-    27001 es una norma certificable; estos controles no acreditan conformidad.
-  summary_en: Preparation template for an information security management system. ISO/IEC 27001 is a certifiable
-    standard; these controls do not establish conformity.
+  summary_es: Las 30 referencias de las cláusulas 4 a 10 y las 93 del Anexo A, cada una con una guía escrita
+    por Atesta y las evidencias que conviene reunir. No contiene el texto de la norma. Mapeos candidatos
+    pendientes de revisión cualificada. No es una certificación.
+  summary_en: The 30 references of clauses 4 to 10 and the 93 of Annex A, each with a guide written by
+    Atesta and the evidence worth gathering. It does not contain the text of the standard. Candidate mappings
+    await qualified review. Not a certification.
   scope_es: Delimita organización, procesos, servicios, interfaces y alcance del sistema de gestión. Identifica
     la edición 2022 y su modificación de 2024 antes de revisar requisitos.
   scope_en: Define the organization, processes, services, interfaces and management-system scope. Identify
     the 2022 edition and its 2024 amendment before reviewing requirements.
-  applicability_es: Parte del contexto y de la evaluación y tratamiento de riesgos. Prepara una declaración
-    de aplicabilidad con justificación y responsables; selecciona controles con la fuente licenciada y
-    el revisor.
-  applicability_en: Start with context, risk assessment and treatment. Prepare a statement of applicability
-    with rationale and owners; select controls using the licensed source and reviewer.
-  limitations_es: No contiene cláusulas ni controles normativos de ISO. Faltan acceso y autorización de
-    uso del contenido, mapeos, revisión, auditoría y evidencias del sistema de gestión. Las guías compartidas
-    solo ayudan a preparar el trabajo.
-  limitations_en: No ISO clauses or normative controls are included. Content access/reuse authorization,
-    mappings, review, audit and management-system evidence remain pending. Shared guides only help prepare
-    the work.
+  applicability_es: 'Las cláusulas 4 a 10 se aplican todas a quien quiera certificarse. Las referencias
+    del Anexo A se eligen según tu análisis de riesgos: justifica en la declaración de aplicabilidad las
+    que incluyes y las que excluyes. Decide con tu copia de la norma y tu revisor.'
+  applicability_en: 'Clauses 4 to 10 all apply to anyone seeking certification. Annex A references are
+    chosen from your risk assessment: justify in the statement of applicability those you include and
+    those you exclude. Decide with your copy of the standard and your reviewer.'
+  limitations_es: Faltan la revisión cualificada de guías y mapeos y el texto de la norma, que debes consultar
+    en tu copia con licencia. Las guías resumen el tema de cada referencia y no recogen todas sus exigencias.
+    Solo certifica una entidad acreditada.
+  limitations_en: Qualified review of guides and mappings is missing, and so is the text of the standard,
+    which you must read in your licensed copy. The guides cover the subject of each reference, not every
+    demand in it. Only an accredited body certifies.
   preparation_controls:
   - ctl.security_governance
   - ctl.risk_analysis
   - ctl.asset_inventory
-  - ctl.access_review
-  - ctl.authentication_review
-  - ctl.secure_configuration
   - ctl.change_vulnerability_review
-  - ctl.incident_response
-  - ctl.activity_logging_review
-  - ctl.supplier_cloud_review
-  - ctl.continuity_restore
   - ctl.people_awareness
-  - ctl.physical_security
-  - ctl.media_handling
+  - ctl.incident_response
   - ctl.information_handling
-  - ctl.cryptography_review
-  - ctl.security_architecture
-  - ctl.secure_procurement
-  - ctl.capacity_resilience
+  - ctl.supplier_cloud_review
+  - ctl.internal_audit_review
   - ctl.threat_monitoring
-  - ctl.admin_mfa
-  - ctl.legacy_authentication
-  - ctl.application_consent
-  - ctl.mailbox_audit_bypass
-  - ctl.workspace_mfa
+  - ctl.access_review
+  - ctl.directory_governance
+  - ctl.privileged_accounts
+  - ctl.device_management
+  - ctl.media_handling
+  - ctl.cryptography_review
+  - ctl.m365_external_sharing
   - ctl.workspace_sharing
+  - ctl.workspace_collaboration
+  - ctl.teams_external_access
+  - ctl.email_protection
+  - ctl.conditional_access_coverage
+  - ctl.hybrid_identity
+  - ctl.authentication_review
+  - ctl.password_and_recovery
+  - ctl.user_authentication
+  - ctl.app_governance
+  - ctl.secure_procurement
+  - ctl.secure_configuration
+  - ctl.activity_logging_review
+  - ctl.m365_audit_logging
+  - ctl.continuity_restore
+  - ctl.capacity_resilience
+  - ctl.privacy_management
+  - ctl.physical_security
+  - ctl.admin_mfa
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.sign_in_controls
+  - ctl.m365_mail_threat_policies
+  - ctl.exchange_access_hardening
+  - ctl.mailbox_audit_bypass
+  - ctl.workspace_security_alerts
+  - ctl.security_architecture
   source_refs:
   - https://www.iso.org/standard/27001
-  verified_on: '2026-11-13'
+  - https://blog.ansi.org/anab/iso-iec-27001-2013-2022-comparison/
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: '4'
+    title: Punto de partida y alcance
+    title_en: Starting point and scope
+  - prefix: '5'
+    title: Papel de la dirección
+    title_en: The part management plays
+  - prefix: '6'
+    title: Preparar objetivos y cambios
+    title_en: Preparing objectives and changes
+  - prefix: '6.1'
+    title: 'Riesgos: valorarlos y tratarlos'
+    title_en: 'Risks: assessing and treating them'
+  - prefix: '7'
+    title: Medios y personas
+    title_en: Means and people
+  - prefix: '7.5'
+    title: Documentos y registros
+    title_en: Documents and records
+  - prefix: '8'
+    title: Puesta en práctica
+    title_en: Putting it into practice
+  - prefix: '9'
+    title: Medición
+    title_en: Measurement
+  - prefix: '9.2'
+    title: Auditorías internas
+    title_en: Internal audits
+  - prefix: '9.3'
+    title: Revisión por la dirección
+    title_en: Review by top management
+  - prefix: '10'
+    title: Correcciones y mejoras
+    title_en: Fixes and improvements
+  - prefix: A.5
+    title: Anexo A.5 · Medidas de organización
+    title_en: Annex A.5 · Organizational measures
+  - prefix: A.6
+    title: Anexo A.6 · Medidas sobre las personas
+    title_en: Annex A.6 · Measures about people
+  - prefix: A.7
+    title: Anexo A.7 · Medidas físicas
+    title_en: Annex A.7 · Physical measures
+  - prefix: A.8
+    title: Anexo A.8 · Medidas técnicas
+    title_en: Annex A.8 · Technical measures

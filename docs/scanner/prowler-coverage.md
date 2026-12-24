@@ -172,8 +172,8 @@ The checks missing from the last column are the eight never-run ones.
   885 guides and could inform `manual: true` guides once reviewed.
 - **ENS for Azure (5.49.0).** `azure/ens_rd2022_azure.json` uses Azure provider check ids,
   not M365 ones, and maps loosely (op.mon.1 to security defaults, for example). It was not used.
-- **ISO/IEC 27001:2022.** Atesta's pack is a template, with no requirements until licensed text
-  is available. Prowler's M365 file maps checks to 45 Annex A identifiers, many very broadly; it
+- **ISO/IEC 27001:2022.** Atesta's pack holds identifiers and its own guides, never licensed text; its
+  mappings are Atesta's own. Prowler's M365 file maps checks to 45 Annex A identifiers, many very broadly; it
   ties mail policies to A.5.2, for example. The useful part, as identifiers only:
 
   | Annex A | Atesta controls |

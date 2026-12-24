@@ -93,7 +93,9 @@ def build_server(connect: Connect) -> MCPServer:
     @tool("Read a measure and its official text", READ)
     async def get_measure(ctx: Context[Any, Any], framework_key: str, code: str) -> str:
         """A measure's official text with its citation (source, section, SHA-256, catalog
-        version), expected evidence and the common controls it maps to. Scope compliance:read."""
+        version), expected evidence and the common controls it maps to. A licensed standard has
+        no official text here: guidance_es and guidance_en are Atesta's own guide, never the
+        standard's wording. Scope compliance:read."""
         return await run(
             ctx,
             "GET",

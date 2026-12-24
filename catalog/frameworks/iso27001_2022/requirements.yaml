@@ -1,1 +1,2063 @@
-requirements: []
+# Identifiers of the standard with titles and guides written by Atesta (reference-packs spec).
+# This is not the text of the standard, which is copyrighted and never stored here.
+requirements:
+- id: '4.1'
+  title_es: Entorno y factores que condicionan el SGSI
+  title_en: Surroundings and factors that shape the ISMS
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Anota los factores internos y externos que pueden ayudar o impedir que la seguridad
+      funcione: negocio, tecnología, regulación, clientes. La modificación de 2024 pide además valorar
+      si el cambio climático es un factor relevante.
+
+
+      Evidencia: análisis de contexto fechado, con la conclusión sobre el clima y su última revisión.'
+    guidance_en: 'Write down the internal and external factors that can help or hinder security: business,
+      technology, regulation, customers. The 2024 amendment also asks you to judge whether climate change
+      is a relevant factor.
+
+
+      Evidence: dated context analysis, with the conclusion on climate and its latest review.'
+    section: '4.1'
+- id: '4.2'
+  title_es: Quién espera algo de tu seguridad y qué espera
+  title_en: Who expects something from your security, and what
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Haz la lista de clientes, reguladores, empleados, socios y proveedores con interés en
+      tu seguridad. Para cada uno, apunta qué exige y si lo atiendes dentro del SGSI.
+
+
+      Evidencia: registro de partes con sus exigencias legales y contractuales y la decisión tomada.'
+    guidance_en: 'List the customers, regulators, staff, partners and suppliers with a stake in your security.
+      For each one, note what they ask for and whether the ISMS takes it on.
+
+
+      Evidence: register of parties with their legal and contractual demands and the decision made.'
+    section: '4.2'
+- id: '4.3'
+  title_es: Hasta dónde llega el SGSI
+  title_en: Where the ISMS starts and stops
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Decide qué servicios, sedes, equipos y sistemas quedan dentro y explica las fronteras
+      con terceros. Un alcance que deja fuera lo que compra el cliente resta valor al certificado.
+
+
+      Evidencia: documento de alcance aprobado, con interfaces, dependencias y exclusiones razonadas.'
+    guidance_en: 'Decide which services, sites, teams and systems are inside, and explain the borders
+      with third parties. A scope that leaves out what the customer buys makes the certificate worth less.
+
+
+      Evidence: approved scope document, with interfaces, dependencies and reasoned exclusions.'
+    section: '4.3'
+- id: '4.4'
+  title_es: El SGSI en marcha como conjunto de procesos
+  title_en: The ISMS running as a set of processes
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Describe los procesos del SGSI, cómo se conectan y quién responde de cada uno. Tienen
+      que funcionar todo el año, no solo antes de la auditoría.
+
+
+      Evidencia: mapa de procesos con responsables y registros de su funcionamiento.'
+    guidance_en: 'Describe the ISMS processes, how they connect and who answers for each. They have to
+      run all year, not only before the audit.
+
+
+      Evidence: process map with owners and records of the processes in operation.'
+    section: '4.4'
+- id: '5.1'
+  title_es: Implicación visible de la dirección
+  title_en: Visible involvement of top management
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'La dirección fija objetivos, asigna presupuesto y personas, y pide cuentas. Delegar
+      las tareas es normal; delegar la responsabilidad, no.
+
+
+      Evidencia: actas con decisiones de seguridad, recursos aprobados y seguimiento de objetivos.'
+    guidance_en: 'Top management sets objectives, assigns budget and people, and asks for results. Delegating
+      tasks is normal; delegating accountability is not.
+
+
+      Evidence: minutes with security decisions, approved resources and follow-up of objectives.'
+    section: '5.1'
+- id: '5.2'
+  title_es: Política general de seguridad aprobada
+  title_en: An approved top-level security policy
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Redacta una política breve, propia de tu organización, que marque la dirección y el
+      compromiso de cumplir y mejorar. Difúndela dentro y ponla a disposición de quien la necesite fuera.
+
+
+      Evidencia: política firmada, con versión, y prueba de su difusión.'
+    guidance_en: 'Write a short policy specific to your organization that sets the direction and the commitment
+      to comply and improve. Share it internally and make it available to outsiders who need it.
+
+
+      Evidence: signed, versioned policy and proof that it was shared.'
+    section: '5.2'
+- id: '5.3'
+  title_es: Quién responde de qué en el SGSI
+  title_en: Who answers for what in the ISMS
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Nombra a quien vigila que el SGSI cumple la norma y a quien informa a la dirección de
+      cómo va. En una pyme puede ser la misma persona.
+
+
+      Evidencia: nombramientos aceptados y matriz de responsabilidades.'
+    guidance_en: 'Name who checks that the ISMS meets the standard and who reports to top management on
+      how it is doing. In a small company it can be the same person.
+
+
+      Evidence: accepted appointments and responsibility matrix.'
+    section: '5.3'
+- id: 6.1.1
+  title_es: Riesgos y oportunidades del propio SGSI
+  title_en: Risks and opportunities of the ISMS itself
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'A partir del contexto, identifica qué puede hacer fracasar el sistema de gestión y qué
+      puede mejorarlo. Planifica acciones y comprueba después si han servido.
+
+
+      Evidencia: registro de riesgos y oportunidades del SGSI, con acciones y resultado.'
+    guidance_en: 'Starting from the context, identify what could make the management system fail and what
+      could improve it. Plan actions, then check whether they worked.
+
+
+      Evidence: register of ISMS risks and opportunities, with actions and their outcome.'
+    section: 6.1.1
+- id: 6.1.2
+  title_es: Método para valorar los riesgos de la información
+  title_en: Method for assessing information risks
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define antes de empezar cómo puntúas impacto y probabilidad y qué nivel aceptas. El
+      método tiene que dar resultados comparables aunque lo aplique otra persona, y cada riesgo necesita
+      dueño.
+
+
+      Evidencia: metodología, criterios de aceptación y análisis de riesgos fechado.'
+    guidance_en: 'Define how you score impact and likelihood, and the level you accept, before you start.
+      The method has to give comparable results when someone else applies it, and every risk needs an
+      owner.
+
+
+      Evidence: methodology, acceptance criteria and dated risk assessment.'
+    section: 6.1.2
+- id: 6.1.3
+  title_es: Tratamiento de riesgos y declaración de aplicabilidad
+  title_en: Risk treatment and the statement of applicability
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Elige qué hacer con cada riesgo y qué controles necesitas. Contrasta tu lista con el
+      Anexo A para no olvidar ninguno y justifica en la declaración de aplicabilidad los incluidos y los
+      excluidos.
+
+
+      Evidencia: plan de tratamiento aprobado por los dueños de los riesgos y declaración de aplicabilidad
+      vigente.'
+    guidance_en: 'Choose what to do with each risk and which controls you need. Compare your list with
+      Annex A so none is missed, and justify in the statement of applicability those you include and those
+      you leave out.
+
+
+      Evidence: treatment plan approved by the risk owners and current statement of applicability.'
+    section: 6.1.3
+- id: '6.2'
+  title_es: Objetivos de seguridad medibles
+  title_en: Security objectives you can measure
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Fija pocos objetivos, con indicador, plazo, responsable y recursos. «Mejorar la seguridad»
+      no sirve; «revisar todos los accesos cada trimestre» sí.
+
+
+      Evidencia: tabla de objetivos con indicador, meta y seguimiento.'
+    guidance_en: 'Set a few objectives, each with a measure, deadline, owner and resources. "Improve security"
+      does not work; "review all access every quarter" does.
+
+
+      Evidence: table of objectives with measure, target and follow-up.'
+    section: '6.2'
+- id: '6.3'
+  title_es: Cambios del SGSI hechos con plan
+  title_en: ISMS changes made to a plan
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cuando cambie el sistema de gestión (alcance, organización, herramientas), decide antes
+      qué se hace, quién y qué efectos tendrá.
+
+
+      Evidencia: registro de cambios del SGSI con análisis previo y aprobación.'
+    guidance_en: 'When the management system changes (scope, organization, tools), decide beforehand what
+      will be done, by whom and with what effects.
+
+
+      Evidence: log of ISMS changes with prior analysis and approval.'
+    section: '6.3'
+- id: '7.1'
+  title_es: Personas, dinero y medios suficientes
+  title_en: Enough people, money and means
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Calcula lo que cuesta mantener el SGSI y consíguelo. Si una medida lleva meses parada
+      por falta de recursos, el auditor lo verá aquí.
+
+
+      Evidencia: presupuesto aprobado y dedicación asignada.'
+    guidance_en: 'Work out what it costs to keep the ISMS going, and secure it. If a measure has been
+      stalled for months for lack of resources, the auditor will see it here.
+
+
+      Evidence: approved budget and assigned time.'
+    section: '7.1'
+- id: '7.2'
+  title_es: Conocimientos demostrables de quien hace el trabajo
+  title_en: Provable know-how of the people doing the work
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define qué debe saber cada puesto que influye en la seguridad, compara con lo que sabe
+      la persona y cubre la diferencia.
+
+
+      Evidencia: perfiles, títulos o experiencia, formación recibida y comprobación de su eficacia.'
+    guidance_en: 'Define what each role that affects security must know, compare it with what the person
+      knows, and close the gap.
+
+
+      Evidence: role profiles, qualifications or experience, training received and a check that it worked.'
+    section: '7.2'
+- id: '7.3'
+  title_es: Que cada persona sepa por qué importa su parte
+  title_en: Everyone knows why their part matters
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Quien trabaja para ti debe conocer la política, cómo contribuye y qué pasa si no la
+      sigue. El auditor lo comprobará preguntando.
+
+
+      Evidencia: campañas, acuses de recibo y resultados de cuestionarios o simulacros.'
+    guidance_en: 'Anyone working for you should know the policy, how they contribute and what happens
+      if they do not follow it. The auditor will check by asking.
+
+
+      Evidence: campaigns, acknowledgments and results of quizzes or drills.'
+    section: '7.3'
+- id: '7.4'
+  title_es: Qué se comunica, a quién y cuándo
+  title_en: What is communicated, to whom and when
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Decide de antemano qué asuntos de seguridad se comunican dentro y fuera, por qué canal
+      y quién habla.
+
+
+      Evidencia: plan de comunicación y ejemplos recientes.'
+    guidance_en: 'Decide in advance which security matters are communicated inside and outside, through
+      which channel and by whom.
+
+
+      Evidence: communication plan and recent examples.'
+    section: '7.4'
+- id: 7.5.1
+  title_es: Qué documentos necesita tu SGSI
+  title_en: Which documents your ISMS needs
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Reúne los documentos que exige la norma y los que tú necesitas para que funcione. Menos
+      páginas y al día valen más que un manual que nadie lee.
+
+
+      Evidencia: índice de documentos y registros del SGSI.'
+    guidance_en: 'Gather the documents the standard demands and those you need to make it work. Fewer,
+      current pages beat a manual nobody reads.
+
+
+      Evidence: index of ISMS documents and records.'
+    section: 7.5.1
+- id: 7.5.2
+  title_es: Documentos identificados, revisados y aprobados
+  title_en: Documents identified, reviewed and approved
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cada documento lleva título, autor, fecha y versión, y alguien con autoridad lo aprueba
+      antes de usarlo.
+
+
+      Evidencia: documentos con historial de versiones y aprobación.'
+    guidance_en: 'Each document carries a title, author, date and version, and someone with authority
+      approves it before use.
+
+
+      Evidence: documents with version history and approval.'
+    section: 7.5.2
+- id: 7.5.3
+  title_es: Documentos disponibles, protegidos y conservados
+  title_en: Documents available, protected and kept
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'La versión vigente está donde se usa y las antiguas no se confunden con ella. Controla
+      quién lee, quién modifica y cuánto se guarda, también en los documentos externos.
+
+
+      Evidencia: permisos del repositorio, plazos de conservación y retirada de versiones.'
+    guidance_en: 'The current version is where people use it and old ones are not mistaken for it. Control
+      who reads, who edits and how long it is kept, external documents included.
+
+
+      Evidence: repository permissions, retention periods and withdrawal of old versions.'
+    section: 7.5.3
+- id: '8.1'
+  title_es: El día a día bajo control
+  title_en: Day-to-day work under control
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Lleva a la práctica lo planificado con criterios claros, guarda pruebas de que se hizo
+      y revisa los cambios no previstos. Incluye lo que hacen los proveedores por ti.
+
+
+      Evidencia: registros de operación, cambios revisados y control de servicios externos.'
+    guidance_en: 'Put the plans into practice against clear criteria, keep proof that it was done and
+      review unplanned changes. Include what suppliers do for you.
+
+
+      Evidence: operating records, reviewed changes and control of outsourced services.'
+    section: '8.1'
+- id: '8.2'
+  title_es: Repetir la valoración de riesgos
+  title_en: Repeating the risk assessment
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Vuelve a valorar los riesgos en los plazos que fijaste y cuando haya un cambio importante:
+      un sistema nuevo, una adquisición, un incidente grave.
+
+
+      Evidencia: valoraciones sucesivas, con fecha y motivo.'
+    guidance_en: 'Reassess risks at the intervals you set and whenever something important changes: a
+      new system, an acquisition, a serious incident.
+
+
+      Evidence: successive assessments, with date and trigger.'
+    section: '8.2'
+- id: '8.3'
+  title_es: Ejecutar el plan de tratamiento
+  title_en: Carrying out the treatment plan
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Haz lo que dice el plan y anota el resultado. Las acciones vencidas necesitan nueva
+      fecha y una explicación aprobada por el dueño del riesgo.
+
+
+      Evidencia: estado de cada acción y riesgo residual resultante.'
+    guidance_en: 'Do what the plan says and record the result. Overdue actions need a new date and an
+      explanation approved by the risk owner.
+
+
+      Evidence: status of each action and resulting residual risk.'
+    section: '8.3'
+- id: '9.1'
+  title_es: Medir si la seguridad funciona
+  title_en: Measuring whether security works
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Elige qué medir, cómo, cada cuánto y quién lo analiza. Mide resultados (accesos sin
+      revisar, tiempo de parcheo), no solo actividad.
+
+
+      Evidencia: indicadores con histórico, análisis y decisiones derivadas.'
+    guidance_en: 'Choose what to measure, how, how often and who analyzes it. Measure results (unreviewed
+      access, patching time), not only activity.
+
+
+      Evidence: indicators with history, analysis and the decisions they led to.'
+    section: '9.1'
+- id: 9.2.1
+  title_es: Auditorías internas periódicas
+  title_en: Regular internal audits
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Comprueba cada cierto tiempo que el SGSI cumple la norma y tus propias reglas, y que
+      se aplica de verdad.
+
+
+      Evidencia: informes de auditoría interna y muestras revisadas.'
+    guidance_en: 'Check at intervals that the ISMS meets the standard and your own rules, and that it
+      is really applied.
+
+
+      Evidence: internal audit reports and samples examined.'
+    section: 9.2.1
+- id: 9.2.2
+  title_es: Programa y auditores imparciales
+  title_en: A programme and impartial auditors
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Planifica qué se audita y cuándo según la importancia de cada proceso. Nadie audita
+      su propio trabajo; en una pyme suele hacerlo alguien externo.
+
+
+      Evidencia: programa anual, criterios, independencia del auditor e informe entregado a la dirección.'
+    guidance_en: 'Plan what is audited and when, by the importance of each process. Nobody audits their
+      own work; in a small company an outsider usually does it.
+
+
+      Evidence: annual programme, criteria, auditor independence and report delivered to management.'
+    section: 9.2.2
+- id: 9.3.1
+  title_es: La dirección revisa el SGSI
+  title_en: Top management reviews the ISMS
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'La dirección se sienta a intervalos fijados a decidir si el sistema sigue siendo adecuado
+      y suficiente. Una vez al año es lo habitual.
+
+
+      Evidencia: calendario y convocatoria con asistentes de dirección.'
+    guidance_en: 'Top management sits down at set intervals to decide whether the system is still suitable
+      and sufficient. Once a year is common.
+
+
+      Evidence: calendar and invitation with management attendees.'
+    section: 9.3.1
+- id: 9.3.2
+  title_es: Qué se pone sobre la mesa en esa revisión
+  title_en: What goes on the table at that review
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Prepara la información: acciones pendientes, cambios de contexto, indicadores, auditorías,
+      incidentes, opinión de clientes, riesgos y mejoras posibles.
+
+
+      Evidencia: informe previo con cada punto cubierto.'
+    guidance_en: 'Prepare the inputs: open actions, changes in context, indicators, audits, incidents,
+      customer feedback, risks and possible improvements.
+
+
+      Evidence: pre-read that covers each item.'
+    section: 9.3.2
+- id: 9.3.3
+  title_es: Decisiones que salen de la revisión
+  title_en: Decisions that come out of the review
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'La reunión termina con decisiones sobre mejoras y cambios, cada una con responsable
+      y fecha.
+
+
+      Evidencia: acta firmada y seguimiento de los acuerdos.'
+    guidance_en: 'The meeting ends with decisions on improvements and changes, each with an owner and
+      a date.
+
+
+      Evidence: signed minutes and follow-up of agreed actions.'
+    section: 9.3.3
+- id: '10.1'
+  title_es: Mejorar de forma continuada
+  title_en: Getting better all the time
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa indicadores, auditorías e incidentes para ajustar el SGSI. Guarda un registro único
+      de mejoras y enseña cómo evoluciona.
+
+
+      Evidencia: registro de mejoras con estado y efecto.'
+    guidance_en: 'Use indicators, audits and incidents to adjust the ISMS. Keep a single improvement log
+      and show how it evolves.
+
+
+      Evidence: improvement log with status and effect.'
+    section: '10.1'
+- id: '10.2'
+  title_es: Corregir los fallos y su causa
+  title_en: Fixing failures and their cause
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Ante un incumplimiento, contén el problema, busca por qué ocurrió y si puede repetirse
+      en otro sitio. Actúa sobre la causa y comprueba después que no vuelve.
+
+
+      Evidencia: no conformidades con análisis de causa, acción y verificación.'
+    guidance_en: 'When something falls short, contain the problem, find why it happened and whether it
+      can recur elsewhere. Act on the cause, then check it does not come back.
+
+
+      Evidence: nonconformities with cause analysis, action and verification.'
+    section: '10.2'
+- id: A.5.1
+  title_es: Cuerpo de políticas y normas internas
+  title_en: The set of policies and internal rules
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Además de la política general, escribe normas por tema (accesos, copias, dispositivos)
+      y revísalas cuando algo cambie. Cada una con dueño y aprobación.
+
+
+      Evidencia: índice de políticas, aprobaciones, acuses y fecha de revisión.'
+    guidance_en: 'Beyond the top-level policy, write rules by topic (access, backups, devices) and revisit
+      them when things change. Each with an owner and an approval.
+
+
+      Evidence: policy index, approvals, acknowledgments and review date.'
+    section: A.5.1
+- id: A.5.2
+  title_es: Reparto de funciones de seguridad
+  title_en: Sharing out the security jobs
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Asigna las tareas de seguridad a personas concretas, con suplente. Lo que es de todos
+      no lo hace nadie.
+
+
+      Evidencia: matriz de responsabilidades y nombramientos.'
+    guidance_en: 'Assign security tasks to named people, with a stand-in. What belongs to everyone gets
+      done by no one.
+
+
+      Evidence: responsibility matrix and appointments.'
+    section: A.5.2
+- id: A.5.3
+  title_es: Separar tareas incompatibles
+  title_en: Keeping incompatible duties apart
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Quien pide un cambio o un pago no debería aprobarlo. Si el equipo es pequeño, compénsalo
+      con registros y revisión de un tercero.
+
+
+      Evidencia: matriz de incompatibilidades y controles compensatorios.'
+    guidance_en: 'Whoever requests a change or payment should not approve it. If the team is small, compensate
+      with logs and a third person''s review.
+
+
+      Evidence: incompatibility matrix and compensating controls.'
+    section: A.5.3
+- id: A.5.4
+  title_es: Los mandos exigen y dan ejemplo
+  title_en: Managers insist and set the example
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cada responsable de equipo hace cumplir las normas de seguridad en su área y las cumple
+      él mismo.
+
+
+      Evidencia: objetivos de los mandos, comunicaciones y seguimiento por área.'
+    guidance_en: 'Each team lead enforces the security rules in their area and follows them too.
+
+
+      Evidence: managers'' objectives, communications and follow-up by area.'
+    section: A.5.4
+- id: A.5.5
+  title_es: A qué autoridad llamar y cuándo
+  title_en: Which authority to call, and when
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Ten localizados a la AEPD, el CSIRT de referencia, la policía y tu regulador, y decide
+      quién contacta y en qué casos.
+
+
+      Evidencia: lista de contactos comprobada y criterio de aviso.'
+    guidance_en: 'Keep the data protection authority, your reference CSIRT, the police and your regulator
+      at hand, and decide who contacts them and in which cases.
+
+
+      Evidence: verified contact list and notification criteria.'
+    section: A.5.5
+- id: A.5.6
+  title_es: Estar en contacto con la comunidad de seguridad
+  title_en: Staying in touch with the security community
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Suscríbete a boletines, foros o asociaciones del sector para enterarte pronto de amenazas
+      y buenas prácticas.
+
+
+      Evidencia: suscripciones activas y ejemplos de avisos aplicados.'
+    guidance_en: 'Subscribe to bulletins, forums or trade associations to learn early about threats and
+      good practice.
+
+
+      Evidence: active subscriptions and examples of advice acted on.'
+    section: A.5.6
+- id: A.5.7
+  title_es: Conocer las amenazas que te afectan
+  title_en: Knowing the threats that affect you
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Recoge información sobre atacantes y técnicas, quédate con lo que aplica a tu tecnología
+      y conviértelo en acciones.
+
+
+      Evidencia: fuentes, análisis periódico y medidas adoptadas.'
+    guidance_en: 'Collect information on attackers and techniques, keep what applies to your technology
+      and turn it into action.
+
+
+      Evidence: sources, periodic analysis and measures taken.'
+    section: A.5.7
+- id: A.5.8
+  title_es: Seguridad dentro de cada proyecto
+  title_en: Security inside every project
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Incluye la seguridad desde el arranque del proyecto: riesgos, requisitos, responsable
+      y comprobación antes de entregar.
+
+
+      Evidencia: plantilla de proyecto con punto de seguridad y ejemplos cumplimentados.'
+    guidance_en: 'Include security from project kick-off: risks, requirements, owner and a check before
+      delivery.
+
+
+      Evidence: project template with a security step and completed examples.'
+    section: A.5.8
+- id: A.5.9
+  title_es: Saber qué tienes y de quién es
+  title_en: Knowing what you have and whose it is
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Mantén un inventario de información, equipos, software y servicios en la nube, con dueño
+      y criticidad. Cruza lo apuntado con lo que ven tus herramientas.
+
+
+      Evidencia: inventario actualizado y última conciliación.'
+    guidance_en: 'Keep an inventory of information, devices, software and cloud services, with owner and
+      criticality. Compare what is written with what your tools see.
+
+
+      Evidence: current inventory and latest reconciliation.'
+    section: A.5.9
+- id: A.5.10
+  title_es: Reglas de uso de la información y los equipos
+  title_en: Rules for using information and devices
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Explica qué se puede y qué no se puede hacer con los medios de la empresa y cómo se
+      maneja cada tipo de información.
+
+
+      Evidencia: norma de uso con aceptación de cada persona.'
+    guidance_en: 'Explain what people may and may not do with company assets, and how each type of information
+      is handled.
+
+
+      Evidence: usage rules accepted by each person.'
+    section: A.5.10
+- id: A.5.11
+  title_es: Recuperar lo entregado cuando alguien se va
+  title_en: Getting things back when someone leaves
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa una lista de salida: portátil, móvil, llaves, tarjetas y datos en equipos personales.
+
+
+      Evidencia: listas de salida firmadas, cruzadas con el inventario.'
+    guidance_en: 'Use a leaver checklist: laptop, phone, keys, cards and data on personal devices.
+
+
+      Evidence: signed leaver checklists matched to the inventory.'
+    section: A.5.11
+- id: A.5.12
+  title_es: Niveles de sensibilidad de la información
+  title_en: Sensitivity levels for information
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define pocos niveles según el daño que causaría perderla, alterarla o divulgarla. Tres
+      suelen bastar.
+
+
+      Evidencia: criterios de clasificación y ejemplos por nivel.'
+    guidance_en: 'Define a few levels by the harm of losing, altering or disclosing it. Three are usually
+      enough.
+
+
+      Evidence: classification criteria and examples for each level.'
+    section: A.5.12
+- id: A.5.13
+  title_es: Marcar la información según su nivel
+  title_en: Marking information by its level
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Haz visible el nivel en documentos, correos y soportes. Las etiquetas automáticas ayudan
+      si la herramienta las ofrece.
+
+
+      Evidencia: procedimiento y muestra de documentos marcados.'
+    guidance_en: 'Make the level visible on documents, emails and media. Automatic labels help when the
+      tool offers them.
+
+
+      Evidence: procedure and a sample of marked documents.'
+    section: A.5.13
+- id: A.5.14
+  title_es: Enviar información sin perder el control
+  title_en: Sending information without losing control
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Fija por qué canales se comparte cada tipo de información, dentro y fuera, y qué acuerdos
+      hacen falta. Limita los enlaces abiertos a cualquiera.
+
+
+      Evidencia: normas de intercambio, acuerdos con terceros y configuración de uso compartido.'
+    guidance_en: 'Set which channels carry each type of information, inside and outside, and which agreements
+      are needed. Limit links that anyone can open.
+
+
+      Evidence: transfer rules, third-party agreements and sharing settings.'
+    section: A.5.14
+- id: A.5.15
+  title_es: Quién puede acceder a qué, por regla
+  title_en: Who may access what, as a rule
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Escribe las reglas de acceso, físico y lógico, a partir de lo que cada puesto necesita.
+      Lo no autorizado queda denegado.
+
+
+      Evidencia: política de accesos y matriz por función.'
+    guidance_en: 'Write the access rules, physical and logical, from what each role needs. Anything not
+      authorized is denied.
+
+
+      Evidence: access policy and matrix by role.'
+    section: A.5.15
+- id: A.5.16
+  title_es: Vida completa de cada identidad
+  title_en: The whole life of each identity
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Una persona, una cuenta. Controla el alta, los cambios y la baja, también de cuentas
+      de servicio y de invitados.
+
+
+      Evidencia: altas y bajas contrastadas con recursos humanos, y cuentas compartidas justificadas.'
+    guidance_en: 'One person, one account. Control creation, changes and removal, service and guest accounts
+      included.
+
+
+      Evidence: joiners and leavers matched with HR, and justified shared accounts.'
+    section: A.5.16
+- id: A.5.17
+  title_es: Entrega y custodia de contraseñas y claves de acceso
+  title_en: Handing over and keeping passwords and access secrets
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Entrega las credenciales por un canal seguro, obliga a cambiar las iniciales y ofrece
+      un gestor de contraseñas.
+
+
+      Evidencia: procedimiento de entrega, política de contraseñas y su configuración.'
+    guidance_en: 'Hand over credentials through a safe channel, force the initial ones to be changed and
+      provide a password manager.
+
+
+      Evidence: handover procedure, password policy and its settings.'
+    section: A.5.17
+- id: A.5.18
+  title_es: Dar, revisar y quitar permisos
+  title_en: Granting, reviewing and removing permissions
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cada permiso lo aprueba el dueño del sistema. Revísalos periódicamente y retíralos el
+      mismo día de la baja.
+
+
+      Evidencia: solicitudes aprobadas, revisión fechada y bajas ejecutadas.'
+    guidance_en: 'The system owner approves each permission. Review them periodically and remove them
+      on the day someone leaves.
+
+
+      Evidence: approved requests, dated review and completed removals.'
+    section: A.5.18
+- id: A.5.19
+  title_es: Riesgos que llegan con los proveedores
+  title_en: Risks that come with suppliers
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Clasifica a los proveedores por el daño que podrían causar y exige a cada grupo lo proporcionado.
+
+
+      Evidencia: registro de proveedores con criticidad y evaluación.'
+    guidance_en: 'Rank suppliers by the harm they could cause and ask each group for a proportionate level
+      of security.
+
+
+      Evidence: supplier register with criticality and assessment.'
+    section: A.5.19
+- id: A.5.20
+  title_es: La seguridad, escrita en el contrato
+  title_en: Security written into the contract
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Pacta requisitos, aviso de incidentes, subcontratación, derecho a comprobar y devolución
+      de datos antes de firmar.
+
+
+      Evidencia: contratos con cláusulas de seguridad y encargo de tratamiento.'
+    guidance_en: 'Agree on requirements, incident notice, subcontracting, the right to check and return
+      of data before signing.
+
+
+      Evidence: contracts with security clauses and data processing terms.'
+    section: A.5.20
+- id: A.5.21
+  title_es: Proveedores de tus proveedores y componentes
+  title_en: Your suppliers' suppliers and components
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Pregunta de quién dependen tus proveedores tecnológicos y de dónde sale el software
+      que usas. Pide que trasladen tus exigencias aguas abajo.
+
+
+      Evidencia: lista de subcontratistas críticos y de componentes.'
+    guidance_en: 'Ask who your technology suppliers depend on and where the software you use comes from.
+      Ask them to pass your demands down the chain.
+
+
+      Evidence: list of critical subcontractors and components.'
+    section: A.5.21
+- id: A.5.22
+  title_es: Vigilar a los proveedores durante el contrato
+  title_en: Watching suppliers during the contract
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Revisa cada cierto tiempo su servicio, sus incidentes y sus certificados, y valora los
+      cambios que anuncien.
+
+
+      Evidencia: revisiones periódicas, informes de servicio y cambios valorados.'
+    guidance_en: 'Review their service, incidents and certificates at intervals, and assess the changes
+      they announce.
+
+
+      Evidence: periodic reviews, service reports and assessed changes.'
+    section: A.5.22
+- id: A.5.23
+  title_es: Contratar, usar y dejar servicios en la nube
+  title_en: Buying, using and leaving cloud services
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define cómo se elige un servicio en la nube, quién configura qué y cómo recuperas los
+      datos si te vas.
+
+
+      Evidencia: reparto de responsabilidades, configuración revisada y plan de salida.'
+    guidance_en: 'Define how a cloud service is chosen, who configures what and how you get your data
+      back if you leave.
+
+
+      Evidence: shared responsibility split, reviewed settings and exit plan.'
+    section: A.5.23
+- id: A.5.24
+  title_es: Prepararse antes del incidente
+  title_en: Getting ready before the incident
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Deja escritos los roles, los pasos y los contactos, y ensáyalos. El primer simulacro
+      no debería ser el incidente real.
+
+
+      Evidencia: plan de respuesta, contactos y simulacro.'
+    guidance_en: 'Write down the roles, steps and contacts, and rehearse them. The first drill should
+      not be the real incident.
+
+
+      Evidence: response plan, contacts and drill.'
+    section: A.5.24
+- id: A.5.25
+  title_es: Decidir qué suceso es un incidente
+  title_en: Deciding which event is an incident
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa criterios fijos para separar el ruido de lo grave y asignar prioridad. Anota también
+      lo que descartas y por qué.
+
+
+      Evidencia: criterios de clasificación y registro de sucesos valorados.'
+    guidance_en: 'Use fixed criteria to separate noise from what matters and to set priority. Also record
+      what you dismiss and why.
+
+
+      Evidence: classification criteria and log of assessed events.'
+    section: A.5.25
+- id: A.5.26
+  title_es: Responder según el plan
+  title_en: Responding as planned
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Contén, elimina la causa, recupera el servicio e informa a quien corresponda, dejando
+      constancia de cada paso.
+
+
+      Evidencia: registro del incidente con cronología y comunicaciones.'
+    guidance_en: 'Contain, remove the cause, restore the service and inform those who need to know, recording
+      each step.
+
+
+      Evidence: incident record with timeline and communications.'
+    section: A.5.26
+- id: A.5.27
+  title_es: Aprender de cada incidente
+  title_en: Learning from each incident
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Tras el cierre, busca la causa de fondo y cambia lo que haga falta para que no se repita.
+
+
+      Evidencia: informe posterior con acciones cerradas.'
+    guidance_en: 'After closing it, look for the root cause and change whatever is needed so it does not
+      recur.
+
+
+      Evidence: post-incident report with closed actions.'
+    section: A.5.27
+- id: A.5.28
+  title_es: Conservar pruebas que sirvan después
+  title_en: Keeping proof that will hold up later
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define cómo se recogen, copian y guardan los registros para que nadie pueda discutir
+      que son auténticos.
+
+
+      Evidencia: procedimiento de custodia y ejemplo de registros preservados.'
+    guidance_en: 'Define how records are collected, copied and stored so nobody can dispute that they
+      are genuine.
+
+
+      Evidence: custody procedure and an example of preserved records.'
+    section: A.5.28
+- id: A.5.29
+  title_es: Seguridad también en plena crisis
+  title_en: Security in the middle of a crisis too
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Decide qué controles se mantienen cuando se trabaja en modo de emergencia y cómo se
+      recuperan los demás.
+
+
+      Evidencia: plan de continuidad con apartado de seguridad.'
+    guidance_en: 'Decide which controls stay in place when working in emergency mode and how the rest
+      are recovered.
+
+
+      Evidence: continuity plan with a security section.'
+    section: A.5.29
+- id: A.5.30
+  title_es: Que la tecnología vuelva a tiempo
+  title_en: Getting technology back in time
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Fija en cuánto tiempo debe volver cada servicio y con cuánta pérdida de datos, prepara
+      los medios y pruébalo.
+
+
+      Evidencia: análisis de impacto, objetivos de recuperación y prueba con tiempos medidos.'
+    guidance_en: 'Set how fast each service must return and how much data may be lost, prepare the means
+      and test it.
+
+
+      Evidence: impact analysis, recovery objectives and test with measured times.'
+    section: A.5.30
+- id: A.5.31
+  title_es: Leyes y contratos que te obligan
+  title_en: Laws and contracts that bind you
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Lista las normas y contratos con exigencias de seguridad, quién las vigila y cómo las
+      cumples.
+
+
+      Evidencia: registro de obligaciones con responsable y revisión.'
+    guidance_en: 'List the laws and contracts with security demands, who tracks them and how you meet
+      them.
+
+
+      Evidence: register of obligations with owner and review.'
+    section: A.5.31
+- id: A.5.32
+  title_es: Respetar licencias y derechos de autor
+  title_en: Respecting licences and copyright
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa solo software y contenido con licencia y controla el número de usuarios y las condiciones
+      del código abierto.
+
+
+      Evidencia: inventario de licencias y revisión de uso.'
+    guidance_en: 'Use only licensed software and content, and track user counts and open-source terms.
+
+
+      Evidence: licence inventory and usage review.'
+    section: A.5.32
+- id: A.5.33
+  title_es: Guardar los registros que debes conservar
+  title_en: Keeping the records you must keep
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Protege contratos, facturas y registros legales frente a pérdida, cambio y acceso indebido
+      durante el plazo que toca, y elimínalos después.
+
+
+      Evidencia: calendario de conservación y permisos de archivo.'
+    guidance_en: 'Protect contracts, invoices and legal records from loss, change and improper access
+      for the required period, then delete them.
+
+
+      Evidence: retention schedule and archive permissions.'
+    section: A.5.33
+- id: A.5.34
+  title_es: Datos personales y privacidad
+  title_en: Personal data and privacy
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cumple la normativa de protección de datos que te aplica: registro de actividades, base
+      legal, derechos y brechas.
+
+
+      Evidencia: registro de actividades, análisis de riesgos y procedimiento de derechos.'
+    guidance_en: 'Follow the data protection law that applies to you: record of processing, legal basis,
+      rights and breaches.
+
+
+      Evidence: record of processing, risk analysis and rights procedure.'
+    section: A.5.34
+- id: A.5.35
+  title_es: Una mirada externa a tu seguridad
+  title_en: An outside look at your security
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Encarga cada cierto tiempo una revisión a alguien que no gestione la seguridad de la
+      que opina.
+
+
+      Evidencia: informe independiente y plan de acción.'
+    guidance_en: 'Commission a review at intervals from someone who does not run the security they judge.
+
+
+      Evidence: independent report and action plan.'
+    section: A.5.35
+- id: A.5.36
+  title_es: Comprobar que las normas se cumplen
+  title_en: Checking that the rules are followed
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Cada responsable verifica en su área que las políticas se aplican y corrige lo que no.
+
+
+      Evidencia: revisiones por área y desviaciones corregidas.'
+    guidance_en: 'Each manager checks that policies are applied in their area and fixes what is not.
+
+
+      Evidence: reviews by area and corrected deviations.'
+    section: A.5.36
+- id: A.5.37
+  title_es: Instrucciones de trabajo por escrito
+  title_en: Written working instructions
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Documenta las tareas de operación que dependen de la memoria de una persona: copias,
+      altas, reinicios, restauraciones.
+
+
+      Evidencia: procedimientos vigentes accesibles a quien los usa.'
+    guidance_en: 'Document the operating tasks that live in one person''s memory: backups, onboarding,
+      restarts, restores.
+
+
+      Evidence: current procedures available to the people who use them.'
+    section: A.5.37
+- id: A.6.1
+  title_es: Comprobar antecedentes antes de contratar
+  title_en: Checking backgrounds before hiring
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Verifica identidad, experiencia y referencias en proporción al puesto y dentro de lo
+      que permite la ley laboral.
+
+
+      Evidencia: criterio por puesto y constancia de la comprobación.'
+    guidance_en: 'Verify identity, experience and references in proportion to the role and within employment
+      law.
+
+
+      Evidence: criteria by role and proof that the check was done.'
+    section: A.6.1
+- id: A.6.2
+  title_es: Obligaciones de seguridad en el contrato laboral
+  title_en: Security duties in the employment contract
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Recoge en el contrato, o en un anexo, lo que la persona y la empresa deben hacer en
+      seguridad.
+
+
+      Evidencia: contratos o anexos firmados.'
+    guidance_en: 'State in the contract, or an annex, what the person and the company must do about security.
+
+
+      Evidence: signed contracts or annexes.'
+    section: A.6.2
+- id: A.6.3
+  title_es: Concienciar y formar de manera continua
+  title_en: Ongoing awareness and training
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Forma al entrar y cada año, con contenidos según el puesto, y mide si cambia el comportamiento.
+
+
+      Evidencia: plan anual, asistencia y resultados.'
+    guidance_en: 'Train at joining and every year, with content by role, and measure whether behaviour
+      changes.
+
+
+      Evidence: annual plan, attendance and results.'
+    section: A.6.3
+- id: A.6.4
+  title_es: Qué ocurre si alguien incumple
+  title_en: What happens when someone breaks the rules
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define un proceso disciplinario justo y conocido, coherente con el convenio y la ley.
+
+
+      Evidencia: procedimiento comunicado y casos tratados sin datos personales.'
+    guidance_en: 'Define a fair, known disciplinary process, consistent with labour agreements and the
+      law.
+
+
+      Evidence: communicated procedure and cases handled, without personal data.'
+    section: A.6.4
+- id: A.6.5
+  title_es: Deberes que siguen tras la salida
+  title_en: Duties that outlast the job
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Aclara qué obligaciones continúan al irse o cambiar de puesto, sobre todo el secreto
+      profesional, y recuérdalas ese día.
+
+
+      Evidencia: cláusulas vigentes y recordatorio firmado.'
+    guidance_en: 'Make clear which duties continue after leaving or changing role, secrecy above all,
+      and remind people that day.
+
+
+      Evidence: standing clauses and signed reminder.'
+    section: A.6.5
+- id: A.6.6
+  title_es: Compromisos de confidencialidad
+  title_en: Commitments to secrecy
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Firma acuerdos con empleados y terceros antes de darles acceso a información reservada,
+      y revísalos cuando cambien las circunstancias.
+
+
+      Evidencia: acuerdos firmados y registro de vigencia.'
+    guidance_en: 'Sign agreements with staff and third parties before giving them access to restricted
+      information, and revisit them when circumstances change.
+
+
+      Evidence: signed agreements and validity register.'
+    section: A.6.6
+- id: A.6.7
+  title_es: Trabajar fuera de la oficina con seguridad
+  title_en: Working safely away from the office
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Establece condiciones para el teletrabajo: equipo gestionado, conexión protegida, pantalla
+      fuera de la vista y papeles bajo llave.
+
+
+      Evidencia: norma de teletrabajo y configuración de los equipos.'
+    guidance_en: 'Set conditions for remote work: managed device, protected connection, screen out of
+      sight and papers locked away.
+
+
+      Evidence: remote work rules and device settings.'
+    section: A.6.7
+- id: A.6.8
+  title_es: Un canal fácil para avisar
+  title_en: An easy channel for raising the alarm
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Que cualquiera pueda comunicar algo sospechoso en un minuto y sin miedo a represalias.
+
+
+      Evidencia: canal publicado y avisos recibidos con su respuesta.'
+    guidance_en: 'Let anyone report something suspicious in a minute and without fear of reprisal.
+
+
+      Evidence: published channel and reports received with their response.'
+    section: A.6.8
+- id: A.7.1
+  title_es: Límites físicos de las zonas protegidas
+  title_en: Physical edges of protected areas
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Dibuja qué zonas guardan información o equipos y qué las separa del resto: paredes,
+      puertas, alarmas.
+
+
+      Evidencia: plano de zonas y medidas de cada límite.'
+    guidance_en: 'Draw which areas hold information or equipment and what separates them from the rest:
+      walls, doors, alarms.
+
+
+      Evidence: zone plan and the measures at each edge.'
+    section: A.7.1
+- id: A.7.2
+  title_es: Controlar quién entra
+  title_en: Controlling who comes in
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Autoriza y registra las entradas a zonas protegidas, acompaña a las visitas y vigila
+      la entrega de paquetes.
+
+
+      Evidencia: registro de accesos y visitas, y permisos revisados.'
+    guidance_en: 'Authorize and log entry to protected areas, escort visitors and watch deliveries.
+
+
+      Evidence: entry and visitor log, and reviewed permissions.'
+    section: A.7.2
+- id: A.7.3
+  title_es: Despachos y salas a salvo de curiosos
+  title_en: Offices and rooms safe from prying eyes
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Protege los espacios donde se trabaja con información sensible: cierre, ubicación discreta
+      y conversaciones que no se oigan fuera.
+
+
+      Evidencia: revisión de espacios y medidas aplicadas.'
+    guidance_en: 'Protect the spaces where sensitive information is handled: locks, discreet location
+      and conversations not heard outside.
+
+
+      Evidence: review of spaces and measures applied.'
+    section: A.7.3
+- id: A.7.4
+  title_es: Vigilar las instalaciones
+  title_en: Keeping watch over the premises
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa alarmas, cámaras o vigilancia para detectar entradas no autorizadas, con respeto
+      a la normativa de privacidad.
+
+
+      Evidencia: cobertura, mantenimiento y avisos atendidos.'
+    guidance_en: 'Use alarms, cameras or guards to detect unauthorized entry, respecting privacy law.
+
+
+      Evidence: coverage, maintenance and alerts handled.'
+    section: A.7.4
+- id: A.7.5
+  title_es: Incendios, agua y otros peligros
+  title_en: Fire, water and other hazards
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Valora los peligros de cada sede y pon medidas proporcionadas contra fuego, inundación,
+      calor o disturbios.
+
+
+      Evidencia: valoración por sede y mantenimiento de las medidas.'
+    guidance_en: 'Assess the hazards at each site and set proportionate measures against fire, flood,
+      heat or unrest.
+
+
+      Evidence: assessment by site and maintenance of measures.'
+    section: A.7.5
+- id: A.7.6
+  title_es: Normas para trabajar en zonas restringidas
+  title_en: Rules for working in restricted areas
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define qué se puede hacer en las zonas más sensibles: sin personas solas, sin fotos,
+      con supervisión de externos.
+
+
+      Evidencia: normas visibles y registro de trabajos.'
+    guidance_en: 'Define what may be done in the most sensitive areas: nobody alone, no photos, outsiders
+      supervised.
+
+
+      Evidence: posted rules and log of work done.'
+    section: A.7.6
+- id: A.7.7
+  title_es: Mesas y pantallas sin información a la vista
+  title_en: Desks and screens with nothing on show
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Pide que se guarden los papeles y soportes, y configura el bloqueo automático de pantalla.
+
+
+      Evidencia: norma, rondas de comprobación y ajuste de bloqueo.'
+    guidance_en: 'Ask people to put papers and media away, and set screens to lock automatically.
+
+
+      Evidence: rule, spot checks and lock setting.'
+    section: A.7.7
+- id: A.7.8
+  title_es: Colocar los equipos en sitio seguro
+  title_en: Putting equipment in a safe place
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Sitúa servidores, impresoras y equipos de red donde no los alcancen terceros, el agua
+      ni el calor.
+
+
+      Evidencia: ubicación revisada y condiciones ambientales.'
+    guidance_en: 'Place servers, printers and network gear out of reach of outsiders, water and heat.
+
+
+      Evidence: reviewed location and environmental conditions.'
+    section: A.7.8
+- id: A.7.9
+  title_es: Equipos que salen de la empresa
+  title_en: Equipment that leaves the building
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Protege portátiles, móviles y soportes en viajes y domicilios: cifrado, localización
+      y norma de no dejarlos solos.
+
+
+      Evidencia: registro de equipos fuera y cifrado activo.'
+    guidance_en: 'Protect laptops, phones and media while travelling or at home: encryption, tracking
+      and a rule against leaving them unattended.
+
+
+      Evidence: register of off-site equipment and active encryption.'
+    section: A.7.9
+- id: A.7.10
+  title_es: Vida completa de discos, memorias y papel
+  title_en: The whole life of disks, sticks and paper
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Controla los soportes desde la compra hasta la destrucción: quién los tiene, cómo viajan
+      y cómo se borran.
+
+
+      Evidencia: registro de soportes y certificados de destrucción.'
+    guidance_en: 'Control media from purchase to destruction: who holds them, how they travel and how
+      they are erased.
+
+
+      Evidence: media register and destruction certificates.'
+    section: A.7.10
+- id: A.7.11
+  title_es: Luz, clima y comunicaciones sin cortes
+  title_en: Power, cooling and lines without outages
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Protege los equipos frente a fallos de electricidad, refrigeración y telecomunicaciones,
+      y prueba los respaldos.
+
+
+      Evidencia: SAI u otros respaldos y sus pruebas.'
+    guidance_en: 'Protect equipment against failures of electricity, cooling and telecoms, and test the
+      backups.
+
+
+      Evidence: UPS or other backups and their tests.'
+    section: A.7.11
+- id: A.7.12
+  title_es: Cables protegidos
+  title_en: Cables out of harm's way
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Evita que los cables de datos y de corriente se corten, se manipulen o interfieran entre
+      sí.
+
+
+      Evidencia: armarios cerrados, etiquetado y revisión.'
+    guidance_en: 'Keep data and power cables from being cut, tampered with or interfering with each other.
+
+
+      Evidence: locked cabinets, labels and inspection.'
+    section: A.7.12
+- id: A.7.13
+  title_es: Mantener los equipos en buen estado
+  title_en: Keeping equipment in good shape
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Sigue el mantenimiento del fabricante, con técnicos autorizados y sin exponer datos
+      durante la reparación.
+
+
+      Evidencia: plan y partes de mantenimiento.'
+    guidance_en: 'Follow the manufacturer''s maintenance, with authorized technicians and no data exposed
+      during repair.
+
+
+      Evidence: maintenance plan and job sheets.'
+    section: A.7.13
+- id: A.7.14
+  title_es: Borrar antes de tirar, vender o reutilizar
+  title_en: Wiping before scrapping, selling or reusing
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Comprueba que no quedan datos ni licencias en un equipo antes de que cambie de manos.
+
+
+      Evidencia: registro de borrado por número de serie.'
+    guidance_en: 'Check that no data or licences remain on a device before it changes hands.
+
+
+      Evidence: erasure record by serial number.'
+    section: A.7.14
+- id: A.8.1
+  title_es: Portátiles, móviles y puestos protegidos
+  title_en: Protected laptops, phones and workstations
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Fija una configuración mínima (cifrado, bloqueo, actualizaciones) y comprueba qué equipos
+      no la cumplen, incluidos los personales.
+
+
+      Evidencia: línea base, cobertura y excepciones.'
+    guidance_en: 'Set a minimum configuration (encryption, lock, updates) and check which devices miss
+      it, personal ones included.
+
+
+      Evidence: baseline, coverage and exceptions.'
+    section: A.8.1
+- id: A.8.2
+  title_es: Pocas cuentas con mucho poder
+  title_en: Few accounts with great power
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Limita los administradores, sepáralos de las cuentas de uso diario y exige un segundo
+      factor. Revisa la lista a menudo.
+
+
+      Evidencia: lista de administradores, motivo y última revisión.'
+    guidance_en: 'Limit administrators, keep them apart from everyday accounts and require a second factor.
+      Review the list often.
+
+
+      Evidence: list of administrators, reason and latest review.'
+    section: A.8.2
+- id: A.8.3
+  title_es: El sistema impide lo no autorizado
+  title_en: The system blocks what is not allowed
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Traduce las reglas de acceso a permisos reales en aplicaciones, carpetas y datos, y
+      prueba que se niega lo que debe negarse.
+
+
+      Evidencia: permisos efectivos y pruebas de denegación.'
+    guidance_en: 'Turn the access rules into real permissions on applications, folders and data, and test
+      that what should be refused is refused.
+
+
+      Evidence: effective permissions and refusal tests.'
+    section: A.8.3
+- id: A.8.4
+  title_es: Quién toca el código
+  title_en: Who touches the code
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Restringe lectura y escritura del código, las bibliotecas y las herramientas de desarrollo,
+      y registra los cambios.
+
+
+      Evidencia: permisos del repositorio y ramas protegidas.'
+    guidance_en: 'Restrict who reads and writes code, libraries and development tools, and log changes.
+
+
+      Evidence: repository permissions and protected branches.'
+    section: A.8.4
+- id: A.8.5
+  title_es: Inicio de sesión robusto
+  title_en: A strong way to sign in
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Adapta la fuerza del acceso al riesgo: segundo factor, bloqueo de intentos y cierre
+      de métodos antiguos.
+
+
+      Evidencia: política de autenticación, cobertura y excepciones.'
+    guidance_en: 'Match sign-in strength to risk: second factor, lockout of repeated attempts and older
+      methods turned off.
+
+
+      Evidence: authentication policy, coverage and exceptions.'
+    section: A.8.5
+- id: A.8.6
+  title_es: Capacidad para lo que viene
+  title_en: Capacity for what is coming
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Vigila el consumo de recursos y prevé el crecimiento antes de que un sistema se quede
+      corto.
+
+
+      Evidencia: métricas, umbrales y previsión.'
+    guidance_en: 'Watch resource use and forecast growth before a system runs short.
+
+
+      Evidence: metrics, thresholds and forecast.'
+    section: A.8.6
+- id: A.8.7
+  title_es: Frenar el software dañino
+  title_en: Stopping harmful software
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Combina protección en equipos y correo con usuarios que sepan reconocer el engaño. Comprueba
+      que está activa en todos.
+
+
+      Evidencia: cobertura de la protección y alertas atendidas.'
+    guidance_en: 'Combine protection on devices and email with users who can spot the trick. Check it
+      is active everywhere.
+
+
+      Evidence: protection coverage and handled alerts.'
+    section: A.8.7
+- id: A.8.8
+  title_es: Encontrar y cerrar fallos técnicos
+  title_en: Finding and closing technical flaws
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Entérate de los fallos que afectan a tus sistemas, prioriza por exposición y corrige
+      en plazo.
+
+
+      Evidencia: análisis de vulnerabilidades y tiempos de corrección.'
+    guidance_en: 'Learn about the flaws that affect your systems, prioritize by exposure and fix them
+      on time.
+
+
+      Evidence: vulnerability scans and fix times.'
+    section: A.8.8
+- id: A.8.9
+  title_es: Configuraciones de referencia y sus desvíos
+  title_en: Reference settings and drift from them
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define la configuración segura de cada tipo de sistema, aplícala y detecta cuándo cambia
+      sin permiso.
+
+
+      Evidencia: líneas base y desviaciones tratadas.'
+    guidance_en: 'Define the secure settings for each type of system, apply them and detect unauthorized
+      changes.
+
+
+      Evidence: baselines and handled deviations.'
+    section: A.8.9
+- id: A.8.10
+  title_es: Eliminar datos que ya no hacen falta
+  title_en: Removing data you no longer need
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Borra la información cuando vence su plazo, también en copias y en servicios de terceros.
+
+
+      Evidencia: calendario de borrado y prueba de su ejecución.'
+    guidance_en: 'Delete information when its period ends, in backups and third-party services too.
+
+
+      Evidence: deletion schedule and proof it ran.'
+    section: A.8.10
+- id: A.8.11
+  title_es: Ocultar datos sensibles cuando no hacen falta enteros
+  title_en: Hiding sensitive data when the whole is not needed
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Muestra datos parciales o seudonimizados a quien no necesita los reales, por ejemplo
+      en soporte, pruebas o informes.
+
+
+      Evidencia: reglas de ocultación y muestra.'
+    guidance_en: 'Show partial or pseudonymized data to people who do not need the real thing, for example
+      in support, testing or reports.
+
+
+      Evidence: masking rules and a sample.'
+    section: A.8.11
+- id: A.8.12
+  title_es: Evitar que los datos salgan sin permiso
+  title_en: Keeping data from leaving without permission
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Identifica por dónde puede escaparse la información (correo, nube, USB) y pon avisos
+      o bloqueos donde el riesgo lo justifique.
+
+
+      Evidencia: canales analizados y reglas activas.'
+    guidance_en: 'Identify where information can escape (email, cloud, USB) and set warnings or blocks
+      where the risk justifies it.
+
+
+      Evidence: channels analyzed and active rules.'
+    section: A.8.12
+- id: A.8.13
+  title_es: Copias que de verdad se recuperan
+  title_en: Backups that really restore
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Copia datos, sistemas y configuraciones según lo que puedas permitirte perder, guárdalas
+      aparte y restaura una muestra.
+
+
+      Evidencia: plan de copias, resultados y prueba de restauración.'
+    guidance_en: 'Back up data, systems and settings according to what you can afford to lose, keep them
+      apart and restore a sample.
+
+
+      Evidence: backup plan, results and restore test.'
+    section: A.8.13
+- id: A.8.14
+  title_es: Duplicar lo que no puede parar
+  title_en: Doubling up what cannot stop
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Pon un segundo elemento donde una avería dejaría el servicio caído más tiempo del admisible,
+      y prueba el cambio.
+
+
+      Evidencia: puntos únicos de fallo y prueba de conmutación.'
+    guidance_en: 'Add a second element where one breakdown would keep the service down longer than acceptable,
+      and test the switchover.
+
+
+      Evidence: single points of failure and switchover test.'
+    section: A.8.14
+- id: A.8.15
+  title_es: Dejar rastro de lo que pasa
+  title_en: Leaving a trail of what happens
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Decide qué actividad se anota, cuánto se guarda y quién la mira. Quien administra el
+      sistema no debería poder borrarla.
+
+
+      Evidencia: configuración, plazo de conservación y revisión.'
+    guidance_en: 'Decide what activity is recorded, how long it is kept and who looks at it. Whoever runs
+      the system should not be able to delete it.
+
+
+      Evidence: settings, retention period and review.'
+    section: A.8.15
+- id: A.8.16
+  title_es: Buscar comportamientos extraños
+  title_en: Looking for odd behaviour
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Vigila redes, sistemas y aplicaciones para detectar lo que se sale de lo normal, y define
+      quién actúa.
+
+
+      Evidencia: alertas definidas y casos investigados.'
+    guidance_en: 'Watch networks, systems and applications for what is out of the ordinary, and define
+      who acts.
+
+
+      Evidence: defined alerts and investigated cases.'
+    section: A.8.16
+- id: A.8.17
+  title_es: Todos los relojes a la misma hora
+  title_en: All clocks telling the same time
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa una fuente de hora común para poder ordenar los hechos cuando investigues.
+
+
+      Evidencia: fuente horaria y comprobación de desfases.'
+    guidance_en: 'Use one common time source so you can put events in order when you investigate.
+
+
+      Evidence: time source and drift check.'
+    section: A.8.17
+- id: A.8.18
+  title_es: Herramientas que se saltan los controles
+  title_en: Tools that can bypass controls
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Limita y registra el uso de utilidades capaces de saltarse la seguridad: consolas de
+      recuperación, editores de registros, acceso remoto.
+
+
+      Evidencia: lista autorizada y registro de uso.'
+    guidance_en: 'Limit and log the use of utilities that can get around security: recovery consoles,
+      registry editors, remote access.
+
+
+      Evidence: authorized list and usage log.'
+    section: A.8.18
+- id: A.8.19
+  title_es: Quién instala software y cómo
+  title_en: Who installs software, and how
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Permite solo programas aprobados, instalados por personas autorizadas y con posibilidad
+      de volver atrás.
+
+
+      Evidencia: catálogo permitido y permisos de instalación.'
+    guidance_en: 'Allow only approved programs, installed by authorized people and with a way back.
+
+
+      Evidence: allowed catalogue and installation permissions.'
+    section: A.8.19
+- id: A.8.20
+  title_es: Redes administradas y protegidas
+  title_en: Networks that are run and protected
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Asigna responsable a la red, mantén su mapa al día y protege los equipos que la gestionan.
+
+
+      Evidencia: diagrama, inventario de equipos y reglas revisadas.'
+    guidance_en: 'Give the network an owner, keep its map current and protect the devices that run it.
+
+
+      Evidence: diagram, device inventory and reviewed rules.'
+    section: A.8.20
+- id: A.8.21
+  title_es: Qué exiges a los servicios de red
+  title_en: What you ask of network services
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Acuerda seguridad, disponibilidad y supervisión con quien te da internet, VPN o wifi,
+      sea interno o externo.
+
+
+      Evidencia: acuerdos de servicio y seguimiento.'
+    guidance_en: 'Agree on security, availability and monitoring with whoever gives you internet, VPN
+      or wifi, internal or external.
+
+
+      Evidence: service agreements and follow-up.'
+    section: A.8.21
+- id: A.8.22
+  title_es: Separar las redes entre sí
+  title_en: Keeping networks apart
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Divide la red según sensibilidad: visitas, usuarios, servidores y administración no
+      deberían verse sin motivo.
+
+
+      Evidencia: segmentos y pruebas de aislamiento.'
+    guidance_en: 'Split the network by sensitivity: visitors, users, servers and administration should
+      not see each other without reason.
+
+
+      Evidence: segments and isolation tests.'
+    section: A.8.22
+- id: A.8.23
+  title_es: Bloquear webs peligrosas
+  title_en: Blocking dangerous websites
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Impide el acceso a páginas maliciosas o prohibidas y define cómo pedir una excepción.
+
+
+      Evidencia: categorías bloqueadas y excepciones aprobadas.'
+    guidance_en: 'Stop access to malicious or banned pages and define how to ask for an exception.
+
+
+      Evidence: blocked categories and approved exceptions.'
+    section: A.8.23
+- id: A.8.24
+  title_es: Cifrar bien y cuidar las claves
+  title_en: Encrypting well and looking after the keys
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Decide qué se cifra, con qué algoritmos y quién gestiona las claves desde que se crean
+      hasta que se destruyen.
+
+
+      Evidencia: norma de cifrado, inventario de claves y certificados.'
+    guidance_en: 'Decide what is encrypted, with which algorithms and who manages keys from creation to
+      destruction.
+
+
+      Evidence: encryption rules, key and certificate inventory.'
+    section: A.8.24
+- id: A.8.25
+  title_es: Reglas para desarrollar con seguridad
+  title_en: Rules for building software safely
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Marca puntos de seguridad en cada fase del desarrollo, desde el diseño hasta la entrega.
+
+
+      Evidencia: ciclo de desarrollo documentado y un ejemplo completo.'
+    guidance_en: 'Set security checkpoints in each phase of development, from design to delivery.
+
+
+      Evidence: documented development cycle and one full example.'
+    section: A.8.25
+- id: A.8.26
+  title_es: Qué seguridad necesita cada aplicación
+  title_en: What security each application needs
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Define y aprueba los requisitos de seguridad antes de comprar o programar: accesos,
+      datos, pagos, registros.
+
+
+      Evidencia: requisitos aprobados por aplicación.'
+    guidance_en: 'Define and approve security requirements before buying or coding: access, data, payments,
+      logs.
+
+
+      Evidence: approved requirements by application.'
+    section: A.8.26
+- id: A.8.27
+  title_es: Principios de diseño seguro
+  title_en: Principles for designing securely
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Escribe los principios que sigue todo sistema nuevo (mínimo privilegio, varias capas,
+      no confiar por defecto) y úsalos en las revisiones.
+
+
+      Evidencia: principios y revisiones de diseño.'
+    guidance_en: 'Write the principles every new system follows (least privilege, several layers, no trust
+      by default) and use them in reviews.
+
+
+      Evidence: principles and design reviews.'
+    section: A.8.27
+- id: A.8.28
+  title_es: Escribir código sin fallos conocidos
+  title_en: Writing code without known flaws
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Aplica una guía de programación segura, revisa el código entre pares y controla las
+      bibliotecas externas.
+
+
+      Evidencia: guía, revisiones y análisis automáticos.'
+    guidance_en: 'Apply a secure coding guide, review code between peers and control external libraries.
+
+
+      Evidence: guide, reviews and automated scans.'
+    section: A.8.28
+- id: A.8.29
+  title_es: Probar la seguridad antes de publicar
+  title_en: Testing security before release
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Incluye pruebas de seguridad en el desarrollo y en la aceptación, y no publiques con
+      fallos graves abiertos.
+
+
+      Evidencia: resultados de pruebas y criterio de aceptación.'
+    guidance_en: 'Include security tests in development and acceptance, and do not release with serious
+      flaws open.
+
+
+      Evidence: test results and acceptance criteria.'
+    section: A.8.29
+- id: A.8.30
+  title_es: Desarrollo hecho por terceros
+  title_en: Development done by others
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Traslada tus reglas a quien programa para ti, supervisa el trabajo y revisa lo que entrega.
+
+
+      Evidencia: contrato, revisiones y pruebas de aceptación.'
+    guidance_en: 'Pass your rules to whoever codes for you, supervise the work and review what they deliver.
+
+
+      Evidence: contract, reviews and acceptance tests.'
+    section: A.8.30
+- id: A.8.31
+  title_es: Desarrollo, pruebas y producción por separado
+  title_en: Development, testing and production kept apart
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Usa entornos distintos, con permisos distintos, y que nadie pase cambios a producción
+      sin control.
+
+
+      Evidencia: entornos, permisos y paso a producción.'
+    guidance_en: 'Use different environments with different permissions, and let nobody move changes to
+      production unchecked.
+
+
+      Evidence: environments, permissions and release step.'
+    section: A.8.31
+- id: A.8.32
+  title_es: Cambios con análisis, prueba y vuelta atrás
+  title_en: Changes with analysis, testing and a way back
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Todo cambio relevante se pide, se valora, se prueba, se aprueba y puede deshacerse.
+      Las urgencias se documentan después.
+
+
+      Evidencia: registro de cambios con aprobación y plan de reversión.'
+    guidance_en: 'Every significant change is requested, assessed, tested, approved and can be undone.
+      Emergencies are documented afterwards.
+
+
+      Evidence: change log with approval and rollback plan.'
+    section: A.8.32
+- id: A.8.33
+  title_es: Datos de prueba bien elegidos
+  title_en: Test data chosen with care
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Prueba con datos ficticios. Si necesitas reales, pide autorización, ocúltalos y bórralos
+      al terminar.
+
+
+      Evidencia: origen de los datos, autorización y borrado.'
+    guidance_en: 'Test with made-up data. If you need real data, get authorization, mask it and delete
+      it afterwards.
+
+
+      Evidence: data origin, authorization and deletion.'
+    section: A.8.33
+- id: A.8.34
+  title_es: Auditar sin parar los sistemas
+  title_en: Auditing without stopping systems
+  applies_to: []
+  source: https://www.iso.org/standard/27001
+  attributes:
+    guidance_es: 'Acuerda con el auditor alcance, horario y accesos de solo lectura para que las pruebas
+      no afecten al servicio.
+
+
+      Evidencia: acuerdo de pruebas y registro de accesos del auditor.'
+    guidance_en: 'Agree on scope, timing and read-only access with the auditor so the tests do not affect
+      the service.
+
+
+      Evidence: testing agreement and log of the auditor''s access.'
+    section: A.8.34
