@@ -1,6 +1,27 @@
 {
   "components": {
     "schemas": {
+      "AddonFrameworksOut": {
+        "properties": {
+          "addon": {
+            "title": "Addon",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkOut"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "addon",
+          "frameworks"
+        ],
+        "title": "AddonFrameworksOut",
+        "type": "object"
+      },
       "ApprovedOut": {
         "properties": {
           "not_before": {
@@ -625,6 +646,39 @@
         "title": "Feature",
         "type": "string"
       },
+      "FrameworkOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "levels": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levels"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "levels"
+        ],
+        "title": "FrameworkOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -950,6 +1004,13 @@
             "title": "Features",
             "type": "array"
           },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkOut"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
           "plan": {
             "$ref": "#/components/schemas/Plan"
           }
@@ -957,7 +1018,8 @@
         "required": [
           "plan",
           "connector_limit",
-          "features"
+          "features",
+          "frameworks"
         ],
         "title": "PlanInfo",
         "type": "object"
@@ -1013,6 +1075,13 @@
             "title": "Addons",
             "type": "array"
           },
+          "framework_addons": {
+            "items": {
+              "$ref": "#/components/schemas/AddonFrameworksOut"
+            },
+            "title": "Framework Addons",
+            "type": "array"
+          },
           "plans": {
             "items": {
               "$ref": "#/components/schemas/PlanInfo"
@@ -1023,7 +1092,8 @@
         },
         "required": [
           "plans",
-          "addons"
+          "addons",
+          "framework_addons"
         ],
         "title": "PlansOut",
         "type": "object"
@@ -2414,7 +2484,7 @@
     },
     "/api/v1/plans": {
       "get": {
-        "description": "What the plan editor offers: plans with their limits and features, and every add-on.",
+        "description": "What the plan editor offers: plans with their limits, features and frameworks, and\nevery add-on, with the frameworks a framework add-on grants (issue 495).",
         "operationId": "plans_api_v1_plans_get",
         "responses": {
           "200": {

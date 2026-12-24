@@ -947,6 +947,34 @@
         "title": "AssignmentOut",
         "type": "object"
       },
+      "Authority": {
+        "additionalProperties": false,
+        "description": "A competent authority or CSIRT, only as an official source names it.",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "source"
+        ],
+        "title": "Authority",
+        "type": "object"
+      },
       "BillingProfileOut": {
         "properties": {
           "address_line1": {
@@ -3313,6 +3341,16 @@
             "title": "Status",
             "type": "string"
           },
+          "transposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "version": {
             "title": "Version",
             "type": "string"
@@ -4693,6 +4731,38 @@
         "title": "MemberOut",
         "type": "object"
       },
+      "MemberStateStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/NationalMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "notified",
+              "none_notified"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "status",
+          "measures"
+        ],
+        "title": "MemberStateStatus",
+        "type": "object"
+      },
       "MembershipOut": {
         "properties": {
           "access_expires_on": {
@@ -4865,6 +4935,180 @@
           "implementation"
         ],
         "title": "MyWorkItem",
+        "type": "object"
+      },
+      "NationalContext": {
+        "additionalProperties": false,
+        "description": "What official national sources say about the act, checked on a date. The summary is\nAtesta's own words; references quote the official text.",
+        "properties": {
+          "authorities": {
+            "items": {
+              "$ref": "#/components/schemas/Authority"
+            },
+            "title": "Authorities",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "country": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/NationalReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "summary_en": {
+            "minLength": 1,
+            "title": "Summary En",
+            "type": "string"
+          },
+          "summary_es": {
+            "minLength": 1,
+            "title": "Summary Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "checked_on",
+          "sources",
+          "summary_es",
+          "summary_en"
+        ],
+        "title": "NationalContext",
+        "type": "object"
+      },
+      "NationalMeasure": {
+        "additionalProperties": false,
+        "description": "A national measure a Member State notified for the act, as the Publications Office lists\nit. The title is official text in the national language; `declaration` is the published code,\nkept verbatim and never interpreted.",
+        "properties": {
+          "act_type": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Act Type"
+          },
+          "celex": {
+            "minLength": 1,
+            "title": "Celex",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "declaration": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration"
+          },
+          "notified_on": {
+            "format": "date",
+            "title": "Notified On",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "celex",
+          "title",
+          "date",
+          "notified_on",
+          "url"
+        ],
+        "title": "NationalMeasure",
+        "type": "object"
+      },
+      "NationalReference": {
+        "additionalProperties": false,
+        "description": "A national text that cites the act, with one paragraph quoted from its official\npublication (rule 10).",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "quote_es": {
+            "minLength": 1,
+            "title": "Quote Es",
+            "type": "string"
+          },
+          "section": {
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url",
+          "section",
+          "quote_es"
+        ],
+        "title": "NationalReference",
         "type": "object"
       },
       "Observation": {
@@ -7437,6 +7681,85 @@
           "revoked_at"
         ],
         "title": "TokenOut",
+        "type": "object"
+      },
+      "Transposition": {
+        "additionalProperties": false,
+        "description": "National measures notified for a directive, for exactly the 27 Member States, from one\npull of the Publications Office (transposition spec, issue 437). Context, never requirements; a\ncandidate until the owner signs it: the reviewer's name and the date, both or neither.",
+        "properties": {
+          "act": {
+            "pattern": "^[0-9]{5}[A-Z][0-9]{4}$",
+            "title": "Act",
+            "type": "string"
+          },
+          "listing": {
+            "minLength": 1,
+            "title": "Listing",
+            "type": "string"
+          },
+          "member_states": {
+            "items": {
+              "$ref": "#/components/schemas/MemberStateStatus"
+            },
+            "title": "Member States",
+            "type": "array"
+          },
+          "national_context": {
+            "items": {
+              "$ref": "#/components/schemas/NationalContext"
+            },
+            "title": "National Context",
+            "type": "array"
+          },
+          "pulled_on": {
+            "format": "date",
+            "title": "Pulled On",
+            "type": "string"
+          },
+          "relation": {
+            "minLength": 1,
+            "title": "Relation",
+            "type": "string"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "source": {
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "act",
+          "source",
+          "listing",
+          "relation",
+          "pulled_on",
+          "member_states"
+        ],
+        "title": "Transposition",
         "type": "object"
       },
       "TrendPoint": {

@@ -74,6 +74,7 @@ export function McpGuide() {
         <section id="hosted" aria-labelledby="hosted-title">
           <h2 id="hosted-title">{t("hosted.title")}</h2>
           <p>{t("hosted.body")}</p>
+          <ul><li>{t("hosted.token")}</li><li>{t("hosted.signIn")}</li></ul>
         </section>
         <section id="tools" aria-labelledby="tools-title">
           <h2 id="tools-title">{t("tools.title")}</h2>

@@ -6,13 +6,29 @@ one-click unsubscribe headers. Nothing here logs an address, a subject or a body
 
 import uuid
 from dataclasses import dataclass, field
+from email.header import Header
 from email.message import EmailMessage
+from email.policy import default as default_policy
+from email.utils import parseaddr
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 from urllib.parse import urlencode
+
+import boto3  # type: ignore[import-untyped]  # boto3 ships no type stubs
+from botocore.config import Config  # type: ignore[import-untyped]  # nor does botocore
+from botocore.exceptions import (  # type: ignore[import-untyped]  # untyped as above
+    BotoCoreError,
+    ClientError,
+    ConnectionClosedError,
+    ReadTimeoutError,
+)
 
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, Kind
 from atesta_api.platform.i18n import Locale, message
+
+# RFC 5322's limit. At the default 78, Python folds a long List-Unsubscribe URL into RFC 2047
+# encoded words, which no mail provider can follow.
+_POLICY = default_policy.clone(max_line_length=998)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,7 +40,7 @@ class Message:
     headers: dict[str, str] = field(default_factory=dict)
 
     def as_bytes(self) -> bytes:
-        mail = EmailMessage()
+        mail = EmailMessage(policy=_POLICY)
         mail["From"], mail["To"], mail["Subject"] = self.sender, self.to, self.subject
         for name, value in self.headers.items():
             mail[name] = value
@@ -107,6 +123,78 @@ class FileMailer:
         self._directory.mkdir(parents=True, exist_ok=True)
         (self._directory / f"{message_id}.eml").write_bytes(message.as_bytes())
         return message_id
+
+
+class MailSendError(Exception):
+    """The provider refused or could not be reached. Carries its error code only: SES puts the
+    address in the message (rule 2). `retry` is true when nothing was accepted and a later
+    attempt may succeed; a lost answer is not retried, because SES may have sent the message."""
+
+    def __init__(self, code: str, *, retry: bool = False) -> None:
+        super().__init__(code)
+        self.code = code
+        self.retry = retry
+
+
+# The whole sender, display name included. SES's limit as reported in review; a candidate until it
+# is read in AWS's quotas page or seen in the dev account (notifications spec).
+_SENDER_MAX = 320
+
+
+def _ascii_sender(sender: str) -> str:
+    """The sender as SES takes it: a display name beyond ASCII becomes RFC 2047 encoded words,
+    and one too long for SES is cut short."""
+    name, address = parseaddr(sender)
+    if not name or not address:
+        raise ValueError("the sender needs a display name and an address")
+    shown = name
+    while True:
+        encoded = Header(shown, "utf-8", maxlinelen=75).encode(linesep="")
+        sender = f"{encoded} <{address}>"
+        if len(sender) <= _SENDER_MAX:
+            return sender
+        name = name[:-1]
+        shown = f"{name.rstrip()}…"
+
+
+class SesMailer:
+    """Amazon SES v2 in the client's region (notifications spec, PR 4). SES builds the MIME
+    message, so the unsubscribe headers travel as they are."""
+
+    def __init__(self, client: Any, configuration_set: str) -> None:
+        self._client = client
+        self._configuration_set = configuration_set
+
+    @classmethod
+    def in_region(cls, region: str, configuration_set: str) -> "SesMailer":
+        # One attempt per call: `deliver` already retries.
+        options = Config(connect_timeout=5, read_timeout=10, retries={"total_max_attempts": 1})
+        return cls(boto3.client("sesv2", region_name=region, config=options), configuration_set)
+
+    def send(self, message: Message) -> str:
+        try:
+            answer = self._client.send_email(
+                FromEmailAddress=_ascii_sender(message.sender),
+                Destination={"ToAddresses": [message.to]},
+                Content={
+                    "Simple": {
+                        "Subject": {"Data": message.subject, "Charset": "UTF-8"},
+                        "Body": {"Text": {"Data": message.body, "Charset": "UTF-8"}},
+                        "Headers": [{"Name": k, "Value": v} for k, v in message.headers.items()],
+                    }
+                },
+                ConfigurationSetName=self._configuration_set,
+            )
+        except ClientError as error:
+            code = error.response.get("Error", {}).get("Code", "Unknown")
+            status = error.response.get("ResponseMetadata", {}).get("HTTPStatusCode", 0)
+            retry = code == "TooManyRequestsException" or status == 429 or status >= 500
+            raise MailSendError(code, retry=retry) from None
+        except (ReadTimeoutError, ConnectionClosedError) as error:
+            raise MailSendError(type(error).__name__) from None
+        except BotoCoreError as error:
+            raise MailSendError(type(error).__name__, retry=True) from None
+        return str(answer["MessageId"])
 
 
 class MemoryMailer:

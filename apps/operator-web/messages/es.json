@@ -250,6 +250,12 @@
     "gains": "Funciones que gana",
     "loses": "Funciones que pierde",
     "nothing": "Ninguna",
+    "gainsFrameworks": "Marcos que gana",
+    "losesFrameworks": "Marcos que pierde",
+    "noFrameworks": "Ninguno",
+    "onlyLevels": "{name} (solo {levels})",
+    "allLevels": "{name} (todos los niveles)",
+    "downToLevels": "{name} (queda solo {levels})",
     "overLimit": "La organización usa {count, plural, one {# conexión} other {# conexiones}} y el nuevo plan permite {limit, number}: las que tiene siguen funcionando, pero no podrá añadir más.",
     "form": "Plan y complementos"
   },
