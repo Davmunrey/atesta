@@ -2,8 +2,8 @@
 
 Tenant tables with the standard RLS policy, append-only for the application.
 
-Revision ID: 0042
-Revises: 0041
+Revision ID: 0043
+Revises: 0042
 """
 
 import rls_v1
@@ -18,8 +18,8 @@ TABLES = (
 )
 
 
-revision = "0042"
-down_revision = "0041"
+revision = "0043"
+down_revision = "0042"
 branch_labels = None
 depends_on = None
 
