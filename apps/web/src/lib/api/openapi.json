@@ -5773,12 +5773,22 @@
             },
             "title": "Memberships",
             "type": "array"
+          },
+          "sign_in": {
+            "enum": [
+              "email",
+              "microsoft",
+              "google"
+            ],
+            "title": "Sign In",
+            "type": "string"
           }
         },
         "required": [
           "id",
           "email",
           "email_verified",
+          "sign_in",
           "locale",
           "memberships"
         ],
@@ -6014,6 +6024,15 @@
           "role": {
             "$ref": "#/components/schemas/Role"
           },
+          "sign_in": {
+            "enum": [
+              "email",
+              "microsoft",
+              "google"
+            ],
+            "title": "Sign In",
+            "type": "string"
+          },
           "user_id": {
             "format": "uuid",
             "title": "User Id",
@@ -6024,6 +6043,7 @@
           "user_id",
           "email",
           "display_name",
+          "sign_in",
           "role"
         ],
         "title": "MemberOut",
@@ -7376,6 +7396,24 @@
           "decided_at"
         ],
         "title": "ProposalRecord",
+        "type": "object"
+      },
+      "ProvidersOut": {
+        "properties": {
+          "google": {
+            "title": "Google",
+            "type": "boolean"
+          },
+          "microsoft": {
+            "title": "Microsoft",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "microsoft",
+          "google"
+        ],
+        "title": "ProvidersOut",
         "type": "object"
       },
       "PublicCampaign": {
@@ -18215,8 +18253,83 @@
         ]
       }
     },
+    "/auth/callback/{provider}": {
+      "get": {
+        "operationId": "company_callback_auth_callback__provider__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "microsoft",
+                "google"
+              ],
+              "title": "Provider",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "error",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Error",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Company Callback",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/auth/login": {
       "get": {
+        "description": "Start a sign-in: with email (Cognito), Microsoft or Google. Without `via`, the page that\noffers them, or straight to Cognito where there is nothing to choose.",
         "operationId": "login_auth_login_get",
         "parameters": [
           {
@@ -18243,6 +18356,22 @@
                 }
               ],
               "title": "Return To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "via",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Via"
             }
           }
         ],
@@ -18418,6 +18547,28 @@
           }
         ],
         "summary": "Signin Callback",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/providers": {
+      "get": {
+        "description": "Which company sign-ins this environment offers. Public: the sign-in page reads it.",
+        "operationId": "providers_auth_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Providers",
         "tags": [
           "auth"
         ]

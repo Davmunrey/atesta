@@ -36,7 +36,7 @@
     },
     "signin": {
       "title": "Sign-in page",
-      "body": "Sign-in opens in Amazon Cognito. That page uses its own cookies to manage access, with a duration that depends on the service configuration. They are separate from the {brand} cookies described here.",
+      "body": "Sign-in with email and password opens in Amazon Cognito; if you choose Microsoft or Google, it opens on that provider's page. Those pages use their own cookies to manage access, with a duration that depends on each service. They are separate from the {brand} cookies described here.",
       "source": "Amazon Cognito documentation"
     },
     "choices": {
@@ -262,7 +262,8 @@
       "bad_origin": "A request that did not come from Atesta was blocked. Reload the page.",
       "bad_state": "Sign-in expired. Sign in again.",
       "invalid_token": "Your session has ended. Sign in again.",
-      "provider_unavailable": "We cannot verify your session right now. Try again in a few seconds."
+      "provider_unavailable": "We cannot verify your session right now. Try again in a few seconds.",
+      "unknown_provider": "That way to sign in is not available. Choose another on the sign-in page."
     },
     "billing": {
       "plan_limit": "Your plan does not include this. To extend it, write to your Atesta contact.",
@@ -300,6 +301,7 @@
       "organization_suspended": "This organization is suspended.",
       "closure_by_operator": "Atesta started this closure: only Atesta can cancel it.",
       "agent_client_unknown": "That agent is not on the list of approved agents.",
+      "agent_email_only": "AI agents can only be authorized from an account with email and password. Use an API key, or ask someone who signs in that way.",
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
       "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
       "activity_event_not_found": "That action does not exist or is no longer kept."
@@ -367,6 +369,7 @@
     "createAnother": "Create another organization"
   },
   "createOrg": {
+    "account": "You do not belong to any organization yet. You signed in as {email}, {method, select, microsoft {with Microsoft} google {with Google} other {with email and password}}. If you already used Atesta, sign out and use your usual method: each one opens a different account.",
     "title": "Create your organization",
     "help": "It is where your team prepares for audits. You can invite more people afterwards.",
     "name": "Organization name",
@@ -402,6 +405,7 @@
     "role": "Role",
     "actions": "Actions",
     "you": "(you)",
+    "with": "{method, select, microsoft {with Microsoft} other {with Google}}",
     "roleOf": "Role of {email}",
     "remove": "Remove",
     "confirmRemove": "Remove {email} from the organization?",
@@ -2541,6 +2545,22 @@
         "name": "Weekly summary",
         "help": "Mondays at 8:00: results, scans, connections and due dates. The first Monday of each month adds the link to the monthly report."
       }
+    }
+  },
+  "signIn": {
+    "title": "Sign in to Atesta",
+    "loading": "Loading…",
+    "microsoft": "Continue with Microsoft",
+    "google": "Continue with Google",
+    "email": "Continue with email and password",
+    "same": "Always use the same method: each one opens a different account, even when the email is the same.",
+    "refused": {
+      "cancelled": "You cancelled the sign-in. Choose how you want to sign in.",
+      "mfa_required": "Your provider did not confirm a second factor, and Atesta requires one. Turn it on in your Microsoft or Google account and try again, or sign in with email and password.",
+      "email_unverified": "Your provider does not confirm that this email is yours. Ask whoever manages your account to verify the domain, or sign in with email and password.",
+      "work_account_required": "Personal Microsoft accounts cannot sign in. Use your company's, or sign in with email and password.",
+      "unavailable": "We could not reach your provider. Wait a moment and try again.",
+      "failed": "We could not complete the sign-in. Try again."
     }
   },
   "unsubscribe": {

@@ -1511,6 +1511,7 @@ def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None
         "*.amazonaws.com",
         "*.auth.${data.aws_region.current.region}.amazoncognito.com",
         "egress.${var.name}.internal",
+        "www.googleapis.com",  # Google's sign-in keys: the API reads them, no scan task does
     ]
     assert sorted(_allowed_domains()) == sorted([*hosts, *platform])
 

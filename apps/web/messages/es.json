@@ -36,7 +36,7 @@
     },
     "signin": {
       "title": "Página de acceso",
-      "body": "El inicio de sesión se abre en Amazon Cognito. Esa página utiliza sus propias cookies para gestionar el acceso, con una duración que depende de la configuración del servicio. Son distintas de las cookies de {brand} descritas aquí.",
+      "body": "El inicio de sesión con email y contraseña se abre en Amazon Cognito; si eliges Microsoft o Google, se abre en la página de ese proveedor. Esas páginas utilizan sus propias cookies para gestionar el acceso, con una duración que depende de cada servicio. Son distintas de las cookies de {brand} descritas aquí.",
       "source": "Documentación de Amazon Cognito"
     },
     "choices": {
@@ -262,7 +262,8 @@
       "bad_origin": "Hemos bloqueado una solicitud que no venía de Atesta. Recarga la página.",
       "bad_state": "El inicio de sesión ha caducado. Vuelve a iniciar sesión.",
       "invalid_token": "Tu sesión ha terminado. Vuelve a iniciar sesión.",
-      "provider_unavailable": "No podemos verificar tu sesión ahora mismo. Vuelve a intentarlo en unos segundos."
+      "provider_unavailable": "No podemos verificar tu sesión ahora mismo. Vuelve a intentarlo en unos segundos.",
+      "unknown_provider": "Esa forma de entrar no está disponible. Elige otra en la página de acceso."
     },
     "billing": {
       "plan_limit": "Tu plan no incluye esto. Para ampliarlo, escribe a tu contacto en Atesta.",
@@ -300,6 +301,7 @@
       "organization_suspended": "Esta organización está suspendida.",
       "closure_by_operator": "El cierre lo inició Atesta: solo Atesta puede cancelarlo.",
       "agent_client_unknown": "Ese agente no está en la lista de agentes aprobados.",
+      "agent_email_only": "Los agentes de IA solo se autorizan desde una cuenta con email y contraseña. Usa una clave de API, o pide la autorización a alguien que entre así.",
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
       "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
       "activity_event_not_found": "Esa acción no existe o ya no se conserva."
@@ -367,6 +369,7 @@
     "createAnother": "Crear otra organización"
   },
   "createOrg": {
+    "account": "Aún no perteneces a ninguna organización. Has entrado como {email}, {method, select, microsoft {con Microsoft} google {con Google} other {con email y contraseña}}. Si ya usabas Atesta, cierra sesión y entra con el método de siempre: cada uno abre una cuenta distinta.",
     "title": "Crea tu organización",
     "help": "Es el espacio donde tu equipo prepara las auditorías. Después podrás invitar a más personas.",
     "name": "Nombre de la organización",
@@ -402,6 +405,7 @@
     "role": "Rol",
     "actions": "Acciones",
     "you": "(tú)",
+    "with": "{method, select, microsoft {con Microsoft} other {con Google}}",
     "roleOf": "Rol de {email}",
     "remove": "Quitar",
     "confirmRemove": "¿Quitar a {email} de la organización?",
@@ -2541,6 +2545,22 @@
         "name": "Resumen semanal",
         "help": "Los lunes a las 8:00: resultados, escaneos, conexiones y vencimientos. El primer lunes de cada mes incluye el enlace al informe mensual."
       }
+    }
+  },
+  "signIn": {
+    "title": "Entra en Atesta",
+    "loading": "Cargando…",
+    "microsoft": "Continuar con Microsoft",
+    "google": "Continuar con Google",
+    "email": "Continuar con email y contraseña",
+    "same": "Usa siempre el mismo método: cada uno abre una cuenta distinta, aunque el email coincida.",
+    "refused": {
+      "cancelled": "Has cancelado el acceso. Elige cómo quieres entrar.",
+      "mfa_required": "Tu proveedor no ha confirmado un segundo factor, y Atesta lo exige. Actívalo en tu cuenta de Microsoft o Google y vuelve a intentarlo, o entra con email y contraseña.",
+      "email_unverified": "Tu proveedor no confirma que ese email sea tuyo. Pide a quien administra tu cuenta que verifique el dominio, o entra con email y contraseña.",
+      "work_account_required": "Las cuentas personales de Microsoft no sirven para entrar. Usa la de tu empresa, o entra con email y contraseña.",
+      "unavailable": "No hemos podido conectar con tu proveedor. Espera un momento y vuelve a intentarlo.",
+      "failed": "No hemos podido completar el acceso. Vuelve a intentarlo."
     }
   },
   "unsubscribe": {
