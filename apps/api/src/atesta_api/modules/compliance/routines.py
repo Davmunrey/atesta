@@ -25,6 +25,7 @@ from atesta_api.modules.compliance.models import (
     Policy,
     PolicyApproval,
 )
+from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
@@ -525,8 +526,12 @@ class DueItem(BaseModel):
         "access_review_overdue",
         "training_unclosed",
         "incident_clock",
+        "supplier_unreviewed",
+        "supplier_review",
+        "supplier_document",
     ]
     id: uuid.UUID
+    item_id: uuid.UUID | None = None  # the document, when a supplier's document ends
     title: str
     due_on: date | None
     overdue: bool
@@ -588,6 +593,18 @@ def due_items(session: Session, org: uuid.UUID) -> list[DueItem]:
     items += [
         DueItem(kind="training_unclosed", id=c.id, title=c.title, due_on=c.closes_on, overdue=True)
         for c in unclosed_campaigns(session, org)
+    ]
+    items += [
+        DueItem(
+            kind=d.kind,
+            id=d.supplier_id,
+            item_id=d.document_id,
+            title=d.title,
+            due_on=d.due_on,
+            overdue=d.due_on is not None and d.due_on < today,
+        )
+        for d in supplier_dues(session, org)
+        if d.due_on is None or d.due_on <= soon
     ]
     for incident in open_incidents(session, org):
         for clock in incident.clocks:

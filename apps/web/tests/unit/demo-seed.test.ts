@@ -24,6 +24,17 @@ it("sends the API token body the contract requires, scopes included", () => {
   expect(seed).toMatch(/call\(api, "POST", `\$\{o\}\/api-tokens`, demo\.api_token\)/);
 });
 
+it("sends supplier bodies the contract accepts", () => {
+  for (const s of demo.suppliers) {
+    conforms(s.profile, "SupplierIn");
+    for (const d of s.documents) {
+      const sent = Object.fromEntries(Object.entries(d).filter(([k]) => k !== "starts_days_ago" && k !== "ends_in_days")); // the seed turns them into dates
+      conforms({ ...sent, starts_on: "2026-01-01", expires_on: "2026-12-31" }, "SupplierDocumentIn");
+    }
+    if (s.review) conforms({ ...s.review, reviewed_on: "2026-01-01" }, "SupplierReviewIn");
+  }
+});
+
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });
