@@ -61,12 +61,12 @@ it("does not repeat the page title on the register panel", async () => {
   expect(screen.getAllByRole("heading", { name: "Incidentes" })).toHaveLength(1);
 });
 
-it("bounds page descriptions, takes placeholders from the muted token and keeps room for the assistant", () => {
+it("bounds page descriptions, takes placeholders from the muted token and keeps the assistant off the page", () => {
   const console_ = css("console.css");
   expect(shared).toMatch(/\.page-description \{ max-width: 72ch;/);
   expect(shared).toMatch(/\.console-page :is\(input, textarea\)::placeholder \{ color: var\(--color-muted\);/);
-  expect(console_).toMatch(/@media \(max-width: 40rem\) \{\s+body:has\(\.console\) \.assistant-launcher \{ inset: 0\.375rem 3rem auto auto;/); // in the bar
-  expect(console_).toMatch(/html:has\(\.console\):has\(\.assistant-launcher\) \{ scroll-padding-bottom:/);
+  expect(console_).toMatch(/^body:has\(\.console\) \.assistant-launcher \{ inset: 0\.375rem 3\.75rem auto auto;/m); // in the bar, at every width
+  expect(console_).not.toContain("scroll-padding-bottom");
 });
 
 it("offers an owner the way to assign measures, never 'an administrator can'", async () => {

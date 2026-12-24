@@ -139,7 +139,8 @@ components:
 >   both lead with the same framework.
 > - **Framework page:** the steps, then the register, then the figures and sources. A closed measure is one line on a
 >   desktop: code, title, state.
-> - **Chrome:** a notice that only informs is one quiet line. In the console the assistant launcher is its seal alone.
+> - **Chrome:** a notice that only informs is one quiet line. In the console the assistant launcher sits in the top bar.
+>   Rules between rows and sections are `border-subtle`; `border` is for fields and buttons. On a phone the breadcrumbs are one link back to the parent.
 >   On a phone the language switch is in the account menu.
 
 > **Owner decision, 2026-11-23 (#163):** the authenticated app adopts a console structure, "estilo Microsoft, AWS",
@@ -198,7 +199,7 @@ The frontmatter records the reused hierarchy. Dashboard titles reduce to (2rem) 
 
 ## Layout
 
-Every console page, the portfolio (`/app`) and `/app/new` included, is the page header followed by panels on the page grid (console-unification spec). Page descriptions are bounded at 72ch, like other supporting copy. The assistant launcher keeps its bottom-right corner: the console keeps a bottom scroll padding so focus clears it, pads the page end on phones, and phone row actions keep their own width instead of running under it. The application header and workspace share a centered maximum width of (80rem). Default horizontal padding is (2rem), reducing to (1.25rem) at widths up to (40rem). At (64rem), the organization context becomes a (14rem) left rail with a (3.5rem) gap and a vertical divider; below this, the selector and wrapping navigation sit above the page.
+Every console page, the portfolio (`/app`) and `/app/new` included, is the page header followed by panels on the page grid (console-unification spec). Page descriptions are bounded at 72ch, like other supporting copy. The assistant launcher sits in the top bar beside the account at every width (a labelled button; its icon alone on a phone), so nothing floats over the page; its panel opens under the bar on a desktop and from the bottom on a phone. The application header and workspace share a centered maximum width of (80rem). Default horizontal padding is (2rem), reducing to (1.25rem) at widths up to (40rem). At (64rem), the organization context becomes a (14rem) left rail with a (3.5rem) gap and a vertical divider; below this, the selector and wrapping navigation sit above the page.
 
 The dashboard starts as one column with a (2.5rem) section gap. At (75rem), the ledger and supporting summary use `minmax(0, 1.6fr) minmax(16rem, 1fr)` with a (2rem) gap. Result counts use two columns, expanding to four from (40rem). Names and provenance wrap rather than forcing the page wider. The toolbar keeps refresh beside its explanatory text.
 
