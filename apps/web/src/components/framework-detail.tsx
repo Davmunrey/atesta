@@ -144,6 +144,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   }
   const ready = register !== null;
   useEffect(() => { // the groups arrive after the page, so the browser cannot scroll to one by itself
+    if (ready && window.location.hash === EVIDENCE_HASH) document.getElementById("requirements-heading")?.scrollIntoView({ block: "start" });
     if (ready && window.location.hash.startsWith(GROUP_HASH)) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start" });
   }, [ready]);
   return <section aria-labelledby="requirements-heading" className="requirement-register">
@@ -158,7 +159,6 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
         {(["all", ...statuses] as const).map((state) => <button key={state} aria-pressed={filter === state} onClick={() => setFilter(state)} className="dashboard-button">
           {t(`states.${state}`)} <span>{state === "all" ? detail.requirements.length : detail.requirements.filter((r) => r.status === state).length}</span>
         </button>)}
-    if (ready && window.location.hash === EVIDENCE_HASH) document.getElementById("requirements-heading")?.scrollIntoView({ block: "start" });
       </div> : null}
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />

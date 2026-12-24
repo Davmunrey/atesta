@@ -6,7 +6,8 @@ import { useId } from "react";
 import type { components } from "@/lib/api/schema";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { percent } from "@atesta/ui/format";
-import { ASSESS_HASH, GROUP_HASH, orgFramework, orgFrameworks } from "@/lib/org";
+import { ASSESS_HASH, GROUP_HASH, orgDossier, orgFramework, orgFrameworks, orgMyWork } from "@/lib/org";
+import { canReviewControls, isContributor, type Role } from "@/lib/permissions";
 import { Panel } from "@atesta/ui/page-frame";
 import { AuditDate } from "./audit-date";
 import { leadFramework } from "./getting-started";
@@ -19,7 +20,7 @@ type Framework = components["schemas"]["FrameworkSummary"];
  * the segmented bar, its written legend and the next step; then one line per other framework with
  * recorded work. Frameworks nobody has started are one line that leads to the full list.
  */
-export function FrameworkLines({ frameworks, readiness, orgId, canEdit = false }: { frameworks: Framework[]; readiness: Readiness[]; orgId: string; canEdit?: boolean }) {
+export function FrameworkLines({ frameworks, readiness, orgId, role }: { frameworks: Framework[]; readiness: Readiness[]; orgId: string; role?: Role }) {
   const t = useTranslations("cockpit");
   const d = useTranslations("dashboard");
   const locale = useLocale();
@@ -45,7 +46,7 @@ export function FrameworkLines({ frameworks, readiness, orgId, canEdit = false }
   return <Panel title={t("frameworks")} className="home-frameworks" actions={frameworks.length > 0
     ? <Link href={orgFrameworks(orgId)} className="text-link text-sm action-link">{t("allFrameworks")}</Link> : null}>
     {frameworks.length === 0 ? <div className="dashboard-empty"><h3>{d("emptyFrameworks")}</h3><p>{d("emptyFrameworksHelp")}</p></div> : <>
-      {lead ? <LeadFramework name={lead.name} r={progress.get(lead.key)!} orgId={orgId} canEdit={canEdit} /> : null}
+      {lead ? <LeadFramework name={lead.name} r={progress.get(lead.key)!} orgId={orgId} role={role} /> : null}
       {underway.length > 0 ? <ul className="framework-lines">{underway.map((f) => <li key={f.key}>
         <Link href={orgFramework(orgId, f.key)}>{f.name}</Link><span className="framework-line-state">{state(f)}</span></li>)}</ul> : null}
       {started ? untouched.length > 0 ? <p className="framework-untouched">{t("untouched", { count: untouched.length })}</p> : null
@@ -56,10 +57,18 @@ export function FrameworkLines({ frameworks, readiness, orgId, canEdit = false }
 
 const LEGEND = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed"] as const;
 
-function LeadFramework({ name, r, orgId, canEdit }: { name: string; r: Readiness; orgId: string; canEdit: boolean }) {
+/** The one main action, for what this person can do (home-roles spec). */
+function LeadAction({ r, orgId, role }: { r: Readiness; orgId: string; role: Role }) {
+  const t = useTranslations("cockpit.leadStep");
+  if (!isContributor(role)) return <Link href={orgDossier(orgId, r.key)} className="button-primary">{t("dossier")}</Link>;
+  if (!canReviewControls(role)) return <Link href={orgMyWork(orgId)} className="button-primary">{t("myWork")}</Link>;
+  const step = nextStep(r);
+  return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : ""}`} className="button-primary">{t(step.kind, { count: step.count })}</Link>;
+}
+
+function LeadFramework({ name, r, orgId, role = "admin" }: { name: string; r: Readiness; orgId: string; role?: Role }) {
   const t = useTranslations("cockpit");
   const format = useFormatter();
-  const step = nextStep(r);
   const counts = { ...r, unassessed: r.total - r.assessed };
   return <div className="lead-framework">
     <h3><Link href={orgFramework(orgId, r.key)}>{name}</Link></h3>
@@ -67,8 +76,8 @@ function LeadFramework({ name, r, orgId, canEdit }: { name: string; r: Readiness
     <ReadinessBar r={r} />
     <dl className="readiness-legend">{LEGEND.map((s) => <div key={s} data-readiness={s}>
       <dt>{t(`legend.${s}`)}</dt><dd>{format.number(counts[s])}</dd></div>)}</dl>
-    <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : ""}`} className="button-primary">{t(`leadStep.${step.kind}`, { count: step.count })}</Link>
-    <AuditDate r={r} orgId={orgId} canEdit={canEdit} />
+    <LeadAction r={r} orgId={orgId} role={role} />
+    <AuditDate r={r} orgId={orgId} canEdit={canReviewControls(role)} />
     <WeakestAreas r={r} orgId={orgId} />
   </div>;
 }

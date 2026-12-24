@@ -698,9 +698,9 @@
       "pending": "Pendientes",
       "applies": "Aplican",
       "implemented": "Implantadas",
+      "unevidenced": "Implantadas sin evidencia",
       "not_applicable": "No aplican"
     },
-      "unevidenced": "Implantadas sin evidencia",
     "groupProgress": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}}",
     "configurationAndEvidence": "Configuración y revisión ({count, plural, one {# control} other {# controles}})",
     "states": {
@@ -1040,6 +1040,13 @@
     },
     "now": "Ahora",
     "calm": "Nada urgente. Siguiente paso:",
+    "calmMine": "Nada urgente para ti.",
+    "auditor": {
+      "title": "Tu acceso de auditor",
+      "help": "Es de solo lectura. El dossier reúne la autoevaluación, las evidencias y la actividad de cada marco.",
+      "empty": "La organización todavía no ha empezado ningún marco.",
+      "dossier": "Dossier de {framework}"
+    },
     "severity": {
       "overdue": "Vencido",
       "missing": "Falta",
@@ -1050,6 +1057,7 @@
       "overdue": "{count, plural, one {# medida con fecha límite vencida} other {# medidas con fecha límite vencida}} en {framework}",
       "review": "Revisión del responsable de la seguridad de {framework}: toda la autoevaluación está completa",
       "unowned": "{count, plural, one {# medida abierta sin responsable} other {# medidas abiertas sin responsable}} en {framework}",
+      "unevidenced": "{count, plural, one {# medida implantada sin ninguna evidencia} other {# medidas implantadas sin ninguna evidencia}} en {framework}",
       "scope": "Alcance de {framework}",
       "auditor": "El acceso de auditor de {email} termina el {date}",
       "due": {
@@ -1059,7 +1067,6 @@
         "training_unclosed": "Cerrar la formación «{title}» y registrar la evidencia (terminaba el {date})",
         "incident_clock": "{clock} ({framework}) del incidente «{title}»: {when}",
         "clockOverdue": "venció el {time}",
-      "unevidenced": "{count, plural, one {# medida implantada sin ninguna evidencia} other {# medidas implantadas sin ninguna evidencia}} en {framework}",
         "clockRunning": "vence el {time}",
         "supplier_unreviewed": "Registrar la primera revisión del proveedor «{title}»",
         "supplier_review": "Revisar el proveedor «{title}» antes del {date}",
@@ -1094,7 +1101,9 @@
       "scope": "Definir el alcance",
       "assess": "Evaluar {count, plural, one {la medida pendiente} other {las # medidas pendientes}}",
       "review": "Registrar la revisión",
-      "export": "Exportar la declaración"
+      "export": "Exportar la declaración",
+      "myWork": "Ver mi trabajo",
+      "dossier": "Abrir el dossier"
     },
     "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}"
   },

@@ -152,9 +152,9 @@ export function workload(items: RegisterItem[]): Map<string | null, number> {
 export type MyWorkItem = components["schemas"]["MyWorkItem"];
 
 /** Mi trabajo: the measures assigned to the signed-in person, across frameworks (rbac spec). */
-export function useMyWork(orgId: string) {
+export function useMyWork(orgId: string, enabled = true) {
   return useQuery({
-    queryKey: ["my-work", orgId], retry: false,
+    queryKey: ["my-work", orgId], retry: false, enabled,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work", { params: { path: { org_id: orgId } } })),
   });
 }

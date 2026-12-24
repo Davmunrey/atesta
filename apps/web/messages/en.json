@@ -698,9 +698,9 @@
       "pending": "Pending",
       "applies": "Apply",
       "implemented": "Implemented",
+      "unevidenced": "Implemented without evidence",
       "not_applicable": "Do not apply"
     },
-      "unevidenced": "Implemented without evidence",
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
     "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
@@ -1040,6 +1040,13 @@
     },
     "now": "Now",
     "calm": "Nothing urgent. Next step:",
+    "calmMine": "Nothing urgent for you.",
+    "auditor": {
+      "title": "Your auditor access",
+      "help": "It is read-only. The dossier brings together the self-assessment, the evidence and the activity of each framework.",
+      "empty": "The organization has not started any framework yet.",
+      "dossier": "Dossier for {framework}"
+    },
     "severity": {
       "overdue": "Overdue",
       "missing": "Missing",
@@ -1050,6 +1057,7 @@
       "overdue": "{count, plural, one {# measure past its due date} other {# measures past their due date}} in {framework}",
       "review": "Security officer's review of {framework}: the whole self-assessment is complete",
       "unowned": "{count, plural, one {# open measure without an owner} other {# open measures without an owner}} in {framework}",
+      "unevidenced": "{count, plural, one {# implemented measure without any evidence} other {# implemented measures without any evidence}} in {framework}",
       "scope": "Scope of {framework}",
       "auditor": "{email}'s auditor access ends on {date}",
       "due": {
@@ -1059,7 +1067,6 @@
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
         "clockOverdue": "was due on {time}",
-      "unevidenced": "{count, plural, one {# implemented measure without any evidence} other {# implemented measures without any evidence}} in {framework}",
         "clockRunning": "due on {time}",
         "supplier_unreviewed": "Record the first review of the supplier “{title}”",
         "supplier_review": "Review the supplier “{title}” by {date}",
@@ -1094,7 +1101,9 @@
       "scope": "Define the scope",
       "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
       "review": "Record the review",
-      "export": "Export the statement"
+      "export": "Export the statement",
+      "myWork": "See my work",
+      "dossier": "Open the dossier"
     },
     "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
   },

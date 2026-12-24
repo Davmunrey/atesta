@@ -75,7 +75,11 @@ export function useRoutineTasks(id: string): Attention[] {
   return items;
 }
 
-/** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
+/**
+ * What this person can do now, as one ordered list; only true items, each with where it is solved.
+ * An admin sees the organization's tasks; a member, their own measures and the legal clocks, since
+ * the routines wait in Mi trabajo; an auditor only reads (home-roles spec).
+ */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
   const t = useTranslations("cockpit.attention");
   const format = useFormatter();
@@ -84,13 +88,14 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const id = org.organization_id;
   const admin = canReviewControls(org.role);
   const members = useMembers(id, admin);
-  const work = useMyWork(id);
+  const contributor = isContributor(org.role);
+  const work = useMyWork(id, contributor);
   const routines = useRoutineTasks(id);
   const items: Attention[] = [];
   const at = (r: Readiness) => orgFramework(id, r.key);
   const today = now.toISOString().slice(0, 10);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
-  const mine = isContributor(org.role) ? (work.data ?? []).filter(open) : [];
+  const mine = contributor ? (work.data ?? []).filter(open) : [];
   const weekEnd = dayStart(today) + WEEK_DAYS * DAY;
   for (const i of mine) {
     if (!i.due_on) continue;
@@ -101,6 +106,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
       label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
       text: <><span className="requirement-code">{i.code}</span> <span lang={english && !i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
   }
+  if (!admin) return orderTasks([...items, ...(contributor ? routines.filter((r) => r.group === 0) : [])]);
   for (const r of readiness.filter((x) => x.overdue > 0)) {
     const listed = mine.filter((i) => i.framework_key === r.key && isMyWorkOverdue(i, today)).length;
     const others = r.overdue - listed;
@@ -137,13 +143,24 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
 export function AttentionList({ items, readiness, org }: { items: Attention[]; readiness: Readiness[]; org: Membership }) {
   const t = useTranslations("cockpit");
   const orgId = org.organization_id;
-  const next = readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
+  const next = !canReviewControls(org.role) ? undefined : readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
   return <Panel title={t("now")} className="attention"
     actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link text-sm action-link">{t("allMyWork")}</Link> : null}>
     {items.length === 0 ? <p className="text-muted">
-      {t("calm")}{" "}
+      {t(next ? "calm" : "calmMine")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
     </p> : <AttentionItems items={items} />}
+  </Panel>;
+}
+
+/** An auditor's first region: they only read, so it leads to what there is to read (home-roles spec). */
+export function AuditorStart({ readiness, orgId }: { readiness: Readiness[]; orgId: string }) {
+  const t = useTranslations("cockpit.auditor");
+  const underway = readiness.filter(started);
+  return <Panel title={t("title")} description={t("help")}>
+    {underway.length === 0 ? <p className="text-muted">{t("empty")}</p>
+      : <ul className="framework-lines">{underway.map((r) => <li key={r.key}>
+        <Link href={orgDossier(orgId, r.key)}>{t("dossier", { framework: r.name })}</Link></li>)}</ul>}
   </Panel>;
 }
 
