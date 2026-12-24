@@ -25,7 +25,7 @@ from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
 DAILY_TASK = "notify_daily"
-RETRY_TASK = "retry_daily_mail"
+RETRY_TASK = "atesta:retry_daily_mail"  # the worker's namespaced name; a worker test pins it
 QUEUE = "notifications"
 SEND_HOUR = 8  # Europe/Madrid
 NOTICE_DAYS = (30, 7, 1)

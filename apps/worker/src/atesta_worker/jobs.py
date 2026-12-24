@@ -11,7 +11,6 @@ from atesta_api.modules.compliance.api import due_items, incident_clocks, weekly
 from atesta_api.modules.connections.api import inactive_connection_count
 from atesta_api.modules.identity.api import expire_key_usage
 from atesta_api.modules.notifications.api import (
-    RETRY_TASK,
     WeeklyFacts,
     defer_daily,
     handle_event,
@@ -259,7 +258,7 @@ def make_blueprint() -> Blueprint:
     blueprint.task(name="notify_clock", queue="notifications", retry=transient)(notify_clock)
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
-    blueprint.task(name=RETRY_TASK, queue="notifications", retry=transient)(retry_daily)
+    blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)
     # Every minute; an unfinished message stays in SQS, so the job itself is never retried.
     poll = blueprint.task(name="poll_file_scans", queue="files")
     blueprint.periodic(cron="* * * * *")(poll(poll_file_scans))

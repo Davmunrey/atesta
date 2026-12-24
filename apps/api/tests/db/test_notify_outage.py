@@ -167,7 +167,9 @@ def test_a_clock_met_during_the_outage_sends_nothing_late(
 
 
 @pytest.mark.parametrize(
-    ("hour_utc", "retried"), [(7, ["retry_daily_mail"]), (22, [])], ids=["morning", "near midnight"]
+    ("hour_utc", "retried"),
+    [(7, ["atesta:retry_daily_mail"]), (22, [])],
+    ids=["morning", "near midnight"],
 )
 def test_the_daily_digest_is_retried_the_same_day_only(  # noqa: PLR0913 - fixtures and one case
     client: TestClient,

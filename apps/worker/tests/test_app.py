@@ -5,6 +5,7 @@ import logging
 import uuid
 
 import pytest
+from atesta_api.modules.notifications.api import RETRY_TASK
 from atesta_api.modules.scanning.api import (
     INGEST_TASK,
     RESCORE_TASK,
@@ -29,7 +30,8 @@ URL = "postgresql+psycopg://atesta_app:pw@db.example.com:5432/atesta?sslmode=dis
 def test_real_jobs_take_ids_only() -> None:
     app = build_app(URL, "disable")
     assert "atesta:retry_stalled_jobs" in app.tasks
-    # The names the scanning module defers by.
+    # The names the scanning module defers by, and the day's retry of the mail (issue 555).
+    assert RETRY_TASK in app.tasks
     assert {SNAPSHOT_TASK, RESCORE_TASK, RUN_TASK, INGEST_TASK, SCHEDULE_TASK} <= set(app.tasks)
     assert non_id_parameters(make_blueprint().tasks.values()) == []
 
