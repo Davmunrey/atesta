@@ -61,8 +61,12 @@ Postgres superuser URL; it recreates the database `atesta_e2e`.
 
 ```bash
 pnpm build
-ATESTA_E2E_ADMIN_URL=postgresql+psycopg://postgres@localhost:5432/postgres pnpm exec playwright test
+ATESTA_E2E_ADMIN_URL=postgresql+psycopg://postgres@localhost:5432/postgres pnpm exec playwright test --project=chromium
 ```
+
+The projects `webkit` (Safari's engine) and `firefox` run the ENS journey; `E2E_ALL=1` gives them
+every file. The suite uses HTTPS with a certificate made at start, because Safari's engine stores
+no `Secure` cookie from plain HTTP.
 
 `@atesta/ui/scripts/serve.mjs` stands in for CloudFront: it serves `out/`, routes `/api` and `/auth` to the
 API on :8000, and adds the security headers, including the CSP from `csp-policy.json`.

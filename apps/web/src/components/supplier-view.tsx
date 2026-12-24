@@ -6,7 +6,9 @@ import { OUTCOMES, type Supplier, type SupplierDocument, type SupplierDocumentIn
 import { type Membership, orgHome, orgSuppliers } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
+import { announce } from "@atesta/ui/announcer";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { useFormFocus } from "@atesta/ui/focus";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { SupplierForm, isoToday } from "./supplier-form";
 import { SupplierStatus } from "./suppliers-view";
@@ -46,16 +48,17 @@ function Profile({ supplier: s, orgId, canEdit }: { supplier: Supplier; orgId: s
   const t = useTranslations("routines.suppliers");
   const update = useUpdateSupplier(orgId, s.id);
   const [editing, setEditing] = useState(false);
+  const scope = useFormFocus<HTMLDivElement>(editing);
   const facts = [
     ["criticality", t(`criticalities.${s.criticality}`)], ["cloud", t(s.cloud ? "yes" : "no")], ["personalData", t(s.personal_data ? "yes" : "no")],
     ["reviewPeriod", t("months", { count: s.review_months })], ["dataLocation", s.data_location], ["securityContact", s.security_contact], ["subcontractors", s.subcontractors],
   ] as const;
-  return <Panel title={t("profile")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t("edit")}</button> : null}>
+  return <div ref={scope}><Panel title={t("profile")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" data-opens-form onClick={() => setEditing(true)}>{t("edit")}</button> : null}>
     {editing ? <SupplierForm supplier={s} pending={update.isPending} error={update.error} submitLabel={t("save")}
-      onSubmit={(body) => update.mutate(body, { onSuccess: () => setEditing(false) })}
+      onSubmit={(body) => update.mutate(body, { onSuccess: () => { setEditing(false); announce(t("saved")); } })}
       cancel={<button type="button" className="dashboard-button" onClick={() => { update.reset(); setEditing(false); }}>{t("cancel")}</button>} />
       : <dl className="dossier-facts supplier-facts">{facts.map(([key, value]) => <div key={key}><dt>{t(key)}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
-  </Panel>;
+  </Panel></div>;
 }
 
 function DocumentStatus({ document: d }: { document: SupplierDocument }) {

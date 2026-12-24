@@ -157,7 +157,7 @@ test("reduced motion, a very short screen and no scripting get the whole story, 
   await still(page, "landscape phone");
   const context = await browser.newContext({ javaScriptEnabled: false, locale: "es-ES" });
   const plain = await context.newPage();
-  await plain.goto("http://localhost:3000/");
+  await plain.goto("/");
   await expect(plain.locator(".story-stage")).toBeHidden();
   await expect(plain.locator(`${sceneTop("order")} .story-static`)).toBeVisible();
   await context.close();

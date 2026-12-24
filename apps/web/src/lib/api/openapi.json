@@ -6703,6 +6703,17 @@
       },
       "PortfolioOut": {
         "properties": {
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset"
+          },
           "not_shown": {
             "title": "Not Shown",
             "type": "integer"
@@ -6717,7 +6728,8 @@
         },
         "required": [
           "rows",
-          "not_shown"
+          "not_shown",
+          "next_offset"
         ],
         "title": "PortfolioOut",
         "type": "object"
@@ -16472,7 +16484,33 @@
     },
     "/api/v1/portfolio": {
       "get": {
+        "description": "The caller's organizations in name order, whole or in parts (issue 634).",
         "operationId": "read_portfolio_api_v1_portfolio_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 250,
+              "maximum": 250,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -16483,6 +16521,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [

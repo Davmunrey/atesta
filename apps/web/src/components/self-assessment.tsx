@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { orgDossier } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import {
   applicabilityUrl, isOverdue, registerProgress, useDecideProposal, useRecordAssessment, useRecordAssessmentReview, useRecordAssignment,
   useRecordScope, type AssessmentInput, type AxisValues, type Register, type RegisterItem,
 } from "@/lib/api/register-hooks";
+import { announce } from "@atesta/ui/announcer";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { focusIsLost, useFormFocus } from "@atesta/ui/focus";
 import { useGuideReference } from "./expected-evidence";
 import type { Role } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
@@ -70,6 +72,7 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
   const current = (register.scope?.axis_values ?? {}) as Record<string, unknown>;
   const [profile, setProfile] = useState(typeof current.profile === "string" ? current.profile : "");
   const [editing, setEditing] = useState(!register.scope);
+  const scope = useFormFocus<HTMLDivElement>(editing);
   const [values, setValues] = useState<Record<string, string | Record<string, string>>>(() => Object.fromEntries(axes.map(([axis, def]) => {
     const value = current[axis];
     if (def.keys.length === 0) return [axis, typeof value === "string" ? value : def.levels[0] ?? ""];
@@ -77,19 +80,19 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
     return [axis, Object.fromEntries(def.keys.map((k) => [k, known[k] ?? def.levels[0] ?? ""]))];
   })));
   if (axes.length === 0) return <><h3>{t("stepScope")}</h3><p className="text-sm text-muted">{t("noAxes")}</p></>;
-  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate((profile ? { ...values, profile } : values) as AxisValues, { onSuccess: () => setEditing(false) }); };
+  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate((profile ? { ...values, profile } : values) as AxisValues, { onSuccess: () => { setEditing(false); announce(t("scopeSaved")); } }); };
   const adopted = register.profiles.find((p) => p.key === current.profile);
   const guide = register.scope_guide;
   const show = (value: unknown) => (typeof value === "string" ? term(value).text : "—");
   const summary = axes.map(([axis, def]) => def.keys.length === 0 ? `${term(axis).text}: ${show(current[axis])}`
     : `${term(axis).text}: ${def.keys.map((k) => `${term(k).text} ${show(((current[axis] ?? {}) as Record<string, string>)[k])}`).join(" · ")}`).join(" — ");
-  return <>
+  return <div ref={scope}>
     <h3>{t("stepScope")}</h3>
     {register.scope && !editing ? <>
       <p lang={register.term_labels.length ? undefined : "es"}>{summary}</p>
       {adopted ? <p>{t("profileAdopted", { title: english ? adopted.title_en : adopted.title_es })}</p> : null}
       <p className="text-sm text-muted">{t("scopeRecorded", { date: format.dateTime(new Date(register.scope.decided_at), { dateStyle: "medium" }) })}</p>
-      {canEdit ? <button className="dashboard-button" onClick={() => setEditing(true)}>{t("changeScope")}</button> : null}
+      {canEdit ? <button className="dashboard-button" data-opens-form onClick={() => setEditing(true)}>{t("changeScope")}</button> : null}
     </> : canEdit ? <form onSubmit={submit} className="scope-form">
       <p className="text-sm text-muted">{t("scopeHelp")}</p>
       {guide && register.axes[guide.axis] ? <ScopeGuide guide={guide} levels={register.axes[guide.axis]!.levels ?? []} term={term}
@@ -104,7 +107,7 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
       <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("saveScope")}</button>
         {register.scope ? <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button> : null}</div>
     </form> : <p className="text-sm text-muted">{t("scopeMissingMember")}</p>}
-  </>;
+  </div>;
 }
 
 type TermLabel = (term: string) => { text: string; lang: string | undefined };
@@ -140,14 +143,15 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
   const format = useFormatter();
   const save = useRecordAssessmentReview(orgId, frameworkKey);
   const [open, setOpen] = useState(false);
+  const scope = useFormFocus<HTMLDivElement>(open);
   const ids = { name: useId(), role: useId(), date: useId(), conclusions: useId(), actions: useId() };
   const [form, setForm] = useState({ reviewer_name: "", reviewer_role: "", reviewed_on: new Date().toISOString().slice(0, 10), conclusions: "", corrective_actions: "" });
-  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(form, { onSuccess: () => setOpen(false) }); };
-  return <>
+  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(form, { onSuccess: () => { setOpen(false); announce(t("reviewSaved")); } }); };
+  return <div ref={scope}>
     <h3>{t("stepReview")}</h3>
     {register.review ? <p>{t("reviewRecorded", { name: register.review.reviewer_name, role: register.review.reviewer_role, date: format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) })}</p>
       : <p className="text-sm text-muted">{t("reviewHelp")}</p>}
-    {canEdit && !open ? <button className="dashboard-button" onClick={() => setOpen(true)}>{register.review ? t("newReview") : t("recordReview")}</button> : null}
+    {canEdit && !open ? <button className="dashboard-button" data-opens-form onClick={() => setOpen(true)}>{register.review ? t("newReview") : t("recordReview")}</button> : null}
     {open ? <form onSubmit={submit} className="register-form">
       <label htmlFor={ids.name}>{t("reviewerName")}</label><input id={ids.name} required maxLength={200} value={form.reviewer_name} onChange={(e) => setForm({ ...form, reviewer_name: e.target.value })} />
       <label htmlFor={ids.role}>{t("reviewerRole")}</label><input id={ids.role} required maxLength={200} value={form.reviewer_role} onChange={(e) => setForm({ ...form, reviewer_role: e.target.value })} />
@@ -159,7 +163,7 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
       <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("saveReview")}</button>
         <button type="button" className="dashboard-button" onClick={() => setOpen(false)}>{t("cancel")}</button></div>
     </form> : null}
-  </>;
+  </div>;
 }
 
 /** What the register shows in a requirement row's summary: the person's decision, else the proposal. */
@@ -187,6 +191,9 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
   const save = useRecordAssessment(orgId, frameworkKey);
   const a = item.assessment;
   const [editing, setEditing] = useState(startOpen && !item.assessment);
+  const own = useFormFocus<HTMLDivElement>(editing);
+  // Under the "Pendientes" filter a saved row leaves the list, and focus would leave with it.
+  useEffect(() => () => queueMicrotask(() => { if (focusIsLost()) document.getElementById("requirements-heading")?.focus(); }), []);
   const [form, setForm] = useState<AssessmentInput>({
     applicability: a?.applicability ?? (item.proposal.decision === "not_applicable" ? "not_applicable" : "applies"),
     implementation: a?.implementation ?? "not_implemented",
@@ -206,19 +213,22 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
       await save.mutateAsync({ code: item.code, body: { ...form, maturity: scale && form.applicability === "applies" ? form.maturity : null } });
     } catch { return; } // the form keeps what was typed and shows the error
     setEditing(false);
+    announce(t("assessmentSaved", { code: item.code }));
     if (!stay) onSavedNext?.();
   };
   return <div className="assessment-card">
     <OwnerField item={item} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} />
     <AgentProposal item={item} orgId={orgId} frameworkKey={frameworkKey} canAssess={canAssess} />
+    <div ref={own}>
     <AssessmentIntro proposal={item.proposal} />
     {a && !editing ? <>
       <AssessmentFields value={a} dated={a.performed_on ? format.dateTime(new Date(a.performed_on), { dateStyle: "medium" }) : undefined}>
         {a.maturity ? <div><dt>{t("maturity.level")}</dt><dd>{levelName(a.maturity)}</dd></div> : null}
       </AssessmentFields>
       <p className="text-sm text-muted">{t("recordedAt", { date: format.dateTime(new Date(a.recorded_at), { dateStyle: "medium", timeStyle: "short" }) })}</p>
-      {canAssess ? <button className="dashboard-button" onClick={() => setEditing(true)}>{t("update")}</button> : null}
-    </> : !canAssess ? <p className="text-sm text-muted">{t("pendingMember")}</p> : !editing && !a ? <button className="button-primary" onClick={() => setEditing(true)}>{t("assess")}</button>
+    </> : !canAssess ? <p className="text-sm text-muted">{t("pendingMember")}</p> : null}
+    {/* One button through a first save, so the focus it was given stays on it. */}
+    {!canAssess ? null : !editing ? <button className={a ? "dashboard-button" : "button-primary"} data-opens-form onClick={() => setEditing(true)}>{t(a ? "update" : "assess")}</button>
       : <form onSubmit={submit} className="register-form">
         <fieldset><legend>{t("applicability")}</legend>
           {(["applies", "not_applicable"] as const).map((v) => <label key={v} className="radio"><input type="radio" name={`app-${item.code}`} checked={form.applicability === v} onChange={() => setForm({ ...form, applicability: v })} />{t(`proposal.${v}`)}</label>)}
@@ -247,6 +257,7 @@ export function AssessmentForm({ item, orgId, frameworkKey, canEdit, canAssess =
           <button type="submit" value="stay" className={onSavedNext ? "dashboard-button" : "button-primary"} disabled={save.isPending}>{t("save")}</button>
           <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button></div>
       </form>}
+    </div>
   </div>;
 }
 
@@ -279,21 +290,22 @@ function OwnerField({ item, orgId, frameworkKey, canEdit }: Ctx & { item: Regist
   const members = useMembers(orgId);
   const save = useRecordAssignment(orgId, frameworkKey);
   const [editing, setEditing] = useState(false);
+  const scope = useFormFocus<HTMLDivElement>(editing);
   const [owner, setOwner] = useState(item.assignment?.owner_user_id ?? "");
   const [due, setDue] = useState(item.assignment?.due_on ?? "");
   const ids = { owner: useId(), due: useId() };
   const email = (members.data ?? []).find((m) => m.user_id === item.assignment?.owner_user_id)?.email;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    save.mutate({ code: item.code, body: { owner_user_id: owner || null, due_on: due || null } }, { onSuccess: () => setEditing(false) });
+    save.mutate({ code: item.code, body: { owner_user_id: owner || null, due_on: due || null } }, { onSuccess: () => { setEditing(false); announce(t("ownerSaved", { code: item.code })); } });
   };
   const named = members.isSuccess ? email ?? t("formerMember") : t("assignedOwner"); // auditors see no names
-  if (!editing) return <p className="owner-line text-sm">
+  return <div ref={scope}>{!editing ? <p className="owner-line text-sm">
     <span className="text-muted">{t("owner")}:</span> {item.assignment?.owner_user_id ? named : t("noOwner")}
     {item.assignment?.due_on ? <> · <span className="text-muted">{t("dueOn")}:</span> {format.dateTime(new Date(`${item.assignment.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" })}</> : null}
-    {canEdit ? <> <button type="button" className="text-link underline owner-edit" onClick={() => setEditing(true)}>{t("changeOwner")}</button></> : null}
-  </p>;
-  return <form onSubmit={submit} className="register-form owner-form">
+    {canEdit ? <> <button type="button" className="text-link underline owner-edit" data-opens-form onClick={() => setEditing(true)}>{t("changeOwner")}</button></> : null}
+  </p>
+  : <form onSubmit={submit} className="register-form owner-form">
     <div className="form-row">
       <span><label htmlFor={ids.owner}>{t("owner")}</label>
         <select id={ids.owner} value={owner} onChange={(e) => setOwner(e.target.value)}>
@@ -305,5 +317,5 @@ function OwnerField({ item, orgId, frameworkKey, canEdit }: Ctx & { item: Regist
     {save.isError ? <ErrorMessage error={save.error} /> : null}
     <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("saveOwner")}</button>
       <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button></div>
-  </form>;
+  </form>}</div>;
 }

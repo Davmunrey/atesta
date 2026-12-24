@@ -12,6 +12,10 @@
   The build now moves every inline script into a same-origin file named by its SHA-256
   (`/_next/static/inline/<hash>.js`) and loads it with `<script src>` in the same place, so
   `script-src 'self'` covers it and the header carries no hashes. New pages no longer grow it.
+- Revised 2026-12-24 (#617): e2e serves the export over HTTPS and runs in Safari's engine (WebKit)
+  and Firefox as well as Chromium: the ENS journey on every pull request, everything weekly.
+  Playwright's WebKit is Safari's engine on Linux, not Safari on an iPhone; a real iPhone is
+  checked by hand.
 
 ## Problem
 

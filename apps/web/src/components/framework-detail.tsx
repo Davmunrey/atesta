@@ -132,7 +132,7 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
     setAssessing(queue.find(pending) ?? null);
   }
   return <section aria-labelledby="requirements-heading" className="requirement-register">
-    <h2 id="requirements-heading">{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
+    <h2 id="requirements-heading" tabIndex={-1}>{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
     {detail.requirements.length === 0 ? <div className="dashboard-empty"><h3>{t("empty")}</h3><p>{t("emptyHelp")}</p></div> : <>
       {register ? <div role="group" aria-label={r9("filter")} className="requirement-filters">
         {assessmentFilters.map((state) => <button key={state} aria-pressed={assessment === state} onClick={() => setAssessment(state)} className="dashboard-button">
@@ -182,6 +182,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
         if (node instanceof HTMLDetailsElement) node.open = true;
       }
       row.current.scrollIntoView({ block: "start" });
+      row.current.querySelector("summary")?.focus({ preventScroll: true });
     };
     show();
     window.addEventListener("hashchange", show);

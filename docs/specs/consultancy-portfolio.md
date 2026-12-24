@@ -61,7 +61,23 @@ organizations one at a time, each in its own tenant context, and no query sees t
 - [ ] **Session only:** it needs a signed-in person. API keys cannot call it: a key belongs to
   one organization.
 - [ ] **The page** makes this one request. While it loads, each row says so; if it fails, each
-  row says it could not be loaded. Nothing else on the page changes.
+  row says it could not be loaded. Nothing else on the page changes. (Since #634, one request up to
+  25 organizations: see below.)
+
+## In parts (#634)
+
+With 250 organizations and five years of data the page waited 6.8 s for its first figure, and its
+summary said "0 con algo vencido" before anyone had counted.
+
+- [x] `GET /api/v1/portfolio` takes `offset` and `limit` (1 to 250). It reads that slice of the
+  caller's organizations in name order, most urgent first within the slice, and `next_offset` says
+  where the next one starts. Without them it reads all, as before. The maximum of 250 and
+  `not_shown` do not change, nor does the way each organization is read (ADR-012 amendment 10).
+- [x] Up to 25 organizations come in one request. With more, the page asks for 10, then for 50 at a
+  time, one request after another. Figures fill in where each
+  organization already is; the order by urgency is applied once, when all are read.
+- [x] Until then the summary says how many have been read and shows no other count.
+- [x] If a part fails, the rows already read stay, and the others say they could not be loaded.
 
 ## Out of scope
 

@@ -93,7 +93,7 @@ function Applicability({ d }: { d: Dossier }) {
   const s = useTranslations("register.states");
   return <section className="dossier-section" aria-labelledby="dossier-soa">
     <h2 id="dossier-soa">{t("applicability")}</h2>
-    <div className="table-region" role="region" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
+    <div className="table-region" role="group" aria-label={t("applicability")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("code")}</th><th scope="col">{t("measure")}</th><th scope="col">{t("decision")}</th><th scope="col">{t("implementation")}</th><th scope="col">{t("justification")}</th></tr></thead>
       <tbody>{d.applicability.map((row) => <tr key={row.code}>
         <td data-label={t("code")} className="font-mono">{row.code}</td><td data-label={t("measure")} lang="es">{row.title_es}</td>

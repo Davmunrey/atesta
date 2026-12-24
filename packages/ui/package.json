@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./announcer": "./src/announcer.tsx",
     "./api-error": "./src/api-error.ts",
     "./app-shell": "./src/app-shell.tsx",
     "./auth": "./src/auth.ts",
@@ -11,6 +12,7 @@
     "./deadline": "./src/deadline.ts",
     "./error-message": "./src/error-message.tsx",
     "./facts": "./src/facts.tsx",
+    "./focus": "./src/focus.ts",
     "./fonts": "./src/fonts.ts",
     "./form": "./src/form.tsx",
     "./format": "./src/format.ts",
@@ -29,7 +31,7 @@
   },
   "peerDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.0",
     "next": "16.4.6",
     "next-intl": "4.15.1",
     "openapi-typescript": "7.13.0",

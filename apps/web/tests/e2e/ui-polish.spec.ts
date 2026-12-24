@@ -18,7 +18,7 @@ async function seed(page: Page) {
   const org = new URL(page.url()).searchParams.get("org")!;
   const o = `/api/v1/orgs/${org}`;
   const call = async (path: string, data?: unknown) => {
-    const response = await page.request.post(path, { data, headers: { Origin: "http://localhost:3000" } });
+    const response = await page.request.post(path, { data, headers: { Origin: "https://localhost:3000" } });
     expect(response.ok(), `${path} ${response.status()}`).toBe(true);
     return response.status() === 204 ? null : response.json();
   };

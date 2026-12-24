@@ -71,7 +71,7 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
       <h2 id="report-status">{t("status")}</h2>
       <p className="text-sm text-muted">{t("statusHelp")}</p>
       {report.frameworks.length === 0 ? <p className="text-muted">{t("noFrameworks")}</p>
-        : <div className="table-region" role="region" aria-label={t("status")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("status")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("assessed")}</th><th scope="col">{t("implemented")}</th><th scope="col">{t("overdue")}</th><th scope="col">{t("review")}</th></tr></thead>
           <tbody>{report.frameworks.map((f) => <tr key={f.key}>
             <td data-label={t("framework")}>{f.name}</td><td data-label={t("assessed")} className="tabular-nums">{t("ofTotal", { done: f.assessed, total: f.total })}</td>
