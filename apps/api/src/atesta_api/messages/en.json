@@ -132,6 +132,13 @@
       "subject": "Atesta: file blocked as possible malware",
       "body": "{org}: the malware scan found a possible threat in an evidence file uploaded to Atesta. Atesta has blocked it, and nobody can download it. Find out who uploaded it and where it came from, check that computer and, if the evidence is still needed, upload a clean copy. The file is not deleted: it stays blocked for its retention period."
     },
+    "control_worsened": {
+      "subject": "Atesta: some controls got worse",
+      "body": {
+        "one": "{org}: in the latest scan of {provider}, 1 control that passed its check no longer does. “Now” shows which one and the measure that depends on it.",
+        "many": "{org}: in the latest scan of {provider}, {count} controls that passed their checks no longer do. “Now” shows which ones and the measures that depend on them."
+      }
+    },
     "scan_problem": {
       "subject": "Atesta: a scan did not finish",
       "body": "{org}: a {provider} scan did not finish after its retries. That connection's automated evidence is not refreshed until it is fixed."

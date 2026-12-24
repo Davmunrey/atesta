@@ -88,7 +88,9 @@ function Body({ report, orgName }: { report: Report; orgName: string }) {
           const text = i.kind === "incident_clock" && i.clock && i.due_at
             ? due("incident_clock", { clock: english ? i.clock.en : i.clock.es, framework: i.clock.framework, title: i.title,
               when: due(i.overdue ? "clockOverdue" : "clockRunning", { time: format.dateTime(new Date(i.due_at), { dateStyle: "medium", timeStyle: "short" }) }) })
-            : due(i.kind as "policy_review", { title: i.title, date });
+            : i.kind === "control_worsened"
+              ? due("control_worsened", { title: english ? i.title_en ?? i.title : i.title, date: i.detected_on ? format.dateTime(new Date(`${i.detected_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "" })
+              : due(i.kind as "policy_review", { title: i.title, date });
           return <li key={`${i.kind}:${i.item_id ?? i.id}:${i.clock?.en ?? ""}`} data-severity={i.overdue ? "overdue" : undefined}>{text}</li>;
         })}</ul>}
     </section>

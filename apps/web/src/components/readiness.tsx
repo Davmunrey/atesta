@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -100,6 +100,13 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
   } as const;
   for (const d of due.data ?? []) {
+    if (d.kind === "control_worsened") {
+      const title = english ? d.title_en ?? d.title : d.title;
+      const place = d.framework_key ? `${orgFramework(id, d.framework_key)}#req-${encodeURIComponent(d.requirement_code ?? "")}` : orgFrameworks(id);
+      items.push({ key: `due:${d.kind}:${d.id}`, severity: "overdue", label: t("worsened"), group: 1, due: LATER, href: place,
+        text: t("due.control_worsened", { title, date: d.detected_on ? day(d.detected_on) : "" }) });
+      continue;
+    }
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
     const href = hrefs[d.kind](d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {

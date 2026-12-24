@@ -889,6 +889,7 @@
       "policy_approved": "Registró la aprobación de una política",
       "scan_succeeded": "Análisis completado",
       "scan_partial": "Análisis completado en parte",
+      "scan_controls_worsened": "Detectó controles que han dejado de pasar la comprobación",
       "scan_failed": "Análisis fallido",
       "scan_blocked": "Análisis bloqueado",
       "training_created": "Abrió una formación",
@@ -1057,9 +1058,11 @@
         "audit_finding": "Abrir la acción correctora del hallazgo «{title}»",
         "continuity_unapproved": "Aprobar el análisis de impacto y el plan de continuidad de «{title}»",
         "continuity_review": "Revisar la continuidad de «{title}» antes del {date}",
+        "control_worsened": "«{title}» ha dejado de pasar la comprobación (visto el {date})",
         "continuity_untested": "Hacer la primera prueba de continuidad de «{title}»",
         "continuity_test": "Probar la continuidad de «{title}» antes del {date}"
       },
+      "worsened": "Ha empeorado",
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}"
     },
@@ -2588,6 +2591,10 @@
       "incident_clock": {
         "name": "Plazos de notificación de incidentes",
         "help": "Cuando empieza un plazo, como la alerta temprana de 24 horas de NIS2, 6 horas antes de que venza y si vence."
+      },
+      "control_worsened": {
+        "name": "Controles que empeoran",
+        "help": "Cuando un control que pasaba la comprobación deja de pasarla en un escaneo."
       },
       "scan_problem": {
         "name": "Escaneos fallidos o bloqueados",

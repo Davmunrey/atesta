@@ -123,6 +123,46 @@ class ScanCheckResult(TenantMixin, Base):
     manual_count: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
+class ControlRegression(TenantMixin, Base):
+    """A control that passed and stopped passing (control-regressions spec). Never deleted."""
+
+    __tablename__ = "control_regressions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "scan_id"],
+            ["scans.organization_id", "scans.id"],
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "ended_scan_id"],
+            ["scans.organization_id", "scans.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("outcome IN ('passed', 'manual', 'disconnected')", name="outcome"),
+        CheckConstraint(
+            "num_nonnulls(outcome, ended_scan_id, ended_at) IN (0, 3)", name="closed_whole"
+        ),
+        Index(
+            "uq_control_regressions_one_open",
+            "organization_id",
+            "control_key",
+            unique=True,
+            postgresql_where=text("ended_at IS NULL"),
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    control_key: Mapped[str] = mapped_column(Text)  # controls.key; no cross-module FK (ADR-008)
+    scan_id: Mapped[uuid.UUID]
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    outcome: Mapped[str | None] = mapped_column(Text)
+    ended_scan_id: Mapped[uuid.UUID | None]
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Finding(TenantMixin, Base):
     """One engine finding. message and resource_name may hold personal data: tenant data."""
 

@@ -4558,6 +4558,18 @@
               }
             ]
           },
+          "detected_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detected On"
+          },
           "due_at": {
             "anyOf": [
               {
@@ -4581,6 +4593,17 @@
               }
             ],
             "title": "Due On"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
           },
           "id": {
             "format": "uuid",
@@ -4614,7 +4637,8 @@
               "continuity_unapproved",
               "continuity_review",
               "continuity_untested",
-              "continuity_test"
+              "continuity_test",
+              "control_worsened"
             ],
             "title": "Kind",
             "type": "string"
@@ -4623,9 +4647,31 @@
             "title": "Overdue",
             "type": "boolean"
           },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
           }
         },
         "required": [
@@ -6629,6 +6675,7 @@
           "connection_alert",
           "evidence_malware",
           "incident_clock",
+          "control_worsened",
           "scan_problem",
           "due_digest",
           "weekly_summary",

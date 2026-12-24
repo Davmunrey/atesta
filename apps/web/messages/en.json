@@ -889,6 +889,7 @@
       "policy_approved": "Recorded a policy approval",
       "scan_succeeded": "Scan completed",
       "scan_partial": "Scan partly completed",
+      "scan_controls_worsened": "Found controls that no longer pass their check",
       "scan_failed": "Scan failed",
       "scan_blocked": "Scan blocked",
       "training_created": "Opened a training",
@@ -1057,9 +1058,11 @@
         "audit_finding": "Open the corrective action for the finding “{title}”",
         "continuity_unapproved": "Approve the impact analysis and continuity plan of “{title}”",
         "continuity_review": "Review the continuity of “{title}” by {date}",
+        "control_worsened": "“{title}” no longer passes its check (seen on {date})",
         "continuity_untested": "Run the first continuity test of “{title}”",
         "continuity_test": "Test the continuity of “{title}” by {date}"
       },
+      "worsened": "Got worse",
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}"
     },
@@ -2588,6 +2591,10 @@
       "incident_clock": {
         "name": "Incident reporting deadlines",
         "help": "When a deadline starts, such as the NIS2 24-hour early warning, 6 hours before it is due, and if it is missed."
+      },
+      "control_worsened": {
+        "name": "Controls that get worse",
+        "help": "When a control that passed its check no longer does in a scan."
       },
       "scan_problem": {
         "name": "Failed or blocked scans",

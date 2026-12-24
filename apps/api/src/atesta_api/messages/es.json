@@ -132,6 +132,13 @@
       "subject": "Atesta: archivo bloqueado por posible malware",
       "body": "{org}: el análisis antimalware ha encontrado una posible amenaza en un archivo de evidencia subido a Atesta. Atesta lo ha bloqueado y nadie puede descargarlo. Averigua quién lo subió y de dónde salió, revisa ese equipo y, si la evidencia sigue haciendo falta, sube una copia limpia. El archivo no se borra: queda bloqueado durante su periodo de retención."
     },
+    "control_worsened": {
+      "subject": "Atesta: hay controles que han empeorado",
+      "body": {
+        "one": "{org}: en el último escaneo de {provider}, 1 control que pasaba la comprobación ha dejado de pasarla. En «Ahora» está cuál es y qué medida depende de él.",
+        "many": "{org}: en el último escaneo de {provider}, {count} controles que pasaban la comprobación han dejado de pasarla. En «Ahora» están cuáles son y qué medidas dependen de ellos."
+      }
+    },
     "scan_problem": {
       "subject": "Atesta: un escaneo no ha terminado",
       "body": "{org}: un escaneo de {provider} no ha terminado tras sus reintentos. Las evidencias automáticas de esa conexión no se actualizan hasta que se resuelva."

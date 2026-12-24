@@ -46,6 +46,7 @@ TENANT = frozenset(
         "continuity_service_versions",
         "continuity_approvals",
         "continuity_tests",
+        "control_regressions",
         "api_tokens",
         "api_ingestions",
         "api_token_usage",

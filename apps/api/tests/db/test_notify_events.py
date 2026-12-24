@@ -170,6 +170,35 @@ def test_a_failed_scan_is_notified_once_per_connection_and_day_and_respects_pref
     assert [tuple(r) for r in statuses] == [("sent", 1), ("suppressed", 1)]
 
 
+def test_controls_that_got_worse_send_a_count_and_never_a_name(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    org, subs = org_with(client, superuser, mem="member")
+    client.put(
+        PREFS.format(org=org),
+        json={"kind": "control_worsened", "enabled": True},
+        headers=auth(subs["owner"]),
+    )
+    with in_org(db_commit, org) as session:
+        for controls in (1, 3):
+            ev = record(
+                session,
+                organization_id=uuid.UUID(org),
+                action="scan.controls_worsened",
+                target_type="scan",
+                target_id=str(uuid.uuid4()),
+                metadata={"provider": "m365", "connection_id": "c", "controls": controls},
+            )
+            for _ in range(2):  # a retried job
+                handle_event(session, uuid.UUID(org), ev, now=datetime.now(UTC))
+        session.commit()
+    one, three = mailer.sent  # the owner only, once per scan
+    assert one.subject.endswith("hay controles que han empeorado")
+    assert "1 control que pasaba la comprobación ha dejado de pasarla" in one.body
+    assert "3 controles que pasaban la comprobación han dejado de pasarla" in three.body
+    assert f"https://app.example.com/app/org?org={org}" in one.body
+
+
 def test_an_activation_scan_or_another_status_sends_nothing(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
 ) -> None:

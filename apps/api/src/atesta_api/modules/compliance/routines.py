@@ -28,9 +28,10 @@ from atesta_api.modules.compliance.models import (
     Policy,
     PolicyApproval,
 )
-from atesta_api.modules.compliance.suppliers import supplier_dues
+from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
+from atesta_api.modules.compliance.worsened import worsened_controls
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
@@ -561,6 +562,7 @@ class DueItem(BaseModel):
         "continuity_review",
         "continuity_untested",
         "continuity_test",
+        "control_worsened",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -569,6 +571,10 @@ class DueItem(BaseModel):
     overdue: bool
     due_at: datetime | None = None  # incident clocks run to the minute
     clock: ClockLabel | None = None
+    title_en: str | None = None  # a control's title, from the catalog
+    detected_on: date | None = None  # when a control stopped passing
+    framework_key: str | None = None  # a measure that control supports
+    requirement_code: str | None = None
 
 
 @router.get("/routines/due")
@@ -663,6 +669,20 @@ def due_items(
         )
         for c in continuity_dues(session, org)
         if c.due_on is None or c.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind="control_worsened",
+            id=w.id,
+            title=w.title_es,
+            title_en=w.title_en,
+            due_on=None,
+            overdue=False,
+            detected_on=w.detected_at.astimezone(MADRID).date(),
+            framework_key=w.framework_key,
+            requirement_code=w.requirement_code,
+        )
+        for w in worsened_controls(session, org)
     ]
     for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:

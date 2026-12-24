@@ -3631,10 +3631,14 @@ export interface components {
         /** DueItem */
         DueItem: {
             clock?: components["schemas"]["ClockLabel"] | null;
+            /** Detected On */
+            detected_on?: string | null;
             /** Due At */
             due_at?: string | null;
             /** Due On */
             due_on: string | null;
+            /** Framework Key */
+            framework_key?: string | null;
             /**
              * Id
              * Format: uuid
@@ -3646,11 +3650,15 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened";
             /** Overdue */
             overdue: boolean;
+            /** Requirement Code */
+            requirement_code?: string | null;
             /** Title */
             title: string;
+            /** Title En */
+            title_en?: string | null;
         };
         /** EntryOut */
         EntryOut: {
@@ -4367,7 +4375,7 @@ export interface components {
          * Kind
          * @enum {string}
          */
-        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "scan_problem" | "due_digest" | "weekly_summary" | "service_notice";
+        Kind: "connection_alert" | "evidence_malware" | "incident_clock" | "control_worsened" | "scan_problem" | "due_digest" | "weekly_summary" | "service_notice";
         /**
          * LastVerification
          * @description What the last verification found missing or extra, and what it cannot read.
