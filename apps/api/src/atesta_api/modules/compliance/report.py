@@ -11,7 +11,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_readiness
+from atesta_api.modules.compliance.catalog_shape import framework_shapes
+from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, routines_due
 from atesta_api.modules.compliance.scoring import active_frameworks
@@ -104,9 +105,10 @@ def monthly_report(
     today = datetime.now(MADRID).date()
     frameworks = [
         r
-        for f in active_frameworks(session)
-        if (r := framework_readiness(session, org, f.key, f.name, today)) is not None
-        and (r.assessed > 0 or r.scope_defined)
+        for r in framework_counts(
+            session, org, framework_shapes(session, active_frameworks(session)), today
+        )
+        if r.assessed > 0 or r.scope_defined
     ]
     record(
         session,

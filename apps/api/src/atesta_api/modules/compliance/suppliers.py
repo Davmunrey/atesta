@@ -347,20 +347,71 @@ class SupplierDue:
 
 
 def supplier_dues(session: Session, org: uuid.UUID) -> list[SupplierDue]:
-    """Every date the register holds for suppliers that have not ended; callers pick the window."""
+    """Every date the register holds for suppliers that have not ended; callers pick the window.
+    Only the columns that carry a date: the portfolio asks this of every organization."""
+    profile = (
+        select(
+            SupplierVersion.supplier_id,
+            SupplierVersion.name,
+            SupplierVersion.review_months,
+            SupplierVersion.ended_on,
+        )
+        .where(SupplierVersion.organization_id == org)
+        .ext(distinct_on(SupplierVersion.supplier_id))
+        .order_by(
+            SupplierVersion.supplier_id,
+            SupplierVersion.recorded_at.desc(),
+            SupplierVersion.id.desc(),
+        )
+        .subquery()
+    )
+    review = (
+        select(SupplierReview.supplier_id, SupplierReview.reviewed_on)
+        .where(SupplierReview.organization_id == org)
+        .ext(distinct_on(SupplierReview.supplier_id))
+        .order_by(
+            SupplierReview.supplier_id,
+            SupplierReview.reviewed_on.desc(),
+            SupplierReview.recorded_at.desc(),
+            SupplierReview.id.desc(),
+        )
+        .subquery()
+    )
+    current = session.execute(
+        select(profile.c.supplier_id, profile.c.name, profile.c.review_months, review.c.reviewed_on)
+        .outerjoin(review, review.c.supplier_id == profile.c.supplier_id)
+        .where(profile.c.ended_on.is_(None))
+    ).all()
+    if not current:
+        return []
+    held: dict[uuid.UUID, list[tuple[uuid.UUID, str, date | None]]] = defaultdict(list)
+    for supplier_id, document_id, title, expires_on in session.execute(
+        select(
+            SupplierDocument.supplier_id,
+            SupplierDocument.id,
+            SupplierDocument.title,
+            SupplierDocument.expires_on,
+        )
+        .where(
+            SupplierDocument.organization_id == org,
+            SupplierDocument.withdrawn_at.is_(None),
+            SupplierDocument.expires_on.is_not(None),
+        )
+        .order_by(SupplierDocument.recorded_at.desc(), SupplierDocument.id)
+    ):
+        held[supplier_id].append((document_id, title, expires_on))
     out: list[SupplierDue] = []
-    for row in _rows(session, org):
-        name, supplier_id = row.profile.name, row.supplier.id
-        if row.profile.ended_on is not None:
-            continue
-        if row.next_review_on is None:
+    for supplier_id, name, months, reviewed_on in sorted(
+        current, key=lambda row: (row.name.casefold(), row.supplier_id)
+    ):
+        if reviewed_on is None:
             out.append(SupplierDue("supplier_unreviewed", supplier_id, name, None))
         else:
-            out.append(SupplierDue("supplier_review", supplier_id, name, row.next_review_on))
+            due_on = add_months(reviewed_on, months)
+            out.append(SupplierDue("supplier_review", supplier_id, name, due_on))
         out += [
-            SupplierDue("supplier_document", supplier_id, f"{d.title} ({name})", d.expires_on, d.id)
-            for d in row.documents
-            if d.withdrawn_at is None and d.expires_on is not None
+            SupplierDue("supplier_document", supplier_id, f"{title} ({name})", expires_on, held_id)
+            for held_id, title, expires_on in held[supplier_id]
         ]
     return out
 

@@ -20,6 +20,7 @@ from atesta_api.platform.devenv import DEV_ENVS
 ADMIN_SCOPE = "aws.cognito.signin.user.admin"
 JWKS_REFETCH_SECONDS = 300  # after a successful fetch (spec)
 JWKS_RETRY_SECONDS = 30  # after a failed fetch
+JWKS_WAIT_SECONDS = 6  # a first fetch gives up after 5
 LEEWAY_SECONDS = 60
 
 
@@ -85,8 +86,10 @@ class AccessToken:
 class TokenVerifier:
     """RS256 against cached JWKS; unknown kid refetches at most once every 5 minutes.
 
-    One fetch at a time, outside the lock, so cached kids never wait on the network. A failed
-    fetch is retried after 30 s; until a fetch succeeds, unknown kids get ProviderUnavailableError.
+    One fetch at a time, outside the lock, so cached kids never wait on the network. Before the
+    first fetch ends there is nothing to serve, so the tokens that arrive meanwhile wait for it
+    (#594). A failed fetch is retried after 30 s; until a fetch succeeds, unknown kids get
+    ProviderUnavailableError.
     """
 
     def __init__(
@@ -103,9 +106,12 @@ class TokenVerifier:
         self._last_ok = False
         self._fetching = False
         self._lock = threading.Lock()
+        self._fetched = threading.Condition(self._lock)
 
     def _key(self, kid: str) -> Any:
         with self._lock:
+            if not self._keys:
+                self._fetched.wait_for(lambda: not self._fetching, timeout=JWKS_WAIT_SECONDS)
             if kid in self._keys:
                 return self._keys[kid]
             now = self._clock()
@@ -123,9 +129,11 @@ class TokenVerifier:
         except (httpx.HTTPError, ValueError, KeyError, TypeError, jwt.PyJWTError) as exc:
             with self._lock:
                 self._fetching, self._last_ok = False, False
+                self._fetched.notify_all()
             raise ProviderUnavailableError from exc
         with self._lock:
             self._keys, self._fetching, self._last_ok = keys, False, True
+            self._fetched.notify_all()
         return keys.get(kid)
 
     def _decode(self, token: str, audience: str | None) -> dict[str, Any]:
@@ -220,12 +228,15 @@ class CognitoUserInfo:
         self._client = client
 
     def userinfo(self, access_token: str) -> UserInfo:
-        response = self._client.get(
-            self._url, headers={"Authorization": f"Bearer {access_token}"}, timeout=5
-        )
-        if response.status_code in (400, 401, 403):
-            raise InvalidTokenError
-        response.raise_for_status()
+        try:
+            response = self._client.get(
+                self._url, headers={"Authorization": f"Bearer {access_token}"}, timeout=5
+            )
+            if response.status_code in (400, 401, 403):
+                raise InvalidTokenError
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise ProviderUnavailableError from exc
         data = response.json()
         verified = data.get("email_verified") in ("true", True)
         return UserInfo(sub=str(data["sub"]), email=str(data["email"]), email_verified=verified)
@@ -272,10 +283,13 @@ class CognitoOAuth:
         return f"{self._base}/oauth2/authorize?{query}"
 
     def _token(self, form: dict[str, str]) -> TokenSet:
-        response = self._client.post(f"{self._base}/oauth2/token", data=form, timeout=5)
-        if response.status_code in (400, 401):
-            raise InvalidTokenError
-        response.raise_for_status()
+        try:
+            response = self._client.post(f"{self._base}/oauth2/token", data=form, timeout=5)
+            if response.status_code in (400, 401):
+                raise InvalidTokenError
+            response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise ProviderUnavailableError from exc
         body = response.json()
         return TokenSet(
             access_token=str(body["access_token"]),
