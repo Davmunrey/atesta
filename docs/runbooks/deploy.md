@@ -296,6 +296,34 @@ versions itself in the Sunday maintenance window. A major upgrade is a planned c
 module, CI and `compose.yaml` together. On a running instance it also needs a new `postgresN`
 parameter group, `allow_major_version_upgrade`, and a manual snapshot taken first.
 
+## 7b. DNS firewall: read the alerts, then block
+
+The VPC answers DNS for a short list of names and reports every other name (scanner-connectors
+spec, "DNS firewall"). Both environments start with `dns_firewall_action = "ALERT"`: nothing is
+refused, and each name outside the list is logged.
+
+**Read the hits.** In CloudWatch Logs Insights, log group `/<env>/dns`, last 7 days:
+
+```
+fields query_name, srcaddr
+| filter firewall_rule_action = "ALERT"
+| stats count(*) as queries, count_distinct(srcaddr) as sources by query_name
+| sort queries desc
+```
+
+For each name:
+- **A service of ours needs it:** add it to `dns_allowlist` in `infra/modules/network/dns.tf`, with
+  its source in the spec's table.
+- **Nobody can say what it is for:** treat it as an incident until explained. `srcaddr` is the
+  task's private address; find the task in the ECS console, or in the flow logs for that time.
+
+**Switch to BLOCK** when both hold:
+1. the live golden test of the scanners (#300) has run in that environment;
+2. the query above has returned nothing for one week, with scans, sign-ins and email running.
+
+Then set `dns_firewall_action = "BLOCK"` in `infra/envs/<env>/main.tf`, dev first, through a pull
+request and the deploy workflow. To go back, set `ALERT` and deploy again.
+
 ## 8. Rollback
 
 | What broke | Do |
@@ -321,6 +349,7 @@ handful of organizations, one scan a day each. Taxes are not included.
 | Fargate erasure runner, 0.25 vCPU and 0.5 GB, about 1 minute every 6 hours | same | 0.03 | 0.03 |
 | Interface endpoints: ecr.api, ecr.dkr, logs, secretsmanager (issue 454) | $0.011 per endpoint-zone hour, plus $0.01 per GB (VPC file, read 2026-11-24) | 1 zone: 32.12 | 2 zones: 64.24 |
 | Cloud Map name for the proxy | $0.10 per registered task (Cloud Map file, publication `20261106193843`); $0.50 per hosted zone (Route 53 file, publication `20261118191548`) | 0.60 | 0.70 |
+| DNS firewall and its 9 listed domains (issue 458) | $0.60 per million queries inspected, $0.0005 per domain (Route 53 file, publication 2026-11-18); its query log is in the CloudWatch Logs row | up to 1 M: 0.60 | up to 1 M: 0.60 |
 | RDS PostgreSQL db.t4g.micro | $0.018 per hour Single-AZ, $0.035 Multi-AZ | 13.14 | 25.55 |
 | RDS gp3 storage, 20 GB | $0.127 per GB-month, $0.254 Multi-AZ | 2.54 | 5.08 |
 | RDS backups beyond the database size | $0.095 per GB-month | 0 | about 10 GB: 0.95 |
@@ -330,7 +359,7 @@ handful of organizations, one scan a day each. Taxes are not included.
 | KMS keys | $1 per key-month (more after rotations) | 5: 5.00 | 5: 5.00 |
 | Secrets Manager | $0.40 per secret-month | 8: 3.20 | 13 (with connectors): 5.20 |
 | Alerts: scan failure rate, erasure runner, operator (4 custom metrics, 3 alarms on 6 metrics) | $0.30 per metric-month, $0.10 per alarm metric-month (CloudWatch file, publication `20261124145303`) | 1.80 | 1.80 |
-| CloudWatch Logs, custom and vended (flow logs, Postgres) | $0.57 per GB ingested, $0.03 per GB-month stored | about 5 GB: 3.30 | about 20 GB: 12.00 |
+| CloudWatch Logs, custom and vended (flow logs, DNS queries, Postgres) | $0.57 per GB ingested, $0.03 per GB-month stored | about 5 GB: 3.30 | about 20 GB: 12.00 |
 | Container Insights metrics | $0.07 per metric-month | about 3.50 | about 4.00 |
 | S3, ECR, SES | $0.023 and $0.10 per GB-month; SES per message | about 2.00 | about 3.00 |
 | CloudFront | always-free tier: 1 TB and 10 M requests a month | 0 | 0 |

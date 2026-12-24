@@ -5,6 +5,7 @@ exists (username attributes, case sensitivity), so a drift must fail before any 
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -1489,3 +1490,75 @@ def test_the_two_mail_identities_never_share_a_mail_from_domain() -> None:
     label = platform["ses_notifications"]["mail_from_label"]
     assert label != variables["mail_from_label"]["default"]
     assert _modules("dev")["platform"]["mail_enabled"] == "${var.mail_enabled}"
+
+
+# DNS firewall (scanner-connectors spec, issue 458): security groups do not filter Amazon DNS.
+
+DNS = resources("modules/network/dns.tf")
+
+
+def _allowed_domains() -> list[str]:
+    (names,) = [b["dns_allowlist"] for b in load("modules/network/dns.tf")["locals"]]
+    return list(names)
+
+
+def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None:
+    """A host added to envoy.yaml alone would stop resolving once the final rule blocks."""
+    envoy = (INFRA / "egress/envoy.yaml").read_text()
+    hosts = set(re.findall(r"socket_address: \{ address: ([a-z0-9.-]+), port_value: 443", envoy))
+    assert "graph.microsoft.com" in hosts
+    platform = [
+        "*.amazonaws.com",
+        "*.auth.${data.aws_region.current.region}.amazoncognito.com",
+        "egress.${var.name}.internal",
+    ]
+    assert sorted(_allowed_domains()) == sorted([*hosts, *platform])
+
+
+def test_dns_answers_the_allowlist_first_and_everything_else_meets_the_final_rule() -> None:
+    allow = DNS["aws_route53_resolver_firewall_rule.allow"]
+    rest = DNS["aws_route53_resolver_firewall_rule.rest"]
+    group = "${aws_route53_resolver_firewall_rule_group.this.id}"
+    assert allow["firewall_rule_group_id"] == rest["firewall_rule_group_id"] == group
+    assert allow["priority"] < rest["priority"]  # the lowest number is evaluated first
+    assert allow["action"] == "ALLOW"
+    # Microsoft and Google answer with CNAME chains; only the name asked for is ours to list.
+    assert allow["firewall_domain_redirection_action"] == "TRUST_REDIRECTION_DOMAIN"
+    assert (
+        DNS["aws_route53_resolver_firewall_domain_list.allow"]["domains"]
+        == "${local.dns_allowlist}"
+    )
+    assert DNS["aws_route53_resolver_firewall_domain_list.rest"]["domains"] == ["*"]
+    assert rest["action"] == "${var.dns_firewall_action}"
+    assert rest["block_response"] == '${var.dns_firewall_action == "BLOCK" ? "NODATA" : null}'
+    association = DNS["aws_route53_resolver_firewall_rule_group_association.this"]
+    assert association["vpc_id"] == "${aws_vpc.this.id}"
+
+
+def test_the_final_dns_rule_alerts_until_the_owner_switches_it() -> None:
+    variable = {k: v for b in load("modules/network/dns.tf")["variable"] for k, v in b.items()}
+    action = variable["dns_firewall_action"]
+    assert action["default"] == "ALERT"
+    assert action["validation"][0]["condition"] == (
+        '${contains(["ALERT", "BLOCK"], var.dns_firewall_action)}'
+    )
+    platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
+    assert platform["network"]["dns_firewall_action"] == "${var.dns_firewall_action}"
+    for env in ("dev", "prod"):
+        assert _modules(env)["platform"]["dns_firewall_action"] == "ALERT", env
+    # While it only alerts, a firewall outage must not stop DNS; once it blocks, it fails closed.
+    config = DNS["aws_route53_resolver_firewall_config.this"]
+    assert (
+        config["firewall_fail_open"]
+        == '${var.dns_firewall_action == "BLOCK" ? "DISABLED" : "ENABLED"}'
+    )
+
+
+def test_dns_queries_are_logged_encrypted() -> None:
+    log = DNS["aws_cloudwatch_log_group.dns"]
+    assert log["kms_key_id"] == "${var.logs_key_arn}"
+    assert log["retention_in_days"] == "${var.log_retention_days}"
+    config = DNS["aws_route53_resolver_query_log_config.this"]
+    assert config["destination_arn"] == "${aws_cloudwatch_log_group.dns.arn}"
+    association = DNS["aws_route53_resolver_query_log_config_association.this"]
+    assert association["resource_id"] == "${aws_vpc.this.id}"
