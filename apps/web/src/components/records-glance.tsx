@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useAccessReviews, useIncidents, usePolicies, useTrainingCampaigns } from "@/lib/api/routines";
+import { useAudits } from "@/lib/api/audits";
 import { useSuppliers } from "@/lib/api/suppliers";
-import { type Membership, orgAccessReviews, orgIncidents, orgPolicies, orgSuppliers, orgTraining } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgAudits, orgIncidents, orgPolicies, orgSuppliers, orgTraining } from "@/lib/org";
 import { Badge } from "@atesta/ui/badge";
 import { Panel } from "@atesta/ui/page-frame";
 import { RecordBadge, type RecordState, useRecordSentence, useRecordStates } from "./record-summary";
@@ -26,12 +27,14 @@ export function RecordsGlance({ org }: { org: Membership }) {
   const training = useTrainingCampaigns(id);
   const incidents = useIncidents(id);
   const suppliers = useSuppliers(id);
+  const audits = useAudits(id);
   const rows: Row[] = [
     { name: r("policies.title"), href: orgPolicies(id), query: policies, empty: r("policies.empty"), read: () => states.policies(policies.data ?? []) },
     { name: r("access.title"), href: orgAccessReviews(id), query: reviews, empty: r("access.empty"), read: () => states.access(reviews.data ?? []) },
     { name: r("training.title"), href: orgTraining(id), query: training, empty: r("training.empty"), read: () => states.training(training.data ?? []) },
     { name: r("incidents.title"), href: orgIncidents(id), query: incidents, empty: r("incidents.empty"), read: () => states.incidents(incidents.data ?? []) },
     { name: r("suppliers.title"), href: orgSuppliers(id), query: suppliers, empty: r("suppliers.empty"), read: () => states.suppliers(suppliers.data ?? []) },
+    { name: r("audits.title"), href: orgAudits(id), query: audits, empty: r("audits.empty"), read: () => states.audits(audits.data ?? []) },
   ];
   return <Panel title={t("glance.title")} description={t("glance.help")}>
     <div className="table-region" role="region" aria-label={t("glance.title")} tabIndex={0}><table className="w-full text-left records-glance" aria-label={t("glance.title")}>

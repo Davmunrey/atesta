@@ -102,11 +102,11 @@
   .policy-list .routine-form { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
 }
 
-/* Supplier register (supplier-register spec): the clauses in columns, as wide as their labels allow. */
-.supplier-terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0.5rem 1rem; margin-top: 0.5rem; }
-.supplier-terms .checkbox-row { flex-wrap: nowrap; }
-.supplier-terms input { flex: none; }
-.supplier-facts dd { overflow-wrap: anywhere; }
+/* Records with many choices and facts (supplier-register and internal-audits specs): choices in columns, as wide as their labels allow. */
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0.5rem 1rem; margin-top: 0.5rem; }
+.choice-grid .checkbox-row { flex-wrap: nowrap; }
+.choice-grid input { flex: none; }
+.record-facts dd { overflow-wrap: anywhere; }
 
 /* Recorded routines, part B: the one-time link, checkboxes in forms, the incident timeline. */
 .link-once { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-top: 1rem; min-width: 0; }

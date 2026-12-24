@@ -1189,6 +1189,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/internal-audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Internal Audits */
+        get: operations["list_internal_audits_api_v1_orgs__org_id__internal_audits_get"];
+        put?: never;
+        /** Plan Internal Audit */
+        post: operations["plan_internal_audit_api_v1_orgs__org_id__internal_audits_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Internal Audit */
+        get: operations["read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get"];
+        /**
+         * Change Internal Audit
+         * @description The whole plan, as a new version; saving without a change records nothing.
+         */
+        put: operations["change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Conclude Internal Audit */
+        post: operations["conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Finding */
+        post: operations["record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/action": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open Finding Action
+         * @description Before or after the conclusion: the follow-up outlives the audit.
+         */
+        post: operations["open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Finding */
+        post: operations["withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/invitations": {
         parameters: {
             query?: never;
@@ -2302,6 +2412,154 @@ export interface components {
             assigned: number;
         };
         /**
+         * AuditFindingAction
+         * @description The corrective action a finding opened, as it stands in its framework.
+         */
+        AuditFindingAction: {
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            status: components["schemas"]["ActionStatus"];
+        };
+        /** AuditFindingActionIn */
+        AuditFindingActionIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Requirement Code */
+            requirement_code?: string | null;
+        };
+        /** AuditFindingIn */
+        AuditFindingIn: {
+            /** Detail */
+            detail: string;
+            kind: components["schemas"]["AuditFindingKind"];
+            /** Title */
+            title: string;
+        };
+        /** @enum {string} */
+        AuditFindingKind: "major" | "minor" | "observation";
+        /** AuditFindingOut */
+        AuditFindingOut: {
+            action: components["schemas"]["AuditFindingAction"] | null;
+            /** Detail */
+            detail: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AuditFindingKind"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Title */
+            title: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
+        /** AuditPlanIn */
+        AuditPlanIn: {
+            /**
+             * Auditor
+             * @default
+             */
+            auditor: string;
+            /**
+             * Cancelled Reason
+             * @default
+             */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+        };
+        /** AuditReportIn */
+        AuditReportIn: {
+            /** Auditor */
+            auditor: string;
+            /** Conclusion */
+            conclusion: string;
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /** Independence */
+            independence: string;
+            /** Report Url */
+            report_url?: string | null;
+        };
+        /** AuditReportOut */
+        AuditReportOut: {
+            /** Auditor */
+            auditor: string;
+            /** Conclusion */
+            conclusion: string;
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /** Independence */
+            independence: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Report Url */
+            report_url: string | null;
+        };
+        /** AuditVersionOut */
+        AuditVersionOut: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * Authority
          * @description A competent authority or CSIRT, only as an official source names it.
          */
@@ -2873,6 +3131,8 @@ export interface components {
             access_reviews_closed: number;
             /** Assessments Reviewed */
             assessments_reviewed: number;
+            /** Audits Concluded */
+            audits_concluded: number;
             /** Deadlines Met */
             deadlines_met: number;
             /** Evidence By People */
@@ -2964,6 +3224,8 @@ export interface components {
         DossierRoutines: {
             /** Access Reviews */
             access_reviews: components["schemas"]["AccessReviewSummary"][];
+            /** Audits */
+            audits: components["schemas"]["InternalAuditSummary"][];
             /** Incidents */
             incidents: components["schemas"]["IncidentSummary"][];
             /** Policies */
@@ -2999,7 +3261,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding";
             /** Overdue */
             overdue: boolean;
             /** Title */
@@ -3581,6 +3843,88 @@ export interface components {
              * Format: uuid
              */
             evidence_id: string;
+        };
+        /** InternalAuditOut */
+        InternalAuditOut: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: string;
+            /** Findings */
+            findings: components["schemas"]["AuditFindingOut"][];
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Major */
+            major: number;
+            /** Minor */
+            minor: number;
+            /** Observations */
+            observations: number;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            report: components["schemas"]["AuditReportOut"] | null;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /** Versions */
+            versions: components["schemas"]["AuditVersionOut"][];
+            /** Without Action */
+            without_action: number;
+        };
+        /** InternalAuditSummary */
+        InternalAuditSummary: {
+            /** Auditor */
+            auditor: string;
+            /** Cancelled Reason */
+            cancelled_reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Major */
+            major: number;
+            /** Minor */
+            minor: number;
+            /** Observations */
+            observations: number;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            report: components["schemas"]["AuditReportOut"] | null;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /** Without Action */
+            without_action: number;
         };
         /** InvitationIn */
         InvitationIn: {
@@ -4581,6 +4925,10 @@ export interface components {
         RoutineState: {
             /** Access Reviews Overdue */
             access_reviews_overdue: number;
+            /** Audit Findings Without Action */
+            audit_findings_without_action: number;
+            /** Audits Due */
+            audits_due: number;
             /** Incident Clocks Overdue */
             incident_clocks_overdue: number;
             /** Policies Due */
@@ -7836,6 +8184,282 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IncidentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_internal_audits_api_v1_orgs__org_id__internal_audits_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_internal_audit_api_v1_orgs__org_id__internal_audits_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditFindingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditFindingActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
                 };
             };
             /** @description Validation Error */

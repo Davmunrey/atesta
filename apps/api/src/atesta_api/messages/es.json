@@ -78,6 +78,15 @@
       "not_acceptable": "no aceptable"
     }
   },
+  "internal_audits": {
+    "title": "Auditoría interna: {title}",
+    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
+    "scope": "Alcance: {text}",
+    "criteria": "Criterios: {text}",
+    "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
+    "findings": "No conformidades mayores: {major}; no conformidades menores: {minor}; observaciones: {observations}.",
+    "conclusion": "Conclusión: {text}"
+  },
   "api_token": {
     "invalid": "La clave de API no es válida, se ha revocado o ha caducado.",
     "scope": "Esta clave de API no tiene el permiso {scope}. Crea una clave con ese permiso en Integraciones.",
@@ -128,7 +137,8 @@
       "assignment": "Medida {title}: fecha límite el {date}",
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
-      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "internal_audit": "Auditoría interna «{title}»: prevista para el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",

@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -92,6 +92,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
+    internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
   } as const;
   for (const d of due.data ?? []) {
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
@@ -103,7 +104,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
-    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
+    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "audit_finding" || d.kind === "policy_unapproved" ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
       text: t(`due.${d.kind}`, { title: d.title, date }), href });
   }

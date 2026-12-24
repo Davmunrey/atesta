@@ -78,6 +78,15 @@
       "not_acceptable": "not acceptable"
     }
   },
+  "internal_audits": {
+    "title": "Internal audit: {title}",
+    "concluded": "Internal audit “{title}”, finished on {date}; recorded by {email}.",
+    "scope": "Scope: {text}",
+    "criteria": "Criteria: {text}",
+    "auditor": "Audited by {name}. Independence: {independence}",
+    "findings": "Major nonconformities: {major}; minor nonconformities: {minor}; observations: {observations}.",
+    "conclusion": "Conclusion: {text}"
+  },
   "api_token": {
     "invalid": "The API key is not valid, has been revoked or has expired.",
     "scope": "This API key does not have the {scope} permission. Create a key with that permission in Integrations.",
@@ -128,7 +137,8 @@
       "assignment": "Measure {title}: deadline on {date}",
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
-      "supplier_document": "Supplier document “{title}”: ends on {date}"
+      "supplier_document": "Supplier document “{title}”: ends on {date}",
+      "internal_audit": "Internal audit “{title}”: planned for {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

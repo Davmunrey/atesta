@@ -893,3 +893,128 @@ class SupplierReview(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+# --- Internal audits (internal-audits spec). Append-only except a finding, updated once. --------
+
+FINDING_KINDS = ("major", "minor", "observation")
+
+
+class InternalAudit(TenantMixin, Base):
+    """An internal audit's identity; its plan is in its versions and its outcome in its report."""
+
+    __tablename__ = "internal_audits"
+    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+def _of_audit() -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(
+        ["organization_id", "audit_id"],
+        ["internal_audits.organization_id", "internal_audits.id"],
+        ondelete="RESTRICT",
+    )
+
+
+class InternalAuditVersion(TenantMixin, Base):
+    """Append-only: the whole plan at one moment; the latest row is the current one."""
+
+    __tablename__ = "internal_audit_versions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        _of_audit(),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(scope)) BETWEEN 1 AND 2000", name="scope_length"),
+        CheckConstraint("length(btrim(criteria)) BETWEEN 1 AND 2000", name="criteria_length"),
+        CheckConstraint("length(auditor) <= 200", name="auditor_length"),
+        CheckConstraint("length(cancelled_reason) <= 1000", name="cancelled_reason_length"),
+        Index("ix_internal_audit_versions_latest", "organization_id", "audit_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    title: Mapped[str] = mapped_column(Text)
+    scope: Mapped[str] = mapped_column(Text)
+    criteria: Mapped[str] = mapped_column(Text)
+    frameworks: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default=_EMPTY_ARRAY)
+    auditor: Mapped[str] = mapped_column(Text, server_default="")
+    planned_on: Mapped[date] = mapped_column(Date)
+    cancelled_reason: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class InternalAuditFinding(TenantMixin, Base):
+    """What an audit found. Updated once: to withdraw it, or to name its corrective action."""
+
+    __tablename__ = "internal_audit_findings"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "action_id"),
+        _of_audit(),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(f"kind IN ({_sql_list(FINDING_KINDS)})", name="kind"),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(detail)) BETWEEN 1 AND 2000", name="detail_length"),
+        CheckConstraint(
+            "(withdrawn_at IS NULL) = (withdrawn_by IS NULL)", name="withdrawn_together"
+        ),
+        CheckConstraint("withdrawn_at IS NULL OR action_id IS NULL", name="withdrawn_or_actioned"),
+        Index("ix_internal_audit_findings_audit", "organization_id", "audit_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text)
+    action_id: Mapped[uuid.UUID | None]
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    withdrawn_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    withdrawn_by: Mapped[uuid.UUID | None]
+
+
+class InternalAuditReport(TenantMixin, Base):
+    """Append-only, one per audit: who audited, why they are independent, and the conclusion.
+    A person states it; Atesta never grades an audit or an auditor (ADR-005)."""
+
+    __tablename__ = "internal_audit_reports"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "audit_id"),
+        _of_audit(),
+        CheckConstraint("length(btrim(auditor)) BETWEEN 1 AND 200", name="auditor_length"),
+        CheckConstraint(
+            "length(btrim(independence)) BETWEEN 1 AND 1000", name="independence_length"
+        ),
+        CheckConstraint("length(btrim(conclusion)) BETWEEN 1 AND 3000", name="conclusion_length"),
+        CheckConstraint(
+            "report_url IS NULL"
+            " OR (left(report_url, 8) = 'https://' AND length(report_url) <= 2000)",
+            name="report_https",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    audit_id: Mapped[uuid.UUID]
+    finished_on: Mapped[date] = mapped_column(Date)
+    auditor: Mapped[str] = mapped_column(Text)
+    independence: Mapped[str] = mapped_column(Text)
+    conclusion: Mapped[str] = mapped_column(Text)
+    report_url: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

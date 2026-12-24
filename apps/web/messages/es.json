@@ -213,7 +213,13 @@
       "maturity_unavailable": "Este marco no define niveles de madurez.",
       "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
-      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero."
+      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
+      "audit_not_found": "No encontramos esa auditoría.",
+      "audit_cancelled": "Esta auditoría está cancelada. Quita el motivo de la cancelación para seguir con ella.",
+      "audit_concluded": "Esta auditoría ya está terminada y no admite cambios.",
+      "audit_finding_not_found": "No encontramos ese hallazgo.",
+      "audit_finding_withdrawn": "Este hallazgo está retirado.",
+      "audit_finding_has_action": "Este hallazgo ya tiene una acción correctora."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -913,7 +919,13 @@
       "supplier_reviewed": "Revisó un proveedor",
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
-      "incidents_exported": "Descargó el fichero anual de incidentes"
+      "incidents_exported": "Descargó el fichero anual de incidentes",
+      "internal_audit_created": "Planificó una auditoría interna",
+      "internal_audit_updated": "Cambió el plan de una auditoría interna",
+      "internal_audit_finding_recorded": "Anotó un hallazgo de auditoría",
+      "internal_audit_finding_withdrawn": "Retiró un hallazgo de auditoría",
+      "internal_audit_finding_actioned": "Abrió la acción correctora de un hallazgo",
+      "internal_audit_concluded": "Terminó una auditoría interna"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1032,7 +1044,9 @@
         "clockRunning": "vence el {time}",
         "supplier_unreviewed": "Registrar la primera revisión del proveedor «{title}»",
         "supplier_review": "Revisar el proveedor «{title}» antes del {date}",
-        "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}"
+        "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}",
+        "internal_audit": "Terminar la auditoría interna «{title}», prevista para el {date}",
+        "audit_finding": "Abrir la acción correctora del hallazgo «{title}»"
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}"
@@ -1109,7 +1123,8 @@
     "integrations": "Integraciones",
     "report": "Informe mensual",
     "searchShort": "Buscar",
-    "suppliers": "Proveedores"
+    "suppliers": "Proveedores",
+    "audits": "Auditorías internas"
   },
   "routines": {
     "access": {
@@ -1410,6 +1425,84 @@
       "choose": "Elige una opción",
       "save": "Guardar clase e impacto",
       "saved": "Clase e impacto guardados."
+    },
+    "audits": {
+      "title": "Auditorías internas",
+      "intro": "Qué auditas y cuándo, qué se encontró y quién lo corrige. Cada conclusión queda como evidencia.",
+      "loading": "Cargando…",
+      "list": "Programa de auditorías",
+      "empty": "Aún no hay auditorías planificadas.",
+      "audit": "Auditoría",
+      "auditor": "Quién audita",
+      "findings": "Hallazgos",
+      "status": "Estado",
+      "undecided": "Por decidir",
+      "findingCounts": "{major, plural, one {# mayor} other {# mayores}}, {minor, plural, one {# menor} other {# menores}} y {observations, plural, one {# observación} other {# observaciones}}",
+      "withoutAction": "{count, plural, one {# no conformidad sin acción correctora} other {# no conformidades sin acción correctora}}",
+      "concludedOn": "Terminada el {date}",
+      "cancelled": "Cancelada",
+      "lateSince": "Prevista para el {date}, sin terminar",
+      "plannedFor": "Prevista para el {date}",
+      "create": "Planificar una auditoría",
+      "createHelp": "Después podrás anotar los hallazgos y registrar la conclusión.",
+      "add": "Planificar auditoría",
+      "name": "Nombre de la auditoría",
+      "plannedOn": "Fecha prevista",
+      "auditorPlanned": "Quién la hará (opcional)",
+      "plannedAuditor": "Auditor previsto",
+      "scope": "Qué se audita",
+      "criteria": "Contra qué se audita",
+      "criteriaHelp": "Por ejemplo, un marco, una política o un procedimiento.",
+      "frameworks": "Marcos que cubre",
+      "frameworksHelp": "Aparecerá en el dossier de los que marques. Si no marcas ninguno, aparecerá en todos.",
+      "noFrameworks": "Ninguno en concreto",
+      "cancelledReason": "Motivo de la cancelación",
+      "cancelledHelp": "Déjalo vacío mientras siga en pie. Al escribirlo, la auditoría se conserva como cancelada y deja de generar avisos.",
+      "plan": "Plan",
+      "edit": "Cambiar el plan",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "notRecorded": "Sin registrar",
+      "findingsHelp": "Una no conformidad es un incumplimiento y necesita una acción correctora. Una observación es una mejora posible.",
+      "noFindings": "Aún no hay hallazgos.",
+      "kinds": {
+        "major": "No conformidad mayor",
+        "minor": "No conformidad menor",
+        "observation": "Observación"
+      },
+      "kindHelp": {
+        "major": "No conformidad mayor: el requisito falta o falla de forma general",
+        "minor": "No conformidad menor: un fallo puntual",
+        "observation": "Observación: no es un fallo, pero se puede mejorar"
+      },
+      "actionIn": "<link>Acción correctora</link> en {framework}",
+      "openAction": "Abrir acción correctora",
+      "which": "«{title}»",
+      "actionFramework": "Marco donde se corrige",
+      "choose": "Elige una opción",
+      "withdraw": "Retirar",
+      "withdrawConfirm": "Se conservará como retirado y dejará de contar. ¿Retirarlo?",
+      "withdrawn": "Retirado el {date}",
+      "addFinding": "Anotar un hallazgo",
+      "addFindingHelp": "El tipo lo decide quien audita.",
+      "kind": "Tipo",
+      "findingTitle": "Qué se encontró",
+      "findingDetail": "Evidencia que lo demuestra",
+      "addFindingAction": "Anotar hallazgo",
+      "conclude": "Terminar la auditoría",
+      "concludeHelp": "Queda como evidencia. Después no se podrán cambiar el plan ni los hallazgos; las acciones correctoras siguen su curso.",
+      "finishedOn": "Fecha de fin",
+      "auditorDone": "Quién ha auditado",
+      "reportUrl": "Enlace al informe (https, opcional)",
+      "independenceQuestion": "Por qué es independiente de lo que ha auditado",
+      "independenceHelp": "Quien audita no gestiona lo que audita.",
+      "independence": "Independencia",
+      "conclusion": "Conclusión",
+      "report": "Informe",
+      "openReport": "Abrir el informe",
+      "history": "Historial del plan",
+      "recorded": "Auditoría planificada",
+      "changed": "Cambió: {fields}"
     }
   },
   "trainingLink": {
@@ -1584,7 +1677,9 @@
       "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}",
       "suppliersDue": "{count, plural, one {# proveedor por revisar} other {# proveedores por revisar}}",
       "suppliersUnreviewed": "{count, plural, one {# proveedor sin ninguna revisión} other {# proveedores sin ninguna revisión}}",
-      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}"
+      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}",
+      "auditsDue": "{count, plural, one {# auditoría interna por hacer} other {# auditorías internas por hacer}}",
+      "auditFindingsWithoutAction": "{count, plural, one {# no conformidad de auditoría sin acción correctora} other {# no conformidades de auditoría sin acción correctora}}"
     },
     "applicability": "Declaración de aplicabilidad",
     "code": "Código",
@@ -1626,7 +1721,11 @@
     "suppliers": "Proveedores activos",
     "noSuppliers": "Ninguno.",
     "supplierFacts": "criticidad: {criticality}",
-    "supplierReviewed": "revisado el {date}: {outcome}"
+    "supplierReviewed": "revisado el {date}: {outcome}",
+    "audits": "Auditorías internas",
+    "noAudits": "Ninguna planificada ni terminada en el último año.",
+    "auditConcluded": "terminada el {date}; auditoría de {auditor}",
+    "auditIndependence": "independencia: {text}"
   },
   "portfolio": {
     "title": "Tus organizaciones",
@@ -1709,7 +1808,8 @@
       "incidents_closed": "Incidentes cerrados",
       "deadlines_met": "Plazos de notificación cumplidos",
       "people_joined": "Personas incorporadas",
-      "suppliers_reviewed": "Proveedores revisados"
+      "suppliers_reviewed": "Proveedores revisados",
+      "audits_concluded": "Auditorías internas terminadas"
     },
     "status": "Estado de los marcos",
     "statusHelp": "Es el estado actual, no el del final del mes.",
@@ -1768,6 +1868,12 @@
       "uncovered": "{count, plural, one {# proveedor crítico sin contrato en vigor} other {# proveedores críticos sin contrato en vigor}}",
       "calm": "Todos los proveedores están revisados y sin documentos vencidos.",
       "calmNone": "No hay proveedores activos."
+    },
+    "audits": {
+      "overdue": "{count, plural, one {# auditoría pasada de fecha} other {# auditorías pasadas de fecha}}",
+      "unanswered": "{count, plural, one {# no conformidad sin acción correctora} other {# no conformidades sin acción correctora}}",
+      "calm": "Las auditorías pendientes están en plazo.",
+      "calmNone": "No hay auditorías pendientes."
     }
   },
   "crosswalk": {
@@ -2020,7 +2126,7 @@
       "list_measures_api_v1_frameworks__framework_key__measures_get": "Las medidas de un marco: código, títulos, la propuesta de aplicabilidad de Atesta, la última autoevaluación, la fecha límite y la propuesta pendiente, si la hay.",
       "read_measure_api_v1_frameworks__framework_key__measures__code__get": "Una medida con su texto oficial y su cita (fuente, sección, SHA-256 de la fuente y versión del catálogo), la evidencia que se suele pedir y los controles comunes a los que se vincula.",
       "list_gaps_api_v1_gaps_get": "Las medidas sin evaluar, no implantadas o implantadas en parte, por marco.",
-      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar, plazos de notificación de incidentes y revisiones, contratos y certificados de proveedores.",
+      "list_due_api_v1_due_get": "Lo que vence: revisiones de políticas, revisiones de acceso vencidas, formaciones sin cerrar, plazos de notificación de incidentes, revisiones, contratos y certificados de proveedores, auditorías internas y hallazgos sin acción correctora.",
       "list_incidents_api_v1_incidents_get": "Los incidentes abiertos con sus plazos de notificación.",
       "read_incident_api_v1_incidents__incident_id__get": "Un incidente con sus anotaciones y sus plazos de notificación.",
       "propose_api_v1_frameworks__framework_key__measures__code__proposals_post": "Propone una autoevaluación de una medida, con su motivo. Queda pendiente y no cambia nada hasta que una persona la confirma en la aplicación.",
@@ -2334,7 +2440,7 @@
       },
       "due_digest": {
         "name": "Vencimientos próximos",
-        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores y medidas asignadas."
+        "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores, auditorías internas y medidas asignadas."
       },
       "weekly_summary": {
         "name": "Resumen semanal",

@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from atesta_api.modules.billing.api import Feature, require_feature
+from atesta_api.modules.compliance.audits import InternalAuditSummary, list_internal_audits
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.corrective import CorrectiveActionOut, corrective_actions
@@ -60,6 +61,8 @@ class RoutineState(BaseModel):
     suppliers_due: int
     suppliers_unreviewed: int
     supplier_documents_due: int
+    audits_due: int
+    audit_findings_without_action: int
 
 
 class DossierSummary(BaseModel):
@@ -105,6 +108,9 @@ class DossierRoutines(BaseModel):
     trainings: list[CampaignOut]
     incidents: list[IncidentSummary]
     suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
+    audits: list[
+        InternalAuditSummary
+    ]  # covering this framework or naming none: planned, or concluded lately
 
 
 class Dossier(BaseModel):
@@ -195,6 +201,8 @@ def dossier(
                 suppliers_due=due["supplier_review"],
                 suppliers_unreviewed=due["supplier_unreviewed"],
                 supplier_documents_due=due["supplier_document"],
+                audits_due=due["internal_audit"],
+                audit_findings_without_action=due["audit_finding"],
             ),
         ),
         applicability=statement.rows,
@@ -213,5 +221,11 @@ def dossier(
                 i for i in list_incidents(member, session) if i.closed_at and i.closed_at >= since
             ],
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
+            audits=[
+                a
+                for a in list_internal_audits(member, session)
+                if (not a.frameworks or framework_key in a.frameworks)
+                and (a.report.finished_on >= since.date() if a.report else not a.cancelled_reason)
+            ],
         ),
     )

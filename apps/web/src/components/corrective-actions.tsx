@@ -39,7 +39,7 @@ export function CorrectiveActions({ codes, ...ctx }: Ctx & { codes: string[] }) 
 }
 
 /** Who and by when: the same two fields to add an action and to change it. */
-function PlanFields({ orgId, owner, due, id }: Field & { orgId: string }) {
+export function PlanFields({ orgId, owner, due, id }: Field & { orgId: string }) {
   const t = useTranslations("correctiveActions");
   const members = useMembers(orgId);
   const listed = members.data ?? [];
@@ -54,7 +54,7 @@ function PlanFields({ orgId, owner, due, id }: Field & { orgId: string }) {
   </div>;
 }
 
-const planOf = (form: HTMLFormElement) => ({ owner_user_id: text(form, "owner") || null, due_on: text(form, "due") || null });
+export const planOf = (form: HTMLFormElement) => ({ owner_user_id: text(form, "owner") || null, due_on: text(form, "due") || null });
 
 function AddAction({ orgId, frameworkKey, codes, close }: Ctx & { codes: string[]; close: () => void }) {
   const t = useTranslations("correctiveActions");

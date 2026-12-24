@@ -35,6 +35,14 @@ it("sends supplier bodies the contract accepts", () => {
   }
 });
 
+it("sends internal audit bodies the contract accepts", () => {
+  for (const a of demo.audits) {
+    conforms({ ...a.plan, planned_on: "2026-01-01", frameworks: ["ens_rd311_2022"] }, "AuditPlanIn");
+    for (const f of a.findings) conforms(Object.fromEntries(Object.entries(f).filter(([k]) => k !== "action_in_days")), "AuditFindingIn"); // the seed turns it into a date
+    if (a.report) conforms({ ...a.report, finished_on: "2026-01-01" }, "AuditReportIn");
+  }
+});
+
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });

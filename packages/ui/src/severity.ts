@@ -12,6 +12,9 @@ export const STATE_SEVERITY = {
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.
   supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierCurrent: "done", supplierEnded: "pending",
   supplierDocumentCurrent: "done", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
+  // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
+  auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
+  findingMajor: "overdue", findingMinor: "missing", findingObservation: "pending", findingWithdrawn: "pending",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   measureOverdue: "overdue",

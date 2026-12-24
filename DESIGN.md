@@ -269,7 +269,7 @@ An uploaded evidence file's malware scan uses the same table (evidence-malware-s
 - no threats found: `done`.
 Only `done` and the development store's "Sin analizar" offer "Descargar".
 
-**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
+**Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
@@ -286,7 +286,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A4, #393).** The public landing is light only, on the public content column (73.5rem plus 1.25rem gutters, which the header and footer share). It tells the story once:
 - **Hero:** the ENS headline in the display face up to 5rem (it never moves, because it is the LCP; only its highlighter stroke draws), one line and the request. Below it, one ENS measure in a product frame, as the measure sheet.

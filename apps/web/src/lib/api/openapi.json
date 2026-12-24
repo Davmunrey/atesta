@@ -1151,7 +1151,8 @@
         "title": "AssignmentOut",
         "type": "object"
       },
-      "AssignmentsIn": {
+      "AuditFindingAction": {
+        "description": "The corrective action a finding opened, as it stands in its framework.",
         "properties": {
           "due_on": {
             "anyOf": [
@@ -1165,6 +1166,15 @@
             ],
             "title": "Due On"
           },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
           "owner_user_id": {
             "anyOf": [
               {
@@ -1177,34 +1187,365 @@
             ],
             "title": "Owner User Id"
           },
-          "requirement_codes": {
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "status",
+          "owner_user_id",
+          "due_on"
+        ],
+        "title": "AuditFindingAction",
+        "type": "object"
+      },
+      "AuditFindingActionIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "maxLength": 100,
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          }
+        },
+        "required": [
+          "framework_key"
+        ],
+        "title": "AuditFindingActionIn",
+        "type": "object"
+      },
+      "AuditFindingIn": {
+        "properties": {
+          "detail": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditFindingKind"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "detail"
+        ],
+        "title": "AuditFindingIn",
+        "type": "object"
+      },
+      "AuditFindingKind": {
+        "enum": [
+          "major",
+          "minor",
+          "observation"
+        ],
+        "type": "string"
+      },
+      "AuditFindingOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditFindingAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditFindingKind"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "detail",
+          "recorded_at",
+          "withdrawn_at",
+          "action"
+        ],
+        "title": "AuditFindingOut",
+        "type": "object"
+      },
+      "AuditPlanIn": {
+        "properties": {
+          "auditor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "planned_on"
+        ],
+        "title": "AuditPlanIn",
+        "type": "object"
+      },
+      "AuditReportIn": {
+        "properties": {
+          "auditor": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "conclusion": {
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "independence": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Independence",
+            "type": "string"
+          },
+          "report_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Url"
+          }
+        },
+        "required": [
+          "finished_on",
+          "auditor",
+          "independence",
+          "conclusion"
+        ],
+        "title": "AuditReportIn",
+        "type": "object"
+      },
+      "AuditReportOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "conclusion": {
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "independence": {
+            "title": "Independence",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "report_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Url"
+          }
+        },
+        "required": [
+          "finished_on",
+          "auditor",
+          "independence",
+          "conclusion",
+          "report_url",
+          "recorded_at"
+        ],
+        "title": "AuditReportOut",
+        "type": "object"
+      },
+      "AuditVersionOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
             "items": {
               "type": "string"
             },
-            "maxItems": 500,
-            "minItems": 1,
-            "title": "Requirement Codes",
+            "title": "Frameworks",
             "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
-          "owner_user_id",
-          "requirement_codes"
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "recorded_at"
         ],
-        "title": "AssignmentsIn",
-        "type": "object"
-      },
-      "AssignmentsOut": {
-        "properties": {
-          "assigned": {
-            "title": "Assigned",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "assigned"
-        ],
-        "title": "AssignmentsOut",
+        "title": "AuditVersionOut",
         "type": "object"
       },
       "Authority": {
@@ -2835,6 +3176,10 @@
             "title": "Assessments Reviewed",
             "type": "integer"
           },
+          "audits_concluded": {
+            "title": "Audits Concluded",
+            "type": "integer"
+          },
           "deadlines_met": {
             "title": "Deadlines Met",
             "type": "integer"
@@ -2888,6 +3233,7 @@
           "incidents_closed",
           "deadlines_met",
           "suppliers_reviewed",
+          "audits_concluded",
           "people_joined"
         ],
         "title": "Done",
@@ -3135,6 +3481,13 @@
             "title": "Access Reviews",
             "type": "array"
           },
+          "audits": {
+            "items": {
+              "$ref": "#/components/schemas/InternalAuditSummary"
+            },
+            "title": "Audits",
+            "type": "array"
+          },
           "incidents": {
             "items": {
               "$ref": "#/components/schemas/IncidentSummary"
@@ -3169,7 +3522,8 @@
           "access_reviews",
           "trainings",
           "incidents",
-          "suppliers"
+          "suppliers",
+          "audits"
         ],
         "title": "DossierRoutines",
         "type": "object"
@@ -3278,7 +3632,9 @@
               "incident_clock",
               "supplier_unreviewed",
               "supplier_review",
-              "supplier_document"
+              "supplier_document",
+              "internal_audit",
+              "audit_finding"
             ],
             "title": "Kind",
             "type": "string"
@@ -4970,6 +5326,202 @@
           "duplicate"
         ],
         "title": "Ingested",
+        "type": "object"
+      },
+      "InternalAuditOut": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "minor": {
+            "title": "Minor",
+            "type": "integer"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/AuditVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          },
+          "without_action": {
+            "title": "Without Action",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "id",
+          "created_at",
+          "report",
+          "major",
+          "minor",
+          "observations",
+          "without_action",
+          "findings",
+          "versions"
+        ],
+        "title": "InternalAuditOut",
+        "type": "object"
+      },
+      "InternalAuditSummary": {
+        "properties": {
+          "auditor": {
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "minor": {
+            "title": "Minor",
+            "type": "integer"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditReportOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "without_action": {
+            "title": "Without Action",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "frameworks",
+          "auditor",
+          "planned_on",
+          "cancelled_reason",
+          "id",
+          "created_at",
+          "report",
+          "major",
+          "minor",
+          "observations",
+          "without_action"
+        ],
+        "title": "InternalAuditSummary",
         "type": "object"
       },
       "InvitationIn": {
@@ -8012,6 +8564,14 @@
             "title": "Access Reviews Overdue",
             "type": "integer"
           },
+          "audit_findings_without_action": {
+            "title": "Audit Findings Without Action",
+            "type": "integer"
+          },
+          "audits_due": {
+            "title": "Audits Due",
+            "type": "integer"
+          },
           "incident_clocks_overdue": {
             "title": "Incident Clocks Overdue",
             "type": "integer"
@@ -8049,7 +8609,9 @@
           "incident_clocks_overdue",
           "suppliers_due",
           "suppliers_unreviewed",
-          "supplier_documents_due"
+          "supplier_documents_due",
+          "audits_due",
+          "audit_findings_without_action"
         ],
         "title": "RoutineState",
         "type": "object"
@@ -12723,74 +13285,6 @@
         ]
       }
     },
-    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments": {
-      "post": {
-        "description": "Many requirements to one owner and due date, in one step (guided-work spec).",
-        "operationId": "record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "framework_key",
-            "required": true,
-            "schema": {
-              "title": "Framework Key",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "org_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Org Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AssignmentsIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AssignmentsOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Record Assignments",
-        "tags": [
-          "compliance"
-        ]
-      }
-    },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions": {
       "get": {
         "operationId": "list_corrective_actions_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_get",
@@ -14445,6 +14939,522 @@
           }
         ],
         "summary": "Add Update",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits": {
+      "get": {
+        "operationId": "list_internal_audits_api_v1_orgs__org_id__internal_audits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InternalAuditSummary"
+                  },
+                  "title": "Response List Internal Audits Api V1 Orgs  Org Id  Internal Audits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Internal Audits",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "plan_internal_audit_api_v1_orgs__org_id__internal_audits_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}": {
+      "get": {
+        "operationId": "read_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole plan, as a new version; saving without a change records nothing.",
+        "operationId": "change_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
+      "post": {
+        "operationId": "conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conclude Internal Audit",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings": {
+      "post": {
+        "operationId": "record_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditFindingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Finding",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/action": {
+      "post": {
+        "description": "Before or after the conclusion: the follow-up outlives the audit.",
+        "operationId": "open_finding_action_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditFindingActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Finding Action",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Finding",
         "tags": [
           "compliance"
         ]

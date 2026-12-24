@@ -3,8 +3,9 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { AuditSummary } from "@/lib/api/audits";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { incidentSummary, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { auditSummary, incidentSummary, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
@@ -39,6 +40,11 @@ export function useRecordStates() {
       return { needs: some(s.overdue > 0 && t("suppliers.overdue", { count: s.overdue }), s.expired > 0 && t("suppliers.expired", { count: s.expired }),
         s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })),
         calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
+    },
+    audits: (list: AuditSummary[]): RecordState => {
+      const s = auditSummary(list, today);
+      return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered })),
+        calm: t(s.planned === 0 ? "audits.calmNone" : "audits.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

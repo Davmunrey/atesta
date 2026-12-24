@@ -16,13 +16,16 @@ const dossier = {
     review: { reviewer_name: "Ana Pérez", reviewer_role: "Responsable de seguridad", reviewed_on: "2026-11-20", conclusions: "Avance correcto.", corrective_actions: "", recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" },
     corrective_actions: [{ id: "a1", title: "Activar MFA", detail: "", requirement_code: "R1", created_at: "2026-11-20T10:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",
       history: [{ status: "done", owner_user_id: null, due_on: "2026-12-01", note: "Activado en todas las cuentas", recorded_by: "u1", recorded_at: "2026-11-28T10:00:00Z" }] }],
-    routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0 },
+    routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0, audits_due: 0, audit_findings_without_action: 1 },
   },
   applicability: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", decision: "applies", decided_by_person: true, rule: null, level: null, justification: "Usuarios internos.", implementation: "implemented" }],
   requirements: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", title_en: null, source: "https://example.test", decision: "applies", implementation: "implemented", justification: "",
     controls: [{ key: "ctl.admin_mfa", title_es: "MFA de administradores", title_en: "Administrator MFA", manual: false, observed_status: "pass", review: null,
       evidence: [{ title: "Prueba de restauración", statement: "Restauración correcta.", reference_url: "https://ci.example.test/run/1", collected_at: "2026-11-22T08:00:00Z", source_type: "api" }] }] }],
-  routines: { policies: [], access_reviews: [], trainings: [], incidents: [], suppliers: [{ id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", contracts: 1, certificates: 0, expired: 1,
+  routines: { policies: [], access_reviews: [], trainings: [], incidents: [], audits: [{ id: "a1", title: "Control de accesos", scope: "Altas y bajas", criteria: "Política de accesos", frameworks: [], auditor: "", planned_on: "2026-11-01", cancelled_reason: "",
+    created_at: "2026-10-01T00:00:00Z", major: 1, minor: 0, observations: 2, without_action: 1,
+    report: { finished_on: "2026-11-05", auditor: "Marta Ejemplo", independence: "No administra los sistemas auditados.", conclusion: "Las bajas no se tramitan a tiempo.", report_url: null, recorded_at: "2026-11-05T00:00:00Z" } }],
+    suppliers: [{ id: "s1", name: "Nube Ejemplo", service: "Correo", criticality: "critical", contracts: 1, certificates: 0, expired: 1,
     last_review: { reviewed_on: "2026-11-01", outcome: "with_measures", impact: "i", measures: "m", recorded_at: "2026-11-01T00:00:00Z" }, next_review_on: "2027-11-01" }] },
 };
 
@@ -71,6 +74,15 @@ it("lists the active suppliers with their last review and counts what is pending
   const item = (await screen.findByText("Nube Ejemplo")).closest("li")!;
   expect(item.textContent).toBe("Nube Ejemplo (Correo): criticidad: Crítica · 1 contrato y 0 certificados en vigor · 1 documento vencido · revisado el 1 nov 2026: Aceptable con medidas · próxima revisión: 1 nov 2027");
   expect(screen.getByText("1 proveedor sin ninguna revisión")).toBeTruthy();
+});
+
+it("lists the internal audits with who audited, their independence and the conclusion", async () => {
+  stubApi({ [`GET ${url}`]: [200, dossier] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const item = (await screen.findByText("Control de accesos")).closest("li")!;
+  expect(item.textContent).toBe("Control de accesos (Altas y bajas): terminada el 5 nov 2026; auditoría de Marta Ejemplo · independencia: No administra los sistemas auditados."
+    + " · 1 mayor, 0 menores y 2 observaciones · 1 no conformidad sin acción correctoraLas bajas no se tramitan a tiempo.");
+  expect(screen.getByText("1 no conformidad de auditoría sin acción correctora")).toBeTruthy();
 });
 
 it("names the evidence each manual review cites, and says when a review cites none (issue 321)", async () => {

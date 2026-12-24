@@ -144,5 +144,44 @@
       },
       "documents": []
     }
+  ],
+  "audits": [
+    {
+      "plan": {
+        "title": "Altas, bajas y permisos de usuarios",
+        "scope": "Cuentas de Microsoft 365 y del ERP",
+        "criteria": "Política de seguridad de la información y medidas de control de acceso",
+        "auditor": "Consultora Ejemplo"
+      },
+      "planned_in_days": -20,
+      "findings": [
+        {
+          "kind": "minor",
+          "title": "Dos cuentas de antiguos empleados siguen activas",
+          "detail": "Listado de cuentas del ERP frente a las bajas del último trimestre.",
+          "action_in_days": 21
+        },
+        {
+          "kind": "observation",
+          "title": "Las altas se piden por correo",
+          "detail": "No hay un formulario común; se revisaron cinco altas."
+        }
+      ],
+      "report": {
+        "auditor": "Consultora Ejemplo",
+        "independence": "Es externa y no administra ningún sistema de la empresa.",
+        "conclusion": "El control de accesos se aplica. Falta cerrar las bajas en el ERP el mismo día."
+      }
+    },
+    {
+      "plan": {
+        "title": "Copias de seguridad y restauración",
+        "scope": "Servidor de archivos y ERP",
+        "criteria": "Política de copias de seguridad",
+        "auditor": ""
+      },
+      "planned_in_days": 25,
+      "findings": []
+    }
   ]
 }

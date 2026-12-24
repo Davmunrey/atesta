@@ -38,6 +38,7 @@ ACTIONS: dict[str, tuple[str, ...]] = {
     "incidents_closed": ("incident.closed",),
     "deadlines_met": ("incident.clock_met",),
     "suppliers_reviewed": ("supplier.reviewed",),
+    "audits_concluded": ("internal_audit.concluded",),
     "people_joined": ("invitation.accepted",),
 }
 
@@ -54,6 +55,7 @@ class Done(BaseModel):
     incidents_closed: int
     deadlines_met: int
     suppliers_reviewed: int
+    audits_concluded: int
     people_joined: int
 
 

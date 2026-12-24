@@ -39,6 +39,9 @@ export const orgTrainingCampaign = (orgId: string, id: string): string =>
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
+export const orgAudit = (orgId: string, id: string): string =>
+  `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
