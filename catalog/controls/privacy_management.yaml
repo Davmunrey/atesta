@@ -1,0 +1,23 @@
+id: ctl.privacy_management
+title_es: "Privacidad: información, derechos y cesiones"
+title_en: "Privacy: notice, rights and disclosures"
+description_es: |-
+  1. Inventaría los tratamientos con su finalidad, base legal, destinatarios y plazo de conservación.
+  2. Informa a las personas, recoge el consentimiento cuando sea la base y atiende sus derechos en plazo.
+  3. Registra las cesiones, exige garantías a quien accede a los datos y documenta las brechas.
+  Evidencia: registro de actividades, avisos con versión, solicitudes atendidas y contratos de encargo.
+  Verificación: sigue un dato real desde que se recoge hasta que se borra y compáralo con lo que dice el aviso.
+  Límite: revisión documental candidata; contrasta cada requisito con su fuente oficial.
+description_en: |-
+  1. Inventory processing activities with purpose, legal basis, recipients and retention period.
+  2. Inform people, obtain consent where it is the basis, and handle their rights on time.
+  3. Record disclosures, demand safeguards from whoever accesses the data and document breaches.
+  Evidence: record of processing, versioned notices, handled requests and processing agreements.
+  Verification: follow one real item of data from collection to deletion and compare it with the notice.
+  Limit: candidate documentary review; check every requirement against its official source.
+manual: true
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+- https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_13
+- https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32016R0679#art_30

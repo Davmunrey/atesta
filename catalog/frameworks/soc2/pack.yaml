@@ -1,51 +1,143 @@
 id: soc2
 name: SOC 2
-version: 2017-tsc-2022.template1
+version: 2017-tsc-2022.draft1
 jurisdiction: international; engagement-specific
 source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
-license_notes: AICPA criteria are copyrighted. Only preparation metadata is included; no Trust Services
-  Criteria text or points of focus are reproduced.
+license_notes: AICPA criteria are copyrighted. The pack stores criterion identifiers only, with titles
+  and guides written by Atesta. No Trust Services Criteria text or point of focus is reproduced.
 status: draft
 attributes:
-  content_state: template
+  content_state: reference
   assessment_enabled: false
-  summary_es: Plantilla para preparar un encargo SOC 2 basado en Trust Services Criteria. Es un informe
-    de aseguramiento, no una certificación emitida por Atesta.
-  summary_en: Template for preparing a SOC 2 engagement using Trust Services Criteria. It is an assurance
-    report, not a certification issued by Atesta.
+  summary_es: Los 61 criterios de los Trust Services Criteria por su identificador, cada uno con una guía
+    escrita por Atesta y las evidencias que conviene reunir. No contiene el texto de los criterios. SOC
+    2 es un informe de un auditor, no una certificación. Mapeos candidatos pendientes de revisión cualificada.
+  summary_en: The 61 Trust Services Criteria by identifier, each with a guide written by Atesta and the
+    evidence worth gathering. It does not contain the text of the criteria. SOC 2 is an auditor's report,
+    not a certification. Candidate mappings await qualified review.
   scope_es: Define sistema, servicios, compromisos, límites, proveedores y categorías del encargo con
     el profesional responsable.
   scope_en: Define the system, services, commitments, boundaries, providers and engagement categories
     with the responsible practitioner.
-  applicability_es: Selecciona categorías y criterios con la fuente autorizada y el profesional. Relaciona
-    controles, responsables, frecuencia y evidencias con el alcance y periodo acordados; un escaneo puntual
-    no demuestra operación continuada.
-  applicability_en: Select categories and criteria with the authorized source and practitioner. Relate
-    controls, owners, frequency and evidence to agreed scope and period; a point-in-time scan does not
-    prove ongoing operation.
-  limitations_es: Faltan criterios autorizados, mapeos revisados, definición del encargo y pruebas de
-    funcionamiento. Las guías compartidas son preparación y no sustituyen evaluación profesional ni informe
-    independiente.
-  limitations_en: Authorized criteria, reviewed mappings, engagement definition and operating-effectiveness
-    evidence are missing. Shared guides support preparation and do not replace professional evaluation
-    or an independent report.
+  applicability_es: 'Los criterios comunes (CC) entran en todo encargo. Añade disponibilidad (A), confidencialidad
+    (C), integridad del procesamiento (PI) o privacidad (P) según lo que prometes a tus clientes, y marca
+    el resto como no aplicable. El tipo 1 mira el diseño en una fecha; el tipo 2, el funcionamiento durante
+    un periodo: un escaneo puntual no lo demuestra.'
+  applicability_en: 'The common criteria (CC) are part of every engagement. Add availability (A), confidentiality
+    (C), processing integrity (PI) or privacy (P) according to what you promise customers, and mark the
+    rest as not applicable. Type 1 looks at design on a date; Type 2, at operation over a period: a point-in-time
+    scan does not prove it.'
+  limitations_es: Faltan la revisión cualificada de guías y mapeos, el texto de los criterios, que debes
+    consultar en la fuente autorizada, y las pruebas de funcionamiento durante el periodo. El informe
+    solo lo emite un auditor (CPA) independiente.
+  limitations_en: Qualified review of guides and mappings is missing, as are the text of the criteria,
+    which you must read in the authorized source, and evidence of operation over the period. Only an independent
+    CPA issues the report.
   preparation_controls:
   - ctl.security_governance
-  - ctl.risk_analysis
-  - ctl.access_review
-  - ctl.authentication_review
-  - ctl.change_vulnerability_review
+  - ctl.people_awareness
+  - ctl.internal_audit_review
+  - ctl.asset_inventory
+  - ctl.activity_logging_review
   - ctl.supplier_cloud_review
   - ctl.incident_response
-  - ctl.continuity_restore
-  - ctl.activity_logging_review
+  - ctl.risk_analysis
+  - ctl.access_review
+  - ctl.change_vulnerability_review
   - ctl.threat_monitoring
-  - ctl.people_awareness
-  - ctl.information_handling
+  - ctl.secure_configuration
+  - ctl.authentication_review
+  - ctl.cryptography_review
+  - ctl.security_architecture
   - ctl.admin_mfa
-  - ctl.legacy_authentication
+  - ctl.user_authentication
   - ctl.workspace_mfa
-  - ctl.application_consent
+  - ctl.legacy_authentication
+  - ctl.conditional_access_coverage
+  - ctl.directory_governance
+  - ctl.hybrid_identity
+  - ctl.privileged_accounts
+  - ctl.app_governance
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.physical_security
+  - ctl.media_handling
+  - ctl.sign_in_controls
+  - ctl.exchange_access_hardening
+  - ctl.information_handling
+  - ctl.workspace_collaboration
+  - ctl.teams_external_access
+  - ctl.device_management
+  - ctl.m365_mail_threat_policies
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
+  - ctl.workspace_security_alerts
+  - ctl.continuity_restore
+  - ctl.secure_procurement
+  - ctl.capacity_resilience
+  - ctl.processing_integrity
+  - ctl.privacy_management
   source_refs:
   - https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
-  verified_on: '2026-11-13'
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: CC1
+    title: CC1 · Cultura y gobierno
+    title_en: CC1 · Culture and governance
+  - prefix: CC2
+    title: CC2 · Información y comunicación
+    title_en: CC2 · Information and communication
+  - prefix: CC3
+    title: CC3 · Análisis de riesgos
+    title_en: CC3 · Looking at risk
+  - prefix: CC4
+    title: CC4 · Supervisión de los controles
+    title_en: CC4 · Watching over controls
+  - prefix: CC5
+    title: CC5 · Diseño de los controles
+    title_en: CC5 · Designing controls
+  - prefix: CC6
+    title: CC6 · Accesos lógicos y físicos
+    title_en: CC6 · Logical and physical access
+  - prefix: CC7
+    title: CC7 · Operación e incidentes
+    title_en: CC7 · Operations and incidents
+  - prefix: CC8
+    title: CC8 · Gestión de cambios
+    title_en: CC8 · Handling change
+  - prefix: CC9
+    title: CC9 · Interrupciones y proveedores
+    title_en: CC9 · Disruption and vendors
+  - prefix: A1
+    title: A · Disponibilidad
+    title_en: A · Availability
+  - prefix: C1
+    title: C · Confidencialidad
+    title_en: C · Confidentiality
+  - prefix: PI1
+    title: PI · Integridad del procesamiento
+    title_en: PI · Processing integrity
+  - prefix: P1
+    title: P1 · Aviso
+    title_en: P1 · Notice
+  - prefix: P2
+    title: P2 · Elección y consentimiento
+    title_en: P2 · Choice and consent
+  - prefix: P3
+    title: P3 · Recogida
+    title_en: P3 · Collection
+  - prefix: P4
+    title: P4 · Uso, conservación y borrado
+    title_en: P4 · Use, retention and deletion
+  - prefix: P5
+    title: P5 · Acceso y corrección
+    title_en: P5 · Access and correction
+  - prefix: P6
+    title: P6 · Cesiones y brechas
+    title_en: P6 · Disclosures and breaches
+  - prefix: P7
+    title: P7 · Calidad de los datos
+    title_en: P7 · Data quality
+  - prefix: P8
+    title: P8 · Quejas y supervisión
+    title_en: P8 · Complaints and monitoring

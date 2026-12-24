@@ -1,6 +1,6 @@
 id: dora_rts_2024_1774
 name: DORA · RTS (UE) 2024/1774 · Gestión del riesgo TIC
-version: 2024-1774.draft1
+version: 2024-1774.draft2
 jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1774
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office, with corrigendum
@@ -34,21 +34,45 @@ attributes:
   - ctl.risk_analysis
   - ctl.security_governance
   - ctl.asset_inventory
+  - ctl.continuity_restore
   - ctl.cryptography_review
-  - ctl.secure_configuration
-  - ctl.capacity_resilience
-  - ctl.change_vulnerability_review
   - ctl.information_handling
+  - ctl.secure_configuration
+  - ctl.change_vulnerability_review
   - ctl.activity_logging_review
+  - ctl.capacity_resilience
+  - ctl.supplier_cloud_review
+  - ctl.threat_monitoring
+  - ctl.media_handling
+  - ctl.device_management
+  - ctl.m365_mail_threat_policies
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
   - ctl.security_architecture
+  - ctl.access_review
+  - ctl.people_awareness
+  - ctl.email_protection
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.workspace_collaboration
+  - ctl.teams_external_access
   - ctl.secure_procurement
   - ctl.physical_security
-  - ctl.people_awareness
   - ctl.authentication_review
-  - ctl.access_review
+  - ctl.directory_governance
+  - ctl.hybrid_identity
+  - ctl.privileged_accounts
+  - ctl.admin_mfa
+  - ctl.user_authentication
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.conditional_access_coverage
+  - ctl.sign_in_controls
+  - ctl.app_governance
+  - ctl.exchange_access_hardening
   - ctl.incident_response
-  - ctl.threat_monitoring
-  - ctl.continuity_restore
+  - ctl.workspace_security_alerts
+  - ctl.internal_audit_review
   source_refs:
   - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1774
   - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1774

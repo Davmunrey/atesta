@@ -4497,6 +4497,28 @@
             "title": "Framework Key",
             "type": "string"
           },
+          "guidance_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance En"
+          },
+          "guidance_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance Es"
+          },
           "official_text_en": {
             "anyOf": [
               {
@@ -4542,6 +4564,8 @@
           "title_en",
           "official_text_es",
           "official_text_en",
+          "guidance_es",
+          "guidance_en",
           "applicability_es",
           "citation",
           "expected_evidence",
@@ -4941,6 +4965,7 @@
           "content_state": {
             "enum": [
               "template",
+              "reference",
               "partial",
               "complete"
             ],
@@ -6099,7 +6124,7 @@
       },
       "RequirementContext": {
         "additionalProperties": false,
-        "description": "Official text of one requirement (content model v2). Selection tables by category or\ndimension are optional; an act also published in English carries its official English text.",
+        "description": "Official text of one requirement (content model v2), or Atesta's own guide where the\nstandard's text is licensed and cannot be stored (reference-packs spec). Selection tables by\ncategory or dimension are optional; an act also published in English carries its official\nEnglish text.",
         "properties": {
           "applicability_es": {
             "anyOf": [
@@ -6123,6 +6148,30 @@
               }
             ]
           },
+          "guidance_en": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance En"
+          },
+          "guidance_es": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance Es"
+          },
           "official_text_en": {
             "anyOf": [
               {
@@ -6136,9 +6185,16 @@
             "title": "Official Text En"
           },
           "official_text_es": {
-            "minLength": 1,
-            "title": "Official Text Es",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Official Text Es"
           },
           "section": {
             "minLength": 1,
@@ -6165,15 +6221,20 @@
             "type": "array"
           },
           "source_sha256": {
-            "pattern": "^[a-f0-9]{64}$",
-            "title": "Source Sha256",
-            "type": "string"
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Sha256"
           }
         },
         "required": [
-          "official_text_es",
-          "section",
-          "source_sha256"
+          "section"
         ],
         "title": "RequirementContext",
         "type": "object"

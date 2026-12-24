@@ -123,6 +123,18 @@ describe("official text in both languages (content model v2)", () => {
     expect(screen.getByText("Texto oficial en español.").closest("[lang]")!.getAttribute("lang")).toBe("es");
   });
 
+  it.each([["es", "Guía propia.", "Evidencia: acta.", "Guía de Atesta", /No es el texto de la norma/],
+    ["en", "Own guide.", "Evidence: minutes.", "Atesta guide", /not the text of the standard/]] as const)(
+    "%s interface shows a licensed standard's guide as Atesta's, never as official text", (locale, first, last, heading, note) => {
+      stubApi({});
+      const { container } = renderWithProviders(<RequirementGuidance guidance={{ section: "A.5.1", guidance_es: "Guía propia.\n\nEvidencia: acta.", guidance_en: "Own guide.\n\nEvidence: minutes." }} />, locale);
+      expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
+      expect(screen.getByText(first)).toBeTruthy();
+      expect(screen.getByText(last)).toBeTruthy();
+      expect(screen.getByText(note)).toBeTruthy();
+      expect(container.querySelector("blockquote, details")).toBeNull();
+    });
+
   it("lists every unit of the source, imported or excluded with its reason", () => {
     stubApi({});
     renderWithProviders(<SourceCoverage coverage={{ source: "Synthetic act", entries: [
