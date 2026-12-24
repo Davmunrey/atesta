@@ -26,7 +26,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/incident": "/app/incidents",
   "/app/supplier": "/app/suppliers",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/suppliers", "/app/supplier", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
@@ -67,7 +67,9 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const a = useTranslations("app");
   const { memberships, email } = useMe();
   const pathname = usePathname();
-  const org = selectOrg(memberships, useSearchParams().get("org"));
+  const params = useSearchParams();
+  const org = selectOrg(memberships, params.get("org"));
+  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers") : DETAIL_PAGES[pathname] ?? pathname;
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.
@@ -76,7 +78,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const account = org && navigable && isContributor(org.role) ? org : null;
-  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={DETAIL_PAGES[pathname] ?? pathname}
+  return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>

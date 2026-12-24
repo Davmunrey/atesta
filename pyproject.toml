@@ -25,6 +25,7 @@ dev = [
     "py-ocsf-models==0.10.0",
     "openpyxl>=3.1",  # expert review workbooks (docs/specs/expert-review-pack.md)
     "types-openpyxl>=3.1",
+    "types-defusedxml>=0.7",
 ]
 
 [tool.ruff]

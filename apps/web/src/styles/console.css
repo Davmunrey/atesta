@@ -230,3 +230,34 @@ html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
   .records-glance tbody td[data-label]:not(:first-child)::before { content: none; }
   .records-glance tbody td + td { grid-column: 1 / -1; margin-top: 0; font-size: 0.875rem; color: var(--color-muted); }
 }
+
+/* Spreadsheet import (spreadsheet-import spec): the file, what was understood and the rows. */
+.import-file { display: grid; justify-items: start; gap: 0.5rem; }
+.import-file > label, .import-fields label, .import-form legend { font-size: 0.875rem; font-weight: 500; }
+.import-file > input { width: min(100%, 32rem); }
+.import-file > p { max-width: 72ch; }
+.import-ask { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; color: var(--color-warning); }
+.import-ask svg { flex: none; }
+.import-form { display: grid; gap: 1rem; margin-top: 1rem; }
+.import-form fieldset { min-width: 0; }
+.import-form legend { margin-bottom: 0.25rem; font-weight: 600; }
+.import-form summary { width: fit-content; padding-block: 0.5rem; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.import-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); align-items: end; gap: 0.875rem 1rem; margin-top: 0.5rem; }
+.import-fields > span { display: grid; gap: 0.375rem; min-width: 0; }
+.import-fields label { overflow-wrap: anywhere; }
+.import-fields .field { height: 2.75rem; }
+.import-form .form-actions { margin-top: 0; }
+.import-review { display: grid; gap: 1.75rem; }
+.import-rows { display: grid; gap: 0.5rem; min-width: 0; }
+.import-rows h3 { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.import-rows > button { justify-self: start; }
+.import-rows :is(td, th):first-child { width: 6rem; }
+.import-rows td { vertical-align: top; }
+.import-rows td:nth-child(2) { max-width: 24rem; overflow-wrap: anywhere; font-weight: 500; }
+.import-tick { display: inline-flex; align-items: center; gap: 0.5rem; }
+.import-rows input[type="checkbox"] { width: 1.125rem; height: 1.125rem; accent-color: var(--color-link); }
+.import-detail { display: grid; gap: 0.125rem; font-size: 0.875rem; overflow-wrap: anywhere; white-space: pre-line; }
+.import-actions { align-items: center; margin-top: 1.5rem; }
+@container (width < 36rem) { .import-rows td[data-label]:first-child::before { content: attr(data-label) " "; font-size: 0.8125rem; color: var(--color-muted); } }
+.import-done:focus { outline: none; }
+@media (pointer: coarse) { .import-rows input[type="checkbox"] { width: 1.5rem; height: 1.5rem; } .import-tick { min-height: 2.75rem; } }

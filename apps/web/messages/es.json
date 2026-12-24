@@ -297,6 +297,21 @@
       "not_available": "Tu papel en la organización no recibe este aviso.",
       "link_invalid": "El enlace no es válido o ha caducado (dura 60 días). Puedes cambiar tus avisos dentro de la aplicación.",
       "unavailable": "Los avisos por email no están disponibles ahora mismo. Inténtalo más tarde."
+    },
+    "import": {
+      "file_empty": "El fichero está vacío.",
+      "file_too_large": "El fichero es demasiado grande. El máximo son 5 MB; quita imágenes u hojas que no hagan falta.",
+      "file_type": "Solo se pueden importar ficheros .xlsx o .csv. Si es un .xls o un .ods, guárdalo como .xlsx.",
+      "file_protected": "El fichero tiene contraseña o es de un formato antiguo de Excel. Guárdalo como .xlsx sin contraseña.",
+      "file_unreadable": "No hemos podido leer el fichero. Ábrelo en Excel, guárdalo de nuevo como .xlsx y vuelve a subirlo.",
+      "file_missing": "Falta el fichero.",
+      "length_required": "No hemos podido recibir el fichero. Vuelve a intentarlo.",
+      "too_many_rows": "La hoja tiene más de 2000 filas con contenido. Divídela en varios ficheros.",
+      "sheet_not_found": "El fichero no tiene esa hoja.",
+      "header_not_found": "Esa fila está vacía. Elige la fila que tiene los títulos.",
+      "default_invalid": "Uno de los valores que has completado no es válido.",
+      "options_invalid": "No hemos podido entender los ajustes. Vuelve a elegir el fichero.",
+      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero."
     }
   },
   "app": {
@@ -786,7 +801,8 @@
       "candidate": "Escala extraída por Atesta de la guía citada, pendiente de revisión cualificada.",
       "level": "Nivel de madurez",
       "noLevel": "Sin nivel"
-    }
+    },
+    "import": "Importar desde Excel"
   },
   "insights": {
     "title": "Evolución",
@@ -904,7 +920,9 @@
       "supplier_reviewed": "Revisó un proveedor",
       "framework_maturity_exported": "Exportó los niveles de madurez",
       "incident_rated": "Registró la clase y el impacto de un incidente",
-      "incidents_exported": "Descargó el fichero anual de incidentes"
+      "incidents_exported": "Descargó el fichero anual de incidentes",
+      "register_imported": "Importó una autoevaluación desde un fichero",
+      "suppliers_imported": "Importó proveedores desde un fichero"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1377,7 +1395,8 @@
       "reviewRecorded": "Revisión registrada como evidencia.",
       "history": "Historial de la ficha",
       "recorded": "Proveedor registrado",
-      "changed": "Cambió: {fields}"
+      "changed": "Cambió: {fields}",
+      "import": "Importar desde Excel"
     },
     "exchange": {
       "title": "Fichero de incidentes: {framework}",
@@ -2416,5 +2435,66 @@
     "ownerActions": "Mientras tanto puedes exportar los datos o cerrar la organización.",
     "export": "Exportar los datos",
     "closure": "Cerrar la organización"
+  },
+  "import": {
+    "title": "Importar desde Excel",
+    "register": "Importar tu autoevaluación",
+    "suppliers": "Importar proveedores",
+    "intro": "Trae lo que ya tienes en Excel o CSV. Antes de guardar nada verás, fila a fila, qué se añade y qué cambia.",
+    "readOnly": "Tu papel en la organización no permite importar datos.",
+    "chooseTitle": "Elige el fichero",
+    "file": "Fichero de Excel o CSV",
+    "fileHelp": "Vale tu propia hoja: no hace falta copiarla a ningún formato. Hasta {size} y {rows, number} filas, en .xlsx o .csv. Atesta no guarda el fichero.",
+    "template": "Descargar la plantilla con lo que ya hay en Atesta",
+    "reading": "Leyendo el fichero…",
+    "understoodTitle": "Qué hemos entendido",
+    "understood": "Hoja «{sheet}», con los títulos en la fila {row}. Reconocemos {matched} de {total, plural, one {# columna} other {# columnas}}.",
+    "keyMissing": "No sabemos en qué columna está «{field}». Elígela y actualiza la vista previa.",
+    "adjust": "Ajustar la hoja y las columnas",
+    "sheet": "Hoja",
+    "headerRow": "Fila de los títulos",
+    "noColumn": "No está en el fichero",
+    "columnOption": "{letter}: {title}",
+    "untitled": "sin título, por ejemplo «{sample}»",
+    "unknownTitle": "Dinos qué significan estos valores",
+    "unknown": "«{value}» en {field} ({count, plural, one {# fila} other {# filas}})",
+    "chooseMeaning": "Elige un valor",
+    "ignore": "Dejar vacío",
+    "missingTitle": "Completa lo que no está en el fichero",
+    "missingHelp": "Se usará solo en las celdas vacías de las filas nuevas.",
+    "missing": "{field} (falta en {count, plural, one {# fila} other {# filas}})",
+    "given": "{field}",
+    "update": "Actualizar la vista previa",
+    "stale": "Has cambiado algo. Actualiza la vista previa antes de importar.",
+    "reviewTitle": "Revisa antes de importar",
+    "nothing": "No hay nada que importar en este fichero.",
+    "same": "{count, plural, one {# fila ya está igual en Atesta.} other {# filas ya están igual en Atesta.}}",
+    "skipped": "{count, plural, one {# fila no trae nada que importar.} other {# filas no traen nada que importar.}}",
+    "newTitle": "Nuevas",
+    "changeTitle": "Cambian algo que ya tienes",
+    "errorTitle": "No se pueden importar",
+    "newHelp": "Se añaden las que dejes marcadas.",
+    "changeHelp": "Marca solo las que quieras sustituir. Lo anterior queda en el historial.",
+    "errorHelp": "Responde arriba lo que Atesta no entiende, o corrígelas en tu fichero y vuelve a subirlo. Lo que ya hayas importado saldrá como igual.",
+    "all": "Marcar todas",
+    "include": "Importar la fila {row}: {title}",
+    "row": "Fila",
+    "item": "Elemento",
+    "detail": "Datos",
+    "problem": "Qué ocurre",
+    "added": "{field}: {after}",
+    "changed": "{field}: {before} → {after}",
+    "empty": "vacío",
+    "showAll": "{count, plural, other {Ver las # filas}}",
+    "submit": "{count, plural, =0 {Importar} one {Importar # fila} other {Importar # filas}}",
+    "importing": "Importando…",
+    "effect": "{added, plural, =0 {Ninguna nueva} one {# nueva} other {# nuevas}} y {changed, plural, =0 {ningún cambio} one {# cambio} other {# cambios}}.",
+    "doneTitle": "Importación terminada",
+    "done": "{added, plural, =0 {No se ha añadido ninguna fila} one {Se ha añadido # fila} other {Se han añadido # filas}} y {changed, plural, =0 {no ha cambiado ninguna} one {ha cambiado #} other {han cambiado #}}.",
+    "leftErrors": "{count, plural, one {Queda # fila con errores sin importar.} other {Quedan # filas con errores sin importar.}}",
+    "backRegister": "Ver la autoevaluación",
+    "backSuppliers": "Ver los proveedores",
+    "another": "Importar otro fichero",
+    "reload": "Volver a comprobar el fichero"
   }
 }
