@@ -61,7 +61,8 @@ export function DocumentReader({ org, purpose, supplierId }: { org: Membership; 
           </div>
           {refused ? <ErrorMessage error={refused} /> : null}
           {read.isPending ? <Loading label={t("reading")} /> : null}
-          {read.isError ? <ErrorMessage error={read.error} /> : null}
+          {read.isError ? <><ErrorMessage error={read.error} />
+            <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => { if (read.variables) read.mutate(read.variables); }}>{t("retry")}</button></div></> : null}
         </Panel>
         {file && seen && !read.isPending ? <Read key={`${seen.sha256}:${seen.kind}`} org={org} seen={seen} supplierId={supplierId}
           onKind={(kind) => read.mutate({ file, kind })} onDone={setDone} /> : null}
@@ -97,7 +98,7 @@ function Read({ org, seen, supplierId, onKind, onDone }: {
     <Panel title={t("seenTitle")}>
       <div ref={box} tabIndex={-1} className="reader-seen">
         <p role="status">{seen.kind ? t(`found.${seen.kind}`, { found, total: names.length }) : t("unknownKind")}</p>
-        {seen.pages > seen.pages_read && seen.pages_read > 0 ? <p>{t("partial", { read: seen.pages_read, pages: seen.pages })}</p> : null}
+        {seen.pages > seen.pages_read && seen.pages_read > 0 ? <p>{t("partial", { read: seen.pages_read, pages: seen.pages })}</p> : seen.truncated ? <p>{t("truncated")}</p> : null}
         <div role="group" aria-labelledby={id} className="reader-kinds"><span id={id} className="text-sm">{t(seen.kind ? "otherKind" : "chooseKind")}</span>
           {KINDS.filter((k) => k !== seen.kind).map((k) => <button key={k} type="button" className="dashboard-button" onClick={() => onKind(k)}>{t(`kinds.${k}`)}</button>)}</div>
         {seen.control ? <p className="text-sm text-muted">{t("measure", { control: locale === "es" ? seen.control.title_es : seen.control.title_en })}</p> : null}

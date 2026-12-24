@@ -3232,6 +3232,8 @@
     "otherKind": "Is it something else? Read it as:",
     "names": "The document names “{name}”.",
     "writtenHere": "“{title}” is written in Atesta and is approved on its own page, on its text.",
-    "openPolicy": "Open the policy"
+    "openPolicy": "Open the policy",
+    "retry": "Try again",
+    "truncated": "The document is very long and we did not read its end. Check that part."
   }
 }

@@ -21,7 +21,7 @@ from fastapi import HTTPException
 from pypdf import PdfReader, PdfWriter
 
 US = "Talleres Ficticia, S.L."
-SETS = ("tuning", "first_check", "second_check", "third_check")
+SETS = ("tuning", "first_check", "second_check", "third_check", "fourth_check")
 
 
 def value(found: Finding) -> str | None:
@@ -114,6 +114,116 @@ def test_the_date_of_a_law_is_never_the_date_of_the_document() -> None:
         for key in ("starts_on", "expires_on")
     ]
     assert "2022-05-03" not in dates and "2016-04-27" not in dates
+
+
+CERTIFICATE = """# Certificado
+Verifica Atlántico, S.L. certifica que la empresa Nube Clara, S.L. cumple la norma ISO/IEC 27001
+"""
+CONTRACT = """# Contrato de servicios
+Proveedor: Nube Clara, S.L.
+Fecha de inicio: 15/01/2026
+"""
+
+
+def said(text: str, kind: str = "contract", us: str = US) -> Reading:
+    sample = {"id": "x", "layout": "docx", "pages": [text]}
+    reading = read_document("x.docx", docx(sample), us=us)
+    assert reading.kind == kind
+    return reading
+
+
+def offered(found: Finding) -> set[str]:
+    return {c.value for c in found.options}
+
+
+# Each of these proposed a wrong value until a code review found it (#627, #628).
+
+
+def test_a_line_of_figures_before_a_label_takes_no_time() -> None:
+    said(CONTRACT + "100,00 " * 30 + "mantenimiento producto x")
+
+
+def test_a_law_on_the_line_above_does_not_hide_a_date() -> None:
+    dates = "según el Real Decreto 311/2022\nFecha de emisión: 13/03/2025\nCaducidad: 13/03/2027"
+    fields = said(CERTIFICATE + dates, "certificate").fields
+    assert value(fields["starts_on"]) == "2025-03-13"
+    assert value(fields["expires_on"]) == "2027-03-13"
+
+
+def test_the_period_of_something_else_never_replaces_the_dates_of_the_contract() -> None:
+    end = "Fecha de fin: 31/12/2028\n"
+    price = said(CONTRACT + "Precio promocional del 01/02/2026 al 31/03/2026\n" + end).fields
+    assert value(price["starts_on"]) == "2026-01-15"
+    assert value(price["expires_on"]) == "2028-12-31"
+    other = said(CONTRACT + "Primera fase del 01/02/2026 al 31/03/2026\n" + end).fields
+    assert offered(other["starts_on"]) == {"2026-01-15", "2026-02-01"}
+    assert offered(other["expires_on"]) == {"2028-12-31", "2026-03-31"}
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "El contrato tendrá duración indefinida. Se pagará en un plazo de dos meses.",
+        "Conservará los registros durante un periodo de 5 años.",
+        "Each party keeps it confidential for a period of 5 years after termination.",
+        "Duración de la garantía: 2 años.",
+    ],
+)
+def test_only_the_duration_of_the_contract_gives_its_end(clause: str) -> None:
+    assert said(CONTRACT + clause).fields["expires_on"] == Finding(value=None, options=[])
+
+
+def test_two_versions_or_approvers_of_a_policy_are_left_for_the_person() -> None:
+    fields = said(
+        "# Política de copias\nVersión 1.0 Creación\nVersión 2.0 Revisión anual\n"
+        "Aprobado por: Ana Ejemplo\nAprobado por: Luis Ejemplo\n",
+        "policy",
+    ).fields
+    assert offered(fields["version"]) == {"1.0", "2.0"}
+    assert offered(fields["approver"]) == {"Ana Ejemplo", "Luis Ejemplo"}
+
+
+def test_a_spanish_address_does_not_make_an_english_date_spanish() -> None:
+    fields = said(
+        "# SERVICE AGREEMENT\nSupplier: Brightloom Analytics Ltd\n"
+        "Calle de la Cruz de la Palma, Madrid\nThe supplier runs the service for the customer.\n"
+        "Start date: 03/04/2026"
+    ).fields
+    assert offered(fields["starts_on"]) == {"2026-04-03", "2026-03-04"}
+
+
+def test_the_organization_is_known_by_the_start_of_its_name() -> None:
+    assert said(CERTIFICATE, "certificate", us="Nube Clara Hosting").ours
+    assert not said(CERTIFICATE, "certificate", us="Nube Oscura").ours
+
+
+def test_a_contact_is_not_the_issuer() -> None:
+    fields = said(
+        "# Certificado ISO 27001\nContacto comercial por: Papeles Norte, S.L.", "certificate"
+    ).fields
+    assert fields["issuer"] == Finding(value=None, options=[])
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "No se establecen niveles de servicio.",
+        "Niveles de servicio: no aplica.",
+        "NIVELES DE SERVICIO\nNo se pactan niveles de servicio.",
+        "There are no service levels.",
+    ],
+)
+def test_a_clause_the_contract_denies_is_not_proposed(clause: str) -> None:
+    assert "service_levels" not in {t.term for t in said(CONTRACT + clause).terms}
+
+
+def test_a_long_word_file_says_that_its_end_was_not_read() -> None:
+    assert not said(CONTRACT).truncated
+    assert said(CONTRACT + "palabra " * 30_000).truncated
+
+
+def test_the_wait_ends_before_the_gateway_gives_up() -> None:
+    assert documents.WAIT_SECONDS + documents.QUEUE_SECONDS < 30
 
 
 def test_a_certificate_of_the_organization_itself_says_so() -> None:

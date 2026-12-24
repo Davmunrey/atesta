@@ -9,7 +9,7 @@ import hashlib
 import uuid
 from typing import Annotated, Literal
 
-from atesta_core.documents import Kind, company_key
+from atesta_core.documents import Kind, company_key, same_company
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel
@@ -22,7 +22,15 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from atesta_api.modules.compliance.models import Control, SupplierVersion
 from atesta_api.modules.compliance.policies import POLICY_CONTROL
 from atesta_api.modules.compliance.suppliers import SUPPLIER_CONTROL, Term
-from atesta_api.modules.identity.api import Member, Role, organization_profile, require_role
+from atesta_api.modules.identity.api import (
+    ContextReason,
+    Member,
+    Role,
+    can_contribute,
+    enter_org_context,
+    organization_profile,
+    require_role,
+)
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.documents import MAX_BYTES, Finding, read_document
@@ -84,6 +92,7 @@ class DocumentReadingOut(BaseModel):
     control: ReadingControl | None
     pages: int  # 0 for a Word file, which has no pages of its own
     pages_read: int
+    truncated: bool  # the end of the document was not read
     sha256: str
 
 
@@ -92,7 +101,7 @@ def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> Reading
     named = [party.value] if party.value else party.options
     keys = [company_key(c.value) for c in named]
     current = session.execute(
-        select(SupplierVersion.supplier_id, SupplierVersion.name)
+        select(SupplierVersion.supplier_id, SupplierVersion.name, SupplierVersion.ended_on)
         .where(SupplierVersion.organization_id == org)
         .ext(distinct_on(SupplierVersion.supplier_id))
         .order_by(
@@ -103,16 +112,10 @@ def _known_supplier(session: Session, org: uuid.UUID, party: Finding) -> Reading
     )
     found = [
         ReadingSupplier(id=supplier_id, name=name)
-        for supplier_id, name in current
-        if any(_same_company(company_key(name), key) for key in keys)
+        for supplier_id, name, ended_on in current
+        if ended_on is None and any(same_company(company_key(name), key) for key in keys)
     ]
     return found[0] if len(found) == 1 else None
-
-
-def _same_company(one: str, other: str) -> bool:
-    """Equal, or one is the start of the other: "Nube Clara" and "Nube Clara Hosting"."""
-    short, long = sorted((one, other), key=len)
-    return len(short) > 3 and (short == long or long.startswith(f"{short} "))
 
 
 def _control(session: Session, kind: Kind | None) -> ReadingControl | None:
@@ -179,7 +182,13 @@ def _read(
     session: Session, member: Member, filename: str, data: bytes, kind: Kind | None
 ) -> DocumentReadingOut:
     org = member.organization_id
-    reading = read_document(filename, data, us=organization_profile(session, org).name, kind=kind)
+    us = organization_profile(session, org).name
+    # Reading takes seconds and must not hold one of the few database connections meanwhile.
+    session.commit()
+    reading = read_document(filename, data, us=us, kind=kind)
+    enter_org_context(session, org, ContextReason.MEMBERSHIP)
+    if not can_contribute(session, org, member.user_id):  # the access may have ended meanwhile
+        raise _error(403, "identity.forbidden")
     fields = ReadingFields.model_validate({k: v.model_dump() for k, v in reading.fields.items()})
     record(
         session,
@@ -202,5 +211,6 @@ def _read(
         control=_control(session, reading.kind),
         pages=reading.pages,
         pages_read=reading.pages_read,
+        truncated=reading.truncated,
         sha256=hashlib.sha256(data).hexdigest(),
     )

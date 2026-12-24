@@ -93,24 +93,26 @@ def _clean(text: str) -> str:
     return "".join(out)
 
 
-def pdf_pages(data: bytes) -> tuple[list[str], int]:
+def pdf_pages(data: bytes) -> tuple[list[str], int, bool]:
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(data), strict=False)
     if reader.is_encrypted and not reader.decrypt(""):
         raise RefusedError(PROTECTED)  # it needs a password; one that only limits printing does not
     pages: list[str] = []
-    room = MAX_CHARACTERS
+    room, cut = MAX_CHARACTERS, False
     for page in reader.pages[:MAX_PAGES]:
-        text = _clean(page.extract_text())[:room]
+        whole = _clean(page.extract_text())
+        text = whole[:room]
+        cut = len(whole) > room
         pages.append(text)
         room -= len(text)
         if room <= 0:
             break
-    return pages, len(reader.pages)
+    return pages, len(reader.pages), cut or len(pages) < len(reader.pages)
 
 
-def docx_pages(data: bytes) -> tuple[list[str], int]:
+def docx_pages(data: bytes) -> tuple[list[str], int, bool]:
     from defusedxml.ElementTree import fromstring
 
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
@@ -129,7 +131,8 @@ def docx_pages(data: bytes) -> tuple[list[str], int]:
             raise RefusedError(UNREADABLE)
         lines = [line for e in wanted for line in _lines(fromstring(archive.read(e)))]
     # Word decides the pages when it opens the file: the text is one piece, with no page numbers.
-    return [_clean("\n".join(lines))[:MAX_CHARACTERS]], 0
+    text = _clean("\n".join(lines))
+    return [text[:MAX_CHARACTERS]], 0, len(text) > MAX_CHARACTERS
 
 
 def _lines(node: Any) -> Iterator[str]:
@@ -170,11 +173,12 @@ def answer(header: dict[str, Any], data: bytes, words: Any) -> dict[str, Any]:
     word = header["extension"] == "docx"
     if word and data.startswith(_OLE):  # Word wraps a file with a password in this format
         raise RefusedError(PROTECTED)
-    pages, total = docx_pages(data) if word else pdf_pages(data)
+    pages, total, cut = docx_pages(data) if word else pdf_pages(data)
     if sum(len(p.split()) for p in pages) < 5:
         raise RefusedError(NO_TEXT)
     reading = read(pages, words, us=header["us"], numbered=not word, kind=header["kind"])
-    return {**asdict(reading), "pages": total, "pages_read": 0 if word else len(pages)}
+    read_pages = 0 if word else len(pages)
+    return {**asdict(reading), "pages": total, "pages_read": read_pages, "truncated": cut}
 
 
 def main() -> None:

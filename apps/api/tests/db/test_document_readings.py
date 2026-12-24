@@ -3,6 +3,7 @@
 from typing import Any
 
 import pytest
+from atesta_api.modules.compliance import document_readings
 from document_samples import pdf, samples
 from fastapi.testclient import TestClient
 from httpx import Response
@@ -140,3 +141,33 @@ def test_requests_that_carry_no_file(client: TestClient, superuser: Engine) -> N
     big = {"content-length": str(11 * 1024 * 1024)}
     assert code(content=b"", extra=big) == (413, "documents.too_large")
     assert code(content=iter([b"x"])) == (411, "documents.length_required")
+
+
+def test_an_ended_supplier_is_neither_proposed_nor_in_the_way(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    ended = add(client, org, owner, name="Nube Clara", ended_on="2026-01-01")
+    assert ended["ended_on"]
+    assert body(send(client, org, owner))["supplier"] is None
+    active = add(client, org, owner, name="Nube Clara Hosting")
+    assert body(send(client, org, owner))["supplier"]["id"] == active["id"]
+
+
+def test_reading_holds_no_database_connection(
+    client: TestClient, superuser: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    org, subs = org_with(client, superuser)
+    waiting: list[int] = []
+    real = document_readings.read_document
+
+    def look(*args: Any, **kwargs: Any) -> Any:
+        query = "SELECT count(*) FROM pg_stat_activity WHERE state LIKE 'idle in transaction%'"
+        with superuser.connect() as db:
+            waiting.append(db.scalar(text(query + " AND datname = current_database()")) or 0)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(document_readings, "read_document", look)
+    body(send(client, org, subs["owner"]))
+    assert waiting == [0]

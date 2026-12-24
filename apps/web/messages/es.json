@@ -3232,6 +3232,8 @@
     "otherKind": "¿Es otra cosa? Léelo como:",
     "names": "El documento nombra a «{name}».",
     "writtenHere": "«{title}» está escrita en Atesta y se aprueba en su propia página, sobre su texto.",
-    "openPolicy": "Abrir la política"
+    "openPolicy": "Abrir la política",
+    "retry": "Volver a intentarlo",
+    "truncated": "El documento es muy largo y no hemos leído el final. Comprueba esa parte."
   }
 }

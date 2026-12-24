@@ -99,7 +99,9 @@ class Words:
         self.months = {name: i for i, names in enumerate(dates["months"], 1) for name in names}
         self.numbers = {name: i for i, names in enumerate(dates["numbers"], 1) for name in names}
         self.laws = _pattern(dates["laws"])
+        self.not_period = _pattern(dates["not_period"])
         self.dates = _date_patterns("|".join(sorted(self.months, key=len, reverse=True)))
+        self.lead_ins = _pattern(company["lead_ins"])
         self.openers = frozenset(company["openers"])
         self.joiners = frozenset(company["joiners"])
         joiners = "|".join(re.escape(j) for j in company["joiners"])
@@ -121,9 +123,7 @@ class Words:
         ]
         certificate, contract, policy = raw["certificate"], raw["contract"], raw["policy"]
         self.issuer_labels = labels("certificate", "issuer_labels")
-        self.issuer_marks = tuple(
-            _pattern(rf"(?<!\w)(?:{s}) ?:") for s in certificate["issuer_marks"]
-        )
+        self.issuer_marks = tuple(_pattern(rf"^\W*(?:{s}) ?:") for s in certificate["issuer_marks"])
         self.issuer_verbs = _pattern(certificate["issuer_verbs"])
         self.holder_labels = labels("certificate", "party_labels")
         self.holder_leads = _pattern(certificate["party_leads"])
@@ -149,9 +149,11 @@ class Words:
             )
             for k in ("certificate", "contract")
         }
+        self.indefinite = _pattern(contract["indefinite"])
         self.scope_verbs = _pattern(contract["scope_verbs"])
         self.terms = {k: tuple(_pattern(s) for s in v) for k, v in raw["terms"].items()}
         self.terms_not = _pattern(raw["terms_not"]["before"])
+        self.terms_not_after = _pattern(raw["terms_not"]["after"])
         self.versions = labels("policy", "version_labels")
         self.approvers = labels("policy", "approver_labels")
         self.approver_ends = _pattern(policy["approver_ends"])
@@ -342,24 +344,27 @@ def _in_table(
     return out
 
 
-def _period(pages: Sequence[_Page], dates: _Dates) -> tuple[Finding, Finding]:
+def _period(pages: Sequence[_Page], dates: _Dates) -> tuple[list[Candidate], list[Candidate]]:
     """Two dates with only a joining word between: "from 1 March 2025 to 28 February 2027"."""
     starts, ends = [], []
     for page in pages:
         on = dates.on[id(page)]
         for first, last in zip(on, on[1:], strict=False):
             between = page.folded[first.end : last.start].strip()
+            before = page.folded[max(0, first.start - 90) : first.start]
+            if dates.words.not_period.search(before):
+                continue
             if between in _RANGE and first.values[-1] < last.values[0]:
                 quote = page.quote(first.start, last.end)
                 starts += [Candidate(v.isoformat(), page.number, quote) for v in first.values]
                 ends += [Candidate(v.isoformat(), page.number, quote) for v in last.values]
-    return _settle(starts), _settle(ends)
+    return starts, ends
 
 
 def _labelled_date(
     pages: Sequence[_Page], dates: _Dates, tiers: _Tiers, refuse: re.Pattern[str] | None
-) -> Finding:
-    """The date of the most specific label that has one."""
+) -> list[Candidate]:
+    """The dates of the most specific label that has any."""
     for labels in tiers:
         found: list[Candidate] = []
         taken: set[tuple[int, int]] = set()
@@ -379,8 +384,8 @@ def _labelled_date(
                     found += _from_date(page, hit, m.start())
             found += _in_table(page, dates, labels, refuse) if not found else []
         if found:
-            return _settle(found)
-    return Finding()
+            return found
+    return []
 
 
 # --- names -------------------------------------------------------------------------------------
@@ -412,8 +417,18 @@ def company_key(name: str) -> str:
     return " ".join(words)
 
 
+def same_company(one: str, other: str) -> bool:
+    """Two keys of one company: equal, or one is the start of the other, as in "Nube Clara" and
+    "Nube Clara Hosting"."""
+    short, long = sorted((one, other), key=len)
+    return len(short) > 3 and (short == long or long.startswith(f"{short} "))
+
+
 def _company(page: _Page, m: re.Match[str], words: Words) -> _Company | None:
     start, name = m.start(1), m[0]
+    lead = words.lead_ins.match(fold(name))
+    if lead:
+        start, name = start + lead.end(), name[lead.end() :]
     while " " in name:
         first, rest = name.split(" ", 1)
         if fold(first).strip(".") not in words.openers:
@@ -504,7 +519,9 @@ def _scope(pages: Sequence[_Page], labels: _Labels, kind: str) -> Finding:
             for m in pattern.finditer(page.folded):
                 line = page.folded.rfind("\n", 0, m.start()) + 1
                 before = page.folded[line : m.start()]
-                if kind == "contract" and not re.fullmatch(r"(\W|\d|\w{1,9}\W+)*", before):
+                if kind == "contract" and any(
+                    len(w) > 9 and not w.isdigit() for w in re.findall(r"\w+", before)
+                ):
                     continue  # a word in a sentence, not the name of a clause
                 span = _value_after(page, m.end(), loose=before.strip() == "")
                 if span is None:
@@ -622,7 +639,7 @@ def _certificate(pages: list[_Page], words: Words, dates: _Dates, us: str) -> Re
             for c in others
             if words.holder_leads.search(c.page.folded[max(0, c.start - 160) : c.start].rstrip())
         ]
-    ours = bool(us) and any(c.key == us for c in holders)
+    ours = bool(us) and any(same_company(c.key, us) for c in holders)
     starts, expires = _term(pages, words, dates, "certificate")
     return Reading(
         "certificate",
@@ -645,10 +662,11 @@ def _once(companies: Iterable[_Company]) -> list[_Company]:
 
 def _supplier(pages: Sequence[_Page], words: Words, us: str) -> Finding:
     companies = _companies(pages[:2], words)
-    labelled = [c for c in _after_label(pages[:2], words.supplier_labels, words) if c.key != us]
+    labelled = [c for c in _after_label(pages[:2], words.supplier_labels, words)]
+    labelled = [c for c in labelled if not same_company(c.key, us)]
     if labelled:
         return _settle(c.candidate() for c in _once(labelled))
-    others = [c for c in _once(companies) if c.key != us]
+    others = [c for c in _once(companies) if not same_company(c.key, us)]
     if len(others) > 1:
         with_role = []
         for c in others:
@@ -664,21 +682,26 @@ def _supplier(pages: Sequence[_Page], words: Words, us: str) -> Finding:
 def _term(
     pages: Sequence[_Page], words: Words, dates: _Dates, kind: str
 ) -> tuple[Finding, Finding]:
-    """When it starts and ends: a period written as such, then the labels, then a duration."""
-    starts, ends = _period(pages, dates)
-    if not starts.value:
-        starts = _labelled_date(pages, dates, words.starts[kind], words.not_starts[kind])
-    stated = _labelled_date(pages, dates, words.expires[kind], None)
-    if not ends.value or stated.options:
-        ends = stated
+    """When it starts and ends: the labels and any period written as such, which may be the period
+    of something else, so a person settles it when they differ. A duration only without them."""
+    first, last = _period(pages, dates)
+    tiers = words.starts[kind]
+    # The day it was signed says nothing against a period: only the labels that name a start do.
+    labelled = _labelled_date(pages, dates, tiers[:1] if first else tiers, words.not_starts[kind])
+    starts = _settle([*labelled, *first])
+    ends = _settle([*_labelled_date(pages, dates, words.expires[kind], None), *last])
     if ends == Finding():
-        ends = _duration(pages, words.durations[kind], words, starts)
+        ends = _duration(pages, words.durations[kind], words, starts, open_ended=kind == "contract")
     return starts, ends
 
 
-def _duration(pages: Sequence[_Page], durations: _Labels, words: Words, starts: Finding) -> Finding:
+def _duration(
+    pages: Sequence[_Page], durations: _Labels, words: Words, starts: Finding, *, open_ended: bool
+) -> Finding:
     """The end date of "three years from the effective date", shown as a calculation."""
     if starts.value is None:
+        return Finding()
+    if open_ended and any(words.indefinite.search(p.folded) for p in pages):
         return Finding()
     begin = date.fromisoformat(starts.value.value)
     found = []
@@ -697,24 +720,20 @@ def _duration(pages: Sequence[_Page], durations: _Labels, words: Words, starts: 
 
 
 def _terms(pages: Sequence[_Page], words: Words) -> tuple[Term, ...]:
+    """The clauses it has. One that the contract denies anywhere is left for the person."""
     out = []
     for term, patterns in words.terms.items():
-        hit = next(
-            (
-                (page, m)
-                for pattern in patterns
-                for page in pages
-                for m in pattern.finditer(page.folded)
-                if not words.terms_not.search(
-                    page.folded[max(0, m.start() - 160) : m.start()].rsplit("\n", 1)[-1]
-                )
-            ),
-            None,
-        )
-        if hit:
-            page, m = hit
-            out.append(Term(term, page.number, page.quote(m.start(), m.end())))
+        found = [(p, m) for pattern in patterns for p in pages for m in pattern.finditer(p.folded)]
+        if not found or any(_denied(p, m, words) for p, m in found):
+            continue
+        page, m = found[0]
+        out.append(Term(term, page.number, page.quote(m.start(), m.end())))
     return tuple(out)
+
+
+def _denied(page: _Page, m: re.Match[str], words: Words) -> bool:
+    before = page.folded[max(0, m.start() - 160) : m.start()].rsplit("\n", 1)[-1]
+    return bool(words.terms_not.search(before) or words.terms_not_after.match(page.folded, m.end()))
 
 
 def _contract(pages: list[_Page], words: Words, dates: _Dates, us: str) -> Reading:
@@ -738,19 +757,21 @@ _VERSION = r"v?\.?\s*(\d{1,3}(?:\.\d{1,3}){0,3})(?![\w/-]|\.\d)"
 
 def _version(pages: Sequence[_Page], words: Words, dates: _Dates) -> Finding:
     page = pages[0]
+    labelled = []
     for pattern in words.versions:
         for m in pattern.finditer(page.folded):
             value = re.compile(rf"\s*[:.]?\s*{_VERSION}").match(page.folded, m.end())
             if value and "\n" not in value[0]:
-                return Finding(Candidate(value[1], page.number, page.quote(m.start(), value.end())))
+                quote = page.quote(m.start(), value.end())
+                labelled.append(Candidate(value[1], page.number, quote))
     rows = []
     for start, line, folded in _first_lines(page, 200):
         row = re.match(rf"{_VERSION}\s", folded)
         if row and any(start <= d.start < start + len(line) for d in dates.on[id(page)]):
             key = tuple(int(n) for n in row[1].split("."))
             rows.append((key, Candidate(row[1], page.number, page.quote(start, start + 1))))
-    if rows:
-        return Finding(max(rows, key=lambda r: r[0])[1])
+    if labelled or rows:  # of a table of changes, only the last version may be the current one
+        return _settle([*labelled, *([max(rows, key=lambda r: r[0])[1]] if rows else [])])
     alone = re.search(rf"^v\.?\s?{_VERSION[4:]}", page.folded, re.M)
     if alone:
         return Finding(Candidate(alone[1], page.number, page.quote(alone.start(), alone.end())))
@@ -758,7 +779,8 @@ def _version(pages: Sequence[_Page], words: Words, dates: _Dates) -> Finding:
 
 
 def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
-    approver, approved = Finding(), Finding()
+    approvers: list[Candidate] = []
+    approved: list[Candidate] = []
     for pattern in words.approvers:
         for page in pages:
             for m in pattern.finditer(page.folded):
@@ -772,14 +794,11 @@ def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
                 value = " ".join(page.text[at:end].split()).strip(" .,:-")
                 if not 2 < len(value) <= 200 or words.dates.match(fold(value)):
                     continue
-                approver = Finding(Candidate(value, page.number, page.quote(m.start(), end)))
+                approvers.append(Candidate(value, page.number, page.quote(m.start(), end)))
                 near = dates.after(page, span[0] if begin else end, 90)
                 if near:
-                    approved = _settle(_from_date(page, near, near.start))
-                break
-            if approver.value:
-                break
-        if approver.value:
+                    approved += _from_date(page, near, near.start)
+        if approvers:
             break
     labelled = _labelled_date(pages, dates, tuple((p,) for p in words.approved), None)
     return Reading(
@@ -787,8 +806,8 @@ def _policy(pages: list[_Page], words: Words, dates: _Dates) -> Reading:
         {
             "title": _title(pages, words.kinds["policy"].heading, words),
             "version": _version(pages, words, dates),
-            "approver": approver,
-            "approved_on": labelled if labelled != Finding() else approved,
+            "approver": _settle(approvers),
+            "approved_on": _settle(labelled or approved),
         },
     )
 
@@ -810,9 +829,10 @@ def read(
     if kind is None:
         return Reading(None)
     sample = " ".join(p.folded for p in text[:3])
-    # Spanish always writes the day first, also in a document in two languages.
-    spanish = 3 * len(re.findall(r"\b(de|la|el|que|los|del|por)\b", sample)) >= len(
-        re.findall(r"\b(the|of|and|to|in|by|for)\b", sample)
+    # Spanish always writes the day first. English does not always, so a document in both is
+    # Spanish only when most of it is; otherwise its other dates tell, or a person does.
+    spanish = len(re.findall(r"\b(de|la|el|que|los|del|por)\b", sample)) > 2 * len(
+        re.findall(r"\b(the|of|and|to|in|by|for|is|this)\b", sample)
     )
     dates = _Dates(text, words, spanish)
     own = company_key(us)

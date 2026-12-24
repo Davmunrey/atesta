@@ -16,8 +16,10 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field, ValidationError
 
 MAX_BYTES = 10 * 1024 * 1024
-WAIT_SECONDS = 45  # the task has a quarter of a processor; the reader also limits its own time
-QUEUE_SECONDS = 15
+# Together under the 30 seconds that CloudFront waits for an answer (infra/modules/web), so that a
+# person reads our message and not a gateway error. The reader also limits its own processor time.
+WAIT_SECONDS = 20
+QUEUE_SECONDS = 5
 MAX_ANSWER_BYTES = 256 * 1024
 EXTENSIONS = ("pdf", "docx")
 
@@ -52,6 +54,7 @@ class Reading(BaseModel):
     ours: bool
     pages: int
     pages_read: int
+    truncated: bool  # the end was not read
 
 
 def _error(status: int, code: str) -> HTTPException:

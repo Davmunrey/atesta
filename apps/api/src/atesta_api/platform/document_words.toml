@@ -20,7 +20,7 @@ months = [
   ["diciembre", "december", "dic", "dec"],
 ]
 # A date after one of these is the date of a law, not of the document.
-laws = '''\b(real decreto|r\.? ?d\.?|ley|reglamento|directiva|decision \(|decision de ejecucion|orden (ministerial|[a-z]{2,4}/)|boe|regulation|directive|act)(?!\w)[^.;\n]{0,60}$'''
+laws = '''\b(real decreto|r\.? ?d\.?|ley|reglamento|directiva|decision \(|decision de ejecucion|orden (ministerial|[a-z]{2,4}/)|boe|regulation|directive|act)(?!\w)[^.;\n]{0,60}\Z'''
 numbers = [
   ["un", "uno", "una", "one"], ["dos", "two"], ["tres", "three"], ["cuatro", "four"], ["cinco", "five"], ["seis", "six"],
   ["siete", "seven"], ["ocho", "eight"], ["nueve", "nine"], ["diez", "ten"], ["once", "eleven"], ["doce", "twelve"],
@@ -28,10 +28,15 @@ numbers = [
 years = '''(anos?|years?|anualidad(es)?)'''
 months_unit = '''(meses|mes|months?)'''
 
+# A period after one of these is that of a price or an offer, not the document's.
+not_period = '''\b(precios?|promocion(al)?|oferta|descuento|tarifas?|cuotas?|factura(cion)?|prueba|price|pricing|fees?|discount|promotion(al)?|offer|trial|invoices?)\b[^.;\n]{0,60}\Z'''
+
 [company]
 # Endings of a company name, as written in the document (accents and case kept).
 suffixes = '''(?:S\. ?L\. ?U\.?|S\. ?L\. ?P\.?|S\. ?A\. ?U\.?|S\. ?L\. ?L\.?|S\. ?L\.?|S\. ?A\.?|S\. ?C\. ?P\.?|S\. ?C\.?|S\. ?Coop\.?|SLU|SAU|SLP|SLL|SL|SA|SARL|SAS|S\.A\.S\.|S\.p\.A\.|S\.r\.l\.|Ltd\.?|Limited|LLC|LLP|Inc\.?|Corp\.?|Corporation|GmbH|AG|SE|PLC|plc|B\.V\.|BV|N\.V\.|Oy|AB|ApS|Lda\.?|Pty Ltd\.?)'''
 joiners = ["de", "del", "la", "las", "los", "el", "y", "e", "i", "and", "of", "for", "the", "&", "-", "+"]
+# What the company has certified, written in capitals before its name.
+lead_ins = '''^.*\b(management systems?|sistemas? de gestion|de la informacion) (of|de) '''
 # Words that open a sentence before a name and are not part of it.
 openers = ["que", "entre", "el", "la", "los", "las", "y", "e", "a", "de", "con", "por", "between", "and", "the", "to", "by", "this", "from", "entidad", "empresa", "organizacion", "organization", "company", "body", "cliente", "proveedor", "titular", "fecha", "reunidos", "partes", "operador", "vendor", "contractor", "prestador", "suministrador", "certificador", "vendedor", "seller", "comprador", "buyer", "por", "service", "supplier", "provider", "client", "customer"]
 
@@ -99,7 +104,7 @@ issuer_marks = ['''(empresa |entidad )?(certificador|auditor)a?''', '''por''', '
 issuer_verbs = '''^(,[^,.\n]{0,60},)?,? ?(hereby |por la presente )?(certifica|certifies|certify|ha evaluado|ha auditado|has (assessed|audited)|declara|atestigua|attests|confirma|confirms|hace constar)\b'''
 party_labels = ['''(otorgado|concedido|expedido|emitido) a( favor de)?''', '''(awarded|granted|issued|presented) to''', '''(service )?provider''', '''(empresa|organizacion|entidad|compania) (certificada|titular)''', '''nombre de la (empresa|organizacion|entidad)''', '''titular( del certificado)?''', '''certificate holder''', '''(certified )?(organisation|organization|company|client)''', '''organizacion''', '''razon social''', '''empresa''', '''holder''']
 # What comes just before the holder's name.
-party_leads = '''(certifica(mos)? que|certif(y|ies) that|((sistemas?|procesos|servicios)( de (gestion|informacion))?[^.]{0,120}|management system|organizacion|organization|empresa|entidad|company)( (de|of))?:?|que:?|that:?)$'''
+party_leads = '''(certifica(mos)? que|certif(y|ies) that|((sistemas?|procesos|servicios)( de (gestion|informacion))?[^.]{0,120}|management system|organizacion|organization|empresa|entidad|company)( (de|of))?:?|que:?|that:?)\Z'''
 scope_labels = ['''alcance( del certificado| de la certificacion)?''', '''(para el siguiente )?(ambito|alcance|campo) de (aplicacion|certificacion)''', '''(actividades|servicios|sistemas?|productos?) (certificad[oa]s?|incluid[oa]s?|cubiert[oa]s?)''', '''para las (siguientes )?actividades( de)?''', '''(for the following )?scope( of (certification|registration|supply|the certificate))?''', '''for the (following )?activities''', '''(services|activities|systems) (covered|included|in scope)''', '''(informe|report)[^\n]{0,160} (para|for)(?=:)''']
 starts = [
   ['''fecha de renovacion[^:\n]{0,60}''', '''ultima emision''', '''(last|current|latest) (issued?|issue date|certificate)''', '''(valid[oa]|vigente|vigencia|en vigor|validez) desde( el)?''', '''valid from''', '''effective (date|from)''', '''desde( el)?''', '''from'''],
@@ -132,7 +137,9 @@ expires = [
   ['''(vigentes?|en vigor|vigencia|validez)[^\n;]{0,60}? hasta( el)?''', '''(finalizara|terminara|finaliza|termina|vencera|vence|expirara|expira)( el( dia)?)?''', '''fin''', '''hasta cuando''', '''fecha de (fin|finalizacion|terminacion|vencimiento)''', '''hasta( el)?''', '''(subscription |service )?(end|expiry|expiration|termination) date''', '''(ends|expires|terminates)( on)?''', '''(until|through)'''],
 ]
 # "a term of three (3) years"; N is a figure or a word.
-durations = ['''\b(duracion|plazo|periodo|vigencia|prorroga inicial)\b(?![^.;]{0,40}indefinid)[^.;]{0,50}?\bN (Y|M)\b''', '''\b(term|period|duration)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(agreement|contract)\b[^.;]{0,60}?\blasts N (Y|M)\b''', '''\b(contrato|acuerdo|convenio)\b[^.;]{0,30}?\b(por|durante) N (Y|M)\b''']
+durations = ['''\b(duracion|vigencia|prorroga inicial)\b(?! (del? )?(la |el |los |las )?(garantia|confidencialidad|conservacion|preaviso|prueba|pago|formacion|sesion|incidencia|corte|parada))[^.;]{0,50}?\bN (Y|M)\b''', '''\b(plazo|periodo) (inicial|contractual|contratado|de (vigencia|duracion|contratacion))\b[^.;]{0,50}?\bN (Y|M)\b''', '''^[\W\d]*(plazo|periodo|term|duration)( ?: ?| )N (Y|M)$''', '''\b(initial|subscription|service|contract|agreement) (term|period)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(term|duration) of (this|the) (agreement|contract)\b[^.;]{0,50}?\bN (Y|M)\b''', '''\b(agreement|contract)\b[^.;]{0,100}?\b(for|lasts|has) (a |an )?((initial )?(term|period|duration) of )?N (Y|M)\b''', '''\b(contrato|acuerdo|convenio)\b[^.;]{0,60}?\b(por|durante|tendra|tiene) (un )?(plazo |periodo )?(inicial )?(de )?N (Y|M)\b''']
+# A contract with no end: nothing is calculated.
+indefinite = '''\b(duracion|vigencia|vigente|en vigor|plazo|caracter|tiempo|contrato|acuerdo)\b[^.;\n]{0,40}\bindefinid|\b(term|agreement|contract|force|effect|continues?)\b[^.;\n]{0,60}\b(indefinite(ly)?|until terminated)\b'''
 
 [terms]
 service_levels = ['''\bnivel(es)? de servicio\b''', '''\bdisponibilidad\b[^.]{0,60}\d+([.,]\d+)? ?%''', '''\bservice levels?\b''', '''\b(uptime|available|availability)\b[^.]{0,60}\d+(\.\d+)? ?%''', '''\bsla\b''', '''\btiempos? de respuesta\b''', '''\bservice credits?\b''']
@@ -147,7 +154,9 @@ exit = ['''\b(devolvera|devolucion de|suprimira|destruira|entregara)\b[^.]{0,80}
 
 [terms_not]
 # In the same sentence, before the words above: the contract says it does not have it.
-before = '''\b(no se (garantiza|incluye|contempla)|sin (garantia|ningun)|no (incluye|contempla|garantiza|regula|preve|recoge|cubre)|does not (include|guarantee|provide|cover|regulate)|shall not be required)\b[^.;]*$'''
+before = '''\b(no se (garantizan?|incluyen?|contemplan?|establecen?|pactan?|acuerdan?|preven?|regulan?|definen?|fijan?|recogen?|ofrecen?|asumen?|aplican?|han (pactado|previsto|acordado|establecido|definido))|no (existen?|hay|habra|constan?|figuran?|tiene|dispone|incluyen?|contemplan?|garantizan?|regulan?|preven?|recogen?|cubren?|ofrecen?)|sin (garantia|ningun)|(se excluyen?|excluyendo|quedan? excluid[oa]s?)|does not (include|guarantee|provide|cover|regulate|contain|offer|have)|do not (include|cover|have)|there (is|are) no|without any|(contains|includes|has|offers|provides) no|shall not be required)\b[^.;]*$'''
+# Just after them, in the same line.
+after = '''[^.;\n]{0,20}?\b(no (aplican?|procede)|no se (incluyen?|contemplan?|establecen?|pactan?|preven?)|(is|are) (not (included|provided|applicable)|excluded)|not applicable|n/a|quedan? excluid[oa]s?)(?!\w)'''
 
 [policy]
 version_labels = ['''(numero de )?version''', '''edicion''', '''(revision|rev\.)''']

@@ -15,7 +15,7 @@ const is = (value: string, page: number | null = 1, over: Partial<Candidate> = {
 const none: Finding = { value: null, options: [] };
 const reading = (kind: DocumentReading["kind"], fields: Partial<DocumentReading["fields"]>, over: Partial<DocumentReading> = {}): DocumentReading => ({
   kind, fields: { title: none, party: none, issuer: none, scope: none, starts_on: none, expires_on: none, version: none, approver: none, approved_on: none, ...fields },
-  terms: [], supplier: null, ours: false, control: null, pages: 2, pages_read: 2, sha256: "a".repeat(64), ...over,
+  terms: [], supplier: null, ours: false, control: null, pages: 2, pages_read: 2, truncated: false, sha256: "a".repeat(64), ...over,
 });
 const supplier = (id: string, name: string): SupplierSummary => ({
   id, name, service: "Correo", criticality: "critical", cloud: true, personal_data: false, data_location: "", subcontractors: "", security_contact: "",
@@ -109,6 +109,15 @@ it("refuses a file it cannot read before sending it, and shows the API's refusal
   expect(posts(requests, "/document-readings")).toHaveLength(0);
   choose();
   expect(await screen.findByText(/imagen escaneada/)).toBeTruthy();
+});
+
+it("reads the same file again after a failure, and says when the end was not read", async () => {
+  const requests = stubApi({ ...register, [`POST ${base}/document-readings`]: [[503, { detail: { code: "documents.busy" } }], [200, { ...certificate, pages: 0, pages_read: 0, truncated: true }]] });
+  renderWithProviders(<DocumentReader org={org()} purpose="supplier" />);
+  choose();
+  fireEvent.click(await screen.findByRole("button", { name: "Volver a intentarlo" }));
+  expect(await screen.findByText(/no hemos leído el final/)).toBeTruthy();
+  expect(posts(requests, "/document-readings")).toHaveLength(2);
 });
 
 const policy = reading("policy", { title: is("Política de seguridad"), version: is("2.1"), approver: is("Ana Ejemplo"), approved_on: is("2026-05-04") });
