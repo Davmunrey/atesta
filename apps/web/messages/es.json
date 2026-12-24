@@ -838,6 +838,7 @@
       "membership_removed": "Quitó a un miembro",
       "framework_scope_recorded": "Definió el alcance",
       "requirement_assessed": "Evaluó una medida",
+      "framework_goal_set": "Fijó el seguimiento o la fecha de auditoría de un marco",
       "requirement_assigned": "Asignó un responsable",
       "framework_assessment_reviewed": "Registró la revisión del responsable de seguridad",
       "framework_applicability_exported": "Exportó la declaración de aplicabilidad",
@@ -1012,6 +1013,12 @@
     }
   },
   "cockpit": {
+    "choice": {
+      "title": "Marcos que sigues",
+      "unfollowed": "{count, plural, one {# marco que no sigues} other {# marcos que no sigues}}",
+      "help": "Los que quites dejan el inicio y las tareas. No se borra nada de lo registrado y puedes volver a seguirlos cuando quieras.",
+      "count": "{count, plural, one {Sigues # marco} other {Sigues # marcos}} de {total}."
+    },
     "now": "Ahora",
     "calm": "Nada urgente. Siguiente paso:",
     "severity": {

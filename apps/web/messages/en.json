@@ -838,6 +838,7 @@
       "membership_removed": "Removed a member",
       "framework_scope_recorded": "Defined the scope",
       "requirement_assessed": "Assessed a measure",
+      "framework_goal_set": "Set whether a framework is followed or its audit date",
       "requirement_assigned": "Assigned an owner",
       "framework_assessment_reviewed": "Recorded the security officer review",
       "framework_applicability_exported": "Exported the statement of applicability",
@@ -1012,6 +1013,12 @@
     }
   },
   "cockpit": {
+    "choice": {
+      "title": "Frameworks you follow",
+      "unfollowed": "{count, plural, one {# framework you do not follow} other {# frameworks you do not follow}}",
+      "help": "The ones you untick leave the home and the tasks. Nothing recorded is deleted, and you can follow them again at any time.",
+      "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}."
+    },
     "now": "Now",
     "calm": "Nothing urgent. Next step:",
     "severity": {

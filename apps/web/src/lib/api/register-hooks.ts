@@ -165,13 +165,25 @@ export function isMyWorkOverdue(item: MyWorkItem, today: string): boolean {
   return Boolean(item.due_on && item.due_on < today && !done);
 }
 
-export type Readiness = components["schemas"]["FrameworkReadiness"];
+type OrganizationReadiness = components["schemas"]["OrganizationReadiness"];
+/** The counts everywhere; whether it is followed, its audit date and its groups on the home. */
+export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups">>;
 
 /** Self-assessment counts per framework for the dashboard cockpit (readiness-cockpit spec). */
 export function useReadiness(orgId: string) {
   return useQuery({
     queryKey: ["readiness", orgId], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/readiness", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+/** Whether the organization follows a framework, and when its audit is (home-goals spec). */
+export function useSetGoal(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
+      unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["readiness", orgId] }), client.invalidateQueries({ queryKey: ["my-work", orgId] })]),
   });
 }
 

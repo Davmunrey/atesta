@@ -18,6 +18,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
+from atesta_api.modules.compliance.goals import goals
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
     FrameworkScope,
@@ -49,11 +50,32 @@ class FrameworkReadiness(BaseModel):
     last_assessed_at: datetime | None
 
 
+class GroupReadiness(BaseModel):
+    """One of the pack's own groups; `open` is what is neither implemented nor not applicable."""
+
+    prefix: str
+    title_es: str
+    title_en: str | None
+    total: int
+    assessed: int
+    open: int
+
+
+class OrganizationReadiness(FrameworkReadiness):
+    followed: bool  # false: the organization chose not to follow it (home-goals spec)
+    audit_on: date | None
+    groups: list[GroupReadiness]  # the source's order; empty when the pack names none
+
+
 @dataclass(frozen=True, slots=True)
 class _Assessed:
     applicability: str
     implementation: str
     recorded_at: datetime
+
+    @property
+    def done(self) -> bool:
+        return self.applicability == "not_applicable" or self.implementation == "implemented"
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,27 +87,60 @@ class _Assigned:
 @router.get("/readiness")
 def readiness(
     member: Annotated[Member, Depends(require_member)], session: DbSession
-) -> list[FrameworkReadiness]:
+) -> list[OrganizationReadiness]:
     return organization_readiness(session, member.organization_id)
 
 
 def organization_readiness(
     session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape] | None = None
-) -> list[FrameworkReadiness]:
+) -> list[OrganizationReadiness]:
     """Every active framework's counts for one organization. The portfolio passes `shapes`, read
     once for all its organizations."""
     if shapes is None:
         shapes = framework_shapes(session, active_frameworks(session))
-    return framework_counts(session, org, shapes, datetime.now().astimezone().date())
+    assessed = _latest_assessments(session, org, [s.key for s in shapes])
+    counts = framework_counts(
+        session, org, shapes, datetime.now().astimezone().date(), assessed=assessed
+    )
+    goal = goals(session, org)
+    return [
+        OrganizationReadiness(
+            **found.model_dump(),
+            followed=current.followed if (current := goal.get(shape.key)) else True,
+            audit_on=current.audit_on if current else None,
+            groups=_group_counts(shape, assessed[shape.key]),
+        )
+        for shape, found in zip(shapes, counts, strict=True)
+    ]
+
+
+def _group_counts(shape: FrameworkShape, assessed: dict[str, _Assessed]) -> list[GroupReadiness]:
+    return [
+        GroupReadiness(
+            prefix=group.prefix,
+            title_es=group.title_es,
+            title_en=group.title_en,
+            total=len(group.codes),
+            assessed=len(group.codes & assessed.keys()),
+            open=sum(1 for c in group.codes if not (c in assessed and assessed[c].done)),
+        )
+        for group in shape.groups
+    ]
 
 
 def framework_counts(
-    session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape], today: date
+    session: Session,
+    org: uuid.UUID,
+    shapes: Sequence[FrameworkShape],
+    today: date,
+    *,
+    assessed: dict[str, dict[str, _Assessed]] | None = None,
 ) -> list[FrameworkReadiness]:
     """Counts of the given frameworks, in their order. The number of queries does not depend on
-    how many there are (volume-performance spec)."""
+    how many there are (volume-performance spec). `assessed` saves reading the assessments again."""
     keys = [s.key for s in shapes]
-    assessed = _latest_assessments(session, org, keys)
+    if assessed is None:
+        assessed = _latest_assessments(session, org, keys)
     assigned = _latest_assignments(session, org, keys)
     reviewed = _latest_reviews(session, org, keys)
     scoped = set(
@@ -181,11 +236,7 @@ def _counts(
         "not_applicable" if a.applicability == "not_applicable" else a.implementation
         for a in assessed.values()
     )
-    done = {
-        c
-        for c, a in assessed.items()
-        if a.applicability == "not_applicable" or a.implementation == "implemented"
-    }
+    done = {c for c, a in assessed.items() if a.done}
     open_codes = shape.codes - done
     owners = Counter(
         owner

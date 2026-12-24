@@ -863,6 +863,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Goal */
+        post: operations["set_goal_api_v1_orgs__org_id__frameworks__framework_key__goal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/incidents.xml": {
         parameters: {
             query?: never;
@@ -3257,6 +3274,16 @@ export interface components {
         };
         /** @enum {string} */
         GapState: "not_assessed" | "not_implemented" | "partially_implemented";
+        /** GoalIn */
+        GoalIn: {
+            /** Audit On */
+            audit_on?: string | null;
+            /**
+             * Followed
+             * @default true
+             */
+            followed: boolean;
+        };
         /**
          * GoogleSubjectIn
          * @description The super admin Atesta reads as; the primary domain only when it differs (issue 398).
@@ -3289,6 +3316,24 @@ export interface components {
             title: string;
             /** Title En */
             title_en?: string | null;
+        };
+        /**
+         * GroupReadiness
+         * @description One of the pack's own groups; `open` is what is neither implemented nor not applicable.
+         */
+        GroupReadiness: {
+            /** Assessed */
+            assessed: number;
+            /** Open */
+            open: number;
+            /** Prefix */
+            prefix: string;
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string;
+            /** Total */
+            total: number;
         };
         /** GroupTitle */
         GroupTitle: {
@@ -3947,6 +3992,47 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /** OrganizationReadiness */
+        OrganizationReadiness: {
+            /** Assessed */
+            assessed: number;
+            /** Audit On */
+            audit_on: string | null;
+            /** Followed */
+            followed: boolean;
+            /** Groups */
+            groups: components["schemas"]["GroupReadiness"][];
+            /** Has Axes */
+            has_axes: boolean;
+            /** Implemented */
+            implemented: number;
+            /** Key */
+            key: string;
+            /** Last Assessed At */
+            last_assessed_at: string | null;
+            /** Name */
+            name: string;
+            /** Not Applicable */
+            not_applicable: number;
+            /** Not Implemented */
+            not_implemented: number;
+            /** Open By Owner */
+            open_by_owner: {
+                [key: string]: number;
+            };
+            /** Overdue */
+            overdue: number;
+            /** Partial */
+            partial: number;
+            /** Review On */
+            review_on: string | null;
+            /** Scope Defined */
+            scope_defined: boolean;
+            /** Total */
+            total: number;
+            /** Unowned Open */
+            unowned_open: number;
         };
         /** @enum {string} */
         Outcome: "acceptable" | "with_measures" | "not_acceptable";
@@ -7114,6 +7200,42 @@ export interface operations {
             };
         };
     };
+    set_goal_api_v1_orgs__org_id__frameworks__framework_key__goal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoalIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_incidents_api_v1_orgs__org_id__frameworks__framework_key__incidents_xml_get: {
         parameters: {
             query: {
@@ -8254,7 +8376,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FrameworkReadiness"][];
+                    "application/json": components["schemas"]["OrganizationReadiness"][];
                 };
             };
             /** @description Validation Error */

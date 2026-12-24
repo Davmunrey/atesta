@@ -21,17 +21,20 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   const query = useOverview(orgId);
   const readinessQuery = useReadiness(orgId);
   const membership: Membership = org ?? { organization_id: orgId, organization_name: "", role: "member", access_expires_on: null, closure_erase_after: null };
-  const readiness = readinessQuery.data ?? [];
+  // What the organization does not follow leaves the home and its tasks (home-goals spec).
+  const readiness = (readinessQuery.data ?? []).filter((r) => r.followed !== false);
+  const hidden = new Set((readinessQuery.data ?? []).filter((r) => r.followed === false).map((r) => r.key));
   const tasks = useAttention(membership, readiness);
   const header = (actions?: React.ReactNode) => org ? <PageHeader title={org.organization_name} actions={actions} /> : null;
   if (query.isPending) return <>{header()}<div className="dashboard-loading" role="status" aria-busy="true">
     <p>{t("loading")}</p><div className="dashboard-skeleton" aria-hidden="true" /><div className="dashboard-skeleton" aria-hidden="true" />
   </div></>;
   if (query.isError) return <>{header()}<LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
+  const frameworks = query.data.frameworks.filter((f) => !hidden.has(f.key));
   const underway = readiness.some(started);
   const refresh = query.data.frameworks.some((f) => f.snapshot) || query.data.scans.length > 0
     ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("refreshing") : t("refresh")}</button> : null;
-  const start = underway ? null : <FirstSteps orgId={orgId} frameworks={query.data.frameworks} readiness={readiness} />;
+  const start = underway ? null : <FirstSteps orgId={orgId} frameworks={frameworks} readiness={readiness} />;
   return <div className="dashboard panel-grid">
     {header(refresh)}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
@@ -40,7 +43,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
         {underway || tasks.length > 0 ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
         {org ? <GettingStarted org={org} readiness={readiness} fallback={start} /> : start}
       </div>
-      <FrameworkLines frameworks={query.data.frameworks} readiness={readiness} orgId={orgId} />
+      <FrameworkLines frameworks={frameworks} readiness={readiness} orgId={orgId} />
       {underway ? <RecordsGlance org={membership} /> : null}
     </div>
     {query.data.development ? <p className="dashboard-environment">{t("development")}</p> : null}
