@@ -41,6 +41,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const register = registerQuery.data && registerQuery.data.items.length > 0 ? registerQuery.data : null;
   const canEdit = canReviewControls(role);
   const crumbs = [{ label: orgName || t("back"), href: orgHome(orgId) }, { label: c("frameworks"), href: orgFrameworks(orgId) }];
+  const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} /> : null;
   return <section className="framework-page">
     {query.data ? null : <PageHeader crumbs={crumbs} title={c("frameworks")} />}
     {query.isPending ? <Loading label={t("loading")} />
@@ -55,19 +56,19 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           <p><time dateTime={query.data.snapshot.computed_at}>{format.dateTime(new Date(query.data.snapshot.computed_at), { dateStyle: "medium", timeStyle: "short" })}</time> · {dashboard("version", { version: query.data.snapshot.framework_version })} · {dashboard("organizationScope")}</p>
         </div> : register ? null : <p className="framework-notice">{t("unassessed")}</p>}
         {query.data.snapshot && !query.data.catalog_matches_snapshot ? <p className="framework-notice">{t("catalogChanged")}</p> : null}
-        {register ? <>
-          <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} />
-          <div className="insights-grid">
-            <ProgressInsights orgId={orgId} frameworkKey={frameworkKey} register={register} />
-            <OwnerInsights orgId={orgId} register={register} showPeople={isContributor(role)} />
-          </div>
-        </> : null}
+        {register ? <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} /> : null}
+        {/* The register is the work, so it follows the steps; figures and sources come after it (console-redesign spec). */}
+        {register ? requirements : null}
+        {register ? <div className="insights-grid">
+          <ProgressInsights orgId={orgId} frameworkKey={frameworkKey} register={register} />
+          <OwnerInsights orgId={orgId} register={register} showPeople={isContributor(role)} />
+        </div> : null}
         {query.data.catalog_context ? register
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
-        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId }} />
+        {register ? null : requirements}
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />

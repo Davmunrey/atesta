@@ -533,7 +533,6 @@
     "loading": "Cargando resultados",
     "retry": "Reintentar",
     "development": "Entorno de desarrollo",
-    "recordedResults": "Resultados registrados",
     "refreshing": "Actualizando…",
     "refresh": "Actualizar resultados",
     "assessmentNote": "Atesta organiza resultados y evidencias para preparar auditorías. No certifica cumplimiento.",
@@ -984,10 +983,24 @@
     "allMyWork": "Ver todo en Mi trabajo",
     "frameworks": "Marcos",
     "allFrameworks": "Ver todos los marcos",
-    "line": "<key>{assessed}</key> de {total, plural, one {# medida evaluada} other {# medidas evaluadas}} · {implemented, plural, one {# implantada} other {# implantadas}}",
+    "line": "{assessed} de {total, plural, one {# medida evaluada} other {# medidas evaluadas}} · {implemented, plural, one {# implantada} other {# implantadas}}",
     "lineScore": "Último análisis: {score}",
     "lineUnscored": "Último análisis sin puntuación",
-    "lineNotStarted": "Sin evaluar"
+    "lead": "<key>{assessed}</key> <rest>de {total, plural, one {# medida evaluada} other {# medidas evaluadas}}</rest>",
+    "legend": {
+      "implemented": "Implantadas",
+      "partial": "En parte",
+      "not_implemented": "Sin implantar",
+      "not_applicable": "No aplican",
+      "unassessed": "Sin evaluar"
+    },
+    "leadStep": {
+      "scope": "Definir el alcance",
+      "assess": "Evaluar {count, plural, one {la medida pendiente} other {las # medidas pendientes}}",
+      "review": "Registrar la revisión",
+      "export": "Exportar la declaración"
+    },
+    "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}"
   },
   "console": {
     "skip": "Saltar al contenido",
@@ -1451,7 +1464,8 @@
         "help": "El responsable de seguridad revisa; la dirección lee el resumen y firma."
       }
     },
-    "line": "{done} de {total, plural, other {#}}"
+    "line": "{done} de {total, plural, other {#}}",
+    "begin": "Empezar"
   },
   "report": {
     "title": "Informe mensual",

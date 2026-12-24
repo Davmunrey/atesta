@@ -59,7 +59,7 @@ export function InvitationsView({ org }: { org: Membership }) {
           <input id={`${id}-until`} name="access_expires_on" type="date" required min={range.min} max={range.max}
             aria-describedby={`${id}-until-help`} className="rounded-md border border-border bg-bg px-3 py-2" />
         </span> : null}
-        <button type="submit" disabled={create.isPending} className="rounded-md bg-accent px-4 py-2 font-medium text-accent-fg">
+        <button type="submit" disabled={create.isPending} className="rounded-md bg-primary px-4 py-2 font-medium text-primary-fg">
           {t("invitations.invite")}
         </button>
       </form>
@@ -123,7 +123,7 @@ function CreatedLink({ email, link }: { email: string; link: string }) {
       <button
         type="button"
         onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
-        className="self-start rounded-md bg-accent px-3 py-1 text-accent-fg"
+        className="self-start rounded-md bg-primary px-3 py-1 text-primary-fg"
       >
         {t("copy")}
       </button>

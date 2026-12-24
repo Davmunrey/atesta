@@ -6,11 +6,12 @@
  * stylesheet in an app defines these classes on their own (ui-package.test.ts).
  */
 @layer components {
-  /* Buttons (DESIGN.md, buttons): the default action on paper, the primary on the highlighter. */
+  /* Buttons (DESIGN.md, buttons): the default action bordered, the primary filled (ink in the console, the highlighter on public pages). */
   .dashboard-button { flex-shrink: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.5rem 0.875rem; font-size: 0.875rem; font-weight: 500; background: var(--color-bg); }
   .dashboard-button:hover { background: var(--color-surface); }
-  .button-primary { min-height: 2.75rem; border-radius: var(--radius-md, 0.375rem); background: var(--color-accent); color: var(--color-accent-fg); padding: 0.5rem 1rem; font-weight: 500; }
-  .button-primary:hover { text-decoration: underline; }
+  .button-primary { min-height: 2.75rem; border-radius: var(--radius-md, 0.375rem); background: var(--color-primary); color: var(--color-primary-fg); padding: 0.5rem 1rem; font-weight: 500; }
+  .button-primary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  a:is(.button-primary, .dashboard-button) { display: inline-flex; align-items: center; justify-content: center; }
   .button-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   /* Destructive actions (DESIGN.md, buttons): the danger pair, same size and radius as the primary. */
   .button-danger { min-height: 2.75rem; border-radius: var(--radius-md, 0.375rem); background: var(--color-danger); color: var(--color-danger-fg); padding: 0.5rem 1rem; font-weight: 500; }
@@ -25,25 +26,28 @@
   .page-title { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; max-width: 26ch; }
   .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.375rem; font-size: 0.8125rem; color: var(--color-muted); }
   .breadcrumbs li + li::before { content: "/"; margin-right: 0.375rem; color: var(--color-border); }
-  .breadcrumbs a { color: var(--color-link); text-decoration: underline; text-underline-offset: 0.2em; }
+  .breadcrumbs a { color: var(--color-muted); text-underline-offset: 0.2em; }
+  .breadcrumbs a:hover { color: var(--color-fg); text-decoration: underline; }
+  /* On a phone the trail stops at the parent: the title right below names the page. */
+  @media (max-width: 40rem) { .breadcrumbs li:last-child:not(:first-child) { display: none; } }
   .page-header { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
   .page-header-row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
   .page-header-text { display: grid; gap: 0.375rem; min-width: 0; max-width: 72ch; }
-  .page-header .page-title { font-size: 2rem; margin: 0; }
-  /* The highlighter tab under every console page title, as on the landing's section dividers. */
-  .page-header .page-title::after { content: ""; display: block; width: 3rem; height: 4px; margin-top: 0.625rem; background: var(--color-accent); }
-  .page-description { max-width: 72ch; color: var(--color-muted); }
+  /* Signed-in titles are interface text: the sans, a fixed size, no ornament (console-redesign spec). */
+  .page-header .page-title { max-width: 40ch; margin: 0; font-family: var(--font-sans); font-size: 1.625rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+  .page-description { max-width: 72ch; color: var(--color-muted); font-size: 0.9375rem; }
   .page-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-  /* Panels (Panel): lighter paper on the page, a subtle border, a header. Never nested. */
-  .panel { min-width: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-panel); }
-  .panel-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-border-subtle); }
-  .panel-title { font-size: 1.0625rem; font-weight: 600; }
+  /* Panels (Panel): white on the grey page, a subtle border, a header. Never nested. */
+  .panel { min-width: 0; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); }
+  .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.875rem 1.25rem; border-bottom: 1px solid var(--color-border-subtle); }
+  .panel-title { font-size: 1rem; font-weight: 600; }
   .panel-description { margin-top: 0.125rem; font-size: 0.8125rem; color: var(--color-muted); }
   .panel-body { padding: 1rem 1.25rem 1.25rem; min-width: 0; }
   .panel-actions { display: flex; gap: 0.5rem; }
   /* Prose panels (settings): paragraphs, forms and actions keep a steady gap. */
   .panel-flow .panel-body > * + * { margin-top: 0.75rem; }
+  .panel-grid > .page-header { margin-bottom: 0; }
   .panel-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   @media (min-width: 75rem) {
     .panel-grid-main { grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); align-items: start; }
@@ -51,24 +55,30 @@
   }
 
   /* Status badges (Badge, ClockBadge): icon plus text, never colour alone. */
-  .badge { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
+  .badge { justify-self: start; display: inline-flex; align-items: center; gap: 0.3125rem; padding: 0.125rem 0.5rem 0.125rem 0.375rem; border-radius: 999px; background: var(--color-neutral-soft); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+  td > .badge { vertical-align: middle; }
   .badge svg { width: 1rem; height: 1rem; }
-  .badge[data-severity="overdue"] { color: var(--color-danger); }
+  .badge[data-severity="overdue"] { color: var(--color-danger); background: var(--color-danger-soft); }
   /* A running legal clock (console-unification spec): danger colour, clock icon, its countdown. */
-  .badge[data-severity="clock"] { color: var(--color-danger); font-weight: 600; }
-  .badge[data-severity="missing"] { color: var(--color-warning); }
+  .badge[data-severity="clock"] { color: var(--color-danger); background: var(--color-danger-soft); font-weight: 600; }
+  .badge[data-severity="missing"] { color: var(--color-warning); background: var(--color-warning-soft); }
   .badge[data-severity="pending"] { color: var(--color-muted); }
-  .badge[data-severity="done"] { color: var(--color-success); }
+  .badge[data-severity="done"] { color: var(--color-success); background: var(--color-success-soft); }
 
   /* Data tables: a region that scrolls sideways on its own; in panels, a header row on the
      surface, ruled rows, hover. */
   .table-region { position: relative; overflow-x: auto; padding: 0.25rem; } /* clips sr-only text too */
   .table-region table { min-width: 34rem; }
-  .table-region th, .table-region td { padding-block: 1rem; }
+  .table-region th, .table-region td { padding-block: 0.75rem; }
   .table-region td:first-child { overflow-wrap: anywhere; max-width: 24rem; }
   .panel table thead th { background: var(--color-surface); font-size: 0.8125rem; font-weight: 500; color: var(--color-muted); }
   .panel table tbody tr:hover { background: var(--color-surface); }
   .panel .table-region { padding: 0; }
+  .panel .table-region :is(th, td) { padding-inline: 0.75rem; }
+  .panel .table-region thead th { padding-block: 0.5rem; }
+  .panel .table-region thead th:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .panel .table-region thead th:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .panel .table-region tbody tr + tr { border-top: 1px solid var(--color-border-subtle); }
 
   /* The app shell (AppShell, console-shell spec): an ink top bar, grouped side navigation, the page.
      Focus switches to the highlighter on the bar so it shows on ink. */
@@ -121,12 +131,16 @@
 
   /* Page: content and notices (the header and breadcrumbs are in packages/ui). */
   .console-main { min-width: 0; display: flex; flex-direction: column; }
-  .console-page { flex: 1; width: 100%; max-width: 90rem; margin-inline: auto; padding: 1.5rem 2rem 4rem; }
+  .console-page { flex: 1; width: 100%; max-width: 82rem; margin-inline: auto; padding: 1.5rem 2rem 4rem; }
   @media (max-width: 40rem) { .console-page { padding: 1rem 1rem 3rem; } }
   /* Placeholders from the muted token: 7.0:1 light, 9.3:1 dark on the field's bg (contrast test, muted on bg). */
   .console-page :is(input, textarea)::placeholder { color: var(--color-muted); opacity: 1; }
   .console-main > footer { background: var(--color-page); }
-  .notices { display: grid; gap: 0.5rem; max-width: 90rem; width: 100%; margin-inline: auto; padding: 1rem 2rem 0; }
+  .notices { display: grid; gap: 0.5rem; max-width: 82rem; width: 100%; margin-inline: auto; padding: 0.875rem 2rem 0; }
+  /* What only informs (a trial's end, an auditor's access) is one quiet line; what blocks keeps its box. */
+  .notices .notice:not([data-severity]) { padding: 0; border: 0; background: none; color: var(--color-muted); font-size: 0.8125rem; }
+  @media (max-width: 40rem) { .notices { padding: 0.75rem 1rem 0; } }
+  .notice:not([data-severity]) > svg { width: 1rem; height: 1rem; }
   .notice { display: flex; align-items: center; gap: 0.625rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.875rem; }
   .notice[data-severity="overdue"] { color: var(--color-danger); border-color: var(--color-danger); }
   /* Account menu (AccountMenu, workspace-ux spec) and the skip link. */
@@ -184,12 +198,19 @@
   .topbar-locale button { min-width: 2.25rem; min-height: 2.25rem; border-radius: var(--radius-sm); color: var(--color-topbar-muted); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
   .topbar-locale button:hover { background: var(--color-topbar-field); color: var(--color-topbar-fg); }
   .topbar-locale button[aria-pressed="true"] { color: var(--color-topbar-fg); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-  @media (max-width: 40rem) { .topbar-locale button { min-width: 2rem; } }
+  /* On a phone the bar keeps its room for the search; the language switch waits in the account menu. */
+  .account-locale { display: none; margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--color-border-subtle); }
+  @media (max-width: 40rem) { .topbar:has(.account-locale) .topbar-locale { display: none; } .account-locale { display: block; } }
 }
 
 /* Loading, error and empty states (Loading, LoadError, Empty; ui-polish spec): one look on every page. */
 .state-loading, .state-empty { color: var(--color-muted); }
 .state-error { display: grid; gap: 0.75rem; justify-items: start; }
+
+/* A row's name is its link: ink and weight carry it, the underline comes on hover. Unlayered, so it
+   wins over the link utilities. */
+.panel :is(.table-region tbody :is(th, td):first-child, .row-name) a { color: var(--color-fg); font-weight: 500; text-decoration: none; }
+.panel :is(.table-region tbody :is(th, td):first-child, .row-name) a:hover { text-decoration: underline; }
 
 /* Data tables, any width: the row a page returned to (aria-current) is marked, and a row's detail
    row (a full-width `row-detail` holding a disclosure) belongs to the row above it. */
@@ -201,6 +222,8 @@ tr.row-detail > td { padding-top: 0; }
    row, each cell named by its data-label; the hidden header row is not read twice. */
 .table-region { container-type: inline-size; }
 @container (width < 36rem) {
+  .panel .table-region :is(th, td) { padding-inline: 0; }
+  .table-region tbody th { display: block; }
   .table-region table { display: block; min-width: 0; }
   .table-region thead { display: none; }
   .table-region tbody, .table-region tr { display: block; }
@@ -233,6 +256,13 @@ tr.row-detail > td { padding-top: 0; }
 
 /* Links that stand alone as actions (not inside running text) are full-height targets. */
 .action-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* Density (console-redesign spec): with a mouse, console controls are 2.375rem tall; touch keeps 44px. */
+@media (min-width: 40.01rem) and (pointer: fine) {
+  .console-page :is(button, select, input:not([type="checkbox"], [type="radio"]), .button-primary, .dashboard-button, .button-danger, .action-link) { min-height: 2.375rem; }
+  .console-page :is(.button-primary, .button-danger) { font-size: 0.875rem; }
+  .console-page .panel-header .action-link { min-height: 1.5rem; }
+}
+
 /* A checkbox beside its label; a hint below them. */
 .checkbox-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .checkbox-row > .text-sm { flex-basis: 100%; }

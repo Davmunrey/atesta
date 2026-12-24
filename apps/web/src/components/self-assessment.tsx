@@ -24,7 +24,8 @@ export function SelfAssessmentPanel({ register, ...ctx }: Ctx & { register: Regi
   const progress = registerProgress(register.items);
   return <section aria-labelledby="self-assessment-heading" className="self-assessment">
     <h2 id="self-assessment-heading">{t("title")}</h2>
-    <p className="text-muted">{t("intro")}</p>
+    {/* The explanation is for the first visit; once there is a scope, the steps speak for themselves. */}
+    {register.scope ? null : <p className="text-muted">{t("intro")}</p>}
     <ol className="assessment-steps">
       <li data-done={register.scope ? "true" : "false"}><ScopeStep register={register} {...ctx} /></li>
       <li data-done={progress.assessed === progress.total && progress.total > 0 ? "true" : "false"}>

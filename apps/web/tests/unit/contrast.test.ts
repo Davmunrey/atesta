@@ -27,6 +27,7 @@ function ratio(a: string, b: string): number {
 const TEXT: [string, string][] = [
   ["fg", "bg"], ["fg", "surface"], ["muted", "bg"], ["muted", "surface"], ["link", "bg"],
   ["accent-fg", "accent"], ["danger", "bg"], ["danger-fg", "danger"],
+  ["primary-fg", "primary"],
   ["success", "bg"], ["success", "surface"], ["warning", "bg"], ["warning", "surface"], ["danger", "surface"],
 ];
 const NON_TEXT: [string, string][] = [["focus", "bg"], ["focus", "surface"], ["border", "bg"]];
@@ -45,7 +46,9 @@ describe.each([["light", light], ["dark", dark], ["public", publicLight]])("%s t
 // hover, inline forms) stays distinct from the panel in both themes.
 describe.each([["light", light], ["dark", dark]])("%s console", (_, block) => {
   const colors = palette(block);
-  it.each([["fg", "panel"], ["muted", "panel"], ["link", "panel"], ["success", "panel"], ["warning", "panel"], ["danger", "panel"], ["link", "surface"]])(
+  it.each([["fg", "panel"], ["muted", "panel"], ["link", "panel"], ["success", "panel"], ["warning", "panel"], ["danger", "panel"], ["link", "surface"],
+    // Badges set each state colour on its own tint (console-redesign spec).
+    ["danger", "danger-soft"], ["success", "success-soft"], ["warning", "warning-soft"], ["muted", "neutral-soft"], ["muted", "page"]])(
     "%s on %s is at least 4.5:1",
     (fg, bg) => expect(ratio(colors.get(fg)!, colors.get(bg)!)).toBeGreaterThanOrEqual(4.5),
   );

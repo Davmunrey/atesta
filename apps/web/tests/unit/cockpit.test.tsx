@@ -31,11 +31,12 @@ it("walks the self-assessment one step at a time", () => {
   expect(nextStep(r({ has_axes: false, assessed: 10, review_on: "2026-11-20" }))).toEqual({ kind: "export", count: 0 });
 });
 
-it("states progress once, on the framework line, and lists only what truly needs attention", async () => {
+it("states progress once, on the lead framework, and lists only what truly needs attention", async () => {
   stubApi(routes([r({ scope_defined: true, assessed: 6, implemented: 4, partial: 1, not_implemented: 1, overdue: 2, unowned_open: 3 })]));
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const line = within(await screen.findByRole("region", { name: "Marcos" })).getByRole("link", { name: "Synthetic Alpha" }).closest("li")!;
-  expect(line.textContent).toBe("Synthetic Alpha6 de 10 medidas evaluadas · 4 implantadas");
+  const line = within(await screen.findByRole("region", { name: "Marcos" })).getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")!;
+  expect(line.querySelector(".lead-figure")!.textContent).toBe("6 de 10 medidas evaluadas");
+  expect(document.querySelectorAll(".key-figure")).toHaveLength(1);
   const now = within(screen.getByRole("region", { name: "Ahora" }));
   const items = now.getAllByRole("listitem").map((li) => li.textContent);
   expect(items).toEqual([

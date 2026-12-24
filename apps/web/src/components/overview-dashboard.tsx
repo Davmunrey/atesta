@@ -13,7 +13,8 @@ import { AttentionList, started, useAttention } from "./readiness";
 
 /**
  * The organization's home is a task list (console-unification spec, owner decision 2026-11-24):
- * what needs someone now comes first, then one line per framework, then the records.
+ * what needs someone now comes first, with where the lead framework stands beside it, then the
+ * records (console-redesign spec). On a phone the same order runs down one column.
  */
 export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Membership }) {
   const t = useTranslations("dashboard");
@@ -30,14 +31,18 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   const underway = readiness.some(started);
   const refresh = query.data.frameworks.some((f) => f.snapshot) || query.data.scans.length > 0
     ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("refreshing") : t("refresh")}</button> : null;
+  const start = underway ? null : <FirstSteps orgId={orgId} frameworks={query.data.frameworks} readiness={readiness} />;
   return <div className="dashboard panel-grid">
     {header(refresh)}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
-    <p className="dashboard-environment">{query.data.development ? t("development") : t("recordedResults")}</p>
-    {underway || tasks.length > 0 ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
-    {underway ? null : <FirstSteps orgId={orgId} frameworks={query.data.frameworks} />}
-    {org ? <GettingStarted org={org} readiness={readiness} /> : null}
-    <FrameworkLines frameworks={query.data.frameworks} readiness={readiness} orgId={orgId} />
-    {underway ? <RecordsGlance org={membership} /> : null}
+    <div className="home-grid">
+      <div className="home-main">
+        {underway || tasks.length > 0 ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
+        {org ? <GettingStarted org={org} readiness={readiness} fallback={start} /> : start}
+      </div>
+      <FrameworkLines frameworks={query.data.frameworks} readiness={readiness} orgId={orgId} />
+      {underway ? <RecordsGlance org={membership} /> : null}
+    </div>
+    {query.data.development ? <p className="dashboard-environment">{t("development")}</p> : null}
   </div>;
 }
