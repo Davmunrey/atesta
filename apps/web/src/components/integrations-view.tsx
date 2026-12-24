@@ -11,11 +11,13 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { SecretOnce } from "./secret-once";
+import { WebhooksPanel } from "./webhooks-panel";
 
 const EXPIRIES = [30, 90, 180, 365] as const;
 
 /** Integrations (evidence-ingestion-api, api-keys-v2 specs): scoped keys for tools and agents,
- *  and the agents that sign in (mcp-oauth). */
+ *  the agents that sign in (mcp-oauth) and the addresses told of changes (api-integrators). */
 export function IntegrationsView({ org }: { org: Membership }) {
   const t = useTranslations("integrations");
   const list = useApiTokens(org.organization_id);
@@ -35,6 +37,7 @@ export function IntegrationsView({ org }: { org: Membership }) {
     <CreateToken orgId={org.organization_id} />
     <AuthorizeAgent orgId={org.organization_id} />
     <Templates />
+    <WebhooksPanel orgId={org.organization_id} />
   </div>;
 }
 
@@ -78,9 +81,8 @@ function Usage({ token, orgId }: { token: ApiToken; orgId: string }) {
 function CreateToken({ orgId }: { orgId: string }) {
   const t = useTranslations("integrations");
   const create = useCreateApiToken(orgId);
-  const ids = { name: useId(), token: useId(), example: useId() };
+  const ids = { name: useId(), example: useId() };
   const [token, setToken] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const access = useAccess();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,15 +90,7 @@ function CreateToken({ orgId }: { orgId: string }) {
     const chosen = access.read(form);
     if (!chosen) return;
     create.mutate({ name: String(new FormData(form).get("name") ?? ""), ...chosen },
-      { onSuccess: (created) => { form.reset(); access.clear(); setCopied(false); setToken(created.token); } });
-  }
-  async function copy(value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-    } catch {
-      setCopied(false); // the field stays selectable for a manual copy
-    }
+      { onSuccess: (created) => { form.reset(); access.clear(); setToken(created.token); } });
   }
   return <Panel title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
@@ -105,16 +99,10 @@ function CreateToken({ orgId }: { orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-    {token ? <div className="notice link-once" role="status">
-      <p><strong>{t("tokenTitle")}</strong> · {t("tokenHelp")}</p>
-      <span className="link-once-row">
-        <label htmlFor={ids.token} className="sr-only">{t("tokenLabel")}</label>
-        <input id={ids.token} readOnly value={token} onFocus={(e) => e.currentTarget.select()} />
-        <button type="button" className="dashboard-button" onClick={() => void copy(token)}>{copied ? t("copied") : t("copy")}</button>
-      </span>
+    {token ? <SecretOnce key={token} value={token} title={t("tokenTitle")} help={t("tokenHelp")} label={t("tokenLabel")} copy={t("copy")} copied={t("copied")}>
       <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
       <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
-    </div> : null}
+    </SecretOnce> : null}
   </Panel>;
 }
 

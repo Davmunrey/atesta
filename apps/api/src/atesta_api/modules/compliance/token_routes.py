@@ -1,8 +1,10 @@
-"""What an API key may read and record (api-keys-v2 spec #341; mcp-server spec #333).
+"""What an API key may read and record (api-keys-v2 spec #341; mcp-server spec #333;
+api-integrators spec #579).
 
-Reads: the compliance state and incidents. Writes (routines:write): incidents and their updates,
-training campaigns and access reviews; deciding or closing a review stays with a person. The
-author of a write is the admin who owns the key, and its audit event names the key.
+Reads: the compliance state, incidents, periodic records and reports. Writes (routines:write):
+incidents and their updates, training campaigns and access reviews; deciding or closing a review
+stays with a person. The author of a write is the admin who owns the key, and its audit event
+names the key.
 
 Every route runs in the key's own organization, which identity resolved from the key (ADR-012
 amendment 6); no route takes an organization. The answers reuse the functions behind the app's
@@ -35,12 +37,15 @@ from atesta_api.modules.compliance.incidents import (
     open_incidents,
     record_incident,
 )
+from atesta_api.modules.compliance.maturity import MaturityReport, maturity_report
 from atesta_api.modules.compliance.models import Mapping
 from atesta_api.modules.compliance.proposal_view import pending_proposals
 from atesta_api.modules.compliance.proposals import framework_for_key
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
+    ApplicabilityStatement,
     AssessmentOut,
+    HistoryPoint,
     ProposalOut,
     _assessments,
     _assignments,
@@ -48,27 +53,44 @@ from atesta_api.modules.compliance.register import (
     _proposal,
     _requirements,
     _scope,
+    exported_statement,
+    progress,
 )
+from atesta_api.modules.compliance.report import Report, management_report
 from atesta_api.modules.compliance.routines import (
     AccessReviewIn,
     AccessReviewOut,
+    AccessReviewSummary,
     DueItem,
+    PolicyOut,
+    access_review,
+    access_reviews,
     due_items,
+    policies,
     start_access_review,
 )
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
-from atesta_api.modules.compliance.training import CampaignIn, CreatedCampaign, start_campaign
+from atesta_api.modules.compliance.training import (
+    CampaignIn,
+    CampaignOut,
+    CreatedCampaign,
+    campaigns,
+    start_campaign,
+)
 from atesta_api.modules.identity.api import (
     ApiCaller,
     QueryFreeRoute,
     annotate_scopes,
     require_scope,
+    via,
 )
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1", tags=["api-keys"], route_class=QueryFreeRoute)
 ComplianceReader = Annotated[ApiCaller, Depends(require_scope("compliance:read"))]
 IncidentReader = Annotated[ApiCaller, Depends(require_scope("incidents:read"))]
+RoutineReader = Annotated[ApiCaller, Depends(require_scope("routines:read"))]
+ReportReader = Annotated[ApiCaller, Depends(require_scope("reports:read"))]
 RoutineWriter = Annotated[ApiCaller, Depends(require_scope("routines:write"))]
 
 type GapState = Literal["not_assessed", "not_implemented", "partially_implemented"]
@@ -256,15 +278,10 @@ def read_incident(
     return _out(incident, _updates(session, org, [incident_id]), clock_defs(session))
 
 
-def _via(caller: ApiCaller) -> dict[str, str]:
-    """Audit metadata naming the key; the event's actor is the admin who owns it."""
-    return {"via": "api_token", "token_id": str(caller.token_id), "token": caller.prefix}
-
-
 @router.post("/incidents", status_code=201)
 def create_incident(body: IncidentIn, caller: RoutineWriter, session: DbSession) -> IncidentOut:
     org, author = caller.organization_id, caller.created_by
-    return record_incident(session, org, author, body, _via(caller))
+    return record_incident(session, org, author, body, via(caller))
 
 
 @router.post("/incidents/{incident_id}/updates", status_code=201)
@@ -272,7 +289,7 @@ def update_incident(
     incident_id: uuid.UUID, body: UpdateIn, caller: RoutineWriter, session: DbSession
 ) -> IncidentOut:
     org, author = caller.organization_id, caller.created_by
-    return add_incident_update(session, org, author, incident_id, body, _via(caller))
+    return add_incident_update(session, org, author, incident_id, body, via(caller))
 
 
 @router.post("/training-campaigns", status_code=201)
@@ -281,7 +298,7 @@ def create_campaign(
 ) -> CreatedCampaign:
     base = request.app.state.web_base_url
     return start_campaign(
-        session, caller.organization_id, caller.created_by, body, base, _via(caller)
+        session, caller.organization_id, caller.created_by, body, base, via(caller)
     )
 
 
@@ -290,7 +307,61 @@ def create_access_review(
     body: AccessReviewIn, caller: RoutineWriter, session: DbSession
 ) -> AccessReviewOut:
     org, author = caller.organization_id, caller.created_by
-    return start_access_review(session, org, author, body, _via(caller))
+    return start_access_review(session, org, author, body, via(caller))
+
+
+@router.get("/access-reviews")
+def list_access_reviews(caller: RoutineReader, session: DbSession) -> list[AccessReviewSummary]:
+    return access_reviews(session, caller.organization_id)
+
+
+@router.get("/access-reviews/{review_id}")
+def read_access_review(
+    review_id: uuid.UUID, caller: RoutineReader, session: DbSession
+) -> AccessReviewOut:
+    """With its accounts and decisions, so a tool can act on what must be removed."""
+    return access_review(session, caller.organization_id, review_id)
+
+
+@router.get("/policies")
+def list_policies(caller: RoutineReader, session: DbSession) -> list[PolicyOut]:
+    return policies(session, caller.organization_id)
+
+
+@router.get("/training-campaigns")
+def list_campaigns(caller: RoutineReader, session: DbSession) -> list[CampaignOut]:
+    """Counts only: who confirmed a training is not opened to keys."""
+    return campaigns(session, caller.organization_id)
+
+
+@router.get("/reports/monthly/{month}")
+def read_monthly_report(month: str, caller: ReportReader, session: DbSession) -> Report:
+    """The report for management of one month, as YYYY-MM."""
+    return management_report(session, caller.organization_id, caller.created_by, month, via(caller))
+
+
+@router.get("/frameworks/{framework_key}/applicability")
+def read_applicability(
+    framework_key: str, caller: ReportReader, session: DbSession
+) -> ApplicabilityStatement:
+    org = caller.organization_id
+    framework_for_key(session, org, framework_key)
+    return exported_statement(session, org, caller.created_by, framework_key, via(caller))
+
+
+@router.get("/frameworks/{framework_key}/maturity")
+def read_maturity(framework_key: str, caller: ReportReader, session: DbSession) -> MaturityReport:
+    framework_for_key(session, caller.organization_id, framework_key)
+    return maturity_report(session, caller.organization_id, framework_key)
+
+
+@router.get("/frameworks/{framework_key}/history")
+def read_history(
+    framework_key: str, caller: ReportReader, session: DbSession
+) -> list[HistoryPoint]:
+    """Assessed and implemented measures, day by day."""
+    framework_for_key(session, caller.organization_id, framework_key)
+    return progress(session, caller.organization_id, framework_key)
 
 
 annotate_scopes(router)

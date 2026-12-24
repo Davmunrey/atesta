@@ -2,7 +2,7 @@
 
 import re
 import uuid
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 
 from sqlalchemy import (
@@ -23,6 +23,8 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from atesta_api.platform.db import Base, TenantMixin
 
 Scalar = str | int | bool | None
+type Listener = Callable[[Session, "AuditEvent"], None]
+_listeners: list[Listener] = []
 _ACTION = re.compile(r"[a-z][a-z_]*(\.[a-z][a-z_]*)+")
 
 
@@ -115,7 +117,16 @@ def record(
     )
     session.add(event)
     session.flush()
+    for listener in _listeners:
+        listener(session, event)
     return event.id
+
+
+def on_record(listener: Listener) -> None:
+    """Call `listener` for each event `record` writes, in the caller's transaction (ADR-018).
+    Each process registers its own at start-up; registering twice changes nothing."""
+    if listener not in _listeners:
+        _listeners.append(listener)
 
 
 # --- the operator service (operator-portal spec, "Audit events"), on an atesta_operator session --

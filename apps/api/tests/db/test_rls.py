@@ -188,6 +188,12 @@ INSERT INTO notification_preferences (organization_id, user_id, kind, enabled)
   VALUES (:o, :u, 'weekly_summary', false);
 INSERT INTO notification_deliveries (id, organization_id, user_id, kind, dedupe_key)
   VALUES (gen_random_uuid(), :o, :u, 'due_digest', 'rls');
+WITH w AS (INSERT INTO webhook_endpoints (id, organization_id, url, description, events,
+  created_by) VALUES (gen_random_uuid(), :o, 'https://rls.example.com/', 'd', '{scan.failed}', :u)
+  RETURNING id)
+INSERT INTO webhook_deliveries (id, organization_id, endpoint_id, event_id, event_type,
+  object_type, object_id, occurred_at) SELECT gen_random_uuid(), :o, id, gen_random_uuid(),
+  'scan.failed', 'scan', 'x', now() FROM w;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

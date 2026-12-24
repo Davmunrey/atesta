@@ -269,6 +269,8 @@ An uploaded evidence file's malware scan uses the same table (evidence-malware-s
 - no threats found: `done`.
 Only `done` and the development store's "Sin analizar" offer "Descargar".
 
+A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`.
+
 **Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
 - **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.

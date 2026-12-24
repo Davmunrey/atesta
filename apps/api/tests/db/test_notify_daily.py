@@ -231,7 +231,8 @@ def test_the_daily_chain_runs_at_eight_in_madrid_and_keeps_one_waiting_job(
     with superuser.connect() as conn:
         jobs = conn.execute(
             text(
-                "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'notify_daily'"
+                "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'atesta:notify_daily'"
+                ""
                 " AND args->>'organization_id' = :o AND status = 'todo'"
             ),
             {"o": org},
@@ -256,7 +257,8 @@ def test_opening_the_preferences_restarts_a_missing_chain(
             return int(
                 conn.execute(
                     text(
-                        "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'notify_daily'"
+                        "SELECT count(*) FROM procrastinate_jobs"
+                        " WHERE task_name = 'atesta:notify_daily'"
                         " AND args->>'organization_id' = :o AND status = 'todo'"
                     ),
                     {"o": org},
@@ -266,7 +268,7 @@ def test_opening_the_preferences_restarts_a_missing_chain(
     with superuser.begin() as conn:  # an organization from before the chain existed
         conn.execute(
             text(
-                "DELETE FROM procrastinate_jobs WHERE task_name = 'notify_daily'"
+                "DELETE FROM procrastinate_jobs WHERE task_name = 'atesta:notify_daily'"
                 " AND args->>'organization_id' = :o"
             ),
             {"o": org},

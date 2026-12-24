@@ -104,8 +104,17 @@ class Invitation(TenantMixin, Base):
     access_expires_on: Mapped[date | None] = mapped_column(Date)
 
 
-# API key scopes (api-keys-v2 spec). Reads never imply writes; there is no default for new keys.
-READ_SCOPES = ("compliance:read", "incidents:read")
+# API key scopes (api-keys-v2 and api-integrators specs). Reads never imply writes; there is no
+# default for new keys. New data gets a new scope: adding it to an old one would widen old keys.
+READ_SCOPES = (
+    "compliance:read",
+    "incidents:read",
+    "evidence:read",
+    "routines:read",
+    "reports:read",
+    "scans:read",
+    "activity:read",
+)
 WRITE_SCOPES = ("evidence:write", "assessment:propose", "routines:write")
 SCOPES = READ_SCOPES + WRITE_SCOPES
 _SCOPE_LIST = ", ".join(f"'{s}'" for s in SCOPES)

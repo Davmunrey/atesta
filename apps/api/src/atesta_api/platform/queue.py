@@ -28,9 +28,11 @@ def defer(
     lock: str | None = None,
     queueing_lock: str | None = None,
     schedule_in_seconds: int | None = None,
+    priority: int = 0,
     **ids: str,
 ) -> None:
     """Locks are Procrastinate's (scanner-connectors spec, Scan lifecycle); ids only, no data.
+    Jobs of a higher priority run first; every job but a webhook runs at 0.
 
     A queueing_lock already held by a todo job raises procrastinate's AlreadyEnqueued, and the
     failed insert aborts the transaction: callers that expect it defer inside a savepoint.
@@ -48,5 +50,6 @@ def defer(
         lock=lock,
         queueing_lock=queueing_lock,
         schedule_in=schedule,
+        priority=priority,
         connection=connection,
     ).defer(**ids)

@@ -14,6 +14,8 @@ export const STATE_SEVERITY = {
   supplierDocumentCurrent: "done", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
+  webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
+  deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",
   recordsAct: "overdue", recordsClear: "done", recordsEmpty: "pending",

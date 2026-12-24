@@ -43,10 +43,12 @@ def install_evidence(app: FastAPI) -> None:
     from atesta_api.modules.evidence.files import router as files_router
     from atesta_api.modules.evidence.ingest import router as ingest_router
     from atesta_api.modules.evidence.routes import router
+    from atesta_api.modules.evidence.token_routes import token_router
 
     app.include_router(router)
     app.include_router(files_router)
     app.include_router(ingest_router)
+    app.include_router(token_router)
 
 
 def wire_evidence(app: FastAPI) -> None:

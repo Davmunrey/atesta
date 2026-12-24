@@ -39,9 +39,11 @@ Start with the question you have.
 | [ADR-015: The repository is public](adr/0015-public-repository.md) | proposed (2026-11-23) |
 | [ADR-016: An MCP server lets AI agents work with Atesta through scoped API keys](adr/0016-mcp-server-for-ai-agents.md) | accepted (2026-11-23) |
 | [ADR-017: A separate operator portal manages customer organizations from their metadata only](adr/0017-operator-portal.md) | proposed (2026-11-24) |
+| [ADR-018: Webhooks carry ids only, to addresses the customer chooses](adr/0018-webhooks.md) | proposed (2026-12-24) |
 
 ## Feature specs
 
+- [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [auditor-dossier](specs/auditor-dossier.md)
 - [claims-honesty](specs/claims-honesty.md)

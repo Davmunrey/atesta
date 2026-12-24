@@ -59,7 +59,16 @@ GRANT_PREFIX = "oauth_"
 USAGE_RETENTION = timedelta(days=90)  # the `retention` policy holds the same limit in Postgres
 
 type Scope = Literal[
-    "compliance:read", "incidents:read", "evidence:write", "assessment:propose", "routines:write"
+    "compliance:read",
+    "incidents:read",
+    "evidence:read",
+    "routines:read",
+    "reports:read",
+    "scans:read",
+    "activity:read",
+    "evidence:write",
+    "assessment:propose",
+    "routines:write",
 ]
 
 
@@ -552,6 +561,11 @@ def annotate_scopes(router: APIRouter) -> None:
 
 
 ApiTokenCaller = Annotated[ApiCaller, Depends(require_api_token)]
+
+
+def via(caller: ApiCaller) -> dict[str, str]:
+    """Audit metadata naming the key; the event's actor is the admin who owns it."""
+    return {"via": "api_token", "token_id": str(caller.token_id), "token": caller.prefix}
 
 
 def token_labels(

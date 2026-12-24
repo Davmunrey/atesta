@@ -10,6 +10,7 @@ import csv
 import io
 import re
 import uuid
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated, Any, Literal
 
@@ -754,6 +755,10 @@ def record_assignments(
 def read_history(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[HistoryPoint]:
+    return progress(session, member.organization_id, framework_key)
+
+
+def progress(session: Session, org: uuid.UUID, framework_key: str) -> list[HistoryPoint]:
     _framework(session, framework_key)
     rows = session.execute(
         select(
@@ -762,7 +767,7 @@ def read_history(
             RequirementAssessment.applicability,
             RequirementAssessment.implementation,
         ).where(
-            RequirementAssessment.organization_id == member.organization_id,
+            RequirementAssessment.organization_id == org,
             RequirementAssessment.framework_key == framework_key,
         )
     ).all()
@@ -841,17 +846,28 @@ def list_reviews(
 
 
 def _statement(session: Session, member: Member, framework_key: str) -> ApplicabilityStatement:
-    statement = applicability_statement(session, member.organization_id, framework_key)
+    return exported_statement(session, member.organization_id, member.user_id, framework_key)
+
+
+def exported_statement(
+    session: Session,
+    org: uuid.UUID,
+    reader: uuid.UUID,
+    framework_key: str,
+    via: Mapping[str, str] | None = None,
+) -> ApplicabilityStatement:
+    statement = applicability_statement(session, org, framework_key)
     record(
         session,
-        organization_id=member.organization_id,
+        organization_id=org,
         action="framework.applicability_exported",
         target_type="framework",
         target_id=framework_key,
-        actor_user_id=member.user_id,
+        actor_user_id=reader,
         metadata={
             "rows": len(statement.rows),
             "decided": sum(r.decided_by_person for r in statement.rows),
+            **(via or {}),
         },
     )
     return statement

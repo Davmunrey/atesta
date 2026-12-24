@@ -31,7 +31,7 @@ from atesta_api.platform.queue import defer
 from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
-DAILY_NOTICE_TASK = "notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
+DAILY_NOTICE_TASK = "atesta:notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
 router.include_router(members_router)
 router.include_router(activity_router)
 router.include_router(closure_router)

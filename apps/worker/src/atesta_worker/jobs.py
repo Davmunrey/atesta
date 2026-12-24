@@ -13,6 +13,7 @@ from atesta_api.modules.identity.api import expire_key_usage
 from atesta_api.modules.notifications.api import (
     WeeklyFacts,
     defer_daily,
+    finish_delivery,
     handle_event,
     is_retry_slot,
     is_send_slot,
@@ -22,7 +23,9 @@ from atesta_api.modules.notifications.api import (
     send_clock_notices,
     send_due_digest,
     send_service_notice,
+    send_webhook,
     send_weekly_summary,
+    take_delivery,
 )
 from atesta_api.modules.scanning.api import (
     ScanNotFoundError,
@@ -205,6 +208,19 @@ def notify_daily(organization_id: str) -> None:
         )
 
 
+def deliver_webhook(organization_id: str, delivery_id: str) -> None:
+    """One attempt at one webhook notice (api-integrators spec): two short transactions around a
+    request to an address the customer chose. The outcome defers the next attempt, if any."""
+    org, delivery = uuid.UUID(organization_id), uuid.UUID(delivery_id)
+    with org_session(organization_id) as session:
+        request = take_delivery(session, org, delivery, now=datetime.now(UTC))
+    if request is None:
+        return
+    outcome = send_webhook(request)
+    with org_session(organization_id) as session:
+        finish_delivery(session, org, delivery, outcome, now=datetime.now(UTC))
+
+
 def poll_file_scans(timestamp: int) -> None:
     """Drain GuardDuty's malware scan results (evidence-malware-scanning spec). Counts only."""
     config = file_scans.file_scan_config()
@@ -259,6 +275,8 @@ def make_blueprint() -> Blueprint:
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
     blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)
+    # A failed attempt defers the next one itself; only lost database work is retried here.
+    blueprint.task(name="deliver_webhook", queue="webhooks", retry=transient)(deliver_webhook)
     # Every minute; an unfinished message stays in SQS, so the job itself is never retried.
     poll = blueprint.task(name="poll_file_scans", queue="files")
     blueprint.periodic(cron="* * * * *")(poll(poll_file_scans))

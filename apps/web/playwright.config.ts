@@ -25,6 +25,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 4, // the CPUs of a CI runner
   retries: 0,
+  // Per test. The accessibility journeys take 28 to 29 s in WebKit and Firefox on a normal CI runner,
+  // and runners vary by 40 %, so Playwright's default of 30 s failed them at random (#649).
+  timeout: 60_000,
   reporter: "list",
   use: {
     ignoreHTTPSErrors: true, // the certificate serve.mjs makes at start
