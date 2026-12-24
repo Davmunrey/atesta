@@ -1,0 +1,49 @@
+id: dora_rts_2024_1773
+name: DORA · RTS (UE) 2024/1773 · Contratos con proveedores TIC
+version: 2024-1773.draft1
+jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1773
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. Articles 1 to 10
+  are imported; coverage.yaml accounts for Article 11.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: 'Las normas técnicas que fijan qué debe contener la política de la entidad sobre los contratos
+    con proveedores terceros de servicios de TIC que sustentan funciones esenciales o importantes: artículos
+    1 a 10, en español e inglés. Mapeos candidatos pendientes de revisión cualificada. No es una evaluación.'
+  summary_en: 'The technical standards that set what the entity''s policy on contracts with ICT third-party
+    service providers supporting critical or important functions must contain: Articles 1 to 10, in Spanish
+    and English. Candidate mappings await qualified review. Not an assessment.'
+  scope_es: Entidades financieras sujetas a DORA. Desarrolla el artículo 28, apartado 2, de DORA.
+  scope_en: Financial entities subject to DORA. It details Article 28(2) of DORA.
+  applicability_es: 'Identifica primero qué servicios de TIC sustentan funciones esenciales o importantes:
+    la política se refiere a esos contratos. Confirma con tu revisor si aplicas la norma a nivel individual
+    o de grupo.'
+  applicability_en: 'First identify which ICT services support critical or important functions: the policy
+    is about those contracts. Confirm with your reviewer whether the standard applies to you at entity
+    or group level.'
+  limitations_es: 'Importados los artículos 1 a 10. La subcontratación y el registro de información tienen
+    sus propios marcos: Reglamento Delegado (UE) 2025/532 y Reglamento de Ejecución (UE) 2024/2956.'
+  limitations_en: 'Articles 1 to 10 are imported. Subcontracting and the register of information have
+    their own frameworks: Delegated Regulation (EU) 2025/532 and Implementing Regulation (EU) 2024/2956.'
+  preparation_controls:
+  - ctl.supplier_cloud_review
+  - ctl.risk_analysis
+  - ctl.security_governance
+  - ctl.internal_audit_review
+  - ctl.information_handling
+  - ctl.secure_procurement
+  - ctl.incident_response
+  - ctl.continuity_restore
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R1773
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1773
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: art
+    title: Política relativa a los acuerdos contractuales sobre el uso de servicios de TIC que sustenten
+      funciones esenciales o importantes
+    title_en: Policy regarding contractual arrangements on the use of ICT services supporting critical
+      or important functions

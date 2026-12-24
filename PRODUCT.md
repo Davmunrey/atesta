@@ -16,7 +16,7 @@ and the test behind each row. Read it before describing the product. In short:
   a person approves every manual review (ADR-005). No generative AI model is called; the
   assistant answers from the catalog and cites it.
 - **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, GDPR Articles
-  32 to 34, the LOPDGDD and DORA with one of its technical standards hold official text and
+  32 to 34, the LOPDGDD and DORA with seven of its technical standards hold official text and
   candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 hold identifiers
   with Atesta's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a

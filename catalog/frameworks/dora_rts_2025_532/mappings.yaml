@@ -1,0 +1,79 @@
+mappings:
+- requirement_id: art.1
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_1
+  reviewed_by: null
+- requirement_id: art.1
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_1
+  reviewed_by: null
+- requirement_id: art.2
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of art.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_2
+  reviewed_by: null
+- requirement_id: art.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_2
+  reviewed_by: null
+- requirement_id: art.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_3
+  reviewed_by: null
+- requirement_id: art.3
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_3
+  reviewed_by: null
+- requirement_id: art.3
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of art.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_3
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_4
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    art.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_4
+  reviewed_by: null
+- requirement_id: art.4
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of art.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_4
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_5
+  reviewed_by: null
+- requirement_id: art.5
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of art.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_5
+  reviewed_by: null
+- requirement_id: art.6
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of art.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R0532#art_6
+  reviewed_by: null

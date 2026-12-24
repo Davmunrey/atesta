@@ -254,11 +254,23 @@ mappings:
     is not an equivalence or approval.
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_24
   reviewed_by: null
+- requirement_id: c4.art24
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject
+    of c4.art24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_24
+  reviewed_by: null
 - requirement_id: c4.art25
   control_id: ctl.change_vulnerability_review
   rationale: Candidate documentary review for c4.art25; the evidence must be checked against the complete
     article, its regulatory technical standards and the entity's proportionality. This shared control
     is not an equivalence or approval.
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_25
+  reviewed_by: null
+- requirement_id: c4.art25
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject
+    of c4.art25. A qualified reviewer must check it against the source text and the scope.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_25
   reviewed_by: null
 - requirement_id: c4.art26
@@ -275,6 +287,12 @@ mappings:
     is not an equivalence or approval.
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_26
   reviewed_by: null
+- requirement_id: c4.art26
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject
+    of c4.art26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_26
+  reviewed_by: null
 - requirement_id: c4.art27
   control_id: ctl.secure_procurement
   rationale: Candidate documentary review for c4.art27; the evidence must be checked against the complete
@@ -287,6 +305,12 @@ mappings:
   rationale: Candidate documentary review for c4.art27; the evidence must be checked against the complete
     article, its regulatory technical standards and the entity's proportionality. This shared control
     is not an equivalence or approval.
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_27
+  reviewed_by: null
+- requirement_id: c4.art27
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject
+    of c4.art27. A qualified reviewer must check it against the source text and the scope.'
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_27
   reviewed_by: null
 - requirement_id: c5.art28

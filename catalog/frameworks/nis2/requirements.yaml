@@ -526,10 +526,7 @@ requirements:
 
 
       d) un informe final, a más tardar un mes después de presentar la notificación del incidente contemplada
-      en la letra b), en el que se recojan los siguientes elementos: i) una descripción detallada del
-      incidente, incluyendo su gravedad e impacto; ii) el tipo de amenaza o causa principal que probablemente
-      haya desencadenado el incidente; iii) las medidas paliativas aplicadas y en curso; iv) cuando proceda,
-      las repercusiones transfronterizas del incidente;
+      en la letra b), en el que se recojan los siguientes elementos:
 
 
       i) una descripción detallada del incidente, incluyendo su gravedad e impacto;
@@ -547,10 +544,7 @@ requirements:
 
 
       (d) a final report not later than one month after the submission of the incident notification under
-      point (b), including the following: (i) a detailed description of the incident, including its severity
-      and impact; (ii) the type of threat or root cause that is likely to have triggered the incident;
-      (iii) applied and ongoing mitigation measures; (iv) where applicable, the cross-border impact of
-      the incident;
+      point (b), including the following:
 
 
       (i) a detailed description of the incident, including its severity and impact;
@@ -564,7 +558,7 @@ requirements:
 
       (iv) where applicable, the cross-border impact of the incident;'
     section: Artículo 23, apartado 4, letra d)
-    source_sha256: 7fd612333477af57ac03aa13c655f2b9108174a45c98f1ceac5eaba751e2eaa9
+    source_sha256: 8489181d7c74eed02e4c7881590806d7268c1064d1403bc7efd6beb6d52dcfd9
 - id: art23.4e
   title_es: Obligaciones de notificación · apartado 4, letra e)
   title_en: Reporting obligations · paragraph 4, point (e)

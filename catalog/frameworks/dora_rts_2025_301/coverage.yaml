@@ -1,0 +1,23 @@
+source: Commission Delegated Regulation (EU) 2025/301 of 23 October 2024, OJ L, 2025/301, 20.2.2025 (CELEX
+  32025R0301)
+entries:
+- units:
+  - art1
+  - art2
+  - art3
+  - art4
+  - art5
+  - art6
+  status: covered
+  requirements:
+  - art.1
+  - art.2
+  - art.3
+  - art.4
+  - art.5
+  - art.6
+- units:
+  - art7
+  status: excluded
+  reason_es: 'Entrada en vigor: no es una medida.'
+  reason_en: 'Entry into force: not a measure.'

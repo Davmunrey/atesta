@@ -1,0 +1,54 @@
+source: Commission Implementing Regulation (EU) 2025/302 of 23 October 2024, OJ L, 2025/302, 20.2.2025
+  (CELEX 32025R0302)
+entries:
+- units:
+  - art1
+  - art2
+  - art3
+  - art4
+  - art5
+  - art6
+  - art7
+  - art8
+  status: covered
+  requirements:
+  - art.1
+  - art.2
+  - art.3
+  - art.4
+  - art.5
+  - art.6
+  - art.7
+  - art.8
+- units:
+  - art9
+  status: excluded
+  reason_es: 'Entrada en vigor: no es una medida.'
+  reason_en: 'Entry into force: not a measure.'
+- units:
+  - annex1
+  status: excluded
+  reason_es: Plantilla con los nombres de los campos; el anexo II repite cada campo con su descripción
+    y es el que se importa.
+  reason_en: Template with the names of the fields; Annex II repeats each field with its description and
+    is the one imported.
+- units:
+  - annex2
+  status: covered
+  requirements:
+  - anx2.1
+  - anx2.2
+  - anx2.3
+  - anx2.4
+- units:
+  - annex3
+  status: excluded
+  reason_es: Plantilla con los nombres de los campos; el anexo IV repite cada campo con su descripción
+    y es el que se importa.
+  reason_en: Template with the names of the fields; Annex IV repeats each field with its description and
+    is the one imported.
+- units:
+  - annex4
+  status: covered
+  requirements:
+  - anx4.1
