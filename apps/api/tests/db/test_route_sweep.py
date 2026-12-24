@@ -141,6 +141,8 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/internal-audits/{{audit_id}}/findings/{{finding_id}}/withdraw"),
     ("PUT", f"{ORG}/continuity/{{service_id}}"),
     ("PUT", f"{ORG}/internal-audits/{{audit_id}}"),
+    # document reading: a person checks each proposal (#627, #628)
+    ("POST", f"{ORG}/document-readings"),
     # risk analyses and the risk register: no scope yet, as suppliers
     ("GET", f"{ORG}/risk-analyses"),
     ("GET", f"{ORG}/risk-analyses/{{analysis_id}}"),

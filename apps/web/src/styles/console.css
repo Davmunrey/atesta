@@ -114,6 +114,22 @@
 /* Text typed in several lines, such as the steps of a plan, keeps them. */
 .record-facts dd, .typed-lines { white-space: pre-line; }
 .record-facts dd { overflow-wrap: anywhere; }
+/* Document reader (document-reading spec): each proposal with the words it comes from. */
+.reader-file, .reader-seen { display: grid; gap: 0.5rem; justify-items: start; }
+.reader-seen:focus { outline: none; }
+.reader-seen + .routine-form { margin-top: 1.25rem; }
+.reader-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.reader-field { display: grid; align-content: start; gap: 0.375rem; min-width: 0; }
+.reader-source { overflow-wrap: anywhere; }
+.reader-options, .reader-terms { display: grid; gap: 0.75rem; }
+.reader-options > li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.75rem; }
+.reader-options button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-fg); }
+.reader-options span { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.reader-terms { margin-top: 0.5rem; }
+.reader-terms .checkbox-row { flex-wrap: nowrap; }
+.reader-terms input { flex: none; }
+.reader-terms .reader-source { display: block; padding-left: 1.625rem; }
+@media (pointer: coarse) { .reader-terms .reader-source { padding-left: 2rem; } }
 
 /* Recorded routines, part B: the one-time link, checkboxes in forms, the incident timeline. */
 .link-once { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-top: 1rem; min-width: 0; }

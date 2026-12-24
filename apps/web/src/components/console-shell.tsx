@@ -25,6 +25,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/training-campaign": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
   "/app/supplier": "/app/suppliers",
+  "/app/read-document": "/app/suppliers",
   "/app/policy": "/app/policies",
   "/app/audit": "/app/audits",
   "/app/continuity-service": "/app/continuity",
@@ -32,7 +33,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/risk-analyses": "/app/risks",
   "/app/risk-analysis": "/app/risks",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
@@ -78,7 +79,8 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const org = selectOrg(memberships, params.get("org"));
-  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers") : DETAIL_PAGES[pathname] ?? pathname;
+  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers")
+    : pathname === "/app/read-document" && params.get("for") === "policy" ? "/app/policies" : DETAIL_PAGES[pathname] ?? pathname;
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.

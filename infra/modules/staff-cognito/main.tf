@@ -160,9 +160,30 @@ resource "aws_cognito_user_pool_client" "operator" {
 }
 
 resource "aws_cognito_managed_login_branding" "operator" {
-  client_id                   = aws_cognito_user_pool_client.operator.id
-  user_pool_id                = aws_cognito_user_pool.this.id
-  use_cognito_provided_values = true
+  client_id    = aws_cognito_user_pool_client.operator.id
+  user_pool_id = aws_cognito_user_pool.this.id
+  settings     = jsonencode(jsondecode(file("${path.module}/../../branding/managed-login.json")))
+
+  asset {
+    category   = "FORM_LOGO"
+    color_mode = "LIGHT"
+    extension  = "SVG"
+    bytes      = filebase64("${path.module}/../../branding/logo-light.svg")
+  }
+
+  asset {
+    category   = "FORM_LOGO"
+    color_mode = "DARK"
+    extension  = "SVG"
+    bytes      = filebase64("${path.module}/../../branding/logo-dark.svg")
+  }
+
+  asset {
+    category   = "FAVICON_SVG"
+    color_mode = "DYNAMIC"
+    extension  = "SVG"
+    bytes      = filebase64("${path.module}/../../branding/favicon.svg")
+  }
 }
 
 data "aws_region" "current" {}

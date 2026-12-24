@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type SupplierSummary, useCreateSupplier, useSuppliers } from "@/lib/api/suppliers";
 import { goTo } from "@/lib/navigation";
-import { type Membership, orgHome, orgImport, orgSupplier } from "@/lib/org";
+import { type Membership, orgHome, orgImport, orgReadDocument, orgSupplier } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ReadDocumentLink } from "./document-reader";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SupplierForm, isoToday } from "./supplier-form";
 
@@ -19,7 +20,9 @@ export function SuppliersView({ org }: { org: Membership }) {
   const states = useRecordStates();
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
-      actions={isContributor(org.role) ? <Link className="dashboard-button" href={orgImport(org.organization_id)}>{t("import")}</Link> : null} />
+      actions={isContributor(org.role) ? <>
+        <ReadDocumentLink href={orgReadDocument(org.organization_id)}>{t("readDocument")}</ReadDocumentLink>
+        <Link className="dashboard-button" href={orgImport(org.organization_id)}>{t("import")}</Link></> : null} />
     {list.data?.length ? <RecordSummary state={states.suppliers(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />

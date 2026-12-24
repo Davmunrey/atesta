@@ -402,6 +402,18 @@
       "default_invalid": "One of the values you filled in is not valid.",
       "options_invalid": "We could not understand the settings. Choose the file again.",
       "changed": "The data or the file changed since the preview. Nothing was imported: check the file again."
+    },
+    "documents": {
+      "length_required": "We could not tell the size of the file. Try again.",
+      "missing": "Choose a PDF or Word file.",
+      "empty": "The file is empty.",
+      "too_large": "The file is over the 10 MB limit.",
+      "type": "Atesta reads PDF and Word (.docx) documents. If it is a .doc, save it as .docx or PDF first.",
+      "unreadable": "We could not read the document. Open it, save it as a PDF again and try once more.",
+      "protected": "The document has a password. Save a copy without it and try again.",
+      "no_text": "The document is a scanned image and has no text to read. Use the original PDF or type the data yourself.",
+      "too_heavy": "The document is too large or complex. Save only the pages with the data and try again.",
+      "busy": "Another document is being read. Wait a few seconds and try again."
     }
   },
   "app": {
@@ -1055,7 +1067,8 @@
       "policy_text_saved": "Saved a policy text",
       "policy_retired": "Retired a policy",
       "register_imported": "Imported a self-assessment from a file",
-      "suppliers_imported": "Imported suppliers from a file"
+      "suppliers_imported": "Imported suppliers from a file",
+      "document_read": "Read the data of a document"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1345,7 +1358,8 @@
       "whereLink": "Elsewhere, with a link",
       "retiredList": "Retired",
       "retiredOn": "Retired on {date}: {reason}",
-      "read": "I have read this text and I record its approval."
+      "read": "I have read this text and I record its approval.",
+      "readDocument": "Read an approved policy"
     },
     "training": {
       "title": "Training",
@@ -1568,7 +1582,9 @@
       "history": "Record history",
       "recorded": "Supplier recorded",
       "changed": "Changed: {fields}",
-      "import": "Import from Excel"
+      "import": "Import from Excel",
+      "readDocument": "Read a contract or certificate",
+      "fillFromDocument": "Fill in from the document"
     },
     "exchange": {
       "title": "Incident file: {framework}",
@@ -3512,5 +3528,70 @@
     "backSuppliers": "See the suppliers",
     "another": "Import another file",
     "reload": "Check the file again"
+  },
+  "documentReader": {
+    "title": "Read a document",
+    "intro": "Choose a certificate, a contract or a policy. Atesta proposes its data and shows you where each item comes from. Nothing is recorded until you confirm it.",
+    "suppliers": "Suppliers",
+    "policies": "Policies",
+    "readOnly": "Your access is read-only.",
+    "adminsOnly": "Only an owner or administrator records the approval of a policy.",
+    "choose": "Choose the document",
+    "file": "Document",
+    "fileHelp": "PDF or Word (.docx), up to {size}. Atesta reads it and does not keep it. It uses no artificial intelligence.",
+    "reading": "Reading the document…",
+    "seenTitle": "What the document says",
+    "found": {
+      "certificate": "It looks like a certificate. We found {found} of {total, plural, one {# item} other {# items}}: check each one before you confirm.",
+      "contract": "It looks like a contract. We found {found} of {total, plural, one {# item} other {# items}}: check each one before you confirm.",
+      "policy": "It looks like a policy. We found {found} of {total, plural, one {# item} other {# items}}: check each one before you confirm."
+    },
+    "unknownKind": "We cannot tell what kind of document this is. Tell us and we will look for its data.",
+    "partial": "We read the first {read} pages of {pages}. Check the rest.",
+    "chooseKind": "Read it as:",
+    "kinds": {
+      "certificate": "Certificate",
+      "contract": "Contract",
+      "policy": "Policy"
+    },
+    "measure": "Related measure: {control}.",
+    "ours": "The certificate belongs to {name}, not to a supplier. To use it as proof, upload it as evidence of the measure it covers.",
+    "onPage": "Page {page}: “{quote}”",
+    "inText": "In the text: “{quote}”",
+    "calculated": "Calculated date. {source}",
+    "edited": "You changed it. The document says: {value}",
+    "several": "The document gives several values. Choose the right one:",
+    "notFound": "We did not find it in the document.",
+    "supplierTitle": "Which supplier it belongs to",
+    "namesKnown": "The document names “{name}”, which is in your register.",
+    "namesUnknown": "The document names “{name}”. Choose its supplier or record a new one.",
+    "namesSeveral": "The document names several companies. Choose which one is the supplier:",
+    "namesNobody": "We did not find the supplier's name in the document.",
+    "anotherSupplier": "The document seems to belong to “{name}”, not to the supplier you had open.",
+    "newSupplier": "Record a new supplier",
+    "review": {
+      "certificate": "Check the certificate",
+      "contract": "Check the contract",
+      "policy": "Check the approval"
+    },
+    "reviewHelp": "Under each item are the words of the document it comes from.",
+    "termsHelp": "{count, plural, =0 {We recognised no clauses. Tick the ones the contract includes.} one {We recognised # clause. Tick any that is missing and untick any the contract does not include.} other {We recognised # clauses. Tick any that is missing and untick any the contract does not include.}}",
+    "confirmSupplier": "Add to {supplier}",
+    "confirmPolicy": "Record the approval",
+    "whichPolicy": "Policy in the register",
+    "newPolicy": "New policy",
+    "hash": "The approval will keep the SHA-256 of the document read: {hash}",
+    "doneTitle": "Recorded",
+    "added": "{supplier} now has “{title}” recorded.",
+    "approved": "Version {version} of “{title}” was recorded as approved.",
+    "openSupplier": "See {supplier}",
+    "openPolicies": "See the policies",
+    "another": "Read another document",
+    "otherKind": "Is it something else? Read it as:",
+    "names": "The document names “{name}”.",
+    "writtenHere": "“{title}” is written in Atesta and is approved on its own page, on its text.",
+    "openPolicy": "Open the policy",
+    "retry": "Try again",
+    "truncated": "The document is very long and we did not read its end. Check that part."
   }
 }

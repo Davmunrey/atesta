@@ -246,7 +246,7 @@ tr.row-detail > td { padding-top: 0; }
   /* 16px fields: iOS zooms the page into anything smaller. */
   input, select, textarea { font-size: 1rem; }
   /* 44px targets for controls outside running text. */
-  button, select, input:not([type="checkbox"], [type="radio"]), summary, .topbar-locale button { min-height: 2.75rem; }
+  button, a.dashboard-button, select, input:not([type="checkbox"], [type="radio"]), summary, .topbar-locale button { min-height: 2.75rem; }
   /* Checkboxes and radios: 24px boxes (WCAG 2.5.8); their labels widen the target. */
   input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; min-height: 0; }
   summary { padding-block: 0.5rem; }

@@ -1,0 +1,221 @@
+# Written after a code review found wrong proposals that the other sets did not provoke, and after
+# those were corrected: documents with the traps of real ones (payment terms, promotions, change
+# histories, clauses that the contract denies, laws next to dates). The published figure is their
+# first run (docs/specs/document-reading.md). null: the document does not say, or says two things.
+- id: f-cert-1
+  layout: lines
+  pages:
+    - |
+      # Certificado de Conformidad con el Esquema Nacional de Seguridad
+      Criterio Seguro Certificación, S.L. certifica que los sistemas de información de
+      Trámites Jiloca, S.L.
+      cumplen las medidas de categoría ALTA conforme al Real Decreto 311/2022
+      Fecha de emisión: 13/03/2025
+      Fecha de expiración: 13/03/2027
+      Alcance: plataforma de tramitación electrónica de licencias
+      Contacto por: atención al cliente
+  expect: {kind: certificate, party: "Trámites Jiloca, S.L.", issuer: "Criterio Seguro Certificación, S.L.", title: "Esquema Nacional de Seguridad", scope: "tramitación electrónica", starts_on: "2025-03-13", expires_on: "2027-03-13"}
+- id: f-cert-2
+  layout: table
+  pages:
+    - |
+      # CERTIFICADO DEL SISTEMA DE GESTIÓN
+      Titular || Logística Nublada, S.A.
+      Norma || UNE-EN ISO/IEC 27001:2023
+      Alcance || Gestión de almacenes y su plataforma web
+      Organismo de certificación || Verifica Atlántico, S.L.
+      Primera emisión || 02/06/2019
+      Última emisión || 02/06/2025
+      Caducidad || 01/06/2028
+  expect: {kind: certificate, party: "Logística Nublada, S.A.", issuer: "Verifica Atlántico, S.L.", title: "ISO/IEC 27001", scope: "almacenes", starts_on: "2025-06-02", expires_on: "2028-06-01"}
+- id: f-cert-3
+  layout: lines
+  pages:
+    - |
+      # CERTIFICATE OF REGISTRATION
+      This is to certify that the Information Security Management System of
+      Quillbank Payroll Ltd
+      has been assessed and complies with ISO/IEC 27001:2022
+      Scope: Payroll processing and related support services
+      Certificate issued: 14 May 2025
+      Certificate expires: 13 May 2028
+      Issued by: Fernhill Assurance Ltd
+      Registered in England. The use of the accreditation mark is governed by Regulation 765/2008.
+  expect: {kind: certificate, party: "Quillbank Payroll Ltd", issuer: "Fernhill Assurance Ltd", title: "ISO/IEC 27001", scope: "Payroll processing", starts_on: "2025-05-14", expires_on: "2028-05-13"}
+- id: f-cert-4
+  layout: docx
+  pages:
+    - |
+      # Certificado ISO 22301
+      Se certifica que la organización Centro de Datos Moncayo, S.L.U. ha implantado un sistema de gestión de la continuidad según ISO 22301:2019.
+      Actividades certificadas: alojamiento de servidores y copias de respaldo.
+      Este certificado es válido desde el 1 de octubre de 2025 hasta el 30 de septiembre de 2028, sujeto a auditorías anuales.
+      Emitido por Garantía Norte Certificación, S.A.
+  expect: {kind: certificate, party: "Centro de Datos Moncayo, S.L.U.", issuer: "Garantía Norte Certificación, S.A.", title: "ISO 22301", scope: "alojamiento de servidores", starts_on: "2025-10-01", expires_on: "2028-09-30"}
+- id: f-cert-5
+  layout: lines
+  pages:
+    - |
+      # Certificate of Compliance
+      Awarded to: Tidewater Backup LLC
+      Standard: ISO/IEC 27001:2022
+      Certification body: Granite Peak Registrars Inc.
+      Scope: Managed backup services
+      Issue date: 05/06/2025
+      Expiry date: 05/05/2028
+  expect: {kind: certificate, party: "Tidewater Backup LLC", issuer: "Granite Peak Registrars Inc.", title: "ISO/IEC 27001", scope: "Managed backup", starts_on: null, expires_on: "2028-05-05"}
+- id: f-contract-1
+  layout: lines
+  pages:
+    - |
+      # CONTRATO DE SERVICIOS DE CIBERSEGURIDAD
+      En Zaragoza, a 12 de enero de 2026
+      REUNIDOS
+      De una parte, Talleres Ficticia, S.L. (el CLIENTE). De otra, Vigía Digital Ebro, S.L. (el PROVEEDOR).
+      # PRIMERA. OBJETO
+      El objeto del contrato es la vigilancia de los sistemas del CLIENTE las 24 horas.
+      # SEGUNDA. DURACIÓN
+      El contrato entrará en vigor el 1 de febrero de 2026 y tendrá duración indefinida.
+      # TERCERA. PRECIO
+      Las facturas se pagarán en un plazo de dos meses. Precio promocional del 01/02/2026 al 30/04/2026.
+      # CUARTA. INCIDENTES
+      El PROVEEDOR notificará al CLIENTE los incidentes en un plazo de 24 horas.
+      # QUINTA. NIVELES DE SERVICIO
+      No se establecen niveles de servicio.
+  expect: {kind: contract, party: "Vigía Digital Ebro, S.L.", title: "CONTRATO DE SERVICIOS DE CIBERSEGURIDAD", scope: "vigilancia de los sistemas", starts_on: "2026-02-01", expires_on: null, terms: [incident_notice]}
+- id: f-contract-2
+  layout: lines
+  pages:
+    - |
+      # Contrato de mantenimiento informático
+      Proveedor: Redes Guadiela, S.L.
+      Cliente: Talleres Ficticia, S.L.
+      Objeto: mantenimiento de equipos y de la red local.
+      Entrada en vigor: 15/12/2025
+      Fecha de fin: 14/12/2027
+      Período de prueba de 3 meses.
+      El proveedor conservará los registros durante un periodo de 5 años.
+      El proveedor no podrá subcontratar sin autorización escrita del cliente.
+      El proveedor corregirá las vulnerabilidades críticas en siete días.
+  expect: {kind: contract, party: "Redes Guadiela, S.L.", title: "Contrato de mantenimiento informático", scope: "mantenimiento de equipos", starts_on: "2025-12-15", expires_on: "2027-12-14", terms: [subcontracting, vulnerabilities]}
+- id: f-contract-3
+  layout: lines
+  pages:
+    - |
+      # SOFTWARE SUBSCRIPTION AGREEMENT
+      This Agreement is made on 20 January 2026 between Larkspur Forms Ltd ("Provider") and Talleres Ficticia, S.L. ("Customer").
+      1. Services
+      Provider will provide an online form builder and its support.
+      2. Term
+      The Agreement starts on 1 February 2026 and continues for an initial term of two years.
+      3. Confidentiality
+      Each party keeps the information confidential for a period of 5 years after termination.
+      4. Liability
+      Provider's liability is limited to the fees paid in the previous twelve months.
+      5. Audit
+      Customer may audit Provider's controls once a year.
+      6. Data
+      On termination Provider returns or deletes Customer data within 30 days.
+  expect: {kind: contract, party: "Larkspur Forms Ltd", title: "SOFTWARE SUBSCRIPTION AGREEMENT", scope: "online form builder", starts_on: "2026-02-01", expires_on: "2028-01-31", terms: [responsibilities, audit_right, exit]}
+- id: f-contract-4
+  layout: docx
+  pages:
+    - |
+      # ACUERDO DE ENCARGO DEL TRATAMIENTO
+      Responsable: Talleres Ficticia, S.L.
+      Encargado: Nóminas Alcarria, S.L.P.
+      Fecha: 3 de marzo de 2026
+      Objeto del acuerdo: elaboración de nóminas y seguros sociales de la plantilla.
+      Duración: la del contrato principal.
+      El encargado aplicará las medidas técnicas y organizativas del Anexo I.
+      El encargado comunicará al responsable las violaciones de seguridad en 24 horas.
+      El encargado no recurrirá a otro encargado sin autorización previa.
+      Al terminar, el encargado suprimirá todos los datos personales.
+  expect: {kind: contract, party: "Nóminas Alcarria, S.L.P.", title: "ACUERDO DE ENCARGO DEL TRATAMIENTO", scope: "nóminas y seguros sociales", starts_on: "2026-03-03", expires_on: null, terms: [security_requirements, incident_notice, subcontracting, exit]}
+- id: f-contract-5
+  layout: table
+  pages:
+    - |
+      # Contrato de conectividad
+      Operador || Fibra Matarraña, S.A.
+      Cliente || Talleres Ficticia, S.L.
+      Producto || Fibra simétrica de 1 Gbps con línea de respaldo
+      Fecha de alta || 01/04/2026
+      Plazo || 24 meses
+      Cuota de alta || 100,00 € || 100,00 €
+      # Condiciones
+      Disponibilidad mensual del 99,9 %.
+      Quedan excluidos los daños y perjuicios indirectos.
+      Plan de continuidad: no aplica.
+  expect: {kind: contract, party: "Fibra Matarraña, S.A.", title: "Contrato de conectividad", scope: "Fibra simétrica", starts_on: "2026-04-01", expires_on: "2028-03-31", terms: [service_levels]}
+- id: f-policy-1
+  layout: lines
+  pages:
+    - |
+      # Política de control de accesos
+      Versión 3.0
+      Aprobado por: Comité de Seguridad
+      Fecha de aprobación: 9 de febrero de 2026
+      # Objeto
+      Esta política regula quién accede a cada sistema.
+    - |
+      # Historial de cambios
+      1.0 12/01/2024 Creación
+      2.0 15/01/2025 Doble factor
+      3.0 09/02/2026 Cuentas de servicio
+  expect: {kind: policy, title: "Política de control de accesos", version: "3.0", approver: "Comité de Seguridad", approved_on: "2026-02-09"}
+- id: f-policy-2
+  layout: lines
+  pages:
+    - |
+      # Política de uso de dispositivos
+      Versión 1.0 Creación del documento
+      Versión 2.0 Revisión anual
+      Aprobado por: Elena Supuesta, Gerente
+      Fecha de aprobación: 22/04/2026
+      Esta política se aplica a portátiles y móviles.
+  expect: {kind: policy, title: "Política de uso de dispositivos", version: null, approver: "Elena Supuesta, Gerente", approved_on: "2026-04-22"}
+- id: f-policy-3
+  layout: docx
+  pages:
+    - |
+      # Information Security Policy
+      Version: 4.2
+      Owner: IT Department
+      Approved by: Harriet Example, Chief Executive
+      Approval date: 11 November 2025
+      Next review: 11 November 2026
+      # Purpose
+      This policy sets the principles that protect our information.
+  expect: {kind: policy, title: "Information Security Policy", version: "4.2", approver: "Harriet Example, Chief Executive", approved_on: "2025-11-11"}
+- id: f-policy-4
+  layout: table
+  pages:
+    - |
+      # Política de clasificación de la información
+      Código || POL-07
+      Edición || 5
+      Elaborado por || Departamento de Sistemas
+      Aprobado por || Dirección General
+      Fecha de aprobación || 30/09/2025
+      # Alcance
+      Esta política alcanza a toda la información, conforme al Reglamento (UE) 2016/679, de 27 de abril de 2016.
+  expect: {kind: policy, title: "Política de clasificación de la información", version: "5", approver: "Dirección General", approved_on: "2025-09-30"}
+- id: f-other-1
+  layout: lines
+  pages:
+    - |
+      # PRESUPUESTO 2026/114
+      Cableado de oficina para Talleres Ficticia, S.L.
+      Instalaciones Henar, S.L.
+      Validez de la oferta: 30 días
+      Total: 4.200,00 €
+  expect: {kind: null}
+- id: f-other-2
+  layout: lines
+  pages:
+    - |
+      # Acta del comité de seguridad
+      Reunión del 5 de mayo de 2026
+      Se revisa la política de copias y se aprueba el calendario de auditorías.
+  expect: {kind: null}
