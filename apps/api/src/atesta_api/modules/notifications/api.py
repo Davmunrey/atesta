@@ -33,8 +33,10 @@ from atesta_api.modules.notifications.kinds import CRITICAL, OPTIONAL, Kind, rec
 from atesta_api.modules.notifications.mail import (
     FileMailer,
     Mailer,
+    MailSendError,
     MemoryMailer,
     Message,
+    SesMailer,
     UnsubscribeLinks,
     compose,
 )
@@ -76,8 +78,10 @@ __all__ = [
     "FileMailer",
     "Kind",
     "Mailer",
+    "MailSendError",
     "MemoryMailer",
     "Message",
+    "SesMailer",
     "TokenError",
     "Unsubscribe",
     "UnsubscribeLinks",

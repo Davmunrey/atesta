@@ -200,3 +200,19 @@ def test_ens_guides_the_scope_with_the_ccn_stic_803_valuation_order() -> None:
     refs = {(r.ref.guide, r.ref.edition, r.ref.section, r.ref.page) for r in guide.notes}
     assert ("CCN-STIC 803", "2025-06", "4.1", 12) in refs
     assert ("CCN-STIC 803", "2025-06", "4.5", 15) in refs
+
+
+def test_ens_declares_the_ccn_maturity_scale_and_incident_file() -> None:
+    """status-report-exchange spec: CCN-STIC 824 (May 2020) and 844, Annex III (October 2018)."""
+    ens = next(p for p in _catalog().packs if p.metadata.id == "ens_rd311_2022")
+    scale = ens.metadata.attributes.maturity_scale
+    assert scale is not None and scale.reviewed_by is None  # a candidate: only the owner signs
+    points = {level.key: level.points for level in scale.levels}
+    assert points == {"L0": 0, "L1": 10, "L2": 50, "L3": 80, "L4": 90, "L5": 100}
+    assert scale.required_by_category == {"BÁSICA": "L2", "MEDIA": "L3", "ALTA": "L4"}
+    exchange = ens.metadata.attributes.incident_exchange
+    assert exchange is not None and exchange.reviewed_by is None
+    assert len(exchange.classes) == 9
+    # The annex prints an en dash up to I3 and a hyphen from I4, and asks for an exact match.
+    assert [i[3] for i in exchange.impacts] == ["\u2013"] * 4 + ["-"] * 2
+    assert exchange.refused_names == ["SATINET", "SATSARA"]

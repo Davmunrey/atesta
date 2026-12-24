@@ -10,6 +10,8 @@ test("billing staff change a plan and correct billing details the API refused", 
   await page.getByLabel("Plan", { exact: true }).selectOption("starter");
   const preview = page.getByRole("region", { name: "Qué cambia" });
   await expect(preview.getByText("sin límite → 1 conexión")).toBeVisible();
+  await expect(preview.getByText("ENS · RD 311/2022 (queda solo BÁSICA)")).toBeVisible();
+  await expect(preview.getByText("NIS2", { exact: true })).toBeVisible();
   await page.getByLabel("Centro de confianza").check();
   await page.getByLabel("Motivo interno").fill("Contrato firmado el 25 de noviembre");
   await everyView(page, "plan editor");

@@ -29,6 +29,23 @@
     "yes": "Yes",
     "no": "No"
   },
+  "maturity": {
+    "category": "System category",
+    "maturity": "Maturity index",
+    "compliance": "Compliance index",
+    "counted": "{rated} of {total} measures with a level",
+    "columns": {
+      "code": "Code",
+      "title_es": "Measure (official title)",
+      "applies": "Applies",
+      "required": "Required by the scope",
+      "level": "Maturity level",
+      "points": "Points",
+      "adjusted": "Points adjusted to the category"
+    },
+    "yes": "Yes",
+    "no": "No"
+  },
   "routines": {
     "access_review_title": "Access review: {title}",
     "access_review_closed": "Access review “{title}” ({system}). Accounts reviewed: {total}; keep: {keep}; revoke: {revoke}. Closed on {date} by {email}.",

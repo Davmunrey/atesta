@@ -250,6 +250,12 @@
     "gains": "Features gained",
     "loses": "Features lost",
     "nothing": "None",
+    "gainsFrameworks": "Frameworks gained",
+    "losesFrameworks": "Frameworks lost",
+    "noFrameworks": "None",
+    "onlyLevels": "{name} ({levels} only)",
+    "allLevels": "{name} (every level)",
+    "downToLevels": "{name} (down to {levels} only)",
     "overLimit": "The organization uses {count, plural, one {# connection} other {# connections}} and the new plan allows {limit, number}: the ones it has keep working, but it cannot add more.",
     "form": "Plan and add-ons"
   },

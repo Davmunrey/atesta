@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { settled } from "@atesta/ui/e2e-polish";
+import { expectPolished, settled } from "@atesta/ui/e2e-polish";
 
 test("an API token authenticates ingestion until it is revoked", async ({ page, request }) => {
   await page.goto("/app");
@@ -15,7 +15,7 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await page.getByLabel("Nombre").fill("GitHub Actions");
   await page.getByRole("button", { name: "Crear el token" }).click();
   await expect(page.getByText("Elige al menos un permiso.")).toBeVisible(); // no scope by default
-  await page.getByRole("checkbox", { name: "Registrar evidencias" }).check();
+  await page.getByRole("region", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
   await page.getByRole("button", { name: "Crear el token" }).click();
   const token = await page.getByLabel("Token de API").inputValue();
   expect(token).toMatch(/^atesta_[\w-]{40,}$/);
@@ -39,4 +39,36 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await expect(page.getByText(/^Revocado el /)).toBeVisible();
   const revoked = await ingest(token);
   expect([revoked.status(), (await revoked.json()).detail.code]).toEqual([401, "identity.api_token_invalid"]);
+});
+
+test("an admin authorizes an agent with sign-in and revokes it", async ({ page }) => {
+  await page.goto("/app");
+  await page.waitForURL(/localhost:9000/);
+  await page.locator("input[name=email]").fill(`agents-${crypto.randomUUID()}@example.test`);
+  await page.locator("input[name=code]").fill("123456");
+  await page.getByRole("button").click();
+  await page.getByLabel("Nombre de la organización").fill("Organización con agentes");
+  await page.getByRole("button", { name: "Crear organización" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con agentes");
+  await page.getByRole("link", { name: "Integraciones" }).first().click();
+  const panel = page.getByRole("region", { name: "Autorizar un agente de IA" });
+  const authorize = async () => {
+    await panel.getByRole("button", { name: "Marcar solo lectura" }).click();
+    await panel.getByRole("button", { name: "Autorizar el agente" }).click();
+  };
+  await expect(panel.getByLabel("Agente", { exact: true })).toHaveValue("e2e-agent");
+  await authorize();
+  await expect(panel.getByText("Agente autorizado: Agente de prueba.")).toBeVisible();
+  await expect(page.getByText("Agente con inicio de sesión")).toBeVisible();
+  await authorize(); // one active authorization per person and agent
+  await expect(panel.getByText(/Ya tienes una autorización activa/)).toBeVisible();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expectPolished(page, `agents ${width} ${colorScheme}`);
+    }
+  }
+  await page.getByRole("button", { name: "Revocar la autorización de Agente de prueba" }).click();
+  await expect(page.getByText(/^Revocado el /)).toBeVisible();
 });

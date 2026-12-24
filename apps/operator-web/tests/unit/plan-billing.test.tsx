@@ -19,11 +19,14 @@ const org = {
   members: {}, pending_invitations: 0, connections: { by_provider: {}, health: "ok", in_use: 2, limit: null },
   scans: { last_30_days: {}, last_finished: null }, api_keys: 0, api_calls_30_days: 0,
 };
+const ENS = { key: "ens_rd311_2022", name: "ENS · RD 311/2022", levels: null };
+const NIS2 = { key: "nis2", name: "NIS2", levels: null };
 const plans = { plans: [
-  { plan: "starter", connector_limit: 1, features: [] },
-  { plan: "pro", connector_limit: 3, features: ["daily_monitoring", "evidence_export", "policy_ai_review"] },
-  { plan: "business", connector_limit: null, features: ["daily_monitoring", "evidence_export", "policy_ai_review", "questionnaire_autofill", "trust_center"] },
-], addons: ["daily_monitoring", "evidence_export", "ens_extra", "policy_ai_review", "questionnaire_autofill", "trust_center"] };
+  { plan: "starter", connector_limit: 1, features: [], frameworks: [{ ...ENS, levels: ["BÁSICA"] }] },
+  { plan: "pro", connector_limit: 3, features: ["daily_monitoring", "evidence_export", "policy_ai_review"], frameworks: [ENS] },
+  { plan: "business", connector_limit: null, features: ["daily_monitoring", "evidence_export", "policy_ai_review", "questionnaire_autofill", "trust_center"], frameworks: [ENS, NIS2] },
+], addons: ["daily_monitoring", "evidence_export", "ens_extra", "policy_ai_review", "questionnaire_autofill", "trust_center"],
+  framework_addons: [{ addon: "ens_extra", frameworks: [{ ...ENS, levels: ["MEDIA"] }, NIS2] }] };
 
 it("previews what a plan change does, warns about connections over the limit, and saves with a reason", async () => {
   const requests = stubApi({ "GET /api/v1/organizations/o-1": [200, org], "GET /api/v1/plans": [200, plans],
@@ -43,6 +46,23 @@ it("previews what a plan change does, warns about connections over the limit, an
   await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/organization?id=o-1"));
   const put = requests.find((r) => r.method === "PUT")!;
   expect(await put.json()).toEqual({ plan: "starter", addons: ["trust_center"], note: "", reason: "Contrato firmado" });
+});
+
+it("lists the frameworks a plan and its add-ons gain and lose, with the levels that change", async () => {
+  stubApi({ "GET /api/v1/organizations/o-1": [200, org], "GET /api/v1/plans": [200, plans] });
+  renderAs("billing", <PlanPage />);
+  const plan = await screen.findByLabelText("Plan");
+  const row = (label: string) => screen.getByText(label).closest("div")!.textContent!.replace(label, "");
+  expect([row("Marcos que gana"), row("Marcos que pierde")]).toEqual(["Ninguno", "Ninguno"]);
+  fireEvent.change(plan, { target: { value: "starter" } });
+  expect(row("Marcos que pierde")).toBe("ENS · RD 311/2022 (queda solo BÁSICA)NIS2");
+  fireEvent.click(screen.getByLabelText("ens_extra")); // an add-on gives NIS2 back and adds a level
+  expect(row("Marcos que pierde")).toBe("ENS · RD 311/2022 (queda solo BÁSICA, MEDIA)");
+  cleanup();
+  stubApi({ "GET /api/v1/organizations/o-1": [200, { ...org, plan: { ...org.plan, plan: "starter" } }], "GET /api/v1/plans": [200, plans] });
+  renderAs("billing", <PlanPage />);
+  fireEvent.change(await screen.findByLabelText("Plan"), { target: { value: "business" } });
+  expect([row("Marcos que gana"), row("Marcos que pierde")]).toEqual(["ENS · RD 311/2022 (todos los niveles)NIS2", "Ninguno"]);
 });
 
 it("marks the billing field the API refuses and keeps the form", async () => {

@@ -8,9 +8,10 @@ export type GuideRef = { guide: string; edition: string; section: string; page: 
 export type Citation =
   | { kind: "official"; framework: string; frameworkName: string; code: string; section: string | null; url: string }
   | ({ kind: "guide" } & GuideRef)
+  | { kind: "record"; name: string; date: string; url: string }
   | { kind: "faq"; id: string; reviewed: boolean };
 
-export type DocKind = "requirement" | "evidence" | "profile" | "valuation" | "clock" | "faq";
+export type DocKind = "requirement" | "evidence" | "profile" | "valuation" | "clock" | "transposition" | "faq";
 
 /** A cited item inside a card: one expected-evidence line, one profile value. */
 export type Item = { text: Text; cite: Citation };

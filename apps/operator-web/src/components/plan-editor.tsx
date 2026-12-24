@@ -10,6 +10,7 @@ import { FormField } from "@atesta/ui/form";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 import { type PlanInfo, usePlans, useSetPlan } from "@/lib/api/billing";
 import type { OrganizationDetail } from "@/lib/api/organizations";
+import { type FrameworkChange, frameworkChanges } from "@/lib/frameworks";
 import { AddonName } from "./organization-labels";
 
 /** Screen 4 of the operator-portal spec: plan, add-ons, the customer-visible note and the internal
@@ -28,6 +29,9 @@ export function PlanEditor({ org }: { org: OrganizationDetail }) {
   if (plans.isError) return <LoadError error={plans.error} onRetry={() => void plans.refetch()} />;
   const before = plans.data.plans.find((p) => p.plan === org.plan.plan);
   const after = plans.data.plans.find((p) => p.plan === plan);
+  const grants = (info: PlanInfo | undefined, chosen: Set<string>) => [info?.frameworks ?? [],
+    ...plans.data.framework_addons.filter((a) => chosen.has(a.addon)).map((a) => a.frameworks)];
+  const frameworks = frameworkChanges(grants(before, new Set(org.plan.addons ?? [])), grants(after, addons));
   const toggle = (addon: string) => setAddons((set) => { const next = new Set(set); if (next.has(addon)) next.delete(addon); else next.add(addon); return next; });
   return <div className="panel-grid panel-grid-main">
     <Panel title={t("form")}>
@@ -52,12 +56,24 @@ export function PlanEditor({ org }: { org: OrganizationDetail }) {
         <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending || !reason.trim()}>{t("save")}</button></div>
       </form>
     </Panel>
-    <Panel title={t("preview")} className="panel-flow"><Preview org={org} before={before} after={after} /></Panel>
+    <Panel title={t("preview")} className="panel-flow"><Preview org={org} before={before} after={after} frameworks={frameworks} /></Panel>
   </div>;
 }
 
-/** What the change does: the connector limit and the features gained or lost (spec, screen 4). */
-function Preview({ org, before, after }: { org: OrganizationDetail; before?: PlanInfo; after?: PlanInfo }) {
+/** Frameworks gained or lost, one per line; a grant limited to some levels says which. */
+function FrameworkList({ changes }: { changes: FrameworkChange[] }) {
+  const t = useTranslations("plan");
+  const label = ({ name, levels, kind }: FrameworkChange) => {
+    if (levels === null) return kind === "widened" ? t("allLevels", { name }) : name;
+    return t(kind === "narrowed" ? "downToLevels" : "onlyLevels", { name, levels: levels.join(", ") });
+  };
+  if (!changes.length) return t("noFrameworks");
+  return <ul>{changes.map((c) => <li key={c.key}>{label(c)}</li>)}</ul>;
+}
+
+/** What the change does: the connector limit, and the features and frameworks gained or lost
+ *  (spec, screen 4). */
+function Preview({ org, before, after, frameworks }: { org: OrganizationDetail; before?: PlanInfo; after?: PlanInfo; frameworks: ReturnType<typeof frameworkChanges> }) {
   const t = useTranslations("plan");
   const f = useTranslations("plan.features");
   if (!before || !after) return null;
@@ -70,6 +86,8 @@ function Preview({ org, before, after }: { org: OrganizationDetail; before?: Pla
       <Fact label={t("connectorLimit")}>{before.plan === after.plan ? limit(after.connector_limit) : `${limit(before.connector_limit)} → ${limit(after.connector_limit)}`}</Fact>
       <Fact label={t("gains")}>{gained.length ? gained.map((x) => f(x)).join(", ") : t("nothing")}</Fact>
       <Fact label={t("loses")}>{lost.length ? lost.map((x) => f(x)).join(", ") : t("nothing")}</Fact>
+      <Fact label={t("gainsFrameworks")}><FrameworkList changes={frameworks.gained} /></Fact>
+      <Fact label={t("losesFrameworks")}><FrameworkList changes={frameworks.lost} /></Fact>
     </Facts>
     {over ? <Notice>{t("overLimit", { count: org.connections.in_use, limit: after.connector_limit ?? 0 })}</Notice> : null}
   </>;

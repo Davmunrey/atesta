@@ -3,8 +3,8 @@
 Tenant tables with the standard RLS policy. supplier_documents is updated once, to withdraw a
 document; the others are append-only.
 
-Revision ID: 0038
-Revises: 0037
+Revision ID: 0039
+Revises: 0038
 """
 
 import rls_v1
@@ -14,8 +14,8 @@ from sqlalchemy.dialects import postgresql
 
 APPEND_ONLY = ("suppliers", "supplier_versions", "supplier_reviews")
 
-revision = "0038"
-down_revision = "0037"
+revision = "0039"
+down_revision = "0038"
 branch_labels = None
 depends_on = None
 

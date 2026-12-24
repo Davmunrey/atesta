@@ -19,7 +19,8 @@ async function call(api: APIRequestContext, method: "GET" | "POST", path: string
   return response.status() === 204 ? null : response.json();
 }
 
-const browser = await chromium.launch();
+// The same override the Playwright configs read, for machines with their own Chromium.
+const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const page = await (await browser.newContext()).newPage();
 await page.goto(`${base}/app`);
 await page.locator("input[name=email]").fill(demo.owner);

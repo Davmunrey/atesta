@@ -280,6 +280,10 @@ class RequirementAssessment(TenantMixin, Base):
         CheckConstraint("char_length(performed_by) <= 200", name="performed_by_length"),
         CheckConstraint("char_length(notes) <= 2000", name="notes_length"),
         CheckConstraint("cardinality(evidence_statement_ids) <= 50", name="evidence_count"),
+        CheckConstraint(
+            "maturity IS NULL OR (applicability = 'applies' AND maturity ~ '^[A-Z0-9]{1,10}$')",
+            name="maturity",
+        ),
         Index(
             "ix_requirement_assessments_latest",
             "organization_id",
@@ -302,6 +306,8 @@ class RequirementAssessment(TenantMixin, Base):
         ARRAY(Uuid), server_default=text("'{}'::uuid[]")
     )
     notes: Mapped[str] = mapped_column(Text, server_default="")
+    # A level of the pack's maturity scale, given by a person (status-report-exchange spec).
+    maturity: Mapped[str | None] = mapped_column(Text)
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -620,8 +626,8 @@ class Incident(TenantMixin, Base):
 
 
 class IncidentUpdate(TenantMixin, Base):
-    """A note, a reporting clock met (once per clock), the classification as significant (once)
-    or the closing (once)."""
+    """A note, a reporting clock met (once per clock), the classification as significant (once),
+    the closing (once), or its class and impact under a framework's incident file (latest wins)."""
 
     __tablename__ = "incident_updates"
     __table_args__ = (
@@ -631,7 +637,12 @@ class IncidentUpdate(TenantMixin, Base):
             ["incidents.organization_id", "incidents.id"],
             ondelete="RESTRICT",
         ),
-        CheckConstraint("kind IN ('note', 'clock', 'closed', 'classified')", name="kind"),
+        CheckConstraint("kind IN ('note', 'clock', 'closed', 'classified', 'rated')", name="kind"),
+        CheckConstraint(
+            "num_nonnulls(framework_key, incident_class, impact)"
+            " = CASE WHEN kind = 'rated' THEN 3 ELSE 0 END",
+            name="rating_for_rated",
+        ),
         CheckConstraint("(kind = 'clock') = (clock_ref IS NOT NULL)", name="clock_ref_for_clocks"),
         CheckConstraint(
             "(kind = 'classified') = (classified_at IS NOT NULL)",
@@ -668,6 +679,10 @@ class IncidentUpdate(TenantMixin, Base):
     clock_ref: Mapped[str | None] = mapped_column(Text)
     # When the organization classified the incident as significant (#224); may be backdated.
     classified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Class and impact, in the framework pack's words (status-report-exchange spec).
+    framework_key: Mapped[str | None] = mapped_column(Text)
+    incident_class: Mapped[str | None] = mapped_column(Text)
+    impact: Mapped[str | None] = mapped_column(Text)
     note: Mapped[str] = mapped_column(Text, server_default="")
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(

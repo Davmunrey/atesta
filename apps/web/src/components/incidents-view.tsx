@@ -10,6 +10,7 @@ import { isContributor } from "@/lib/permissions";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { IncidentFilePanel } from "./incident-exchange";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** The value of a datetime-local input for a moment, in the browser's time zone. */
@@ -42,6 +43,7 @@ export function IncidentsView({ org }: { org: Membership }) {
           </tr>)}</tbody>
         </table></div>}
     </Panel>
+    <IncidentFilePanel org={org} />
     {isContributor(org.role) ? <CreateIncident orgId={org.organization_id} /> : null}
   </div>;
 }

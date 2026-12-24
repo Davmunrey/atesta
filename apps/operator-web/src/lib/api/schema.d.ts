@@ -241,7 +241,8 @@ export interface paths {
         };
         /**
          * Plans
-         * @description What the plan editor offers: plans with their limits and features, and every add-on.
+         * @description What the plan editor offers: plans with their limits, features and frameworks, and
+         *     every add-on, with the frameworks a framework add-on grants (issue 495).
          */
         get: operations["plans_api_v1_plans_get"];
         put?: never;
@@ -361,6 +362,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddonFrameworksOut */
+        AddonFrameworksOut: {
+            /** Addon */
+            addon: string;
+            /** Frameworks */
+            frameworks: components["schemas"]["FrameworkOut"][];
+        };
         /** ApprovedOut */
         ApprovedOut: {
             /**
@@ -551,6 +559,15 @@ export interface components {
          * @enum {string}
          */
         Feature: "daily_monitoring" | "evidence_export" | "policy_ai_review" | "questionnaire_autofill" | "trust_center";
+        /** FrameworkOut */
+        FrameworkOut: {
+            /** Key */
+            key: string;
+            /** Levels */
+            levels: string[] | null;
+            /** Name */
+            name: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -658,6 +675,8 @@ export interface components {
             connector_limit: number | null;
             /** Features */
             features: components["schemas"]["Feature"][];
+            /** Frameworks */
+            frameworks: components["schemas"]["FrameworkOut"][];
             plan: components["schemas"]["Plan"];
         };
         /** PlanOut */
@@ -682,6 +701,8 @@ export interface components {
         PlansOut: {
             /** Addons */
             addons: string[];
+            /** Framework Addons */
+            framework_addons: components["schemas"]["AddonFrameworksOut"][];
             /** Plans */
             plans: components["schemas"]["PlanInfo"][];
         };

@@ -689,6 +689,18 @@
             "title": "Justification",
             "type": "string"
           },
+          "maturity": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maturity"
+          },
           "notes": {
             "default": "",
             "title": "Notes",
@@ -743,6 +755,17 @@
           "justification": {
             "title": "Justification",
             "type": "string"
+          },
+          "maturity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maturity"
           },
           "notes": {
             "title": "Notes",
@@ -945,6 +968,34 @@
           "assigned_at"
         ],
         "title": "AssignmentOut",
+        "type": "object"
+      },
+      "Authority": {
+        "additionalProperties": false,
+        "description": "A competent authority or CSIRT, only as an official source names it.",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "minLength": 1,
+            "title": "Role",
+            "type": "string"
+          },
+          "source": {
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "source"
+        ],
+        "title": "Authority",
         "type": "object"
       },
       "BillingProfileOut": {
@@ -2994,6 +3045,97 @@
         "title": "EvidencePage",
         "type": "object"
       },
+      "ExchangeOut": {
+        "properties": {
+          "classes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Classes",
+            "type": "array"
+          },
+          "classification_guide": {
+            "title": "Classification Guide",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "impacts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Impacts",
+            "type": "array"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideRef"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "refused_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Refused Names",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/ExchangeYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "platform",
+          "classification_guide",
+          "classes",
+          "impacts",
+          "refused_names",
+          "refs",
+          "years"
+        ],
+        "title": "ExchangeOut",
+        "type": "object"
+      },
+      "ExchangeYear": {
+        "properties": {
+          "incidents": {
+            "title": "Incidents",
+            "type": "integer"
+          },
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "incidents",
+          "rated"
+        ],
+        "title": "ExchangeYear",
+        "type": "object"
+      },
       "ExpectedAccess": {
         "description": "Exactly what the customer grants: the allowlist of the connection's version.",
         "properties": {
@@ -3355,6 +3497,16 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "transposition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Transposition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "version": {
             "title": "Version",
@@ -3931,6 +4083,90 @@
         "title": "IncidentCriterion",
         "type": "object"
       },
+      "IncidentExchange": {
+        "additionalProperties": false,
+        "description": "The classes and impact levels of a guide's yearly incident file, verbatim\n(status-report-exchange spec).",
+        "properties": {
+          "classes": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Classes",
+            "type": "array"
+          },
+          "classification_guide": {
+            "minLength": 1,
+            "title": "Classification Guide",
+            "type": "string"
+          },
+          "impacts": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Impacts",
+            "type": "array"
+          },
+          "platform": {
+            "minLength": 1,
+            "title": "Platform",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideReference"
+            },
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "refused_names": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Refused Names",
+            "type": "array"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "required": [
+          "refs",
+          "reviewed_by",
+          "platform",
+          "classification_guide",
+          "classes",
+          "impacts"
+        ],
+        "title": "IncidentExchange",
+        "type": "object"
+      },
       "IncidentIn": {
         "properties": {
           "aware_at": {
@@ -4158,6 +4394,41 @@
           "overdue"
         ],
         "title": "IncidentSummary",
+        "type": "object"
+      },
+      "IndexOut": {
+        "properties": {
+          "rated": {
+            "title": "Rated",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "rated",
+          "total",
+          "target"
+        ],
+        "title": "IndexOut",
         "type": "object"
       },
       "IngestIn": {
@@ -4455,6 +4726,351 @@
         "title": "M365SignInOut",
         "type": "object"
       },
+      "MaturityLevel": {
+        "additionalProperties": false,
+        "description": "One step of a maturity scale. The names are Atesta's summary of the guide's levels.",
+        "properties": {
+          "en": {
+            "minLength": 1,
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "minLength": 1,
+            "title": "Es",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[A-Z0-9]{1,10}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "points",
+          "es",
+          "en"
+        ],
+        "title": "MaturityLevel",
+        "type": "object"
+      },
+      "MaturityLevelOut": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "points",
+          "es",
+          "en"
+        ],
+        "title": "MaturityLevelOut",
+        "type": "object"
+      },
+      "MaturityReport": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "compliance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "maturity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndexOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "scale": {
+            "$ref": "#/components/schemas/MaturityScaleOut"
+          },
+          "undecided": {
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "framework_key",
+          "framework_name",
+          "scale",
+          "category",
+          "undecided",
+          "maturity",
+          "compliance",
+          "rows"
+        ],
+        "title": "MaturityReport",
+        "type": "object"
+      },
+      "MaturityRow": {
+        "properties": {
+          "adjusted": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted"
+          },
+          "applies": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applies"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "applies",
+          "required",
+          "level",
+          "points",
+          "adjusted"
+        ],
+        "title": "MaturityRow",
+        "type": "object"
+      },
+      "MaturityScale": {
+        "additionalProperties": false,
+        "description": "The maturity levels a person may give a measure, and what each category requires\n(status-report-exchange spec).",
+        "properties": {
+          "category_axis": {
+            "minLength": 1,
+            "title": "Category Axis",
+            "type": "string"
+          },
+          "compliance_target": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Compliance Target",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityLevel"
+            },
+            "minItems": 2,
+            "title": "Levels",
+            "type": "array"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideReference"
+            },
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          },
+          "required_by_category": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Required By Category",
+            "type": "object"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "required": [
+          "refs",
+          "reviewed_by",
+          "category_axis",
+          "levels",
+          "required_by_category",
+          "compliance_target"
+        ],
+        "title": "MaturityScale",
+        "type": "object"
+      },
+      "MaturityScaleOut": {
+        "description": "The levels a person may give a measure, from the pack (status-report-exchange spec).",
+        "properties": {
+          "category_axis": {
+            "title": "Category Axis",
+            "type": "string"
+          },
+          "compliance_target": {
+            "title": "Compliance Target",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/MaturityLevelOut"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/GuideRef"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "required_by_category": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Required By Category",
+            "type": "object"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          }
+        },
+        "required": [
+          "category_axis",
+          "levels",
+          "required_by_category",
+          "compliance_target",
+          "refs",
+          "reviewed_by"
+        ],
+        "title": "MaturityScaleOut",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "email": {
@@ -4736,6 +5352,38 @@
         "title": "MemberOut",
         "type": "object"
       },
+      "MemberStateStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "country": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/NationalMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "notified",
+              "none_notified"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "status",
+          "measures"
+        ],
+        "title": "MemberStateStatus",
+        "type": "object"
+      },
       "MembershipOut": {
         "properties": {
           "access_expires_on": {
@@ -4910,6 +5558,180 @@
         "title": "MyWorkItem",
         "type": "object"
       },
+      "NationalContext": {
+        "additionalProperties": false,
+        "description": "What official national sources say about the act, checked on a date. The summary is\nAtesta's own words; references quote the official text.",
+        "properties": {
+          "authorities": {
+            "items": {
+              "$ref": "#/components/schemas/Authority"
+            },
+            "title": "Authorities",
+            "type": "array"
+          },
+          "checked_on": {
+            "format": "date",
+            "title": "Checked On",
+            "type": "string"
+          },
+          "country": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country",
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/NationalReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "summary_en": {
+            "minLength": 1,
+            "title": "Summary En",
+            "type": "string"
+          },
+          "summary_es": {
+            "minLength": 1,
+            "title": "Summary Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country",
+          "checked_on",
+          "sources",
+          "summary_es",
+          "summary_en"
+        ],
+        "title": "NationalContext",
+        "type": "object"
+      },
+      "NationalMeasure": {
+        "additionalProperties": false,
+        "description": "A national measure a Member State notified for the act, as the Publications Office lists\nit. The title is official text in the national language; `declaration` is the published code,\nkept verbatim and never interpreted.",
+        "properties": {
+          "act_type": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Act Type"
+          },
+          "celex": {
+            "minLength": 1,
+            "title": "Celex",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "declaration": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Declaration"
+          },
+          "notified_on": {
+            "format": "date",
+            "title": "Notified On",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "celex",
+          "title",
+          "date",
+          "notified_on",
+          "url"
+        ],
+        "title": "NationalMeasure",
+        "type": "object"
+      },
+      "NationalReference": {
+        "additionalProperties": false,
+        "description": "A national text that cites the act, with one paragraph quoted from its official\npublication (rule 10).",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "quote_es": {
+            "minLength": 1,
+            "title": "Quote Es",
+            "type": "string"
+          },
+          "section": {
+            "minLength": 1,
+            "title": "Section",
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url",
+          "section",
+          "quote_es"
+        ],
+        "title": "NationalReference",
+        "type": "object"
+      },
       "Observation": {
         "enum": [
           "pass",
@@ -5037,6 +5859,16 @@
             "title": "Incident Criteria",
             "type": "array"
           },
+          "incident_exchange": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IncidentExchange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "limitations_en": {
             "minLength": 1,
             "title": "Limitations En",
@@ -5046,6 +5878,16 @@
             "minLength": 1,
             "title": "Limitations Es",
             "type": "string"
+          },
+          "maturity_scale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaturityScale"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "preparation_controls": {
             "items": {
@@ -5634,6 +6476,10 @@
             "title": "Justification",
             "type": "string"
           },
+          "maturity": {
+            "title": "Maturity",
+            "type": "null"
+          },
           "notes": {
             "default": "",
             "title": "Notes",
@@ -5813,6 +6659,67 @@
         "title": "PublicCampaign",
         "type": "object"
       },
+      "RatingIn": {
+        "properties": {
+          "framework_key": {
+            "maxLength": 100,
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "impact": {
+            "maxLength": 200,
+            "title": "Impact",
+            "type": "string"
+          },
+          "incident_class": {
+            "maxLength": 200,
+            "title": "Incident Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "incident_class",
+          "impact"
+        ],
+        "title": "RatingIn",
+        "type": "object"
+      },
+      "RatingOut": {
+        "description": "Class and impact in the words of a framework's incident file.",
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "string"
+          },
+          "incident_class": {
+            "title": "Incident Class",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "incident_class",
+          "impact"
+        ],
+        "title": "RatingOut",
+        "type": "object"
+      },
+      "RecordedKind": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/UpdateKind"
+          },
+          {
+            "const": "rated",
+            "type": "string"
+          }
+        ]
+      },
       "RecordedStatus": {
         "enum": [
           "pass",
@@ -5869,6 +6776,16 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "maturity_scale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaturityScaleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "profiles": {
             "items": {
@@ -8184,6 +9101,85 @@
         "title": "TokenOut",
         "type": "object"
       },
+      "Transposition": {
+        "additionalProperties": false,
+        "description": "National measures notified for a directive, for exactly the 27 Member States, from one\npull of the Publications Office (transposition spec, issue 437). Context, never requirements; a\ncandidate until the owner signs it: the reviewer's name and the date, both or neither.",
+        "properties": {
+          "act": {
+            "pattern": "^[0-9]{5}[A-Z][0-9]{4}$",
+            "title": "Act",
+            "type": "string"
+          },
+          "listing": {
+            "minLength": 1,
+            "title": "Listing",
+            "type": "string"
+          },
+          "member_states": {
+            "items": {
+              "$ref": "#/components/schemas/MemberStateStatus"
+            },
+            "title": "Member States",
+            "type": "array"
+          },
+          "national_context": {
+            "items": {
+              "$ref": "#/components/schemas/NationalContext"
+            },
+            "title": "National Context",
+            "type": "array"
+          },
+          "pulled_on": {
+            "format": "date",
+            "title": "Pulled On",
+            "type": "string"
+          },
+          "relation": {
+            "minLength": 1,
+            "title": "Relation",
+            "type": "string"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "source": {
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "act",
+          "source",
+          "listing",
+          "relation",
+          "pulled_on",
+          "member_states"
+        ],
+        "title": "Transposition",
+        "type": "object"
+      },
       "TrendPoint": {
         "properties": {
           "computed_at": {
@@ -8330,11 +9326,21 @@
             "title": "Clock"
           },
           "kind": {
-            "$ref": "#/components/schemas/UpdateKind"
+            "$ref": "#/components/schemas/RecordedKind"
           },
           "note": {
             "title": "Note",
             "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatingOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "recorded_at": {
             "format": "date-time",
@@ -11200,9 +12206,192 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/incidents.xml": {
+      "get": {
+        "operationId": "export_incidents_api_v1_orgs__org_id__frameworks__framework_key__incidents_xml_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Incidents",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity": {
+      "get": {
+        "operationId": "read_maturity_api_v1_orgs__org_id__frameworks__framework_key__maturity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaturityReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Maturity",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity.csv": {
+      "get": {
+        "description": "The rows in the reader's language, for typing into the report. Official titles stay\nSpanish.",
+        "operationId": "maturity_csv_api_v1_orgs__org_id__frameworks__framework_key__maturity_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Maturity Csv",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/proposals/{proposal_id}/confirm": {
       "post": {
-        "description": "The person's assessment, exactly as proposed; checked again against today's rules.",
+        "description": "The person's assessment, as proposed; checked again against today's rules. The maturity\nlevel a person already gave the measure stays.",
         "operationId": "confirm_api_v1_orgs__org_id__frameworks__framework_key__proposals__proposal_id__confirm_post",
         "parameters": [
           {
@@ -11952,6 +13141,58 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/incidents/exchanges": {
+      "get": {
+        "operationId": "list_exchanges_api_v1_orgs__org_id__incidents_exchanges_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExchangeOut"
+                  },
+                  "title": "Response List Exchanges Api V1 Orgs  Org Id  Incidents Exchanges Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Exchanges",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/incidents/{incident_id}": {
       "get": {
         "operationId": "read_incident_api_v1_orgs__org_id__incidents__incident_id__get",
@@ -12005,6 +13246,75 @@
           }
         ],
         "summary": "Read Incident",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/incidents/{incident_id}/ratings": {
+      "post": {
+        "description": "Allowed on a closed incident: the report is filed after the year ends.",
+        "operationId": "rate_incident_api_v1_orgs__org_id__incidents__incident_id__ratings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RatingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rate Incident",
         "tags": [
           "compliance"
         ]
