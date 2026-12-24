@@ -73,6 +73,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.reviews import router as reviews_router
     from atesta_api.modules.compliance.routines import router as routines_router
     from atesta_api.modules.compliance.search import router as search_router
+    from atesta_api.modules.compliance.supplier_import import router as supplier_import_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
@@ -92,6 +93,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(training_link_router)
     app.include_router(exchange_router)  # before incidents: /incidents/exchanges is not an id
     app.include_router(incidents_router)
+    app.include_router(supplier_import_router)  # before suppliers: "import" is not an id
     app.include_router(suppliers_router)
     app.include_router(maturity_router)
     app.include_router(dossier_router)
