@@ -1,4 +1,6 @@
 import type { ApiToken } from "@/lib/api/tokens";
+import type { RiskAnalysisSummary } from "@/lib/api/risk";
+import type { RiskRegister } from "@/lib/api/risk-register";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
@@ -71,6 +73,28 @@ export function continuitySummary(services: ContinuitySummary[], today: string) 
     reviews: active.filter((s) => s.next_review_on !== null && s.next_review_on < today).length,
     untested: active.filter((s) => s.approval && !s.last_test).length,
     tests: active.filter((s) => s.next_test_on !== null && s.next_test_on < today).length,
+    // What the last test showed counts until a later one works.
+    failed: active.filter((s) => s.last_test?.outcome === "failed").length,
+    problems: active.filter((s) => s.last_test?.outcome === "with_problems").length,
+  };
+}
+
+/** Analyses in force: an accepted one that a later copy replaced needs nothing. */
+export function riskSummary(analyses: Pick<RiskAnalysisSummary, "acceptance" | "superseded">[], today: string) {
+  return {
+    open: analyses.filter((a) => !a.acceptance).length,
+    overdue: analyses.filter((a) => a.acceptance && !a.superseded && a.acceptance.review_on < today).length,
+  };
+}
+
+/** Open risks and accepted analyses. `above` counts what is over the limit with nobody
+ *  having accepted that under it. */
+export function registerSummary({ risks, analyses }: Pick<RiskRegister, "risks" | "analyses">) {
+  const open = risks.filter((r) => r.status === "open");
+  return {
+    unevaluated: open.filter((r) => !r.evaluation).length,
+    above: open.filter((r) => r.needs_decision).length + analyses.filter((a) => a.needs_decision).length,
+    overdue: open.filter((r) => r.review_overdue).length + analyses.filter((a) => a.review_overdue).length,
   };
 }
 

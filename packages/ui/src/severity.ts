@@ -19,6 +19,10 @@ export const STATE_SEVERITY = {
   continuityUnapproved: "missing", continuityReviewOverdue: "overdue", continuityUntested: "missing", continuityTestOverdue: "overdue", continuityCurrent: "done", continuityEnded: "pending",
   testWorked: "done", testProblems: "missing", testFailed: "overdue", objectiveMet: "done", objectiveMissed: "overdue",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
+  // Risk analysis (risk-analysis spec): open, accepted until its review, overdue, or replaced.
+  riskOpen: "pending", riskAccepted: "done", riskReviewOverdue: "overdue", riskReplaced: "pending", riskUnfinished: "missing",
+  // Risk register (risk-register spec): what a risk needs, against the limit management accepts.
+  riskUnevaluated: "missing", riskAboveLimit: "overdue", riskAcceptedAbove: "missing", riskNoLimit: "pending", riskWithinLimit: "done", riskClosed: "pending",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
   deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",

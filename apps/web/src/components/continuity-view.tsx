@@ -57,5 +57,7 @@ export function ContinuityStatus({ service: s }: { service: ContinuitySummary })
   if (s.next_review_on && s.next_review_on < today) return <Badge state="continuityReviewOverdue">{t("reviewOverdue", { date: day(s.next_review_on) })}</Badge>;
   if (!s.next_test_on) return <Badge state="continuityUntested">{t("untested")}</Badge>;
   if (s.next_test_on < today) return <Badge state="continuityTestOverdue">{t("testOverdue", { date: day(s.next_test_on) })}</Badge>;
+  if (s.last_test?.outcome === "failed") return <Badge state="testFailed">{t("lastFailed")}</Badge>;
+  if (s.last_test?.outcome === "with_problems") return <Badge state="testProblems">{t("lastProblems")}</Badge>;
   return <Badge state="continuityCurrent">{t("current")}</Badge>;
 }

@@ -1026,10 +1026,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Close Corrective Action
-         * @description An admin closes any action; its owner closes it as done, never as dropped.
-         */
+        /** Close Corrective Action */
         post: operations["close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post"];
         delete?: never;
         options?: never;
@@ -1046,10 +1043,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Plan Corrective Action
-         * @description Who does it and by when; None clears either.
-         */
+        /** Plan Corrective Action */
         post: operations["plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post"];
         delete?: never;
         options?: never;
@@ -1694,7 +1688,8 @@ export interface paths {
         };
         /**
          * My Corrective Actions
-         * @description The open actions the signed-in person owns, soonest first, in the frameworks in use.
+         * @description The open actions the signed-in person owns, soonest first: those of risks and of the
+         *     frameworks in use.
          */
         get: operations["my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get"];
         put?: never;
@@ -1905,6 +1900,376 @@ export interface paths {
         get: operations["list_retired_policies_api_v1_orgs__org_id__retired_policies_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Analyses */
+        get: operations["list_analyses_api_v1_orgs__org_id__risk_analyses_get"];
+        put?: never;
+        /** Create Analysis */
+        post: operations["create_analysis_api_v1_orgs__org_id__risk_analyses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Analysis */
+        get: operations["read_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/acceptance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Residual Risk */
+        post: operations["accept_residual_risk_api_v1_orgs__org_id__risk_analyses__analysis_id__acceptance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Asset */
+        post: operations["record_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/{asset_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove Asset
+         * @description Its threats leave the analysis with it.
+         */
+        post: operations["remove_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets__asset_id__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Analysis */
+        get: operations["export_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/threats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Threat */
+        post: operations["record_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/threats/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Threat */
+        post: operations["remove_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-appetite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Appetites
+         * @description Every approval, newest first.
+         */
+        get: operations["list_appetites_api_v1_orgs__org_id__risk_appetite_get"];
+        put?: never;
+        /** Approve Appetite */
+        post: operations["approve_appetite_api_v1_orgs__org_id__risk_appetite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-method": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Method */
+        get: operations["read_method_api_v1_orgs__org_id__risk_method_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Risks */
+        get: operations["list_risks_api_v1_orgs__org_id__risks_get"];
+        put?: never;
+        /** Create Risk */
+        post: operations["create_risk_api_v1_orgs__org_id__risks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/export.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Risks */
+        get: operations["export_risks_api_v1_orgs__org_id__risks_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Summary */
+        get: operations["read_summary_api_v1_orgs__org_id__risks_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Risk */
+        get: operations["read_risk_api_v1_orgs__org_id__risks__risk_id__get"];
+        /** Update Risk */
+        put: operations["update_risk_api_v1_orgs__org_id__risks__risk_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Task */
+        post: operations["add_task_api_v1_orgs__org_id__risks__risk_id__actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Task */
+        post: operations["close_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan Task */
+        post: operations["plan_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Task */
+        post: operations["reopen_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Risk
+         * @description It no longer applies. Its tasks are finished or dropped first, so none is left behind.
+         */
+        post: operations["close_risk_api_v1_orgs__org_id__risks__risk_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evaluate Risk */
+        post: operations["evaluate_risk_api_v1_orgs__org_id__risks__risk_id__evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Risk */
+        post: operations["reopen_risk_api_v1_orgs__org_id__risks__risk_id__reopen_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2676,6 +3041,43 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** AcceptanceIn */
+        AcceptanceIn: {
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /**
+             * Review On
+             * Format: date
+             */
+            review_on: string;
+            /** Version */
+            version: number;
+        };
+        /** AcceptanceOut */
+        AcceptanceOut: {
+            /**
+             * Accepted On
+             * Format: date
+             */
+            accepted_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Review On
+             * Format: date
+             */
+            review_on: string;
+        };
         /** Accepted */
         Accepted: {
             /**
@@ -2889,6 +3291,181 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AnalysesSummary */
+        AnalysesSummary: {
+            /** Above Appetite */
+            above_appetite: number;
+            /** Accepted */
+            accepted: number;
+            /** Levels */
+            levels: {
+                [key: string]: number;
+            };
+            /** Review Overdue */
+            review_overdue: number;
+        };
+        /** AnalysisIn */
+        AnalysisIn: {
+            /** Copy From */
+            copy_from?: string | null;
+            /**
+             * Scope
+             * @default
+             */
+            scope: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * AnalysisLine
+         * @description An accepted risk analysis, read live.
+         */
+        AnalysisLine: {
+            /** Above Appetite */
+            above_appetite: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Method Name */
+            method_name: string;
+            /** Needs Decision */
+            needs_decision: boolean;
+            /** Residual */
+            residual: {
+                [key: string]: number;
+            };
+            /** Residual Level */
+            residual_level: string | null;
+            /**
+             * Review On
+             * Format: date
+             */
+            review_on: string;
+            /** Review Overdue */
+            review_overdue: boolean;
+            /** Title */
+            title: string;
+        };
+        /** AnalysisOut */
+        AnalysisOut: {
+            acceptance: components["schemas"]["AcceptanceOut"] | null;
+            /** Asset Rows */
+            asset_rows: components["schemas"]["AssetOut"][];
+            /** Assets */
+            assets: number;
+            /** Copied From */
+            copied_from: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incomplete */
+            incomplete: number;
+            /** Method */
+            method: string;
+            /** Method Name */
+            method_name: string;
+            /** Residual */
+            residual: {
+                [key: string]: number;
+            };
+            /** Scope */
+            scope: string;
+            /** Superseded */
+            superseded: boolean;
+            /** Threat Rows */
+            threat_rows: components["schemas"]["ThreatOut"][];
+            /** Threats */
+            threats: number;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
+        };
+        /** AnalysisSummary */
+        AnalysisSummary: {
+            acceptance: components["schemas"]["AcceptanceOut"] | null;
+            /** Assets */
+            assets: number;
+            /** Copied From */
+            copied_from: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Incomplete */
+            incomplete: number;
+            /** Method */
+            method: string;
+            /** Method Name */
+            method_name: string;
+            /** Residual */
+            residual: {
+                [key: string]: number;
+            };
+            /** Scope */
+            scope: string;
+            /** Superseded */
+            superseded: boolean;
+            /** Threats */
+            threats: number;
+            /** Title */
+            title: string;
+        };
+        /** AppetiteIn */
+        AppetiteIn: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /** Limits */
+            limits: {
+                [key: string]: string;
+            };
+            /**
+             * Statement
+             * @default
+             */
+            statement: string;
+        };
+        /** AppetiteOut */
+        AppetiteOut: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /** Approver Name */
+            approver_name: string;
+            /** Limits */
+            limits: {
+                [key: string]: string;
+            };
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Statement */
+            statement: string;
+        };
         /** @enum {string} */
         Applicability: "applies" | "not_applicable";
         /** ApplicabilityRow */
@@ -3084,6 +3661,54 @@ export interface components {
             reviewer_name: string;
             /** Reviewer Role */
             reviewer_role: string;
+        };
+        /** AssetIn */
+        AssetIn: {
+            /** Asset Id */
+            asset_id?: string | null;
+            /** Asset Type */
+            asset_type: string;
+            /** Depends On */
+            depends_on?: string[];
+            /** Name */
+            name: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /** Revision */
+            revision?: number | null;
+            /** Values */
+            values?: {
+                [key: string]: string;
+            };
+        };
+        /** AssetOut */
+        AssetOut: {
+            /** Accumulated */
+            accumulated: {
+                [key: string]: string;
+            };
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Asset Type */
+            asset_type: string;
+            /** Depends On */
+            depends_on: string[];
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+            /** Revision */
+            revision: number;
+            /** Values */
+            values: {
+                [key: string]: string;
+            };
         };
         /** AssignmentIn */
         AssignmentIn: {
@@ -3402,6 +4027,28 @@ export interface components {
             material_url: string;
             /** Title */
             title: string;
+        };
+        /** @enum {string} */
+        Category: "legal" | "financial" | "operational" | "technology";
+        /** CategorySummary */
+        CategorySummary: {
+            /** Above Appetite */
+            above_appetite: number;
+            category: components["schemas"]["Category"];
+            /** Levels */
+            levels: {
+                [key: string]: number;
+            };
+            /** Limit */
+            limit: string | null;
+            /** Open */
+            open: number;
+            /** Review Overdue */
+            review_overdue: number;
+            /** Unevaluated */
+            unevaluated: number;
+            /** Unowned */
+            unowned: number;
         };
         /** CheckDetail */
         CheckDetail: {
@@ -4345,6 +4992,10 @@ export interface components {
             incidents: components["schemas"]["IncidentSummary"][];
             /** Policies */
             policies: components["schemas"]["PolicyOut"][];
+            /** Risk Analyses */
+            risk_analyses: components["schemas"]["AnalysisSummary"][];
+            /** Risks */
+            risks: components["schemas"]["RiskSummary"][];
             /** Suppliers */
             suppliers: components["schemas"]["SupplierSummary"][];
             /** Trainings */
@@ -4380,7 +5031,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated";
             /** Overdue */
             overdue: boolean;
             /** Requirement Code */
@@ -4406,6 +5057,77 @@ export interface components {
             id: string;
             /** Note */
             note: string;
+        };
+        /** EvaluationIn */
+        EvaluationIn: {
+            /** Accepted By */
+            accepted_by?: string | null;
+            /**
+             * Evaluated On
+             * Format: date
+             */
+            evaluated_on: string;
+            /** Impact */
+            impact: string;
+            /** Likelihood */
+            likelihood: string;
+            /** Limit */
+            limit?: string | null;
+            /**
+             * Rationale
+             * @default
+             */
+            rationale: string;
+            /** Residual Impact */
+            residual_impact: string;
+            /** Residual Likelihood */
+            residual_likelihood: string;
+            /**
+             * Review On
+             * Format: date
+             */
+            review_on: string;
+            treatment: components["schemas"]["Treatment"];
+        };
+        /** EvaluationOut */
+        EvaluationOut: {
+            /** Accepted By */
+            accepted_by: string | null;
+            /**
+             * Evaluated On
+             * Format: date
+             */
+            evaluated_on: string;
+            /** Impact */
+            impact: string;
+            /** Level */
+            level: string;
+            /** Likelihood */
+            likelihood: string;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /** Residual Impact */
+            residual_impact: string;
+            /** Residual Level */
+            residual_level: string;
+            /** Residual Likelihood */
+            residual_likelihood: string;
+            /**
+             * Review On
+             * Format: date
+             */
+            review_on: string;
+            treatment: components["schemas"]["Treatment"];
         };
         /** @enum {string} */
         EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem";
@@ -4471,6 +5193,22 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ExceedingRisk */
+        ExceedingRisk: {
+            category: components["schemas"]["Category"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Residual Level */
+            residual_level: string;
+            /** Title */
+            title: string;
+            treatment: components["schemas"]["Treatment"];
+        };
         /** ExchangeOut */
         ExchangeOut: {
             /** Classes */
@@ -4533,6 +5271,13 @@ export interface components {
             /** Es */
             es: string;
             ref: components["schemas"]["GuideReference"];
+        };
+        /** ExposureOut */
+        ExposureOut: {
+            /** Impact */
+            impact: string;
+            /** Risk */
+            risk: string;
         };
         /** FeedEvent */
         FeedEvent: {
@@ -5489,6 +6234,52 @@ export interface components {
             /** Suspension Reason */
             suspension_reason?: string | null;
         };
+        /** MethodOut */
+        MethodOut: {
+            /** Asset Types */
+            asset_types: components["schemas"]["ScaleTerm"][];
+            /** Controls */
+            controls: components["schemas"]["SafeguardControl"][];
+            /** Degradations */
+            degradations: components["schemas"]["ScaleTerm"][];
+            /** Dimensions */
+            dimensions: components["schemas"]["ScaleTerm"][];
+            /** Id */
+            id: string;
+            /** Impact */
+            impact: {
+                [key: string]: string[];
+            };
+            /** Levels */
+            levels: components["schemas"]["ScaleTerm"][];
+            /** Likelihoods */
+            likelihoods: components["schemas"]["ScaleTerm"][];
+            /** Name */
+            name: string;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Reviewed On */
+            reviewed_on: string | null;
+            /** Risk */
+            risk: {
+                [key: string]: string[];
+            };
+            /** Risks */
+            risks: components["schemas"]["ScaleTerm"][];
+            /** Sources */
+            sources: components["schemas"]["MethodSource"][];
+            /** Threats */
+            threats: components["schemas"]["Threat"][];
+            /** Version */
+            version: string;
+        };
+        /** MethodSource */
+        MethodSource: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
         Minutes: number;
         Months: number;
         /** MyAction */
@@ -5496,9 +6287,9 @@ export interface components {
             /** Due On */
             due_on: string | null;
             /** Framework Key */
-            framework_key: string;
+            framework_key: string | null;
             /** Framework Name */
-            framework_name: string;
+            framework_name: string | null;
             /**
              * Id
              * Format: uuid
@@ -5506,6 +6297,10 @@ export interface components {
             id: string;
             /** Requirement Code */
             requirement_code: string | null;
+            /** Risk Id */
+            risk_id: string | null;
+            /** Risk Title */
+            risk_title: string | null;
             /** Title */
             title: string;
         };
@@ -6124,6 +6919,14 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** RegisterOut */
+        RegisterOut: {
+            /** Analyses */
+            analyses: components["schemas"]["AnalysisLine"][];
+            appetite: components["schemas"]["AppetiteOut"] | null;
+            /** Risks */
+            risks: components["schemas"]["RiskSummary"][];
+        };
         /** RelatedReference */
         RelatedReference: {
             /** Code */
@@ -6318,6 +7121,188 @@ export interface components {
         };
         /** @enum {string} */
         ReviewStatus: "pass" | "fail";
+        /** RiskChange */
+        RiskChange: {
+            category: components["schemas"]["Category"];
+            /** Control Keys */
+            control_keys?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** RiskDetail */
+        RiskDetail: {
+            /** Above Appetite */
+            above_appetite: boolean | null;
+            /** Actions */
+            actions: components["schemas"]["CorrectiveActionOut"][];
+            category: components["schemas"]["Category"];
+            /** Control Keys */
+            control_keys: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            evaluation: components["schemas"]["EvaluationOut"] | null;
+            /** Evaluations */
+            evaluations: components["schemas"]["EvaluationOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Limit */
+            limit: string | null;
+            /** Needs Decision */
+            needs_decision: boolean;
+            /** Open Actions */
+            open_actions: number;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Review Overdue */
+            review_overdue: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "closed";
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Versions */
+            versions: components["schemas"]["RiskVersionOut"][];
+        };
+        /** RiskIn */
+        RiskIn: {
+            category: components["schemas"]["Category"];
+            /** Control Keys */
+            control_keys?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Supplier Id */
+            supplier_id?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** RiskOut */
+        RiskOut: {
+            /** Dimensions */
+            dimensions: {
+                [key: string]: components["schemas"]["ExposureOut"];
+            };
+            /** Risk */
+            risk: string | null;
+        };
+        /** RiskSummary */
+        RiskSummary: {
+            /** Above Appetite */
+            above_appetite: boolean | null;
+            category: components["schemas"]["Category"];
+            /** Control Keys */
+            control_keys: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Description */
+            description: string;
+            evaluation: components["schemas"]["EvaluationOut"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Needs Decision */
+            needs_decision: boolean;
+            /** Open Actions */
+            open_actions: number;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Review Overdue */
+            review_overdue: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "closed";
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Title */
+            title: string;
+        };
+        /** RiskSummaryOut */
+        RiskSummaryOut: {
+            analyses: components["schemas"]["AnalysesSummary"];
+            appetite: components["schemas"]["AppetiteOut"] | null;
+            /** Categories */
+            categories: components["schemas"]["CategorySummary"][];
+            /** Exceeding */
+            exceeding: components["schemas"]["ExceedingRisk"][];
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+        };
+        /** RiskVersionOut */
+        RiskVersionOut: {
+            category: components["schemas"]["Category"];
+            /** Control Keys */
+            control_keys: string[];
+            /** Description */
+            description: string;
+            /** Note */
+            note: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "closed";
+            /** Title */
+            title: string;
+        };
         /**
          * Role
          * @enum {string}
@@ -6351,6 +7336,12 @@ export interface components {
             policies_due: number;
             /** Policies Unapproved */
             policies_unapproved: number;
+            /** Register Risks Due */
+            register_risks_due: number;
+            /** Register Risks Unevaluated */
+            register_risks_unevaluated: number;
+            /** Risk Reviews Due */
+            risk_reviews_due: number;
             /** Supplier Documents Due */
             supplier_documents_due: number;
             /** Suppliers Due */
@@ -6359,6 +7350,24 @@ export interface components {
             suppliers_unreviewed: number;
             /** Trainings Unclosed */
             trainings_unclosed: number;
+        };
+        /** SafeguardControl */
+        SafeguardControl: {
+            /** Key */
+            key: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /** ScaleTerm */
+        ScaleTerm: {
+            /** En */
+            en: string;
+            /** Es */
+            es: string;
+            /** Key */
+            key: string;
         };
         /** ScanOut */
         ScanOut: {
@@ -6890,6 +7899,20 @@ export interface components {
             /** Subcontractors */
             subcontractors: string;
         };
+        /** TaskIn */
+        TaskIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Title */
+            title: string;
+        };
         /** @enum {string} */
         Term: "service_levels" | "responsibilities" | "security_requirements" | "incident_notice" | "audit_right" | "subcontracting" | "vulnerabilities" | "continuity" | "exit";
         /**
@@ -6961,6 +7984,115 @@ export interface components {
             written_at: string;
             /** Written By */
             written_by: string | null;
+        };
+        /** Threat */
+        Threat: {
+            /** Asset Types */
+            asset_types: string[];
+            /** Code */
+            code: string;
+            /** Dimensions */
+            dimensions: string[];
+            /** Title Es */
+            title_es: string;
+        };
+        /** ThreatIn */
+        ThreatIn: {
+            /**
+             * Action
+             * @default
+             */
+            action: string;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Control Keys */
+            control_keys?: string[];
+            /** Degradation */
+            degradation: {
+                [key: string]: string;
+            };
+            /** Due On */
+            due_on?: string | null;
+            /** Likelihood */
+            likelihood: string;
+            /** Residual Degradation */
+            residual_degradation?: {
+                [key: string]: string;
+            } | null;
+            /** Residual Likelihood */
+            residual_likelihood?: string | null;
+            /**
+             * Responsible
+             * @default
+             */
+            responsible: string;
+            /** Revision */
+            revision?: number | null;
+            /**
+             * Safeguards
+             * @default
+             */
+            safeguards: string;
+            /** Threat */
+            threat: string;
+            treatment?: components["schemas"]["Treatment"] | null;
+        };
+        /** ThreatOut */
+        ThreatOut: {
+            /** Action */
+            action: string;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Complete */
+            complete: boolean;
+            /** Control Keys */
+            control_keys: string[];
+            /** Degradation */
+            degradation: {
+                [key: string]: string;
+            };
+            /** Due On */
+            due_on: string | null;
+            /** Likelihood */
+            likelihood: string;
+            potential: components["schemas"]["RiskOut"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            residual: components["schemas"]["RiskOut"] | null;
+            /** Residual Degradation */
+            residual_degradation: {
+                [key: string]: string;
+            } | null;
+            /** Residual Likelihood */
+            residual_likelihood: string | null;
+            /** Responsible */
+            responsible: string;
+            /** Revision */
+            revision: number;
+            /** Safeguards */
+            safeguards: string;
+            /** Threat */
+            threat: string;
+            treatment: components["schemas"]["Treatment"] | null;
+        };
+        /** ThreatRef */
+        ThreatRef: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Threat */
+            threat: string;
         };
         /** TokenIn */
         TokenIn: {
@@ -7047,6 +8179,8 @@ export interface components {
             /** Source */
             source: string;
         };
+        /** @enum {string} */
+        Treatment: "mitigate" | "avoid" | "share" | "finance" | "accept";
         /** TrendPoint */
         TrendPoint: {
             /**
@@ -11320,6 +12454,863 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PolicyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_analyses_api_v1_orgs__org_id__risk_analyses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_analysis_api_v1_orgs__org_id__risk_analyses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_residual_risk_api_v1_orgs__org_id__risk_analyses__analysis_id__acceptance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptanceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets__asset_id__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                asset_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__export_csv_get: {
+        parameters: {
+            query?: {
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThreatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ThreatRef"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_appetites_api_v1_orgs__org_id__risk_appetite_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppetiteOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_appetite_api_v1_orgs__org_id__risk_appetite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppetiteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppetiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_method_api_v1_orgs__org_id__risk_method_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MethodOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_risks_api_v1_orgs__org_id__risks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_risk_api_v1_orgs__org_id__risks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_risks_api_v1_orgs__org_id__risks_export_csv_get: {
+        parameters: {
+            query?: {
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_summary_api_v1_orgs__org_id__risks_summary_get: {
+        parameters: {
+            query?: {
+                on?: string | null;
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_risk_api_v1_orgs__org_id__risks__risk_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_risk_api_v1_orgs__org_id__risks__risk_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_task_api_v1_orgs__org_id__risks__risk_id__actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_risk_api_v1_orgs__org_id__risks__risk_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_risk_api_v1_orgs__org_id__risks__risk_id__evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_risk_api_v1_orgs__org_id__risks__risk_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                risk_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskDetail"];
                 };
             };
             /** @description Validation Error */

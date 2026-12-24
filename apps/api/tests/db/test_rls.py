@@ -224,6 +224,24 @@ WITH w AS (INSERT INTO webhook_endpoints (id, organization_id, url, description,
 INSERT INTO webhook_deliveries (id, organization_id, endpoint_id, event_id, event_type,
   object_type, object_id, occurred_at) SELECT gen_random_uuid(), :o, id, gen_random_uuid(),
   'scan.failed', 'scan', 'x', now() FROM w;
+WITH a AS (INSERT INTO risk_analyses (id, organization_id, title, method, created_by)
+  VALUES (gen_random_uuid(), :o, 't', 'm', :u) RETURNING id),
+x AS (INSERT INTO risk_asset_revisions (id, organization_id, analysis_id, asset_id, revision, name,
+  asset_type, values, depends_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, gen_random_uuid(), 1, 'n', 'S', '{}', '[]', :u FROM a)
+INSERT INTO risk_threat_revisions (id, organization_id, analysis_id, asset_id, threat, revision,
+  likelihood, degradation, control_keys, recorded_by)
+  SELECT gen_random_uuid(), :o, id, gen_random_uuid(), 'A.1', 1, 'B', '{}', '[]', :u FROM a;
+WITH r AS (INSERT INTO risks (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO risk_versions (id, organization_id, risk_id, title, category, status, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', 'legal', 'open', :u FROM r)
+INSERT INTO risk_evaluations (id, organization_id, risk_id, method, impact, likelihood,
+  residual_impact, residual_likelihood, treatment, evaluated_on, review_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'm', 'A', 'A', 'B', 'B', 'avoid', current_date,
+    current_date + 1, :u FROM r;
+INSERT INTO risk_appetites (id, organization_id, method, limits, approver_name, approved_on,
+  recorded_by) VALUES (gen_random_uuid(), :o, 'm', '{}', 'n', current_date, :u);
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

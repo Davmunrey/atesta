@@ -1,4 +1,5 @@
-"""Corrective actions of a framework (requirement-register spec, "Corrective actions").
+"""Corrective actions of a framework (requirement-register spec, "Corrective actions") and tasks
+of a risk (risk-register spec): one record, one set of rules, two parents.
 
 What the reviewer of a self-assessment asks to be corrected, as tasks: an owner, a due date and
 an outcome. An action is fixed once written, and each change adds a row, so the history is the
@@ -8,12 +9,13 @@ and notes are customer content: returned to members, never logged or copied into
 
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, field_validator
-from sqlalchemy import func, select, text
+from sqlalchemy import ColumnElement, func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -21,6 +23,7 @@ from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.models import (
     CorrectiveAction,
     CorrectiveActionUpdate,
+    RiskVersion,
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.register import _clean, _framework, requirement_of
@@ -43,6 +46,19 @@ router = APIRouter(
 my_router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
 type ActionStatus = Literal["open", "done", "dropped"]
+
+
+@dataclass(frozen=True, slots=True)
+class Parent:
+    """What an action belongs to: a framework or a risk, never both."""
+
+    framework_key: str | None = None
+    risk_id: uuid.UUID | None = None
+
+    def holds(self) -> ColumnElement[bool]:
+        if self.risk_id is not None:
+            return CorrectiveAction.risk_id == self.risk_id
+        return CorrectiveAction.framework_key == self.framework_key
 
 
 class ActionPlanIn(BaseModel):
@@ -102,8 +118,10 @@ class CorrectiveActionOut(BaseModel):
 
 class MyAction(BaseModel):
     id: uuid.UUID
-    framework_key: str
-    framework_name: str
+    framework_key: str | None
+    framework_name: str | None
+    risk_id: uuid.UUID | None
+    risk_title: str | None
     requirement_code: str | None
     title: str
     due_on: date | None
@@ -138,7 +156,11 @@ def actions_by_id(
         )
     ).all()
     states = _with_history(session, organization_id, actions)
-    return {a.id: (a.framework_key, state) for a, state in zip(actions, states, strict=True)}
+    return {
+        a.id: (a.framework_key, state)
+        for a, state in zip(actions, states, strict=True)
+        if a.framework_key is not None  # a risk's action belongs to no framework
+    }
 
 
 def _with_history(
@@ -158,13 +180,12 @@ def _with_history(
 
 
 def corrective_actions(
-    session: Session, organization_id: uuid.UUID, framework_key: str
+    session: Session, organization_id: uuid.UUID, parent: Parent
 ) -> list[CorrectiveActionOut]:
     """Open ones first, soonest date first; then the closed ones, latest first."""
     actions = session.scalars(
         select(CorrectiveAction).where(
-            CorrectiveAction.organization_id == organization_id,
-            CorrectiveAction.framework_key == framework_key,
+            CorrectiveAction.organization_id == organization_id, parent.holds()
         )
     ).all()
     out = _with_history(session, organization_id, actions)
@@ -178,8 +199,8 @@ def corrective_actions(
 def open_actions(
     session: Session, organization_id: uuid.UUID
 ) -> list[tuple[CorrectiveAction, CorrectiveActionUpdate]]:
-    """Every open action with its current state (Mi trabajo, due notices), in the frameworks the
-    organization can open: nobody is reminded of what they cannot close."""
+    """Every open action with its current state (Mi trabajo, due notices), of a risk or of a
+    framework the organization can open: nobody is reminded of what they cannot close."""
     latest = session.scalars(
         select(CorrectiveActionUpdate)
         .where(CorrectiveActionUpdate.organization_id == organization_id)
@@ -202,17 +223,16 @@ def open_actions(
     usable &= {
         key
         for key in {a.framework_key for a, _ in found}
-        if grants_framework(session, organization_id, key)
+        if key is not None and grants_framework(session, organization_id, key)
     }
-    return [(a, state) for a, state in found if a.framework_key in usable]
+    return [(a, s) for a, s in found if a.framework_key is None or a.framework_key in usable]
 
 
 def _get(
-    session: Session, organization_id: uuid.UUID, framework_key: str, action_id: uuid.UUID
+    session: Session, organization_id: uuid.UUID, parent: Parent, action_id: uuid.UUID
 ) -> tuple[CorrectiveAction, CorrectiveActionOut]:
     """An action about to change. Changes to one action run one at a time, each on the state the
     last one left: the lock is held until this transaction ends."""
-    _framework(session, framework_key)
     session.execute(
         text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
         {"key": f"corrective_action:{action_id}"},
@@ -220,7 +240,7 @@ def _get(
     action = session.scalar(
         select(CorrectiveAction).where(
             CorrectiveAction.organization_id == organization_id,
-            CorrectiveAction.framework_key == framework_key,
+            parent.holds(),
             CorrectiveAction.id == action_id,
         )
     )
@@ -229,7 +249,7 @@ def _get(
     return action, _with_history(session, organization_id, [action])[0]
 
 
-def _check_owner(session: Session, organization_id: uuid.UUID, owner: uuid.UUID | None) -> None:
+def check_owner(session: Session, organization_id: uuid.UUID, owner: uuid.UUID | None) -> None:
     """An owner can close the action: an auditor only reads."""
     if owner is not None and not can_contribute(session, organization_id, owner):
         raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
@@ -268,6 +288,7 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
         actor_user_id=member.user_id,
         metadata={
             "framework": action.framework_key,
+            "risk": str(action.risk_id) if action.risk_id else None,
             "status": status,
             "has_owner": plan.owner_user_id is not None,
             "has_due": plan.due_on is not None,
@@ -276,12 +297,66 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
     return _with_history(session, member.organization_id, [action])[0]
 
 
+def add_action(
+    session: Session, member: Member, parent: Parent, body: ActionPlanIn, **content: str | None
+) -> CorrectiveActionOut:
+    check_owner(session, member.organization_id, body.owner_user_id)
+    action = CorrectiveAction(
+        organization_id=member.organization_id,
+        framework_key=parent.framework_key,
+        risk_id=parent.risk_id,
+        created_by=member.user_id,
+        **content,
+    )
+    session.add(action)
+    session.flush()
+    session.refresh(action)
+    return _write(session, member, action, "created", status="open", plan=body)
+
+
+def plan_action(
+    session: Session, member: Member, parent: Parent, action_id: uuid.UUID, body: ActionPlanIn
+) -> CorrectiveActionOut:
+    """Who does it and by when; None clears either."""
+    action, now = _get(session, member.organization_id, parent, action_id)
+    if now.status != "open":
+        raise HTTPException(409, detail={"code": "compliance.action_closed"})
+    if body.owner_user_id != now.owner_user_id:  # someone who left may stay named
+        check_owner(session, member.organization_id, body.owner_user_id)
+    return _write(session, member, action, "planned", status="open", plan=body)
+
+
+def close_action(
+    session: Session, member: Member, parent: Parent, action_id: uuid.UUID, body: ActionCloseIn
+) -> CorrectiveActionOut:
+    """An admin closes any action; its owner closes it as done, never as dropped."""
+    action, now = _get(session, member.organization_id, parent, action_id)
+    if member.role == Role.MEMBER and (
+        now.owner_user_id != member.user_id or body.outcome != "done"
+    ):
+        raise HTTPException(403, detail={"code": "compliance.action_not_yours"})
+    if now.status != "open":
+        raise HTTPException(409, detail={"code": "compliance.action_closed"})
+    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
+    return _write(session, member, action, "closed", status=body.outcome, plan=plan, note=body.note)
+
+
+def reopen_action(
+    session: Session, member: Member, parent: Parent, action_id: uuid.UUID, body: ActionNoteIn
+) -> CorrectiveActionOut:
+    action, now = _get(session, member.organization_id, parent, action_id)
+    if now.status == "open":
+        raise HTTPException(409, detail={"code": "compliance.action_open"})
+    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
+    return _write(session, member, action, "reopened", status="open", plan=plan, note=body.note)
+
+
 @router.get("")
 def list_corrective_actions(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[CorrectiveActionOut]:
     _framework(session, framework_key)
-    return corrective_actions(session, member.organization_id, framework_key)
+    return corrective_actions(session, member.organization_id, Parent(framework_key))
 
 
 def open_corrective_action(
@@ -291,19 +366,15 @@ def open_corrective_action(
     _framework(session, framework_key)
     if body.requirement_code is not None:
         requirement_of(session, framework_key, body.requirement_code)
-    _check_owner(session, member.organization_id, body.owner_user_id)
-    action = CorrectiveAction(
-        organization_id=member.organization_id,
-        framework_key=framework_key,
-        requirement_code=body.requirement_code,
+    return add_action(
+        session,
+        member,
+        Parent(framework_key),
+        body,
         title=body.title,
         detail=body.detail,
-        created_by=member.user_id,
+        requirement_code=body.requirement_code,
     )
-    session.add(action)
-    session.flush()
-    session.refresh(action)
-    return _write(session, member, action, "created", status="open", plan=body)
 
 
 @router.post("", status_code=201)
@@ -324,13 +395,8 @@ def plan_corrective_action(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> CorrectiveActionOut:
-    """Who does it and by when; None clears either."""
-    action, now = _get(session, member.organization_id, framework_key, action_id)
-    if now.status != "open":
-        raise HTTPException(409, detail={"code": "compliance.action_closed"})
-    if body.owner_user_id != now.owner_user_id:  # someone who left may stay named
-        _check_owner(session, member.organization_id, body.owner_user_id)
-    return _write(session, member, action, "planned", status="open", plan=body)
+    _framework(session, framework_key)
+    return plan_action(session, member, Parent(framework_key), action_id, body)
 
 
 @router.post("/{action_id}/close", status_code=201)
@@ -341,16 +407,8 @@ def close_corrective_action(
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> CorrectiveActionOut:
-    """An admin closes any action; its owner closes it as done, never as dropped."""
-    action, now = _get(session, member.organization_id, framework_key, action_id)
-    if member.role == Role.MEMBER and (
-        now.owner_user_id != member.user_id or body.outcome != "done"
-    ):
-        raise HTTPException(403, detail={"code": "compliance.action_not_yours"})
-    if now.status != "open":
-        raise HTTPException(409, detail={"code": "compliance.action_closed"})
-    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
-    return _write(session, member, action, "closed", status=body.outcome, plan=plan, note=body.note)
+    _framework(session, framework_key)
+    return close_action(session, member, Parent(framework_key), action_id, body)
 
 
 @router.post("/{action_id}/reopen", status_code=201)
@@ -361,30 +419,49 @@ def reopen_corrective_action(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> CorrectiveActionOut:
-    action, now = _get(session, member.organization_id, framework_key, action_id)
-    if now.status == "open":
-        raise HTTPException(409, detail={"code": "compliance.action_open"})
-    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
-    return _write(session, member, action, "reopened", status="open", plan=plan, note=body.note)
+    _framework(session, framework_key)
+    return reopen_action(session, member, Parent(framework_key), action_id, body)
+
+
+def _risk_titles(
+    session: Session, organization_id: uuid.UUID, ids: list[uuid.UUID]
+) -> dict[uuid.UUID, str]:
+    rows = session.scalars(
+        select(RiskVersion)
+        .where(RiskVersion.organization_id == organization_id, RiskVersion.risk_id.in_(ids))
+        .ext(distinct_on(RiskVersion.risk_id))
+        .order_by(RiskVersion.risk_id, RiskVersion.recorded_at.desc(), RiskVersion.id)
+    )
+    return {row.risk_id: row.title for row in rows}
 
 
 @my_router.get("/my-work/corrective-actions")
 def my_corrective_actions(
     member: Annotated[Member, Depends(require_role(Role.MEMBER))], session: DbSession
 ) -> list[MyAction]:
-    """The open actions the signed-in person owns, soonest first, in the frameworks in use."""
+    """The open actions the signed-in person owns, soonest first: those of risks and of the
+    frameworks in use."""
     names = {f.key: f.name for f in active_frameworks(session)}
+    found = [
+        (action, state)
+        for action, state in open_actions(session, member.organization_id)
+        if state.owner_user_id == member.user_id
+    ]
+    risks = _risk_titles(
+        session, member.organization_id, [a.risk_id for a, _ in found if a.risk_id]
+    )
     mine = [
         MyAction(
             id=action.id,
             framework_key=action.framework_key,
-            framework_name=names[action.framework_key],
+            framework_name=names.get(action.framework_key) if action.framework_key else None,
+            risk_id=action.risk_id,
+            risk_title=risks.get(action.risk_id) if action.risk_id else None,
             requirement_code=action.requirement_code,
             title=action.title,
             due_on=state.due_on,
         )
-        for action, state in open_actions(session, member.organization_id)
-        if state.owner_user_id == member.user_id
+        for action, state in found
     ]
     mine.sort(key=lambda a: (a.due_on is None, a.due_on or date.max, a.title))
     return mine

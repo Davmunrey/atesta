@@ -14,7 +14,11 @@ export type ActionChange =
   | { kind: "close"; body: components["schemas"]["ActionCloseIn"] }
   | { kind: "reopen"; body: components["schemas"]["ActionNoteIn"] };
 
+/** What an action belongs to: a framework's review, or a risk of the register. */
+export type ActionParent = { framework: string } | { risk: string };
+
 const LIST = "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions";
+const OF_RISK = "/api/v1/orgs/{org_id}/risks/{risk_id}/actions";
 const key = (orgId: string, frameworkKey: string) => ["corrective-actions", orgId, frameworkKey] as const;
 const mine = (orgId: string) => ["my-corrective-actions", orgId] as const;
 
@@ -25,29 +29,37 @@ export function useCorrectiveActions(orgId: string, frameworkKey: string) {
   });
 }
 
-function useActionMutation<T>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<unknown>) {
+function useActionMutation<T>(orgId: string, parent: ActionParent, mutationFn: (input: T) => Promise<unknown>) {
   const client = useQueryClient();
+  const list = "risk" in parent ? ["risks", orgId] : key(orgId, parent.framework);
   return useMutation({
     mutationFn,
-    onSuccess: () => Promise.all([key(orgId, frameworkKey), mine(orgId)].map((queryKey) => client.invalidateQueries({ queryKey }))),
+    onSuccess: () => Promise.all([list, mine(orgId)].map((queryKey) => client.invalidateQueries({ queryKey }))),
   });
 }
 
-export function useCreateCorrectiveAction(orgId: string, frameworkKey: string) {
-  return useActionMutation(orgId, frameworkKey, (body: CorrectiveActionInput) =>
-    unwrap(api.POST(LIST, { params: { path: { org_id: orgId, framework_key: frameworkKey } }, body })));
+export function useCreateCorrectiveAction(orgId: string, parent: ActionParent) {
+  return useActionMutation(orgId, parent, ({ requirement_code, ...task }: CorrectiveActionInput): Promise<unknown> => "risk" in parent
+    ? unwrap(api.POST(OF_RISK, { params: { path: { org_id: orgId, risk_id: parent.risk } }, body: task }))
+    : unwrap(api.POST(LIST, { params: { path: { org_id: orgId, framework_key: parent.framework } }, body: { ...task, requirement_code } })));
 }
 
-export function useChangeCorrectiveAction(orgId: string, frameworkKey: string, actionId: string) {
-  const params = { path: { org_id: orgId, framework_key: frameworkKey, action_id: actionId } };
-  return useActionMutation(orgId, frameworkKey, (change: ActionChange): Promise<unknown> => {
+export function useChangeCorrectiveAction(orgId: string, parent: ActionParent, actionId: string) {
+  return useActionMutation(orgId, parent, (change: ActionChange): Promise<unknown> => {
+    if ("risk" in parent) {
+      const params = { path: { org_id: orgId, risk_id: parent.risk, action_id: actionId } };
+      if (change.kind === "plan") return unwrap(api.POST(`${OF_RISK}/{action_id}/plan`, { params, body: change.body }));
+      if (change.kind === "close") return unwrap(api.POST(`${OF_RISK}/{action_id}/close`, { params, body: change.body }));
+      return unwrap(api.POST(`${OF_RISK}/{action_id}/reopen`, { params, body: change.body }));
+    }
+    const params = { path: { org_id: orgId, framework_key: parent.framework, action_id: actionId } };
     if (change.kind === "plan") return unwrap(api.POST(`${LIST}/{action_id}/plan`, { params, body: change.body }));
     if (change.kind === "close") return unwrap(api.POST(`${LIST}/{action_id}/close`, { params, body: change.body }));
     return unwrap(api.POST(`${LIST}/{action_id}/reopen`, { params, body: change.body }));
   });
 }
 
-/** The open actions the signed-in person owns, across frameworks (Mi trabajo). */
+/** The open actions the signed-in person owns, across frameworks and risks (Mi trabajo). */
 export function useMyCorrectiveActions(orgId: string) {
   return useQuery({
     queryKey: mine(orgId), retry: false,

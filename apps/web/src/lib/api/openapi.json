@@ -16,6 +16,69 @@
         "title": "AcceptIn",
         "type": "object"
       },
+      "AcceptanceIn": {
+        "properties": {
+          "accepted_on": {
+            "format": "date",
+            "title": "Accepted On",
+            "type": "string"
+          },
+          "approver_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "review_on": {
+            "format": "date",
+            "title": "Review On",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "approver_name",
+          "accepted_on",
+          "review_on",
+          "version"
+        ],
+        "title": "AcceptanceIn",
+        "type": "object"
+      },
+      "AcceptanceOut": {
+        "properties": {
+          "accepted_on": {
+            "format": "date",
+            "title": "Accepted On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "review_on": {
+            "format": "date",
+            "title": "Review On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approver_name",
+          "accepted_on",
+          "review_on",
+          "recorded_at"
+        ],
+        "title": "AcceptanceOut",
+        "type": "object"
+      },
       "Accepted": {
         "properties": {
           "organization_id": {
@@ -605,6 +668,426 @@
         "title": "AgentClient",
         "type": "object"
       },
+      "AnalysesSummary": {
+        "properties": {
+          "above_appetite": {
+            "title": "Above Appetite",
+            "type": "integer"
+          },
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "object"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accepted",
+          "levels",
+          "above_appetite",
+          "review_overdue"
+        ],
+        "title": "AnalysesSummary",
+        "type": "object"
+      },
+      "AnalysisIn": {
+        "properties": {
+          "copy_from": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copy From"
+          },
+          "scope": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "AnalysisIn",
+        "type": "object"
+      },
+      "AnalysisLine": {
+        "description": "An accepted risk analysis, read live.",
+        "properties": {
+          "above_appetite": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above Appetite"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method_name": {
+            "title": "Method Name",
+            "type": "string"
+          },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
+          "residual": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Residual",
+            "type": "object"
+          },
+          "residual_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Level"
+          },
+          "review_on": {
+            "format": "date",
+            "title": "Review On",
+            "type": "string"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "method_name",
+          "residual_level",
+          "residual",
+          "above_appetite",
+          "needs_decision",
+          "review_on",
+          "review_overdue"
+        ],
+        "title": "AnalysisLine",
+        "type": "object"
+      },
+      "AnalysisOut": {
+        "properties": {
+          "acceptance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcceptanceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asset_rows": {
+            "items": {
+              "$ref": "#/components/schemas/AssetOut"
+            },
+            "title": "Asset Rows",
+            "type": "array"
+          },
+          "assets": {
+            "title": "Assets",
+            "type": "integer"
+          },
+          "copied_from": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copied From"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "method_name": {
+            "title": "Method Name",
+            "type": "string"
+          },
+          "residual": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Residual",
+            "type": "object"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "threat_rows": {
+            "items": {
+              "$ref": "#/components/schemas/ThreatOut"
+            },
+            "title": "Threat Rows",
+            "type": "array"
+          },
+          "threats": {
+            "title": "Threats",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "method",
+          "method_name",
+          "copied_from",
+          "superseded",
+          "created_at",
+          "acceptance",
+          "assets",
+          "threats",
+          "incomplete",
+          "residual",
+          "version",
+          "asset_rows",
+          "threat_rows"
+        ],
+        "title": "AnalysisOut",
+        "type": "object"
+      },
+      "AnalysisSummary": {
+        "properties": {
+          "acceptance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcceptanceOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assets": {
+            "title": "Assets",
+            "type": "integer"
+          },
+          "copied_from": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Copied From"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "method_name": {
+            "title": "Method Name",
+            "type": "string"
+          },
+          "residual": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Residual",
+            "type": "object"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "boolean"
+          },
+          "threats": {
+            "title": "Threats",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "scope",
+          "method",
+          "method_name",
+          "copied_from",
+          "superseded",
+          "created_at",
+          "acceptance",
+          "assets",
+          "threats",
+          "incomplete",
+          "residual"
+        ],
+        "title": "AnalysisSummary",
+        "type": "object"
+      },
+      "AppetiteIn": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "statement": {
+            "default": "",
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "approver_name",
+          "approved_on"
+        ],
+        "title": "AppetiteIn",
+        "type": "object"
+      },
+      "AppetiteOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "limits": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limits",
+          "statement",
+          "approver_name",
+          "approved_on",
+          "recorded_at"
+        ],
+        "title": "AppetiteOut",
+        "type": "object"
+      },
       "Applicability": {
         "enum": [
           "applies",
@@ -1100,6 +1583,132 @@
           "recorded_at"
         ],
         "title": "AssessmentReviewOut",
+        "type": "object"
+      },
+      "AssetIn": {
+        "properties": {
+          "asset_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Id"
+          },
+          "asset_type": {
+            "maxLength": 20,
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "depends_on": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Depends On",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 20,
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type"
+        ],
+        "title": "AssetIn",
+        "type": "object"
+      },
+      "AssetOut": {
+        "properties": {
+          "accumulated": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Accumulated",
+            "type": "object"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "depends_on": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Depends On",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset_id",
+          "revision",
+          "name",
+          "asset_type",
+          "owner",
+          "values",
+          "accumulated",
+          "depends_on"
+        ],
+        "title": "AssetOut",
         "type": "object"
       },
       "AssignmentIn": {
@@ -1988,6 +2597,72 @@
           "acknowledged"
         ],
         "title": "CampaignOut",
+        "type": "object"
+      },
+      "Category": {
+        "enum": [
+          "legal",
+          "financial",
+          "operational",
+          "technology"
+        ],
+        "type": "string"
+      },
+      "CategorySummary": {
+        "properties": {
+          "above_appetite": {
+            "title": "Above Appetite",
+            "type": "integer"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "object"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "integer"
+          },
+          "unevaluated": {
+            "title": "Unevaluated",
+            "type": "integer"
+          },
+          "unowned": {
+            "title": "Unowned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "open",
+          "levels",
+          "limit",
+          "above_appetite",
+          "unevaluated",
+          "unowned",
+          "review_overdue"
+        ],
+        "title": "CategorySummary",
         "type": "object"
       },
       "CheckDetail": {
@@ -4745,6 +5420,20 @@
             "title": "Policies",
             "type": "array"
           },
+          "risk_analyses": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisSummary"
+            },
+            "title": "Risk Analyses",
+            "type": "array"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RiskSummary"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
           "suppliers": {
             "items": {
               "$ref": "#/components/schemas/SupplierSummary"
@@ -4767,7 +5456,9 @@
           "incidents",
           "suppliers",
           "audits",
-          "continuity"
+          "continuity",
+          "risk_analyses",
+          "risks"
         ],
         "title": "DossierRoutines",
         "type": "object"
@@ -4906,7 +5597,10 @@
               "continuity_review",
               "continuity_untested",
               "continuity_test",
-              "control_worsened"
+              "control_worsened",
+              "risk_review",
+              "register_risk_review",
+              "register_risk_unevaluated"
             ],
             "title": "Kind",
             "type": "string"
@@ -5003,6 +5697,165 @@
           "decided_at"
         ],
         "title": "EntryOut",
+        "type": "object"
+      },
+      "EvaluationIn": {
+        "properties": {
+          "accepted_by": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted By"
+          },
+          "evaluated_on": {
+            "format": "date",
+            "title": "Evaluated On",
+            "type": "string"
+          },
+          "impact": {
+            "maxLength": 20,
+            "title": "Impact",
+            "type": "string"
+          },
+          "likelihood": {
+            "maxLength": 20,
+            "title": "Likelihood",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "rationale": {
+            "default": "",
+            "title": "Rationale",
+            "type": "string"
+          },
+          "residual_impact": {
+            "maxLength": 20,
+            "title": "Residual Impact",
+            "type": "string"
+          },
+          "residual_likelihood": {
+            "maxLength": 20,
+            "title": "Residual Likelihood",
+            "type": "string"
+          },
+          "review_on": {
+            "format": "date",
+            "title": "Review On",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/Treatment"
+          }
+        },
+        "required": [
+          "impact",
+          "likelihood",
+          "residual_impact",
+          "residual_likelihood",
+          "treatment",
+          "evaluated_on",
+          "review_on"
+        ],
+        "title": "EvaluationIn",
+        "type": "object"
+      },
+      "EvaluationOut": {
+        "properties": {
+          "accepted_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted By"
+          },
+          "evaluated_on": {
+            "format": "date",
+            "title": "Evaluated On",
+            "type": "string"
+          },
+          "impact": {
+            "title": "Impact",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "likelihood": {
+            "title": "Likelihood",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "residual_impact": {
+            "title": "Residual Impact",
+            "type": "string"
+          },
+          "residual_level": {
+            "title": "Residual Level",
+            "type": "string"
+          },
+          "residual_likelihood": {
+            "title": "Residual Likelihood",
+            "type": "string"
+          },
+          "review_on": {
+            "format": "date",
+            "title": "Review On",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/Treatment"
+          }
+        },
+        "required": [
+          "impact",
+          "likelihood",
+          "level",
+          "residual_impact",
+          "residual_likelihood",
+          "residual_level",
+          "treatment",
+          "rationale",
+          "accepted_by",
+          "evaluated_on",
+          "review_on",
+          "recorded_by",
+          "recorded_at"
+        ],
+        "title": "EvaluationOut",
         "type": "object"
       },
       "EventType": {
@@ -5203,6 +6056,51 @@
         "title": "EvidencePage",
         "type": "object"
       },
+      "ExceedingRisk": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "residual_level": {
+            "title": "Residual Level",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/Treatment"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "residual_level",
+          "treatment",
+          "owner_user_id"
+        ],
+        "title": "ExceedingRisk",
+        "type": "object"
+      },
       "ExchangeOut": {
         "properties": {
           "classes": {
@@ -5397,6 +6295,24 @@
           "ref"
         ],
         "title": "ExpectedEvidenceItem",
+        "type": "object"
+      },
+      "ExposureOut": {
+        "properties": {
+          "impact": {
+            "title": "Impact",
+            "type": "string"
+          },
+          "risk": {
+            "title": "Risk",
+            "type": "string"
+          }
+        },
+        "required": [
+          "impact",
+          "risk"
+        ],
+        "title": "ExposureOut",
         "type": "object"
       },
       "FeedEvent": {
@@ -8175,6 +9091,178 @@
         "title": "MembershipOut",
         "type": "object"
       },
+      "MethodOut": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_types": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 1,
+            "title": "Asset Types",
+            "type": "array"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/SafeguardControl"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "degradations": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 2,
+            "title": "Degradations",
+            "type": "array"
+          },
+          "dimensions": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 1,
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9_]{1,50}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "impact": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Impact",
+            "type": "object"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 2,
+            "title": "Levels",
+            "type": "array"
+          },
+          "likelihoods": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 2,
+            "title": "Likelihoods",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "reviewed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed On"
+          },
+          "risk": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Risk",
+            "type": "object"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/ScaleTerm"
+            },
+            "minItems": 2,
+            "title": "Risks",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/MethodSource"
+            },
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          },
+          "threats": {
+            "items": {
+              "$ref": "#/components/schemas/Threat"
+            },
+            "minItems": 1,
+            "title": "Threats",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "sources",
+          "reviewed_by",
+          "reviewed_on",
+          "dimensions",
+          "levels",
+          "likelihoods",
+          "degradations",
+          "risks",
+          "impact",
+          "risk",
+          "asset_types",
+          "threats",
+          "controls"
+        ],
+        "title": "MethodOut",
+        "type": "object"
+      },
+      "MethodSource": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "pattern": "^https://",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "MethodSource",
+        "type": "object"
+      },
       "Minutes": {
         "maximum": 527040.0,
         "minimum": 0.0,
@@ -8200,12 +9288,26 @@
             "title": "Due On"
           },
           "framework_key": {
-            "title": "Framework Key",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
           },
           "framework_name": {
-            "title": "Framework Name",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Name"
           },
           "id": {
             "format": "uuid",
@@ -8223,6 +9325,29 @@
             ],
             "title": "Requirement Code"
           },
+          "risk_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Id"
+          },
+          "risk_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Title"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -8232,6 +9357,8 @@
           "id",
           "framework_key",
           "framework_name",
+          "risk_id",
+          "risk_title",
           "requirement_code",
           "title",
           "due_on"
@@ -10142,6 +11269,41 @@
         "title": "RegisterItem",
         "type": "object"
       },
+      "RegisterOut": {
+        "properties": {
+          "analyses": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisLine"
+            },
+            "title": "Analyses",
+            "type": "array"
+          },
+          "appetite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppetiteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RiskSummary"
+            },
+            "title": "Risks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "risks",
+          "analyses",
+          "appetite"
+        ],
+        "title": "RegisterOut",
+        "type": "object"
+      },
       "RelatedReference": {
         "properties": {
           "code": {
@@ -10709,6 +11871,550 @@
         ],
         "type": "string"
       },
+      "RiskChange": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "version_id"
+        ],
+        "title": "RiskChange",
+        "type": "object"
+      },
+      "RiskDetail": {
+        "properties": {
+          "above_appetite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above Appetite"
+          },
+          "actions": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectiveActionOut"
+            },
+            "title": "Actions",
+            "type": "array"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationOut"
+            },
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
+          "open_actions": {
+            "title": "Open Actions",
+            "type": "integer"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/RiskVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "owner_user_id",
+          "supplier_id",
+          "supplier_name",
+          "control_keys",
+          "status",
+          "created_at",
+          "evaluation",
+          "above_appetite",
+          "needs_decision",
+          "review_overdue",
+          "open_actions",
+          "version_id",
+          "limit",
+          "versions",
+          "evaluations",
+          "actions"
+        ],
+        "title": "RiskDetail",
+        "type": "object"
+      },
+      "RiskIn": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "category"
+        ],
+        "title": "RiskIn",
+        "type": "object"
+      },
+      "RiskOut": {
+        "properties": {
+          "dimensions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExposureOut"
+            },
+            "title": "Dimensions",
+            "type": "object"
+          },
+          "risk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk"
+          }
+        },
+        "required": [
+          "risk",
+          "dimensions"
+        ],
+        "title": "RiskOut",
+        "type": "object"
+      },
+      "RiskSummary": {
+        "properties": {
+          "above_appetite": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above Appetite"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "evaluation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "needs_decision": {
+            "title": "Needs Decision",
+            "type": "boolean"
+          },
+          "open_actions": {
+            "title": "Open Actions",
+            "type": "integer"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
+          "supplier_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Name"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "owner_user_id",
+          "supplier_id",
+          "supplier_name",
+          "control_keys",
+          "status",
+          "created_at",
+          "evaluation",
+          "above_appetite",
+          "needs_decision",
+          "review_overdue",
+          "open_actions"
+        ],
+        "title": "RiskSummary",
+        "type": "object"
+      },
+      "RiskSummaryOut": {
+        "properties": {
+          "analyses": {
+            "$ref": "#/components/schemas/AnalysesSummary"
+          },
+          "appetite": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AppetiteOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategorySummary"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "exceeding": {
+            "items": {
+              "$ref": "#/components/schemas/ExceedingRisk"
+            },
+            "title": "Exceeding",
+            "type": "array"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "on",
+          "categories",
+          "analyses",
+          "exceeding",
+          "appetite"
+        ],
+        "title": "RiskSummaryOut",
+        "type": "object"
+      },
+      "RiskVersionOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category",
+          "owner_user_id",
+          "control_keys",
+          "status",
+          "note",
+          "recorded_by",
+          "recorded_at"
+        ],
+        "title": "RiskVersionOut",
+        "type": "object"
+      },
       "Role": {
         "enum": [
           "owner",
@@ -10785,6 +12491,18 @@
             "title": "Policies Unapproved",
             "type": "integer"
           },
+          "register_risks_due": {
+            "title": "Register Risks Due",
+            "type": "integer"
+          },
+          "register_risks_unevaluated": {
+            "title": "Register Risks Unevaluated",
+            "type": "integer"
+          },
+          "risk_reviews_due": {
+            "title": "Risk Reviews Due",
+            "type": "integer"
+          },
           "supplier_documents_due": {
             "title": "Supplier Documents Due",
             "type": "integer"
@@ -10807,6 +12525,9 @@
           "policies_unapproved",
           "access_reviews_overdue",
           "trainings_unclosed",
+          "risk_reviews_due",
+          "register_risks_due",
+          "register_risks_unevaluated",
           "incident_clocks_overdue",
           "suppliers_due",
           "suppliers_unreviewed",
@@ -10819,6 +12540,56 @@
           "continuity_tests_due"
         ],
         "title": "RoutineState",
+        "type": "object"
+      },
+      "SafeguardControl": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_es",
+          "title_en"
+        ],
+        "title": "SafeguardControl",
+        "type": "object"
+      },
+      "ScaleTerm": {
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "minLength": 1,
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "minLength": 1,
+            "title": "Es",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[A-Za-z0-9]{1,20}$",
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "es",
+          "en"
+        ],
+        "title": "ScaleTerm",
         "type": "object"
       },
       "ScanOut": {
@@ -12248,6 +14019,48 @@
         "title": "SupplierVersionOut",
         "type": "object"
       },
+      "TaskIn": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "TaskIn",
+        "type": "object"
+      },
       "Term": {
         "enum": [
           "service_levels",
@@ -12433,6 +14246,325 @@
           "gaps"
         ],
         "title": "TextOut",
+        "type": "object"
+      },
+      "Threat": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_types": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Asset Types",
+            "type": "array"
+          },
+          "code": {
+            "pattern": "^[A-Z]\\.(\\d{1,3}|\\*)$",
+            "title": "Code",
+            "type": "string"
+          },
+          "dimensions": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Dimensions",
+            "type": "array"
+          },
+          "title_es": {
+            "minLength": 1,
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title_es",
+          "asset_types",
+          "dimensions"
+        ],
+        "title": "Threat",
+        "type": "object"
+      },
+      "ThreatIn": {
+        "properties": {
+          "action": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Action",
+            "type": "string"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "degradation": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 20,
+            "minProperties": 1,
+            "title": "Degradation",
+            "type": "object"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "likelihood": {
+            "maxLength": 20,
+            "title": "Likelihood",
+            "type": "string"
+          },
+          "residual_degradation": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "maxProperties": 20,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Degradation"
+          },
+          "residual_likelihood": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Likelihood"
+          },
+          "responsible": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Responsible",
+            "type": "string"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "safeguards": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Safeguards",
+            "type": "string"
+          },
+          "threat": {
+            "maxLength": 20,
+            "title": "Threat",
+            "type": "string"
+          },
+          "treatment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Treatment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "asset_id",
+          "threat",
+          "likelihood",
+          "degradation"
+        ],
+        "title": "ThreatIn",
+        "type": "object"
+      },
+      "ThreatOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "control_keys": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Control Keys",
+            "type": "array"
+          },
+          "degradation": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Degradation",
+            "type": "object"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "likelihood": {
+            "title": "Likelihood",
+            "type": "string"
+          },
+          "potential": {
+            "$ref": "#/components/schemas/RiskOut"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "residual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "residual_degradation": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Degradation"
+          },
+          "residual_likelihood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Likelihood"
+          },
+          "responsible": {
+            "title": "Responsible",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "safeguards": {
+            "title": "Safeguards",
+            "type": "string"
+          },
+          "threat": {
+            "maxLength": 20,
+            "title": "Threat",
+            "type": "string"
+          },
+          "treatment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Treatment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "asset_id",
+          "threat",
+          "revision",
+          "likelihood",
+          "degradation",
+          "safeguards",
+          "control_keys",
+          "residual_likelihood",
+          "residual_degradation",
+          "treatment",
+          "action",
+          "responsible",
+          "due_on",
+          "recorded_at",
+          "potential",
+          "residual",
+          "complete"
+        ],
+        "title": "ThreatOut",
+        "type": "object"
+      },
+      "ThreatRef": {
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "threat": {
+            "maxLength": 20,
+            "title": "Threat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "threat"
+        ],
+        "title": "ThreatRef",
         "type": "object"
       },
       "TokenIn": {
@@ -12657,6 +14789,16 @@
         ],
         "title": "Transposition",
         "type": "object"
+      },
+      "Treatment": {
+        "enum": [
+          "mitigate",
+          "avoid",
+          "share",
+          "finance",
+          "accept"
+        ],
+        "type": "string"
       },
       "TrendPoint": {
         "properties": {
@@ -16778,7 +18920,6 @@
     },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/close": {
       "post": {
-        "description": "An admin closes any action; its owner closes it as done, never as dropped.",
         "operationId": "close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post",
         "parameters": [
           {
@@ -16856,7 +18997,6 @@
     },
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/plan": {
       "post": {
-        "description": "Who does it and by when; None clears either.",
         "operationId": "plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post",
         "parameters": [
           {
@@ -19491,7 +21631,7 @@
     },
     "/api/v1/orgs/{org_id}/my-work/corrective-actions": {
       "get": {
-        "description": "The open actions the signed-in person owns, soonest first, in the frameworks in use.",
+        "description": "The open actions the signed-in person owns, soonest first: those of risks and of the\nframeworks in use.",
         "operationId": "my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get",
         "parameters": [
           {
@@ -20368,6 +22508,1590 @@
           }
         ],
         "summary": "List Retired Policies",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses": {
+      "get": {
+        "operationId": "list_analyses_api_v1_orgs__org_id__risk_analyses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnalysisSummary"
+                  },
+                  "title": "Response List Analyses Api V1 Orgs  Org Id  Risk Analyses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Analyses",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_analysis_api_v1_orgs__org_id__risk_analyses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Analysis",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}": {
+      "get": {
+        "operationId": "read_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Analysis",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/acceptance": {
+      "post": {
+        "operationId": "accept_residual_risk_api_v1_orgs__org_id__risk_analyses__analysis_id__acceptance_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptanceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Residual Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets": {
+      "post": {
+        "operationId": "record_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Asset",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/{asset_id}/remove": {
+      "post": {
+        "description": "Its threats leave the analysis with it.",
+        "operationId": "remove_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets__asset_id__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Asset",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/export.csv": {
+      "get": {
+        "operationId": "export_analysis_api_v1_orgs__org_id__risk_analyses__analysis_id__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Analysis",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/threats": {
+      "post": {
+        "operationId": "record_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Threat",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/threats/remove": {
+      "post": {
+        "operationId": "remove_threat_api_v1_orgs__org_id__risk_analyses__analysis_id__threats_remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatRef"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Threat",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-appetite": {
+      "get": {
+        "description": "Every approval, newest first.",
+        "operationId": "list_appetites_api_v1_orgs__org_id__risk_appetite_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppetiteOut"
+                  },
+                  "title": "Response List Appetites Api V1 Orgs  Org Id  Risk Appetite Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Appetites",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "approve_appetite_api_v1_orgs__org_id__risk_appetite_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppetiteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppetiteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Appetite",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-method": {
+      "get": {
+        "operationId": "read_method_api_v1_orgs__org_id__risk_method_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MethodOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Method",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks": {
+      "get": {
+        "operationId": "list_risks_api_v1_orgs__org_id__risks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Risks",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_risk_api_v1_orgs__org_id__risks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/export.csv": {
+      "get": {
+        "operationId": "export_risks_api_v1_orgs__org_id__risks_export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "es",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Risks",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/summary": {
+      "get": {
+        "operationId": "read_summary_api_v1_orgs__org_id__risks_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Summary",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}": {
+      "get": {
+        "operationId": "read_risk_api_v1_orgs__org_id__risks__risk_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Risk",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "operationId": "update_risk_api_v1_orgs__org_id__risks__risk_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiskChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions": {
+      "post": {
+        "operationId": "add_task_api_v1_orgs__org_id__risks__risk_id__actions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Task",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/close": {
+      "post": {
+        "operationId": "close_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Task",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/plan": {
+      "post": {
+        "operationId": "plan_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Task",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/actions/{action_id}/reopen": {
+      "post": {
+        "operationId": "reopen_task_api_v1_orgs__org_id__risks__risk_id__actions__action_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Action Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Task",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/close": {
+      "post": {
+        "description": "It no longer applies. Its tasks are finished or dropped first, so none is left behind.",
+        "operationId": "close_risk_api_v1_orgs__org_id__risks__risk_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/evaluations": {
+      "post": {
+        "operationId": "evaluate_risk_api_v1_orgs__org_id__risks__risk_id__evaluations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evaluate Risk",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risks/{risk_id}/reopen": {
+      "post": {
+        "operationId": "reopen_risk_api_v1_orgs__org_id__risks__risk_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "risk_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Risk Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionNoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Risk",
         "tags": [
           "compliance"
         ]

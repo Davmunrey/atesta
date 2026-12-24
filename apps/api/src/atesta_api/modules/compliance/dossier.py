@@ -15,7 +15,7 @@ from atesta_api.modules.compliance.audits import InternalAuditSummary, list_inte
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.continuity import ContinuitySummary, list_continuity
-from atesta_api.modules.compliance.corrective import CorrectiveActionOut, corrective_actions
+from atesta_api.modules.compliance.corrective import CorrectiveActionOut, Parent, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
@@ -30,6 +30,8 @@ from atesta_api.modules.compliance.register import (
     applicability_statement,
 )
 from atesta_api.modules.compliance.reviews import ReviewOut
+from atesta_api.modules.compliance.risk import AnalysisSummary, analyses
+from atesta_api.modules.compliance.risk_register import RiskSummary, risks
 from atesta_api.modules.compliance.routines import (
     AccessReviewSummary,
     list_access_reviews,
@@ -57,6 +59,9 @@ class RoutineState(BaseModel):
     policies_unapproved: int
     access_reviews_overdue: int
     trainings_unclosed: int
+    risk_reviews_due: int
+    register_risks_due: int
+    register_risks_unevaluated: int
     incident_clocks_overdue: int
     suppliers_due: int
     suppliers_unreviewed: int
@@ -116,6 +121,8 @@ class DossierRoutines(BaseModel):
         InternalAuditSummary
     ]  # covering this framework or naming none: planned, concluded lately or still unanswered
     continuity: list[ContinuitySummary]  # services that have not ended
+    risk_analyses: list[AnalysisSummary]  # accepted and not replaced by a later one
+    risks: list[RiskSummary]  # the open ones of the register
 
 
 class Dossier(BaseModel):
@@ -207,12 +214,15 @@ def dossier(
         summary=DossierSummary(
             counts=counts,
             review=_review(session, org, framework_key),
-            corrective_actions=corrective_actions(session, org, framework_key),
+            corrective_actions=corrective_actions(session, org, Parent(framework_key)),
             routines=RoutineState(
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],
                 access_reviews_overdue=due["access_review_overdue"],
                 trainings_unclosed=due["training_unclosed"],
+                risk_reviews_due=due["risk_review"],
+                register_risks_due=due["register_risk_review"],
+                register_risks_unevaluated=due["register_risk_unevaluated"],
                 incident_clocks_overdue=clocks_overdue,
                 suppliers_due=due["supplier_review"],
                 suppliers_unreviewed=due["supplier_unreviewed"],
@@ -251,5 +261,7 @@ def dossier(
                 )
             ],
             continuity=[s for s in list_continuity(member, session) if s.ended_on is None],
+            risk_analyses=[a for a in analyses(session, org) if a.acceptance and not a.superseded],
+            risks=[r for r in risks(session, org) if r.status == "open"],
         ),
     )

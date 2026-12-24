@@ -81,6 +81,8 @@ One generic model (rule 9): no table, column or code path names a framework.
 - [x] The daily digest and the weekly summary count reviews and tests.
 - [x] The auditor dossier lists the services that have not ended with their objectives, approval and
   last test, and counts what is pending.
+- [x] The register, its summary on the home and each service ask for action while the last test
+  failed or had problems, until a later test works (#673).
 
 **Everywhere**
 - [x] Every table has RLS on `organization_id`; another organization's service is 404.

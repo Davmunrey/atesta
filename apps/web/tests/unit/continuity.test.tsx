@@ -19,7 +19,7 @@ const plan = { name: "Tienda", purpose: "Vender", impact_4h: "low", impact_1d: "
 const approval = { id: "p1", version_id: "v2", approver_name: "Dirección", approved_on: "2026-06-01", recorded_at: "2026-06-01T00:00:00Z" };
 const test = (over: Partial<ContinuityTest> = {}): ContinuityTest => ({ id: "t1", tested_on: "2026-11-05", kind: "restore", scenario: "Copia del lunes", outcome: "with_problems", recovery_minutes: 600, data_loss_minutes: 60,
   improvements: "Automatizar el arranque", rto_minutes: 480, rpo_minutes: 90, recorded_at: "2026-11-05T00:00:00Z", ...over });
-const summary = (over: Partial<ContinuitySummary> = {}): ContinuitySummary => ({ id: "s1", version_id: "v2", created_at: "2026-01-01T00:00:00Z", ...plan, approval, next_review_on: "2027-06-01", last_test: test(), next_test_on: "2027-05-05", ...over });
+const summary = (over: Partial<ContinuitySummary> = {}): ContinuitySummary => ({ id: "s1", version_id: "v2", created_at: "2026-01-01T00:00:00Z", ...plan, approval, next_review_on: "2027-06-01", last_test: test({ outcome: "worked", improvements: "" }), next_test_on: "2027-05-05", ...over });
 const detail = (over: Partial<Continuity> = {}): Continuity => ({ ...summary(), tests: [test()], approvals: [approval],
   versions: [{ ...plan, id: "v2", recorded_at: "2026-02-01T00:00:00Z" }, { ...plan, id: "v1", rto_minutes: 240, plan: "Otro", recorded_at: "2026-01-01T00:00:00Z" }], ...over });
 const unapproved = { approval: null, next_review_on: null, last_test: null, next_test_on: null };
@@ -30,7 +30,19 @@ it("shows minutes in the largest unit that holds them exactly", () => {
 
 it("counts what each active service needs, and never asks to test a plan nobody approved", () => {
   expect(continuitySummary([summary(), summary(unapproved), summary({ last_test: null, next_test_on: null }), summary({ next_review_on: "2026-12-01", next_test_on: "2026-12-01" }), summary({ ...unapproved, ended_on: "2026-01-01" })], "2026-12-24"))
-    .toEqual({ active: 4, unapproved: 1, reviews: 1, untested: 1, tests: 1 });
+    .toEqual({ active: 4, unapproved: 1, reviews: 1, untested: 1, tests: 1, failed: 0, problems: 0 });
+});
+
+it("never calls a service up to date when its last test failed or had problems", async () => {
+  const list = [summary({ last_test: test({ outcome: "failed" }) }), summary({ id: "s2", name: "Correo", last_test: test() }), summary({ id: "s3", name: "Fax", last_test: test({ outcome: "failed" }), ended_on: "2026-01-01" })];
+  expect(continuitySummary(list, "2026-12-24")).toMatchObject({ active: 2, failed: 1, problems: 1 });
+  stubApi({ [`GET ${base}`]: [200, list] });
+  renderWithProviders(<ContinuityView org={org("auditor")} />);
+  const lead = (await screen.findByText(/última prueba fallida/)).closest(".record-summary")!;
+  expect(lead.textContent).toBe("Requiere acción 1 servicio con la última prueba fallida y 1 servicio con problemas en la última prueba.");
+  const table = screen.getByRole("region", { name: "Servicios" });
+  for (const text of ["La última prueba falló", "La última prueba tuvo problemas"]) expect(within(table).getByText(text)).toBeTruthy();
+  expect(within(table).queryByText("Al día")).toBeNull();
 });
 
 it("leads the list with what needs action and gives each service its state", async () => {
