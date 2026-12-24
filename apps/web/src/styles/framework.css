@@ -6,7 +6,7 @@
   .evidence-workspace > p, .evidence-workspace > button { margin-block: 0.75rem; }
   :is(.control-evidence, .measure-evidence) .evidence-count, .evidence-metadata { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--color-muted); }
   .evidence-list { list-style: none; margin-block: 1rem; }
-  .evidence-list li { padding-block: 1rem; border-block-start: 1px solid var(--color-border); overflow-wrap: anywhere; }
+  .evidence-list li { padding-block: 1rem; border-block-start: 1px solid var(--color-border-subtle); overflow-wrap: anywhere; }
   .evidence-list strong { font-weight: 500; }
   .evidence-statement { white-space: pre-wrap; max-width: 72ch; }
   .evidence-reference { font-size: 0.875rem; }
@@ -33,12 +33,13 @@
   .framework-title > div { flex: 1; min-width: min(100%, 16rem); }
   .framework-title .page-title { font-size: 2.25rem; }
   .framework-environment { margin-top: 0; font-size: 0.8125rem; color: var(--color-muted); }
-  .framework-record { margin-block: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
+  .framework-record { margin-block: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--color-border-subtle); font-variant-numeric: tabular-nums; }
   .framework-record p + p { margin-top: 0.25rem; font-size: 0.875rem; color: var(--color-muted); }
   .framework-notice { margin-block: 1rem; padding: 1rem; background: var(--color-surface); border-radius: 0.375rem; }
   .requirement-register { margin-top: 2rem; }
   .requirement-register h2, .framework-catalog h2 { font-size: 1.0625rem; font-weight: 600; }
   .requirement-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.25rem; }
+  .page-actions > .requirement-filters { margin-block: 0; }
   .requirement-filters button { display: inline-flex; align-items: center; gap: 0.625rem; }
   .requirement-filters button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-fg); border-color: var(--color-fg); }
   .requirement-filters span, .requirement-match { font-variant-numeric: tabular-nums; }
@@ -54,6 +55,9 @@
   /* A closed measure is one line on a desktop: its code, its title, its state (console-redesign spec). */
   @media (min-width: 48rem) { .requirement-row > summary .requirement-heading { grid-template-columns: 7rem minmax(0, 1fr); align-items: baseline; gap: 1rem; } }
   .requirement-row > summary .requirement-code { color: var(--color-muted); }
+  .measure-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.875rem; }
+  .requirement-page > .requirement-body { padding: 0; }
+  .requirement-page > .requirement-body > .measure-sheet-body > div > :first-child { margin-top: 0; }
   .requirement-code { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
   .requirement-state { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }
   .requirement-state svg, .overdue-flag svg { flex: none; }
@@ -68,7 +72,7 @@
      row) and on public pages (open and static). From 48rem of its own width the record and the
      official text sit side by side. */
   .measure-sheet { container-type: inline-size; }
-  .measure-sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border); }
+  .measure-sheet-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--color-border-subtle); }
   .measure-sheet-record p + .button-primary { margin-top: 0.75rem; }
   .measure-sheet-body { display: grid; column-gap: 3rem; }
   .measure-sheet .assessment-card { margin-bottom: 0; }
@@ -78,28 +82,28 @@
   @container (width >= 48rem) { .measure-sheet-body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
   @container (width < 28rem) { .measure-sheet .assessment-summary div { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }
   .control-guides { margin-top: 1.5rem; }
-  .control-guide { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .control-guide { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
   .control-heading { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
   .control-heading h4 { font-weight: 500; }
   .control-guide > p { margin-top: 0.5rem; }
   .configuration-checks { margin-block: 1rem; font-size: 0.8125rem; }
-  .configuration-checks li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--color-border); }
+  .configuration-checks li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; padding-block: 0.75rem; border-bottom: 1px solid var(--color-border-subtle); }
   .configuration-checks li > span:first-child { min-width: 0; flex: 1; }
   .check-engine { display: block; color: var(--color-muted); }
   .control-references { margin-top: 1rem; font-size: 0.875rem; overflow-wrap: anywhere; }
   .control-references h5 { font-weight: 500; margin-bottom: 0.25rem; }
   .control-references li { padding-block: 0.375rem; }
-  .framework-catalog { margin-top: 2rem; padding-block: 1.5rem; border-top: 1px solid var(--color-border); overflow-wrap: anywhere; font-size: 0.875rem; }
+  .framework-catalog { margin-top: 2rem; padding-block: 1.5rem; border-top: 1px solid var(--color-border-subtle); overflow-wrap: anywhere; font-size: 0.875rem; }
   .framework-catalog p { margin-block: 0.5rem; }
-  .catalog-preparation { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+  .catalog-preparation { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
   .catalog-preparation h2, .preparation-guides h2 { font-size: 1.25rem; font-weight: 500; }
   .catalog-preparation p, .preparation-guides p, .requirement-guidance p { max-width: 72ch; }
   .catalog-preparation p, .preparation-guides p { margin-top: 0.5rem; }
   .catalog-boundary { font-weight: 500; }
   .preparation-jumps { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 0.875rem; font-variant-numeric: tabular-nums; }
   .preparation-jumps a { color: var(--color-link); text-decoration: underline; padding-block: 0.375rem; }
-  .catalog-disclosure { border-top: 1px solid var(--color-border); font-size: 0.9375rem; overflow-wrap: anywhere; }
-  .catalog-disclosure > summary { padding-block: 0.875rem; cursor: pointer; font-weight: 500; }
+  .catalog-disclosure { border-top: 1px solid var(--color-border-subtle); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .catalog-disclosure > summary { display: flex; align-items: center; padding-block: 0.875rem; cursor: pointer; font-weight: 500; }
   .catalog-disclosure > summary:hover { color: var(--color-link); }
   .catalog-disclosure[open] { padding-bottom: 1.25rem; }
   .catalog-disclosure h3 { margin-top: 1rem; font-weight: 500; }
@@ -133,7 +137,7 @@
   .control-review-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
   .selection-table { width: 100%; max-width: 72ch; margin-block: 0.75rem; font-size: 0.875rem; border-collapse: collapse; }
   .selection-table caption { text-align: left; padding-bottom: 0.75rem; color: var(--color-muted); }
-  .selection-table th, .selection-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border); padding: 0.625rem 0.75rem 0.625rem 0; overflow-wrap: anywhere; }
+  .selection-table th, .selection-table td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-border-subtle); padding: 0.625rem 0.75rem 0.625rem 0; overflow-wrap: anywhere; }
   .selection-table th { font-weight: 500; }
   .requirement-guidance .catalog-disclosure { margin-top: 1rem; }
   @media (max-width: 40rem) {
@@ -187,7 +191,7 @@
   .form-row { display: grid; gap: 0.75rem; }
   @media (min-width: 40rem) { .form-row { grid-template-columns: 2fr 1fr; } }
   .form-row > span { display: grid; gap: 0.25rem; }
-  .assessment-card { padding-block: 0.5rem 1.25rem; border-block-end: 1px solid var(--color-border); margin-bottom: 1rem; }
+  .assessment-card { padding-block: 0.5rem 1.25rem; border-block-end: 1px solid var(--color-border-subtle); margin-bottom: 1rem; }
   .assessment-summary { display: grid; gap: 0.5rem; margin-block: 0.75rem; }
   .assessment-summary div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr); gap: 1rem; }
   .assessment-summary dt { font-size: 0.875rem; color: var(--color-muted); }
@@ -215,7 +219,7 @@
   .register-search { flex: 1 1 18rem; }
   .register-search > .dashboard-search-label { margin-top: 0; }
   .register-tools > .bulk-assign { margin-top: 0; }
-  .row-section { margin-top: 0.75rem; border-block-start: 1px solid var(--color-border); }
+  .row-section { margin-top: 0.75rem; border-block-start: 1px solid var(--color-border-subtle); }
   .row-section > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 500; font-size: 0.875rem; }
   /* The assessment card's bottom rule already separates it from the section that follows (issue 295). */
   .assessment-card + .row-section { border-block-start: 0; margin-top: 0; }
@@ -223,7 +227,7 @@
   .crosswalk > p, .crosswalk-row > p, .crosswalk details > p { max-width: 72ch; margin-block: 0.25rem 0.5rem; }
   .crosswalk > .requirement-filters { margin-block: 0.75rem; }
   .crosswalk-row[open] { padding-bottom: 1rem; }
-  .crosswalk-row li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.5rem; border-block-start: 1px solid var(--color-border); font-size: 0.875rem; }
+  .crosswalk-row li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.5rem; border-block-start: 1px solid var(--color-border-subtle); font-size: 0.875rem; }
   .crosswalk-row li > span:first-child { flex: 1 1 16rem; min-width: 0; }
   .row-section.expected-evidence[open] { padding-bottom: 1rem; }
   .row-section.expected-evidence > p { margin-bottom: 0.5rem; max-width: 72ch; }
@@ -231,10 +235,10 @@
   .technical-details { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
   .technical-details > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; }
   /* A visible disclosure cue (issue 374): the flex summary drops the native marker. */
-  :is(.technical-details, .row-section, .catalog-about) > summary::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
-  :is(.technical-details, .row-section, .catalog-about)[open] > summary::before { transform: rotate(45deg); }
+  :is(.technical-details, .row-section, .catalog-about, .catalog-disclosure) > summary::before { content: ""; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
+  :is(.technical-details, .row-section, .catalog-about, .catalog-disclosure)[open] > summary::before { transform: rotate(45deg); }
   .technical-details > summary:hover { color: var(--color-fg); text-decoration: underline; text-underline-offset: 0.2em; }
-  .catalog-about { margin-top: 1.5rem; border-block: 1px solid var(--color-border); }
+  .catalog-about { margin-top: 1.5rem; border-block: 1px solid var(--color-border-subtle); }
   .catalog-about > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-size: 0.875rem; font-weight: 500; color: var(--color-muted); }
   .catalog-about[open] > summary { color: var(--color-fg); }
   .requirement-group-heading .requirement-code { margin-inline-start: 0.5rem; font-weight: 400; color: var(--color-muted); }
@@ -272,9 +276,9 @@
   .chart-table { margin-top: 0.5rem; font-size: 0.8125rem; }
   .chart-table > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; color: var(--color-link); text-decoration: underline; }
   .chart-table table, .activity-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .chart-table th, .chart-table td { text-align: start; padding: 0.375rem 0.5rem; border-block-end: 1px solid var(--color-border); }
+  .chart-table th, .chart-table td { text-align: start; padding: 0.375rem 0.5rem; border-block-end: 1px solid var(--color-border-subtle); }
   /* The activity table sits in a data table region, which sets its row height (packages/ui). */
-  .activity-table th, .activity-table td { text-align: start; padding-inline: 0.5rem; border-block-end: 1px solid var(--color-border); }
+  .activity-table th, .activity-table td { text-align: start; padding-inline: 0.5rem; border-block-end: 1px solid var(--color-border-subtle); }
   /* Emails and ids have no break points; let them wrap so a phone never scrolls sideways. */
   .activity-table td { overflow-wrap: anywhere; }
   .ranked-bars { list-style: none; display: grid; gap: 0.5rem; }
@@ -309,7 +313,7 @@
   .owner-form { margin-bottom: 1rem; }
   .assessment-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.5rem; min-width: 0; }
   .overdue-flag { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-danger); border: 1px solid currentColor; border-radius: 0.25rem; padding: 0 0.375rem; }
-  .activity-target { display: block; font-family: var(--font-mono, monospace); font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
+  .activity-target { display: block; font-size: 0.8125rem; color: var(--color-muted); overflow-wrap: anywhere; }
 }
 @media (pointer: coarse) {
   .control-review-form input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; }

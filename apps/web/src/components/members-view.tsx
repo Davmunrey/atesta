@@ -23,10 +23,13 @@ export function MembersView({ org }: { org: Membership }) {
   const range = auditorWindow();
 
   const header = <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("org.members") }]}
-    title={t("members.title", { org: org.organization_name })} help={t("org.membersHelp")}
+    title={t("org.members")} help={t("org.membersHelp")}
     actions={canInvite(org.role) ? <Link href={orgInvitations(org.organization_id)} className="dashboard-button">{t("org.invitations")}</Link> : null} />;
   if (list.isPending) return <>{header}<Loading /></>;
   if (list.isError) return <>{header}<LoadError error={list.error} onRetry={() => void list.refetch()} /></>;
+  // The API refuses to leave an organization without an owner, so the button is not offered.
+  const owners = list.data.filter((m) => m.role === "owner").length;
+  const removable = (m: (typeof list.data)[number]) => canRemove(org.role, m.role) && (m.role !== "owner" || owners > 1);
   const failure = changeRole.error ?? remove.error;
 
   return (
@@ -34,7 +37,7 @@ export function MembersView({ org }: { org: Membership }) {
       {header}
       {failure ? <ErrorMessage error={failure} /> : null}
       <Panel>
-      <div className="table-region" role="region" aria-label={t("members.title", { org: org.organization_name })} tabIndex={0}>
+      <div className="table-region" role="region" aria-label={t("org.members")} tabIndex={0}>
       <table className="w-full text-left">
         <thead className="text-sm text-muted">
           <tr>
@@ -45,7 +48,7 @@ export function MembersView({ org }: { org: Membership }) {
         </thead>
         <tbody>
           {list.data.map((m) => (
-            <tr key={m.user_id} className="border-t border-border">
+            <tr key={m.user_id}>
               <td data-label={t("members.member")} className="py-2 pr-4">
                 <span>{m.email}</span>
                 {m.display_name ? <span className="ml-2 text-muted">{m.display_name}</span> : null}
@@ -93,7 +96,7 @@ export function MembersView({ org }: { org: Membership }) {
                 ) : null}
               </td>
               <td data-label={t("members.actions")} className="py-2">
-                {!canRemove(org.role, m.role) ? null : confirming === m.user_id ? (
+                {!removable(m) ? null : confirming === m.user_id ? (
                   <span className="confirm-row">
                     <span>{t("members.confirmRemove", { email: m.email })}</span>
                     <button

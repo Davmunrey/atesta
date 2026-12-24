@@ -401,7 +401,6 @@
     "auditor": "Auditor externo"
   },
   "members": {
-    "title": "Miembros de {org}",
     "member": "Persona",
     "role": "Rol",
     "actions": "Acciones",
@@ -416,7 +415,6 @@
     "apply": "Aplicar"
   },
   "invitations": {
-    "title": "Invitaciones de {org}",
     "email": "Correo electrónico",
     "role": "Rol",
     "invite": "Invitar",
@@ -629,7 +627,8 @@
     "start": "Empezar con {framework}",
     "templates": "{count, plural, one {# marco en preparación, aún sin requisitos} other {# marcos en preparación, aún sin requisitos}}",
     "supporting": "Trabajo y actividad",
-    "frameworkCount": "{count, plural, one {# marco} other {# marcos}}"
+    "frameworkCount": "{count, plural, one {# marco} other {# marcos}}",
+    "allDraft": "El contenido de todos estos marcos es un borrador en revisión."
   },
   "preparation": {
     "states": {
@@ -1023,7 +1022,8 @@
     "unknown": "Otra acción",
     "actor": {
       "atesta": "Equipo de Atesta"
-    }
+    },
+    "times": "{count, plural, one {# vez} other {# veces}}"
   },
   "myWork": {
     "measures": "Medidas asignadas a ti",
@@ -1081,7 +1081,6 @@
     "listing": "Ver el listado en EUR-Lex"
   },
   "settings": {
-    "title": "Ajustes de {org}",
     "ownersOnly": "Solo la persona propietaria puede ver los ajustes de la organización.",
     "exportTitle": "Exportar los datos",
     "exportHelp": "Descarga en un archivo JSON todo lo que la organización ha registrado en Atesta: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen.",
@@ -1136,7 +1135,8 @@
       "title": "Marcos que sigues",
       "unfollowed": "{count, plural, one {# marco que no sigues} other {# marcos que no sigues}}",
       "help": "Los que quites dejan el inicio y las tareas. No se borra nada de lo registrado y puedes volver a seguirlos cuando quieras.",
-      "count": "{count, plural, one {Sigues # marco} other {Sigues # marcos}} de {total}."
+      "count": "{count, plural, one {Sigues # marco} other {Sigues # marcos}} de {total}.",
+      "open": "Elegir marcos"
     },
     "now": "Ahora",
     "calm": "Nada urgente. Siguiente paso:",
@@ -1433,7 +1433,8 @@
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
       "cancel": "Cancelar",
-      "openClassify": "Clasificar como significativo"
+      "openClassify": "Clasificar como significativo",
+      "article": "artículo {number}"
     },
     "suppliers": {
       "saved": "Proveedor guardado.",
@@ -1558,7 +1559,6 @@
       "measures": "Medidas acordadas",
       "measuresOptional": "Medidas acordadas (opcional)",
       "recordReview": "Registrar la revisión",
-      "reviewRecorded": "Revisión registrada como evidencia.",
       "history": "Historial de la ficha",
       "recorded": "Proveedor registrado",
       "changed": "Cambió: {fields}"
@@ -1998,7 +1998,7 @@
         "help": "El responsable de seguridad revisa; la dirección lee el resumen y firma."
       }
     },
-    "line": "{done} de {total, plural, other {#}}",
+    "line": "Puesta en marcha: {done} de {total, plural, one {# paso} other {# pasos}}. Siguiente:",
     "begin": "Empezar"
   },
   "report": {

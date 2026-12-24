@@ -43,6 +43,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const dashboard = useTranslations("dashboard");
   const format = useFormatter();
   const locale = useLocale();
+  const english = locale === "en";
   const query = useFrameworkDetail(orgId, frameworkKey);
   const registerQuery = useRegister(orgId, frameworkKey);
   // A framework with no register (404) or no requirements keeps the recorded-results view only.
@@ -55,10 +56,11 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
     const all = orgFramework(orgId, frameworkKey);
     const item = register?.items.find((i) => i.code === single.code);
     return <section className="framework-page">
-      <PageHeader crumbs={[...crumbs, { label: query.data.name, href: all }, { label: single.code }]} title={t("measureTitle", { code: single.code })}
+      <PageHeader crumbs={[...crumbs, { label: query.data.name, href: all }, { label: single.code }]} title={<span lang={spanishOnly(single, english) ? "es" : undefined}>{titleOf(single, english) ?? t("measureTitle", { code: single.code })}</span>}
+        description={<span className="measure-facts"><span className="requirement-code">{single.code}</span>{registerQuery.isPending ? null : <MeasureState requirement={single} item={item} recorded={Boolean(query.data.snapshot)} />}</span>}
         actions={<Link href={all} className="dashboard-button">{t("allMeasures", { count: query.data.requirements.length })}</Link>} />
-      {locale === "en" && !single.title_en && single.title_es ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
-      {registerQuery.isPending ? <Loading label={t("loading")} /> : <section aria-label={single.code} className="requirement-register"><div className="requirement-list"><RequirementRow requirement={single} initiallyOpen item={item} crosswalks={crosswalks} recorded={Boolean(query.data.snapshot)}
+      {spanishOnly(single, english) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
+      {registerQuery.isPending ? <Loading label={t("loading")} /> : <section aria-label={single.code} className="requirement-register"><h2 className="sr-only">{t("measureTitle", { code: single.code })}</h2><div><RequirementRow requirement={single} initiallyOpen page item={item} crosswalks={crosswalks} recorded={Boolean(query.data.snapshot)}
         review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }}
         mayAssess={item !== undefined && canAssess(role, item.assignment?.owner_user_id, userId)} /></div></section>}
     </section>;
@@ -73,7 +75,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} help={t("intro")}
           actions={query.data.snapshot ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{dashboard(query.isFetching ? "refreshing" : "refresh")}</button> : null} />
         {query.data.development ? <p className="framework-environment">{t("development")}</p> : null}
-        {locale === "en" && query.data.requirements.some((r) => !r.title_en && r.title_es) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
+        {english && query.data.requirements.some((r) => !r.title_en && r.title_es) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
         {query.data.snapshot ? <div className="framework-record">
           <p><strong>{t("recordedScore")}</strong> {query.data.snapshot.score === null ? dashboard("unscored") : percent(locale, query.data.snapshot.score)}</p>
           <p><time dateTime={query.data.snapshot.computed_at}>{format.dateTime(new Date(query.data.snapshot.computed_at), { dateStyle: "medium", timeStyle: "short" })}</time> · {dashboard("version", { version: query.data.snapshot.framework_version })} · {dashboard("organizationScope")}</p>
@@ -212,15 +214,25 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
   </section>;
 }
 
-function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = [], item, recorded = true, mayAssess = false, assessing = false, next, onNext }: {
-  requirement: Requirement; initiallyOpen: boolean; review: ReviewContext; crosswalks?: Crosswalk[]; item?: Item; recorded?: boolean;
+const titleOf = (r: Requirement, english: boolean) => english ? r.title_en ?? r.title_es : r.title_es;
+/** An official title published only in Spanish is shown as it is, never translated. */
+const spanishOnly = (r: Requirement, english: boolean) => english && !r.title_en && Boolean(r.title_es);
+
+/** The state of a measure: its assessment, and what the scan recorded when there is one. */
+function MeasureState({ requirement: r, item, recorded }: { requirement: Requirement; item?: Item; recorded: boolean }) {
+  const t = useTranslations("framework");
+  return <>{item ? <AssessmentBadge item={item} /> : null}
+    {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>;
+}
+
+function RequirementRow({ requirement: r, initiallyOpen, page = false, review, crosswalks = [], item, recorded = true, mayAssess = false, assessing = false, next, onNext }: {
+  requirement: Requirement; initiallyOpen: boolean; page?: boolean; review: ReviewContext; crosswalks?: Crosswalk[]; item?: Item; recorded?: boolean;
   mayAssess?: boolean; assessing?: boolean; next?: string; onNext?: (code: string) => void;
 }) {
   const t = useTranslations("framework");
   const r9 = useTranslations("register");
   const english = useLocale() === "en";
-  const title = (english ? r.title_en ?? r.title_es : r.title_es) ?? t("historicalTitle");
-  const spanishOnly = english && !r.title_en && Boolean(r.title_es); // official text, never translated
+  const title = titleOf(r, english) ?? t("historicalTitle");
   const row = useRef<HTMLDetailsElement>(null);
   useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
     const show = () => {
@@ -243,9 +255,8 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
   // Recorded results explain the scan; with the register leading they sit with the configurations.
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;
-  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, onToggle: setOpened }} ref={row}
-    state={<>{item ? <AssessmentBadge item={item} /> : null}
-      {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>}
+  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly(r, english) ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, page, onToggle: setOpened }} ref={row}
+    state={<MeasureState requirement={r} item={item} recorded={recorded} />}
     record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale}
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
       {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}

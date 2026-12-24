@@ -85,9 +85,10 @@ function register(measure?: string) {
 
 it("opens one measure on its own, with the way back to all of them", async () => {
   register(one!.code);
-  expect(await screen.findByRole("heading", { level: 1, name: `Medida ${one!.code}` })).toBeTruthy();
-  const rows = document.querySelectorAll<HTMLDetailsElement>("details.requirement-row");
-  expect([...rows].map((r) => [r.id, r.open])).toEqual([[`req-${one!.code}`, true]]);
+  expect(await screen.findByRole("heading", { level: 1, name: one!.title_es! })).toBeTruthy();
+  expect(document.querySelector(".page-description .requirement-code")?.textContent).toBe(one!.code);
+  expect([...document.querySelectorAll(".measure-sheet")].map((sheet) => [sheet.id, sheet.tagName])).toEqual([[`req-${one!.code}`, "ARTICLE"]]); // nothing to collapse
+  expect(document.querySelector("details.requirement-row")).toBeNull();
   expect(screen.getByRole("link", { name: /^Ver las \d+ medidas$/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });
 

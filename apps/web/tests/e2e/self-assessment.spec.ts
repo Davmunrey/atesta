@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 import { framework, requirementGuidance } from "../fixtures/framework";
 import { overview } from "../fixtures/overview";
 
@@ -30,8 +30,7 @@ async function createOrganization(page: Page) {
 
 async function expectAccessible(page: Page, where: string) {
   await settled(page);
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), where).toEqual([]);
+  expect(await axeFaults(page), where).toEqual([]);
 }
 
 test("an admin scopes, assesses and exports the self-assessment, accessibly at every width", async ({ page }) => {
@@ -200,9 +199,10 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/history", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/trend", (route) => route.fulfill({ json: [] }));
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha&measure=R.R1`);
-  const row = page.locator("details.requirement-row.measure-sheet").filter({ hasText: "R.R1" });
-  await expect(row).toHaveAttribute("open", "");
-  await expect(page.locator("details.requirement-row")).toHaveCount(1); // the measure alone (home-roles spec)
+  const row = page.locator("article.measure-sheet");
+  await expect(row).toHaveCount(1); // the measure alone, always open (home-roles spec)
+  await expect(row).toHaveAttribute("id", "req-R.R1");
+  await expect(page.locator("details.requirement-row")).toHaveCount(0);
   await row.locator("summary", { hasText: "Leer texto oficial" }).click();
   const law = row.locator(".measure-sheet-law");
   await expect(law.locator("blockquote.official-text")).toHaveAttribute("lang", "es");
@@ -287,9 +287,12 @@ test("an admin sets the audit date, reads where most is left, and stops followin
   await expect(page.getByRole("region", { name: "Donde más queda por hacer" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `home goals ${width}`); }
   await page.getByRole("link", { name: "Ver todos los marcos" }).click();
+  await page.getByRole("button", { name: "Elegir marcos" }).click();
   await page.getByRole("checkbox", { name: other.name }).click();
-  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
   await expect(page.getByText("Sigues 1 marco de 2.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: alpha.name })).toBeDisabled();
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `framework choice ${width}`); }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden(); // each tick is saved at once: nothing to ask
+  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
 });

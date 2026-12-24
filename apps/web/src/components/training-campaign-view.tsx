@@ -30,7 +30,7 @@ export function TrainingCampaignView({ org, campaignId }: { org: Membership; cam
     {close.isSuccess ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
     <Panel title={t("people")}>
       {campaign.acknowledgements.length === 0 ? <p className="text-muted">{t("nobody")}</p>
-        : <div className="table-region" role="region" aria-label={t("people")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("people")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("name")}</th><th scope="col">{t("email")}</th><th scope="col">{t("when")}</th></tr></thead>
           <tbody>{campaign.acknowledgements.map((a) => <tr key={a.email}>
             <td data-label={t("name")}>{a.full_name}</td><td data-label={t("email")} className="break-all">{a.email}</td>

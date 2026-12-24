@@ -72,13 +72,20 @@ it.each(["es", "en"] as const)("labels every audit action the API records in %s"
 });
 
 it("never shows an action code or a UUID: unknown actions get a generic label, ids are dropped", async () => {
-  const { activityLabel, activityTarget } = await import("@/lib/activity");
+  const { activityLabel, activityTarget, foldRepeated } = await import("@/lib/activity");
   const t = Object.assign((key: string) => ({ "actions.org_created": "Creó la organización", unknown: "Otra acción" })[key] ?? key, { has: (key: string) => key === "actions.org_created" });
   expect(activityLabel(t, "org.created")).toBe("Creó la organización");
   expect(activityLabel(t, "future.thing")).toBe("Otra acción");
-  expect(activityTarget("4f09a132-912e-4d79-ab3b-03c0e3a3e38a")).toBeNull();
-  expect(activityTarget("ens_rd311_2022:mp.s.4")).toBe("ens_rd311_2022:mp.s.4");
-  expect(activityTarget(null)).toBeNull();
+  const names = new Map([["ens_rd311_2022", "ENS"]]);
+  expect(activityTarget("4f09a132-912e-4d79-ab3b-03c0e3a3e38a", names)).toBeNull();
+  expect(activityTarget("ens_rd311_2022:mp.s.4", names)).toBe("mp.s.4 · ENS");
+  expect(activityTarget("ens_rd311_2022:mp.s.4", new Map())).toBe("mp.s.4");
+  expect(activityTarget("ens_rd311_2022", names)).toBe("ENS");
+  expect(activityTarget("ens_rd311_2022", new Map())).toBeNull(); // the key alone says nothing to a person
+  expect(activityTarget("iam.mfa_admins", names)).toBe("iam.mfa_admins");
+  expect(activityTarget(null, names)).toBeNull();
+  // Only neighbours fold, and the counts add up to every event.
+  expect(foldRepeated(["a", "a", "b", "a"], (e) => e)).toEqual([{ event: "a", count: 2 }, { event: "b", count: 1 }, { event: "a", count: 1 }]);
 });
 
 it("shows every self-assessment state with a drawn icon beside its label", async () => {

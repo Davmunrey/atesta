@@ -8,7 +8,7 @@ export function ScanHistory({ scans, evidenceCount }: { scans: components["schem
   const format = useFormatter();
   return <aside className="collection-summary" aria-label={t("collectionSummary")}>
     <section aria-labelledby="scans-heading">
-      <h2 id="scans-heading">{t("scans")}</h2>
+      <h2 id="scans-heading" className="panel-title">{t("scans")}</h2>
       {scans.length === 0 ? <div className="dashboard-empty"><h3>{t("emptyScans")}</h3><p>{t("emptyScansHelp")}</p></div> : <ol className="scan-history">
         {scans.map((scan) => <li key={scan.id}>
           <div className="scan-heading"><strong>{t(`providers.${scan.provider}`)}</strong><span className="scan-status" data-status={scan.status}>{t(`statuses.${scan.status}`)}</span></div>
@@ -19,7 +19,7 @@ export function ScanHistory({ scans, evidenceCount }: { scans: components["schem
       </ol>}
     </section>
     <section className="evidence-summary" aria-labelledby="evidence-heading">
-      <h2 id="evidence-heading">{t("evidence")}</h2>
+      <h2 id="evidence-heading" className="panel-title">{t("evidence")}</h2>
       <p className="evidence-count">{format.number(evidenceCount)} <span>{t("evidenceUnit", { count: evidenceCount })}</span></p>
       <p className="text-sm text-muted">{evidenceCount ? t("evidenceHelp") : t("emptyEvidenceHelp")}</p>
     </section>

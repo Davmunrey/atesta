@@ -25,6 +25,10 @@ it("shows official selection rules separately from recorded status", async () =>
   expect(await screen.findByRole("table")).toBeTruthy();
   expect(screen.getByRole("rowheader", { name: "BAJO" })).toBeTruthy();
   expect(screen.getByText("+ [R1 o R2]")).toBeTruthy();
+  // The table is headed by the official sentence; its symbols and the repeated paragraph are not in view.
+  expect(screen.queryByText(requirementGuidance.selection_basis!)).toBeNull();
+  const paragraph = document.querySelector(".requirement-guidance details > .official-text")!;
+  expect([paragraph.textContent, paragraph.getAttribute("lang")]).toEqual([requirementGuidance.applicability_es, "es"]);
   expect(screen.getByText(requirementGuidance.official_text_es!).closest("blockquote")!.getAttribute("lang")).toBe("es");
   expect(within(document.querySelector("details.requirement-row")!).getByText("No superado")).toBeTruthy();
 });

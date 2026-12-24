@@ -139,7 +139,8 @@ components:
 >   both lead with the same framework.
 > - **Framework page:** the steps, then the register, then the figures and sources. A closed measure is one line on a
 >   desktop: code, title, state.
-> - **Chrome:** a notice that only informs is one quiet line. In the console the assistant launcher is its seal alone.
+> - **Chrome:** a notice that only informs is one quiet line. In the console the assistant launcher sits in the top bar.
+>   Rules between rows and sections are `border-subtle`; `border` is for fields and buttons. On a phone the breadcrumbs are one link back to the parent.
 >   On a phone the language switch is in the account menu.
 
 > **Owner decision, 2026-11-23 (#163):** the authenticated app adopts a console structure, "estilo Microsoft, AWS",
@@ -198,7 +199,7 @@ The frontmatter records the reused hierarchy. Dashboard titles reduce to (2rem) 
 
 ## Layout
 
-Every console page, the portfolio (`/app`) and `/app/new` included, is the page header followed by panels on the page grid (console-unification spec). Page descriptions are bounded at 72ch, like other supporting copy. The assistant launcher keeps its bottom-right corner: the console keeps a bottom scroll padding so focus clears it, pads the page end on phones, and phone row actions keep their own width instead of running under it. The application header and workspace share a centered maximum width of (80rem). Default horizontal padding is (2rem), reducing to (1.25rem) at widths up to (40rem). At (64rem), the organization context becomes a (14rem) left rail with a (3.5rem) gap and a vertical divider; below this, the selector and wrapping navigation sit above the page.
+Every console page, the portfolio (`/app`) and `/app/new` included, is the page header followed by panels on the page grid (console-unification spec). Page descriptions are bounded at 72ch, like other supporting copy. The assistant launcher sits in the top bar beside the account at every width (a labelled button; its icon alone on a phone), so nothing floats over the page; its panel opens under the bar on a desktop and from the bottom on a phone. The application header and workspace share a centered maximum width of (80rem). Default horizontal padding is (2rem), reducing to (1.25rem) at widths up to (40rem). At (64rem), the organization context becomes a (14rem) left rail with a (3.5rem) gap and a vertical divider; below this, the selector and wrapping navigation sit above the page.
 
 The dashboard starts as one column with a (2.5rem) section gap. At (75rem), the ledger and supporting summary use `minmax(0, 1.6fr) minmax(16rem, 1fr)` with a (2rem) gap. Result counts use two columns, expanding to four from (40rem). Names and provenance wrap rather than forcing the page wider. The toolbar keeps refresh beside its explanatory text.
 
@@ -243,7 +244,7 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 Otherwise a muted sentence or the table stands in for it.
 
-**Data tables.** Tables sit in a scroll region that is also a size container. Below 36rem of their own width they stack: one ruled block per row, the first cell as its title, every other cell preceded by its column name (`data-label`) in muted 13px text. The markup stays a semantic table and nothing scrolls sideways on a phone (ui-polish spec).
+**Data tables.** Tables sit in a scroll region that is also a size container. Below 36rem of their own width they stack: one ruled block per row, the first cell as its title, every other cell with its column name (`data-label`) in muted 13px text beside its value in the signed-in apps, above it on public pages. The markup stays a semantic table and nothing scrolls sideways on a phone (ui-polish spec).
 
 **Touch and text floors.** No interface text under 13px (0.8125rem), chart ticks included: charts draw at their measured width so SVG text never scales down. Below 40rem or on coarse pointers, buttons, fields, disclosure summaries, breadcrumbs and standalone action links (`.action-link`) are at least 44px tall, and fields use 16px text so phones do not zoom. The document scroll padding clears the sticky top bar so focus and anchors are never hidden.
 
@@ -303,13 +304,13 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 
 - *Sample* (no `row`): an open, static `article` for public pages (`/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/landing.ts`), its last paragraph highlighted.
-- *Console* (`row`): the register's disclosure row (`details.requirement-row`, `id="req-<code>"`, opened by a `#req-<code>` link). The record holds the inline self-assessment form (owner and due date, an agent's proposal, the form or the recorded fields); the law holds the official selection table, the applicability and the full official text behind a disclosure. The configurations, with the evidence panel and the manual review, sit below both columns as one disclosure; recorded results (meaning and next step) sit with them when the register leads.
+- *Console* (`row`): the register's disclosure row (`details.requirement-row`, `id="req-<code>"`, opened by a `#req-<code>` link). The record holds the inline self-assessment form (owner and due date, an agent's proposal, the form or the recorded fields); the law holds the official selection table, the applicability and the full official text behind a disclosure. The configurations, with the evidence panel and the manual review, sit below both columns as one disclosure; recorded results (meaning and next step) sit with them when the register leads. On the measure's own page (`row.page`) the page's title is the measure's name, its code and state stand below it, and the sheet is an open `article` that cannot close. The selection table is headed by the first line of the official applicability paragraph; the whole paragraph opens with the official text.
 
 Its parts are shared too, so no other component draws them: the state badge (`AssessmentState`), "Tu autoevaluación" with the proposal from the official tables (`AssessmentIntro`), the recorded fields (`AssessmentFields`, also used by an agent's proposal) and the official text (`OfficialText`). The expected evidence (`expected-evidence.tsx`) has three variants: a disclosure in the console, open in the sample, and print in the dossier.
 
 **Mapping table (shared, `components/framework-mapping.tsx`).** One common control and the requirement it answers in each framework, from signed mappings only, the reviewer's name omitted. A `table-region` data table with the `public-table` look (the portfolio sample uses it too): it stacks by its own width on a phone. References link to the official source and stay in the source's language.
 
-**Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown, readable targets (framework keys, requirement codes) stay in mono.
+**Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown. A framework reads by its name and a measure by its code and its framework. Consecutive rows that read the same are one row with its count. Legal articles read as articles everywhere, never by their catalog code.
 
 **Loading, empty and error states.** Every page load and records list uses the shared `Loading`, `LoadError` and `Empty` components. Loading is muted status text, never an empty status region; the overview alone adds static surface-coloured placeholders. A failed load shows the error and "Reintentar", which refetches. The page header and breadcrumbs stay in place while a page loads or fails. A 4xx answer is not retried, and a server or network failure is retried once, so errors show within seconds. Empty states explain the absence; search can be cleared. Refresh temporarily disables its control and changes its label. Development data stays visibly labeled and synthetic framework results are not presented as ENS/NIS2 assessments.
 

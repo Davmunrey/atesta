@@ -39,6 +39,23 @@ is nothing else on the page to read.
 - [x] Closing after typing asks first, once, whichever way it is closed.
 - [x] A link from Mi trabajo to a corrective action opens the panel with them.
 
+**Corrections from the design audit (#660 to #664)**
+
+The owner, 2026-12-24: "Revisa todo y audita según taste skill, impecable y los repos de diseño que haya en GitHub con mayores
+estrellas por favor".
+
+- [x] #660: a supplier's contract and review forms open in the side panel; the page has one primary button.
+- [x] #661: the page of a measure is titled with its name and cannot collapse. The selection table is headed by the first line
+  of the official paragraph, and the whole paragraph opens with the official text.
+- [x] #662: a legal article, a framework and a measure read by name, never by their catalog code. Consecutive activity rows that
+  read the same are one row with its count.
+- [x] #663: the only owner is not offered to remove themself; the choice of frameworks opens in the side panel; a draft is said
+  once when every framework is one; a record that needs action is red only when something is past its date.
+- [x] #664: the notices are a named region, and a table inside a titled panel is a named group, not a second region.
+
+Kept on purpose: the home's records stay below its tasks. The tasks are the first five things to do; the records are the only
+place that says which registers are up to date.
+
 ## Out of scope
 
 - The dossier and the monthly report, which take `HelpTip` in their own work.

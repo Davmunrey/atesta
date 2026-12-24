@@ -20,7 +20,7 @@ export const STATE_SEVERITY = {
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",
   // An auditor's question (auditor-questions spec): it waits for an answer, for the auditor, or is over.
   questionWaits: "missing", questionAnswered: "pending", questionResolved: "done",
-  recordsAct: "overdue", recordsClear: "done", recordsEmpty: "pending",
+  recordsLate: "overdue", recordsAct: "missing", recordsClear: "done", recordsEmpty: "pending",
   // Evidence file malware scan (evidence-malware-scanning spec).
   fileScanPending: "pending", fileClean: "done", fileBlocked: "overdue", fileNotScanned: "missing",
   fileDevUnscanned: "pending",

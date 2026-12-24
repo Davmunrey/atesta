@@ -29,11 +29,11 @@ function Frameworks() {
   const hidden = new Set((readiness.data ?? []).filter((r) => r.followed === false).map((r) => r.key));
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: c("frameworks") }]}
-      title={c("frameworks")} help={c("frameworksPage")} />
+      title={c("frameworks")} help={c("frameworksPage")}
+      actions={overview.data && canReviewControls(org.role) ? <FrameworkChoice frameworks={overview.data.frameworks} readiness={readiness.data ?? []} orgId={org.organization_id} /> : null} />
     {overview.isError ? <LoadError error={overview.error} onRetry={() => void overview.refetch()} />
       : overview.data ? <div className="panel-grid">
         <FrameworkLedger frameworks={overview.data.frameworks.filter((f) => !hidden.has(f.key))} orgId={org.organization_id} readiness={readiness.data ?? []} headless />
-        {canReviewControls(org.role) ? <FrameworkChoice frameworks={overview.data.frameworks} readiness={readiness.data ?? []} orgId={org.organization_id} /> : null}
         {hidden.size > 0 ? <details className="templates-fold"><summary>{t("unfollowed", { count: hidden.size })}</summary>
           <FrameworkLedger frameworks={overview.data.frameworks.filter((f) => hidden.has(f.key))} orgId={org.organization_id} readiness={readiness.data ?? []} headless /></details> : null}
         {/* The latest scans moved here from the home (console-unification spec). */}
