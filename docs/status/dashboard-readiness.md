@@ -62,7 +62,7 @@ when it names its reviewer.
 | ISO/IEC 27001:2022 | `2022-amd1-2024.draft1` | 123 identifiers with Atesta guides, no ISO text | 220 (0) | Check against a licensed copy; qualified review |
 | SOC 2 | `2017-tsc-2022.draft1` | 61 identifiers with Atesta guides, no AICPA text | 133 (0) | Check against an authorized copy; qualified review |
 
-- **Common controls:** 47 in `catalog/controls/`: 23 documentary (`manual: true`) and 24 technical,
+- **Common controls:** 46 in `catalog/controls/`: 23 documentary (`manual: true`) and 23 technical,
   23 of them with a pinned scanner check. Controls are shared across packs (ADR-011).
 - **Sources:** each pack with requirements has a `SOURCES.md` and a `coverage.yaml` ledger of its
   official source. The ENS hashes can be recomputed from `source_records.json`
