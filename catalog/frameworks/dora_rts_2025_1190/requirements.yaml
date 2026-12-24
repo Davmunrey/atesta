@@ -1,0 +1,2164 @@
+requirements:
+- id: art.4
+  title_es: Disposiciones organizativas para las entidades financieras · artículo 4
+  title_en: Organisational arrangements for financial entities · Article 4
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_4
+  attributes:
+    official_text_es: '1. Las entidades financieras designarán un equipo de control que será responsable
+      de la gestión cotidiana de la prueba de penetración basada en amenazas y de las decisiones y acciones
+      del equipo de control.
+
+
+      2. Las entidades financieras establecerán medidas organizativas y de procedimiento para garantizar
+      que:
+
+
+      a) el acceso a la información relativa a cualquier prueba de penetración basada en amenazas prevista
+      o en curso está limitado, en función de la necesidad de conocerla, al equipo de control, al órgano
+      de dirección, a los probadores, al proveedor de inteligencia sobre amenazas y a la autoridad competente
+      en relación con la prueba de penetración basada en amenazas;
+
+
+      b) el equipo de control consulta a los gestores de la prueba antes de implicar a cualquier miembro
+      del equipo azul en una prueba de penetración basada en amenazas;
+
+
+      c) el equipo de control es informado de cualquier detección de la prueba de penetración basada en
+      amenazas por parte de miembros del personal de la entidad financiera o de sus proveedores terceros
+      de servicios; en caso de traslado de la respuesta al incidente resultante a un nivel de decisión
+      superior, cuando sea necesario, el equipo de control bloquea dicho traslado;
+
+
+      d) existen disposiciones relativas a la confidencialidad de la prueba de penetración basada en amenazas
+      aplicables al personal de la entidad financiera, al personal de los proveedores terceros de servicios
+      de TIC afectados, a los probadores y al proveedor de inteligencia sobre amenazas;
+
+
+      e) el equipo de control facilita a los gestores de la prueba, previa solicitud, cualquier información
+      relativa a la prueba de penetración basada en amenazas;
+
+
+      f) en la medida de lo posible, las partes implicadas en la prueba solo hacen referencia a ella por
+      su nombre clave.'
+    official_text_en: '1. Financial entities shall appoint a control team lead which shall be responsible
+      for the day-to-day management of the TLPT and the decisions and actions of the control team.
+
+
+      2. Financial entities shall establish organisational and procedural measures to ensure that:
+
+
+      (a) access to information pertaining to any planned or ongoing TLPT is limited on a need-to-know
+      basis to the control team, the management body, the testers, the threat intelligence provider and
+      the TLPT authority;
+
+
+      (b) the control team consults the test managers prior to involving any member of the blue team in
+      a TLPT;
+
+
+      (c) the control team is informed of any detection of the TLPT by staff members of the financial
+      entity or of its third-party service providers; in case of escalation of the resulting incident
+      response, where needed, the control team contains such escalation;
+
+
+      (d) arrangements relating to the secrecy of the TLPT, applicable to staff of the financial entity,
+      to the staff of the ICT third party service providers concerned, to testers and to the threat intelligence
+      provider are in place;
+
+
+      (e) the control team provides any information pertaining to the TLPT to the test managers upon request;
+
+
+      (f) where possible, parties involved in the TLPT refer to it by code name only.'
+    section: Artículo 4
+    source_sha256: 9e9289938f857e67dac3ea1fffa6c9b5b053ef179477a726b01c048fe4731601
+- id: art.5
+  title_es: Gestión de riesgos de las pruebas de penetración basadas en amenazas · artículo 5
+  title_en: Risk management for TLPT · Article 5
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_5
+  attributes:
+    official_text_es: '1. Durante la fase de preparación a que se refiere el artículo 9, el equipo de
+      control evaluará los riesgos asociados a la prueba de los sistemas de producción activos de funciones
+      esenciales o importantes de la entidad financiera, incluidas las posibles repercusiones en:
+
+
+      a) el sector financiero;
+
+
+      b) la estabilidad financiera a escala de la Unión o nacional.
+
+
+      El equipo de control revisará dichas repercusiones a lo largo de las pruebas.
+
+
+      2. A efectos de la evaluación y gestión de los riesgos, el equipo de control tendrá en cuenta, como
+      mínimo, los siguientes tipos de riesgos relacionados con:
+
+
+      a) la concesión de acceso al proveedor de inteligencia sobre amenazas y a los probadores externos,
+      cuando proceda, a información delicada sobre la entidad financiera;
+
+
+      b) la falta de conformidad de la prueba de penetración basada en amenazas con el Reglamento (UE)
+      2022/2554 y con el presente Reglamento cuando tal incumplimiento dé lugar a la no expedición del
+      informe de validación a que se refiere el artículo 26, apartado 7, del Reglamento (UE) 2022/2554,
+      incluso cuando dicho incumplimiento se deba a violaciones de la confidencialidad de la prueba de
+      penetración basada en amenazas o a la falta de ética;
+
+
+      c) el traslado de crisis e incidentes a instancias de decisión superiores;
+
+
+      d) la fase activa del equipo rojo, incluidos los riesgos relacionados con la interrupción de actividades
+      esenciales y la corrupción de datos debido a las actividades de los probadores, y sus posibles repercusiones
+      en terceros;
+
+
+      e) la actividad del equipo azul, incluidos los riesgos relacionados con la interrupción de actividades
+      esenciales y la corrupción de datos debido a las actividades del equipo azul, y sus posibles repercusiones
+      en terceros;
+
+
+      f) la restauración incompleta de los sistemas afectados por la prueba de penetración basada en amenazas.'
+    official_text_en: '1. During the preparation phase referred to in Article 9, the control team shall
+      assess the risks associated with the testing of live production systems of critical or important
+      functions of the financial entity, including potential impacts on:
+
+
+      (a) the financial sector;
+
+
+      (b) the financial stability at Union or national level.
+
+
+      The control team shall review those impacts throughout the testing.
+
+
+      2. For the purposes of the risk assessment and management, the control team shall take into account
+      at least the following types of risks related to:
+
+
+      (a) granting access to the threat intelligence provider and external testers, where applicable,
+      to sensitive information on the financial entity;
+
+
+      (b) lack of compliance of the TLPT with Regulation (EU) 2022/2554 and with this Regulation where
+      such lack of compliance results in a lack of the attestation referred to in Article 26(7) of Regulation
+      (EU) 2022/2554, including where such lack of compliance is due to breaches of confidentiality on
+      the TLPT or to a lack of ethical conduct;
+
+
+      (c) crisis and incident escalation;
+
+
+      (d) the active red team phase, including risks related to the interruption of critical activities
+      and the corruption of data due to the activities of the testers, and its potential impacts on third
+      parties;
+
+
+      (e) the blue team activity, including risks related to the interruption of critical activities and
+      the corruption of data due to the activities of the blue team, and its potential impacts on third
+      parties;
+
+
+      (f) the incomplete restoration of systems affected by the TLPT.'
+    section: Artículo 5
+    source_sha256: 4ff3a08f149291af8f4f02fb710a2fbb21477f7b403381bb13e066a416fb03c8
+- id: art.6
+  title_es: Gestión del riesgo de las pruebas de penetración basadas en amenazas conjuntas o compartidas
+    · artículo 6
+  title_en: Risk management for pooled or joint TLPTs · Article 6
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_6
+  attributes:
+    official_text_es: '1. En el caso de una prueba de penetración basada en amenazas conjunta o compartida,
+      el equipo de control de cada entidad financiera llevará a cabo su propia evaluación del riesgo y
+      establecerá sus propias medidas de gestión de riesgos.
+
+
+      2. El equipo de control de la entidad financiera designada a que se refiere el artículo 16, apartado
+      3, letra b), del presente Reglamento, o la entidad financiera designada de conformidad con el artículo
+      26, apartado 4, del Reglamento (UE) 2022/2554, evaluará los riesgos relacionados con la participación
+      de múltiples entidades financieras en la prueba de penetración basada en amenazas. Los equipos de
+      control de las entidades financieras implicadas cooperarán con el equipo de control de la entidad
+      financiera designada para detectar posibles riesgos conjuntos.'
+    official_text_en: '1. In the case of a joint TLPT or a pooled TLPT, the control team of each financial
+      entity shall conduct its own risk assessment and establish its own risk management measures.
+
+
+      2. The control team of the designated financial entity referred to in Article 16(3), point (b),
+      of this Regulation, or the financial entity designated in accordance with Article 26(4) of Regulation
+      (EU) 2022/2554, shall assess the risks relating to the involvement in the TLPT of multiple financial
+      entities. The control teams of the involved financial entities shall cooperate with the control
+      team of the designated financial entity to identify potential joint risks.'
+    section: Artículo 6
+    source_sha256: 5ffc9172a681baf2b70cc1b428d2a34b17108d98e2fe6e1474bf152a465e4445
+- id: art.7
+  title_es: Selección de proveedores de pruebas de penetración basadas en amenazas · artículo 7
+  title_en: Selection of TLPT providers · Article 7
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_7
+  attributes:
+    official_text_es: '1. El equipo de control tomará medidas para gestionar los riesgos relacionados
+      con la prueba de penetración basada en amenazas y, en particular, velará por que, para cada prueba
+      de este tipo:
+
+
+      a) el proveedor de inteligencia sobre amenazas y los probadores externos faciliten al equipo de
+      control un currículum vítae detallado y copias de las certificaciones que, con arreglo a normas
+      de mercado reconocidas, sean adecuadas para el desempeño de sus actividades;
+
+
+      b) el proveedor de inteligencia sobre amenazas y el probador externo estén debida y completamente
+      cubiertos por seguros adecuados de responsabilidad civil profesional, también frente a los riesgos
+      de falta intencionada y negligencia;
+
+
+      c) el proveedor de inteligencia sobre amenazas proporcione al menos tres referencias de encargos
+      anteriores en el contexto de las pruebas de penetración y las pruebas de equipo rojo;
+
+
+      d) los probadores externos proporcionen al menos cinco referencias de encargos anteriores relacionados
+      con pruebas de penetración y pruebas de equipo rojo;
+
+
+      e) el personal del proveedor de inteligencia sobre amenazas asignado a la prueba de penetración
+      basada en amenazas:
+
+
+      i) esté compuesto por al menos un responsable con al menos cinco años de experiencia en inteligencia
+      sobre amenazas y al menos un miembro adicional con al menos dos años de experiencia en inteligencia
+      sobre amenazas,
+
+
+      ii) posea una amplia variedad y un nivel adecuado de conocimientos y capacidades profesionales,
+      en particular:
+
+
+      1) tácticas, técnicas y procedimientos de recopilación de información;
+
+
+      2) conocimientos geopolíticos, técnicos y sectoriales;
+
+
+      3) capacidades de comunicación adecuadas para presentar claramente el resultado de la intervención
+      e informar al respecto,
+
+
+      iii) haya participado en total en al menos tres misiones anteriores de inteligencia sobre amenazas
+      en el contexto de pruebas de penetración y pruebas de equipo rojo,
+
+
+      iv) no realice simultáneamente tareas de equipo azul u otros servicios que puedan presentar un conflicto
+      de intereses con respecto a la entidad financiera, el proveedor tercero de servicios de TIC o un
+      proveedor intragrupo de servicios de TIC que participe en las pruebas de penetración basadas en
+      amenazas a las que estén asignados,
+
+
+      v) esté separado del personal del mismo proveedor de pruebas de penetración basadas en amenazas
+      que proporcione probadores externos para la misma prueba y no esté bajo la dirección de dicho personal;
+
+
+      f) en el caso de los probadores externos, que el equipo rojo asignado a la prueba de penetración
+      basada en amenazas:
+
+
+      i) esté compuesto por al menos un responsable con al menos cinco años de experiencia en pruebas
+      de penetración y pruebas de equipo rojo, así como por al menos dos probadores adicionales, cada
+      uno de ellos con una experiencia de al menos dos años en pruebas de penetración y pruebas de equipo
+      rojo,
+
+
+      ii) posea una amplia variedad y un nivel adecuado de conocimientos y capacidades profesionales,
+      en particular conocimientos sobre la actividad de la entidad financiera, reconocimiento, gestión
+      de riesgos, explotación de oportunidades, penetración física, ingeniería social y análisis de vulnerabilidades,
+      así como capacidades de comunicación adecuadas para presentar e informar claramente sobre el resultado
+      de la intervención,
+
+
+      iii) haya participado en total en al menos cinco encargos anteriores relacionados con pruebas de
+      penetración y pruebas de equipo rojo,
+
+
+      iv) no tenga una relación laboral con un proveedor que realice simultáneamente tareas de equipo
+      azul para una entidad financiera, un proveedor tercero de servicios de TIC o un proveedor intragrupo
+      de servicios de TIC que participe en la prueba de penetración basada en amenazas, ni preste servicios
+      a un proveedor de tales características,
+
+
+      v) esté separado del personal del mismo proveedor de pruebas de penetración basadas en amenazas
+      que preste simultáneamente servicios de inteligencia sobre amenazas en relación con la misma prueba;
+
+
+      g) los probadores y el proveedor de inteligencia sobre amenazas lleven a cabo procedimientos de
+      restauración al final de las pruebas, incluida la supresión segura de información relacionada con
+      contraseñas, credenciales y otras claves secretas comprometidas durante la prueba de penetración
+      basada en amenazas, la comunicación segura de las cuentas comprometidas a las entidades financieras,
+      así como la recogida, el almacenamiento, la gestión y la eliminación seguros de otros datos recogidos
+      durante la prueba;
+
+
+      h) los probadores, además de los procedimientos de restauración al término de la prueba a que se
+      refiere la letra g), lleven a cabo los siguientes procedimientos de restauración:
+
+
+      i) desactivación del mando y el control,
+
+
+      ii) interruptores de seguridad para el alcance y la fecha,
+
+
+      iii) eliminación de programas maliciosos de tipo backdoor y de otra índole,
+
+
+      iv) notificación de posibles infracciones,
+
+
+      v) procedimientos para la restauración futura de copias de seguridad que puedan guardar relación
+      con programas maliciosos o herramientas instalados durante la prueba,
+
+
+      vi) seguimiento de las actividades del equipo azul y notificación al equipo de control de cualquier
+      posible detección;
+
+
+      i) los probadores y el proveedor de inteligencia sobre amenazas no realicen ni participen en ninguna
+      de las actividades siguientes:
+
+
+      i) destrucción no autorizada de equipos de la entidad financiera y de sus proveedores terceros de
+      servicios de TIC, en su caso,
+
+
+      ii) modificación incontrolada de la información y los activos de TIC de la entidad financiera y
+      de sus proveedores terceros de servicios de TIC, en su caso,
+
+
+      iii) comprometer intencionadamente la continuidad de las funciones esenciales o importantes de la
+      entidad financiera,
+
+
+      iv) inclusión no autorizada de sistemas no contemplados en el alcance de la prueba,
+
+
+      v) divulgación no autorizada de los resultados de la prueba.
+
+
+      2. El equipo de control llevará un registro de la documentación facilitada por los probadores y
+      los proveedores de inteligencia sobre amenazas para demostrar el cumplimiento de lo dispuesto en
+      el apartado 1, letras a) a f).
+
+
+      En circunstancias excepcionales, las entidades financieras podrán contratar a probadores externos
+      y proveedores de inteligencia sobre amenazas que no cumplan uno o varios de los requisitos establecidos
+      en el apartado 1, letras a) a f), siempre que dichas entidades financieras adopten medidas adecuadas
+      para mitigar los riesgos relacionados con el incumplimiento de esas disposiciones y registren dichas
+      medidas.'
+    official_text_en: '1. The control team shall take measures to manage the risks relating to the TLPT
+      and shall in particular ensure that, for each TLPT:
+
+
+      (a) the threat intelligence provider and external testers provide the control team with a detailed
+      curriculum vitae and copies of certifications that, according to recognised market standards, are
+      appropriate for the performance of their activities;
+
+
+      (b) the threat intelligence provider and external tester are duly and fully covered by proper professional
+      indemnity insurances including against risks of misconduct and negligence;
+
+
+      (c) the threat intelligence provider provides at least three references from previous assignments
+      in the context of penetration testing and red team testing;
+
+
+      (d) the external testers provide at least five references from previous assignments related to penetration
+      testing and red team testing;
+
+
+      (e) the staff of the threat intelligence provider assigned to the TLPT:
+
+
+      (i) is composed of at least a manager with at least 5 years’ experience in threat intelligence and
+      at least one additional member with at least 2 years’ experience in threat intelligence;
+
+
+      (ii) display a broad range and appropriate level of professional knowledge and skills, including:
+
+
+      (1) intelligence gathering tactics, techniques and procedures;
+
+
+      (2) geopolitical, technical and sectorial knowledge;
+
+
+      (3) adequate communication skills to clearly present and report on the result of the engagement;
+
+
+      (iii) has a combined participation in at least three previous assignments in threat intelligence
+      in the context of penetration testing and red team testing;
+
+
+      (iv) does not simultaneously perform any blue team tasks or other services that may present a conflict
+      of interest with respect to the financial entity, ICT third-party service provider or an ICT intra-group
+      service provider involved in TLPT to which they are assigned;
+
+
+      (v) is separated from and not reporting to staff of the same TLPT provider providing external testers
+      for the same TLPT;
+
+
+      (f) for external testers, the red team assigned to the TLPT:
+
+
+      (i) is composed of at least a manager, with at least 5 years of experience in penetration testing
+      and red team testing as well as at least two additional testers, each with penetration testing and
+      red team testing of at least 2 years;
+
+
+      (ii) displays a broad range and appropriate level of professional knowledge and skills, including
+      knowledge about the business of the financial entity, reconnaissance, risk management, exploit development,
+      physical penetration, social engineering, vulnerability analysis, as well as adequate communication
+      skills to clearly present and report on the result of the engagement;
+
+
+      (iii) has a combined participation in at least five previous assignments related to penetration
+      testing and red team testing;
+
+
+      (iv) is not employed by, nor provides services to, a provider that simultaneously performs blue
+      team tasks for either a financial entity, an ICT third-party service provider, or an ICT intra-group
+      service provider that is involved in the TLPT;
+
+
+      (v) is separated from any staff of the same TLPT provider that simultaneously provides threat-intelligence
+      services for the same TLPT;
+
+
+      (g) the testers and the threat intelligence provider carry out restoration procedures at the end
+      of testing, including secure deletion of information related to passwords, credentials, and other
+      secret keys compromised during the TLPT, secure communication to the financial entities of the accounts
+      compromised, secure collection, storage, management, and disposal of other data collected during
+      testing;
+
+
+      (h) testers, in addition to the restoration procedures at the end of testing as referred to in point
+      (g), carry out the following restoration procedures:
+
+
+      (i) command and control deactivation;
+
+
+      (ii) scope and date kill switches;
+
+
+      (iii) removal of backdoors and other malware;
+
+
+      (iv) potential breach notification;
+
+
+      (v) procedures for future back-up restoration which may concern malware or tools installed during
+      the test;
+
+
+      (vi) monitoring of the blue team activities and informing the control team of any possible detections;
+
+
+      (i) testers and the threat intelligence provider do not perform, or participate in, any of the following
+      activities:
+
+
+      (i) unauthorised destruction of equipment of the financial entity and of its ICT third-party service
+      providers, if any;
+
+
+      (ii) uncontrolled modification of information and ICT assets of the financial entity and of its
+      ICT third-party service providers, if any;
+
+
+      (iii) intentionally compromising the continuity of critical or important functions of the financial
+      entity;
+
+
+      (iv) unauthorised inclusion of out-of-scope systems;
+
+
+      (v) unauthorised disclosure of test results.
+
+
+      2. The control team shall keep record of the documentation provided by the testers and the threat
+      intelligence providers to evidence compliance with paragraph 1, points (a) to (f).
+
+
+      In exceptional circumstances, financial entities may contract external testers and threat intelligence
+      providers that do not meet one or more of the requirements set out in paragraph 1, points (a) to
+      (f), provided that those financial entities adopt measures that are appropriate to mitigate the
+      risks relating to the lack of compliance with such points and record those measures.'
+    section: Artículo 7
+    source_sha256: 94a8c9b4e82654d7bf014cdf84d61b5f5af5f5cdeb04aa6238f9e666b9b06595
+- id: art.8
+  title_es: Especificidades de las pruebas de penetración basadas en amenazas conjuntas o compartidas
+    · artículo 8
+  title_en: Specificities for pooled or joint TLPTs · Article 8
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_8
+  attributes:
+    official_text_es: '1. Salvo decisión en contrario de la autoridad principal competente en relación
+      con las pruebas de penetración basadas en amenazas, cuando varias entidades financieras, identificadas
+      de conformidad con el artículo 16, apartados 2 o 4, participen en una prueba de penetración basada
+      en amenazas conjunta o compartida, cada entidad financiera seguirá cada uno de los pasos descritos
+      en los artículos 9 a 15.
+
+
+      2. Salvo disposición en contrario del presente Reglamento, cuando varias autoridades competentes
+      en relación con las pruebas de penetración basadas en amenazas participen en una prueba de este
+      tipo conjunta o compartida, tal como se contempla en el artículo 16, apartados 3 o 5, las referencias
+      incluidas en los artículos 9 a 15 a la «autoridad competente en relación con las pruebas de penetración
+      basadas en amenazas» se entenderán hechas a la autoridad principal competente en relación con dicha
+      prueba conjunta o compartida.'
+    official_text_en: '1. Unless otherwise decided by the lead TLPT authority, where several financial
+      entities, identified in accordance with Article 16(2) or (4), are involved in a pooled or joint
+      TLPT, each financial entity shall follow each of the steps set out in Articles 9 to 15.
+
+
+      2. Unless otherwise provided in this Regulation, where several TLPT authorities are involved in
+      a joint TLPT or in a pooled TLPT, as referred to in Article 16(3) or 16(5), references in Articles
+      9 to 15 to the ‘TLPT authority’ shall be understood as a reference to the lead TLPT authority for
+      such pooled or joint TLPT.'
+    section: Artículo 8
+    source_sha256: e7666257f5e55e43ebc937c84d17e81c418c81db6ec1f227134dbc7248018c0c
+- id: art.9
+  title_es: Fase de preparación · artículo 9
+  title_en: Preparation phase · Article 9
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_9
+  attributes:
+    official_text_es: '1. Una entidad financiera determinada con arreglo al artículo 26, apartado 8, párrafo
+      tercero, del Reglamento (UE) 2022/2554 iniciará una prueba de penetración basada en amenazas tras
+      la notificación de la autoridad competente en la materia sobre la conveniencia de llevar a cabo
+      ese tipo de prueba.
+
+
+      2. En el plazo de tres meses a partir de la recepción de la notificación a que se refiere el apartado
+      1, la entidad financiera presentará a los gestores de la prueba de penetración basada en amenazas
+      toda la información siguiente relativa a la puesta en marcha de la prueba:
+
+
+      a) una carta del proyecto que incluya un plan general del proyecto, en el que se recoja la información
+      que figura en el anexo I;
+
+
+      b) los datos de contacto de la persona responsable del equipo de control;
+
+
+      c) información sobre el recurso previsto a probadores internos o externos, o a ambos, cuando proceda,
+      tal como se detalla en el artículo 15;
+
+
+      d) información sobre los canales de comunicación que deben utilizarse durante la prueba de penetración
+      basada en amenazas;
+
+
+      e) el nombre clave de la prueba.
+
+
+      3. Cuando la información a que se refiere el apartado 2, letras a) a e), sea completa y garantice
+      la idoneidad y la eficaz realización de la prueba de penetración basada en amenazas, la autoridad
+      competente en relación con la prueba validará la información de puesta en marcha y se lo notificará
+      a la entidad financiera.
+
+
+      4. Tras la validación de la información de inicio de la prueba por parte de la autoridad competente,
+      la entidad financiera creará un equipo de control para ayudar al responsable de dicho equipo a dirigir
+      sus tareas de:
+
+
+      a) especificación de los canales y procesos de comunicación en el seno del equipo de control con
+      los probadores y los proveedores de inteligencia sobre amenazas en todos los asuntos relacionados
+      con la prueba;
+
+
+      b) información al órgano de dirección de la entidad financiera sobre el avance de la prueba de penetración
+      basada en amenazas y los riesgos asociados;
+
+
+      c) toma de decisiones basadas en conocimientos especializados a lo largo de toda la prueba;
+
+
+      d) ejecución de la prueba de penetración basada en amenazas de acuerdo con lo dispuesto en el presente
+      Reglamento;
+
+
+      e) selección del proveedor de inteligencia sobre amenazas para la prueba;
+
+
+      f) selección de probadores externos, internos o ambos;
+
+
+      g) elaboración del documento de especificación del alcance de la prueba.
+
+
+      5. Cuando la autoridad competente en relación con la prueba de penetración basada en amenazas considere
+      que la composición inicial del equipo de control y cualquier modificación posterior de este son
+      adecuadas para la realización de las tareas a que se refiere el apartado 4, dicha autoridad validará
+      el equipo de control y lo notificará al responsable de este.
+
+
+      6. La entidad financiera presentará a los gestores de la prueba un documento de especificación del
+      alcance de esta que contendrá toda la información establecida en el anexo II en un plazo de seis
+      meses a partir de la recepción de la notificación de la autoridad competente en relación con la
+      prueba a que se refiere el apartado 1. El órgano de dirección de la entidad financiera aprobará
+      el documento de especificación del alcance de la prueba.
+
+
+      7. Las entidades financieras tendrán en cuenta los criterios siguientes para la inclusión de funciones
+      esenciales o importantes en el ámbito de aplicación de la prueba de penetración basada en amenazas:
+
+
+      a) el carácter esencial o la importancia de la función y su posible repercusión en el sector financiero
+      y en la estabilidad financiera a escala nacional y de la Unión;
+
+
+      b) la importancia de la función para las operaciones comerciales cotidianas de la entidad financiera;
+
+
+      c) la intercambiabilidad de la función;
+
+
+      d) la interconexión con otras funciones;
+
+
+      e) la ubicación geográfica de la función;
+
+
+      f) la dependencia sectorial de la función por parte de otras entidades;
+
+
+      g) inteligencia sobre amenazas relacionadas con la función, cuando se disponga de ella.
+
+
+      8. El equipo de control compartirá la información de inicio de la prueba de penetración basada en
+      amenazas y el documento de especificación del alcance de la prueba con los probadores y los proveedores
+      de inteligencia sobre amenazas una vez contratados. El equipo de control informará a los probadores
+      y a los proveedores de inteligencia sobre amenazas acerca del proceso de prueba que debe seguirse.
+
+
+      9. La entidad financiera velará por que la contratación o asignación de probadores y proveedores
+      de inteligencia sobre amenazas finalice antes del inicio de la fase de prueba.
+
+
+      10. Antes de comenzar la fase de prueba, el equipo de control consultará a los gestores de la prueba
+      sobre la evaluación del riesgo de la prueba y sobre las medidas de gestión de riesgos. El equipo
+      de control revisará la evaluación del riesgo o las medidas de gestión de riesgos cuando la autoridad
+      competente en relación con la prueba considere que no abordan adecuadamente los riesgos de esta
+      prueba.
+
+
+      11. El equipo de control evaluará la conformidad de los proveedores de inteligencia sobre amenazas
+      y de los probadores que consideren involucrados en la prueba de penetración basada en amenazas con
+      los requisitos establecidos en el artículo 27 del Reglamento (UE) 2022/2554 y con el artículo 7,
+      apartado 1, del presente Reglamento, y documentará el resultado de dicha evaluación. El equipo de
+      control seleccionará a los proveedores de inteligencia sobre amenazas de conformidad con dicha evaluación
+      y con sus prácticas de gestión de riesgos. Antes de contratar a los proveedores de inteligencia
+      sobre amenazas y a los probadores externos seleccionados, el equipo de control proporcionará evidencias
+      a los gestores de la prueba de que dichos proveedores de inteligencia sobre amenazas y probadores
+      cumplen los requisitos establecidos en el artículo 27 del Reglamento (UE) 2022/2554 y el artículo
+      7, apartado 1, del presente Reglamento. El equipo de control no procederá a contratar a los proveedores
+      de inteligencia sobre amenazas y los probadores externos seleccionados cuando la autoridad competente
+      en relación con la prueba de penetración basada en amenazas considere que los proveedores de inteligencia
+      sobre amenazas y los probadores externos seleccionados no cumplen los requisitos establecidos en
+      el artículo 27 del Reglamento (UE) 2022/2554, los requisitos establecidos en el artículo 7, apartado
+      1, del presente Reglamento o los requisitos adicionales derivados de la legislación nacional en
+      materia de seguridad de conformidad con el Derecho de la Unión, o cuando la entidad financiera no
+      cumpla lo dispuesto en el artículo 7, apartado 2, párrafo primero, del presente Reglamento, o cuando
+      no concurran las circunstancias a que se refiere el artículo 7, apartado 2, párrafo segundo, del
+      presente Reglamento.
+
+
+      12. Cuando el documento de especificación del alcance de la prueba esté completo y garantice la
+      realización de una prueba de penetración basada en amenazas adecuada y eficaz, la autoridad competente
+      aprobará dicho documento e informará de ello al responsable del equipo de control.'
+    official_text_en: '1. A financial entity identified pursuant to Article 26, paragraph 8, third subparagraph
+      of Regulation (EU) 2022/2554 shall initiate a TLPT following a notification from the TLPT authority
+      that a TLPT is to be carried out.
+
+
+      2. A financial entity shall, within 3 months from having received the notification referred to in
+      paragraph 1, submit to the test managers all of the following TLPT initiation information:
+
+
+      (a) a project charter including a high-level project plan, containing the information set out in
+      Annex I;
+
+
+      (b) the contact details of the control team lead;
+
+
+      (c) information on the intended use of internal or external testers or both, where relevant as detailed
+      in Article 15;
+
+
+      (d) information on the communication channels to be used during the TLPT;
+
+
+      (e) the code name for the TLPT.
+
+
+      3. Where the information referred to in paragraph 2, points (a) to (e), is complete and ensures
+      the suitability and effective performance of the TLPT, the TLPT authority shall validate the TLPT
+      initiation information of the financial entity and notify the financial entity thereof.
+
+
+      4. Following the validation of the TLPT initiation information by the TLPT authority, the financial
+      entity shall set up a control team to support the control team lead in its tasks of:
+
+
+      (a) specifying communications channels and processes within the control team, with the testers and
+      the threat intelligence providers in all matters related to the TLPT;
+
+
+      (b) informing the management body of the financial entity about the progress of the TLPT and the
+      associated risks;
+
+
+      (c) taking decisions based on subject matter expertise throughout the TLPT;
+
+
+      (d) executing the TLPT in compliance with this Regulation;
+
+
+      (e) selecting the threat intelligence provider for the TLPT;
+
+
+      (f) selecting the external testers, the internal testers or both;
+
+
+      (g) preparing the scope specification document.
+
+
+      5. Where the TLPT authority considers that the initial composition of the control team and any subsequent
+      changes to it are adequate for the performance of the tasks referred to in paragraph 4, the TLPT
+      authority shall validate the control team and notify the control team lead thereof.
+
+
+      6. The financial entity shall submit a scope specification document containing all information set
+      out in Annex II to the test managers within 6 months from the receipt of the notification from the
+      TLPT authority referred to in paragraph 1. The management body of the financial entity shall approve
+      the scope specification document.
+
+
+      7. Financial entities shall consider the following criteria for the inclusion of critical or important
+      functions into the scope of the TLPT:
+
+
+      (a) the criticality or importance of the function and its possible impact on the financial sector
+      and on financial stability at Union and national level;
+
+
+      (b) the importance of the function for the day-to-day business operations of the financial entity;
+
+
+      (c) the exchangeability of the function;
+
+
+      (d) the interconnectedness with other functions;
+
+
+      (e) the geographical location of the function;
+
+
+      (f) the sectoral dependence of other entities on the function;
+
+
+      (g) where available, threat intelligence concerning the function.
+
+
+      8. The control team shall share the TLPT initiation information and the scope specification document
+      with the testers and threat intelligence providers once those are contracted. The control team shall
+      inform the testers and threat intelligence providers about the testing process to be followed.
+
+
+      9. The financial entity shall ensure that the procurement or assignment of testers and threat intelligence
+      providers is completed prior to the initiation of the testing phase.
+
+
+      10. Prior to the initiation of the testing phase, the control team shall consult the test managers
+      on the TLPT risk assessment and on the risk management measures. The control team shall review the
+      risk assessment or the risk management measures where the TLPT authority is of the opinion that
+      they do not adequately address the risks of the TLPT.
+
+
+      11. The control team shall assess the compliance of threat intelligence providers and testers they
+      consider involving in the TLPT with the requirements laid down in Article 27 of Regulation (EU)
+      2022/2554 and with Article 7(1) of this Regulation, and document the outcome of that assessment.
+      The control team shall select threat intelligence providers in accordance with that assessment and
+      with its risk management practices. Prior to contracting the selected threat intelligence providers
+      and external testers, the control team shall provide to the test managers evidence of compliance
+      of those threat intelligence providers and testers with the requirements laid down in Article 27
+      of Regulation (EU) 2022/2554 and with Article 7(1) of this Regulation. The control team shall not
+      proceed with contracting the selected threat intelligence providers and external testers where the
+      TLPT authority is of the opinion that the selected threat intelligence providers and external testers
+      do not comply with the requirements laid down in Article 27 of Regulation (EU) 2022/2554, or with
+      the requirements laid down in Article 7(1) of this Regulation or with additional requirements stemming
+      from national security legislations in accordance with Union law, or where the financial entity
+      does not comply with Article 7(2), first subparagraph, of this Regulation, or where the circumstances
+      referred to in Article 7(2), second subparagraph, of this Regulation are not met.
+
+
+      12. Where the scope specification document is complete and ensures the performance of an appropriate
+      and effective TLPT, the TLPT authority shall approve that document and inform the control team lead
+      thereof.'
+    section: Artículo 9
+    source_sha256: 5403e51d748784d4568e3909145b99d473282ab085d2fba163549cb6cb695f16
+- id: art.10
+  title_es: 'Fase de prueba: inteligencia sobre amenazas · artículo 10'
+  title_en: 'Testing phase: threat intelligence · Article 10'
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_10
+  attributes:
+    official_text_es: '1. Tras la aprobación del documento de especificación del alcance de la prueba
+      por parte de la autoridad competente, el proveedor de inteligencia sobre amenazas analizará la inteligencia
+      sobre amenazas genérica y sectorial pertinente para la entidad financiera. Cuando la autoridad competente
+      en relación con la prueba haya facilitado un panorama genérico de amenazas para el sector financiero
+      de un Estado miembro, el proveedor de inteligencia sobre amenazas podrá utilizar dicho panorama
+      como base de referencia para el panorama nacional de amenazas. El proveedor de inteligencia sobre
+      amenazas detectará las ciberamenazas y las vulnerabilidades existentes o potenciales que afecten
+      a la entidad financiera. Además, el proveedor de inteligencia sobre amenazas recopilará información
+      y analizará inteligencia concreta, ejecutable y contextualizada sobre los objetivos y amenazas relativos
+      a la entidad financiera, consultando en particular al equipo de control y a los gestores de la prueba.
+
+
+      2. El proveedor de inteligencia sobre amenazas presentará las amenazas pertinentes y la inteligencia
+      sobre amenazas específicas, y propondrá los escenarios necesarios al equipo de control, a los probadores
+      y a los gestores de la prueba. Los escenarios propuestos diferirán en cuanto a los agentes de amenaza
+      detectados y las tácticas, técnicas y procedimientos asociados, y se centrarán en cada función esencial
+      o importante incluida en el alcance de la prueba de penetración basada en amenazas.
+
+
+      3. El responsable del equipo de control seleccionará al menos tres escenarios para llevar a cabo
+      la prueba de penetración basada en amenazas, basándose en todos los elementos siguientes:
+
+
+      a) la recomendación del proveedor de servicios de inteligencia sobre amenazas y la naturaleza de
+      cada escenario provocado por la amenaza;
+
+
+      b) los datos aportados por los gestores de la prueba;
+
+
+      c) la viabilidad de los escenarios propuestos para la ejecución, sobre la base del criterio experto
+      de los probadores;
+
+
+      d) el tamaño, la complejidad y el perfil de riesgo general de la entidad financiera y la naturaleza,
+      escala y complejidad de sus servicios, actividades y operaciones.
+
+
+      4. Como máximo uno de los escenarios seleccionados podrá no estar provocado por amenazas y basarse
+      en una amenaza prospectiva y potencialmente ficticia con un elevado valor predictivo, anticipativo,
+      oportunista o prospectivo, habida cuenta de la evolución prevista del panorama de amenazas que afecten
+      a la entidad financiera.
+
+
+      En el caso de las pruebas de penetración basadas en amenazas conjuntas, sin perjuicio de los escenarios
+      dirigidos directamente contra funciones esenciales o importantes de las entidades financieras que
+      participen en las pruebas, al menos un escenario incluirá los sistemas, procesos y tecnologías de
+      TIC subyacentes pertinentes del proveedor tercero de servicios de TIC que sustenten las funciones
+      esenciales o importantes de las entidades financieras incluidas en el alcance de la prueba.
+
+
+      Cuando la prueba sea una prueba de penetración basada en amenazas compartida en la que participe
+      un proveedor intragrupo de servicios de TIC, sin perjuicio de los escenarios dirigidos directamente
+      contra funciones esenciales o importantes de las entidades financieras que participen en la prueba,
+      al menos un escenario incluirá los sistemas, procesos y tecnologías de TIC subyacentes pertinentes
+      del proveedor intragrupo de servicios de TIC que sustenten las funciones esenciales o importantes
+      de las entidades financieras incluidas en el alcance de la prueba.
+
+
+      5. El proveedor de inteligencia sobre amenazas facilitará el informe de inteligencia sobre amenazas
+      específicas al equipo de control, incluidos los escenarios seleccionados de conformidad con los
+      apartados 3 y 4. El informe de inteligencia sobre amenazas contendrá la información establecida
+      en el anexo III.
+
+
+      6. El equipo de control presentará el informe de inteligencia sobre amenazas específicas al gestor
+      de la prueba para su aprobación. Cuando el informe de inteligencia sobre amenazas específicas esté
+      completo y garantice la realización de una prueba de penetración basada en amenazas eficaz, la autoridad
+      competente aprobará el informe de inteligencia sobre amenazas específicas e informará de ello al
+      responsable del equipo de control.'
+    official_text_en: '1. Following the approval of the scope specification document by the TLPT authority,
+      the threat intelligence provider shall analyse generic and sector-specific threat intelligence relevant
+      for the financial entity. Where a generic threat landscape has been provided by the TLPT authority
+      for the financial sector of a Member State, the threat intelligence provider may use that landscape
+      as a baseline for the national threat landscape. The threat intelligence provider shall identify
+      cyber threats and existing or potential vulnerabilities concerning the financial entity. Furthermore,
+      the threat intelligence provider shall gather information on, and analyse concrete, actionable,
+      and contextualised target and threat intelligence concerning the financial entity, including through
+      consulting the control team and the test managers.
+
+
+      2. The threat intelligence provider shall present the relevant threats and targeted threat intelligence,
+      and propose requisite scenarios to the control team, testers and test managers. The proposed scenarios
+      shall differ with reference to the identified threat actors and associated tactics, techniques and
+      procedures and shall target each critical or important function in the scope of the TLPT.
+
+
+      3. The control team lead shall select at least three scenarios to conduct the TLPT on the basis
+      of all of the following elements:
+
+
+      (a) the recommendation by the threat intelligence provider and the threat-led nature of each scenario;
+
+
+      (b) the input provided by the test managers;
+
+
+      (c) the feasibility of the proposed scenarios for execution, based on the expert judgement of the
+      testers;
+
+
+      (d) the size, complexity and overall risk profile of the financial entity and the nature, scale,
+      and complexity of its services, activities, and operations.
+
+
+      4. No more than one of the selected scenarios may be non-threat-led and may be based on a forward-looking
+      and potentially fictive threat with high predictive, anticipative, opportunistic, or prospective
+      value given the anticipated developments of the threat landscape concerning the financial entity.
+
+
+      For pooled TLPTs, without prejudice to the scenarios targeting directly the critical or important
+      functions of the financial entities involved in the testing, at least one scenario shall include
+      the ICT third-party services provider’s relevant underlying ICT systems, processes, and technologies
+      supporting the critical or important functions of the financial entities in scope.
+
+
+      Where the test is a joint TLPT involving an ICT intra-group service provider, without prejudice
+      to the scenarios targeting directly the critical or important functions of the financial entities
+      involved in the test, at least one scenario shall include the ICT intragroup services provider’s
+      relevant underlying ICT systems, processes and technologies supporting the critical or important
+      functions of the financial entities in scope.
+
+
+      5. The threat intelligence provider shall provide the targeted threat intelligence report to the
+      control team, including the scenarios selected in accordance with paragraphs 3 and 4. The threat
+      intelligence report shall contain the information set out in Annex III.
+
+
+      6. The control team shall submit the targeted threat intelligence report to the test manager for
+      approval. Where the targeted threat intelligence report is complete and ensures the performance
+      of an effective TLPT, the TLPT authority shall approve the targeted threat intelligence report and
+      inform the control team lead thereof.'
+    section: Artículo 10
+    source_sha256: 92f80054937a622da5755007da2c369b11142d8a66de0dd9d293465f6d01c1ff
+- id: art.11
+  title_es: 'Fase de prueba: pruebas del equipo rojo · artículo 11'
+  title_en: 'Testing phase: red team test · Article 11'
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_11
+  attributes:
+    official_text_es: '1. Tras la aprobación del informe de inteligencia sobre amenazas específicas por
+      parte de la autoridad competente, los probadores elaborarán el plan de pruebas del equipo rojo,
+      que contendrá la información que figura en el anexo IV. Los probadores utilizarán el documento de
+      especificación del alcance y el informe de inteligencia sobre amenazas específicas como base para
+      elaborar los escenarios de ataque.
+
+
+      2. Los probadores consultarán al equipo de control, al proveedor de inteligencia sobre amenazas
+      y a los gestores de la prueba sobre el plan de pruebas del equipo rojo, incluido el sistema de comunicación,
+      procedimiento y gestión del proyecto, la preparación y los casos de uso para la activación de la
+      asistencia, así como los mecanismos de presentación de informes al equipo de control y a los gestores
+      de la prueba.
+
+
+      3. Cuando el plan de pruebas del equipo rojo esté completo y garantice la realización de una prueba
+      de penetración basada en amenazas eficaz, el equipo de control y la autoridad competente aprobarán
+      el plan de pruebas del equipo rojo, y la autoridad competente informará de ello al responsable del
+      equipo de control.
+
+
+      4. Una vez aprobado el plan de pruebas del equipo rojo de conformidad con el apartado 3, los probadores
+      llevarán a cabo la prueba de penetración basada en amenazas durante la fase activa de pruebas del
+      equipo rojo.
+
+
+      5. La duración de la fase activa de pruebas del equipo rojo activo será proporcional al alcance
+      de la prueba de penetración basada en amenazas, a la dimensión, la actividad, la complejidad y el
+      número de entidades financieras y de proveedores terceros o intragrupo de servicios de TIC que participen
+      en la prueba, y en cualquier caso tendrá una duración mínima de 12 semanas. Los escenarios de ataque
+      pueden ejecutarse de manera secuencial o simultánea. El equipo de control, el proveedor de inteligencia
+      sobre amenazas, los probadores y los gestores de la prueba acordarán el final de la fase activa
+      de pruebas del equipo rojo.
+
+
+      6. Siempre que se garantice que el plan de pruebas del equipo rojo siga siendo completo y permita
+      la realización de una prueba de penetración basada en amenazas eficaz, el responsable del equipo
+      de control y los gestores de la prueba aprobarán cualquier cambio en el plan de pruebas del equipo
+      rojo tras su aprobación, incluidos los que afecten al calendario, el alcance, los sistemas objetivo
+      o las banderas.
+
+
+      7. Durante toda la fase activa de pruebas del equipo rojo, los probadores informarán, al menos una
+      vez por semana, al equipo de control y a los gestores de la prueba sobre los avances de esta, y
+      el proveedor de inteligencia sobre amenazas seguirá estando disponible para responder a consultas
+      y ofrecer información adicional sobre amenazas cuando así lo solicite el equipo de control.
+
+
+      8. El equipo de control facilitará oportunamente asistencia diseñada con base en el plan de pruebas
+      del equipo rojo. Se podrá añadir asistencia adicional o adaptar la proporcionada previa aprobación
+      del equipo de control y de los gestores de la prueba.
+
+
+      9. En el caso de que cualquier miembro del personal de la entidad financiera o de sus proveedores
+      terceros o intragrupo de servicios de TIC, cuando proceda, detecten las actividades de la prueba,
+      el equipo de control, en consulta con los probadores y sin perjuicio de lo dispuesto en el apartado
+      10, propondrá y presentará medidas que permitan continuar con la prueba de penetración basada en
+      amenazas, garantizando al mismo tiempo su confidencialidad a los gestores de la prueba a efectos
+      de validación.
+
+
+      10. En circunstancias excepcionales que entrañen el riesgo de que los datos se vean afectados, o
+      de provocar daños a los activos y perturbaciones en funciones, servicios u operaciones esenciales
+      o importantes de la propia entidad financiera o de sus proveedores terceros o intragrupo de servicios
+      de TIC, o perturbaciones en sus contrapartes o en el sector financiero, el responsable del equipo
+      de control podrá suspender la prueba o, como último recurso, cuando no sea posible continuar con
+      ella y siempre que así lo valide previamente la autoridad competente en relación con la prueba,
+      proseguir con ella utilizando un ejercicio limitado de trabajo en equipo morado. La duración de
+      dicho ejercicio limitado computará a efectos de la duración mínima de 12 semanas de la fase activa
+      de pruebas del equipo rojo a que se refiere el apartado 5.'
+    official_text_en: '1. Following approval of the targeted threat intelligence report by the TLPT authority,
+      the testers shall prepare the red team test plan that shall contain the information set out in Annex
+      IV. The testers shall use the scope specification document and the targeted threat intelligence
+      report as a basis for producing the attack scenarios.
+
+
+      2. The testers shall consult the control team, the threat intelligence provider, and the test managers
+      on the red team test plan, including the communication, procedural and project management arrangement,
+      the preparation and use-cases for leg-up activation, and the reporting agreements to the control
+      team and test managers.
+
+
+      3. Where the red team test plan is complete and ensures the performance of an effective TLPT, the
+      control team and the TLPT authority shall approve the red team test plan and the TLPT shall inform
+      the control team lead thereof.
+
+
+      4. Upon approval of the red team test plan in accordance with paragraph 3, the testers shall carry
+      out the TLPT during the active red team testing phase.
+
+
+      5. The duration of the active red team testing phase shall be proportionate to the TLPT scope, to
+      the scale, activity, complexity and number of the financial entities and ICT third-party or ICT
+      intragroup service providers involved in the TLPT, and in any case shall last for at least 12 weeks.
+      Attack scenarios may be executed in sequence or at the same time. The control team, the threat intelligence
+      provider, the testers and the test managers shall agree on the end of the active red team testing
+      phase.
+
+
+      6. Subject to ensuring that the red team test plan remains complete and allows for the performance
+      of an effective TLPT, the control team lead and the test managers shall approve any changes to the
+      red team test plan subsequent to its approval, including to the timeline, scope, target systems
+      or flags.
+
+
+      7. During the entire active red team testing phase, testers shall report at least weekly to the
+      control team and test managers on the progress made in the TLPT, and the threat intelligence provider
+      shall remain available for consultation and additional threat intelligence when requested by the
+      control team.
+
+
+      8. The control team shall timely provide leg-ups designed on the basis of the red team test plan.
+      Leg-ups may be added or adapted upon approval by the control team and the test managers.
+
+
+      9. In the case of detection of the testing activities by any staff member of the financial entity
+      or of its ICT third-party service providers or ICT intragroup service provider, where relevant,
+      the control team, in consultation with the testers and without prejudice to paragraph 10, shall
+      propose and submit measures allowing to continue the TLPT while ensuring its secrecy to the test
+      managers for validation.
+
+
+      10. Under exceptional circumstances triggering risks of impact on data, damage to assets, and disruption
+      to critical or important functions, services or operations of the financial entity itself, of its
+      ICT third-party service providers or ICT intragroup services providers, or disruptions to its counterparts
+      or to the financial sector, the control team lead may suspend the TLPT, or, as a last resort, where
+      the continuation of the TLPT is not otherwise possible and subject to prior validation by the TLPT
+      authority, continue the TLPT using a limited purple teaming exercise. The duration of the limited
+      purple teaming exercise shall be counted for the purpose of the 12-week minimum duration of the
+      active red team testing phase referred to in paragraph 5.'
+    section: Artículo 11
+    source_sha256: adc9e953974a777b5628f95561aaab5143427f2a4af7c0d3ac4a3ac235e35ed7
+- id: art.12
+  title_es: Fase de conclusión · artículo 12
+  title_en: Closure phase · Article 12
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_12
+  attributes:
+    official_text_es: '1. Una vez finalizada la fase activa de pruebas del equipo rojo, el responsable
+      del equipo de control informará al equipo azul de que se ha llevado a cabo una prueba de penetración
+      basada en amenazas.
+
+
+      2. En el plazo de cuatro semanas a contar desde la finalización de la fase activa de pruebas del
+      equipo rojo, los probadores presentarán al equipo de control un informe de pruebas del equipo rojo,
+      que contendrá la información establecida en el anexo V.
+
+
+      3. El equipo de control facilitará sin demora indebida el informe de pruebas del equipo rojo al
+      equipo azul y a los gestores de la prueba.
+
+
+      Si así lo solicitan los gestores de la prueba, el informe a que se refiere el párrafo primero no
+      contendrá información sensible.
+
+
+      4. Una vez recibido el informe de pruebas del equipo rojo, y en un plazo máximo de diez semanas
+      a contar desde la finalización de la fase activa de pruebas del equipo rojo, el equipo azul presentará
+      al equipo de control un informe de pruebas del equipo azul, que contendrá la información indicada
+      en el anexo VI. El equipo de control facilitará sin demora indebida el informe de pruebas del equipo
+      azul a los probadores y a los gestores de la prueba.
+
+
+      Si así lo solicitan los gestores de la prueba, el informe a que se refiere el párrafo primero no
+      contendrá información sensible.
+
+
+      5. En un plazo máximo de diez semanas desde la finalización de la fase activa de pruebas del equipo
+      rojo, el equipo azul y los probadores reproducirán las acciones ofensivas y defensivas llevadas
+      a cabo durante la prueba de penetración basada en amenazas. El equipo de control también llevará
+      a cabo un ejercicio de trabajo en equipo morado sobre los temas determinados conjuntamente por el
+      equipo azul y los probadores, basado en las vulnerabilidades detectadas durante la prueba y, en
+      su caso, en cuestiones que no pudieran probarse durante la fase activa de pruebas del equipo rojo.
+
+
+      6. Una vez concluidos los ejercicios de reproducción y trabajo en equipo morado, el equipo de control,
+      el equipo azul, los probadores y los proveedores de inteligencia sobre amenazas se facilitarán mutuamente
+      observaciones sobre el proceso de la prueba de penetración basada en amenazas. Los gestores de la
+      prueba podrán formular observaciones.
+
+
+      7. Una vez que la autoridad competente en relación con la prueba de penetración basada en amenazas
+      haya notificado al responsable del equipo de control que, a partir de su evaluación, ha concluido
+      que el informe de pruebas del equipo azul y el informe de pruebas del equipo rojo contienen la información
+      establecida en los anexos V y VI, la entidad financiera presentará a la autoridad competente, en
+      un plazo de ocho semanas, el informe de síntesis de los hallazgos pertinentes de la prueba de penetración
+      basada en amenazas a que se refiere el artículo 26, apartado 6, del Reglamento (UE) 2022/2554, que
+      deberá contener los elementos establecidos en el anexo VII para su aprobación.
+
+
+      Si así lo solicita la autoridad competente, el informe a que se refiere el párrafo primero no contendrá
+      información sensible.'
+    official_text_en: '1. Following the end of the active red team testing phase, the control team lead
+      shall inform the blue team that a TLPT took place.
+
+
+      2. Within 4 weeks from the end of the active red team testing phase, the testers shall submit to
+      the control team a red team test report containing the information set out in Annex V.
+
+
+      3. The control team shall provide the red team test report to the blue team and test managers without
+      undue delay.
+
+
+      At the request of the test managers, the report referred to in the first subparagraph shall not
+      contain sensitive information.
+
+
+      4. Upon receipt of the red team test report, and no later than 10 weeks after the end of the active
+      red team testing phase, the blue team shall submit to the control team a blue team test report containing
+      the information set out in Annex VI. The control team shall provide the blue team test report to
+      the testers and the test managers without undue delay.
+
+
+      At the request of the test managers, the report referred to in the first subparagraph shall not
+      contain sensitive information.
+
+
+      5. No later than 10 weeks after the end of the active red team testing phase, the blue team and
+      the testers shall replay the offensive and defensive actions performed during the TLPT. The control
+      team shall also conduct a purple teaming exercise on topics jointly identified by the blue team
+      and the testers, based on vulnerabilities identified during the test and, where relevant, on issues
+      that could not be tested during the active red team testing phase.
+
+
+      6. After completion of the replay and purple teaming exercises, the control team, the blue team,
+      the testers, and threat intelligence providers shall provide feedback to each other on the TLPT
+      process. The test managers may provide feedback.
+
+
+      7. Once the TLPT authority has notified the control team lead that it has assessed that the blue
+      team test report and the red team test report contain the information set out in Annexes V and VI,
+      the financial entity shall within 8 weeks submit the report summarising the relevant findings of
+      the TLPT to the TLPT authority, as referred to in Article 26(6) of Regulation (EU) 2022/2554, containing
+      the elements set out in Annex VII for approval.
+
+
+      At the request of the TLPT authority, the report referred to in the first subparagraph shall not
+      contain sensitive information.'
+    section: Artículo 12
+    source_sha256: 7da086abda89f00556adb8522a9b1cdf74b0ec221fa0ecce7784d56e3e96c048
+- id: art.13
+  title_es: Plan corrector · artículo 13
+  title_en: Remediation plan · Article 13
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_13
+  attributes:
+    official_text_es: '1. En el plazo de ocho semanas a contar desde la notificación a que se refiere
+      el artículo 12, apartado 7, del presente Reglamento, la entidad financiera presentará los planes
+      correctores y la documentación a que se refiere el artículo 26, apartado 6, del Reglamento (UE)
+      2022/2554 a la autoridad competente en relación con las pruebas de penetración basadas en amenazas
+      y, cuando sea diferente, a la autoridad competente sobre la entidad financiera.
+
+
+      2. El plan corrector a que se refiere el apartado 1 incluirá, para cada incidencia producida en
+      el marco de la prueba de penetración basada en amenazas:
+
+
+      a) una descripción de las deficiencias detectadas;
+
+
+      b) una descripción de las medidas correctoras propuestas y de su orden de prioridad y finalización
+      prevista, incluidas, cuando proceda, las medidas dirigidas a mejorar las capacidades de identificación,
+      protección, detección y respuesta;
+
+
+      c) un análisis de las causas profundas;
+
+
+      d) el personal o las funciones de la entidad financiera responsables de aplicar las medidas correctoras
+      o las mejoras propuestas;
+
+
+      e) los riesgos asociados a la no aplicación de las medidas a que se refiere la letra b) y, en su
+      caso, los riesgos asociados a la aplicación de dichas medidas.'
+    official_text_en: '1. Within 8 weeks from the notification referred to in Article 12(7) of this Regulation,
+      the financial entity shall provide the remediation plans and the documentation referred to in Article
+      26(6) of Regulation (EU) 2022/2554 to the TLPT authority and, where different, to the financial
+      entity’s competent authority.
+
+
+      2. The remediation plan referred in paragraph 1 shall include, for each finding occurred in the
+      framework of the TLPT:
+
+
+      (a) a description of the identified shortcomings;
+
+
+      (b) a description of the proposed remediation measures and of their prioritisation and expected
+      completion, including, where relevant, measures to improve the identification, protection, detection
+      and response capabilities;
+
+
+      (c) a root cause analysis;
+
+
+      (d) the financial entity’s staff or functions responsible for the implementation of the proposed
+      remediation measures or improvements;
+
+
+      (e) the risks associated to not implementing the measures referred to in point (b) and, where relevant,
+      risks associated to the implementation of such measures.'
+    section: Artículo 13
+    source_sha256: 010331d2d6f5339ab0c0d44e85e212d7b5ae8d5f0d661e3e1ef1b5d65fae8d0a
+- id: art.15
+  title_es: Recurso a probadores internos · artículo 15
+  title_en: Use of internal testers · Article 15
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#art_15
+  attributes:
+    official_text_es: '1. Las entidades financieras establecerán todas las disposiciones siguientes para
+      el recurso a probadores internos:
+
+
+      a) el establecimiento y la aplicación de una política para la gestión de probadores internos en
+      el marco de una prueba de penetración basada en amenazas;
+
+
+      b) medidas para garantizar que el recurso a probadores internos para llevar a cabo una prueba de
+      penetración basada en amenazas no afecte negativamente a las capacidades generales defensivas o
+      de resiliencia de la entidad financiera frente a incidentes relacionados con las TIC ni afecte de
+      manera significativa a la disponibilidad de recursos dedicados a tareas relacionadas con las TIC
+      durante una prueba de esta naturaleza;
+
+
+      c) medidas para garantizar que los probadores internos dispongan de recursos y capacidades suficientes
+      para llevar a cabo una prueba de penetración basada en amenazas.
+
+
+      La política a que se refiere la letra a):
+
+
+      a) contendrá criterios para evaluar la idoneidad, la competencia y los posibles conflictos de intereses
+      de los probadores internos, así como para especificar las responsabilidades de gestión en el proceso
+      de la prueba;
+
+
+      b) se documentará y será objeto de revisiones periódicas;
+
+
+      c) dispondrá que el equipo de pruebas interno incluya un responsable y al menos dos miembros adicionales;
+
+
+      d) exigirá que todos los miembros del equipo de pruebas hayan sido contratados por la entidad financiera
+      o por un proveedor intragrupo de servicios de TIC durante los 12 meses anteriores;
+
+
+      e) incluirá disposiciones relativas a la formación sobre cómo los probadores internos han de realizar
+      pruebas de penetración y pruebas de equipo rojo.
+
+
+      2. Cuando una autoridad competente en relación con las pruebas de penetración basadas en amenazas
+      apruebe el recurso a probadores internos de conformidad con el artículo 27, apartado 2, letra a),
+      del Reglamento (UE) 2022/2554, dicha autoridad tendrá en cuenta los requisitos establecidos en el
+      artículo 7, apartado 1, del presente Reglamento.
+
+
+      3. Cuando se recurra a probadores internos, la entidad financiera se asegurará de que dicha medida
+      se mencione en los documentos siguientes:
+
+
+      a) la información relativa al inicio de la prueba a que se refiere el artículo 9;
+
+
+      b) el informe de pruebas del equipo rojo a que se refiere el artículo 12, apartado 2;
+
+
+      c) el informe de síntesis de los hallazgos pertinentes de la prueba de penetración basada en amenazas
+      a que se refiere el artículo 26, apartado 6, del Reglamento (UE) 2022/2554.
+
+
+      4. Los probadores a los que recurra un proveedor intragrupo de servicios de TIC se considerarán
+      probadores internos de la entidad financiera.'
+    official_text_en: '1. Financial entities shall establish all of the following arrangements for the
+      use of internal testers:
+
+
+      (a) the establishment and implementation of a policy for the management of internal testers in a
+      TLPT;
+
+
+      (b) measures to ensure that the use of internal testers to perform a TLPT does not negatively impact
+      the financial entity’s general defensive or resilience capabilities regarding ICT-related incidents
+      or significantly impacts the availability of resources devoted to ICT-related tasks during a TLPT;
+
+
+      (c) measures to ensure that internal testers have sufficient resources and capabilities to perform
+      a TLPT.
+
+
+      The policy referred to in point (a) shall:
+
+
+      (a) contain criteria to assess suitability, competence, potential conflicts of interest of the internal
+      testers and specify management responsibilities in the testing process;
+
+
+      (b) be documented and periodically reviewed;
+
+
+      (c) provide that the internal testing team includes a test lead, and at least two additional members;
+
+
+      (d) require that all members of the test team have been employed by the financial entity or by an
+      ICT intra-group service provider for the preceding 12 months;
+
+
+      (e) include provisions on training on how to perform penetration testing and red team testing of
+      the internal testers.
+
+
+      2. Where a TLPT authority approves the use of internal testers in accordance with Article 27(2),
+      point (a), of Regulation (EU) 2022/2554, the TLPT authority shall consider the requirements laid
+      down in Article 7(1) of this Regulation.
+
+
+      3. When using internal testers, the financial entity shall ensure that such use is mentioned in
+      the following documents:
+
+
+      (a) the test initiation information referred to in Article 9;
+
+
+      (b) the red team test report referred to in Article 12(2);
+
+
+      (c) the report summarising the relevant findings of the TLPT referred to in Article 26(6) of Regulation
+      (EU) 2022/2554.
+
+
+      4. Testers employed by an ICT intra-group service provider shall be considered as internal testers
+      of the financial entity.'
+    section: Artículo 15
+    source_sha256: 32a331901dcc28723914593786d7b720b330224ac677dbcde739835188e22d6d
+- id: anx.1
+  title_es: Contenido de la carta del proyecto [artículo 9, apartado 2, letra a)] · anexo I
+  title_en: Content of the project charter (Article 9(2)(a)) · Annex I
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_I
+  attributes:
+    official_text_es: 'Persona responsable del plan del proyecto, es decir, responsable del equipo de
+      control
+
+      Información exigida: Nombre
+
+      Datos de contacto
+
+
+      Probadores
+
+      Información exigida: ☐ internos
+
+      ☐ externos
+
+      ☐ ambos
+
+
+      Canales de comunicación seleccionados de conformidad con el artículo 9, apartado 2, letra d), y
+      el artículo 9, apartado 4, letra a), en particular:
+
+      a) el cifrado de correo electrónico que se utilizará
+
+      b) las salas de datos en línea que se utilizarán
+
+      c) el servicio de mensajería instantánea que se utilizará
+
+
+      Nombre clave de la prueba de penetración basada en amenazas
+
+
+      En su caso, funciones esenciales o importantes que la entidad financiera realice en otros Estados
+      miembros
+
+      Información exigida: 1. lista de funciones esenciales o importantes realizadas en otro Estado miembro
+
+      2. para cada función esencial o importante, indicación del Estado o Estados miembros en los que
+      se realizan
+
+
+      En su caso, funciones esenciales o importantes sustentadas por proveedores terceros de servicios
+      de TIC
+
+      Información exigida: 3. lista de funciones esenciales o importantes sustentadas por proveedores
+      terceros de servicios de TIC
+
+      4. para cada función, identificación del proveedor tercero de servicios de TIC
+
+
+      Plazos previstos para la finalización de:
+
+
+      (1) la fase de preparación, de conformidad con el artículo 9
+
+      Información exigida: aaaa-mm-dd
+
+
+      (2) la fase de prueba, de conformidad con los artículos 10 y 11
+
+      Información exigida: aaaa-mm-dd
+
+
+      (3) la fase de conclusión, de conformidad con el artículo 12
+
+      Información exigida: aaaa-mm-dd
+
+
+      (4) el plan corrector, de conformidad con el artículo 13
+
+      Información exigida: aaaa-mm-dd'
+    official_text_en: 'Person responsible for the project plan, i.e. the Control Team Lead
+
+      Information required: Name
+
+      Contact details
+
+
+      Testers
+
+      Information required: ☐ internal
+
+      ☐ external
+
+      ☐ both
+
+
+      Communication channels selected in accordance with Article 9(2), point (d), and Article 9(4) point
+      (a), including:
+
+      (a) email encryption to be used
+
+      (b) online data rooms to be used
+
+      (c) instant messaging to be used
+
+
+      Codename for the TLPT
+
+
+      If any, critical or important functions the financial entity operates in other Member States
+
+      Information required: 1. list of critical or important functions operated in another Member State
+
+      2. for each critical or important function, indication of the Member State or States in which they
+      are operated
+
+
+      If any, critical or important functions supported by ICT third party service providers
+
+      Information required: 3. list of critical or important functions supported by ICT third-party service
+      providers
+
+      4. for each function, identification of the ICT third party service provider
+
+
+      Expected deadlines for the completion of the:
+
+
+      (1) Preparation Phase, in accordance with Article 9
+
+      Information required: yyyy-mm-dd
+
+
+      (2) Testing Phase, in accordance with Articles 10 and 11
+
+      Information required: yyyy-mm-dd
+
+
+      (3) Closure Phase, in accordance with Article 12
+
+      Information required: yyyy-mm-dd
+
+
+      (4) Remediation plan in accordance with Article 13
+
+      Information required: yyyy-mm-dd'
+    section: Anexo I
+    source_sha256: f9b23ebc9044d473784b1e6122a6535df94c249221cf4b5d7f03a3aa47ec20de
+- id: anx.2
+  title_es: Contenido del documento de especificación del alcance de la prueba (artículo 9, apartado 6)
+    · anexo II
+  title_en: Content of the scope specification document (Article 9(6)) · Annex II
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_II
+  attributes:
+    official_text_es: '1. El documento de especificación del alcance de la prueba contendrá una lista
+      de todas las funciones esenciales o importantes señaladas por la entidad financiera.
+
+
+      2. Para cada función esencial o importante señalada se incluirá la información siguiente:
+
+
+      a) cuando la función esencial o importante no esté incluida en el alcance de la prueba de penetración
+      basada en amenazas, la explicación de los motivos por los que no se incluye;
+
+
+      b) cuando la función esencial o importante esté incluida en el ámbito de aplicación de la prueba:
+
+
+      i) la explicación de los motivos de su inclusión,
+
+
+      ii) el sistema o sistemas de TIC identificados que sustenten esa función esencial o importante,
+
+
+      iii) para cada sistema de TIC identificado:
+
+
+      1. si se ha subcontratado y, en caso afirmativo, el nombre del proveedor tercero de servicios de
+      TIC;
+
+
+      2. las jurisdicciones en las que se utiliza el sistema de TIC;
+
+
+      3. una descripción general de la(s) bandera(s) preliminar(es), en la que se indique qué aspecto
+      de protección de la confidencialidad, integridad, autenticidad o disponibilidad está cubierto por
+      cada bandera.'
+    official_text_en: '1. The scope specification document shall contain a list of all critical or important
+      functions identified by the financial entity.
+
+
+      2. For each identified critical or important function, the following information shall be included:
+
+
+      (a) where the critical or important function is not included in the scope of the TLPT, the explanation
+      of the reasons for which it is not included;
+
+
+      (b) where the critical or important function is included in the scope of the TLPT:
+
+
+      (i) the explanation of the reasons for its inclusion;
+
+
+      (ii) the identified ICT system(s) supporting that critical or important function;
+
+
+      (iii) for each identified ICT system:
+
+
+      1. whether it is outsourced and if so, the name of the ICT third party service provider;
+
+
+      2. the jurisdictions in which the ICT system is used;
+
+
+      3. a high-level description of preliminary flag(s), indicating which security aspect of confidentiality,
+      integrity, authenticity or availability is covered by each flag.'
+    section: Anexo II
+    source_sha256: 1604b7c0e32d2169554badd926ce6e6184a2c3258ec57880c2df67fb3f575175
+- id: anx.3
+  title_es: Contenido del informe de inteligencia sobre amenazas específicas (artículo 10, apartado 5)
+    · anexo III
+  title_en: Content of the targeted threat intelligence report (Article 10(5)) · Annex III
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_III
+  attributes:
+    official_text_es: 'El informe de inteligencia sobre amenazas específicas contendrá información sobre
+      todos los aspectos siguientes:
+
+
+      1. El alcance general de la investigación de inteligencia, incluidos, como mínimo, los elementos
+      siguientes:
+
+
+      a) funciones esenciales o importantes incluidas en el alcance de la prueba;
+
+
+      b) ubicación geográfica de dichas funciones esenciales o importantes;
+
+
+      c) lengua oficial de la UE utilizada;
+
+
+      d) proveedores terceros de servicios de TIC pertinentes;
+
+
+      e) período durante el cual se lleva a cabo la investigación.
+
+
+      2. La evaluación general de qué información concreta aplicable puede encontrarse sobre la entidad
+      financiera, en particular:
+
+
+      a) los nombres de usuario y las contraseñas de los empleados;
+
+
+      b) los dominios similares que pueden confundirse con los dominios oficiales de la entidad financiera;
+
+
+      c) reconocimiento técnico: programas informáticos, sistemas y tecnologías vulnerables o susceptibles
+      de ser explotados;
+
+
+      d) la información enviada por los empleados a través de internet relacionada con la entidad financiera
+      y que pueda utilizarse para un ataque;
+
+
+      e) información destinada a la venta en la red oscura;
+
+
+      f) cualquier otra información pertinente disponible en internet o en redes públicas;
+
+
+      g) cuando proceda, información sobre objetivos físicos, incluidas las formas de acceso a las instalaciones
+      de la entidad financiera.
+
+
+      3. Un análisis de la inteligencia sobre amenazas teniendo en cuenta el panorama general de amenazas
+      y la situación particular de la entidad financiera, que incluya, como mínimo:
+
+
+      a) el entorno geopolítico;
+
+
+      b) el entorno económico;
+
+
+      c) las tendencias tecnológicas y cualquier otra tendencia relacionada con las actividades llevadas
+      a cabo en el sector de los servicios financieros.
+
+
+      4. Perfiles de amenaza de los agentes malintencionados (persona o grupo específico, o clase genérica)
+      que puedan actuar contra la entidad financiera, incluidos los sistemas de la entidad financiera
+      que los agentes malintencionados tengan más probabilidades de comprometer o perseguir, la posible
+      motivación, intención y justificación del posible ataque y el posible modus operandi de los atacantes.
+
+
+      5. Escenarios de amenaza: al menos tres escenarios de amenaza de extremo a extremo para los perfiles
+      de amenaza determinados de conformidad con el punto 4 que presenten las puntuaciones más altas en
+      cuanto a gravedad de la amenaza. Los escenarios de amenaza describirán la trayectoria de ataque
+      de extremo a extremo e incluirán, como mínimo:
+
+
+      a) un escenario que incluya, entre otras cosas, la puesta en peligro de la disponibilidad del servicio;
+
+
+      b) un escenario que incluya, entre otras cosas, la puesta en peligro de la integridad de los datos;
+
+
+      c) un escenario que incluya, entre otras cosas, la puesta en peligro de la confidencialidad de la
+      información.
+
+
+      6. Cuando proceda, una descripción del escenario no provocado por amenazas a que se refiere el artículo
+      10, apartado 4.'
+    official_text_en: 'The targeted threat intelligence report shall contain information on all of the
+      following:
+
+
+      1. The overall scope of the intelligence research including at least the following:
+
+
+      (a) critical or important functions in scope;
+
+
+      (b) their geographical location;
+
+
+      (c) official EU language in use;
+
+
+      (d) relevant ICT third party services providers;
+
+
+      (e) period of time over which the research is gathered.
+
+
+      2. The overall assessment of what concrete actionable intelligence can be found about the financial
+      entity, including:
+
+
+      (a) the employee usernames and passwords;
+
+
+      (b) the look-alike domains which can be mistaken for official domains of the financial entity;
+
+
+      (c) technical reconnaissance: vulnerable or exploitable software, systems and technologies;
+
+
+      (d) information posted by employees on the internet, related to the financial entity, which might
+      be used for the purposes of an attack;
+
+
+      (e) information for sale on the dark web;
+
+
+      (f) any other relevant information available on the internet or public networks;
+
+
+      (g) where relevant, physical targeting information, including ways of access to the premises of
+      the financial entity.
+
+
+      3. Threat intelligence analysis considering the general threat landscape and the particular situation
+      of the financial entity, including, at least:
+
+
+      (a) the geopolitical environment;
+
+
+      (b) the economic environment;
+
+
+      (c) technological trends and any other trends related to the activities in the financial services
+      sector.
+
+
+      4. Threat profiles of the malicious actors (specific individual/group or generic class) that may
+      target the financial entity, including the systems of the financial entity that malicious actors
+      are most likely to compromise or target, the possible motivation, intent and rationale for the potential
+      targeting and the possible modus operandi of the attackers.
+
+
+      5. Threat scenarios: at least three end-to-end threat scenarios for the threat profiles identified
+      in accordance with point 4 who exhibit the highest threat severity scores. The threat scenarios
+      shall describe the end-to-end attack path and shall include, at least:
+
+
+      (a) one scenario that includes but is not limited to compromised service availability;
+
+
+      (b) one scenario that includes but is not limited to compromised data integrity;
+
+
+      (c) one scenario that includes but is not limited to compromised information confidentiality.
+
+
+      6. Where relevant, a description of the non-threat-led scenario referred to in Article 10(4).'
+    section: Anexo III
+    source_sha256: 97384c299064d1c5b81d9de937af40189c3c89b95e5e28b072f4dd0b67bdd3a8
+- id: anx.4
+  title_es: Contenido del plan de pruebas del equipo rojo (artículo 11, apartado 1) · anexo IV
+  title_en: Content of the red team test plan (Article 11(1)) · Annex IV
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_IV
+  attributes:
+    official_text_es: 'El plan de pruebas del equipo rojo contendrá información sobre todos los aspectos
+      siguientes:
+
+
+      a) los canales y procedimientos de comunicación;
+
+
+      b) las tácticas, técnicas y procedimientos permitidos y no permitidos para su uso en el ataque,
+      incluidos los límites éticos a la ingeniería social;
+
+
+      c) las medidas de gestión de riesgos que deberán seguir los probadores;
+
+
+      d) una descripción de cada escenario, que incluya:
+
+
+      i) el agente de riesgo simulado,
+
+
+      ii) su intención, motivación y objetivos,
+
+
+      iii) la función o funciones objetivo y el sistema o sistemas de TIC que las sustenten,
+
+
+      iv) los aspectos relacionados con la confidencialidad, integridad, disponibilidad y autenticidad
+      objetivo del ataque,
+
+
+      v) las banderas;
+
+
+      e) una descripción detallada de cada trayectoria de ataque prevista, incluidos los requisitos previos
+      y la posible asistencia que deberá proporcionar el equipo de control, incluidos los plazos para
+      su puesta a disposición y su posible uso;
+
+
+      f) el calendario de las actividades de trabajo en equipo rojo, incluida la planificación temporal
+      para la ejecución de cada escenario, desglosada como mínimo en función de las tres fases que el
+      probador lleva a cabo a lo largo de la fase de prueba, a saber, la introducción en los sistemas
+      de TIC de las entidades financieras, la navegación por dichos sistemas y la ejecución de acciones
+      sobre objetivos y, en su caso, su extracción de los sistemas de TIC (fases de entrada, actuación
+      y salida);
+
+
+      g) las particularidades de la infraestructura de las entidades financieras que deben tenerse en
+      cuenta durante la prueba;
+
+
+      h) en su caso, información adicional u otros recursos necesarios para los probadores a efectos de
+      la ejecución de los escenarios.'
+    official_text_en: 'The red team test plan shall contain information on all of the following:
+
+
+      (a) communication channels and procedures;
+
+
+      (b) the tactics, techniques and procedures allowed and not-allowed for use in the attack, including
+      ethical boundaries for social engineering;
+
+
+      (c) the risk management measures to be followed by the testers;
+
+
+      (d) a description for each scenario, including:
+
+
+      (i) the simulated threat actor;
+
+
+      (ii) their intent, motivation and goals;
+
+
+      (iii) the target function(s) and the supporting ICT system or systems;
+
+
+      (iv) the targeted confidentiality, integrity, availability and authenticity aspects;
+
+
+      (v) flags;
+
+
+      (e) a detailed description of each expected attack path, including pre-requisites and possible leg-ups
+      to be provided by the control team, including deadlines for their provision and potential usage;
+
+
+      (f) the scheduling of red teaming activities, including time planning for the execution of each
+      scenario, at a minimum split according to the three phases a tester takes throughout the testing
+      phase, respectively entering financial entities’ ICT systems, moving through the ICT systems and
+      ultimately executing actions on objectives and eventually extracting itself from the ICT systems
+      (in, through, and out phases);
+
+
+      (g) particularities of the financial entities’ infrastructure to be considered during testing;
+
+
+      (h) if any, additional information or other resources necessary to the testers for executing the
+      scenarios.'
+    section: Anexo IV
+    source_sha256: acfee26295165b2cc9086854ffffa838013d9438641d0aaffd65ca98d286c782
+- id: anx.5
+  title_es: Contenido del informe de pruebas del equipo rojo (artículo 12, apartado 2) · anexo V
+  title_en: Content of the red team test report (Article 12(2)) · Annex V
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_V
+  attributes:
+    official_text_es: 'El informe de pruebas del equipo rojo contendrá información sobre, como mínimo,
+      todos los elementos siguientes:
+
+
+      a) información sobre el ataque perpetrado, en particular:
+
+
+      i) las funciones esenciales o importantes específicas y los sistemas, procesos y tecnologías de
+      TIC identificados que sustenten la función esencial o importante, tal como se indique en el plan
+      de pruebas del equipo rojo,
+
+
+      ii) un resumen de cada escenario,
+
+
+      iii) las banderas alcanzadas y no alcanzadas,
+
+
+      iv) las trayectorias de ataque seguidas con éxito y sin éxito,
+
+
+      v) las tácticas, técnicas y procedimientos utilizados con éxito y sin éxito,
+
+
+      vi) las desviaciones del plan de pruebas del equipo rojo, en su caso,
+
+
+      vii) la asistencia concedida, en su caso;
+
+
+      b) todas las acciones de las que los probadores tengan conocimiento que llevó a cabo el equipo azul
+      para reconstruir el ataque y mitigar sus efectos;
+
+
+      c) las vulnerabilidades detectadas y otras constataciones, en particular:
+
+
+      i) una descripción de las vulnerabilidades y otras constataciones, incluido su carácter esencial,
+
+
+      ii) un análisis de las causas profundas de los ataques que tuvieron éxito,
+
+
+      iii) recomendaciones sobre la introducción de medidas correctoras, indicando su prioridad.'
+    official_text_en: 'The red team test report shall contain information on at least all of the following:
+
+
+      (a) information on the performed attack, including:
+
+
+      (i) the targeted critical or important functions and identified ICT systems, processes and technologies
+      supporting the critical or important function, as identified in the red team test plan;
+
+
+      (ii) summary of each scenario;
+
+
+      (iii) flags reached and not reached;
+
+
+      (iv) attack paths followed successfully and unsuccessfully;
+
+
+      (v) tactics, techniques and procedures used successfully and unsuccessfully;
+
+
+      (vi) deviations from the red team test plan, if any;
+
+
+      (vii) leg-ups granted, if any;
+
+
+      (b) all actions that the testers are aware of that were performed by the blue team to reconstruct
+      the attack and to mitigate its effects;
+
+
+      (c) discovered vulnerabilities and other findings, including:
+
+
+      (i) vulnerability and other finding description including their criticality;
+
+
+      (ii) root cause analysis of successful attacks;
+
+
+      (iii) recommendations for remediation including indication of the remediation priority.'
+    section: Anexo V
+    source_sha256: bfcdecaf0bd95c66c464b78298ffd325a723f1b67b2bdbc68d489eaa6c8b9e1c
+- id: anx.6
+  title_es: Contenido del informe de pruebas del equipo azul (artículo 12, apartado 4) · anexo VI
+  title_en: Content of the blue team test report (Article 12(4)) · Annex VI
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VI
+  attributes:
+    official_text_es: 'El informe de prueba del equipo azul contendrá información sobre, como mínimo,
+      todos los elementos siguientes:
+
+
+      1. para cada paso del ataque descrito por los probadores en el informe de pruebas del equipo rojo:
+
+
+      a) lista de acciones de ataque detectadas;
+
+
+      b) anotaciones de registro correspondientes a esas detecciones;
+
+
+      2. evaluación de las conclusiones y recomendaciones de los probadores;
+
+
+      3. pruebas del ataque por los probadores recopiladas por el equipo azul;
+
+
+      4. análisis del equipo azul sobre las causas profundas de los ataques llevados a cabo por los probadores
+      que tuvieron éxito;
+
+
+      5. relación de lecciones aprendidas y posibilidades de mejora detectadas;
+
+
+      6. lista de temas que se abordarán en el trabajo en equipo morado.'
+    official_text_en: 'The blue team test report shall contain information on at least all of the following:
+
+
+      1. for each attack step described by the testers in the red team test report:
+
+
+      (a) list of detected attack actions;
+
+
+      (b) log entries corresponding to these detections;
+
+
+      2. assessment of the findings and recommendations of the testers;
+
+
+      3. evidence of the attack by the testers collected by the blue team;
+
+
+      4. blue team root cause analysis of successful attacks by the testers;
+
+
+      5. list of lessons learned and identified potential for improvement;
+
+
+      6. list of topics to be addressed in purple teaming.'
+    section: Anexo VI
+    source_sha256: 9fc08544607d43510ddc4499fca2cbf9532da9e903262d86e8ffb724610b8d6b
+- id: anx.7
+  title_es: Detalles del informe de síntesis de los hallazgos pertinentes de la prueba de penetración
+    basada en amenazas a que se refiere el artículo 26, apartado 6, del Reglamento (UE) 2022/2554 · anexo
+    VII
+  title_en: Details of the report summarizing the relevant findings of the TLPT referred to in Article
+    26(6) of Regulation (EU) 2022/2554 · Annex VII
+  applies_to: []
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32025R1190#anx_VII
+  attributes:
+    official_text_es: 'El informe de síntesis de la prueba contendrá información, como mínimo, sobre todos
+      los elementos siguientes:
+
+
+      a) partes implicadas;
+
+
+      b) plan del proyecto;
+
+
+      c) alcance validado de la prueba, incluida la justificación de la inclusión o exclusión de funciones
+      esenciales o importantes y los sistemas, procesos y tecnologías de TIC identificados que sustenten
+      las funciones esenciales o importantes cubiertas por la prueba;
+
+
+      d) escenarios seleccionados y cualquier desviación significativa del informe de inteligencia sobre
+      amenazas específicas;
+
+
+      e) vías de ataque ejecutadas y tácticas, técnicas y procedimientos utilizados;
+
+
+      f) banderas capturadas y no capturadas;
+
+
+      g) desviaciones del plan de pruebas del equipo rojo, en su caso;
+
+
+      h) detecciones del equipo azul, en su caso;
+
+
+      i) trabajo en equipo morado en la fase de prueba, cuando se haya llevado a cabo, y las condiciones
+      en que se realizó;
+
+
+      j) asistencia utilizada, en su caso;
+
+
+      k) medidas de gestión de riesgos adoptadas;
+
+
+      l) vulnerabilidades detectadas y otras constataciones, incluido su carácter esencial;
+
+
+      m) análisis de las causas profundas de los ataques que tuvieron éxito;
+
+
+      n) un plan corrector general en el que se establezca la relación entre las vulnerabilidades y otras
+      constataciones, sus causas profundas y la prioridad de las medidas correctoras;
+
+
+      o) lecciones extraídas de las observaciones recibidas.'
+    official_text_en: 'The test summary report shall contain information on at least all of the following:
+
+
+      (a) the parties involved;
+
+
+      (b) the project plan;
+
+
+      (c) the validated scope, including the rationale behind the inclusion or exclusion of critical or
+      important functions and identified ICT systems, processes, and technologies supporting the critical
+      or important functions covered by the TLPT;
+
+
+      (d) selected scenarios and any significant deviation from the targeted threat intelligence report;
+
+
+      (e) executed attack paths, and used tactics, techniques and procedures;
+
+
+      (f) captured and non-captured flags;
+
+
+      (g) deviations from the red team test plan, if any;
+
+
+      (h) blue team detections, if any;
+
+
+      (i) purple teaming in testing phase, where conducted and the related conditions;
+
+
+      (j) leg-ups used, if any;
+
+
+      (k) risk management measures taken;
+
+
+      (l) identified vulnerabilities and other findings, including their criticality;
+
+
+      (m) root cause analysis of successful attacks;
+
+
+      (n) high level plan for remediation, linking the vulnerabilities and other findings, their root
+      causes and remediation priority;
+
+
+      (o) lessons derived from feedback received.'
+    section: Anexo VII
+    source_sha256: 6ede6dbcafb8d2a0ce67cf9d42be2125f5a55534c89943f1a28cdb194e6e8cf7

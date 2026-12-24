@@ -1,0 +1,47 @@
+id: dora_rts_2025_532
+name: DORA · RTS (UE) 2025/532 · Subcontratación de servicios TIC
+version: 2025-532.draft1
+jurisdiction: EU; financial entities under Regulation (EU) 2022/2554
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32025R0532
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. Articles 1 to 6
+  are imported; coverage.yaml accounts for Article 7.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: 'Las normas técnicas sobre la subcontratación de servicios de TIC que sustentan funciones
+    esenciales o importantes: evaluación previa, condiciones del contrato, cambios y terminación. Artículos
+    1 a 6, en español e inglés. Mapeos candidatos pendientes de revisión cualificada. No es una evaluación.'
+  summary_en: 'The technical standards on subcontracting ICT services that support critical or important
+    functions: prior assessment, contract conditions, changes and termination. Articles 1 to 6, in Spanish
+    and English. Candidate mappings await qualified review. Not an assessment.'
+  scope_es: Entidades financieras sujetas a DORA. Desarrolla el artículo 30, apartado 2, letra a), de
+    DORA.
+  scope_en: Financial entities subject to DORA. It details Article 30(2), point (a), of DORA.
+  applicability_es: Aplica cuando tu proveedor de TIC subcontrata un servicio que sustenta una función
+    esencial o importante, o una parte sustancial de ella. Pide la cadena de subcontratistas antes de
+    firmar.
+  applicability_en: It applies when your ICT provider subcontracts a service that supports a critical
+    or important function, or a material part of it. Ask for the chain of subcontractors before you sign.
+  limitations_es: 'Importados los artículos 1 a 6. La política de contratos y el registro de información
+    tienen sus propios marcos: Reglamento Delegado (UE) 2024/1773 y Reglamento de Ejecución (UE) 2024/2956.'
+  limitations_en: 'Articles 1 to 6 are imported. The contract policy and the register of information have
+    their own frameworks: Delegated Regulation (EU) 2024/1773 and Implementing Regulation (EU) 2024/2956.'
+  preparation_controls:
+  - ctl.risk_analysis
+  - ctl.supplier_cloud_review
+  - ctl.security_governance
+  - ctl.secure_procurement
+  - ctl.continuity_restore
+  - ctl.incident_response
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32025R0532
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32025R0532
+  verified_on: '2026-12-24'
+  groups_es:
+  - prefix: art
+    title: Elementos que debe determinar y evaluar una entidad financiera cuando subcontrata servicios
+      de TIC que sustentan funciones esenciales o importantes
+    title_en: Elements that a financial entity has to determine and assess when subcontracting ICT services
+      supporting critical or important functions

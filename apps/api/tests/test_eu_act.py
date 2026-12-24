@@ -167,3 +167,87 @@ def test_annex_points_keep_numbers_letters_and_loose_text() -> None:
         "a) contactos.",
     ]
     assert points[2].paragraphs == ["Un punto."]
+
+
+NESTED = """<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><body>
+<div id="art_3">
+<p class="oj-ti-art">Artículo 3</p>
+<div class="eli-title"><p class="oj-sti-art">Puntos anidados</p></div>
+<table><tbody><tr>
+<td><p class="oj-normal">a)</p></td>
+<td><p class="oj-normal">la letra a, con:</p>
+<table><tbody><tr><td><p class="oj-normal">i)</p></td>
+<td><p class="oj-normal">un inciso;</p></td></tr></tbody></table>
+<table><tbody><tr><td><p class="oj-normal">ii)</p></td>
+<td><p class="oj-normal">otro inciso;</p></td></tr></tbody></table>
+<p class="oj-normal">Cierre de la letra a.</p></td>
+</tr></tbody></table>
+</div>
+<div class="oj-final"><p class="oj-normal">Hecho en Bruselas.</p></div>
+<div id="anx_I">
+<p class="oj-doc-ti">ANEXO I</p>
+<p class="oj-doc-ti">Plantilla sintética</p>
+<p class="oj-ti-grseq-1">Parte 1</p>
+<p class="oj-normal">Se rellenará así:</p>
+<div class="oj-enumeration-spacing"><p style="display: inline;">1.   </p>
+<span>Para cada función:</span>
+<table><tbody><tr><td><p class="oj-normal">a)</p></td>
+<td><p class="oj-normal">su nombre.</p></td></tr></tbody></table></div>
+<table class="oj-table"><tbody>
+<tr class="oj-table"><td><p class="oj-tbl-hdr">Código</p></td>
+<td><p class="oj-tbl-hdr">Instrucción</p></td><td><p class="oj-tbl-hdr">Opción</p></td></tr>
+<tr class="oj-table"><td><p class="oj-tbl-txt">B_01</p></td>
+<td><p class="oj-tbl-txt">Una de estas:</p>
+<table><tbody><tr><td><p class="oj-normal">1.</p></td>
+<td><p class="oj-normal">primera;</p></td></tr></tbody></table></td>
+<td><p class="oj-tbl-txt">Obligatorio</p></td></tr>
+<tr class="oj-table"><td colspan="3"><p class="oj-tbl-txt">Bloque final</p></td></tr>
+<tr class="oj-table"><td><p class="oj-tbl-txt">B_02</p></td>
+<td><p class="oj-normal"> </p></td><td><p class="oj-tbl-txt">Opcional</p></td></tr>
+<tr class="oj-table"><td rowspan="2"><p class="oj-tbl-txt">B_03</p></td>
+<td><p class="oj-tbl-txt">Alta</p></td><td><p class="oj-tbl-txt">1</p></td></tr>
+<tr class="oj-table"><td><p class="oj-tbl-txt">Baja</p></td>
+<td><p class="oj-tbl-txt">2</p></td></tr>
+</tbody></table>
+<p class="oj-note">(1) Nota al pie.</p>
+</div>
+</body></html>"""
+
+
+def test_a_nested_point_is_read_once_and_in_order() -> None:
+    (article,) = articles(NESTED.encode())
+    assert article.title == "Puntos anidados"
+    assert article.paragraphs == [  # and neither the signature nor the annex
+        "a) la letra a, con:",
+        "i) un inciso;",
+        "ii) otro inciso;",
+        "Cierre de la letra a.",
+    ]
+
+
+annexes: Any = importlib.import_module("devtools.eu_act").annexes
+
+
+def test_an_annex_keeps_its_sections_and_names_each_cell_by_its_column() -> None:
+    (annex,) = annexes(NESTED.encode())
+    assert (annex.number, annex.title) == ("I", "Plantilla sintética")
+    assert [(s.title, s.paragraphs) for s in annex.sections] == [
+        (
+            "Parte 1",
+            [
+                "Se rellenará así:",
+                "1. Para cada función:",
+                "a) su nombre.",
+                "B_01\nInstrucción: Una de estas:\n1. primera;\nOpción: Obligatorio",
+            ],
+        ),
+        (
+            "Bloque final",
+            [
+                "B_02\nOpción: Opcional",
+                "B_03\nInstrucción: Alta\nOpción: 1",
+                "B_03\nInstrucción: Baja\nOpción: 2",
+            ],
+        ),
+    ]
