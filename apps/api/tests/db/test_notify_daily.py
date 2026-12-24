@@ -23,6 +23,7 @@ from atesta_api.modules.notifications.api import (
     send_due_digest,
     send_weekly_summary,
 )
+from atesta_core.dates import add_months
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
@@ -31,6 +32,11 @@ from .conftest import auth
 from .test_members import org_with, uid
 
 TODAY = date.today()
+POLICY_DUE = TODAY + timedelta(days=30)
+# A 12-month review never falls on 29 February: add_months clamps the approval's 29 February
+# to the 28th. On the one day POLICY_DUE is 29 February, a 1-month review reaches it (issue 515).
+REVIEW_MONTHS = 1 if (POLICY_DUE.month, POLICY_DUE.day) == (2, 29) else 12
+APPROVED_ON = add_months(POLICY_DUE, -REVIEW_MONTHS)
 
 
 @pytest.fixture
@@ -63,17 +69,17 @@ def seed(client: TestClient, superuser: Engine, org: str, subs: dict[str, str]) 
         json={
             "title": "Política de copias",
             "location_url": "https://example.com/p.pdf",
-            "review_months": 12,
+            "review_months": REVIEW_MONTHS,
         },
         headers=owner,
     ).json()
-    approved_on = (TODAY + timedelta(days=30)).replace(year=TODAY.year - 1)
+    assert add_months(APPROVED_ON, REVIEW_MONTHS) == POLICY_DUE  # the premise the tests rely on
     client.post(
         f"/api/v1/orgs/{org}/policies/{policy['id']}/approvals",
         json={
             "version": "1",
             "approver_name": "Dirección",
-            "approved_on": approved_on.isoformat(),
+            "approved_on": APPROVED_ON.isoformat(),
             "sha256": "a" * 64,
         },
         headers=owner,
