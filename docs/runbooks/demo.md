@@ -2,6 +2,9 @@
 
 For sales demos and pilot sessions on the local stack, never on a hosted environment.
 
+`.claude/skills/verify/stack.sh up` does both steps below in one command, after
+`pnpm --dir apps/web build`. Each run starts from empty data.
+
 1. Start the local stack: fake Cognito on :9000, the API on :8000 with
    `ATESTA_CATALOG_INCLUDE_DRAFTS=true`, and the web on :3000. Import the preview catalog.
 2. Run `npx -y node@22 scripts/demo-seed.ts` from `apps/web`.
