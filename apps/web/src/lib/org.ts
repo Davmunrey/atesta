@@ -52,3 +52,6 @@ export const orgActivity = (orgId: string): string => `/app/activity?org=${encod
 
 /** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
 export const ASSESS_HASH = "#assess";
+
+/** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
+export const ASSIGN_HASH = "#assign";

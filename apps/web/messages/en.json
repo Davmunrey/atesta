@@ -631,6 +631,18 @@
     }
   },
   "register": {
+    "bulk": {
+      "open": "Assign several measures",
+      "title": "Assign several measures",
+      "which": "Which measures",
+      "shown": "All the ones shown",
+      "choose": "Choose a person",
+      "due": "Due date (optional)",
+      "replace": "{count, plural, one {Also change the one that already has an owner} other {Also change the # that already have an owner}}",
+      "effect": "{count, plural, =0 {This selection changes no measure.} one {# measure changes. Implemented and not applicable ones stay as they are.} other {# measures change. Implemented and not applicable ones stay as they are.}}",
+      "save": "{count, plural, =0 {Assign} one {Assign # measure} other {Assign # measures}}",
+      "done": "{count, plural, one {# measure assigned.} other {# measures assigned.}}"
+    },
     "title": "Your organization's self-assessment",
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",

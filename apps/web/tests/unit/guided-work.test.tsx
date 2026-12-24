@@ -99,3 +99,40 @@ it("opens the first pending measure when the home sends the person to assess (#5
   await waitFor(() => expect(row("R2")?.open).toBe(true));
   expect(within(row("R2")).getByRole("button", { name: NEXT })).toBeTruthy();
 });
+
+const members = [{ user_id: "ana", email: "ana@example.test", display_name: "Ana", role: "member" }, { user_id: "aud", email: "aud@example.test", display_name: "Auditora", role: "auditor" }];
+const owned = { assignment: { owner_user_id: "luis", due_on: null, assigned_at: "2026-11-21T10:00:00Z" } };
+const mixed = register([item("R1"), item("R2", owned), item("R3"), item("R4", { assessment: done })]);
+
+it("assigns the open measures without an owner in one request, and says how many change (#574)", async () => {
+  const requests = stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, mixed], "GET /api/v1/orgs/primary/members": [200, members], [`POST ${base}/assignments`]: [201, { assigned: 2 }] }); render();
+  fireEvent.click(await screen.findByRole("button", { name: "Asignar varias medidas" }));
+  const form = screen.getByRole("form", { name: "Asignar varias medidas" });
+  await within(form).findByRole("option", { name: "Ana" });
+  expect(within(form).queryByRole("option", { name: "Auditora" })).toBeNull(); // auditors own nothing
+  expect(within(form).getByText(/^Cambian 2 medidas\./)).toBeTruthy();
+  fireEvent.change(within(form).getByLabelText("Responsable"), { target: { value: "ana" } });
+  fireEvent.change(within(form).getByLabelText("Fecha límite (opcional)"), { target: { value: "2027-01-31" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Asignar 2 medidas" }));
+  expect(await screen.findByText("2 medidas asignadas.")).toBeTruthy();
+  const post = requests.find((r) => r.method === "POST")!;
+  expect(await post.json()).toEqual({ requirement_codes: ["R1", "R3"], owner_user_id: "ana", due_on: "2027-01-31" });
+});
+
+it("changes measures that already have an owner only when asked, never the finished ones (#574)", async () => {
+  stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, mixed], "GET /api/v1/orgs/primary/members": [200, members] }); render();
+  fireEvent.click(await screen.findByRole("button", { name: "Asignar varias medidas" }));
+  fireEvent.click(screen.getByLabelText("Cambiar también la que ya tiene responsable"));
+  expect(screen.getByRole("button", { name: "Asignar 3 medidas" })).toBeTruthy();
+});
+
+it("opens the form from the home's task, and only for whoever can assign (#574)", async () => {
+  window.location.hash = "#assign";
+  const routes = { [`GET ${base}`]: [200, detail] as [number, unknown], [`GET ${base}/register`]: [200, mixed] as [number, unknown] };
+  stubApi(routes); render();
+  expect(await screen.findByRole("form", { name: "Asignar varias medidas" })).toBeTruthy();
+  cleanup();
+  stubApi(routes); render({ role: "member" });
+  await waitFor(() => expect(row("R1")).toBeTruthy());
+  expect(screen.queryByText("Asignar varias medidas")).toBeNull();
+});

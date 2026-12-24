@@ -10,7 +10,7 @@
   .dashboard-button { flex-shrink: 0; border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.5rem 0.875rem; font-size: 0.875rem; font-weight: 500; background: var(--color-bg); }
   .dashboard-button:hover { background: var(--color-surface); }
   .button-primary { min-height: 2.75rem; border-radius: var(--radius-md, 0.375rem); background: var(--color-primary); color: var(--color-primary-fg); padding: 0.5rem 1rem; font-weight: 500; }
-  .button-primary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (hover: hover) { .button-primary:hover { text-decoration: underline; text-underline-offset: 0.2em; } }
   a:is(.button-primary, .dashboard-button) { display: inline-flex; align-items: center; justify-content: center; }
   .button-primary:disabled { opacity: 0.6; cursor: not-allowed; }
   /* Destructive actions (DESIGN.md, buttons): the danger pair, same size and radius as the primary. */

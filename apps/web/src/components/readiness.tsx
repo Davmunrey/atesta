@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -82,7 +82,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     items.push({ key: `review:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
   }
   for (const r of readiness.filter((x) => started(x) && x.unowned_open > 0)) {
-    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: at(r) });
+    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${admin ? ASSIGN_HASH : ""}` });
   }
   for (const r of readiness.filter((x) => x.assessed > 0 && x.has_axes && !x.scope_defined)) {
     items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });

@@ -25,7 +25,7 @@ start its form; give it an owner in a form of its own; and look for its evidence
 **Many at once (#574)**
 - [ ] An admin gives an owner and a due date to the measures shown, or to one group of them, in one step. The form says
   how many change. By default it leaves alone the measures that have an owner, and those finished or not applicable.
-- [ ] `POST …/register/assignments` takes the set in one request, all or nothing: admin only, every code must exist,
+- [ ] `POST …/frameworks/{key}/assignments` takes the set in one request, all or nothing: admin only, every code must exist,
   the owner must be a member, and one audit event is written per measure, as a single assignment does.
 - [ ] The home's "medidas abiertas sin responsable" task opens the form.
 

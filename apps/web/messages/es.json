@@ -631,6 +631,18 @@
     }
   },
   "register": {
+    "bulk": {
+      "open": "Asignar varias medidas",
+      "title": "Asignar varias medidas",
+      "which": "Qué medidas",
+      "shown": "Todas las que se muestran",
+      "choose": "Elige a una persona",
+      "due": "Fecha límite (opcional)",
+      "replace": "{count, plural, one {Cambiar también la que ya tiene responsable} other {Cambiar también las # que ya tienen responsable}}",
+      "effect": "{count, plural, =0 {Ninguna medida cambia con esta selección.} one {Cambia # medida. Las implantadas y las que no aplican se quedan como están.} other {Cambian # medidas. Las implantadas y las que no aplican se quedan como están.}}",
+      "save": "{count, plural, =0 {Asignar} one {Asignar # medida} other {Asignar # medidas}}",
+      "done": "{count, plural, one {# medida asignada.} other {# medidas asignadas.}}"
+    },
     "title": "Autoevaluación de tu organización",
     "intro": "Registra qué medidas aplican a tu sistema y cómo las tienes implantadas. Atesta propone la aplicabilidad a partir de las tablas oficiales; la decisión es siempre de tu organización.",
     "stepScope": "Define el alcance",

@@ -6,9 +6,10 @@ import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useRegister, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, orgFrameworks, orgHome } from "@/lib/org";
+import { ASSESS_HASH, ASSIGN_HASH, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
+import { BulkAssign } from "./bulk-assign";
 import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./catalog-preparation";
 import { ExpectedEvidence } from "./expected-evidence";
 import { CatalogReference as Reference } from "./catalog-reference";
@@ -121,6 +122,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   };
   const [assessing, setAssessing] = useState<string | null>(null);
   const [fromHome, setFromHome] = useState(() => window.location.hash === ASSESS_HASH);
+  const [assignFromHome] = useState(() => window.location.hash === ASSIGN_HASH);
   if (fromHome && register) { // the home's button opens the first pending measure, once
     setFromHome(false);
     setAssessing(queue.find(pending) ?? null);
@@ -141,6 +143,8 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
+      {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
+        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}
       {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
         <section key={prefix} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
           <h3 className="requirement-group-heading"><span>{titles.get(prefix)
