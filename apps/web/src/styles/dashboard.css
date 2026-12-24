@@ -38,7 +38,7 @@
   .snapshot-provenance dd { text-align: right; min-width: 0; overflow-wrap: anywhere; }
   .collection-summary { padding: 1.5rem; background: var(--color-surface); border-radius: var(--radius-md); min-width: 0; align-self: start; }
   .scan-history { margin-top: 1rem; }
-  .scan-history li { padding-block: 1.25rem; border-bottom: 1px solid var(--color-border); }
+  .scan-history li { padding-block: 1.25rem; border-bottom: 1px solid var(--color-border-subtle); }
   .scan-history li:first-child { padding-top: 0; }
   .scan-history li:last-child { border: 0; }
   .scan-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; }
@@ -52,7 +52,7 @@
   .scan-history progress::-webkit-progress-bar { background: var(--color-border); }
   .scan-history progress::-webkit-progress-value { background: var(--color-link); }
   .scan-history progress::-moz-progress-bar { background: var(--color-link); }
-  .evidence-summary { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border); }
+  .evidence-summary { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--color-border-subtle); }
   .evidence-count { margin-block: 0.75rem 0.5rem; font-size: 2rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
   .evidence-count span { font-size: 0.875rem; }
   .dashboard-empty { padding-block: 2rem; }
@@ -76,7 +76,7 @@
   .first-steps h2 { font-size: 1.25rem; font-weight: 500; }
   .first-steps ol { list-style: none; counter-reset: step; display: grid; gap: 0.5rem; margin-block: 1rem; }
   @media (min-width: 64rem) { .first-steps ol { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
-  .first-steps li { counter-increment: step; display: flex; gap: 0.625rem; align-items: baseline; padding-block-start: 0.5rem; border-block-start: 1px solid var(--color-border); }
+  .first-steps li { counter-increment: step; display: flex; gap: 0.625rem; align-items: baseline; padding-block-start: 0.5rem; border-block-start: 1px solid var(--color-border-subtle); }
   .first-steps li::before { content: counter(step); flex-shrink: 0; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
   .first-steps li[data-done="true"]::before { content: "✓"; background: var(--color-success-soft); color: var(--color-success); border-color: transparent; }
   .first-steps-cta { display: inline-flex; align-items: center; }
@@ -125,9 +125,9 @@
   .readiness-counts { font-size: 0.8125rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
   .readiness-step { display: inline-block; margin-block: 0.25rem 0.75rem; font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
   .cockpit-side { display: grid; gap: 2rem; align-content: start; min-width: 0; }
-  .cockpit-panel { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+  .cockpit-panel { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
   .cockpit-list { display: grid; }
-  .cockpit-list li { display: grid; gap: 0.125rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-border); min-width: 0; overflow-wrap: anywhere; }
+  .cockpit-list li { display: grid; gap: 0.125rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-border-subtle); min-width: 0; overflow-wrap: anywhere; }
   .cockpit-list a:hover { text-decoration: underline; }
   .templates-fold { margin-top: 1.25rem; }
   .templates-fold summary { cursor: pointer; font-size: 0.875rem; color: var(--color-muted); }

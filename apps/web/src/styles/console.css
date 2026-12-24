@@ -240,5 +240,10 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 @container (width < 36rem) {
   .records-glance tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.125rem 0.75rem; }
   .records-glance tbody td[data-label]:not(:first-child)::before { content: none; }
+  .console-page .records-glance tbody td[data-label]:not(:first-child, :empty) { display: block; padding-inline-start: 0; }
+  /* The log on a phone: when, who and what read on their own, without a name on each line. */
+  .console-page .activity-table td[data-label]:not(:first-child, :empty) { display: block; padding-inline-start: 0; }
+  .console-page .activity-table td[data-label]:not(:first-child)::before { content: none; }
+  .activity-table td:not(:last-child) { font-size: 0.875rem; color: var(--color-muted); }
   .records-glance tbody td + td { grid-column: 1 / -1; margin-top: 0; font-size: 0.875rem; color: var(--color-muted); }
 }

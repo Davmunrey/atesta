@@ -244,7 +244,7 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 Otherwise a muted sentence or the table stands in for it.
 
-**Data tables.** Tables sit in a scroll region that is also a size container. Below 36rem of their own width they stack: one ruled block per row, the first cell as its title, every other cell preceded by its column name (`data-label`) in muted 13px text. The markup stays a semantic table and nothing scrolls sideways on a phone (ui-polish spec).
+**Data tables.** Tables sit in a scroll region that is also a size container. Below 36rem of their own width they stack: one ruled block per row, the first cell as its title, every other cell with its column name (`data-label`) in muted 13px text beside its value in the signed-in apps, above it on public pages. The markup stays a semantic table and nothing scrolls sideways on a phone (ui-polish spec).
 
 **Touch and text floors.** No interface text under 13px (0.8125rem), chart ticks included: charts draw at their measured width so SVG text never scales down. Below 40rem or on coarse pointers, buttons, fields, disclosure summaries, breadcrumbs and standalone action links (`.action-link`) are at least 44px tall, and fields use 16px text so phones do not zoom. The document scroll padding clears the sticky top bar so focus and anchors are never hidden.
 
