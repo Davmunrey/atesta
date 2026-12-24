@@ -548,6 +548,33 @@ def _known(scale: list[ScaleTerm], *found: str | None) -> bool:
     return all(f is None or f in keys(scale) for f in found)
 
 
+def write_asset(
+    session: Session,
+    member: Member,
+    analysis_id: uuid.UUID,
+    asset_id: uuid.UUID,
+    body: AssetIn,
+    previous: RiskAssetRevision | None,
+) -> None:
+    """A checked asset as its next revision, and its audit event; the import uses it too."""
+    session.add(
+        RiskAssetRevision(
+            organization_id=member.organization_id,
+            analysis_id=analysis_id,
+            asset_id=asset_id,
+            revision=previous.revision + 1 if previous else 1,
+            name=body.name,
+            asset_type=body.asset_type,
+            owner=body.owner,
+            values=body.values,
+            depends_on=sorted({str(d) for d in body.depends_on}),
+            recorded_by=member.user_id,
+        )
+    )
+    session.flush()
+    _audit(session, member, analysis_id, "asset_recorded", asset=str(asset_id))
+
+
 @router.post("/risk-analyses/{analysis_id}/assets", status_code=201)
 def record_asset(
     analysis_id: uuid.UUID, body: AssetIn, member: Contributor, session: DbSession
@@ -574,23 +601,7 @@ def record_asset(
     links = {i: [uuid.UUID(d) for d in a.depends_on] for i, a in assets.items()}
     if core.has_cycle({**links, asset_id: body.depends_on}):
         raise _error(422, "compliance.risk_dependency_cycle")
-    previous = assets.get(asset_id)
-    session.add(
-        RiskAssetRevision(
-            organization_id=org,
-            analysis_id=analysis_id,
-            asset_id=asset_id,
-            revision=previous.revision + 1 if previous else 1,
-            name=body.name,
-            asset_type=body.asset_type,
-            owner=body.owner,
-            values=body.values,
-            depends_on=sorted({str(d) for d in body.depends_on}),
-            recorded_by=member.user_id,
-        )
-    )
-    session.flush()
-    _audit(session, member, analysis_id, "asset_recorded", asset=str(asset_id))
+    write_asset(session, member, analysis_id, asset_id, body, assets.get(asset_id))
     return _read(session, org, analysis)
 
 

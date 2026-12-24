@@ -143,6 +143,7 @@
   "import.header_not_found",
   "import.length_required",
   "import.options_invalid",
+  "import.rows_needed",
   "import.sheet_not_found",
   "import.too_many_rows",
   "notifications.link_invalid",

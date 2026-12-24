@@ -18,6 +18,7 @@ function Page() {
   const org = selectOrg(useMe().memberships, params.get("org"));
   if (org === null) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
   const framework = params.get("framework");
-  const target: ImportTarget = framework ? { kind: "register", framework } : { kind: "suppliers" };
-  return <ImportView key={`${org.organization_id}:${framework}`} org={org} target={target} />;
+  const analysis = params.get("analysis");
+  const target: ImportTarget = framework ? { kind: "register", framework } : analysis ? { kind: "assets", analysis } : { kind: "suppliers" };
+  return <ImportView key={`${org.organization_id}:${framework}:${analysis}`} org={org} target={target} />;
 }

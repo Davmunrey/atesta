@@ -121,6 +121,10 @@ class Target(Protocol):
         """What `write` will take, or RefusedError."""
         ...
 
+    def together(self, items: Mapping[str, Values]) -> dict[str, Refusal]:
+        """What is wrong with these items as a set, by identity: an item may name another one."""
+        ...
+
     def write(self, identity: str, checked: object, current: Values | None) -> None: ...
 
     def existing(self) -> Iterable[tuple[Values, str]]:
@@ -300,14 +304,14 @@ def _short(value: str, limit: int = SHOWN_CHARACTERS) -> str:
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
 
-def _shown(spec: ImportField, value: Value | None) -> str:
+def _shown(spec: ImportField, value: Value | None, *, cut: bool = True) -> str:
     if value is None:
         return ""
     if isinstance(value, date):
         return value.strftime("%d/%m/%Y")
     if spec.kind == "choice":
         return next((c.label for c in spec.choices if c.key == value), str(value))
-    return _short(str(value))
+    return _short(str(value)) if cut else str(value)
 
 
 # --- the preview -----------------------------------------------------------------------------
@@ -472,6 +476,18 @@ def _refuse_repeats(rows: list[_Planned]) -> None:
             planned.refusals.append(Refusal("repeated", None, {"rows": _short(others, 60)}))
 
 
+def _refuse_together(target: Target, rows: list[_Planned]) -> None:
+    """A refused row can leave another one without what it names, so this runs until none falls."""
+    while True:
+        ready = {p.identity: p for p in rows if p.state in ("new", "change", "same")}
+        refused = target.together({i: p.after for i, p in ready.items()})
+        if not refused:
+            return
+        for identity, refusal in refused.items():
+            ready[identity].state = "error"
+            ready[identity].refusals.append(refusal)
+
+
 def _make_plan(target: Target, filename: str, data: bytes, options: ImportOptions) -> _Plan:
     sheets = [s for s in read_file(filename, data) if s.rows]
     if not sheets:
@@ -501,6 +517,7 @@ def _make_plan(target: Target, filename: str, data: bytes, options: ImportOption
                 )
             rows.append(planned)
         _refuse_repeats(rows)
+        _refuse_together(target, rows)
     seen = {
         "file": hashlib.sha256(data).hexdigest(),
         "layout": [sheet.name, header.number, sorted(columns.items())],
@@ -551,12 +568,12 @@ def _out(target: Target, plan: _Plan, options: ImportOptions) -> ImportPreview:
     def changes(planned: _Planned) -> list[ImportChange]:
         if planned.state not in ("new", "change"):
             return []
-        before = planned.current or {}
+        before = planned.current or {}  # a change is shown whole: it replaces what is recorded
         return [
             ImportChange(
                 field=key,
-                before=_shown(spec, before.get(key)),
-                after=_shown(spec, planned.after.get(key)),
+                before=_shown(spec, before.get(key), cut=not before),
+                after=_shown(spec, planned.after.get(key), cut=not before),
             )
             for key, spec in specs.items()
             if key != target.key_field and before.get(key) != planned.after.get(key)
@@ -693,6 +710,8 @@ async def apply_import(
         if plan.fingerprint != options.fingerprint or not set(options.rows) <= set(ready):
             raise _error(409, "import.changed")
         confirmed = [ready[n] for n in sorted(set(options.rows))]
+        if target.together({p.identity: p.after for p in confirmed}):
+            raise _error(422, "import.rows_needed")
         for planned in confirmed:
             target.write(planned.identity, planned.checked, planned.current)
         added = sum(p.state == "new" for p in confirmed)

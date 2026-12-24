@@ -78,7 +78,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const org = selectOrg(memberships, params.get("org"));
-  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : "/app/suppliers") : DETAIL_PAGES[pathname] ?? pathname;
+  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : params.has("analysis") ? "/app/risk-analyses" : "/app/suppliers") : DETAIL_PAGES[pathname] ?? pathname;
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.

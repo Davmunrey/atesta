@@ -38,7 +38,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
         <p>{t("progress", { assessed: progress.assessed, total: progress.total })}</p>
         <progress max={progress.total} value={progress.assessed} aria-label={t("progressLabel")} />
         <p className="text-sm text-muted">{t("breakdown", { applies: progress.applies, implemented: progress.implemented, partial: progress.partial, notApplicable: progress.notApplicable })}</p>
-        {isContributor(role) ? <Link className="dashboard-button" href={orgImport(ctx.orgId, ctx.frameworkKey)}>{t("import")}</Link> : null}
+        {isContributor(role) ? <Link className="dashboard-button" href={orgImport(ctx.orgId, { framework: ctx.frameworkKey })}>{t("import")}</Link> : null}
       </li>
       <li data-done={register.review ? "true" : "false"}><ReviewStep register={register} {...ctx} /></li>
       {register.maturity_scale ? <li data-done="false"><MaturityStep orgId={ctx.orgId} frameworkKey={ctx.frameworkKey} scale={register.maturity_scale} /></li> : null}

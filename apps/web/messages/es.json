@@ -401,7 +401,8 @@
       "header_not_found": "Esa fila está vacía. Elige la fila que tiene los títulos.",
       "default_invalid": "Uno de los valores que has completado no es válido.",
       "options_invalid": "No hemos podido entender los ajustes. Vuelve a elegir el fichero.",
-      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero."
+      "changed": "Los datos o el fichero han cambiado desde la vista previa. No se ha importado nada: vuelve a comprobar el fichero.",
+      "rows_needed": "Alguna fila marcada depende de otra que has dejado sin marcar. No se ha importado nada: marca también las filas de las que depende."
     }
   },
   "app": {
@@ -1055,7 +1056,8 @@
       "policy_text_saved": "Guardó el texto de una política",
       "policy_retired": "Retiró una política",
       "register_imported": "Importó una autoevaluación desde un fichero",
-      "suppliers_imported": "Importó proveedores desde un fichero"
+      "suppliers_imported": "Importó proveedores desde un fichero",
+      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -3212,7 +3214,8 @@
       "dependsHelp": "Marca lo que este activo necesita para funcionar, como el servidor de un servicio.",
       "choose": "Elige…",
       "save": "Guardar activo",
-      "table": "Tabla de activos"
+      "table": "Tabla de activos",
+      "import": "Importar desde Excel"
     },
     "threat": {
       "title": "Amenazas",
@@ -3511,6 +3514,8 @@
     "backRegister": "Ver la autoevaluación",
     "backSuppliers": "Ver los proveedores",
     "another": "Importar otro fichero",
-    "reload": "Volver a comprobar el fichero"
+    "reload": "Volver a comprobar el fichero",
+    "assets": "Importar activos",
+    "backAssets": "Ver el análisis de riesgos"
   }
 }

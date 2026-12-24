@@ -373,7 +373,12 @@
       "contradiction": "La aplicabilidad y el nivel de implantación se contradicen.",
       "maturity_not_applicable": "Una medida que no aplica no tiene nivel de madurez.",
       "supplier_ambiguous": "Hay varios proveedores registrados con este nombre. Cámbialo en su ficha.",
-      "evidence_gone": "Una evidencia enlazada a esta medida ya no existe. Actualiza la medida en su ficha."
+      "evidence_gone": "Una evidencia enlazada a esta medida ya no existe. Actualiza la medida en su ficha.",
+      "asset_ambiguous": "Hay varios activos con el nombre «{name}» en el análisis. Cambia uno en su ficha.",
+      "dependency_unknown": "Depende de «{name}», que no está en el análisis ni entre las filas que se pueden importar. Separa los nombres con punto y coma.",
+      "dependency_unclear": "«{name}» puede leerse como un activo o como varios, porque hay un nombre con punto y coma. Cambia ese nombre en el análisis.",
+      "dependency_cycle": "Sus dependencias forman un círculo: el activo acaba dependiendo de sí mismo.",
+      "asset_limit": "Un análisis admite {max} activos como máximo."
     },
     "template": {
       "sheet": "Datos",
@@ -386,7 +391,18 @@
       "empty_cells": "Una celda vacía no borra lo que ya está registrado en Atesta.",
       "title": "Medida (título oficial)",
       "register_file": "autoevaluacion",
-      "supplier_file": "proveedores"
+      "supplier_file": "proveedores",
+      "asset_file": "activos"
+    },
+    "asset": {
+      "name": "Nombre del activo",
+      "name_names": "Activo|Nombre|Denominación|Elemento",
+      "asset_type": "Tipo de activo",
+      "asset_type_names": "Tipo|Categoría|Clase|Clase de activo",
+      "owner": "Propietario",
+      "owner_names": "Responsable|Dueño|Propietario del activo|Responsable del activo",
+      "depends_on": "Depende de",
+      "depends_on_names": "Dependencias|Activos de los que depende|Depende de los activos|Activos inferiores"
     }
   }
 }
