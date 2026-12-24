@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { AuditDate, auditPace } from "@/components/audit-date";
+import { FrameworkChoice } from "@/components/framework-choice";
+import { FrameworkLines } from "@/components/framework-lines";
+import { MyWorkView } from "@/components/my-work-view";
+import type { MyWorkItem, Readiness } from "@/lib/api/register-hooks";
+import { overview } from "../fixtures/overview";
+import { renderWithProviders, stubApi } from "./render";
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+const r = (over: Partial<Readiness> = {}): Readiness => ({
+  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 0,
+  not_applicable: 1, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
+  last_assessed_at: null, followed: true, audit_on: null, groups: [], ...over,
+});
+const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+it.each([
+  [5, "2026-12-01", "2026-11-24", { days: 7, perWeek: 5 }],
+  [5, "2026-12-08", "2026-11-24", { days: 14, perWeek: 3 }],
+  [5, "2026-11-25", "2026-11-24", { days: 1, perWeek: 5 }], // under a week counts as one
+  [0, "2026-12-08", "2026-11-24", { days: 14, perWeek: 0 }],
+  [5, "2026-11-20", "2026-11-24", { days: -4, perWeek: 5 }],
+] as const)("divides %i open measures by the weeks left to %s", (open, on, today, expected) => {
+  expect(auditPace(open, on, today)).toEqual(expected);
+});
+
+it("shows the days left and the pace, says when the date has passed, and lets only an admin change it", () => {
+  stubApi({});
+  const { unmount } = renderWithProviders(<AuditDate r={r({ audit_on: inDays(14) })} orgId="primary" canEdit={false} />);
+  expect(screen.getByText(/^Quedan 14 días para la auditoría/)).toBeTruthy();
+  expect(screen.getByText("Quedan 5 medidas abiertas: a 3 por semana llegas a tiempo.")).toBeTruthy();
+  expect(screen.queryByRole("button")).toBeNull();
+  unmount();
+  renderWithProviders(<AuditDate r={r({ audit_on: inDays(-3) })} orgId="primary" canEdit />);
+  expect(screen.getByText(/^La fecha de auditoría pasó el/)).toBeTruthy();
+  expect(screen.queryByText(/por semana/)).toBeNull();
+});
+
+it("records the audit date", async () => {
+  const requests = stubApi({ "POST /api/v1/orgs/primary/frameworks/synthetic_alpha/goal": [200, {}] });
+  renderWithProviders(<AuditDate r={r()} orgId="primary" canEdit />);
+  fireEvent.click(screen.getByRole("button", { name: "Poner la fecha de la auditoría" }));
+  fireEvent.change(screen.getByLabelText("Fecha de la auditoría"), { target: { value: inDays(30) } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar fecha" }));
+  await waitFor(() => expect(screen.queryByLabelText("Fecha de la auditoría")).toBeNull());
+  expect(await requests.find((q) => q.method === "POST")!.clone().json()).toEqual({ followed: true, audit_on: inDays(30) });
+});
+
+it("lists the three groups with most open measures, each with its place in the framework", () => {
+  stubApi({});
+  const group = (prefix: string, open: number, total = 10) => ({ prefix, title_es: `Grupo ${prefix}`, title_en: null, total, assessed: 0, open });
+  renderWithProviders(<FrameworkLines frameworks={overview.frameworks} orgId="primary"
+    readiness={[r({ groups: [group("a", 1), group("b", 0), group("c", 7), group("d", 4), group("e", 4, 5)] })]} />);
+  const areas = within(screen.getByRole("region", { name: "Donde más queda por hacer" }));
+  expect(areas.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Grupo c7 de 10 abiertas", "Grupo e4 de 5 abiertas", "Grupo d4 de 10 abiertas"]);
+  expect(areas.getByRole("link", { name: "Grupo c" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha#group-c");
+});
+
+it("stops following a framework, keeps its date, and never leaves the organization without one", async () => {
+  const requests = stubApi({ "POST /api/v1/orgs/primary/frameworks/synthetic_alpha/goal": [200, {}] });
+  const two = overview.frameworks.slice(0, 2).map((f, i) => ({ ...f, key: ["synthetic_alpha", "synthetic_beta"][i]!, name: ["Alpha", "Beta"][i]! }));
+  const { unmount } = renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ audit_on: "2027-03-01" }), r({ key: "synthetic_beta" })]} />);
+  expect(screen.getByText("Sigues 2 marcos de 2.")).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Alpha"));
+  await waitFor(() => expect(requests.some((q) => q.method === "POST")).toBe(true));
+  expect(await requests.find((q) => q.method === "POST")!.clone().json()).toEqual({ followed: false, audit_on: "2027-03-01" });
+  unmount();
+  renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ followed: false }), r({ key: "synthetic_beta" })]} />);
+  expect((screen.getByLabelText("Beta") as HTMLInputElement).disabled).toBe(true);
+  expect((screen.getByLabelText("Alpha") as HTMLInputElement).disabled).toBe(false);
+});
+
+it("Mi trabajo drops finished measures and shows the organization's routines apart", async () => {
+  const work = (code: string, over: Partial<MyWorkItem> = {}): MyWorkItem => ({ framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code,
+    title_es: `Medida ${code}`, title_en: null, due_on: null, applicability: null, implementation: null, ...over } as MyWorkItem);
+  stubApi({
+    "GET /api/v1/orgs/primary/my-work": [200, [work("R1"), work("R2", { applicability: "applies", implementation: "implemented" }), work("R3", { applicability: "not_applicable" })]],
+    "GET /api/v1/orgs/primary/routines/due": [200, [{ kind: "policy_unapproved", id: "p1", title: "Política sintética", due_on: null, overdue: false }]],
+  });
+  renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
+  const measures = within(screen.getByRole("region", { name: "Medidas asignadas a ti" }));
+  expect(await measures.findByText(/Medida R1/)).toBeTruthy();
+  expect(measures.queryByText(/Medida R[23]/)).toBeNull();
+  const routines = within(screen.getByRole("region", { name: "Tareas de la organización" }));
+  expect(await routines.findByRole("link", { name: /Política sintética/ })).toBeTruthy();
+  expect(routines.getByText(/No tienen una persona asignada/)).toBeTruthy();
+});

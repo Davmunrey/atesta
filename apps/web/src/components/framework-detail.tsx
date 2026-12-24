@@ -6,7 +6,7 @@ import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useRegister, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { ASSESS_HASH, ASSIGN_HASH, orgFrameworks, orgHome } from "@/lib/org";
+import { ASSESS_HASH, ASSIGN_HASH, GROUP_HASH, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
 import { BulkAssign } from "./bulk-assign";
@@ -127,6 +127,10 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
     setFromHome(false);
     setAssessing(queue.find(pending) ?? null);
   }
+  const ready = register !== null;
+  useEffect(() => { // the groups arrive after the page, so the browser cannot scroll to one by itself
+    if (ready && window.location.hash.startsWith(GROUP_HASH)) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start" });
+  }, [ready]);
   return <section aria-labelledby="requirements-heading" className="requirement-register">
     <h2 id="requirements-heading">{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
     {detail.requirements.length === 0 ? <div className="dashboard-empty"><h3>{t("empty")}</h3><p>{t("emptyHelp")}</p></div> : <>
@@ -146,7 +150,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
       {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
         groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}
       {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
-        <section key={prefix} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
+        <section key={prefix} id={`${GROUP_HASH.slice(1)}${prefix}`} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
           <h3 className="requirement-group-heading"><span>{titles.get(prefix)
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
             : <span className="requirement-code">{prefix}</span>}</span>

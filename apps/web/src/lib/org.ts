@@ -58,3 +58,6 @@ export const ASSESS_HASH = "#assess";
 
 /** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
 export const ASSIGN_HASH = "#assign";
+
+/** Followed by a group's prefix: where the home's weakest areas land. */
+export const GROUP_HASH = "#group-";

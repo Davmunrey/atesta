@@ -1013,6 +1013,22 @@
     }
   },
   "cockpit": {
+    "audit": {
+      "label": "Fecha de la auditoría",
+      "set": "Poner la fecha de la auditoría",
+      "change": "Cambiar",
+      "save": "Guardar fecha",
+      "cancel": "Cancelar",
+      "left": "{days, plural, =0 {Auditoría hoy, {date}} one {Queda # día para la auditoría ({date})} other {Quedan # días para la auditoría ({date})}}",
+      "past": "La fecha de auditoría pasó el {date}",
+      "pace": "{count, plural, one {Queda # medida abierta} other {Quedan # medidas abiertas}}: a {perWeek, plural, one {# por semana} other {# por semana}} llegas a tiempo.",
+      "open": "{count, plural, one {Queda # medida abierta} other {Quedan # medidas abiertas}}.",
+      "none": "No quedan medidas abiertas."
+    },
+    "areas": {
+      "title": "Donde más queda por hacer",
+      "open": "{open} de {total, plural, one {# abierta} other {# abiertas}}"
+    },
     "choice": {
       "title": "Marcos que sigues",
       "unfollowed": "{count, plural, one {# marco que no sigues} other {# marcos que no sigues}}",

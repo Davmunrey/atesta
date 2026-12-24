@@ -1013,6 +1013,22 @@
     }
   },
   "cockpit": {
+    "audit": {
+      "label": "Audit date",
+      "set": "Set the audit date",
+      "change": "Change",
+      "save": "Save date",
+      "cancel": "Cancel",
+      "left": "{days, plural, =0 {Audit today, {date}} one {# day left until the audit ({date})} other {# days left until the audit ({date})}}",
+      "past": "The audit date passed on {date}",
+      "pace": "{count, plural, one {# measure still open} other {# measures still open}}: at {perWeek} a week you arrive on time.",
+      "open": "{count, plural, one {# measure still open} other {# measures still open}}.",
+      "none": "No measures left open."
+    },
+    "areas": {
+      "title": "Where most is left to do",
+      "open": "{open} of {total, plural, other {#}} open"
+    },
     "choice": {
       "title": "Frameworks you follow",
       "unfollowed": "{count, plural, one {# framework you do not follow} other {# frameworks you do not follow}}",

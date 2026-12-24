@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useOverview } from "@/lib/api/hooks";
 import { useReadiness } from "@/lib/api/register-hooks";
 import type { Membership } from "@/lib/org";
+import { canReviewControls } from "@/lib/permissions";
 import { FirstSteps } from "./first-steps";
 import { FrameworkLines } from "./framework-lines";
 import { GettingStarted } from "./getting-started";
@@ -43,7 +44,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
         {underway || tasks.length > 0 ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
         {org ? <GettingStarted org={org} readiness={readiness} fallback={start} /> : start}
       </div>
-      <FrameworkLines frameworks={frameworks} readiness={readiness} orgId={orgId} />
+      <FrameworkLines frameworks={frameworks} readiness={readiness} orgId={orgId} canEdit={org !== undefined && canReviewControls(org.role)} />
       {underway ? <RecordsGlance org={membership} /> : null}
     </div>
     {query.data.development ? <p className="dashboard-environment">{t("development")}</p> : null}

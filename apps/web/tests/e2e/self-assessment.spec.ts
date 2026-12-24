@@ -243,3 +243,32 @@ test("a person works through the pending measures and assigns the rest, accessib
   await expect(page.getByText("3 medidas asignadas.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Asignar varias medidas" })).toBeFocused();
 });
+
+test("an admin sets the audit date, reads where most is left, and stops following a framework (home-goals spec)", async ({ page }) => {
+  await createOrganization(page);
+  const alpha = { key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+    not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
+    followed: true, audit_on: null as string | null, groups: [{ prefix: "R", title_es: "Requisitos sintéticos", title_en: null, total: 10, assessed: 6, open: 6 }] };
+  const other = { ...alpha, key: overview.frameworks[1]!.key, name: overview.frameworks[1]!.name, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, groups: [] };
+  const goals = [alpha, other];
+  await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));
+  await page.route("**/api/v1/orgs/*/readiness", (route) => route.fulfill({ json: goals }));
+  await page.route("**/api/v1/orgs/*/frameworks/*/goal", (route) => {
+    const goal = goals.find((g) => route.request().url().includes(`/${g.key}/`))!;
+    Object.assign(goal, route.request().postDataJSON());
+    return route.fulfill({ json: { followed: goal.followed, audit_on: goal.audit_on } });
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Poner la fecha de la auditoría" }).click();
+  await page.getByLabel("Fecha de la auditoría", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Guardar fecha" }).click();
+  await expect(page.getByText("Quedan 6 medidas abiertas: a 2 por semana llegas a tiempo.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Donde más queda por hacer" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
+  for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `home goals ${width}`); }
+  await page.getByRole("link", { name: "Ver todos los marcos" }).click();
+  await page.getByRole("checkbox", { name: other.name }).click();
+  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
+  await expect(page.getByText("Sigues 1 marco de 2.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: alpha.name })).toBeDisabled();
+  for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `framework choice ${width}`); }
+});
