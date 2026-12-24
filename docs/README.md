@@ -41,12 +41,14 @@ Start with the question you have.
 | [ADR-017: A separate operator portal manages customer organizations from their metadata only](adr/0017-operator-portal.md) | accepted (2026-11-24) |
 | [ADR-018: Webhooks carry ids only, to addresses the customer chooses](adr/0018-webhooks.md) | accepted (2026-12-24) |
 | [ADR-019: Members sign in with Microsoft or Google through Atesta's own OpenID Connect](adr/0019-company-sign-in.md) | proposed (2026-12-24) |
+| [ADR-020: The Slack and Teams apps write their own messages and read nothing](adr/0020-chat-apps.md) | accepted (2026-12-24) |
 
 ## Feature specs
 
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [auditor-dossier](specs/auditor-dossier.md)
+- [chat-notices](specs/chat-notices.md)
 - [claims-honesty](specs/claims-honesty.md)
 - [console-shell](specs/console-shell.md)
 - [consultancy-portfolio](specs/consultancy-portfolio.md)
@@ -102,6 +104,7 @@ Start with the question you have.
   on their sign-in buttons.
 - [m365-test-tenant](runbooks/m365-test-tenant.md): the Microsoft 365 test tenant, the Atesta
   dev tenant and the two app registrations, before the first real scan.
+- [chat-apps](runbooks/chat-apps.md): registering, trying and publishing the Slack and Teams apps.
 
 Restore drills come with the first applied environment.
 

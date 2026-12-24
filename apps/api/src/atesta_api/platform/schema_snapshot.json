@@ -181,6 +181,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "chat_acknowledgements",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "chat_deliveries",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "chat_destinations",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "connections",
    "operator_metadata_read",
    "SELECT",
@@ -844,6 +871,24 @@
    "",
    "atesta_app",
    "SELECT"
+  ],
+  [
+   "chat_acknowledgements",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "chat_deliveries",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "chat_destinations",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
   ],
   [
    "checks",

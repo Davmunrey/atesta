@@ -15,10 +15,10 @@ from urllib.parse import urlencode
 
 import httpx
 
+from atesta_api.platform.entra_certificate import AppCertificate
 from atesta_api.platform.oidc import (
     CERTIFICATE_VARIABLE,
     MicrosoftOidc,
-    SigninCertificate,
     SignInError,
 )
 from atesta_api.platform.oidc import MICROSOFT as AUTHORITY
@@ -55,7 +55,7 @@ class M365Identity(Protocol):
 @dataclass(frozen=True, slots=True)
 class EntraSettings:
     signin_client_id: str
-    signin_certificate: SigninCertificate = field(repr=False)
+    signin_certificate: AppCertificate = field(repr=False)
     scanner_client_id: str
     web_base_url: str  # the callbacks are served on the web origin, like /auth/callback
 
@@ -80,7 +80,7 @@ class EntraSettings:
             return None
         return cls(
             env[names[0]],
-            SigninCertificate.from_pfx_base64(env[names[1]]),
+            AppCertificate.from_pfx_base64(env[names[1]], CERTIFICATE_VARIABLE),
             env[names[2]],
             env["ATESTA_WEB_BASE_URL"].rstrip("/"),
         )

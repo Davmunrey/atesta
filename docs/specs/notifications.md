@@ -237,7 +237,8 @@ email separately.
 
 ## Out of scope
 
-- SMS, Slack, Teams or webhooks.
+- SMS. Slack and Teams have their own spec (`chat-notices.md`), and so do webhooks
+  (`api-integrators.md`): both use the due items and the clocks of this one.
 - Choosing days, times or thresholds per organization.
 - HTML email.
 - Notices to auditors or to people outside the organization.

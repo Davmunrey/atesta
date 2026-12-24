@@ -17,8 +17,10 @@ with an in-page index and separated inventory rows fits the content; no cards or
 | `atesta_rt` cookie | Renew authenticated access | 43200 seconds from the last update; cleared at sign-out |
 | `atesta_out` cookie | Keep the previous session closed after sign-out | 43200 seconds from sign-out |
 | `atesta_invite:v1` session storage | Keep an invitation through sign-in | Tab session; removed after successful acceptance |
+| `atesta_chat_link:v1` session storage | Keep a Slack or Teams link through sign-in (chat-notices spec) | Tab session; removed once connected |
+| `atesta_chat_org:v1` session storage | Know which organization Slack is being added for | Tab session; removed once Slack answers |
 
-Sources: `src/i18n/locale.ts`, `src/lib/invite.ts`, and the API identity `bff.py`.
+Sources: `src/i18n/locale.ts`, `src/lib/invite.ts`, `src/lib/chat-return.ts`, and the API identity `bff.py`.
 Cookie expiry is not the access-token expiry or a promise that a session cannot end earlier.
 The sign-in page is a separate Amazon Cognito surface: describe it separately and link to its
 official documentation, without inventing a provider cookie inventory or claiming a live audit.

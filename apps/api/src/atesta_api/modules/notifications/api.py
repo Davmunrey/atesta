@@ -2,6 +2,36 @@
 
 from fastapi import FastAPI
 
+from atesta_api.modules.notifications.chat import (
+    ChatRequest,
+    ChatWork,
+    assignment_windows,
+    compose_request,
+    configure_chat,
+    defer_assigned,
+    due_for,
+    open_delivery,
+    owed_notices,
+    queue_assigned_chat,
+    queue_clock_chat,
+    queue_due_chat,
+    read_clock_key,
+    send_chat,
+)
+from atesta_api.modules.notifications.chat import finish_delivery as finish_chat
+from atesta_api.modules.notifications.chat_config import ChatConfig, chat_config_from_env
+from atesta_api.modules.notifications.chat_http import ChatOutcome
+from atesta_api.modules.notifications.chat_inbound import router as chat_inbound_router
+from atesta_api.modules.notifications.chat_routes import link_router as chat_link_router
+from atesta_api.modules.notifications.chat_routes import router as chat_router
+from atesta_api.modules.notifications.chat_text import (
+    AssignedMeasure,
+    ChatNotice,
+    assigned_notice,
+    clock_notice,
+    due_notice,
+    sample_notice,
+)
 from atesta_api.modules.notifications.clocks import (
     ClockTiming,
     IncidentClocks,
@@ -73,11 +103,39 @@ def install_notifications(app: FastAPI) -> None:
     app.state.notification_tokens = UnsubscribeTokens.from_env()
     app.include_router(router)
     app.include_router(public_router)
+    app.include_router(chat_router)
+    app.include_router(chat_link_router)
+    app.include_router(chat_inbound_router)
     configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
     app.include_router(webhook_router)
 
 
 __all__ = [
+    "AssignedMeasure",
+    "ChatConfig",
+    "ChatNotice",
+    "ChatOutcome",
+    "ChatRequest",
+    "ChatWork",
+    "assigned_notice",
+    "assignment_windows",
+    "defer_assigned",
+    "chat_config_from_env",
+    "clock_notice",
+    "compose_request",
+    "configure_chat",
+    "due_for",
+    "due_notice",
+    "finish_chat",
+    "open_delivery",
+    "notices_due",
+    "owed_notices",
+    "read_clock_key",
+    "queue_assigned_chat",
+    "queue_clock_chat",
+    "queue_due_chat",
+    "send_chat",
+    "sample_notice",
     "EVENT_TYPES",
     "WebhookKeys",
     "WebhookOutcome",
@@ -127,7 +185,6 @@ __all__ = [
     "mail_config_from_env",
     "next_daily_run",
     "notice_days",
-    "notices_due",
     "queue_event",
     "receivable",
     "schedule_clock_notices",

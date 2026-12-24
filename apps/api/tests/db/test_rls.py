@@ -242,6 +242,13 @@ INSERT INTO risk_evaluations (id, organization_id, risk_id, method, impact, like
     current_date + 1, :u FROM r;
 INSERT INTO risk_appetites (id, organization_id, method, limits, approver_name, approved_on,
   recorded_by) VALUES (gen_random_uuid(), :o, 'm', '{}', 'n', current_date, :u);
+WITH c AS (INSERT INTO chat_destinations (id, organization_id, platform, scope, workspace_id,
+  workspace_name, conversation_id, label, kinds, created_by) VALUES (gen_random_uuid(), :o,
+  'slack', 'channel', 'T1', 'w', 'C1', '#c', '{due_digest}', :u) RETURNING id),
+d AS (INSERT INTO chat_deliveries (id, organization_id, destination_id, kind, dedupe_key)
+  SELECT gen_random_uuid(), :o, id, 'due_digest', 'rls' FROM c RETURNING id)
+INSERT INTO chat_acknowledgements (id, organization_id, delivery_id, user_id)
+  SELECT gen_random_uuid(), :o, id, :u FROM d;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

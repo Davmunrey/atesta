@@ -25,6 +25,7 @@ export const STATE_SEVERITY = {
   riskUnevaluated: "missing", riskAboveLimit: "overdue", riskAcceptedAbove: "missing", riskNoLimit: "pending", riskWithinLimit: "done", riskClosed: "pending",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",
   webhookActive: "done", webhookFailing: "missing", webhookPaused: "overdue",
+  chatActive: "done", chatPaused: "overdue",
   deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",

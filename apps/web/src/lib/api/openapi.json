@@ -2706,6 +2706,248 @@
         "title": "CategorySummary",
         "type": "object"
       },
+      "ChatDeliveryOut": {
+        "properties": {
+          "acknowledged_by": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Acknowledged By",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatKind"
+              },
+              {
+                "const": "test",
+                "type": "string"
+              }
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "sent",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "created_at",
+          "status",
+          "acknowledged_by"
+        ],
+        "title": "ChatDeliveryOut",
+        "type": "object"
+      },
+      "ChatDestinationOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/ChatKind"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope-Output"
+          },
+          "workspace_name": {
+            "title": "Workspace Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "platform",
+          "scope",
+          "workspace_name",
+          "label",
+          "kinds",
+          "created_at",
+          "paused_at"
+        ],
+        "title": "ChatDestinationOut",
+        "type": "object"
+      },
+      "ChatKind": {
+        "enum": [
+          "due_digest",
+          "incident_clock",
+          "assignment"
+        ],
+        "type": "string"
+      },
+      "ChatKindsIn": {
+        "properties": {
+          "kinds": {
+            "items": {
+              "$ref": "#/components/schemas/ChatKind"
+            },
+            "maxItems": 3,
+            "title": "Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kinds"
+        ],
+        "title": "ChatKindsIn",
+        "type": "object"
+      },
+      "ChatLinkIn": {
+        "properties": {
+          "link": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Link",
+            "type": "string"
+          }
+        },
+        "required": [
+          "link"
+        ],
+        "title": "ChatLinkIn",
+        "type": "object"
+      },
+      "ChatLinkOut": {
+        "description": "What the page shows before anything is connected.",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/Platform"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope-Output"
+          },
+          "workspace_name": {
+            "title": "Workspace Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "scope",
+          "workspace_name",
+          "label",
+          "organization_id"
+        ],
+        "title": "ChatLinkOut",
+        "type": "object"
+      },
+      "ChatOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/ChatDestinationOut"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "mine": {
+            "items": {
+              "$ref": "#/components/schemas/ChatDestinationOut"
+            },
+            "title": "Mine",
+            "type": "array"
+          },
+          "slack": {
+            "title": "Slack",
+            "type": "boolean"
+          },
+          "teams": {
+            "title": "Teams",
+            "type": "boolean"
+          },
+          "teams_install_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teams Install Url"
+          }
+        },
+        "required": [
+          "slack",
+          "teams",
+          "teams_install_url",
+          "limit",
+          "channels",
+          "mine"
+        ],
+        "title": "ChatOut",
+        "type": "object"
+      },
       "CheckDetail": {
         "properties": {
           "check_id": {
@@ -7096,7 +7338,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/Scope"
+              "$ref": "#/components/schemas/Scope-Input"
             },
             "maxItems": 10,
             "minItems": 1,
@@ -10144,6 +10386,13 @@
         "title": "PendingProposal",
         "type": "object"
       },
+      "Platform": {
+        "enum": [
+          "slack",
+          "teams"
+        ],
+        "type": "string"
+      },
       "PolicyDetail": {
         "properties": {
           "approvals": {
@@ -13096,7 +13345,7 @@
         "title": "ScanSummary",
         "type": "object"
       },
-      "Scope": {
+      "Scope-Input": {
         "enum": [
           "compliance:read",
           "incidents:read",
@@ -13108,6 +13357,13 @@
           "evidence:write",
           "assessment:propose",
           "routines:write"
+        ],
+        "type": "string"
+      },
+      "Scope-Output": {
+        "enum": [
+          "channel",
+          "person"
         ],
         "type": "string"
       },
@@ -13528,6 +13784,41 @@
           "rule"
         ],
         "title": "SelectionRule",
+        "type": "object"
+      },
+      "SlackAuthorizeOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "SlackAuthorizeOut",
+        "type": "object"
+      },
+      "SlackReturnIn": {
+        "properties": {
+          "code": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "state": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "state"
+        ],
+        "title": "SlackReturnIn",
         "type": "object"
       },
       "SnapshotSummary": {
@@ -14885,7 +15176,7 @@
           },
           "scopes": {
             "items": {
-              "$ref": "#/components/schemas/Scope"
+              "$ref": "#/components/schemas/Scope-Input"
             },
             "maxItems": 10,
             "minItems": 1,
@@ -15820,6 +16111,103 @@
           "api-keys"
         ],
         "x-atesta-scope": "activity:read"
+      }
+    },
+    "/api/v1/chat/link": {
+      "post": {
+        "description": "What a link would connect; changes nothing.",
+        "operationId": "read_link_api_v1_chat_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Link",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/chat/slack/actions": {
+      "post": {
+        "description": "A press of a button. Slack waits 3 seconds for this answer; the message changes after it.",
+        "operationId": "slack_action_api_v1_chat_slack_actions_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Slack Action Api V1 Chat Slack Actions Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Slack Action",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/chat/teams/activities": {
+      "post": {
+        "description": "The bot's address: it was added somewhere, or somebody pressed a button.",
+        "operationId": "teams_activity_received_api_v1_chat_teams_activities_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Teams Activity Received Api V1 Chat Teams Activities Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Teams Activity Received",
+        "tags": [
+          "notifications"
+        ]
       }
     },
     "/api/v1/controls/{control_key}/evidence/pages/{page}": {
@@ -17322,6 +17710,458 @@
         "tags": [
           "identity",
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat": {
+      "get": {
+        "operationId": "read_chat_api_v1_orgs__org_id__chat_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Chat",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/links": {
+      "post": {
+        "operationId": "connect_link_api_v1_orgs__org_id__chat_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatDestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect Link",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/slack": {
+      "post": {
+        "operationId": "finish_slack_api_v1_orgs__org_id__chat_slack_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlackReturnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatDestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish Slack",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/slack/authorize": {
+      "post": {
+        "description": "Slack's own page, where the admin picks the workspace and the channel.",
+        "operationId": "authorize_slack_api_v1_orgs__org_id__chat_slack_authorize_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlackAuthorizeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Authorize Slack",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/{destination_id}": {
+      "delete": {
+        "operationId": "remove_destination_api_v1_orgs__org_id__chat__destination_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Destination",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "put": {
+        "operationId": "change_kinds_api_v1_orgs__org_id__chat__destination_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatKindsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatDestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Kinds",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/{destination_id}/deliveries": {
+      "get": {
+        "description": "The latest 20, newest first, and who said they had seen each.",
+        "operationId": "list_messages_api_v1_orgs__org_id__chat__destination_id__deliveries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatDeliveryOut"
+                  },
+                  "title": "Response List Messages Api V1 Orgs  Org Id  Chat  Destination Id  Deliveries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Messages",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/{destination_id}/test": {
+      "post": {
+        "description": "A test message; it also brings back a paused destination, which pauses again if it fails.",
+        "operationId": "send_test_api_v1_orgs__org_id__chat__destination_id__test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatDestinationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Test",
+        "tags": [
+          "notifications"
         ]
       }
     },

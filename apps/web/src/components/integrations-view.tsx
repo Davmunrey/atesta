@@ -10,6 +10,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ChatChannels } from "./chat-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SecretOnce } from "./secret-once";
 import { WebhooksPanel } from "./webhooks-panel";
@@ -37,6 +38,7 @@ export function IntegrationsView({ org }: { org: Membership }) {
     <CreateToken orgId={org.organization_id} />
     <AuthorizeAgent orgId={org.organization_id} />
     <Templates />
+    <ChatChannels orgId={org.organization_id} />
     <WebhooksPanel orgId={org.organization_id} />
   </div>;
 }

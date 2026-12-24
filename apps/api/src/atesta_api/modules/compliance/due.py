@@ -8,7 +8,8 @@ Customer titles are returned as typed; catalog titles come in both languages.
 
 import uuid
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from urllib.parse import quote
 
 from atesta_core.dates import add_months
 from sqlalchemy import select
@@ -32,7 +33,7 @@ from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
-from atesta_api.modules.notifications.api import DueItem
+from atesta_api.modules.notifications.api import AssignedMeasure, DueItem
 
 SOON_DAYS = 7
 
@@ -145,7 +146,8 @@ def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
-def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
+def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAssignment]:
+    """Who owns each measure now; a measure nobody owns is left out."""
     latest = session.scalars(
         select(RequirementAssignment)
         .where(RequirementAssignment.organization_id == org)
@@ -157,38 +159,72 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
             RequirementAssignment.requirement_code,
             RequirementAssignment.assigned_at.desc(),
         )
-    ).all()
-    owned = [a for a in latest if a.owner_user_id is not None and a.due_on is not None]
-    names = {f.key: f.name for f in session.scalars(select(Framework))} if owned else {}
-    titles = (
-        {
-            (r.framework_key, r.code): (r.title_es, r.title_en)
-            for r in session.scalars(
-                select(Requirement).where(
-                    Requirement.framework_key.in_({a.framework_key for a in owned})
-                )
-            )
-        }
-        if owned
-        else {}
     )
-    items: list[DueItem] = []
+    return [a for a in latest if a.owner_user_id is not None]
+
+
+def _titled(
+    session: Session, owned: list[RequirementAssignment]
+) -> list[tuple[RequirementAssignment, str, str | None]]:
+    """Each measure's name in Spanish and, when the catalog has it, in English."""
+    if not owned:
+        return []
+    names = {f.key: f.name for f in session.scalars(select(Framework))}
+    titles = {
+        (r.framework_key, r.code): (r.title_es, r.title_en)
+        for r in session.scalars(
+            select(Requirement).where(
+                Requirement.framework_key.in_({a.framework_key for a in owned})
+            )
+        )
+    }
+    named = []
     for a in owned:
         name = names.get(a.framework_key, a.framework_key)
         found = titles.get((a.framework_key, a.requirement_code))
         es = f"{name} {a.requirement_code}" + (f": {found[0]}" if found else "")
         en = f"{name} {a.requirement_code}: {found[1]}" if found and found[1] else None
-        items.append(
-            DueItem(
-                kind="assignment",
-                title_es=es,
-                title_en=en,
-                due_on=a.due_on,  # type: ignore[arg-type]  # filtered above
-                owner_user_id=a.owner_user_id,
-                path=f"/app/my-work?org={org}",
-            )
+        named.append((a, es, en))
+    return named
+
+
+def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
+    owned = [a for a in _latest_assignments(session, org) if a.due_on is not None]
+    return [
+        DueItem(
+            kind="assignment",
+            title_es=es,
+            title_en=en,
+            due_on=a.due_on,  # type: ignore[arg-type]  # filtered above
+            owner_user_id=a.owner_user_id,
+            path=f"/app/my-work?org={org}",
         )
-    return items
+        for a, es, en in _titled(session, owned)
+    ]
+
+
+def assigned_measures(
+    session: Session, org: uuid.UUID, user_id: uuid.UUID, since: datetime, until: datetime
+) -> list[AssignedMeasure]:
+    """What somebody else assigned to this person in that time and is still theirs
+    (chat-notices spec): the current row of each measure, so one passed on is not told."""
+    mine = [
+        a
+        for a in _latest_assignments(session, org)
+        if a.owner_user_id == user_id
+        and a.assigned_by != user_id
+        and since < a.assigned_at <= until
+    ]
+    return [
+        AssignedMeasure(
+            title_es=es,
+            title_en=en,
+            due_on=a.due_on,
+            path=f"/app/framework?org={org}&framework={quote(a.framework_key, safe='')}"
+            f"#req-{quote(a.requirement_code, safe='')}",
+        )
+        for a, es, en in _titled(session, mine)
+    ]
 
 
 def _corrective_actions(session: Session, org: uuid.UUID) -> list[DueItem]:

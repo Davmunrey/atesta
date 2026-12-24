@@ -2,38 +2,31 @@
 
 Shared by `connections` (binding a Microsoft 365 tenant) and `identity` (signing people in,
 ADR-019). Codes are redeemed as a confidential web client: Microsoft with a certificate, never a
-client secret (issue 363): Microsoft says secrets "should not be used in production environments"
-(Add credentials to your application, read 2026-11-23); Google offers web clients only a secret.
-The assertion follows "Assertion format" in Microsoft's certificate credentials page (read
-2026-11-24). Nothing here logs a code, a token, an assertion, a key or a secret (rule 2).
+client secret (entra_certificate.py); Google offers web clients only a secret. Nothing here logs a
+code, a token, an assertion, a key or a secret (rule 2).
 """
 
-import base64
-import binascii
 import hmac
 import json
 import re
 import threading
 import time
-import uuid
 from collections.abc import Callable
-from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Any
 from urllib.parse import urlencode
 
 import httpx
 import jwt
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.asymmetric import rsa
-from cryptography.hazmat.primitives.serialization import pkcs12
+
+from atesta_api.platform.entra_certificate import (
+    ASSERTION_TYPE,
+    AppCertificate,
+    CertificateExpiredError,
+)
 
 MICROSOFT = "https://login.microsoftonline.com"
 JWKS_REFETCH_SECONDS = 300
 LEEWAY_SECONDS = 60
-ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
-ASSERTION_SECONDS = 300  # Microsoft: "5-10 minutes after nbf at most"
-MIN_RSA_BITS = 2048
 CERTIFICATE_VARIABLE = "ATESTA_M365_SIGNIN_CERTIFICATE"
 _GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -44,38 +37,6 @@ class SignInError(Exception):
 
 class ProviderDownError(Exception):
     """The provider could not be reached, or this environment cannot call it."""
-
-
-@dataclass(frozen=True, slots=True)
-class SigninCertificate:
-    """The Sign-in app's key and what the assertion says about its certificate."""
-
-    private_key: rsa.RSAPrivateKey = field(repr=False)
-    thumbprint: str  # the x5t#S256 header: SHA-256 of the certificate's DER, base64url
-    not_after: datetime
-
-    @classmethod
-    def from_pfx_base64(cls, value: str) -> "SigninCertificate":
-        """Read a passwordless PFX (base64), the format of the Scanner app's certificate.
-
-        Every refusal names the variable and never the content or the library's message, which
-        could carry key material (rule 2).
-        """
-        try:
-            key, certificate, _ = pkcs12.load_key_and_certificates(
-                base64.b64decode(value, validate=True), None
-            )
-        except (binascii.Error, ValueError, TypeError):
-            raise ValueError(f"{CERTIFICATE_VARIABLE} is not a passwordless base64 PFX") from None
-        if not isinstance(key, rsa.RSAPrivateKey) or key.key_size < MIN_RSA_BITS:
-            raise ValueError(
-                f"{CERTIFICATE_VARIABLE} needs an RSA key of at least {MIN_RSA_BITS} bits"
-            )
-        if certificate is None:
-            raise ValueError(f"{CERTIFICATE_VARIABLE} holds no certificate")
-        # Encoded as Microsoft's own library does (MSAL for Python 1.39.0, assertion.py).
-        thumbprint = base64.urlsafe_b64encode(certificate.fingerprint(hashes.SHA256())).decode()
-        return cls(key, thumbprint, certificate.not_valid_after_utc)
 
 
 class SigningKeys:
@@ -169,7 +130,7 @@ class MicrosoftOidc:
     def __init__(
         self,
         client_id: str,
-        certificate: SigninCertificate,
+        certificate: AppCertificate,
         client: httpx.Client,
         clock: Callable[[], float] = time.monotonic,
         now: Callable[[], float] = time.time,
@@ -201,25 +162,12 @@ class MicrosoftOidc:
         return f"{self._authority}/organizations/oauth2/v2.0/authorize?{urlencode(query)}"
 
     def _assertion(self) -> str:
-        """A fresh client assertion: PS256, the certificate's thumbprint, five minutes."""
-        now = int(self._now())
-        if now >= self._certificate.not_after.timestamp():
-            raise ProviderDownError  # an expired certificate: Microsoft is not called
-        claims = {
-            "aud": self._token_endpoint,
-            "iss": self._client_id,
-            "sub": self._client_id,
-            "jti": str(uuid.uuid4()),
-            "iat": now,
-            "nbf": now,
-            "exp": now + ASSERTION_SECONDS,
-        }
-        return jwt.encode(
-            claims,
-            self._certificate.private_key,
-            algorithm="PS256",
-            headers={"typ": "JWT", "x5t#S256": self._certificate.thumbprint},
-        )
+        try:
+            return self._certificate.assertion(
+                client_id=self._client_id, audience=self._token_endpoint, now=self._now()
+            )
+        except CertificateExpiredError:
+            raise ProviderDownError from None
 
     def redeem(self, *, code: str, verifier: str, redirect_uri: str, scope: str) -> str:
         form = {

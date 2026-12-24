@@ -131,6 +131,10 @@
       "webhook": {
         "subject": "Atesta: notices to another system are paused",
         "body": "{org}: Atesta has stopped sending notices (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
+      },
+      "chat": {
+        "subject": "Atesta: notices in {platform} paused",
+        "body": "{org}: Atesta stopped posting in a {platform} channel because it no longer exists or Atesta lost permission. Email notices still arrive. Connect the channel again in Integrations."
       }
     },
     "evidence_malware": {
@@ -202,6 +206,30 @@
       "closure_started_by_operator": {
         "subject": "Atesta: the closure of {org} has started",
         "body": "Atesta has started the closure of {org}. The data will be erased from {date}; until then you can export it in Settings. If you did not expect this closure, write to {email}."
+      }
+    },
+    "chat": {
+      "due": "{org}: due soon ({count})",
+      "clock": "{org}: incident reporting deadlines running",
+      "assigned": "{org}: measures assigned to you ({count})",
+      "assigned_line": "{title}: due on {date}",
+      "more": "And {count} more in Atesta.",
+      "open": "Open in Atesta",
+      "ack": "Got it",
+      "acknowledged": "Seen by: {names}",
+      "test": "{org}: test message",
+      "test_body": "If you can read this, Atesta notices arrive here.",
+      "connect": "Connect to Atesta",
+      "link_first": "To record that you have seen this, link your account to Atesta first. The link is only for you and lasts one hour.",
+      "link_button": "Link my account",
+      "connect_here": "Open Atesta to finish connecting. The link is only for you and lasts one hour.",
+      "unavailable": "Atesta cannot record this: the notice is no longer active. Open Atesta to see where things stand.",
+      "recorded": "Atesta recorded that you have seen this. The task stays open until you close it in Atesta.",
+      "welcome": {
+        "title": "Atesta",
+        "channel": "I will post compliance due dates and incident reporting deadlines here. To start, an Atesta owner or admin has to connect this channel to their organization.",
+        "personal": "I will send you what falls due, deadlines and the measures assigned to you. To start, link your Atesta account. Your organization has to have connected a channel in this Teams workspace first.",
+        "limits": "I only send notices: I do not read conversations, files or the list of people."
       }
     }
   },
