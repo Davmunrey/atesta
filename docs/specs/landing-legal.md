@@ -370,6 +370,53 @@ supersedes A3's proof-strip item and A4's proof-strip lines.
 - [ ] **Facts kept in place:** the BOE text stays on the landing and /ens; read-only access, hosting
       and "no AI decides" stay on /seguridad.
 
+Amendment A6: a scroll story told by the 73 measures (#588). Status: **accepted** (owner,
+24/12/2026: "Rediseño completo de la landing, scrollytelling, historia, venta con neuro marketing",
+then "Me encanta" on the preview). It replaces A4's section list and hero, L4's paper palette and
+L5's display face on public pages, and A3's 260-word budget for the landing. The honesty rules
+(L3, A3 "Honest proof", A5) and every accessibility and privacy criterion stay.
+
+**The story: seven scenes, one set of objects**
+- [ ] **The 73 tiles:** one tile per ENS measure, from the catalog. The same tiles go through all
+      the scenes: loose (hero), out of the way (tender), in their three official groups (order),
+      filtered by category (category), one opened (measure), coloured by state (progress) and
+      gathered (dossier).
+- [ ] **Tender:** quotes RD 311/2022, art. 2.3, in marked fragments of the text stored in
+      `src/content/ens-article-2.json`, fetched from the BOE open-data API on 24/12/2026.
+- [ ] **Category:** the visitor picks BÁSICA, MEDIA or ALTA and sees the most measures that can
+      apply, counted from the official selection tables (52, 68 and 73) and labelled as a maximum.
+      The choice goes into the subject of the access email and nowhere else.
+- [ ] **Measure:** the official text beside the sample self-assessment (L7).
+- [ ] **Progress:** a sample record whose counts add up to 73, labelled "Datos de ejemplo".
+- [ ] **After the story:** the audit cycle (art. 31.1, at least every two years), the framework
+      mapping table (A4), six questions, and the close.
+
+**Persuasion without deception**
+- [ ] **Used:** a concrete loss (the tender's deadline), a choice the visitor makes, visible progress,
+      and answers to the usual objections before the request.
+- [ ] **Not used:** testimonials, logos, invented figures, countdowns, scarcity, or a price.
+- [ ] **Said on the page:** Atesta does not certify; connections are "Próximamente"; most mappings
+      are drafts pending an ENS specialist's review; the product is not open to the public yet.
+- [ ] **Copy budget:** at most 580 words, product views excluded (unit test).
+
+**Motion**
+- [ ] **Scroll drives it:** a sticky stage follows the page's own scroll. No scroll-jacking, no
+      animation library, and no inline script or style (0 CSP hashes). The loop stops when the tiles
+      have settled.
+- [ ] **Still version:** reduced motion, no scripting, or a viewport under 30rem tall gets every
+      scene as a static figure with the same content.
+- [ ] **Assistive technology:** the stage is hidden from it; the scenes' text carries the meaning.
+- [ ] **Assistant launcher:** on phones it waits until the story has scrolled away (it replaces A4's
+      "until the hero").
+
+**Look**
+- [ ] **Palette:** public pages take the console's neutral palette, light only. Yellow stays the one
+      brand colour: the highlighter, and the request on ink. On light ground the request is ink.
+- [ ] **Two voices:** Atesta speaks in IBM Plex Sans (`--font-display`); the law's own words are set
+      in Newsreader (`--font-law`). The wordmark stays in Newsreader.
+- [ ] **Subpages:** `/producto`, `/ens`, `/seguridad` and `/consultoras` take the palette and the
+      type; their structure does not change.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

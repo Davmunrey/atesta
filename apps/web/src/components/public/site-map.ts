@@ -6,7 +6,7 @@ export const PAGES = { producto: true, ens: true, seguridad: true, consultoras: 
 
 export type MenuItem = { key: "assess" | "routines" | "incidents" | "dossier" | "assistant" | "api" | "apiRef" | "mcp"; href: string };
 
-const how = "/#how-title";
+const how = "/#como-funciona";
 export const PRODUCT: { group: "prepare" | "respond" | "integrate"; items: MenuItem[] }[] = [
   { group: "prepare", items: [{ key: "assess", href: PAGES.producto ? "/producto#autoevaluacion" : how }, { key: "routines", href: PAGES.producto ? "/producto#registros" : how }] },
   { group: "respond", items: [{ key: "incidents", href: PAGES.producto ? "/producto#incidentes" : how }, { key: "dossier", href: PAGES.producto ? "/producto#dossier" : how }] },

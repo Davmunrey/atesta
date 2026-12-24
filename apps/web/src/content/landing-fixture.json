@@ -8,10 +8,10 @@
   "counts": {
     "total": 73,
     "assessed": 58,
-    "implemented": 41,
+    "implemented": 40,
     "partial": 9,
     "not_implemented": 4,
-    "not_applicable": 4,
+    "not_applicable": 5,
     "overdue": 2,
     "unowned": 3
   },
@@ -96,5 +96,41 @@
       "pendingOverdue": 0,
       "last": null
     }
-  ]
+  ],
+  "story": {
+    "partial": [
+      "org.3",
+      "op.acc.2",
+      "op.acc.6",
+      "op.exp.3",
+      "op.exp.8",
+      "op.ext.1",
+      "mp.per.2",
+      "mp.com.1",
+      "mp.s.2"
+    ],
+    "missing": [
+      "op.exp.7",
+      "op.mon.3",
+      "mp.info.6",
+      "mp.s.4"
+    ],
+    "pending": [
+      "op.cont.1",
+      "op.nub.1",
+      "op.mon.2",
+      "mp.if.5",
+      "mp.if.6",
+      "mp.per.3",
+      "mp.eq.3",
+      "mp.si.1",
+      "mp.si.3",
+      "mp.si.4",
+      "mp.si.5",
+      "mp.sw.1",
+      "mp.sw.2",
+      "mp.info.3",
+      "mp.info.5"
+    ]
+  }
 }

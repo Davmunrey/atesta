@@ -28,7 +28,7 @@ test("every public page shares one frame and is polished at 375 and 1280 px, lig
           const surface = document.querySelector(".public-surface")!;
           return { scheme: getComputedStyle(surface).colorScheme, background: getComputedStyle(surface).backgroundColor };
         });
-        expect(theme, where).toEqual({ scheme: "light", background: "rgb(244, 241, 234)" });
+        expect(theme, where).toEqual({ scheme: "light", background: "rgb(246, 247, 249)" });
         await expectPolished(page, where);
       }
     }
