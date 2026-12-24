@@ -57,7 +57,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           <p><time dateTime={query.data.snapshot.computed_at}>{format.dateTime(new Date(query.data.snapshot.computed_at), { dateStyle: "medium", timeStyle: "short" })}</time> · {dashboard("version", { version: query.data.snapshot.framework_version })} · {dashboard("organizationScope")}</p>
         </div> : register ? null : <p className="framework-notice">{t("unassessed")}</p>}
         {query.data.snapshot && !query.data.catalog_matches_snapshot ? <p className="framework-notice">{t("catalogChanged")}</p> : null}
-        {register ? <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} /> : null}
+        {register ? <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} role={role} userId={userId} /> : null}
         {/* The register is the work, so it follows the steps; figures and sources come after it (console-redesign spec). */}
         {register ? requirements : null}
         {register ? <div className="insights-grid">
@@ -170,12 +170,17 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
   const title = (english ? r.title_en ?? r.title_es : r.title_es) ?? t("historicalTitle");
   const spanishOnly = english && !r.title_en && Boolean(r.title_es); // official text, never translated
   const row = useRef<HTMLDetailsElement>(null);
-  useEffect(() => { // a link from Mi trabajo (#req-<code>) opens the measure and its group
-    if (window.location.hash !== `#req-${r.code}` || !row.current) return;
-    for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
-      if (node instanceof HTMLDetailsElement) node.open = true;
-    }
-    row.current.scrollIntoView({ block: "start" });
+  useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
+    const show = () => {
+      if (window.location.hash !== `#req-${r.code}` || !row.current) return;
+      for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+      row.current.scrollIntoView({ block: "start" });
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
   }, [r.code]);
   const [opened, setOpened] = useState(initiallyOpen);
   useEffect(() => { // its turn in the queue: open, in view and focused

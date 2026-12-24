@@ -19,12 +19,15 @@ from atesta_api.modules.notifications.config import (
 from atesta_api.modules.notifications.deliveries import claim_delivery
 from atesta_api.modules.notifications.digest import (
     DAILY_TASK,
+    RETRY_TASK,
     DueItem,
     WeeklyFacts,
     defer_daily,
+    is_retry_slot,
     is_send_slot,
     next_daily_run,
     notice_days,
+    retry_daily_mail,
     send_due_digest,
     send_weekly_summary,
 )
@@ -68,6 +71,9 @@ __all__ = [
     "send_service_notice",
     "CRITICAL",
     "DAILY_TASK",
+    "RETRY_TASK",
+    "is_retry_slot",
+    "retry_daily_mail",
     "DueItem",
     "WeeklyFacts",
     "NOTIFIABLE",

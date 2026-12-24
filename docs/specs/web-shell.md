@@ -42,7 +42,8 @@ later screen (connections, scores, evidence) plugs into.
       revokes the refresh token at Cognito's `/oauth2/revoke` (best effort: an error never
       blocks sign-out, and only its type is logged), clears the cookies and calls the Cognito
       logout endpoint. Cognito's `/logout` revokes no token, so without the revocation a copied
-      session cookie would keep refreshing for up to 12 hours (#324). The login's `return_to`
+      session cookie would keep refreshing for up to 12 hours (#324). Sign-out also leaves a sealed mark with its time: a refresh that answers late
+      stores its cookies again, and a session that started before the mark has ended. The login's `return_to`
       keeps only a same-site path: it must start with `/`, not `//`, and hold no backslash,
       whitespace or control character (#325); anything else becomes `/app`.
 - [ ] API routes move from `/v1` to `/api/v1` (one router prefix), so CloudFront can route by

@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
 from atesta_api.modules.notifications.config import mail_config
+from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import MADRID, day, madrid_day, text
@@ -24,6 +25,7 @@ from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
 DAILY_TASK = "notify_daily"
+RETRY_TASK = "atesta:retry_daily_mail"  # the worker's namespaced name; a worker test pins it
 QUEUE = "notifications"
 SEND_HOUR = 8  # Europe/Madrid
 NOTICE_DAYS = (30, 7, 1)
@@ -36,6 +38,7 @@ type DueKind = Literal[
     "assignment",
     "supplier_review",
     "supplier_document",
+    "corrective_action",
 ]
 
 
@@ -74,6 +77,36 @@ def next_daily_run(now: datetime) -> datetime:
 def is_send_slot(now: datetime) -> bool:
     """True inside the 08:00 hour in Madrid; a chain started at another time only re-arms."""
     return now.astimezone(MADRID).hour == SEND_HOUR
+
+
+def is_retry_slot(now: datetime) -> bool:
+    """True from 08:00 to midnight in Madrid: the day's digest is owed and still says the truth."""
+    return now.astimezone(MADRID).hour >= SEND_HOUR
+
+
+def retry_daily_mail(session: Session, organization_id: uuid.UUID, *, now: datetime) -> None:
+    """After the day's digest and summary: try again later today whatever mail could not take.
+    Tomorrow has its own digest, so nothing is retried past midnight."""
+    today = madrid_day(now)
+    waits = [
+        retry_in(session, organization_id, kind, {key}, now=now)
+        for kind, key in (
+            (Kind.DUE_DIGEST, _digest_key(today)),
+            (Kind.WEEKLY_SUMMARY, _week_key(today)),
+        )
+    ]
+    wait = min((w for w in waits if w is not None), default=None)
+    if wait is not None and madrid_day(now + wait) == today:
+        defer_retry(session, RETRY_TASK, wait, organization_id=str(organization_id))
+
+
+def _digest_key(today: date) -> str:
+    return f"digest:{today.isoformat()}"
+
+
+def _week_key(today: date) -> str:
+    year, week, _ = today.isocalendar()
+    return f"week:{year}-W{week:02d}"
 
 
 def defer_daily(session: Session, organization_id: uuid.UUID, *, now: datetime) -> bool:
@@ -130,7 +163,7 @@ def send_due_digest(
             organization_id,
             person,
             Kind.DUE_DIGEST,
-            f"digest:{today.isoformat()}",
+            _digest_key(today),
             profile=profile,
             subject=text(locale, "due_digest.subject", count=str(len(mine))),
             lines=lines,
@@ -150,7 +183,6 @@ def send_weekly_summary(
     profile = organization_profile(session, organization_id)
     locale = profile.locale
     today = madrid_day(now)
-    year, week, _ = today.isocalendar()
     lines = [text(locale, "weekly.intro", org=profile.name), ""]
     quiet = (
         not facts.frameworks
@@ -187,7 +219,7 @@ def send_weekly_summary(
             organization_id,
             person,
             Kind.WEEKLY_SUMMARY,
-            f"week:{year}-W{week:02d}",
+            _week_key(today),
             profile=profile,
             subject=text(locale, "weekly.subject"),
             lines=lines,
