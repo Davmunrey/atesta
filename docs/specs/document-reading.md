@@ -70,7 +70,9 @@ The first code review found eight ways to propose a wrong value that the first t
 a price promotion taken for the term, a payment period taken for the duration, the oldest version of
 a policy, a clause that the contract denies. The rules were corrected and the fourth set was written
 with traps of those kinds. The second review looked only at those corrections and found nine more ways,
-such as a review date taken for the approval and a warranty taken for the duration. The author of the
+such as a review date taken for the approval and a warranty taken for the duration. A third review
+of those second corrections found thirteen cases, most of them values that they had left blank without
+need. All are now tests. The author of the
 last two sets knew what the rules look for, so their figures are the most favourable and not the ones
 to quote. The third set's 74 % is the one to quote.
 
