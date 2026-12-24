@@ -33,7 +33,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.suppliers import MADRID
-from atesta_api.modules.compliance.text import collapse, filled, sentences
+from atesta_api.modules.compliance.text import collapse, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
@@ -66,7 +66,8 @@ class AuditPlanIn(BaseModel):
     planned_on: date
     cancelled_reason: str = Field(default="", max_length=1000)
 
-    _required = field_validator("title", "scope", "criteria")(filled)
+    _required = field_validator("title")(filled)
+    _lines = field_validator("scope", "criteria")(filled_lines)
     _optional = field_validator("auditor", "cancelled_reason")(collapse)
 
     @field_validator("frameworks")
@@ -75,12 +76,17 @@ class AuditPlanIn(BaseModel):
         return sorted(set(value))
 
 
+class AuditChangeIn(AuditPlanIn):
+    version_id: uuid.UUID  # the one the form was opened on
+
+
 class AuditFindingIn(BaseModel):
     kind: AuditFindingKind
     title: str = Field(min_length=1, max_length=200)
     detail: str = Field(min_length=1, max_length=2000)
 
-    _required = field_validator("title", "detail")(filled)
+    _required = field_validator("title")(filled)
+    _lines = field_validator("detail")(filled_lines)
 
 
 class AuditFindingActionIn(ActionPlanIn):
@@ -97,7 +103,8 @@ class AuditReportIn(BaseModel):
         default=None, min_length=9, max_length=2000, pattern=r"^https://\S+$"
     )
 
-    _required = field_validator("auditor", "independence", "conclusion")(filled)
+    _required = field_validator("auditor")(filled)
+    _lines = field_validator("independence", "conclusion")(filled_lines)
 
     @field_validator("finished_on")
     @classmethod
@@ -157,6 +164,7 @@ class AuditReportOut(BaseModel):
 
 class InternalAuditSummary(AuditPlan):
     id: uuid.UUID
+    version_id: uuid.UUID
     created_at: datetime
     report: AuditReportOut | None
     major: int  # findings not withdrawn
@@ -211,12 +219,13 @@ def _rows(session: Session, org: uuid.UUID, only: uuid.UUID | None = None) -> li
         versions = versions.where(InternalAuditVersion.audit_id == only)
         reports = reports.where(InternalAuditReport.audit_id == only)
         findings = findings.where(InternalAuditFinding.audit_id == only)
+    found_audits = session.scalars(audits).all()  # first: one planned meanwhile is not listed yet
     plan = {v.audit_id: v for v in session.scalars(versions)}
     report = {r.audit_id: r for r in session.scalars(reports)}
     found: dict[uuid.UUID, list[InternalAuditFinding]] = defaultdict(list)
     for finding in session.scalars(findings):
         found[finding.audit_id].append(finding)
-    rows = [_Row(a, plan[a.id], report.get(a.id), found[a.id]) for a in session.scalars(audits)]
+    rows = [_Row(a, plan[a.id], report.get(a.id), found[a.id]) for a in found_audits]
     return sorted(rows, key=lambda r: (r.plan.planned_on, r.audit.id), reverse=True)
 
 
@@ -262,6 +271,7 @@ def _summary(row: _Row) -> InternalAuditSummary:
     kinds = Counter(f.kind for f in row.findings if f.withdrawn_at is None)
     return InternalAuditSummary(
         id=row.audit.id,
+        version_id=row.plan.id,
         created_at=row.audit.created_at,
         **{k: getattr(row.plan, k) for k in _PLAN},
         report=AuditReportOut.model_validate(row.report, from_attributes=True)
@@ -364,7 +374,7 @@ def _add_version(session: Session, member: Member, audit_id: uuid.UUID, body: Au
             audit_id=audit_id,
             recorded_by=member.user_id,
             recorded_at=func.clock_timestamp(),  # after the lock, so the last change is the latest
-            **body.model_dump(),
+            **body.model_dump(include=set(_PLAN)),
         )
     )
     session.flush()
@@ -403,7 +413,7 @@ def plan_internal_audit(
 @router.put("/{audit_id}")
 def change_internal_audit(
     audit_id: uuid.UUID,
-    body: AuditPlanIn,
+    body: AuditChangeIn,
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> InternalAuditOut:
@@ -413,6 +423,8 @@ def change_internal_audit(
     row = _row(session, org, audit_id)
     if row.report is not None:
         raise _error(409, "compliance.audit_concluded")
+    if body.version_id != row.plan.id:  # saving would undo what someone else changed
+        raise _error(409, "compliance.audit_changed")
     for key in set(body.frameworks) - set(row.plan.frameworks):  # one the plan lost may stay named
         framework_in_plan(key, member, session)
     changed = [k for k in _PLAN if getattr(row.plan, k) != getattr(body, k)]

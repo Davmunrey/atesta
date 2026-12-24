@@ -1151,6 +1151,68 @@
         "title": "AssignmentOut",
         "type": "object"
       },
+      "AuditChangeIn": {
+        "properties": {
+          "auditor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Auditor",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "criteria": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Criteria",
+            "type": "string"
+          },
+          "frameworks": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "planned_on": {
+            "format": "date",
+            "title": "Planned On",
+            "type": "string"
+          },
+          "scope": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Scope",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "scope",
+          "criteria",
+          "planned_on",
+          "version_id"
+        ],
+        "title": "AuditChangeIn",
+        "type": "object"
+      },
       "AuditFindingAction": {
         "description": "The corrective action a finding opened, as it stands in its framework.",
         "properties": {
@@ -2429,6 +2491,116 @@
           "recorded_at"
         ],
         "title": "ContinuityApprovalOut",
+        "type": "object"
+      },
+      "ContinuityChangeIn": {
+        "properties": {
+          "depends_on": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Depends On",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "impact_1d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_1w": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_3d": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "impact_4h": {
+            "$ref": "#/components/schemas/ContinuityImpact"
+          },
+          "leader": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Leader",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "plan": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Plan",
+            "type": "string"
+          },
+          "plan_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Url"
+          },
+          "purpose": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Purpose",
+            "type": "string"
+          },
+          "review_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "rpo_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "rto_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "test_months": {
+            "$ref": "#/components/schemas/Months"
+          },
+          "tolerated_minutes": {
+            "$ref": "#/components/schemas/Minutes"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "impact_4h",
+          "impact_1d",
+          "impact_3d",
+          "impact_1w",
+          "tolerated_minutes",
+          "rto_minutes",
+          "rpo_minutes",
+          "leader",
+          "plan",
+          "review_months",
+          "test_months",
+          "version_id"
+        ],
+        "title": "ContinuityChangeIn",
         "type": "object"
       },
       "ContinuityImpact": {
@@ -6209,6 +6381,11 @@
             "title": "Title",
             "type": "string"
           },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
           "versions": {
             "items": {
               "$ref": "#/components/schemas/AuditVersionOut"
@@ -6230,6 +6407,7 @@
           "planned_on",
           "cancelled_reason",
           "id",
+          "version_id",
           "created_at",
           "report",
           "major",
@@ -6308,6 +6486,11 @@
             "title": "Title",
             "type": "string"
           },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
           "without_action": {
             "title": "Without Action",
             "type": "integer"
@@ -6322,6 +6505,7 @@
           "planned_on",
           "cancelled_reason",
           "id",
+          "version_id",
           "created_at",
           "report",
           "major",
@@ -13555,7 +13739,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ContinuityIn"
+                "$ref": "#/components/schemas/ContinuityChangeIn"
               }
             }
           },
@@ -16345,7 +16529,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditPlanIn"
+                "$ref": "#/components/schemas/AuditChangeIn"
               }
             }
           },

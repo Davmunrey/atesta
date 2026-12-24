@@ -115,7 +115,7 @@ class DossierRoutines(BaseModel):
     suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
     audits: list[
         InternalAuditSummary
-    ]  # covering this framework or naming none: planned, or concluded lately
+    ]  # covering this framework or naming none: planned, concluded lately or still unanswered
     continuity: list[ContinuitySummary]  # services that have not ended
 
 
@@ -147,7 +147,18 @@ def dossier(
     )
     counts = next(iter(framework_counts(session, org, shapes, today)), None)
     due_items = routines_due(member, session)
-    due = Counter(item.kind for item in due_items)
+    # Audits of this framework, or of none in particular: the counts and the list speak of the same.
+    audits = [
+        a
+        for a in list_internal_audits(member, session)
+        if not a.frameworks or framework_key in a.frameworks
+    ]
+    covering = {a.id for a in audits}
+    due = Counter(
+        item.kind
+        for item in due_items
+        if item.kind not in ("internal_audit", "audit_finding") or item.id in covering
+    )
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = statements_by_control(session, org, keys)
@@ -233,9 +244,12 @@ def dossier(
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
             audits=[
                 a
-                for a in list_internal_audits(member, session)
-                if (not a.frameworks or framework_key in a.frameworks)
-                and (a.report.finished_on >= since.date() if a.report else not a.cancelled_reason)
+                for a in audits
+                if (
+                    a.report.finished_on >= since.date() or a.without_action > 0
+                    if a.report
+                    else not a.cancelled_reason
+                )
             ],
             continuity=[s for s in list_continuity(member, session) if s.ended_on is None],
         ),

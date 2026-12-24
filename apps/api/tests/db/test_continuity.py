@@ -71,6 +71,10 @@ class Continuity:
         assert response.status_code in (200, 201), response.text
         return response.json()
 
+    def change(self, sub: str, one: str, body: dict[str, Any]) -> Any:
+        now = self.ok(sub, one, method="GET")["version_id"]
+        return self.ok(sub, one, {**body, "version_id": now}, "PUT")
+
     def refused(
         self, sub: str, path: str = "", body: object = None, method: str = "POST"
     ) -> tuple[int, str]:
@@ -95,12 +99,59 @@ def test_every_change_is_kept(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser, ana="member")
     api, ana = Continuity(client, org), subs["ana"]
     one = f"/{api.ok(ana, '', SERVICE)['id']}"
-    changed = api.ok(ana, one, {**SERVICE, "rto_minutes": 240}, "PUT")
+    changed = api.change(ana, one, {**SERVICE, "rto_minutes": 240})
     assert [v["rto_minutes"] for v in changed["versions"]] == [240, 480]
     assert (changed["rto_minutes"], changed["version_id"]) == (240, changed["versions"][0]["id"])
-    assert len(api.ok(ana, one, {**SERVICE, "rto_minutes": 240}, "PUT")["versions"]) == 2
+    assert len(api.change(ana, one, {**SERVICE, "rto_minutes": 240})["versions"]) == 2
     assert events(superuser, org, "continuity.created") == 1
     assert events(superuser, org, "continuity.updated") == 1
+
+
+def test_a_change_never_undoes_another(client: TestClient, superuser: Engine) -> None:
+    org, subs = org_with(client, superuser)
+    api, me = Continuity(client, org), subs["owner"]
+    made = api.ok(me, "", SERVICE)
+    one = f"/{made['id']}"
+    api.change(me, one, {**SERVICE, "rto_minutes": 240})
+    late = {**SERVICE, "leader": "Otra persona", "version_id": made["version_id"]}
+    assert api.refused(me, one, late, "PUT") == (409, "compliance.continuity_changed")
+    assert api.ok(me, one, method="GET")["rto_minutes"] == 240
+
+
+def test_the_steps_of_a_plan_keep_their_lines(client: TestClient, superuser: Engine) -> None:
+    org, subs = org_with(client, superuser)
+    api, me = Continuity(client, org), subs["owner"]
+    typed = " 1. Restaurar   la copia \r\n2. Avisar a ventas\n\n\n\n3. Comprobar\n"
+    made = api.ok(me, "", {**SERVICE, "plan": typed})
+    assert made["plan"] == "1. Restaurar la copia\n2. Avisar a ventas\n\n3. Comprobar"
+    assert api.send(me, "", {**SERVICE, "plan": " \n "}).status_code == 422
+
+
+def test_a_test_recorded_late_keeps_the_objectives_of_its_day(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    api, me = Continuity(client, org), subs["owner"]
+    one = f"/{api.ok(me, '', {**SERVICE, 'rto_minutes': 720})['id']}"
+    with superuser.begin() as conn:  # that was written forty days ago
+        conn.execute(text("SET LOCAL session_replication_role = replica"))
+        conn.execute(
+            text(
+                "UPDATE continuity_service_versions"
+                " SET recorded_at = recorded_at - interval '40 days' WHERE organization_id = :o"
+            ),
+            {"o": org},
+        )
+    api.change(me, one, {**SERVICE, "rto_minutes": 240})
+    for ago in (0, 20, 90):  # today, before the change, and before the service was recorded
+        out = api.ok(me, one + "/tests", {**TEST, "tested_on": day(-ago)})
+    assert [t["rto_minutes"] for t in out["tests"]] == [240, 720, 720]
+    with superuser.begin() as conn:
+        statements = conn.scalars(
+            text("SELECT statement FROM evidence_statements WHERE organization_id = :o"),
+            {"o": org},
+        ).all()
+    assert sorted(s.count("(objetivo: 12 h)") for s in statements) == [0, 1, 1]
 
 
 def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
@@ -111,9 +162,10 @@ def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
     made = api.ok(me, "", SERVICE)
     one = f"/{made['id']}"
     approval = {"version_id": made["version_id"], "approver_name": "a", "approved_on": day(0)}
+    change = {**SERVICE, "version_id": made["version_id"]}
     for path, body, method in (
         ("", SERVICE, "POST"),
-        (one, SERVICE, "PUT"),
+        (one, change, "PUT"),
         (one + "/tests", TEST, "POST"),
         (one + "/approvals", approval, "POST"),
     ):
@@ -126,7 +178,7 @@ def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
     assert theirs.ok(own, method="GET") == []
     gone = (404, "compliance.continuity_not_found")
     assert theirs.refused(own, one, method="GET") == gone
-    assert theirs.refused(own, one, SERVICE, "PUT") == gone
+    assert theirs.refused(own, one, change, "PUT") == gone
     assert theirs.refused(own, one + "/tests", TEST) == gone
     assert theirs.refused(own, one + "/approvals", approval) == gone
 
@@ -174,9 +226,9 @@ def test_an_approval_covers_what_was_read(client: TestClient, superuser: Engine)
     assert out["approval"]["approver_name"] == "Dirección"
     assert out["next_review_on"] == add_months(TODAY - timedelta(days=10), 12).isoformat()
     # Changing how often it is reviewed keeps the approval; changing the plan does not.
-    out = api.ok(me, one, {**SERVICE, "review_months": 6}, "PUT")
+    out = api.change(me, one, {**SERVICE, "review_months": 6})
     assert out["next_review_on"] == add_months(TODAY - timedelta(days=10), 6).isoformat()
-    out = api.ok(me, one, {**SERVICE, "plan": "Otro plan"}, "PUT")
+    out = api.change(me, one, {**SERVICE, "plan": "Otro plan"})
     assert (out["approval"], out["next_review_on"], len(out["approvals"])) == (None, None, 1)
     stale = {"version_id": made["version_id"], "approver_name": "a", "approved_on": day(0)}
     assert api.refused(me, one + "/approvals", stale) == (409, "compliance.continuity_changed")
@@ -194,11 +246,8 @@ def test_the_latest_test_is_the_one_with_the_latest_date(
     api, me = Continuity(client, org), subs["owner"]
     one = f"/{api.ok(me, '', SERVICE)['id']}"
     api.ok(me, one + "/tests", TEST)
-    api.ok(me, one, {**SERVICE, "rto_minutes": 240}, "PUT")
     out = api.ok(me, one + "/tests", {**TEST, "tested_on": day(-60)})
     assert [t["tested_on"] for t in out["tests"]] == [day(0), day(-60)]
-    # Each test is compared with the objectives it tried to reach.
-    assert [t["rto_minutes"] for t in out["tests"]] == [480, 240]
     assert out["last_test"]["tested_on"] == day(0)
     assert out["next_test_on"] == add_months(TODAY, 6).isoformat()
 
@@ -238,13 +287,13 @@ def test_an_ended_service_takes_nothing_until_it_is_resumed(
     org, subs = org_with(client, superuser)
     api, me = Continuity(client, org), subs["owner"]
     one = f"/{api.ok(me, '', SERVICE)['id']}"
-    out = api.ok(me, one, {**SERVICE, "ended_on": day(0)}, "PUT")
+    out = api.change(me, one, {**SERVICE, "ended_on": day(0)})
     ended = (409, "compliance.continuity_ended")
     approval = {"version_id": out["version_id"], "approver_name": "a", "approved_on": day(0)}
     assert api.refused(me, one + "/approvals", approval) == ended
     assert api.refused(me, one + "/tests", TEST) == ended
     assert due(client, org, me) == set()
-    api.ok(me, one, SERVICE, "PUT")
+    api.change(me, one, SERVICE)
     api.ok(me, one + "/tests", TEST)
 
 
@@ -257,9 +306,9 @@ def test_an_approval_racing_a_change_never_covers_the_change(
     one = f"/{made['id']}"
     body = {"version_id": made["version_id"], "approver_name": "a", "approved_on": day(0)}
     with ThreadPoolExecutor(2) as pool:
-        change = pool.submit(api.send, me, one, {**SERVICE, "plan": "Otro"}, "PUT")
+        change = pool.submit(api.change, me, one, {**SERVICE, "plan": "Otro"})
         approve = pool.submit(api.send, me, one + "/approvals", body)
-    assert change.result().status_code == 200
+    assert change.result()["plan"] == "Otro"
     assert approve.result().status_code in (201, 409)
     assert api.ok(me, one, method="GET")["approval"] is None
 

@@ -7,6 +7,7 @@ type Schemas = components["schemas"];
 export type AuditSummary = Schemas["InternalAuditSummary"];
 export type Audit = Schemas["InternalAuditOut"];
 export type AuditPlanInput = Schemas["AuditPlanIn"];
+export type AuditChangeInput = Schemas["AuditChangeIn"];
 export type AuditFinding = Schemas["AuditFindingOut"];
 export type AuditFindingInput = Schemas["AuditFindingIn"];
 export type AuditFindingActionInput = Schemas["AuditFindingActionIn"];
@@ -41,7 +42,7 @@ export function usePlanAudit(orgId: string) {
 }
 
 export function useChangeAudit(orgId: string, auditId: string) {
-  return useAuditMutation(orgId, (body: AuditPlanInput) => unwrap(api.PUT(ONE, { params: { path: { org_id: orgId, audit_id: auditId } }, body })));
+  return useAuditMutation(orgId, (body: AuditChangeInput) => unwrap(api.PUT(ONE, { params: { path: { org_id: orgId, audit_id: auditId } }, body })));
 }
 
 export function useRecordFinding(orgId: string, auditId: string) {

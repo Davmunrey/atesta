@@ -27,59 +27,62 @@ key, and no table, column or code path names one.
 ## Acceptance criteria
 
 **Programme**
-- [ ] **Plan and change (admins):**
+- [x] **Plan and change (admins):**
   - what is audited, with a title and a scope;
   - the criteria it is audited against;
   - optionally, the frameworks it covers, among those the organization can open;
   - optionally, who will audit;
   - the planned date.
-- [ ] **History:** every change is a new version and the page lists them with what changed. Saving
+- [x] A change names the version the form was opened on: if someone changed the plan meanwhile, it is
+  refused (409) and nothing is overwritten.
+- [x] **History:** every change is a new version and the page lists them with what changed. Saving
   without a change records nothing.
-- [ ] **Cancel:** a planned audit is cancelled by recording the reason in the plan, and resumed by
+- [x] **Cancel:** a planned audit is cancelled by recording the reason in the plan, and resumed by
   removing it. A cancelled audit stays in the register, raises nothing that falls due and takes no
   findings or conclusion (409 `compliance.audit_cancelled`).
 
 **Findings**
-- [ ] **Record (contributors and admins):** its kind (major nonconformity, minor nonconformity or
+- [x] **Record (contributors and admins):** its kind (major nonconformity, minor nonconformity or
   observation), a title and the evidence that supports it. The person chooses the kind.
-- [ ] **Withdraw (contributors and admins):** once, before the audit is concluded, when it was
+- [x] **Withdraw (contributors and admins):** once, before the audit is concluded, when it was
   recorded by mistake. It stays visible as withdrawn. A finding that has a corrective action is
   not withdrawn (409 `compliance.audit_finding_has_action`).
-- [ ] **Corrective action (admins):** a finding opens one corrective action, before or after the
+- [x] **Corrective action (admins):** a finding opens one corrective action, before or after the
   conclusion, in a framework the organization can open, with an optional requirement, owner and
   date. The action follows the corrective actions spec from there, and the audit shows its state.
 
 **Conclusion**
-- [ ] **Conclude (admins), once:** the date it finished, not in the future; who audited; how they
+- [x] **Conclude (admins), once:** the date it finished, not in the future; who audited; how they
   are independent of what they audited; the conclusion; and an optional HTTPS link to the report. A
   link that carries a credential is refused (rule 2, #256).
-- [ ] **Fixed afterwards:** a concluded audit takes no change to its plan or findings (409
+- [x] **Fixed afterwards:** a concluded audit takes no change to its plan or findings (409
   `compliance.audit_concluded`). Changes to one audit run one at a time, so no finding is recorded
   while it is being concluded.
-- [ ] **Evidence:** the conclusion writes a statement on `ctl.internal_audit_review`, in the
+- [x] **Evidence:** the conclusion writes a statement on `ctl.internal_audit_review`, in the
   language of the person who records it: scope, criteria, auditor, independence, how many findings
   of each kind, and the conclusion.
 
 **What falls due**
-- [ ] `GET /orgs/{org}/routines/due` adds:
+- [x] `GET /orgs/{org}/routines/due` adds:
   - `internal_audit`: an audit neither concluded nor cancelled whose planned date is within 30 days,
     or past;
   - `audit_finding`: a nonconformity of a concluded audit with no corrective action. `item_id` names
     the finding. An observation asks for nothing.
-- [ ] The same items show in "Ahora" and in the monthly report, which also counts the audits
+- [x] The same items show in "Ahora" and in the monthly report, which also counts the audits
   concluded in the month. API keys and the MCP server read them through `list_due`.
-- [ ] The daily digest and the weekly summary count planned dates.
-- [ ] The auditor dossier of a framework lists the audits concluded in the last year and those
-  planned, when they cover that framework or name none, and counts what is pending.
+- [x] The daily digest and the weekly summary count planned dates.
+- [x] The auditor dossier of a framework lists the audits concluded in the last year and those
+  planned, when they cover that framework or name none, and counts what is pending. An
+  older one with an unanswered nonconformity stays listed, and the counts cover the same audits.
 
 **Everywhere**
-- [ ] Every table has RLS on `organization_id`; another organization's audit is 404.
-- [ ] Audit events: `internal_audit.created`, `internal_audit.updated`,
+- [x] Every table has RLS on `organization_id`; another organization's audit is 404.
+- [x] Audit events: `internal_audit.created`, `internal_audit.updated`,
   `internal_audit.finding_recorded`, `internal_audit.finding_withdrawn`,
   `internal_audit.finding_actioned` and `internal_audit.concluded`. They carry no title, name or
   free text.
-- [ ] The page follows the records-page pattern (DESIGN.md), and "Registros" has an audits row.
-- [ ] Every text in Spanish and English.
+- [x] The page follows the records-page pattern (DESIGN.md), and "Registros" has an audits row.
+- [x] Every text in Spanish and English.
 
 ## Out of scope
 

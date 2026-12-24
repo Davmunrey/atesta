@@ -64,7 +64,7 @@ function Conclusion({ report: r }: { report: NonNullable<Audit["report"]> }) {
   const t = useTranslations("routines.audits");
   const day = useDay();
   return <Panel title={t("conclusion")}>
-    <p className="mb-4 wrap-anywhere">{r.conclusion}</p>
+    <p className="mb-4 wrap-anywhere typed-lines">{r.conclusion}</p>
     <Facts facts={[[t("finishedOn"), day(r.finished_on)], [t("auditor"), r.auditor], [t("independence"), r.independence],
       [t("report"), r.report_url ? <a href={r.report_url} className="text-link underline" rel="noopener noreferrer" target="_blank">{t("openReport")}</a> : null]]} />
   </Panel>;
@@ -76,11 +76,11 @@ function Plan({ audit: a, orgId, canEdit }: { audit: Audit; orgId: string; canEd
   const nameOf = useFrameworkName(orgId);
   const format = useFormatter();
   const change = useChangeAudit(orgId, a.id);
-  const [editing, setEditing] = useState(false);
-  return <Panel title={t("plan")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t("edit")}</button> : null}>
+  const [editing, setEditing] = useState<string | null>(null); // the version the form was opened on
+  return <Panel title={t("plan")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(a.version_id)}>{t("edit")}</button> : null}>
     {editing ? <AuditForm orgId={orgId} audit={a} pending={change.isPending} error={change.error} submitLabel={t("save")}
-      onSubmit={(body) => change.mutate(body, { onSuccess: () => setEditing(false) })}
-      cancel={<button type="button" className="dashboard-button" onClick={() => { change.reset(); setEditing(false); }}>{t("cancel")}</button>} />
+      onSubmit={(body) => change.mutate({ ...body, version_id: editing }, { onSuccess: () => setEditing(null) })}
+      cancel={<button type="button" className="dashboard-button" onClick={() => { change.reset(); setEditing(null); }}>{t("cancel")}</button>} />
       : <Facts facts={[[t("plannedOn"), day(a.planned_on)], [t("criteria"), a.criteria], [t("plannedAuditor"), a.auditor],
         [t("frameworks"), a.frameworks.length ? format.list(a.frameworks.map(nameOf), { type: "conjunction" }) : t("noFrameworks")],
         ...(a.cancelled_reason ? [[t("cancelledReason"), a.cancelled_reason] as const] : [])]} />}
@@ -101,11 +101,11 @@ function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: A
     <div className="policy-row">
       <div className="min-w-0 wrap-anywhere">
         <span>{f.title}</span>
-        <p className="text-sm text-muted">{f.detail}</p>
+        <p className="text-sm text-muted typed-lines">{f.detail}</p>
         {x ? <p className="text-sm">{t.rich("actionIn", { framework: nameOf(x.framework_key), link: (text) => <Link className="text-link underline" href={`${orgFramework(orgId, x.framework_key)}#corrective-actions`}>{text}</Link> })}{" "}
           <Badge state={late ? "actionOverdue" : x.status === "open" ? "actionOpen" : x.status === "done" ? "actionDone" : "actionDropped"}>{c(`status.${late ? "overdue" : x.status}`)}</Badge></p> : null}
       </div>
-      {f.withdrawn_at ? <Badge state="findingWithdrawn">{t("withdrawn", { date: day(f.withdrawn_at.slice(0, 10)) })}</Badge>
+      {f.withdrawn_at ? <Badge state="findingWithdrawn">{t("withdrawn", { date: day(isoToday(new Date(f.withdrawn_at))) })}</Badge>
         : <Badge state={KIND_STATE[f.kind]}>{t(`kinds.${f.kind}`)}</Badge>}
       {free && doing === null && (canAct || canWithdraw) ? <span className="form-actions">
         {canAct ? <button type="button" className="dashboard-button" onClick={() => setDoing("action")}>{t("openAction")}{" "}<span className="sr-only">{t("which", { title: f.title })}</span></button> : null}

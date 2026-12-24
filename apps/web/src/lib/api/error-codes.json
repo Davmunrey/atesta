@@ -16,6 +16,7 @@
   "compliance.action_not_yours",
   "compliance.action_open",
   "compliance.audit_cancelled",
+  "compliance.audit_changed",
   "compliance.audit_concluded",
   "compliance.audit_finding_has_action",
   "compliance.audit_finding_not_found",

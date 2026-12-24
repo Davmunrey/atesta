@@ -59,6 +59,10 @@ class Audits:
         assert response.status_code in (200, 201), response.text
         return response.json()
 
+    def change(self, sub: str, one: str, body: dict[str, Any]) -> Any:
+        now = self.ok(sub, one, method="GET")["version_id"]
+        return self.ok(sub, one, {**body, "version_id": now}, "PUT")
+
     def refused(
         self, sub: str, path: str = "", body: object = None, method: str = "POST"
     ) -> tuple[int, str]:
@@ -73,12 +77,24 @@ def test_every_change_of_the_plan_is_kept(client: TestClient, superuser: Engine,
     assert made["frameworks"] == [pack]
     one = f"/{made['id']}"
     moved = {**PLAN, "frameworks": [pack], "planned_on": day(40), "auditor": " Marta   Ejemplo "}
-    changed = api.ok(me, one, moved, "PUT")
+    changed = api.change(me, one, moved)
     assert (changed["planned_on"], changed["auditor"]) == (day(40), "Marta Ejemplo")
     assert [v["planned_on"] for v in changed["versions"]] == [day(40), day(10)]
-    assert len(api.ok(me, one, moved, "PUT")["versions"]) == 2
+    assert len(api.change(me, one, moved)["versions"]) == 2
     assert events(superuser, org, "internal_audit.created") == 1
     assert events(superuser, org, "internal_audit.updated") == 1
+
+
+def test_a_change_never_undoes_another(client: TestClient, superuser: Engine) -> None:
+    org, subs = org_with(client, superuser)
+    api, me = Audits(client, org), subs["owner"]
+    made = api.ok(me, "", {**PLAN, "scope": "Altas  y bajas \n\n\n\n Permisos"})
+    assert made["scope"] == "Altas y bajas\n\nPermisos"
+    one = f"/{made['id']}"
+    api.change(me, one, {**PLAN, "planned_on": day(40)})
+    late = {**PLAN, "title": "Otro", "version_id": made["version_id"]}
+    assert api.refused(me, one, late, "PUT") == (409, "compliance.audit_changed")
+    assert api.ok(me, one, method="GET")["planned_on"] == day(40)
 
 
 def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
@@ -96,14 +112,15 @@ def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
         (f"/findings/{found['id']}/action", {"framework_key": "x"}),
     ):
         assert api.send(ana, one + path, body).status_code == 403
-    assert api.send(ana, one, PLAN, "PUT").status_code == 403
+    change = {**PLAN, "version_id": api.ok(me, one, method="GET")["version_id"]}
+    assert api.send(ana, one, change, "PUT").status_code == 403
     assert api.ok(auditor, one, method="GET")["major"] == 1
     # The other organization's own context never reaches this audit.
     theirs, own = Audits(client, other), other_subs["owner"]
     assert theirs.ok(own, method="GET") == []
     gone = (404, "compliance.audit_not_found")
     assert theirs.refused(own, one, method="GET") == gone
-    assert theirs.refused(own, one, PLAN, "PUT") == gone
+    assert theirs.refused(own, one, change, "PUT") == gone
     assert theirs.refused(own, one + "/findings", FINDING) == gone
     assert theirs.refused(own, one + "/conclude", REPORT) == gone
     assert theirs.refused(own, f"{one}/findings/{found['id']}/withdraw") == gone
@@ -132,8 +149,10 @@ def test_bad_input_is_refused(
     # A framework the plan does not grant is not added, but one it lost may stay named.
     kept = f"/{api.ok(me, '', {**PLAN, 'frameworks': [pack]})['id']}"
     monkeypatch.setattr(billing, "has_framework", lambda *_a, **_k: False)
-    assert api.refused(me, one, {**PLAN, "frameworks": [pack]}, "PUT")[0] == 403
-    api.ok(me, kept, {**PLAN, "frameworks": [pack], "title": "Otro"}, "PUT")
+    now = api.ok(me, one, method="GET")["version_id"]
+    added = {**PLAN, "frameworks": [pack], "version_id": now}
+    assert api.refused(me, one, added, "PUT")[0] == 403
+    api.change(me, kept, {**PLAN, "frameworks": [pack], "title": "Otro"})
 
 
 def test_a_finding_becomes_a_corrective_action_even_after_the_conclusion(
@@ -210,7 +229,7 @@ def test_the_conclusion_leaves_evidence_and_fixes_the_audit(
     assert api.refused(me, one + "/conclude", REPORT) == fixed
     assert api.refused(me, one + "/findings", FINDING) == fixed
     assert api.refused(me, f"{one}/findings/{finding['id']}/withdraw") == fixed
-    assert api.refused(me, one, {**PLAN, "title": "Otro"}, "PUT") == fixed
+    assert api.refused(me, one, {**PLAN, "version_id": out["version_id"]}, "PUT") == fixed
     with superuser.begin() as conn:
         statements = conn.scalars(
             text("SELECT statement FROM evidence_statements WHERE organization_id = :o"),
@@ -238,12 +257,12 @@ def test_a_cancelled_audit_takes_nothing_until_it_is_resumed(
     org, subs = org_with(client, superuser)
     api, me = Audits(client, org), subs["owner"]
     one = f"/{api.ok(me, '', PLAN)['id']}"
-    api.ok(me, one, {**PLAN, "cancelled_reason": "Se une a la de marzo"}, "PUT")
+    api.change(me, one, {**PLAN, "cancelled_reason": "Se une a la de marzo"})
     stopped = (409, "compliance.audit_cancelled")
     assert api.refused(me, one + "/findings", FINDING) == stopped
     assert api.refused(me, one + "/conclude", REPORT) == stopped
     assert client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(me)).json() == []
-    api.ok(me, one, PLAN, "PUT")
+    api.change(me, one, PLAN)
     api.ok(me, one + "/findings", FINDING)
 
 
@@ -320,6 +339,23 @@ def test_the_report_and_the_dossier_show_audits(
     assert {a["title"] for a in dossier["routines"]["audits"]} == {"General", "Del marco"}
     pending = dossier["summary"]["routines"]
     assert (pending["audits_due"], pending["audit_findings_without_action"]) == (1, 1)
+
+
+def test_a_dossier_counts_only_the_audits_it_may_list(
+    client: TestClient, superuser: Engine, mapped: tuple[str, str], overview_catalog: dict[str, str]
+) -> None:
+    framework, other = mapped[0], overview_catalog["unassessed"]
+    org, subs = org_with(client, superuser)
+    api, me = Audits(client, org), subs["owner"]
+    api.ok(me, "", {**PLAN, "title": "De otro marco", "frameworks": [other]})
+    for title, frameworks in (("Otra", [other]), ("Antigua sin respuesta", [framework])):
+        one = f"/{api.ok(me, '', {**PLAN, 'title': title, 'frameworks': frameworks})['id']}"
+        api.ok(me, one + "/findings", FINDING)
+        api.ok(me, one + "/conclude", {**REPORT, "finished_on": day(-400)})
+    dossier = client.get(base(org, framework) + "/dossier", headers=auth(me)).json()
+    assert [a["title"] for a in dossier["routines"]["audits"]] == ["Antigua sin respuesta"]
+    pending = dossier["summary"]["routines"]
+    assert (pending["audits_due"], pending["audit_findings_without_action"]) == (0, 1)
 
 
 def test_the_app_role_cannot_rewrite_history(superuser: Engine) -> None:

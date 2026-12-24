@@ -15,7 +15,7 @@ const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "prima
 const base = "/api/v1/orgs/primary/internal-audits";
 const plan = { title: "Accesos", scope: "Altas y bajas", criteria: "Política de accesos", frameworks: ["alpha"], auditor: "Marta", planned_on: "2027-01-10", cancelled_reason: "" };
 const report = { finished_on: "2026-12-20", auditor: "Marta Ejemplo", independence: "Es externa.", conclusion: "Las bajas llegan tarde.", report_url: null, recorded_at: "2026-12-20T00:00:00Z" };
-const summary = (over: Partial<AuditSummary> = {}): AuditSummary => ({ id: "a1", created_at: "2026-01-01T00:00:00Z", ...plan, report: null, major: 0, minor: 0, observations: 0, without_action: 0, ...over });
+const summary = (over: Partial<AuditSummary> = {}): AuditSummary => ({ id: "a1", version_id: "v2", created_at: "2026-01-01T00:00:00Z", ...plan, report: null, major: 0, minor: 0, observations: 0, without_action: 0, ...over });
 const finding = (over: Partial<AuditFinding> = {}): AuditFinding => ({ id: "f1", kind: "major", title: "Cuentas sin baja", detail: "Tres cuentas activas.", recorded_at: "2026-12-01T00:00:00Z", withdrawn_at: null, action: null, ...over });
 const detail = (over: Partial<Audit> = {}): Audit => ({
   ...summary({ major: 1, without_action: 1 }), findings: [finding()],
@@ -60,7 +60,7 @@ it("keeps a framework the plan no longer grants when the plan changes", async ()
   await screen.findByLabelText("Marco Alfa");
   fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
   await waitFor(() => expect(requests.some((r) => r.method === "PUT")).toBe(true));
-  expect((await requests.find((r) => r.method === "PUT")!.json()).frameworks).toEqual(["gone", "alpha"]);
+  expect(await requests.find((r) => r.method === "PUT")!.json()).toMatchObject({ frameworks: ["gone", "alpha"], version_id: "v2" });
 });
 
 it("shows an auditor a concluded audit, with nothing to press", async () => {

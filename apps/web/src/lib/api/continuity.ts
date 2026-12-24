@@ -8,6 +8,7 @@ export type ContinuitySummary = Schemas["ContinuitySummary"];
 export type Continuity = Schemas["ContinuityOut"];
 export type ContinuityTest = Schemas["ContinuityTestOut"];
 export type ContinuityInput = Schemas["ContinuityIn"];
+export type ContinuityChangeInput = Schemas["ContinuityChangeIn"];
 export type ContinuityApprovalInput = Schemas["ContinuityApprovalIn"];
 export type ContinuityTestInput = Schemas["ContinuityTestIn"];
 
@@ -43,7 +44,7 @@ export function useCreateContinuity(orgId: string) {
 }
 
 export function useChangeContinuity(orgId: string, serviceId: string) {
-  return useContinuityMutation(orgId, (body: ContinuityInput) => unwrap(api.PUT(ONE, { params: { path: { org_id: orgId, service_id: serviceId } }, body })));
+  return useContinuityMutation(orgId, (body: ContinuityChangeInput) => unwrap(api.PUT(ONE, { params: { path: { org_id: orgId, service_id: serviceId } }, body })));
 }
 
 export function useApproveContinuity(orgId: string, serviceId: string) {

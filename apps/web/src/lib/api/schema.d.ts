@@ -824,26 +824,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Record Assignments
-         * @description Many requirements to one owner and due date, in one step (guided-work spec).
-         */
-        post: operations["record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions": {
         parameters: {
             query?: never;
@@ -2470,19 +2450,36 @@ export interface components {
             /** Owner User Id */
             owner_user_id: string | null;
         };
-        /** AssignmentsIn */
-        AssignmentsIn: {
-            /** Due On */
-            due_on?: string | null;
-            /** Owner User Id */
-            owner_user_id: string | null;
-            /** Requirement Codes */
-            requirement_codes: string[];
-        };
-        /** AssignmentsOut */
-        AssignmentsOut: {
-            /** Assigned */
-            assigned: number;
+        /** AuditChangeIn */
+        AuditChangeIn: {
+            /**
+             * Auditor
+             * @default
+             */
+            auditor: string;
+            /**
+             * Cancelled Reason
+             * @default
+             */
+            cancelled_reason: string;
+            /** Criteria */
+            criteria: string;
+            /** Frameworks */
+            frameworks?: string[];
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Scope */
+            scope: string;
+            /** Title */
+            title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
         };
         /**
          * AuditFindingAction
@@ -2948,6 +2945,40 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** ContinuityChangeIn */
+        ContinuityChangeIn: {
+            /**
+             * Depends On
+             * @default
+             */
+            depends_on: string;
+            /** Ended On */
+            ended_on?: string | null;
+            impact_1d: components["schemas"]["ContinuityImpact"];
+            impact_1w: components["schemas"]["ContinuityImpact"];
+            impact_3d: components["schemas"]["ContinuityImpact"];
+            impact_4h: components["schemas"]["ContinuityImpact"];
+            /** Leader */
+            leader: string;
+            /** Name */
+            name: string;
+            /** Plan */
+            plan: string;
+            /** Plan Url */
+            plan_url?: string | null;
+            /** Purpose */
+            purpose: string;
+            review_months: components["schemas"]["Months"];
+            rpo_minutes: components["schemas"]["Minutes"];
+            rto_minutes: components["schemas"]["Minutes"];
+            test_months: components["schemas"]["Months"];
+            tolerated_minutes: components["schemas"]["Minutes"];
             /**
              * Version Id
              * Format: uuid
@@ -4236,6 +4267,11 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
             /** Versions */
             versions: components["schemas"]["AuditVersionOut"][];
             /** Without Action */
@@ -4277,6 +4313,11 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
             /** Without Action */
             without_action: number;
         };
@@ -7352,7 +7393,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ContinuityIn"];
+                "application/json": components["schemas"]["ContinuityChangeIn"];
             };
         };
         responses: {
@@ -7841,42 +7882,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssessmentReviewOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    record_assignments_api_v1_orgs__org_id__frameworks__framework_key__assignments_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                framework_key: string;
-                org_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssignmentsIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AssignmentsOut"];
                 };
             };
             /** @description Validation Error */
@@ -8877,7 +8882,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuditPlanIn"];
+                "application/json": components["schemas"]["AuditChangeIn"];
             };
         };
         responses: {

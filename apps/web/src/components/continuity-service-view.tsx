@@ -36,7 +36,7 @@ export function ContinuityServiceView({ org, serviceId }: { org: Membership; ser
     <Analysis service={s} orgId={orgId} canEdit={isContributor(org.role)} />
     <Panel title={t("approval")} description={t("approvalHelp")}>
       <Approvals service={s} />
-      {open && canReviewControls(org.role) ? <Approve key={s.version_id} service={s} orgId={orgId} /> : null}
+      {open && canReviewControls(org.role) ? <Approve service={s} orgId={orgId} /> : null}
     </Panel>
     <Panel title={t("tests")} description={t("testsHelp")}>
       {s.next_test_on && open ? <p className="mb-4">{t("nextTest", { date: day(s.next_test_on) })}</p> : null}
@@ -51,7 +51,7 @@ function Analysis({ service: s, orgId, canEdit }: { service: Continuity; orgId: 
   const t = useTranslations("routines.continuity");
   const span = useSpan();
   const change = useChangeContinuity(orgId, s.id);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null); // the version the form was opened on
   const facts: readonly (readonly [string, ReactNode, "wide"?])[] = [
     ...IMPACT_TIMES.map((k) => [t(`impactAfter.${k}`), t(`impacts.${s[k]}`)] as const),
     [t("tolerated"), span(s.tolerated_minutes)], [t("rto"), span(s.rto_minutes)], [t("rpo"), span(s.rpo_minutes)],
@@ -59,10 +59,10 @@ function Analysis({ service: s, orgId, canEdit }: { service: Continuity; orgId: 
     [t("periods"), t("periodsValue", { review: s.review_months, test: s.test_months })],
     [t("dependsOn"), s.depends_on, "wide"], [t("plan"), s.plan, "wide"],
   ];
-  return <Panel title={t("analysis")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t("edit")}</button> : null}>
+  return <Panel title={t("analysis")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(s.version_id)}>{t("edit")}</button> : null}>
     {editing ? <ContinuityForm service={s} pending={change.isPending} error={change.error} submitLabel={t("save")}
-      onSubmit={(body) => change.mutate(body, { onSuccess: () => setEditing(false) })}
-      cancel={<button type="button" className="dashboard-button" onClick={() => { change.reset(); setEditing(false); }}>{t("cancel")}</button>} />
+      onSubmit={(body) => change.mutate({ ...body, version_id: editing }, { onSuccess: () => setEditing(null) })}
+      cancel={<button type="button" className="dashboard-button" onClick={() => { change.reset(); setEditing(null); }}>{t("cancel")}</button>} />
       : <dl className="dossier-facts record-facts">{facts.map(([label, value, wide]) => <div key={label} className={wide && "fact-wide"}><dt>{label}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>}
   </Panel>;
 }
@@ -102,10 +102,10 @@ function Test({ test: x }: { test: ContinuityTest }) {
   return <li><div className="policy-row">
     <div className="min-w-0 wrap-anywhere">
       <span>{t("testLine", { kind: t(`kinds.${x.kind}`), date: day(x.tested_on) })}</span>
-      <p className="text-sm text-muted">{x.scenario}</p>
+      <p className="text-sm text-muted typed-lines">{x.scenario}</p>
       <Measured label="recovery" real={x.recovery_minutes} goal={x.rto_minutes} />
       <Measured label="dataLoss" real={x.data_loss_minutes} goal={x.rpo_minutes} />
-      {x.improvements ? <p className="text-sm">{t("improvementsLine", { text: x.improvements })}</p> : null}
+      {x.improvements ? <p className="text-sm typed-lines">{t("improvementsLine", { text: x.improvements })}</p> : null}
     </div>
     <Badge state={OUTCOME_STATE[x.outcome]}>{t(`outcomes.${x.outcome}`)}</Badge>
   </div></li>;

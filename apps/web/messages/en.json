@@ -214,6 +214,7 @@
       "rating_invalid": "Choose the class and impact from the guide's values.",
       "incidents_unrated": "Some incidents of that year have no class and impact. Complete them before you download the file.",
       "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file.",
+      "audit_changed": "Someone changed the plan of this audit while you had it open, and nothing was saved. Check the new version and try again.",
       "audit_not_found": "We could not find that audit.",
       "audit_cancelled": "This audit is cancelled. Remove the reason for cancelling to continue with it.",
       "audit_concluded": "This audit is finished and can no longer change.",
@@ -221,7 +222,7 @@
       "audit_finding_withdrawn": "This finding is withdrawn.",
       "audit_finding_has_action": "This finding already has a corrective action.",
       "continuity_not_found": "We could not find that service.",
-      "continuity_changed": "Someone changed the analysis or the plan while you were reading it. Check it and approve it again.",
+      "continuity_changed": "Someone changed this service while you had it open, and nothing was saved. Check the new version and try again.",
       "continuity_ended": "This service has ended. Remove the end date to continue with it."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",

@@ -39,6 +39,8 @@ One generic model (rule 9): no table, column or code path names a framework.
     to the document. A link that carries a credential is refused (rule 2, #256);
   - how often the plan is reviewed and how often it is tested, from 1 to 36 months;
   - optionally, the date the service ended, not in the future.
+- [x] A change names the version the form was opened on: if someone changed the service meanwhile, it
+  is refused (409) and nothing is overwritten. The plan keeps the lines it was typed in.
 - [x] **History:** every change is a new version, listed with what changed. Saving without a change
   records nothing.
 - [x] **Ended services** stay in the register, raise nothing that falls due, and take no approval or
@@ -59,8 +61,8 @@ One generic model (rule 9): no table, column or code path names a framework.
   chooses (worked, worked with problems, failed); the recovery time and the data loss measured,
   required for a restore or a switch and optional for a desk exercise; and what has to improve,
   required unless it worked. Tests are append-only.
-- [x] Each test keeps the version of the service it tried. The page compares its times with the
-  objectives of that version.
+- [x] Each test keeps the version in force on its date, also when it is recorded late (the first one
+  if the service was recorded later). The page and the evidence use the objectives of that version.
 - [x] The next test is the date of the latest test plus the test period. An older test recorded late
   does not move it.
 

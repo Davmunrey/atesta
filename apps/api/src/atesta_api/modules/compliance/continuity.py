@@ -28,7 +28,7 @@ from atesta_api.modules.compliance.models import (
     ContinuityTest,
 )
 from atesta_api.modules.compliance.suppliers import MADRID
-from atesta_api.modules.compliance.text import collapse, filled, sentences
+from atesta_api.modules.compliance.text import collapse_lines, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
@@ -80,8 +80,9 @@ class ContinuityIn(BaseModel):
     test_months: Months
     ended_on: date | None = None
 
-    _required = field_validator("name", "purpose", "leader", "plan")(filled)
-    _optional = field_validator("depends_on")(collapse)
+    _required = field_validator("name", "purpose", "leader")(filled)
+    _lines = field_validator("plan")(filled_lines)
+    _optional = field_validator("depends_on")(collapse_lines)
 
     @field_validator("plan_url")
     @classmethod
@@ -106,6 +107,10 @@ class ContinuityIn(BaseModel):
         return self
 
 
+class ContinuityChangeIn(ContinuityIn):
+    version_id: uuid.UUID  # the one the form was opened on
+
+
 class ContinuityApprovalIn(BaseModel):
     version_id: uuid.UUID
     approver_name: str = Field(min_length=1, max_length=200)
@@ -124,8 +129,8 @@ class ContinuityTestIn(BaseModel):
     data_loss_minutes: Minutes | None = None
     improvements: str = Field(default="", max_length=2000)
 
-    _required = field_validator("scenario")(filled)
-    _optional = field_validator("improvements")(collapse)
+    _required = field_validator("scenario")(filled_lines)
+    _optional = field_validator("improvements")(collapse_lines)
     _past = field_validator("tested_on")(_not_future)
 
     @model_validator(mode="after")
@@ -215,6 +220,13 @@ class _Row:
     def now(self) -> ContinuityServiceVersion:
         return self.versions[0]
 
+    def in_force_on(self, day: date) -> ContinuityServiceVersion:
+        """The version that day ended with; the first one if the service was recorded later."""
+        return next(
+            (v for v in self.versions if v.recorded_at.astimezone(MADRID).date() <= day),
+            self.versions[-1],
+        )
+
     @property
     def valid_approval(self) -> ContinuityApproval | None:
         valid = {
@@ -235,7 +247,10 @@ class _Row:
 
 
 def _rows(session: Session, org: uuid.UUID, only: uuid.UUID | None = None) -> list[_Row]:
-    """Services with their history, by name."""
+    """Services with their history, by name.
+
+    Read in this order, a service recorded meanwhile is not listed yet, and no approval or test
+    names a version that is missing."""
     services = select(ContinuityService).where(ContinuityService.organization_id == org)
     versions = (
         select(ContinuityServiceVersion)
@@ -268,13 +283,14 @@ def _rows(session: Session, org: uuid.UUID, only: uuid.UUID | None = None) -> li
     changed: dict[uuid.UUID, list[ContinuityServiceVersion]] = defaultdict(list)
     approved: dict[uuid.UUID, list[ContinuityApproval]] = defaultdict(list)
     tested: dict[uuid.UUID, list[ContinuityTest]] = defaultdict(list)
-    for version in session.scalars(versions):
-        changed[version.service_id].append(version)
+    found = session.scalars(services).all()
     for approval in session.scalars(approvals):
         approved[approval.service_id].append(approval)
     for test in session.scalars(tests):
         tested[test.service_id].append(test)
-    rows = [_Row(s, changed[s.id], approved[s.id], tested[s.id]) for s in session.scalars(services)]
+    for version in session.scalars(versions):
+        changed[version.service_id].append(version)
+    rows = [_Row(s, changed[s.id], approved[s.id], tested[s.id]) for s in found]
     return sorted(rows, key=lambda r: (r.now.name.casefold(), r.service.id))
 
 
@@ -410,7 +426,7 @@ def _add_version(
             service_id=service_id,
             recorded_by=member.user_id,
             recorded_at=func.clock_timestamp(),  # after the lock, so the last change is the latest
-            **body.model_dump(),
+            **body.model_dump(include=set(_PLAN)),
         )
     )
     session.flush()
@@ -447,13 +463,15 @@ def create_continuity(
 @router.put("/{service_id}")
 def change_continuity(
     service_id: uuid.UUID,
-    body: ContinuityIn,
+    body: ContinuityChangeIn,
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> ContinuityOut:
     """The whole analysis and plan, as a new version; saving without a change records nothing."""
     org = member.organization_id
     now = _locked_row(session, org, service_id).now
+    if body.version_id != now.id:  # saving would undo what someone else changed
+        raise _error(409, "compliance.continuity_changed")
     changed = [k for k in _PLAN if getattr(now, k) != getattr(body, k)]
     if changed:
         _add_version(session, member, service_id, body)
@@ -551,12 +569,13 @@ def record_continuity_test(
     session: DbSession,
 ) -> ContinuityOut:
     org = member.organization_id
-    now = _active_row(session, org, service_id).now
+    row = _active_row(session, org, service_id)
+    tried = row.in_force_on(body.tested_on)  # a test recorded late keeps the objectives of its day
     session.add(
         ContinuityTest(
             organization_id=org,
             service_id=service_id,
-            version_id=now.id,
+            version_id=tried.id,
             recorded_by=member.user_id,
             recorded_at=func.clock_timestamp(),
             **body.model_dump(),
@@ -572,14 +591,14 @@ def record_continuity_test(
     ]
     if body.recovery_minutes is not None:
         parts.append(
-            ("recovery", {"real": _span(body.recovery_minutes), "goal": _span(now.rto_minutes)})
+            ("recovery", {"real": _span(body.recovery_minutes), "goal": _span(tried.rto_minutes)})
         )
     if body.data_loss_minutes is not None:
         parts.append(
-            ("data_loss", {"real": _span(body.data_loss_minutes), "goal": _span(now.rpo_minutes)})
+            ("data_loss", {"real": _span(body.data_loss_minutes), "goal": _span(tried.rpo_minutes)})
         )
     if body.improvements:
         parts.append(("improvements", {"text": body.improvements}))
-    _attest(session, member, now.name, "test", parts)
+    _attest(session, member, row.now.name, "test", parts)
     _record(session, member, service_id, "tested", kind=body.kind, outcome=body.outcome)
     return _out(session, org, service_id)

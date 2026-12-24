@@ -107,6 +107,23 @@ it("asks for the times measured unless it was a desk exercise, in English too", 
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ tested_on: "2026-12-24", kind: "desk", outcome: "failed", scenario: "Phone tree", improvements: "Update numbers", recovery_minutes: null, data_loss_minutes: null });
 });
 
+it("takes today's date in Spain just after midnight, when the UTC day is still yesterday", async () => {
+  vi.setSystemTime(new Date("2026-12-24T23:30:00Z"));
+  stubApi({ [`GET ${base}/s1`]: [200, detail()] });
+  renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
+  const date = await screen.findByLabelText("Fecha de la prueba") as HTMLInputElement;
+  expect([date.value, date.max]).toEqual(["2026-12-25", "2026-12-25"]);
+});
+
+it("saves against the version the form was opened on, and says so when someone else changed it", async () => {
+  const requests = stubApi({ [`GET ${base}/s1`]: [200, detail()], [`PUT ${base}/s1`]: [409, { detail: { code: "compliance.continuity_changed" } }] });
+  renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Cambiar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  expect(await screen.findByText(/Alguien ha cambiado este servicio mientras lo tenías abierto/)).toBeTruthy();
+  expect((await requests.find((r) => r.method === "PUT")!.json()).version_id).toBe("v2");
+});
+
 it("puts what a service needs in the task list, linked to it", async () => {
   const item = { id: "s1", item_id: null, due_at: null, clock: null, title: "Tienda", overdue: false, due_on: null };
   stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [{ ...item, kind: "continuity_untested" }, { ...item, kind: "continuity_review", overdue: true, due_on: "2026-12-01" }]] });

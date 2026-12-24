@@ -178,7 +178,7 @@ function Routines({ d }: { d: Dossier }) {
       <strong>{x.title}</strong> ({x.scope}): {x.report ? <>{t("auditConcluded", { date: day(x.report.finished_on), auditor: x.report.auditor })} · {t("auditIndependence", { text: x.report.independence })}
         {" · "}{a("findingCounts", { major: x.major, minor: x.minor, observations: x.observations })}
         {x.without_action > 0 ? <> · {a("withoutAction", { count: x.without_action })}</> : null}
-        <span className="block">{x.report.conclusion}</span></> : a("plannedFor", { date: day(x.planned_on) })}</li>)}</ul>}
+        <span className="block typed-lines">{x.report.conclusion}</span></> : a("plannedFor", { date: day(x.planned_on) })}</li>)}</ul>}
     <h3>{t("continuity")}</h3>
     {continuity.length === 0 ? <p className="text-muted">{t("noContinuity")}</p> : <ul className="dossier-list">{continuity.map((x) => <li key={x.id}>
       <strong>{x.name}</strong> ({x.purpose}): {c("objectives", { rto: span(x.rto_minutes), rpo: span(x.rpo_minutes) })} · {x.approval

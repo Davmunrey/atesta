@@ -214,6 +214,7 @@
       "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
       "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
+      "audit_changed": "Alguien ha cambiado el plan de esta auditoría mientras lo tenías abierto, y no se ha guardado nada. Revisa la versión nueva y vuelve a intentarlo.",
       "audit_not_found": "No encontramos esa auditoría.",
       "audit_cancelled": "Esta auditoría está cancelada. Quita el motivo de la cancelación para seguir con ella.",
       "audit_concluded": "Esta auditoría ya está terminada y no admite cambios.",
@@ -221,7 +222,7 @@
       "audit_finding_withdrawn": "Este hallazgo está retirado.",
       "audit_finding_has_action": "Este hallazgo ya tiene una acción correctora.",
       "continuity_not_found": "No encontramos ese servicio.",
-      "continuity_changed": "Alguien ha cambiado el análisis o el plan mientras lo leías. Revísalo y apruébalo de nuevo.",
+      "continuity_changed": "Alguien ha cambiado este servicio mientras lo tenías abierto, y no se ha guardado nada. Revisa la versión nueva y vuelve a intentarlo.",
       "continuity_ended": "Este servicio está de baja. Quita la fecha de baja para seguir con él."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
