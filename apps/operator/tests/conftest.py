@@ -48,7 +48,7 @@ class Issuer:
 
     def __init__(self, issuer: str, client_id: str, kid: str) -> None:
         self.issuer, self.client_id, self.kid = issuer, client_id, kid
-        self._key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+        self._key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
         public = jwt.algorithms.RSAAlgorithm.to_jwk(self._key.public_key(), as_dict=True)
         self.jwks = {"keys": [{**public, "kid": kid, "alg": "RS256", "use": "sig"}]}
 

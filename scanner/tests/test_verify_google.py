@@ -34,7 +34,7 @@ SCAN_UID, VERIFIER_UID = "333333333333333333333", "444444444444444444444"  # IAM
 GRANTED_AT = datetime(2026, 11, 20, 9, 0, tzinfo=UTC)
 LICENSING = "https://www.googleapis.com/auth/apps.licensing"
 PEM = (
-    rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    rsa.generate_private_key(public_exponent=65537, key_size=3072)
     .private_bytes(
         serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,
