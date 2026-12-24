@@ -4,9 +4,11 @@ transaction or neither. Real Postgres as atesta_operator.
 """
 
 import uuid
+from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from atesta_api.modules.billing.api import Plan, entitlements
 from atesta_operator import trail
 from fastapi.testclient import TestClient
@@ -59,6 +61,33 @@ def test_the_plan_editor_lists_plans_and_add_ons(
     assert [p["plan"] for p in body["plans"]] == ["starter", "pro", "business"]
     assert body["plans"][0]["connector_limit"] == 1 and body["plans"][2]["connector_limit"] is None
     assert "trust_center" in body["addons"]
+
+
+def test_the_plan_editor_lists_the_frameworks_plans_yaml_grants(
+    client: TestClient, billing_staff: dict[str, str]
+) -> None:
+    catalog = Path(__file__).resolve().parents[3] / "catalog"
+    granted = yaml.safe_load((catalog / "plans.yaml").read_text())
+    packs = {
+        pack["id"]: pack["name"]
+        for path in (catalog / "frameworks").glob("*/pack.yaml")
+        if path.parent.name != "_template"
+        for pack in [yaml.safe_load(path.read_text())]
+    }
+
+    def told(frameworks: list[dict[str, Any]]) -> dict[str, tuple[str, list[str] | None]]:
+        return {f["key"]: (f["name"], f["levels"]) for f in frameworks}
+
+    def expected(grants: Any) -> dict[str, tuple[str, list[str] | None]]:
+        if grants == "all":
+            return {key: (name, None) for key, name in packs.items()}
+        return {k: (packs[k], None if v == "all" else sorted(v)) for k, v in grants.items()}
+
+    body = client.get("/api/v1/plans", headers=billing_staff).json()
+    for plan in body["plans"]:
+        assert told(plan["frameworks"]) == expected(granted["plans"][plan["plan"]]), plan["plan"]
+    addons = {a["addon"]: told(a["frameworks"]) for a in body["framework_addons"]}
+    assert addons == {name: expected(grants) for name, grants in granted["addons"].items()}
 
 
 def test_setting_a_plan_upserts_and_writes_both_trails(
