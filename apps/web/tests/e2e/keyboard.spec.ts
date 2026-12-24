@@ -93,6 +93,11 @@ test("a saved measure that leaves the list, a link to one and a new page all kee
   await page.waitForURL(/\/app\/frameworks/);
   await expect(page.getByRole("main")).toBeFocused();
   await expect(page).toHaveTitle("Marcos · Atesta");
+  // A heading with two spaces together: the browser reads its title back with one, and the page must not hang on it.
+  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Marcos  y  más"; });
+  await expect(page).toHaveTitle("Marcos y más · Atesta");
+  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Marcos"; });
+  await expect(page).toHaveTitle("Marcos · Atesta");
   // What a screen reader says on arrival.
   expect(await page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Marcos · Atesta");
 });

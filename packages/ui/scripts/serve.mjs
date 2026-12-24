@@ -25,7 +25,9 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", "
 function securityHeaders(path) {
   return {
     "content-security-policy": policy,
-    "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+    // Over TLS it asks for nothing (max-age=0): a host's HSTS covers all its ports, and Safari would
+    // then open the fake identity provider on localhost:9000 over HTTPS, which it does not speak.
+    "strict-transport-security": TLS ? "max-age=0" : "max-age=63072000; includeSubDomains; preload",
     "x-content-type-options": "nosniff",
     "referrer-policy": NO_REFERRER.some((p) => path.startsWith(p)) ? "no-referrer" : "same-origin",
   };

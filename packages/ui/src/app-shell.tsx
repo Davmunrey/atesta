@@ -61,7 +61,8 @@ export function AppShell({ home, label, nav, navLabel, current, topbar, end, not
   useEffect(() => {
     const write = () => {
       const heading = main.current?.querySelector("h1")?.textContent || section;
-      const title = heading ? `${heading} · ${name}` : name;
+      // Spaces as document.title reads them back: with two together it would never match, and this would not end.
+      const title = (heading ? `${heading} · ${name}` : name).replace(/\s+/g, " ").trim();
       if (document.title !== title) document.title = title;
     };
     write();
