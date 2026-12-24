@@ -448,27 +448,48 @@ def _add_version(
     session.flush()
 
 
-@router.post("", status_code=201)
-def create_supplier(
-    body: SupplierIn,
-    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
-    session: DbSession,
-) -> SupplierOut:
-    org = member.organization_id
-    supplier = Supplier(organization_id=org, created_by=member.user_id)
+def record_new(session: Session, member: Member, body: SupplierIn) -> uuid.UUID:
+    """A supplier with its first version and its audit event; the import uses it too."""
+    supplier = Supplier(organization_id=member.organization_id, created_by=member.user_id)
     session.add(supplier)
     session.flush()
     _add_version(session, member, supplier.id, body)
     record(
         session,
-        organization_id=org,
+        organization_id=member.organization_id,
         action="supplier.created",
         target_type="supplier",
         target_id=str(supplier.id),
         actor_user_id=member.user_id,
         metadata={"criticality": body.criticality},
     )
-    return _out(session, org, supplier.id)
+    return supplier.id
+
+
+def record_change(session: Session, member: Member, row: _Row, body: SupplierIn) -> None:
+    """A new version and its audit event; nothing when the profile is the same."""
+    changed = [k for k in _PROFILE if getattr(row.profile, k) != getattr(body, k)]
+    if not changed:
+        return
+    _add_version(session, member, row.supplier.id, body)
+    record(
+        session,
+        organization_id=member.organization_id,
+        action="supplier.updated",
+        target_type="supplier",
+        target_id=str(row.supplier.id),
+        actor_user_id=member.user_id,
+        metadata={"fields": " ".join(changed)},
+    )
+
+
+@router.post("", status_code=201)
+def create_supplier(
+    body: SupplierIn,
+    member: Annotated[Member, Depends(require_role(Role.MEMBER))],
+    session: DbSession,
+) -> SupplierOut:
+    return _out(session, member.organization_id, record_new(session, member, body))
 
 
 @router.put("/{supplier_id}")
@@ -480,19 +501,7 @@ def update_supplier(
 ) -> SupplierOut:
     """The whole profile, as a new version; saving without a change records nothing."""
     org = member.organization_id
-    current = _row(session, org, supplier_id).profile
-    changed = [k for k in _PROFILE if getattr(current, k) != getattr(body, k)]
-    if changed:
-        _add_version(session, member, supplier_id, body)
-        record(
-            session,
-            organization_id=org,
-            action="supplier.updated",
-            target_type="supplier",
-            target_id=str(supplier_id),
-            actor_user_id=member.user_id,
-            metadata={"fields": " ".join(changed)},
-        )
+    record_change(session, member, _row(session, org, supplier_id), body)
     return _out(session, org, supplier_id)
 
 
