@@ -3,11 +3,12 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Policy, sha256Of, useApprovePolicy, useCreatePolicy, usePolicies } from "@/lib/api/routines";
-import { type Membership, orgHome } from "@/lib/org";
+import { type Membership, orgHome, orgReadDocument } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ReadDocumentLink } from "./document-reader";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** Policies (recorded-routines spec): where each lives, its approved version and when it is due. */
@@ -17,7 +18,8 @@ export function PoliciesView({ org }: { org: Membership }) {
   const admin = canReviewControls(org.role);
   const states = useRecordStates();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+      actions={admin ? <ReadDocumentLink href={orgReadDocument(org.organization_id, { policy: true })}>{t("readDocument")}</ReadDocumentLink> : null} />
     {list.data?.length ? <RecordSummary state={states.policies(list.data)} /> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
