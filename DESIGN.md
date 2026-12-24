@@ -120,12 +120,12 @@ components:
 
 > **Console redesign, 2026-12-24 (#570, `docs/specs/console-redesign.md`; direction approved by the
 > owner):** the signed-in apps leave the paper. Where this section and an older one below differ, this one wins.
-> - **Palette:** white panels on a cool grey page, neutral greys, ink top bar, light and dark. The paper palette
->   (`.public-surface` in tokens.css) belongs to the public pages, which do not change.
+> - **Palette:** white panels on a cool grey page, neutral greys, ink top bar, light and dark. The public pages
+>   (`.public-surface` in tokens.css) took the same neutrals the same day, always light (#588): see "Brand system".
 > - **Type:** Plex Sans throughout. Page titles are 1.625rem, weight 600, with no highlighter tab. Newsreader stays in
->   the wordmark and on public pages.
-> - **Primary action:** `primary` on `primary-fg`: ink in light mode, the highlighter in dark mode and on public
->   pages. At most one per region.
+>   the wordmark and, on public pages, in the law's own words.
+> - **Primary action:** `primary` on `primary-fg`: ink in light mode, the highlighter in dark mode. Public pages
+>   use ink on light ground and the CTA yellow on ink. At most one per region.
 > - **Highlighter:** it marks the current place in the navigation, the pressed filter and the home's key figure. It is
 >   not a button colour in light mode and not a sign of "done": done is the success pair.
 > - **Badges:** a tinted pill, icon plus text. Each state colour keeps 4.5:1 on its own tint (`*-soft`).
@@ -147,7 +147,7 @@ components:
 > breadcrumbs and page headers, content in panels, a KPI strip and status badges. Panels replace the
 > earlier "ruled ledger, no cards" rule *inside the app only*; panels never nest, rows inside them stay
 > ruled. Colours and type are unchanged; new tokens: `page`, `panel`, `border-subtle` and `topbar-*`
-> (tokens.css). The public pages keep the paper-and-ink composition below. Spec: `docs/specs/console-shell.md`.
+> (tokens.css). The public pages take the same neutral palette since 2026-12-24 (#588, landing-legal A6): see "Brand system". Spec: `docs/specs/console-shell.md`.
 
 ## Overview
 
@@ -288,15 +288,17 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 
 **Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
 
-**Landing (landing-legal A4, #393).** The public landing is light only, on the public content column (73.5rem plus 1.25rem gutters, which the header and footer share). It tells the story once:
-- **Hero:** the ENS headline in the display face up to 5rem (it never moves, because it is the LCP; only its highlighter stroke draws), one line and the request. Below it, one ENS measure in a product frame, as the measure sheet.
-- **Then:** the problem; "Cómo funciona" on ink (assess, records, incidents, dossier, then connect tagged "Próximamente", with no frame); the other frameworks as one mapping table; the consultancy line; the closing ink band, with a hairline seam above the ink footer.
-- **Sample data:** one "Datos de ejemplo" per section, never one per frame. The official text is not sample data.
-- **Motion:** CSS only. The frame rises once, then the clause is highlighted; everything rests by about 2 s. No shadows, no stock imagery, no eyebrow labels, no tabs, no marquee.
+**Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
+- **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
+- **Code:** the geometry is pure (`components/landing/story-layout.ts`); the engine (`use-story.ts`) follows the page's own scroll and writes only transform and opacity.
+- **Still version:** without motion, scripting or 30rem of height, each scene shows its own static figure. The stage is hidden from assistive technology.
+- **Then:** the audit cycle, the mapping table, the questions, and the close on the CTA yellow, the one place the page is all colour.
+- **Sample data:** one "Datos de ejemplo" per product view group. Official text is not sample data.
+- **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
 
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 
-- *Sample* (no `row`): an open, static `article` for public pages (the landing's hero, `/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/landing.ts`), its last paragraph highlighted.
+- *Sample* (no `row`): an open, static `article` for public pages (`/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/landing.ts`), its last paragraph highlighted.
 - *Console* (`row`): the register's disclosure row (`details.requirement-row`, `id="req-<code>"`, opened by a `#req-<code>` link). The record holds the inline self-assessment form (owner and due date, an agent's proposal, the form or the recorded fields); the law holds the official selection table, the applicability and the full official text behind a disclosure. The configurations, with the evidence panel and the manual review, sit below both columns as one disclosure; recorded results (meaning and next step) sit with them when the register leads.
 
 Its parts are shared too, so no other component draws them: the state badge (`AssessmentState`), "Tu autoevaluación" with the proposal from the official tables (`AssessmentIntro`), the recorded fields (`AssessmentFields`, also used by an agent's proposal) and the official text (`OfficialText`). The expected evidence (`expected-evidence.tsx`) has three variants: a disclosure in the console, open in the sample, and print in the dossier.
@@ -327,39 +329,39 @@ face.
 
 **Signature motif: the highlighter stroke.** One motif, used in four places only:
 - the key phrase of the hero headline, as a band behind the lower half of the letters;
-- the clause of the hero's measure sheet that the section is about (A4), and the overview's lead figure (measures assessed);
+- the highlighted clause of the official text in a measure sheet;
 - the 3rem × 4px tab on every section divider;
 - the 3rem × 3px tab under the ink bar of every product frame.
 
 It never marks state; status keeps its icon and label. On load it draws once, left to right; reduced
 motion shows it drawn.
 
-**Ink band.** One full-bleed ink section per page ("Cómo funciona" on the landing), besides the closing band: paper text, yellow step numbers (`--color-cta`), muted text in `--color-on-ink-muted`, focus rings in the CTA yellow. The closing band ends on a hairline in `--color-on-ink-muted`, so it never merges with the ink footer. The assistant launcher keeps a 2px paper keyline, so it stays visible on ink.
+**Ink band.** The landing opens on ink. On other public pages ink is the closing band, which ends on a hairline in `--color-on-ink-muted` so it never merges with the ink footer. Muted text on ink uses `--color-on-ink-muted`, focus rings the CTA yellow. The assistant launcher keeps a 2px keyline, so it stays visible on ink.
 
-**Type scale (public pages).**
+**Two voices (public pages, A6).** Atesta speaks in the sans (`--font-display` is IBM Plex Sans on `.public-surface`). The law's own words are set in Newsreader (`--font-law`), so a quotation is recognisable before it is read. Never set Atesta's copy in the serif; the wordmark is the one exception.
 
 | Role | Face | Size |
 |---|---|---|
-| Hero headline | Newsreader 500 | up to 5rem, tracking -0.04em, at most 16ch |
-| Section titles | Newsreader 500 | up to 4.5rem, at most 16ch |
-| Statements | Newsreader 400 | up to 1.75rem, at most 44ch |
-| Text and UI | IBM Plex Sans | 1rem, 1.25rem for step titles |
-| Codes and step numbers | IBM Plex Mono | 0.875rem |
+| Hero headline | IBM Plex Sans 600 | up to 4.5rem, tracking -0.035em, about 14ch |
+| Section titles | IBM Plex Sans 600 | up to 3.25rem, at most 16ch |
+| The law's words | Newsreader 400 | up to 2.375rem |
+| Text and UI | IBM Plex Sans | 1rem |
+| Measure codes | IBM Plex Mono | 0.8125rem and up |
 
-The floor stays 13px.
+The floor stays 13px at rest; tiles scaled by the story are decoration.
 
-**Colour roles.**
+**Colour roles (public pages).** The console's neutral palette, light whatever the OS theme.
 
 | Role | Token | Value |
 |---|---|---|
-| Paper, the ground | `--color-bg` | #f4f1ea |
-| Panels and frames | `--color-panel` | #faf8f3 |
-| Ink, text and the closing band | `--color-fg` / `--color-ink` | #141414 |
-| Muted text | `--color-muted` | #55514a |
-| Highlighter, motif and primary buttons | `--color-accent` | #ffe58a |
-| Yellow on ink, the closing CTA | `--color-cta` | #ffd23f |
-| Stamp blue, links and focus | `--color-link` | #23389a |
-| Muted text on ink | `--color-on-ink-muted` | #c0baae |
+| Ground | `--color-bg` | #f6f7f9 |
+| Panels and frames | `--color-panel` | #ffffff |
+| Ink, text, the primary button and ink bands | `--color-fg` / `--color-ink` | #15171c |
+| Muted text | `--color-muted` | #555b66 |
+| Highlighter, the motif | `--color-accent` | #ffe58a |
+| Yellow, the request on ink and the landing's close | `--color-cta` | #ffd23f |
+| Links and focus | `--color-link` | #2347c5 |
+| Muted text on ink | `--color-on-ink-muted` | #b6bac3 |
 
 Every pair is checked by `tests/unit/contrast.test.ts`.
 
@@ -368,27 +370,23 @@ Every pair is checked by `tests/unit/contrast.test.ts`.
 - **Page titles:** the highlighter tab under every page title.
 - **Key figure:** one per page, the home's measures assessed (on the lead framework's line). In light mode it gets the band behind ink. In dark mode it is set in the accent yellow with no band, because light text on yellow fails contrast. In print it is plain.
 
-**Scrollytelling (#356, landing-legal amendment A2).** On wide screens with motion allowed:
-- **Pinned steps:** "Cómo funciona" pins one product frame beside the steps. The frame shows the stage of the step in view (IntersectionObserver, no scroll-jacking); the active step's rule turns yellow. No counter and no progress bar (A4). Stages crossfade. Inactive step titles dim by colour, never by opacity, so contrast holds.
-- **Reveals:** headlines reveal with CSS view timelines, using only clip-path and transform. Without view timelines, the page rests complete.
-- **Count-up:** the overview's figures count up once; the document holds the final numbers. KPI suffixes ("de 73") are small through `.lv-of`, never by shrinking the figure.
-- **Phones and reduced motion:** a static page, one step per row, each with its own frame (beside it from 64rem). On public pages body text never breaks inside a word (`overflow-wrap: break-word`; the console keeps `anywhere` so long names can shrink their cell), and paragraphs use `text-wrap: pretty`.
-- **Free corner:** the bottom-right corner stays free for the assistant launcher. On phones it is the seal alone, and on the landing it stays faded (still focusable, shown on focus) until the hero has scrolled away, where scroll timelines and motion are available.
-- **Removed in A4:** the hero tabs, "Un año de ENS", the frameworks marquee and ring diagram, the stage counter.
+**Public pages, shared craft.**
+- **Wrapping:** body text never breaks inside a word (`overflow-wrap: break-word`; the console keeps `anywhere` so long names can shrink their cell), and paragraphs use `text-wrap: pretty`.
+- **Free corner:** the bottom-right corner stays free for the assistant launcher. On phones it is the seal alone, and on the landing it stays faded (still focusable, shown on focus) until the story has scrolled away, where scroll timelines and motion are available.
 
 **Product frames.** Every product view on public pages sits in a frame: an ink bar carrying the mark,
 the context and a "Datos de ejemplo" label while the fixture is illustrative.
 
 ## Public site (#371, landing-legal amendment A3, accepted 2026-11-23)
 
-The product is the proof. Every public page shows Atesta at work in paper, ink and the
+The product is the proof. Every public page shows Atesta at work in neutral grounds, ink and the
 highlighter, with one motion language. Honest facts replace logos and testimonials.
 
 **Chrome**
 - **Header:** the lockup, then the menus. Producto and Docs open panels of links with a one-line
   description each; ENS, Seguridad and Consultoras are plain links once their pages exist. Then
   the language switcher, Entrar and Solicitar acceso.
-  - It is sticky on paper with a hairline. It hides on scroll down and returns on scroll up,
+  - It is sticky on the page ground with a hairline. It hides on scroll down and returns on scroll up,
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
 - **Footer:** an ink band with the lockup, "Preparación de auditorías. No certifica
