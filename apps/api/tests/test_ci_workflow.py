@@ -485,7 +485,11 @@ def test_every_web_app_is_checked_built_and_tested_in_ci() -> None:
         for command in ("typecheck", "lint", "test --coverage", "build", "check-licenses"):
             assert f"pnpm {command}" in web, (app, command)
         assert "pnpm build" in runs("e2e", app), app
-        assert "pnpm exec playwright test --trace off" in runs("e2e", app), app
+    # The portal is a staff tool in Chromium; customers use any browser (#617).
+    playwright = "pnpm exec playwright test --trace off"
+    assert f"{playwright} --project=chromium" in runs("e2e", "apps/web")
+    assert f"{playwright} --project=webkit --project=firefox" in runs("web", "apps/web")
+    assert playwright in runs("e2e", "apps/operator-web")
     assert "node scripts/check-bundles.ts ../web/out out" in runs("web", "apps/operator-web")
 
 

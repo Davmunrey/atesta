@@ -1,9 +1,10 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 /**
  * e2e against the real API and Postgres with the fake Cognito (web-shell spec). The static
  * export is served by @atesta/ui/scripts/serve.mjs, which adds the headers CloudFront adds.
- * Needs: `pnpm build` first and ATESTA_E2E_ADMIN_URL (a Postgres superuser URL).
+ * Needs: `pnpm build` first and ATESTA_E2E_ADMIN_URL (a Postgres superuser URL). HTTPS, as in
+ * production: Safari's engine stores no Secure cookie from plain HTTP, so nobody could sign in.
  */
 const admin = process.env.ATESTA_E2E_ADMIN_URL ?? "postgresql+psycopg://postgres@localhost:5432/postgres";
 const appDb = new URL(admin);
@@ -11,6 +12,11 @@ appDb.username = "atesta_app";
 appDb.password = "e2e-only";
 appDb.pathname = "/atesta_e2e";
 const repo = "../..";
+
+// The ENS journey, from sign-in to the dossier: what WebKit (Safari's engine) and Firefox run on
+// every pull request. E2E_ALL=1, as the weekly run sets it, gives them every file (#617).
+const JOURNEY = /(shell|self-assessment|framework|routines|suppliers|report|dossier)\.spec\.ts$/;
+const others = process.env.E2E_ALL === "1" ? {} : { testMatch: JOURNEY };
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -21,11 +27,19 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
+    ignoreHTTPSErrors: true, // the certificate serve.mjs makes at start
     locale: "es-ES", // a Spanish browser: the default market; English detection has its own test
-    baseURL: "http://localhost:3000",
+    baseURL: "https://localhost:3000",
     trace: "off",
-    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
+  projects: [
+    {
+      name: "chromium",
+      use: { launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {} },
+    },
+    { name: "webkit", ...others, use: { ...devices["Desktop Safari"], locale: "es-ES" } },
+    { name: "firefox", ...others, use: { ...devices["Desktop Firefox"], locale: "es-ES" } },
+  ],
   webServer: [
     {
       command: "uv run python apps/api/devtools/fake_cognito.py",
@@ -49,8 +63,8 @@ export default defineConfig({
         ATESTA_COGNITO_DOMAIN: "localhost:9000",
         ATESTA_COGNITO_ISSUER: "http://localhost:9000",
         ATESTA_COGNITO_BASE_URL: "http://localhost:9000",
-        ATESTA_WEB_ORIGIN: "http://localhost:3000",
-        ATESTA_WEB_BASE_URL: "http://localhost:3000",
+        ATESTA_WEB_ORIGIN: "https://localhost:3000",
+        ATESTA_WEB_BASE_URL: "https://localhost:3000",
         ATESTA_SESSION_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
         // Sign-in for agents (mcp-oauth spec), with one synthetic approved client.
         ATESTA_MCP_REMOTE: "1",
@@ -60,9 +74,10 @@ export default defineConfig({
     },
     {
       command: "node node_modules/@atesta/ui/scripts/serve.mjs",
-      url: "http://localhost:3000/",
+      url: "https://localhost:3000/",
       reuseExistingServer: false,
-      env: { NO_REFERRER: "/invite,/training,/unsubscribe" },
+      ignoreHTTPSErrors: true,
+      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe" },
     },
   ],
 });
