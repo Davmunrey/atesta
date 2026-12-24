@@ -1239,6 +1239,16 @@
     "usageEmpty": "Not used yet.",
     "noScope": "None",
     "docs": "How to use the API: the <api>API reference</api> and the <mcp>AI agent guide</mcp>.",
+    "agent": {
+      "title": "Authorize an AI agent",
+      "help": "The agent connects with your sign-in, without a token. The authorization is for you alone and stops if you stop being an admin. Authorize each agent in one organization only: with two active authorizations it cannot connect.",
+      "client": "Agent",
+      "add": "Authorize the agent",
+      "done": "Agent authorized: {name}. Now connect it and sign in with your Atesta account.",
+      "tag": "Agent with sign-in",
+      "authorizedBy": "Authorized by {email} on {date}",
+      "revokeNamed": "Revoke the authorization of {name}"
+    },
     "templates": {
       "title": "Automatic evidence templates",
       "help": "Choose what to record and where it runs, then copy the script to that machine or your repository. Each run records evidence; a repeat on the same day or for the same run is not duplicated.",
@@ -1755,7 +1765,9 @@
     },
     "hosted": {
       "title": "Hosted server",
-      "body": "The hosted server is not available yet. When it is, it will answer at your Atesta address followed by /mcp and ask for the token in the Authorization: Bearer header. Clients that connect only with OAuth will not be able to use it yet."
+      "body": "The hosted server is not available yet. When it is, it will answer at your Atesta address followed by /mcp, and there will be two ways to connect an agent:",
+      "token": "With a token from Integrations in the Authorization: Bearer header.",
+      "signIn": "With sign-in (OAuth), for the agents Atesta has approved: an admin authorizes the agent in Integrations with the permissions they choose, adds the address in the agent and signs in with their Atesta account. The authorization is for that person alone and stops if they stop being an admin or revoke it."
     },
     "tools": {
       "title": "Tools",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type ApiToken, curlExample, RATE_LIMITS, type Scope, SCOPES, useApiTokens, useApiTokenUsage, useCreateApiToken, useRevokeApiToken } from "@/lib/api/tokens";
+import { type ApiToken, curlExample, RATE_LIMITS, type Scope, SCOPES, useApiTokens, useAgentClients, useApiTokenUsage, useCreateAgentGrant, useCreateApiToken, useRevokeApiToken } from "@/lib/api/tokens";
 import { evidenceTemplate, type TemplateFormat, USE_CASES, type UseCase } from "@/lib/evidence-templates";
 import { type Membership, orgHome } from "@/lib/org";
 import { Badge } from "@atesta/ui/badge";
@@ -14,7 +14,8 @@ import { RecordSummary, useRecordStates } from "./record-summary";
 
 const EXPIRIES = [30, 90, 180, 365] as const;
 
-/** Integrations (evidence-ingestion-api, api-keys-v2 specs): scoped keys for tools and agents. */
+/** Integrations (evidence-ingestion-api, api-keys-v2 specs): scoped keys for tools and agents,
+ *  and the agents that sign in (mcp-oauth). */
 export function IntegrationsView({ org }: { org: Membership }) {
   const t = useTranslations("integrations");
   const list = useApiTokens(org.organization_id);
@@ -32,6 +33,7 @@ export function IntegrationsView({ org }: { org: Membership }) {
         </table></div>}
     </Panel>
     <CreateToken orgId={org.organization_id} />
+    <AuthorizeAgent orgId={org.organization_id} />
     <Templates />
   </div>;
 }
@@ -41,10 +43,11 @@ function TokenRow({ token, orgId }: { token: ApiToken; orgId: string }) {
   const format = useFormatter();
   const revoke = useRevokeApiToken(orgId);
   const day = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium" });
+  const agent = token.kind === "oauth"; // an agent the person authorized: it has no secret
   const expired = new Date(token.expires_at).getTime() <= new Date().getTime();
   return <tr>
-    <td data-label={t("name")}>{token.name}{token.read_only ? <span className="tag">{t("readOnly")}</span> : null}
-      <span className="block text-sm text-muted"><span className="font-mono">{token.prefix}…</span> · {t("createdBy", { email: token.created_by_email, date: day(token.created_at) })}</span>
+    <td data-label={t("name")}>{token.name}{agent ? <span className="tag">{t("agent.tag")}</span> : null}{token.read_only ? <span className="tag">{t("readOnly")}</span> : null}
+      <span className="block text-sm text-muted"><span className="font-mono">{token.prefix}…</span> · {t(agent ? "agent.authorizedBy" : "createdBy", { email: token.created_by_email, date: day(token.created_at) })}</span>
       <span className="block text-sm text-muted">{[...token.scopes.map((s) => t(`scopeShort.${s as Scope}`)), t("perMinute", { count: token.rate_limit_per_minute })].join(" · ")}</span>
       <Usage token={token} orgId={orgId} /></td>
     <td data-label={t("lastUsed")} className="tabular-nums">{token.last_used_at ? format.dateTime(new Date(token.last_used_at), { dateStyle: "medium", timeStyle: "short" }) : <span className="text-muted">{t("never")}</span>}</td>
@@ -52,7 +55,7 @@ function TokenRow({ token, orgId }: { token: ApiToken; orgId: string }) {
       : expired ? <Badge state="tokenExpired">{t("expiredOn", { date: day(token.expires_at) })}</Badge>
       : <Badge state="tokenActive">{t("activeUntil", { date: day(token.expires_at) })}</Badge>}</td>
     <td data-label={t("actions")}>{token.revoked_at ? null : <button type="button" className="dashboard-button" disabled={revoke.isPending}
-      aria-label={t("revokeNamed", { name: token.name })} onClick={() => revoke.mutate(token.id)}>{t("revoke")}</button>}
+      aria-label={t(agent ? "agent.revokeNamed" : "revokeNamed", { name: token.name })} onClick={() => revoke.mutate(token.id)}>{t("revoke")}</button>}
       {revoke.isError ? <ErrorMessage error={revoke.error} /> : null}</td>
   </tr>;
 }
@@ -75,25 +78,17 @@ function Usage({ token, orgId }: { token: ApiToken; orgId: string }) {
 function CreateToken({ orgId }: { orgId: string }) {
   const t = useTranslations("integrations");
   const create = useCreateApiToken(orgId);
-  const ids = { name: useId(), expiry: useId(), limit: useId(), token: useId(), example: useId(), scopesHelp: useId() };
+  const ids = { name: useId(), token: useId(), example: useId() };
   const [token, setToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [scopes, setScopes] = useState<ReadonlySet<Scope>>(new Set());
-  const [noScope, setNoScope] = useState(false);
-  function toggle(scope: Scope) {
-    const next = new Set(scopes);
-    if (next.has(scope)) next.delete(scope); else next.add(scope);
-    setScopes(next);
-    setNoScope(false);
-  }
+  const access = useAccess();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (scopes.size === 0) { setNoScope(true); return; }
     const form = e.currentTarget;
-    const data = new FormData(form);
-    const chosen = [...SCOPES.read, ...SCOPES.write].filter((s) => scopes.has(s));
-    create.mutate({ name: String(data.get("name") ?? ""), expires_in_days: Number(data.get("expires_in_days") ?? 90), scopes: chosen, rate_limit_per_minute: Number(data.get("rate_limit_per_minute") ?? 60) },
-      { onSuccess: (created) => { form.reset(); setScopes(new Set()); setCopied(false); setToken(created.token); } });
+    const chosen = access.read(form);
+    if (!chosen) return;
+    create.mutate({ name: String(new FormData(form).get("name") ?? ""), ...chosen },
+      { onSuccess: (created) => { form.reset(); access.clear(); setCopied(false); setToken(created.token); } });
   }
   async function copy(value: string) {
     try {
@@ -106,18 +101,7 @@ function CreateToken({ orgId }: { orgId: string }) {
   return <Panel title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="name" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
-      <span><label htmlFor={ids.expiry}>{t("expiry")}</label>
-        <select id={ids.expiry} name="expires_in_days" defaultValue={90}>{EXPIRIES.map((d) => <option key={d} value={d}>{t("days", { count: d })}</option>)}</select></span>
-      <span><label htmlFor={ids.limit}>{t("rateLimit")}</label>
-        <select id={ids.limit} name="rate_limit_per_minute" defaultValue={60}>{RATE_LIMITS.map((n) => <option key={n} value={n}>{t("perMinute", { count: n })}</option>)}</select></span>
-      <fieldset className="routine-form-wide" aria-describedby={ids.scopesHelp}><legend>{t("scopes")}</legend>
-        <p id={ids.scopesHelp} className="text-sm text-muted">{t("scopesHelp")}</p>
-        {(["read", "write"] as const).map((group) => <fieldset key={group}><legend>{t(`scopeGroup.${group}`)}</legend>
-          {SCOPES[group].map((scope) => <span key={scope} className="checkbox-row"><input id={`${ids.scopesHelp}-${scope}`} type="checkbox" checked={scopes.has(scope)} onChange={() => toggle(scope)} />
-            <label htmlFor={`${ids.scopesHelp}-${scope}`}>{t(`scope.${scope}`)}</label></span>)}</fieldset>)}
-        <button type="button" className="dashboard-button" onClick={() => { setScopes(new Set(SCOPES.read)); setNoScope(false); }}>{t("readOnlyPreset")}</button>
-      </fieldset>
-      {noScope ? <p role="alert" className="routine-form-wide rounded-md border border-danger px-3 py-2 text-danger"><Icon name="overdue" />{t("scopesRequired")}</p> : null}
+      <AccessFields access={access} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
@@ -131,6 +115,71 @@ function CreateToken({ orgId }: { orgId: string }) {
       <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
       <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
     </div> : null}
+  </Panel>;
+}
+
+/** What a key or an agent may do and for how long: permissions, none ticked by default, expiry
+ *  and limit. `read` gives the chosen values, or null (and the message) with no permission. */
+function useAccess() {
+  const [scopes, setScopes] = useState<ReadonlySet<Scope>>(new Set());
+  const [missing, setMissing] = useState(false);
+  const set = (next: ReadonlySet<Scope>) => { setScopes(next); setMissing(false); };
+  return {
+    scopes, missing, set,
+    clear: () => set(new Set()),
+    toggle: (scope: Scope) => { const next = new Set(scopes); if (next.has(scope)) next.delete(scope); else next.add(scope); set(next); },
+    read: (form: HTMLFormElement) => {
+      if (scopes.size === 0) { setMissing(true); return null; }
+      const data = new FormData(form);
+      return { expires_in_days: Number(data.get("expires_in_days") ?? 90), scopes: [...SCOPES.read, ...SCOPES.write].filter((s) => scopes.has(s)), rate_limit_per_minute: Number(data.get("rate_limit_per_minute") ?? 60) };
+    },
+  };
+}
+
+function AccessFields({ access }: { access: ReturnType<typeof useAccess> }) {
+  const t = useTranslations("integrations");
+  const ids = { expiry: useId(), limit: useId(), scopesHelp: useId() };
+  return <>
+    <span><label htmlFor={ids.expiry}>{t("expiry")}</label>
+      <select id={ids.expiry} name="expires_in_days" defaultValue={90}>{EXPIRIES.map((d) => <option key={d} value={d}>{t("days", { count: d })}</option>)}</select></span>
+    <span><label htmlFor={ids.limit}>{t("rateLimit")}</label>
+      <select id={ids.limit} name="rate_limit_per_minute" defaultValue={60}>{RATE_LIMITS.map((n) => <option key={n} value={n}>{t("perMinute", { count: n })}</option>)}</select></span>
+    <fieldset className="routine-form-wide" aria-describedby={ids.scopesHelp}><legend>{t("scopes")}</legend>
+      <p id={ids.scopesHelp} className="text-sm text-muted">{t("scopesHelp")}</p>
+      {(["read", "write"] as const).map((group) => <fieldset key={group}><legend>{t(`scopeGroup.${group}`)}</legend>
+        {SCOPES[group].map((scope) => <span key={scope} className="checkbox-row"><input id={`${ids.scopesHelp}-${scope}`} type="checkbox" checked={access.scopes.has(scope)} onChange={() => access.toggle(scope)} />
+          <label htmlFor={`${ids.scopesHelp}-${scope}`}>{t(`scope.${scope}`)}</label></span>)}</fieldset>)}
+      <button type="button" className="dashboard-button" onClick={() => { access.set(new Set(SCOPES.read)); }}>{t("readOnlyPreset")}</button>
+    </fieldset>
+    {access.missing ? <p role="alert" className="routine-form-wide rounded-md border border-danger px-3 py-2 text-danger"><Icon name="overdue" />{t("scopesRequired")}</p> : null}
+  </>;
+}
+
+/** Lets an approved agent act for the person signed in (mcp-oauth spec, issue 459). Shown only
+ *  when the API lists an approved client, so nothing appears while sign-in for agents is off. */
+function AuthorizeAgent({ orgId }: { orgId: string }) {
+  const t = useTranslations("integrations.agent");
+  const clients = useAgentClients(orgId);
+  const grant = useCreateAgentGrant(orgId);
+  const access = useAccess();
+  const client = useId();
+  if (!clients.data?.length) return null;
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const chosen = access.read(form);
+    if (!chosen) return;
+    grant.mutate({ client_id: String(new FormData(form).get("client_id") ?? ""), ...chosen }, { onSuccess: () => { form.reset(); access.clear(); } });
+  }
+  return <Panel title={t("title")} description={t("help")}>
+    <form onSubmit={submit} className="routine-form">
+      <span><label htmlFor={client}>{t("client")}</label>
+        <select id={client} name="client_id" required>{clients.data.map((c) => <option key={c.client_id} value={c.client_id}>{c.name}</option>)}</select></span>
+      <AccessFields access={access} />
+      <div className="form-actions"><button type="submit" className="button-primary" disabled={grant.isPending}>{t("add")}</button></div>
+      {grant.isError ? <ErrorMessage error={grant.error} /> : null}
+    </form>
+    {grant.isSuccess ? <p className="notice" role="status">{t("done", { name: grant.data.name })}</p> : null}
   </Panel>;
 }
 

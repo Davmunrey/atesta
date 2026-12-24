@@ -105,3 +105,61 @@ it("names permissions in English", async () => {
   renderWithProviders(<IntegrationsView org={owner} />, "en");
   expect(await screen.findByText(/Record evidence · Propose self-assessments · 60 per minute/)).toBeTruthy();
 });
+
+const clients = "/api/v1/orgs/primary/agent-clients";
+const grants = "/api/v1/orgs/primary/agent-grants";
+const grant = row({ id: "g1", kind: "oauth", client_id: "client-1", name: "Synthetic Agent", prefix: "oauth_12345", scopes: ["compliance:read"], read_only: true });
+
+it("offers to authorize an agent only when a client is approved", async () => {
+  stubApi({ [`GET ${base}`]: [200, []], [`GET ${clients}`]: [200, []] });
+  renderWithProviders(<IntegrationsView org={owner} />);
+  expect(await screen.findByText("Aún no hay tokens.")).toBeTruthy();
+  expect(screen.queryByText(/[Aa]utorizar un agente/)).toBeNull();
+});
+
+it("authorizes an agent for the person signed in and lists it apart from keys", async () => {
+  const requests = stubApi({
+    [`GET ${base}`]: [[200, [row({})]], [200, [grant, row({})]]],
+    [`GET ${clients}`]: [200, [{ client_id: "client-1", name: "Synthetic Agent" }]],
+    [`POST ${grants}`]: [201, grant],
+    [`DELETE ${base}/g1`]: [204, null],
+  });
+  renderWithProviders(<IntegrationsView org={owner} />);
+  const panel = within(await screen.findByRole("region", { name: "Autorizar un agente de IA" }));
+  expect(panel.getByText(/solo para ti.*dejas de ser administrador/)).toBeTruthy();
+  for (const box of panel.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
+  fireEvent.click(panel.getByRole("button", { name: "Autorizar el agente" }));
+  expect(await panel.findByText("Elige al menos un permiso.")).toBeTruthy();
+  expect(requests.some((r) => r.method === "POST")).toBe(false);
+  fireEvent.click(panel.getByRole("checkbox", { name: /^Leer el estado del cumplimiento/ }));
+  fireEvent.click(panel.getByRole("button", { name: "Autorizar el agente" }));
+  expect(await panel.findByText(/^Agente autorizado/)).toBeTruthy();
+  const post = requests.find((r) => r.method === "POST")!;
+  expect(await post.clone().json()).toEqual({ client_id: "client-1", expires_in_days: 90, scopes: ["compliance:read"], rate_limit_per_minute: 60 });
+  const line = (await screen.findByRole("button", { name: "Revocar la autorización de Synthetic Agent" })).closest("tr")!;
+  expect(within(line).getByText("Agente con inicio de sesión")).toBeTruthy();
+  expect(within(line).getByText(/Autorizado por ana@example.com/)).toBeTruthy();
+  expect(screen.getAllByText("Agente con inicio de sesión")).toHaveLength(1); // the key is not marked
+  fireEvent.click(within(line).getByRole("button", { name: "Revocar la autorización de Synthetic Agent" }));
+  await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE" && r.url.endsWith("/g1"))) throw new Error("no DELETE"); });
+});
+
+it.each([
+  ["es", 409, "identity.agent_grant_exists", /Ya tienes una autorización activa/],
+  ["en", 409, "identity.agent_grant_exists", /You already have an active authorization/],
+  ["es", 422, "identity.agent_client_unknown", /no está en la lista de agentes aprobados/],
+  ["en", 422, "identity.agent_client_unknown", /not on the list of approved agents/],
+  ["es", 409, "identity.agent_oauth_off", /todavía no está disponible/],
+  ["en", 409, "identity.agent_oauth_off", /not available yet/],
+] as const)("explains a refused authorization (%s, %s %s)", async (locale, status, code, text) => {
+  stubApi({
+    [`GET ${base}`]: [200, []],
+    [`GET ${clients}`]: [200, [{ client_id: "client-1", name: "Synthetic Agent" }]],
+    [`POST ${grants}`]: [status, { detail: { code } }],
+  });
+  renderWithProviders(<IntegrationsView org={owner} />, locale);
+  const panel = within(await screen.findByRole("region", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
+  fireEvent.click(panel.getAllByRole("checkbox")[0]!);
+  fireEvent.click(panel.getByRole("button", { name: locale === "es" ? "Autorizar el agente" : "Authorize the agent" }));
+  expect(await panel.findByText(text)).toBeTruthy();
+});
