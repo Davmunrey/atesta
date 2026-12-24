@@ -10,6 +10,7 @@ from fastapi import FastAPI, HTTPException, Request
 from starlette.types import ASGIApp
 
 from atesta_api.modules.identity.activity import is_member, person
+from atesta_api.modules.identity.activity_feed import feed_router
 from atesta_api.modules.identity.agent_oauth import (
     METADATA_PATH,
     AgentOAuth,
@@ -27,6 +28,7 @@ from atesta_api.modules.identity.api_tokens import (
     key_router,
     require_scope,
     token_labels,
+    via,
 )
 from atesta_api.modules.identity.bff import (
     SessionCrypto,
@@ -185,6 +187,7 @@ def install_identity(app: FastAPI) -> None:
     """Routers and the handler that clears cookies when a session ends."""
     app.include_router(router)
     app.include_router(key_router)
+    app.include_router(feed_router)
     app.include_router(auth_router)
     app.add_exception_handler(SessionEndedError, session_ended_handler)
     # Outside the web app's contract: MCP clients read it, the console never does.
@@ -284,5 +287,6 @@ __all__ = [
     "router",
     "token_hash",
     "token_labels",
+    "via",
     "wire_identity",
 ]

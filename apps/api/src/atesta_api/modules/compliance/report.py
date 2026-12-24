@@ -3,6 +3,8 @@ audit log; where each framework in progress stands now; and what falls due. Coun
 only, never a score (ADR-005)."""
 
 import re
+import uuid
+from collections.abc import Mapping
 from datetime import date, datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo
@@ -10,10 +12,11 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_readiness
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
-from atesta_api.modules.compliance.routines import DueItem, routines_due
+from atesta_api.modules.compliance.routines import DueItem, due_items
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.audit import AuditEvent, record
@@ -85,8 +88,17 @@ def _bounds(month: str | None) -> tuple[str, datetime, datetime]:
 def monthly_report(
     member: Annotated[Member, Depends(require_member)], session: DbSession, month: str | None = None
 ) -> Report:
+    return management_report(session, member.organization_id, member.user_id, month)
+
+
+def management_report(
+    session: Session,
+    org: uuid.UUID,
+    reader: uuid.UUID,
+    month: str | None,
+    via: Mapping[str, str] | None = None,
+) -> Report:
     value, start, end = _bounds(month)
-    org = member.organization_id
     rows = session.execute(
         select(AuditEvent.action, func.count())
         .where(
@@ -112,8 +124,8 @@ def monthly_report(
         action="organization.report_viewed",
         target_type="organization",
         target_id=str(org),
-        actor_user_id=member.user_id,
-        metadata={"month": value},
+        actor_user_id=reader,
+        metadata={"month": value, **(via or {})},
     )
     return Report(
         month=value,
@@ -122,5 +134,5 @@ def monthly_report(
         generated_at=datetime.now(MADRID),
         done=done,
         frameworks=frameworks,
-        due=routines_due(member, session),
+        due=due_items(session, org),
     )

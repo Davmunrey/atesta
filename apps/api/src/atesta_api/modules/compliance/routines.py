@@ -217,7 +217,10 @@ def start_access_review(
 def list_access_reviews(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[AccessReviewSummary]:
-    org = member.organization_id
+    return access_reviews(session, member.organization_id)
+
+
+def access_reviews(session: Session, org: uuid.UUID) -> list[AccessReviewSummary]:
     reviews = session.scalars(
         select(AccessReview)
         .where(AccessReview.organization_id == org)
@@ -230,8 +233,12 @@ def list_access_reviews(
 def read_access_review(
     review_id: uuid.UUID, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> AccessReviewOut:
-    review = _review(session, member.organization_id, review_id)
-    entries = _entries(session, member.organization_id, review_id)
+    return access_review(session, member.organization_id, review_id)
+
+
+def access_review(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> AccessReviewOut:
+    review = _review(session, org, review_id)
+    entries = _entries(session, org, review_id)
     return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
 
 
@@ -443,12 +450,15 @@ def create_policy(
 def list_policies(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[PolicyOut]:
-    org = member.organization_id
+    return policies(session, member.organization_id)
+
+
+def policies(session: Session, org: uuid.UUID) -> list[PolicyOut]:
     latest = _latest_approvals(session, org)
-    policies = session.scalars(
+    rows = session.scalars(
         select(Policy).where(Policy.organization_id == org).order_by(Policy.title, Policy.id)
     )
-    return [_policy_out(p, latest.get(p.id)) for p in policies]
+    return [_policy_out(p, latest.get(p.id)) for p in rows]
 
 
 @router.post("/policies/{policy_id}/approvals", status_code=201)
