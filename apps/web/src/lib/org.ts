@@ -49,3 +49,6 @@ export const orgReport = (orgId: string): string => `/app/report?org=${encodeURI
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
 
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;
+
+/** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
+export const ASSESS_HASH = "#assess";

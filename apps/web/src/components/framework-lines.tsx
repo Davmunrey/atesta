@@ -5,7 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { percent } from "@atesta/ui/format";
-import { orgFramework, orgFrameworks } from "@/lib/org";
+import { ASSESS_HASH, orgFramework, orgFrameworks } from "@/lib/org";
 import { Panel } from "@atesta/ui/page-frame";
 import { leadFramework } from "./getting-started";
 import { nextStep, ReadinessBar } from "./readiness";
@@ -65,6 +65,6 @@ function LeadFramework({ name, r, orgId }: { name: string; r: Readiness; orgId: 
     <ReadinessBar r={r} />
     <dl className="readiness-legend">{LEGEND.map((s) => <div key={s} data-readiness={s}>
       <dt>{t(`legend.${s}`)}</dt><dd>{format.number(counts[s])}</dd></div>)}</dl>
-    <Link href={orgFramework(orgId, r.key)} className="button-primary">{t(`leadStep.${step.kind}`, { count: step.count })}</Link>
+    <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : ""}`} className="button-primary">{t(`leadStep.${step.kind}`, { count: step.count })}</Link>
   </div>;
 }

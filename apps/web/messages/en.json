@@ -686,6 +686,8 @@
     "proposalUndecided": "No proposal: define the scope or decide from the official text.",
     "yourAssessment": "Your self-assessment",
     "assess": "Assess this measure",
+    "chooseImplementation": "Choose how it stands today",
+    "saveNext": "Save and go to the next",
     "update": "Update",
     "save": "Save",
     "applicability": "Applicability",

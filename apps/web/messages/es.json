@@ -686,6 +686,8 @@
     "proposalUndecided": "Sin propuesta: define el alcance o decide según el texto oficial.",
     "yourAssessment": "Tu autoevaluación",
     "assess": "Evaluar esta medida",
+    "chooseImplementation": "Elige cómo está hoy",
+    "saveNext": "Guardar y seguir con la siguiente",
     "update": "Actualizar",
     "save": "Guardar",
     "applicability": "Aplicabilidad",
