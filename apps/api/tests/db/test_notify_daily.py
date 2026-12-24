@@ -2,7 +2,7 @@
 
 Owner decisions: notices 30, 7 and 1 day before a date, one digest a day; members only their
 own assigned measures; a weekly summary every Monday at 08:00 Madrid, even with nothing new,
-with the monthly report link on the first Monday of a month.
+and the monthly report in its own email (issue 607).
 """
 
 import uuid
@@ -175,7 +175,7 @@ def facts(**over: object) -> WeeklyFacts:
     return WeeklyFacts(**{**base, **over})  # type: ignore[arg-type]
 
 
-def test_the_weekly_summary_is_sent_once_a_week_and_links_the_monthly_report_on_first_monday(
+def test_the_weekly_summary_is_sent_once_a_week(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
 ) -> None:
     org, _ = org_with(client, superuser, adm="admin")
@@ -190,7 +190,7 @@ def test_the_weekly_summary_is_sent_once_a_week_and_links_the_monthly_report_on_
     first, second = mailer.sent[0].body, mailer.sent[-1].body
     assert "47,5 %" in first and "no es una evaluación de conformidad" in first
     assert "sin resultados registrados" in first  # a framework with no score yet
-    assert f"/app/report?org={org}" in first and f"/app/report?org={org}" not in second
+    assert "/app/report" not in first + second  # the monthly report has its own email
     assert "cumple" not in first.lower().replace("cumplimiento", "")  # claims-honesty
 
 

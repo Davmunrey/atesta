@@ -55,6 +55,7 @@ def test_kinds_split_into_critical_and_optional() -> None:
         Kind.SCAN_PROBLEM,
         Kind.DUE_DIGEST,
         Kind.WEEKLY_SUMMARY,
+        Kind.MONTHLY_REPORT,
     } == OPTIONAL
 
 

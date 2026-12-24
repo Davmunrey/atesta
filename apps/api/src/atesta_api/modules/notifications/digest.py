@@ -41,6 +41,9 @@ type DueKind = Literal[
     "internal_audit",
     "continuity_review",
     "continuity_test",
+    "objective",
+    "objective_check",
+    "meeting",
     "corrective_action",
     "risk_review",
     "register_risk_review",
@@ -98,11 +101,21 @@ def retry_daily_mail(session: Session, organization_id: uuid.UUID, *, now: datet
         for kind, key in (
             (Kind.DUE_DIGEST, _digest_key(today)),
             (Kind.WEEKLY_SUMMARY, _week_key(today)),
+            (Kind.MONTHLY_REPORT, report_key(reported_month(today))),
         )
     ]
     wait = min((w for w in waits if w is not None), default=None)
     if wait is not None and madrid_day(now + wait) == today:
         defer_retry(session, RETRY_TASK, wait, organization_id=str(organization_id))
+
+
+def reported_month(today: date) -> str:
+    """The month that ended before this one, "YYYY-MM"."""
+    return (today.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+
+
+def report_key(month: str) -> str:
+    return f"report:{month}"
 
 
 def _digest_key(today: date) -> str:
@@ -132,7 +145,7 @@ def defer_daily(session: Session, organization_id: uuid.UUID, *, now: datetime) 
     return True
 
 
-def _url(path: str) -> str:
+def app_url(path: str) -> str:
     config = mail_config()
     return (config.web_base_url if config else "") + path
 
@@ -162,7 +175,7 @@ def send_due_digest(
             continue
         lines = [text(locale, "due_digest.intro", org=profile.name), ""]
         lines += [f"- {item_line(i, locale)}" for i in mine]
-        lines += ["", text(locale, "open", url=_url(f"/app/my-work?org={organization_id}"))]
+        lines += ["", text(locale, "open", url=app_url(f"/app/my-work?org={organization_id}"))]
         deliver(
             session,
             organization_id,
@@ -184,7 +197,7 @@ def _percent(score: float, locale: Locale) -> str:
 def send_weekly_summary(
     session: Session, organization_id: uuid.UUID, facts: WeeklyFacts, *, now: datetime
 ) -> None:
-    """Owners and admins, once per ISO week; the first Monday of a month links the report."""
+    """Owners and admins, once per ISO week."""
     profile = organization_profile(session, organization_id)
     locale = profile.locale
     today = madrid_day(now)
@@ -215,9 +228,7 @@ def send_weekly_summary(
     )
     lines.append(text(locale, "weekly.connections", count=str(facts.inactive_connections)))
     lines.append(text(locale, "weekly.due", soon=str(facts.due_soon), overdue=str(facts.overdue)))
-    lines += ["", text(locale, "open", url=_url(f"/app/org?org={organization_id}"))]
-    if today.day <= 7:  # the first Monday of the month
-        lines.append(text(locale, "weekly.report", url=_url(f"/app/report?org={organization_id}")))
+    lines += ["", text(locale, "open", url=app_url(f"/app/org?org={organization_id}"))]
     for person in recipients(session, organization_id, frozenset({Role.OWNER, Role.ADMIN})):
         deliver(
             session,

@@ -13,6 +13,7 @@ class Kind(StrEnum):
     SCAN_PROBLEM = "scan_problem"
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"
+    MONTHLY_REPORT = "monthly_report"
     SERVICE_NOTICE = "service_notice"  # about the service itself (operator-portal spec)
 
 

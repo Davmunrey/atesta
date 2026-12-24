@@ -65,6 +65,7 @@ def test_owners_and_admins_get_every_type_on_and_only_optional_ones_can_be_turne
         "scan_problem": (True, True),
         "due_digest": (True, True),
         "weekly_summary": (True, True),
+        "monthly_report": (True, True),
     }
     assert prefs(client, org, subs["owner"]) == expected
     assert prefs(client, org, subs["adm"]) == expected
