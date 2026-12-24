@@ -79,29 +79,44 @@ def fresh_database() -> Iterator[URL]:
 
 
 @pytest.fixture(scope="session")
-def database() -> Iterator[URL]:
+def migrated() -> Iterator[URL]:
+    """Every migration, run once per process. Nothing connects to it: `database` copies it."""
     with fresh_database() as url:
         yield url
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
+def database(migrated: URL) -> Iterator[URL]:
+    """A database per test file, copied from `migrated`. Files commit catalog rows, so with a
+    shared one a file could pass or fail depending on which files its worker ran before (#590)."""
+    name = f"{migrated.database}_{secrets.token_hex(4)}"
+    server = make_engine(migrated.set(database="postgres"), sslmode="disable", null_pool=True)
+    autocommit = {"isolation_level": "AUTOCOMMIT"}
+    with server.connect().execution_options(**autocommit) as conn:
+        conn.exec_driver_sql(f'CREATE DATABASE "{name}" TEMPLATE "{migrated.database}"')
+    yield migrated.set(database=name)
+    with server.connect().execution_options(**autocommit) as conn:
+        conn.exec_driver_sql(f'DROP DATABASE "{name}" WITH (FORCE)')
+
+
+@pytest.fixture(scope="module")
 def superuser(database: URL) -> Engine:
     return make_engine(database, sslmode="disable", null_pool=True)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def app_engine(database: URL) -> Engine:
     url = database.set(username="atesta_app", password=APP_PASSWORD)
     return make_engine(url, sslmode="disable", pool_size=1, max_overflow=0)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def operator_engine(database: URL) -> Engine:
     url = database.set(username="atesta_operator", password=OPERATOR_PASSWORD)
     return make_engine(url, sslmode="disable", pool_size=1, max_overflow=0)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def probe(superuser: Engine) -> dict[uuid.UUID, uuid.UUID]:
     """Two orgs and probe tables (parent, child with a composite FK), seeded for A and B."""
     rls = load_rls()
