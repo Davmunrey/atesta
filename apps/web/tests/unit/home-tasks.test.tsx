@@ -132,7 +132,7 @@ it("never calls incidents up to date while a notification clock runs", async () 
   renderWithProviders(<RecordsGlance org={owner} />);
   const row = (await screen.findByRole("link", { name: "Incidentes" })).closest("tr")!;
   await vi.waitFor(() => { if (!row.textContent?.includes("plazo")) throw new Error("loading"); });
-  expect(row.textContent).not.toContain("Al día");
+  expect(row.textContent).not.toContain("Nada pendiente");
   expect(within(row).getByText("Quedan 32 h").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
   expect(row.textContent).toContain("1 incidente con un aviso por enviar en plazo.");
 });

@@ -74,7 +74,7 @@
         "incidents": "Incidents",
         "incidentsLine": "One open incident, no overdue notices.",
         "act": "Needs action",
-        "clear": "Up to date"
+        "clear": "Nothing pending"
       },
       "dossier": {
         "label": "An Atesta dossier",
@@ -1256,7 +1256,7 @@
       "overdue": "Overdue",
       "unowned": "Without an owner",
       "act": "Needs action",
-      "clear": "Up to date"
+      "clear": "Nothing pending"
     },
     "frameworksPage": "Self-assessment progress and recorded results for each framework.",
     "accessReviews": "Access reviews",
@@ -2032,7 +2032,7 @@
       "trainings_closed": "Trainings closed",
       "incidents_recorded": "Incidents recorded",
       "incidents_closed": "Incidents closed",
-      "deadlines_met": "Reporting deadlines met",
+      "deadlines_met": "Incident notices recorded",
       "people_joined": "People who joined",
       "suppliers_reviewed": "Suppliers reviewed"
     },
@@ -2068,12 +2068,12 @@
     "access": {
       "pending": "{count, plural, one {# account to decide} other {# accounts to decide}}",
       "late": "{count, plural, one {# review past its date} other {# reviews past their date}}",
-      "calm": "No open reviews.",
+      "calm": "No open reviews. The last one closed on {date}.",
       "calmOpen": "Every account in the open reviews is decided."
     },
     "training": {
       "late": "{count, plural, one {# training ended and not closed} other {# trainings ended and not closed}}",
-      "calm": "No open trainings.",
+      "calm": "No open trainings. The last one closed on {date}.",
       "calmOpen": "The open trainings are within their dates."
     },
     "incidents": {
@@ -2087,6 +2087,7 @@
     },
     "needs": "{list}.",
     "suppliers": {
+      "rejected": "{count, plural, one {# supplier not accepted and still active} other {# suppliers not accepted and still active}}",
       "overdue": "{count, plural, one {# supplier with an overdue review} other {# suppliers with an overdue review}}",
       "expired": "{count, plural, one {# expired contract or certificate} other {# expired contracts or certificates}}",
       "unreviewed": "{count, plural, one {# supplier not reviewed} other {# suppliers not reviewed}}",

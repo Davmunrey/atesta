@@ -76,7 +76,7 @@ These pages already exist in the navigation:
 - [ ] **Deadlines:** deadline computation is unchanged. The countdown reads `due_at` from the API.
 
 **Records and lists**
-- [ ] **Registros:** the incidents row never says "Al día" while an open incident has a clock running. It shows the clock severity with the countdown of the soonest deadline, and the lead sentence says a notification is due.
+- [ ] **Registros:** the incidents row never says "Nada pendiente" while an open incident has a clock running. It shows the clock severity with the countdown of the soonest deadline, and the lead sentence says a notification is due.
 - [ ] **Incidents register:** an open incident's next deadline shows the same countdown badge.
 
 **Incident detail**

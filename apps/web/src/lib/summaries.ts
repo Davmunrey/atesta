@@ -12,11 +12,17 @@ export function policySummary(policies: Policy[], today: string) {
   return { total: policies.length, current: policies.length - overdue - unapproved, overdue, unapproved };
 }
 
+/** When the last of these records closed. "None open" alone says nothing about how old the last one is. */
+export function lastClosed(records: { closed_at: string | null }[]): string | null {
+  return records.map((r) => r.closed_at).filter((d): d is string => d !== null).sort((a, b) => Date.parse(a) - Date.parse(b)).at(-1) ?? null;
+}
+
 export function reviewSummary(reviews: AccessReviewSummary[], today: string) {
   const open = reviews.filter((r) => !r.closed_at);
   return {
     total: reviews.length, open: open.length, closed: reviews.length - open.length,
     pending: open.reduce((n, r) => n + r.pending, 0),
+    lastClosed: lastClosed(reviews),
     late: open.filter((r) => r.due_on !== null && r.due_on !== undefined && r.due_on < today).length,
   };
 }
@@ -33,7 +39,7 @@ export function incidentSummary(incidents: Pick<Incident, "closed_at" | "overdue
   return { open: open.length, closed: incidents.length - open.length, overdue: open.filter((i) => i.overdue > 0).length, running: running.length, nextDue };
 }
 
-/** Suppliers that have not ended; `uncovered` are the critical ones with no contract in force. */
+/** Suppliers that have not ended; `rejected` are still in use after a review that did not accept them, and `uncovered` are the critical ones with no contract in force. */
 export function supplierSummary(suppliers: SupplierSummary[], today: string) {
   const active = suppliers.filter((s) => !s.ended_on);
   return {
@@ -41,6 +47,7 @@ export function supplierSummary(suppliers: SupplierSummary[], today: string) {
     unreviewed: active.filter((s) => !s.next_review_on).length,
     overdue: active.filter((s) => s.next_review_on && s.next_review_on < today).length,
     expired: active.reduce((n, s) => n + s.expired, 0),
+    rejected: active.filter((s) => s.last_review?.outcome === "not_acceptable").length,
     uncovered: active.filter((s) => s.criticality === "critical" && s.contracts === 0).length,
   };
 }

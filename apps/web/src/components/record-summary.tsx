@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { incidentSummary, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { incidentSummary, lastClosed, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
@@ -15,6 +15,8 @@ export type RecordState = { needs: string[]; late: boolean; calm: string; clock?
 /** The one reading of each register, shared by its page and the home's Registros (console-unification spec). */
 export function useRecordStates() {
   const t = useTranslations("summary");
+  const format = useFormatter();
+  const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
   const today = new Date().toISOString().slice(0, 10);
   const some = (...parts: (string | false)[]) => parts.filter((p): p is string => Boolean(p));
   return {
@@ -24,11 +26,12 @@ export function useRecordStates() {
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);
-      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, calm: t(s.open > 0 ? "access.calmOpen" : "access.calm") };
+      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
     },
     training: (list: TrainingCampaign[]): RecordState => {
       const late = overdueTrainings(list, today);
-      return { needs: some(late > 0 && t("training.late", { count: late })), late: late > 0, calm: t(list.some((c) => !c.closed_at) ? "training.calmOpen" : "training.calm") };
+      const closed = lastClosed(list);
+      return { needs: some(late > 0 && t("training.late", { count: late })), late: late > 0, calm: closed === null || list.some((c) => !c.closed_at) ? t("training.calmOpen") : t("training.calm", { date: day(closed) }) };
     },
     incidents: (list: Pick<Incident, "closed_at" | "overdue" | "next_due_at">[]): RecordState => {
       const s = incidentSummary(list);
@@ -37,7 +40,7 @@ export function useRecordStates() {
     },
     suppliers: (list: SupplierSummary[]): RecordState => {
       const s = supplierSummary(list, today);
-      return { needs: some(s.overdue > 0 && t("suppliers.overdue", { count: s.overdue }), s.expired > 0 && t("suppliers.expired", { count: s.expired }),
+      return { needs: some(s.rejected > 0 && t("suppliers.rejected", { count: s.rejected }), s.overdue > 0 && t("suppliers.overdue", { count: s.overdue }), s.expired > 0 && t("suppliers.expired", { count: s.expired }),
         s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })), late: s.overdue > 0 || s.expired > 0,
         calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
     },
@@ -48,7 +51,8 @@ export function useRecordStates() {
   };
 }
 
-/** The state of a register as one badge: needs action (red only when something is late), a running clock's countdown, or up to date. */
+/** The state of a register as one badge: needs action (red only when something is late), a running
+ *  clock's countdown, or nothing pending. It never says that the register is complete or recent: the sentence gives the date. */
 export function RecordBadge({ state }: { state: RecordState }) {
   const c = useTranslations("console.kpi");
   if (state.clock) return <ClockBadge dueAt={state.clock} />;

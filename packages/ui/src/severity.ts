@@ -10,7 +10,7 @@ export const STATE_SEVERITY = {
   trainingOpen: "pending", trainingEnded: "overdue", trainingClosed: "done",
   incidentOverdue: "overdue", incidentClosed: "done",
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.
-  supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierCurrent: "done", supplierEnded: "pending",
+  supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierRejected: "missing", supplierCurrent: "done", supplierEnded: "pending",
   supplierDocumentCurrent: "done", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   tokenActive: "done", tokenExpired: "overdue", tokenRevoked: "pending",

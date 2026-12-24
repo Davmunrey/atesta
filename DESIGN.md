@@ -258,9 +258,9 @@ Otherwise a muted sentence or the table stands in for it.
 | `overdue` | circle with a bar | danger | "Vencido", or "Vencido hace 5 h" for a clock | anything past its date |
 | `missing` | triangle | warning | "Falta" or the state, such as "Sin aprobar" | something never recorded that should be |
 | `pending` | clock | muted | "Pendiente", a date, or the state | housekeeping, not late |
-| `done` | circle check | success | "Hecho", "Al día" or the state | recorded and current |
+| `done` | circle check | success | "Hecho", "Nada pendiente" or the state | recorded and current |
 
-A running clock is never `pending`, and nothing that has a running clock reads "Al día". Countdowns
+A running clock is never `pending`, and nothing that has a running clock reads "Nada pendiente". Countdowns
 read the deadline the API computed; hours below 72 h, days from there.
 
 The operator portal uses the same table (operator-portal spec): an organization that is active is `done`, suspended `overdue`, closing `missing`; its connections' health is `done` when healthy, `missing` when one needs attention, `pending` while being set up or when there is none; complete billing details are `done`, incomplete `missing`.
@@ -275,7 +275,7 @@ Only `done` and the development store's "Sin analizar" offer "Descargar".
 A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`.
 
 **Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
-- **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Al día"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
+- **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Nada pendiente"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
 - **Order:** the register panel follows the sentence and is the page; creation forms come last. No sentence while the list loads, fails or is empty.
@@ -291,7 +291,7 @@ The home's "Registros" reads each register with the same function (`useRecordSta
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Al día" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Al día". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers. Each row links to its page, writes its state as a badge ("Requiere acción", "Nada pendiente" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nada pendiente". A row that is loading or failed says so and claims no state.
 
 **Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
 - **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.

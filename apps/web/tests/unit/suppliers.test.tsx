@@ -26,7 +26,7 @@ const detail = (over: Partial<Supplier> = {}): Supplier => ({
 
 it("counts only suppliers that have not ended", () => {
   expect(supplierSummary([summary(), summary({ next_review_on: "2026-12-01", contracts: 1, expired: 2 }), summary({ ended_on: "2026-01-01", expired: 3 })], "2026-12-24"))
-    .toEqual({ active: 2, unreviewed: 1, overdue: 1, expired: 2, uncovered: 1 });
+    .toEqual({ active: 2, unreviewed: 1, overdue: 1, expired: 2, rejected: 0, uncovered: 1 });
 });
 
 it("leads the register with what needs action and lists each supplier with its state", async () => {
@@ -40,6 +40,15 @@ it("leads the register with what needs action and lists each supplier with its s
   expect(within(table).getByText("0 contratos y 1 certificado en vigor")).toBeTruthy();
   expect(within(table).getByText("Revisar antes del 1 may 2027")).toBeTruthy();
   expect(within(table).getByText("Terminó el 1 may 2026")).toBeTruthy();
+});
+
+it("asks for action on a supplier nobody accepted that is still in use (#669)", async () => {
+  const rejected = { reviewed_on: "2026-12-01", outcome: "not_acceptable" as const, impact: "i", measures: "m", recorded_at: "2026-12-01T00:00:00Z" };
+  stubApi({ [`GET ${base}`]: [200, [summary({ contracts: 1, next_review_on: "2027-12-01", last_review: rejected })]] });
+  renderWithProviders(<SuppliersView org={org("member")} />);
+  const lead = (await screen.findByText(/sigue activo/)).closest(".record-summary")!;
+  expect(lead.textContent).toBe("Requiere acción 1 proveedor no aceptable que sigue activo.");
+  expect(within(screen.getByRole("region", { name: "Registro de proveedores" })).getByText("No aceptable").closest(".badge")?.getAttribute("data-severity")).toBe("missing");
 });
 
 it("puts each of a supplier's documents that end in the task list, linked to the supplier", async () => {

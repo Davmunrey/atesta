@@ -44,13 +44,14 @@ export function SuppliersView({ org }: { org: Membership }) {
   </div>;
 }
 
-/** Where a supplier's review stands: ended, never reviewed, overdue or current. */
+/** Where a supplier's review stands: ended, never reviewed, not accepted, overdue or current. */
 export function SupplierStatus({ supplier }: { supplier: SupplierSummary }) {
   const t = useTranslations("routines.suppliers");
   const format = useFormatter();
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   if (supplier.ended_on) return <Badge state="supplierEnded">{t("ended", { date: day(supplier.ended_on) })}</Badge>;
   if (!supplier.next_review_on) return <Badge state="supplierUnreviewed">{t("unreviewed")}</Badge>;
+  if (supplier.last_review?.outcome === "not_acceptable") return <Badge state="supplierRejected">{t("outcomes.not_acceptable")}</Badge>;
   return supplier.next_review_on < isoToday()
     ? <Badge state="supplierReviewOverdue">{t("reviewOverdue", { date: day(supplier.next_review_on) })}</Badge>
     : <Badge state="supplierCurrent">{t("reviewBy", { date: day(supplier.next_review_on) })}</Badge>;

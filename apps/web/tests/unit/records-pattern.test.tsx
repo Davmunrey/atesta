@@ -35,7 +35,7 @@ it("says why nothing needs action, without a zero or a total", async () => {
   stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Seguridad", "2026-06-01", "2999-06-01")]] });
   renderWithProviders(<PoliciesView org={owner} />);
   const lead = (await screen.findByText("Todas las políticas están aprobadas y al día.")).closest(".record-summary")!;
-  expect(within(lead as HTMLElement).getByText("Al día").closest(".badge")?.getAttribute("data-severity")).toBe("done");
+  expect(within(lead as HTMLElement).getByText("Nada pendiente").closest(".badge")?.getAttribute("data-severity")).toBe("done");
   expect(lead.textContent).not.toMatch(/\d/);
 });
 

@@ -74,7 +74,7 @@
         "incidents": "Incidentes",
         "incidentsLine": "Un incidente abierto, sin avisos vencidos.",
         "act": "Requiere acción",
-        "clear": "Al día"
+        "clear": "Nada pendiente"
       },
       "dossier": {
         "label": "Un dossier de Atesta",
@@ -1256,7 +1256,7 @@
       "overdue": "Vencidas",
       "unowned": "Sin responsable",
       "act": "Requiere acción",
-      "clear": "Al día"
+      "clear": "Nada pendiente"
     },
     "frameworksPage": "Progreso de la autoevaluación y resultados registrados de cada marco.",
     "accessReviews": "Revisiones de acceso",
@@ -2032,7 +2032,7 @@
       "trainings_closed": "Formaciones cerradas",
       "incidents_recorded": "Incidentes registrados",
       "incidents_closed": "Incidentes cerrados",
-      "deadlines_met": "Plazos de notificación cumplidos",
+      "deadlines_met": "Avisos de incidentes registrados",
       "people_joined": "Personas incorporadas",
       "suppliers_reviewed": "Proveedores revisados"
     },
@@ -2068,12 +2068,12 @@
     "access": {
       "pending": "{count, plural, one {# cuenta por decidir} other {# cuentas por decidir}}",
       "late": "{count, plural, one {# revisión fuera de plazo} other {# revisiones fuera de plazo}}",
-      "calm": "No hay revisiones abiertas.",
+      "calm": "No hay revisiones abiertas. La última se cerró el {date}.",
       "calmOpen": "Todas las cuentas de las revisiones abiertas están decididas."
     },
     "training": {
       "late": "{count, plural, one {# formación terminada sin cerrar} other {# formaciones terminadas sin cerrar}}",
-      "calm": "No hay formaciones abiertas.",
+      "calm": "No hay formaciones abiertas. La última se cerró el {date}.",
       "calmOpen": "Las formaciones abiertas están en plazo."
     },
     "incidents": {
@@ -2087,6 +2087,7 @@
     },
     "needs": "{list}.",
     "suppliers": {
+      "rejected": "{count, plural, one {# proveedor no aceptable que sigue activo} other {# proveedores no aceptables que siguen activos}}",
       "overdue": "{count, plural, one {# proveedor con la revisión vencida} other {# proveedores con la revisión vencida}}",
       "expired": "{count, plural, one {# contrato o certificado vencido} other {# contratos o certificados vencidos}}",
       "unreviewed": "{count, plural, one {# proveedor sin revisar} other {# proveedores sin revisar}}",
