@@ -32,6 +32,7 @@ from atesta_api.modules.compliance.routines import (
     list_policies,
     routines_due,
 )
+from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
 from atesta_api.modules.evidence.api import statements_by_control
 from atesta_api.modules.identity.api import Member, require_member
@@ -53,6 +54,9 @@ class RoutineState(BaseModel):
     access_reviews_overdue: int
     trainings_unclosed: int
     incident_clocks_overdue: int
+    suppliers_due: int
+    suppliers_unreviewed: int
+    supplier_documents_due: int
 
 
 class DossierSummary(BaseModel):
@@ -96,6 +100,7 @@ class DossierRoutines(BaseModel):
     access_reviews: list[AccessReviewSummary]
     trainings: list[CampaignOut]
     incidents: list[IncidentSummary]
+    suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
 
 
 class Dossier(BaseModel):
@@ -179,6 +184,9 @@ def dossier(
                 access_reviews_overdue=due["access_review_overdue"],
                 trainings_unclosed=due["training_unclosed"],
                 incident_clocks_overdue=clocks_overdue,
+                suppliers_due=due["supplier_review"],
+                suppliers_unreviewed=due["supplier_unreviewed"],
+                supplier_documents_due=due["supplier_document"],
             ),
         ),
         applicability=statement.rows,
@@ -196,5 +204,6 @@ def dossier(
             incidents=[
                 i for i in list_incidents(member, session) if i.closed_at and i.closed_at >= since
             ],
+            suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
         ),
     )

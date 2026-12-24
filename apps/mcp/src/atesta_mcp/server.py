@@ -111,8 +111,9 @@ def build_server(connect: Connect) -> MCPServer:
 
     @tool("List what falls due", READ)
     async def list_due_items(ctx: Context[Any, Any]) -> str:
-        """Policy reviews, overdue access reviews, unclosed training and running incident
-        reporting clocks, overdue first. Scope compliance:read."""
+        """Policy reviews, overdue access reviews, unclosed training, running incident reporting
+        clocks, and supplier reviews, contracts and certificates that end, overdue first.
+        Scope compliance:read."""
         return await run(ctx, "GET", "/api/v1/due")
 
     @tool("List open incidents", READ)
