@@ -257,7 +257,7 @@ def test_admins_get_one_email_a_day_without_the_text(
     with superuser.connect() as conn:
         jobs = conn.execute(
             text(
-                "SELECT args->>'event_id' FROM procrastinate_jobs WHERE task_name = 'notify_event'"
+                "SELECT args->>'event_id' FROM procrastinate_jobs WHERE task_name = 'atesta:notify_event'"
                 " AND args->>'organization_id' = :o ORDER BY id"
             ),
             {"o": org},
