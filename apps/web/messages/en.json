@@ -1463,7 +1463,6 @@
       "measures": "Measures agreed",
       "measuresOptional": "Measures agreed (optional)",
       "recordReview": "Record the review",
-      "reviewRecorded": "Review recorded as evidence.",
       "history": "Record history",
       "recorded": "Supplier recorded",
       "changed": "Changed: {fields}"

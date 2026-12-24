@@ -35,16 +35,19 @@ test("a supplier gets a contract and a review, through the real API", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nube Ejemplo");
   await expect(page.getByText("Sin revisar", { exact: true })).toBeVisible();
 
+  await page.getByRole("button", { name: "Añadir un contrato o certificado" }).click();
   await page.getByLabel("Nombre del documento").fill("Contrato marco");
   await page.getByLabel("Aviso de incidentes").check();
   await page.getByRole("button", { name: "Añadir documento" }).click();
   await expect(page.getByText("Cláusulas registradas: aviso de incidentes.")).toBeVisible();
 
+  await page.getByRole("button", { name: "Registrar una revisión" }).click();
+  await expectSound(page, "supplier review");
   await page.getByLabel("Resultado").selectOption("with_measures");
   await page.getByLabel("Qué pasa si este proveedor falla").fill("La plantilla se queda sin correo.");
   await page.getByLabel("Medidas acordadas").fill("Copia semanal fuera del proveedor.");
   await page.getByRole("button", { name: "Registrar la revisión" }).click();
-  await expect(page.getByText("Revisión registrada como evidencia.")).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText(/^Revisar antes del /)).toBeVisible();
   await expectSound(page, "supplier");
 

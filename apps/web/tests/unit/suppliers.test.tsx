@@ -73,14 +73,36 @@ it("shows clauses that are not recorded, the expired contract and what changed",
 it("lets a contributor add documents but not review", async () => {
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<SupplierView org={org("member")} supplierId="s1" />);
-  expect(await screen.findByRole("button", { name: "Añadir documento" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Registrar la revisión" })).toBeNull();
+  expect(await screen.findByRole("button", { name: "Añadir un contrato o certificado" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Registrar una revisión" })).toBeNull();
+});
+
+it("keeps both forms closed, with one primary button", async () => {
+  stubApi({ [`GET ${base}/s1`]: [200, detail()] });
+  renderWithProviders(<SupplierView org={org("owner")} supplierId="s1" />);
+  await screen.findByRole("button", { name: "Registrar una revisión" });
+  expect(document.querySelectorAll("form")).toHaveLength(0);
+  expect(document.querySelectorAll(".button-primary")).toHaveLength(1);
+});
+
+it("closes the review's panel once it is recorded", async () => {
+  const review = { reviewed_on: "2026-12-24", outcome: "acceptable" as const, impact: "Sin correo", measures: "", recorded_at: "2026-12-24T12:00:00Z" };
+  stubApi({ [`GET ${base}/s1`]: [[200, detail()], [200, detail({ reviews: [review] })]], [`POST ${base}/s1/reviews`]: [201, detail({ reviews: [review] })] });
+  renderWithProviders(<SupplierView org={org("owner")} supplierId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Registrar una revisión" }));
+  const panel = within(screen.getByRole("dialog", { name: "Registrar una revisión" }));
+  fireEvent.change(panel.getByLabelText("Resultado"), { target: { value: "acceptable" } });
+  fireEvent.change(panel.getByLabelText(/^Qué pasa si este proveedor falla/), { target: { value: "Sin correo" } });
+  fireEvent.click(panel.getByRole("button", { name: "Registrar la revisión" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(await screen.findByText(/Sin correo/)).toBeTruthy();
 });
 
 it("renews a contract, replacing the earlier one", async () => {
   const requests = stubApi({ [`GET ${base}/s1`]: [200, detail()], [`POST ${base}/s1/documents`]: [201, detail()] });
   renderWithProviders(<SupplierView org={org("owner")} supplierId="s1" />);
-  fireEvent.change(await screen.findByLabelText("Nombre del documento"), { target: { value: "Contrato 2027" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Añadir un contrato o certificado" }));
+  fireEvent.change(screen.getByLabelText("Nombre del documento"), { target: { value: "Contrato 2027" } });
   fireEvent.change(screen.getByLabelText("Sustituye a"), { target: { value: "d1" } });
   fireEvent.click(screen.getByLabelText("Derecho de auditoría o a recibir informes"));
   fireEvent.click(screen.getByRole("button", { name: "Añadir documento" }));
@@ -101,7 +123,8 @@ it("asks before withdrawing a document", async () => {
 it("requires the measures unless the outcome is acceptable, in English too", async () => {
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<SupplierView org={org("owner")} supplierId="s1" />, "en");
-  const outcome = await screen.findByLabelText("Outcome");
+  fireEvent.click(await screen.findByRole("button", { name: "Record a review" }));
+  const outcome = screen.getByLabelText("Outcome");
   expect((screen.getByLabelText("Measures agreed (optional)") as HTMLTextAreaElement).required).toBe(false);
   fireEvent.change(outcome, { target: { value: "not_acceptable" } });
   expect((screen.getByLabelText("Measures agreed") as HTMLTextAreaElement).required).toBe(true);
