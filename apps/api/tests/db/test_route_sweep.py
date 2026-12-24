@@ -98,6 +98,13 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/access-reviews/{{review_id}}/close"),
     ("POST", f"{ORG}/policies"),
     ("POST", f"{ORG}/policies/{{policy_id}}/approvals"),
+    # a policy's text: a person writes, approves and retires it, and keys get no document (#584)
+    ("GET", f"{ORG}/policy-templates"),
+    ("GET", f"{ORG}/retired-policies"),
+    ("GET", f"{ORG}/policies/{{policy_id}}"),
+    ("GET", f"{ORG}/policies/{{policy_id}}/texts/{{number}}"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/texts"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/retirement"),
     ("GET", f"{ORG}/training-campaigns/{{campaign_id}}"),  # names and emails of who confirmed
     ("POST", f"{ORG}/training-campaigns/{{campaign_id}}/close"),
     ("GET", f"{ORG}/incidents/exchanges"),

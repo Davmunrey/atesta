@@ -1,0 +1,80 @@
+# Atesta's own text. Guidance, not legal advice: nobody qualified has reviewed it until reviewed_by names them.
+key: people_security
+order: 10
+review_months: 12
+reviewed_by: null
+controls: [ctl.people_awareness]
+es:
+  title: Política de seguridad de las personas y formación
+  purpose: Qué se hace al incorporar, formar y despedir a una persona del equipo.
+  body: |
+    ## Objetivo
+
+    Que cada persona conozca sus obligaciones de seguridad y sepa actuar ante un problema.
+
+    ## Alcance
+
+    Se aplica a empleados, becarios y colaboradores externos de {{organization}} durante toda su relación.
+
+    ## Antes de empezar
+
+    - El puesto describe sus responsabilidades de seguridad.
+    - Se comprueban la identidad y la formación en la medida que permite la ley y según la sensibilidad del puesto.
+    - Se firma un compromiso de confidencialidad que sigue vigente al terminar la relación.
+
+    ## Al incorporarse
+
+    [[Responsable de personas]] entrega las políticas y deja constancia de que se han leído. La formación inicial en seguridad se hace durante el primer mes.
+
+    ## Formación continua
+
+    - Todas las personas repasan al menos una vez al año el uso seguro de los medios, los engaños por correo y cómo avisar de un incidente.
+    - Quien administra sistemas, desarrolla o trata datos sensibles recibe formación específica.
+    - La asistencia y los resultados se guardan en [[Dónde se guardan los registros de formación]].
+
+    ## Cambio de puesto y salida
+
+    - Se comunica a [[Responsable de los sistemas]] antes de la fecha, para ajustar o cerrar los accesos ese mismo día.
+    - Se devuelven los equipos, las llaves y la información.
+    - Se recuerda el compromiso de confidencialidad.
+
+    ## Incumplimiento
+
+    Los incumplimientos se tratan de forma proporcionada, con las garantías de la normativa laboral. Comunicar un error propio a tiempo se valora siempre a favor de quien lo hace.
+en:
+  title: People security and training policy
+  purpose: What is done when someone joins, is trained and leaves.
+  body: |
+    ## Purpose
+
+    Each person knows their security duties and what to do when there is a problem.
+
+    ## Scope
+
+    It applies to {{organization}}'s employees, interns and external staff throughout their relationship.
+
+    ## Before starting
+
+    - The job description states its security responsibilities.
+    - Identity and qualifications are checked as far as the law allows and according to how sensitive the job is.
+    - A confidentiality commitment is signed, and it stays in force after the relationship ends.
+
+    ## On joining
+
+    [[Person in charge of people]] hands over the policies and records that they were read. Initial security training takes place during the first month.
+
+    ## Continuous training
+
+    - At least once a year everyone goes over the safe use of resources, email scams and how to report an incident.
+    - Whoever administers systems, develops or handles sensitive data gets specific training.
+    - Attendance and results are kept in [[Where training records are kept]].
+
+    ## Change of role and departure
+
+    - [[Systems manager]] is told before the date, to adjust or close access that same day.
+    - Devices, keys and information are returned.
+    - The confidentiality commitment is recalled.
+
+    ## Non-compliance
+
+    Breaches are handled in proportion, with the guarantees of employment law. Reporting one's own mistake in time always counts in that person's favour.

@@ -1,4 +1,5 @@
-"""Recorded routines, part A (recorded-routines spec): access reviews and policy approvals.
+"""Recorded routines, part A (recorded-routines spec): access reviews, and what falls due.
+Policies are in policies.py.
 
 Each finished routine writes an evidence statement on its common control through evidence.api,
 in the language of the person who finishes it. Atesta records decisions; it never changes the
@@ -23,13 +24,12 @@ from atesta_api.modules.compliance.models import (
     AccessReview,
     AccessReviewDecision,
     AccessReviewEntry,
-    Policy,
-    PolicyApproval,
 )
+from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
-from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
+from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
@@ -38,7 +38,6 @@ from atesta_api.platform.i18n import Locale, message
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
 ACCESS_CONTROL = "ctl.access_review"
-POLICY_CONTROL = "ctl.security_governance"
 DUE_SOON_DAYS = 30
 
 type Decision = Literal["keep", "revoke"]
@@ -372,178 +371,6 @@ def close_access_review(
     return AccessReviewOut(**_summary(review, entries).model_dump(), entries=entries)
 
 
-# --- policies ------------------------------------------------------------------------------
-
-
-class PolicyIn(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
-    location_url: str = Field(min_length=9, max_length=2000, pattern=r"^https://\S+$")
-    review_months: int = Field(ge=1, le=36)
-
-    @field_validator("title")
-    @classmethod
-    def tidy(cls, value: str) -> str:
-        return filled(value)
-
-    @field_validator("location_url")
-    @classmethod
-    def no_credential_link(cls, value: str) -> str:
-        """Approval copies it into append-only evidence (rule 2, #256)."""
-        return refuse_credential_link(value)
-
-
-class ApprovalIn(BaseModel):
-    version: str = Field(min_length=1, max_length=50)
-    approver_name: str = Field(min_length=1, max_length=200)
-    approved_on: date
-    sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
-
-    @field_validator("version", "approver_name")
-    @classmethod
-    def tidy(cls, value: str) -> str:
-        return filled(value)
-
-
-class ApprovalOut(BaseModel):
-    version: str
-    approver_name: str
-    approved_on: date
-    sha256: str | None
-    recorded_at: datetime
-
-
-class PolicyOut(BaseModel):
-    id: uuid.UUID
-    title: str
-    location_url: str
-    review_months: int
-    created_at: datetime
-    latest: ApprovalOut | None
-    next_review_on: date | None
-
-
-def _latest_approvals(session: Session, org: uuid.UUID) -> dict[uuid.UUID, PolicyApproval]:
-    rows = session.scalars(
-        select(PolicyApproval)
-        .where(PolicyApproval.organization_id == org)
-        .ext(distinct_on(PolicyApproval.policy_id))
-        .order_by(
-            PolicyApproval.policy_id, PolicyApproval.recorded_at.desc(), PolicyApproval.id.desc()
-        )
-    )
-    return {r.policy_id: r for r in rows}
-
-
-def _policy_out(policy: Policy, latest: PolicyApproval | None) -> PolicyOut:
-    return PolicyOut(
-        id=policy.id,
-        title=policy.title,
-        location_url=policy.location_url,
-        review_months=policy.review_months,
-        created_at=policy.created_at,
-        latest=ApprovalOut.model_validate(latest, from_attributes=True) if latest else None,
-        next_review_on=add_months(latest.approved_on, policy.review_months) if latest else None,
-    )
-
-
-@router.post("/policies", status_code=201)
-def create_policy(
-    body: PolicyIn, member: Annotated[Member, Depends(require_role(Role.ADMIN))], session: DbSession
-) -> PolicyOut:
-    policy = Policy(
-        organization_id=member.organization_id,
-        title=body.title,
-        location_url=body.location_url,
-        review_months=body.review_months,
-        created_by=member.user_id,
-    )
-    session.add(policy)
-    session.flush()
-    session.refresh(policy)
-    record(
-        session,
-        organization_id=member.organization_id,
-        action="policy.created",
-        target_type="policy",
-        target_id=str(policy.id),
-        actor_user_id=member.user_id,
-    )
-    return _policy_out(policy, None)
-
-
-@router.get("/policies")
-def list_policies(
-    member: Annotated[Member, Depends(require_member)], session: DbSession
-) -> list[PolicyOut]:
-    return policies(session, member.organization_id)
-
-
-def policies(session: Session, org: uuid.UUID) -> list[PolicyOut]:
-    latest = _latest_approvals(session, org)
-    rows = session.scalars(
-        select(Policy).where(Policy.organization_id == org).order_by(Policy.title, Policy.id)
-    )
-    return [_policy_out(p, latest.get(p.id)) for p in rows]
-
-
-@router.post("/policies/{policy_id}/approvals", status_code=201)
-def approve_policy(
-    policy_id: uuid.UUID,
-    body: ApprovalIn,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
-    session: DbSession,
-) -> PolicyOut:
-    org = member.organization_id
-    policy = session.scalar(
-        select(Policy).where(Policy.organization_id == org, Policy.id == policy_id)
-    )
-    if policy is None:
-        raise _error(404, "compliance.policy_not_found")
-    approval = PolicyApproval(
-        organization_id=org,
-        policy_id=policy.id,
-        version=body.version,
-        sha256=body.sha256,
-        approver_name=body.approver_name,
-        approved_on=body.approved_on,
-        recorded_by=member.user_id,
-    )
-    session.add(approval)
-    session.flush()
-    session.refresh(approval)
-    email, locale = person(session, member.user_id)
-    statement = _say(
-        locale,
-        "policy_approved",
-        title=policy.title,
-        version=body.version,
-        approver=body.approver_name,
-        date=body.approved_on.isoformat(),
-        email=email,
-    )
-    if body.sha256:
-        statement += _say(locale, "policy_hash", sha256=body.sha256)
-    record_attestation(
-        session,
-        organization_id=org,
-        author=member.user_id,
-        control_key=POLICY_CONTROL,
-        title=_say(locale, "policy_title", title=policy.title),
-        statement=statement,
-        reference_url=policy.location_url,
-    )
-    record(
-        session,
-        organization_id=org,
-        action="policy.approved",
-        target_type="policy",
-        target_id=str(policy.id),
-        actor_user_id=member.user_id,
-        metadata={"version": body.version},
-    )
-    return _policy_out(policy, approval)
-
-
 # --- what falls due ------------------------------------------------------------------------
 
 
@@ -587,11 +414,9 @@ def due_items(
     portfolio passes the catalog's `clocks`, read once for all its organizations."""
     today = datetime.now().astimezone().date()
     soon = today + timedelta(days=DUE_SOON_DAYS)
-    latest = _latest_approvals(session, org)
+    latest = latest_approvals(session, org)
     items: list[DueItem] = []
-    for policy in session.scalars(
-        select(Policy).where(Policy.organization_id == org).order_by(Policy.title)
-    ):
+    for policy in active_policies(session, org):
         approval = latest.get(policy.id)
         if approval is None:
             items.append(

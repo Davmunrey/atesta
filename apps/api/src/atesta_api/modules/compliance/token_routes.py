@@ -39,6 +39,7 @@ from atesta_api.modules.compliance.incidents import (
 )
 from atesta_api.modules.compliance.maturity import MaturityReport, maturity_report
 from atesta_api.modules.compliance.models import Mapping
+from atesta_api.modules.compliance.policies import PolicyOut, policies
 from atesta_api.modules.compliance.proposal_view import pending_proposals
 from atesta_api.modules.compliance.proposals import framework_for_key
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
@@ -62,11 +63,9 @@ from atesta_api.modules.compliance.routines import (
     AccessReviewOut,
     AccessReviewSummary,
     DueItem,
-    PolicyOut,
     access_review,
     access_reviews,
     due_items,
-    policies,
     start_access_review,
 )
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
@@ -323,9 +322,20 @@ def read_access_review(
     return access_review(session, caller.organization_id, review_id)
 
 
+class PolicyForKey(PolicyOut):
+    location_url: str  # v1 promises a link: a policy written in Atesta links to its page there
+
+
 @router.get("/policies")
-def list_policies(caller: RoutineReader, session: DbSession) -> list[PolicyOut]:
-    return policies(session, caller.organization_id)
+def list_policies(
+    caller: RoutineReader, session: DbSession, request: Request
+) -> list[PolicyForKey]:
+    org = caller.organization_id
+    page = f"{request.app.state.web_origin}/app/policy?org={org}&id="
+    return [
+        PolicyForKey(**{**p.model_dump(), "location_url": p.location_url or f"{page}{p.id}"})
+        for p in policies(session, org)
+    ]
 
 
 @router.get("/training-campaigns")
