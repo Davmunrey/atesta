@@ -28,7 +28,7 @@ export function WebhooksPanel({ orgId }: { orgId: string }) {
     <Panel title={t("title")} description={t("help")}>
       {enabled ? null : <p className="notice">{t("off")}</p>}
       {endpoints.length === 0 ? <Empty>{t("empty")}</Empty>
-        : <div className="table-region" role="region" aria-label={t("title")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("title")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("address")}</th><th scope="col">{t("state")}</th><th scope="col"><span className="sr-only">{t("actions")}</span></th></tr></thead>
           <tbody>{endpoints.map((hook) => <WebhookRow key={hook.id} hook={hook} orgId={orgId} enabled={enabled} />)}</tbody>
         </table></div>}
