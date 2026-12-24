@@ -181,9 +181,12 @@ def test_reading_holds_no_database_connection(
     real = document_readings.read_document
 
     def look(*args: Any, **kwargs: Any) -> Any:
-        query = "SELECT count(*) FROM pg_stat_activity WHERE state LIKE 'idle in transaction%'"
+        query = text(
+            "SELECT count(*) FROM pg_stat_activity"
+            " WHERE state LIKE 'idle in transaction%' AND datname = current_database()"
+        )
         with superuser.connect() as db:
-            waiting.append(db.scalar(text(query + " AND datname = current_database()")) or 0)
+            waiting.append(db.scalar(query) or 0)
         return real(*args, **kwargs)
 
     monkeypatch.setattr(document_readings, "read_document", look)
