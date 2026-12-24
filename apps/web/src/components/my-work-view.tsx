@@ -8,6 +8,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
 import { type Membership, orgFramework, orgFrameworks } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
+import { AttentionItems, open, orderTasks, useRoutineTasks } from "./readiness";
 import { Badge } from "@atesta/ui/badge";
 
 /** Mi trabajo (rbac spec): what the signed-in person has to do, soonest first. */
@@ -17,14 +18,17 @@ export function MyWorkView({ org }: { org: Membership }) {
   const format = useFormatter();
   const english = useLocale() === "en";
   const query = useMyWork(org.organization_id);
+  const work = (query.data ?? []).filter(open);
+  const routines = orderTasks(useRoutineTasks(org.organization_id));
   const today = new Date().toISOString().slice(0, 10);
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
-    <div className="panel-grid"><Panel>
+    <div className="panel-grid">
+    <Panel title={t("measures")}>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       // Role-correct: whoever can assign gets the way to do it (console-unification spec).
-      : query.data.length === 0 ? (canReviewControls(org.role)
+      : work.length === 0 ? (canReviewControls(org.role)
         ? <Empty>{t("emptyAdmin")} <Link href={orgFrameworks(org.organization_id)} className="text-link underline">{t("assign")}</Link></Empty>
         : <Empty>{t("empty")}</Empty>)
       : <div className="table-region" role="region" aria-label={t("title")} tabIndex={0}>
@@ -34,7 +38,7 @@ export function MyWorkView({ org }: { org: Membership }) {
             <th scope="col">{t("due")}</th><th scope="col">{t("state")}</th>
           </tr></thead>
           <tbody>
-            {query.data.map((item) => {
+            {work.map((item) => {
               const overdue = isMyWorkOverdue(item, today);
               const state = item.applicability === "not_applicable" ? "not_applicable" : item.implementation ?? null;
               return <tr key={`${item.framework_key}:${item.code}`} className="border-t border-border">
@@ -55,7 +59,11 @@ export function MyWorkView({ org }: { org: Membership }) {
         </table>
       </div>}
   </Panel>
-  <MyActions org={org} today={today} /></div></>;
+  <MyActions org={org} today={today} />
+    {/* Routines have no assigned person, so everyone who can solve them sees them (home-goals spec). */}
+    <Panel title={t("routines")} description={t("routinesHelp")}>
+      {routines.length === 0 ? <Empty>{t("routinesEmpty")}</Empty> : <AttentionItems items={routines} />}
+    </Panel></div></>;
 }
 
 /** The corrective actions this person owns; nothing is shown when there are none. */

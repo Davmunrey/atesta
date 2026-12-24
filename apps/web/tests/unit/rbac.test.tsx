@@ -41,7 +41,7 @@ it("lists my measures with their framework, due date, state and a link to each",
 it("says what to do when nothing is assigned", async () => {
   stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []] });
   renderWithProviders(<MyWorkView org={org} />);
-  expect(await screen.findByText(/No tienes medidas asignadas/)).toBeTruthy();
+  expect(await screen.findByText(/No tienes medidas pendientes/)).toBeTruthy();
 });
 
 const item: Register["items"][number] = {

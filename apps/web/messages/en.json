@@ -64,7 +64,7 @@
         },
         "routines": {
           "title": "Keep the periodic records",
-          "body": "Policies, access reviews, training and incidents, with their dates and what needs action."
+          "body": "Policies, access reviews, training, suppliers and incidents, with their dates and what needs action."
         },
         "incidents": {
           "title": "Record incidents",
@@ -922,9 +922,13 @@
     }
   },
   "myWork": {
+    "measures": "Measures assigned to you",
+    "routines": "The organization's tasks",
+    "routinesHelp": "Policies, access reviews, training and incidents with something pending. They have no assigned person: anyone on the team with permission can solve them.",
+    "routinesEmpty": "Nothing is pending in the records.",
     "title": "My work",
-    "intro": "The measures assigned to you, by due date.",
-    "empty": "No measures are assigned to you. Whoever administers the organization assigns them from each framework's register.",
+    "intro": "What you have pending: your measures by due date and the organization's tasks.",
+    "empty": "You have no pending measures. Your organization's administrators assign them from each framework's register.",
     "framework": "Framework",
     "measure": "Measure",
     "due": "Due date",
@@ -934,7 +938,7 @@
     "pending": "Not assessed",
     "loading": "Loading…",
     "open": "Open {code}",
-    "emptyAdmin": "No measures are assigned to you.",
+    "emptyAdmin": "You have no pending measures.",
     "assign": "Assign measures from Frameworks",
     "actions": "Corrective actions",
     "actionsHelp": "The open actions you are in charge of. Close them from their framework.",

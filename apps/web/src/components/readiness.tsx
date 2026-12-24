@@ -43,7 +43,37 @@ export function orderTasks(items: Attention[]): Attention[] {
   return [...items].sort((a, b) => a.group - b.group || a.due - b.due);
 }
 
-const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
+export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
+
+/** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
+export function useRoutineTasks(id: string): Attention[] {
+  const t = useTranslations("cockpit.attention");
+  const format = useFormatter();
+  const english = useLocale() === "en";
+  const due = useRoutinesDue(id);
+  const items: Attention[] = [];
+  const hrefs = {
+    policy_review: () => orgPolicies(id), policy_unapproved: () => orgPolicies(id),
+    access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
+    incident_clock: (d: string) => orgIncident(id, d),
+    supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
+  } as const;
+  for (const d of due.data ?? []) {
+    const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
+    const href = hrefs[d.kind](d.id);
+    if (d.kind === "incident_clock" && d.clock && d.due_at) {
+      const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
+      items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,
+        due: new Date(d.due_at).getTime(), dueAt: d.due_at, href,
+        text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
+      continue;
+    }
+    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
+    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
+      text: t(`due.${d.kind}`, { title: d.title, date }), href });
+  }
+  return items;
+}
 
 /** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
@@ -55,7 +85,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const admin = canReviewControls(org.role);
   const members = useMembers(id, admin);
   const work = useMyWork(id);
-  const due = useRoutinesDue(id);
+  const routines = useRoutineTasks(id);
   const items: Attention[] = [];
   const at = (r: Readiness) => orgFramework(id, r.key);
   const today = now.toISOString().slice(0, 10);
@@ -87,26 +117,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   for (const r of readiness.filter((x) => x.assessed > 0 && x.has_axes && !x.scope_defined)) {
     items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
   }
-  const hrefs = {
-    policy_review: () => orgPolicies(id), policy_unapproved: () => orgPolicies(id),
-    access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
-    incident_clock: (d: string) => orgIncident(id, d),
-    supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
-  } as const;
-  for (const d of due.data ?? []) {
-    const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
-    const href = hrefs[d.kind](d.id);
-    if (d.kind === "incident_clock" && d.clock && d.due_at) {
-      const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
-      items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,
-        due: new Date(d.due_at).getTime(), dueAt: d.due_at, href,
-        text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
-      continue;
-    }
-    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
-    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
-      text: t(`due.${d.kind}`, { title: d.title, date }), href });
-  }
+  items.push(...routines);
   const soon = now.getTime() + AUDITOR_WARNING_DAYS * DAY;
   for (const m of members.data ?? []) {
     if (m.role !== "auditor" || !m.access_expires_on) continue;
@@ -129,15 +140,20 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
     {items.length === 0 ? <p className="text-muted">
       {t("calm")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
-    </p> : <ul className="attention-list">
+    </p> : <AttentionItems items={items} />}
+  </Panel>;
+}
+
+export function AttentionItems({ items }: { items: Attention[] }) {
+  const t = useTranslations("cockpit");
+  return <ul className="attention-list">
       {items.map((item) => <li key={item.key} data-severity={item.severity}>
         {item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
           : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>}
         <Link href={item.href}>{item.text}</Link>
         <Icon name="chevron" size={16} />
       </li>)}
-    </ul>}
-  </Panel>;
+    </ul>;
 }
 
 const SEGMENTS = ["implemented", "partial", "not_implemented", "not_applicable"] as const;

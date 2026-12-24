@@ -64,7 +64,7 @@
         },
         "routines": {
           "title": "Lleva los registros periódicos",
-          "body": "Políticas, revisiones de acceso, formación e incidentes, con sus fechas y lo que requiere acción."
+          "body": "Políticas, revisiones de acceso, formación, proveedores e incidentes, con sus fechas y lo que requiere acción."
         },
         "incidents": {
           "title": "Registra los incidentes",
@@ -922,9 +922,13 @@
     }
   },
   "myWork": {
+    "measures": "Medidas asignadas a ti",
+    "routines": "Tareas de la organización",
+    "routinesHelp": "Políticas, revisiones de acceso, formación e incidentes con algo pendiente. No tienen una persona asignada: las puede resolver cualquiera del equipo con permiso.",
+    "routinesEmpty": "No hay tareas pendientes en los registros.",
     "title": "Mi trabajo",
-    "intro": "Las medidas que tienes asignadas, por fecha límite.",
-    "empty": "No tienes medidas asignadas. Quien administra la organización las asigna desde el registro de cada marco.",
+    "intro": "Lo que tienes pendiente: tus medidas por fecha límite y las tareas de la organización.",
+    "empty": "No tienes medidas pendientes. Quien administra la organización las asigna desde el registro de cada marco.",
     "framework": "Marco",
     "measure": "Medida",
     "due": "Fecha límite",
@@ -934,7 +938,7 @@
     "pending": "Sin evaluar",
     "loading": "Cargando…",
     "open": "Abrir {code}",
-    "emptyAdmin": "No tienes medidas asignadas.",
+    "emptyAdmin": "No tienes medidas pendientes.",
     "assign": "Asigna medidas desde Marcos",
     "actions": "Acciones correctoras",
     "actionsHelp": "Las acciones abiertas que tienes a tu cargo. Ciérralas desde su marco.",
