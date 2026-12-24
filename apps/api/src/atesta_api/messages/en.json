@@ -168,6 +168,8 @@
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
+      "risk_review": "Risk analysis “{title}”: review on {date}",
+      "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
       "continuity_review": "Continuity of “{title}”: review on {date}",
       "continuity_test": "Continuity of “{title}”: test on {date}"
@@ -206,6 +208,76 @@
   "standing": {
     "organization_suspended": "This organization is suspended.",
     "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan."
+  },
+  "risk": {
+    "title": "Risk analysis: {title}",
+    "accepted": "Risk analysis “{title}” ({method}). Assets: {assets}; threats assessed: {threats}. Residual risk by threat: {levels}. Residual risk accepted by {approver} on {date}. Next review: {review}. Recorded by {email}.",
+    "treatments": {
+      "mitigate": "Mitigate",
+      "avoid": "Eliminate",
+      "share": "Share",
+      "finance": "Finance",
+      "accept": "Accept"
+    },
+    "columns": {
+      "asset": "Asset",
+      "asset_type": "Type",
+      "owner": "Owner",
+      "value": "Accumulated value",
+      "threat": "Threat",
+      "threat_title": "Threat title (official, Spanish)",
+      "likelihood": "Likelihood",
+      "degradation": "Degradation",
+      "risk": "Potential risk",
+      "safeguards": "Safeguards",
+      "controls": "Controls",
+      "residual_likelihood": "Residual likelihood",
+      "residual_degradation": "Residual degradation",
+      "residual_risk": "Residual risk",
+      "treatment": "Treatment",
+      "action": "Action",
+      "responsible": "Responsible",
+      "due_on": "Due date"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Risk",
+      "description": "Description",
+      "category": "Category",
+      "status": "Status",
+      "owner": "Owner",
+      "supplier": "Supplier",
+      "controls": "Controls",
+      "impact": "Impact",
+      "likelihood": "Likelihood",
+      "level": "Inherent level",
+      "residual_impact": "Residual impact",
+      "residual_likelihood": "Residual likelihood",
+      "residual_level": "Residual level",
+      "limit": "Acceptable limit",
+      "above_appetite": "Above the limit",
+      "treatment": "Treatment",
+      "rationale": "Reason",
+      "accepted_by": "Accepted by",
+      "evaluated_on": "Evaluated on",
+      "review_on": "Next review"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financial",
+      "operational": "Operational",
+      "technology": "Technology"
+    },
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "above": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "No limit or not evaluated"
+    }
   },
   "import": {
     "values": {

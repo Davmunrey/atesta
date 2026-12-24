@@ -6,7 +6,7 @@ import { orgHome as homeOf } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
-import { type Membership, orgFramework, orgFrameworks } from "@/lib/org";
+import { type Membership, orgFramework, orgFrameworks, orgRisk } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 
@@ -69,10 +69,10 @@ function MyActions({ org, today }: { org: Membership; today: string }) {
   return <Panel title={t("actions")} description={t("actionsHelp")}>
     <div className="table-region" role="region" aria-label={t("actions")} tabIndex={0}>
       <table className="w-full text-left">
-        <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("framework")}</th><th scope="col">{t("due")}</th></tr></thead>
+        <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("belongsTo")}</th><th scope="col">{t("due")}</th></tr></thead>
         <tbody>{query.data.map((a) => <tr key={a.id} className="border-t border-border">
-          <td data-label={t("action")} className="py-3 pr-4"><Link className="text-link underline" href={`${orgFramework(org.organization_id, a.framework_key)}#corrective-actions`}>{a.title}</Link></td>
-          <td data-label={t("framework")} className="py-3 pr-4 whitespace-nowrap">{a.framework_name}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
+          <td data-label={t("action")} className="py-3 pr-4"><Link className="text-link underline" href={a.framework_key ? `${orgFramework(org.organization_id, a.framework_key)}#corrective-actions` : `${orgRisk(org.organization_id, a.risk_id!)}#tasks`}>{a.title}</Link></td>
+          <td data-label={t("belongsTo")} className="py-3 pr-4">{a.framework_name ?? t("ofRisk", { title: a.risk_title ?? "" })}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
           <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{a.due_on ? format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
             {a.due_on && a.due_on < today ? <> <Badge state="actionOverdue">{t("overdue")}</Badge></> : null}</td>
         </tr>)}</tbody>

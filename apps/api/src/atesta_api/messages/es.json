@@ -168,6 +168,8 @@
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "risk_review": "Análisis de riesgos «{title}»: revisión el {date}",
+      "register_risk_review": "Riesgo «{title}»: revisión el {date}",
       "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
       "continuity_review": "Continuidad de «{title}»: revisión el {date}",
       "continuity_test": "Continuidad de «{title}»: prueba el {date}"
@@ -206,6 +208,76 @@
   "standing": {
     "organization_suspended": "Esta organización está suspendida.",
     "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan."
+  },
+  "risk": {
+    "title": "Análisis de riesgos: {title}",
+    "accepted": "Análisis de riesgos «{title}» ({method}). Activos: {assets}; amenazas valoradas: {threats}. Riesgo residual por amenaza: {levels}. Riesgo residual aceptado por {approver} el {date}. Próxima revisión: {review}. Registrado por {email}.",
+    "treatments": {
+      "mitigate": "Mitigar",
+      "avoid": "Eliminar",
+      "share": "Compartir",
+      "finance": "Financiar",
+      "accept": "Aceptar"
+    },
+    "columns": {
+      "asset": "Activo",
+      "asset_type": "Tipo",
+      "owner": "Propietario",
+      "value": "Valor acumulado",
+      "threat": "Amenaza",
+      "threat_title": "Título de la amenaza",
+      "likelihood": "Probabilidad",
+      "degradation": "Degradación",
+      "risk": "Riesgo potencial",
+      "safeguards": "Salvaguardas",
+      "controls": "Controles",
+      "residual_likelihood": "Probabilidad residual",
+      "residual_degradation": "Degradación residual",
+      "residual_risk": "Riesgo residual",
+      "treatment": "Tratamiento",
+      "action": "Acción",
+      "responsible": "Responsable",
+      "due_on": "Fecha límite"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Riesgo",
+      "description": "Descripción",
+      "category": "Categoría",
+      "status": "Estado",
+      "owner": "Responsable",
+      "supplier": "Proveedor",
+      "controls": "Controles",
+      "impact": "Impacto",
+      "likelihood": "Probabilidad",
+      "level": "Nivel inherente",
+      "residual_impact": "Impacto residual",
+      "residual_likelihood": "Probabilidad residual",
+      "residual_level": "Nivel residual",
+      "limit": "Límite aceptable",
+      "above_appetite": "Supera el límite",
+      "treatment": "Tratamiento",
+      "rationale": "Motivo",
+      "accepted_by": "Aceptado por",
+      "evaluated_on": "Fecha de valoración",
+      "review_on": "Próxima revisión"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financiero",
+      "operational": "Operativo",
+      "technology": "Tecnológico"
+    },
+    "statuses": {
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "above": {
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "Sin límite o sin valorar"
+    }
   },
   "import": {
     "values": {

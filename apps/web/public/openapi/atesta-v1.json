@@ -998,7 +998,10 @@
               "continuity_review",
               "continuity_untested",
               "continuity_test",
-              "control_worsened"
+              "control_worsened",
+              "risk_review",
+              "register_risk_review",
+              "register_risk_unevaluated"
             ],
             "title": "Kind",
             "type": "string"

@@ -91,9 +91,10 @@ def test_feature_addons_are_the_feature_values_only() -> None:
 def test_repository_grants_follow_the_accepted_hypothesis() -> None:
     """business opens every pack, drafts and synthetic ones too; starter and pro the ENS pack."""
     from atesta_api.modules.billing import api
+    from atesta_api.platform.content import catalog_dir
 
     api._grants.cache_clear()
-    packs = api.known_frameworks(api._catalog())
+    packs = api.known_frameworks(catalog_dir())
     assert "ens_rd311_2022" in packs
     assert all(has_framework(Plan.BUSINESS, p) for p in packs | {"synthetic_alpha"})
     assert has_framework(Plan.PRO, "ens_rd311_2022")

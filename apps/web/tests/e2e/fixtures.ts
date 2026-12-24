@@ -9,7 +9,7 @@ export const dossier = {
     corrective_actions: [{ id: "a1", title: "Activar el segundo factor en todas las cuentas de administración del inquilino", detail: "", requirement_code: "m.cat",
       created_at: "2026-11-20T08:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",
       history: [{ status: "done", owner_user_id: null, due_on: "2026-12-01", note: "Activado y comprobado.", recorded_by: "u1", recorded_at: "2026-11-22T08:00:00Z" }] }],
-    routines: { policies_due: 0, policies_unapproved: 1, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0, audits_due: 0, audit_findings_without_action: 0, continuity_unapproved: 1, continuity_reviews_due: 0, continuity_untested: 0, continuity_tests_due: 0 },
+    routines: { policies_due: 0, policies_unapproved: 1, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0, suppliers_due: 0, suppliers_unreviewed: 1, supplier_documents_due: 0, audits_due: 0, audit_findings_without_action: 0, continuity_unapproved: 1, continuity_reviews_due: 0, continuity_untested: 0, continuity_tests_due: 0, risk_reviews_due: 0, register_risks_due: 0, register_risks_unevaluated: 0 },
   },
   applicability: [{ code: "m.cat", title_es: "Medida sintética con un título bastante largo para comprobar el ajuste", decision: "applies", decided_by_person: true,
     rule: null, level: null, justification: "Aplica a todos los sistemas del alcance declarado por la organización.", implementation: "implemented" }],
@@ -23,5 +23,5 @@ export const dossier = {
     created_at: "2026-10-01T00:00:00Z", major: 1, minor: 0, observations: 2, without_action: 1,
     report: { finished_on: "2026-11-05", auditor: "Marta Ejemplo", independence: "No administra los sistemas auditados.", conclusion: "Las bajas no se tramitan a tiempo.", report_url: null, recorded_at: "2026-11-05T00:00:00Z" } }],
     suppliers: [{ id: "s1", name: "Proveedor de nube con un nombre bastante largo", service: "Alojamiento", criticality: "critical",
-    contracts: 1, certificates: 0, expired: 1, last_review: null, next_review_on: null }] },
+    contracts: 1, certificates: 0, expired: 1, last_review: null, next_review_on: null }], risk_analyses: [], risks: [] },
 };

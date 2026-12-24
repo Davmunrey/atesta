@@ -5,9 +5,12 @@ import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
+import type { RiskAnalysisSummary } from "@/lib/api/risk";
+import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, reviewSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, registerSummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
+import { isoToday } from "./supplier-form";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
  *  `clock` is the soonest running legal deadline, when one runs and nothing is overdue. */
@@ -16,7 +19,7 @@ export type RecordState = { needs: string[]; calm: string; clock?: string | null
 /** The one reading of each register, shared by its page and the home's Registros (console-unification spec). */
 export function useRecordStates() {
   const t = useTranslations("summary");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   const some = (...parts: (string | false)[]) => parts.filter((p): p is string => Boolean(p));
   return {
     policies: (list: Policy[]): RecordState => {
@@ -50,8 +53,18 @@ export function useRecordStates() {
     continuity: (list: ContinuitySummary[]): RecordState => {
       const s = continuitySummary(list, today);
       return { needs: some(s.unapproved > 0 && t("continuity.unapproved", { count: s.unapproved }), s.reviews > 0 && t("continuity.reviews", { count: s.reviews }),
-        s.untested > 0 && t("continuity.untested", { count: s.untested }), s.tests > 0 && t("continuity.tests", { count: s.tests })),
+        s.untested > 0 && t("continuity.untested", { count: s.untested }), s.tests > 0 && t("continuity.tests", { count: s.tests }),
+        s.failed > 0 && t("continuity.failed", { count: s.failed }), s.problems > 0 && t("continuity.problems", { count: s.problems })),
         calm: t(s.active === 0 ? "continuity.calmNone" : "continuity.calm") };
+    },
+    risks: (list: RiskAnalysisSummary[]): RecordState => {
+      const s = riskSummary(list, today);
+      return { needs: some(s.overdue > 0 && t("risks.overdue", { count: s.overdue }), s.open > 0 && t("risks.open", { count: s.open })), calm: t("risks.calm") };
+    },
+    register: (r: RiskRegister): RecordState => {
+      const s = registerSummary(r);
+      return { needs: some(s.overdue > 0 && t("register.overdue", { count: s.overdue }), s.above > 0 && t("register.above", { count: s.above }),
+        s.unevaluated > 0 && t("register.unevaluated", { count: s.unevaluated })), calm: t("register.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

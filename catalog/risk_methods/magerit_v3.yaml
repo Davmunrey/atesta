@@ -1,0 +1,291 @@
+# MAGERIT v3 as content (docs/specs/risk-analysis.md). See SOURCES.md for what was read and how.
+id: magerit_v3
+name: MAGERIT v3
+version: '3.0 (2012-10)'
+sources:
+- title: MAGERIT v3, Libro II, Catálogo de Elementos
+  url: https://pilar.ccn-cert.cni.es/docman/documentos/2-magerit-v3-libro-ii-catalogo-de-elementos/file
+- title: MAGERIT v3, Libro III, Guía de Técnicas
+  url: https://administracionelectronica.gob.es/pae_Home/va/dam/jcr:130c633a-ee11-4e17-9cec-1082ceeac38c/2012_Magerit_v3_libro3_guia-de-tecnicas_es_NIPO_630-12-171-8.pdf
+reviewed_by: null
+reviewed_on: null
+# Book II, chapter 3.
+dimensions:
+- {key: C, es: Confidencialidad, en: Confidentiality}
+- {key: I, es: Integridad, en: Integrity}
+- {key: D, es: Disponibilidad, en: Availability}
+- {key: A, es: Autenticidad, en: Authenticity}
+- {key: T, es: Trazabilidad, en: Traceability}
+# Book III, 2.1. Lowest first; the order is the scale. Asset value and impact share it.
+levels:
+- {key: MB, es: Muy bajo, en: Very low}
+- {key: B, es: Bajo, en: Low}
+- {key: M, es: Medio, en: Medium}
+- {key: A, es: Alto, en: High}
+- {key: MA, es: Muy alto, en: Very high}
+likelihoods:
+- {key: MB, es: Muy raro, en: Very rare}
+- {key: B, es: Poco probable, en: Unlikely}
+- {key: M, es: Posible, en: Possible}
+- {key: A, es: Probable, en: Likely}
+- {key: MA, es: Prácticamente seguro, en: Almost certain}
+degradations:
+- {key: '1', es: 1 %, en: 1%}
+- {key: '10', es: 10 %, en: 10%}
+- {key: '100', es: 100 %, en: 100%}
+risks:
+- {key: MB, es: Despreciable, en: Negligible}
+- {key: B, es: Bajo, en: Low}
+- {key: M, es: Apreciable, en: Appreciable}
+- {key: A, es: Importante, en: Important}
+- {key: MA, es: Crítico, en: Critical}
+# Rows: asset value. Columns: degradation, in the order above.
+impact:
+  MA: [M, A, MA]
+  A: [B, M, A]
+  M: [MB, B, M]
+  B: [MB, MB, B]
+  MB: [MB, MB, MB]
+# Rows: impact. Columns: likelihood, in the order above.
+risk:
+  MA: [A, MA, MA, MA, MA]
+  A: [M, A, A, MA, MA]
+  M: [B, M, M, A, A]
+  B: [MB, B, B, M, M]
+  MB: [MB, MB, MB, B, B]
+# Book II, chapter 2.
+asset_types:
+- {key: essential, es: Activos esenciales, en: Essential assets}
+- {key: arch, es: Arquitectura del sistema, en: System architecture}
+- {key: D, es: Datos / Información, en: Data / Information}
+- {key: K, es: Claves criptográficas, en: Cryptographic keys}
+- {key: S, es: Servicios, en: Services}
+- {key: SW, es: Software - Aplicaciones informáticas, en: Software - Applications}
+- {key: HW, es: Equipamiento informático (hardware), en: Computer equipment (hardware)}
+- {key: COM, es: Redes de comunicaciones, en: Communication networks}
+- {key: Media, es: Soportes de información, en: Information media}
+- {key: AUX, es: Equipamiento auxiliar, en: Auxiliary equipment}
+- {key: L, es: Instalaciones, en: Facilities}
+- {key: P, es: Personal, en: Personnel}
+# Book II, chapter 5. Official Spanish titles; types and dimensions only order the suggestions.
+threats:
+- code: N.1
+  title_es: Fuego
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: N.2
+  title_es: Daños por agua
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: 'N.*'
+  title_es: Desastres naturales
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: I.1
+  title_es: Fuego
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: I.2
+  title_es: Daños por agua
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: 'I.*'
+  title_es: Desastres industriales
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: I.3
+  title_es: Contaminación mecánica
+  asset_types: [HW, Media, AUX]
+  dimensions: [D]
+- code: I.4
+  title_es: Contaminación electromagnética
+  asset_types: [HW, Media, AUX]
+  dimensions: [D]
+- code: I.5
+  title_es: Avería de origen físico o lógico
+  asset_types: [SW, HW, Media, AUX]
+  dimensions: [D]
+- code: I.6
+  title_es: Corte del suministro eléctrico
+  asset_types: [HW, Media, AUX]
+  dimensions: [D]
+- code: I.7
+  title_es: Condiciones inadecuadas de temperatura o humedad
+  asset_types: [HW, Media, AUX]
+  dimensions: [D]
+- code: I.8
+  title_es: Fallo de servicios de comunicaciones
+  asset_types: [COM]
+  dimensions: [D]
+- code: I.9
+  title_es: Interrupción de otros servicios y suministros esenciales
+  asset_types: [AUX]
+  dimensions: [D]
+- code: I.10
+  title_es: Degradación de los soportes de almacenamiento de la información
+  asset_types: [Media]
+  dimensions: [D]
+- code: I.11
+  title_es: Emanaciones electromagnéticas
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [C]
+- code: E.1
+  title_es: Errores de los usuarios
+  asset_types: [D, K, S, SW, Media]
+  dimensions: [I, C, D]
+- code: E.2
+  title_es: Errores del administrador
+  asset_types: [D, K, S, SW, HW, COM, Media]
+  dimensions: [D, I, C]
+- code: E.3
+  title_es: Errores de monitorización (log)
+  asset_types: [D]
+  dimensions: [I]
+- code: E.4
+  title_es: Errores de configuración
+  asset_types: [D]
+  dimensions: [I]
+- code: E.8
+  title_es: Difusión de software dañino
+  asset_types: [SW]
+  dimensions: [D, I, C]
+- code: E.9
+  title_es: 'Errores de [re-]encaminamiento'
+  asset_types: [S, SW, COM]
+  dimensions: [C]
+- code: E.10
+  title_es: Errores de secuencia
+  asset_types: [S, SW, COM]
+  dimensions: [I]
+- code: E.15
+  title_es: Alteración accidental de la información
+  asset_types: [D, K, S, SW, COM, Media, L]
+  dimensions: [I]
+- code: E.18
+  title_es: Destrucción de información
+  asset_types: [D, K, S, SW, COM, Media, L]
+  dimensions: [D]
+- code: E.19
+  title_es: Fugas de información
+  asset_types: [D, K, S, SW, COM, Media, L, P]
+  dimensions: [C]
+- code: E.20
+  title_es: Vulnerabilidades de los programas (software)
+  asset_types: [SW]
+  dimensions: [I, D, C]
+- code: E.21
+  title_es: Errores de mantenimiento / actualización de programas (software)
+  asset_types: [SW]
+  dimensions: [I, D]
+- code: E.23
+  title_es: Errores de mantenimiento / actualización de equipos (hardware)
+  asset_types: [HW, Media, AUX]
+  dimensions: [D]
+- code: E.24
+  title_es: Caída del sistema por agotamiento de recursos
+  asset_types: [S, HW, COM]
+  dimensions: [D]
+- code: E.25
+  title_es: Pérdida de equipos
+  asset_types: [HW, Media, AUX]
+  dimensions: [D, C]
+- code: E.28
+  title_es: Indisponibilidad del personal
+  asset_types: [P]
+  dimensions: [D]
+- code: A.3
+  title_es: Manipulación de los registros de actividad (log)
+  asset_types: [D]
+  dimensions: [I]
+- code: A.4
+  title_es: Manipulación de la configuración
+  asset_types: [D]
+  dimensions: [I, C, D]
+- code: A.5
+  title_es: Suplantación de la identidad del usuario
+  asset_types: [D, K, S, SW, COM]
+  dimensions: [C, A, I]
+- code: A.6
+  title_es: Abuso de privilegios de acceso
+  asset_types: [D, K, S, SW, HW, COM]
+  dimensions: [C, I, D]
+- code: A.7
+  title_es: Uso no previsto
+  asset_types: [S, SW, HW, COM, Media, AUX, L]
+  dimensions: [D, C, I]
+- code: A.8
+  title_es: Difusión de software dañino
+  asset_types: [SW]
+  dimensions: [D, I, C]
+- code: A.9
+  title_es: '[Re-]encaminamiento de mensajes'
+  asset_types: [S, SW, COM]
+  dimensions: [C]
+- code: A.10
+  title_es: Alteración de secuencia
+  asset_types: [S, SW, COM]
+  dimensions: [I]
+- code: A.11
+  title_es: Acceso no autorizado
+  asset_types: [D, K, S, SW, HW, COM, Media, AUX, L]
+  dimensions: [C, I]
+- code: A.12
+  title_es: Análisis de tráfico
+  asset_types: [COM]
+  dimensions: [C]
+- code: A.13
+  title_es: Repudio
+  asset_types: [S, D]
+  dimensions: [I]
+- code: A.14
+  title_es: Interceptación de información (escucha)
+  asset_types: [COM]
+  dimensions: [C]
+- code: A.15
+  title_es: Modificación deliberada de la información
+  asset_types: [D, K, S, SW, COM, Media, L]
+  dimensions: [I]
+- code: A.18
+  title_es: Destrucción de información
+  asset_types: [D, K, S, SW, Media, L]
+  dimensions: [D]
+- code: A.19
+  title_es: Divulgación de información
+  asset_types: [D, K, S, SW, COM, Media, L]
+  dimensions: [C]
+- code: A.22
+  title_es: Manipulación de programas
+  asset_types: [SW]
+  dimensions: [C, I, D]
+- code: A.23
+  title_es: Manipulación de los equipos
+  asset_types: [HW, Media, AUX]
+  dimensions: [C, D]
+- code: A.24
+  title_es: Denegación de servicio
+  asset_types: [S, HW, COM]
+  dimensions: [D]
+- code: A.25
+  title_es: Robo
+  asset_types: [HW, Media, AUX]
+  dimensions: [D, C]
+- code: A.26
+  title_es: Ataque destructivo
+  asset_types: [HW, Media, AUX, L]
+  dimensions: [D]
+- code: A.27
+  title_es: Ocupación enemiga
+  asset_types: [L]
+  dimensions: [D, C]
+- code: A.28
+  title_es: Indisponibilidad del personal
+  asset_types: [P]
+  dimensions: [D]
+- code: A.29
+  title_es: Extorsión
+  asset_types: [P]
+  dimensions: [C, I, D]
+- code: A.30
+  title_es: Ingeniería social (picaresca)
+  asset_types: [P]
+  dimensions: [C, I, D]
