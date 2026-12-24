@@ -2,17 +2,19 @@ id: ctl.secure_procurement
 title_es: Adquisición y evaluación de componentes
 title_en: Component procurement and assurance
 description_es: |-
-  1. Define requisitos de seguridad antes de contratar o adquirir componentes.
-  2. Revisa soporte, actualizaciones, configuración segura y certificaciones exigibles para el uso previsto.
-  3. Valida versión, alcance y vigencia de cada certificado; conserva la aceptación técnica.
-  Evidencia: requisitos de compra, evaluación del proveedor, certificados y acta de aceptación.
+  1. Planifica cada adquisición con un proceso formal: parte del análisis de riesgos, respeta la arquitectura de seguridad y prevé a la vez las necesidades técnicas, de formación y de financiación.
+  2. Define requisitos de seguridad antes de contratar o adquirir componentes.
+  3. Revisa soporte, actualizaciones, configuración segura y certificaciones exigibles para el uso previsto.
+  4. Valida versión, alcance y vigencia de cada certificado; conserva la aceptación técnica.
+  Evidencia: plan de adquisición, requisitos de compra, evaluación del proveedor, certificados y acta de aceptación.
   Verificación: no confundas un certificado del proveedor con cobertura de tu sistema.
   Límite: revisión documental candidata; contrasta cada medida y refuerzo con su fuente oficial.
 description_en: |-
-  1. Define security requirements before acquiring components or services.
-  2. Review support, updates, secure configuration and assurance required for the intended use.
-  3. Check each certificate version, scope and validity; retain technical acceptance.
-  Evidence: procurement requirements, supplier assessment, certificates and acceptance record.
+  1. Plan each acquisition through a formal process: start from the risk analysis, follow the security architecture and provide for technical, training and funding needs together.
+  2. Define security requirements before acquiring components or services.
+  3. Review support, updates, secure configuration and assurance required for the intended use.
+  4. Check each certificate version, scope and validity; retain technical acceptance.
+  Evidence: acquisition plan, procurement requirements, supplier assessment, certificates and acceptance record.
   Verification: a supplier certificate does not establish coverage of your system.
   Limit: candidate documentary review; check every measure and reinforcement against its official source.
 manual: true

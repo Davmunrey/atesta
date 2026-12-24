@@ -5,14 +5,20 @@ description_es: |-
   1. Identifica amenazas para equipos, correo, navegación y aplicaciones web.
   2. Configura protección, actualizaciones, detección y alertas con responsables y procedimientos de respuesta.
   3. Define métricas de cobertura y comprueba alertas con pruebas benignas autorizadas.
-  Evidencia: políticas, cobertura de agentes, reglas, alertas y revisión de métricas.
+  4. Recoge los eventos de seguridad de forma automática y correlaciónalos; vigila la superficie de exposición e inspecciona periódicamente la configuración, las vulnerabilidades y la resistencia a la intrusión.
+  5. En las aplicaciones web, impide eludir la autenticación, manipular URL o cookies, inyectar código, escalar privilegios y el cross site scripting. Audítalas durante el desarrollo y antes de producción, con la frecuencia y el método (caja negra o blanca) que exija el sistema, y corrige lo hallado.
+  6. Recopila datos sobre el grado de implantación de las medidas de seguridad, la gestión de incidentes y los recursos consumidos, en horas y presupuesto, para informar a la dirección y a quien lo exija la norma.
+  Evidencia: informes de inspección y auditoría web, cuadro de métricas de seguridad, políticas, cobertura de agentes, reglas, alertas y revisión de métricas.
   Verificación: revisa componentes sin protección y prueba recepción, investigación y cierre de una alerta.
   Límite: revisión documental candidata; contrasta cada medida y refuerzo con su fuente oficial.
 description_en: |-
   1. Identify threats to endpoints, email, browsing and web applications.
   2. Configure protection, updates, detection and alerts with owners and response procedures.
   3. Define coverage metrics and verify alerts using authorized benign tests.
-  Evidence: policies, agent coverage, rules, alerts and metric reviews.
+  4. Collect security events automatically and correlate them; watch the exposure surface and periodically inspect configuration, vulnerabilities and resistance to intrusion.
+  5. In web applications, prevent authentication bypass, URL or cookie tampering, code injection, privilege escalation and cross-site scripting. Audit them during development and before production, with the frequency and method (black-box or white-box) the system requires, and fix what is found.
+  6. Collect data on how far security measures are implemented, on incident management and on resources used, in hours and budget, to report to management and to whoever the rules require.
+  Evidence: inspection and web audit reports, security metrics, policies, agent coverage, rules, alerts and metric reviews.
   Verification: investigate unprotected components and test alert receipt, investigation and closure.
   Limit: candidate documentary review; check every measure and reinforcement against its official source.
 manual: true
