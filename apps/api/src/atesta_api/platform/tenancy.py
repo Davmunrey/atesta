@@ -6,7 +6,7 @@ Only the identity module may import this module (ADR-012, import-linter).
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Computed, DateTime, Text, func, text
+from sqlalchemy import CheckConstraint, Computed, DateTime, Text, func, select, text
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from atesta_api.platform.context import SETTING_NAMES, TenantContext
@@ -64,10 +64,10 @@ def set_tenant_context(session: Session, ctx: TenantContext) -> None:
 
     The values die with the transaction, so a pooled connection never carries a tenant.
     """
-    for attr, name in SETTING_NAMES:
-        value = getattr(ctx, attr)
-        if value is not None:
-            session.execute(
-                text("SELECT set_config(:name, :value, true)"),
-                {"name": name, "value": str(value)},
-            )
+    wanted = {
+        name: str(value)
+        for attr, name in SETTING_NAMES
+        if (value := getattr(ctx, attr)) is not None
+    }
+    if wanted:  # one statement: the portfolio enters hundreds of contexts in a request
+        session.execute(select(*(func.set_config(n, v, True) for n, v in wanted.items())))

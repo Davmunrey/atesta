@@ -290,6 +290,11 @@ class RequirementAssessment(TenantMixin, Base):
             "framework_key",
             "requirement_code",
             "recorded_at",
+            "id",
+            postgresql_include=[
+                "applicability",
+                "implementation",
+            ],  # the counts read the index alone
         ),
     )
 
@@ -427,6 +432,8 @@ class RequirementAssignment(TenantMixin, Base):
             "framework_key",
             "requirement_code",
             "assigned_at",
+            "id",
+            postgresql_include=["owner_user_id", "due_on"],  # the counts read the index alone
         ),
     )
 
