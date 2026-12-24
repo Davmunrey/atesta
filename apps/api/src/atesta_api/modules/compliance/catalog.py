@@ -60,6 +60,7 @@ class Catalog:
             for field in ("guidance_es", "guidance_en"):
                 if requirement["attributes"][field] is None:
                     del requirement["attributes"][field]
+        content["metadata"]["attributes"] = pack.metadata.attributes.stored()
         payload = {
             "pack": content,
             "controls": [c.model_dump(mode="json") for c in self.used_controls(pack)],

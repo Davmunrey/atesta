@@ -32,6 +32,9 @@ def test_preview_import_is_idempotent_and_preserves_rules(
     assert owner.scalar(text("SELECT count(*) FROM requirements WHERE framework_key='sample'")) == 1
     row = owner.execute(text("SELECT attributes FROM requirements WHERE framework_key='sample'"))
     assert row.scalar_one()["selection_rules"] == [{"level": "LOW", "rule": "R1 or R2"}]
+    # Fields added later stay out of a pack without them, so an earlier import still matches.
+    stored = owner.scalar(text("SELECT attributes FROM frameworks WHERE key='sample'"))
+    assert stored is not None and not {"maturity_scale", "incident_exchange"} & set(stored)
     assert (
         owner.scalar(text("SELECT reviewed_by FROM mappings WHERE framework_key='sample'")) is None
     )

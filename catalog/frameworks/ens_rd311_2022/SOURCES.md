@@ -173,7 +173,7 @@ are dropped.
   on page 4.
 - **Review:** `reviewed_by: null`; a candidate until the owner signs.
 
-## Maturity scale and incident file (issues 541 and 542)
+## Maturity scale and incident file (draft9, issues 541 and 542)
 
 Candidates, read on 2026-12-24 through a text rendering of the CCN's PDF files and pending review
 against the PDFs themselves. No hash of the PDFs was taken.

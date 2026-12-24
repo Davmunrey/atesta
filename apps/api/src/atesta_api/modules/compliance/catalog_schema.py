@@ -2,7 +2,7 @@
 
 import datetime
 from datetime import date
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import (
@@ -360,6 +360,13 @@ class PackContext(Content):
     incident_criteria: list[IncidentCriterion] = Field(default_factory=list)
     maturity_scale: MaturityScale | None = None
     incident_exchange: IncidentExchange | None = None
+
+    def stored(self) -> dict[str, Any]:
+        """The content as fingerprinted and stored. A pack without the fields that came later
+        keeps the content it had, so it stays importable under the same version."""
+        later = {"maturity_scale", "incident_exchange"}
+        absent = {name for name in later if getattr(self, name) is None}
+        return self.model_dump(mode="json", exclude=absent)
 
 
 class PackMetadata(Content):
