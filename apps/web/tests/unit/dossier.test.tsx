@@ -11,7 +11,7 @@ const dossier = {
   framework_key: "ens", framework_name: "ENS · RD 311/2022", framework_version: "draft6", catalog_version: "abc123", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", signer: { name: null, role: null, date: null, signature: null },
   summary: {
-    counts: { key: "ens", name: "ENS", total: 73, assessed: 10, implemented: 6, partial: 2, not_implemented: 1, not_applicable: 1, has_axes: true, scope_defined: true,
+    counts: { key: "ens", name: "ENS", total: 73, assessed: 10, implemented: 6, partial: 2, not_implemented: 1, not_applicable: 1, to_confirm: 0, has_axes: true, scope_defined: true,
       review_on: null, overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null },
     review: { reviewer_name: "Ana Pérez", reviewer_role: "Responsable de seguridad", reviewed_on: "2026-11-20", conclusions: "Avance correcto.", corrective_actions: "", recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" },
     corrective_actions: [{ id: "a1", title: "Activar MFA", detail: "", requirement_code: "R1", created_at: "2026-11-20T10:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",

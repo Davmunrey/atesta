@@ -68,7 +68,7 @@ function Summary({ d }: { d: Dossier }) {
     <p className="text-sm text-muted">{t("summaryHelp")}</p>
     {c ? <dl className="dossier-counts">
       {([["total", c.total], ["assessed", c.assessed], ["implemented", c.implemented], ["partial", c.partial],
-        ["notImplemented", c.not_implemented], ["notApplicable", c.not_applicable], ["overdue", c.overdue]] as const).map(([k, v]) =>
+        ["notImplemented", c.not_implemented], ["notApplicable", c.not_applicable], ["toConfirm", c.to_confirm], ["overdue", c.overdue]] as const).filter(([k, v]) => k !== "toConfirm" || v > 0).map(([k, v]) =>
         <div key={k}><dt>{t(`counts.${k}`)}</dt><dd className="tabular-nums">{format.number(v)}</dd></div>)}
     </dl> : <p>{t("noRequirements")}</p>}
     <h3>{t("review")}</h3>

@@ -54,6 +54,12 @@ export function useRecordAssignments(orgId: string, frameworkKey: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: path(orgId, frameworkKey), body })));
 }
 
+/** The measures the scope excludes, confirmed by a person, all or nothing (requirement-register spec). */
+export function useConfirmExclusions(orgId: string, frameworkKey: string) {
+  return useRegisterMutation(orgId, frameworkKey, (body: { requirement_codes: string[]; justification: string }) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/exclusions", { params: path(orgId, frameworkKey), body: { performed_by: "", ...body } })));
+}
+
 /** A person confirms or rejects an API key's proposal (mcp-server spec, ADR-005). */
 export function useDecideProposal(orgId: string, frameworkKey: string) {
   return useRegisterMutation<{ id: string; verb: "confirm" | "reject" }, unknown>(orgId, frameworkKey, ({ id, verb }) => {
@@ -91,14 +97,23 @@ export function maturityCsvUrl(orgId: string, frameworkKey: string, locale: stri
   return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv?lang=${encodeURIComponent(locale)}`;
 }
 
-export type Progress = { total: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };
+export type Progress = { /** Without the ones waiting for confirmation. */ total: number; toConfirm: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };
+
+/** The scope's rules exclude it and nobody has decided yet: neither assessed nor open work (issue 621).
+ * One with specific criteria in the profile's guide stays open: someone has to judge it. */
+export const toConfirm = (item: RegisterItem) => !item.assessment && item.proposal.decision === "not_applicable" && !item.proposal.criterion;
+
+/** Nothing left to do on it: implemented, not applicable, or excluded by the scope. */
+export const isSettled = (item: RegisterItem) => toConfirm(item) || item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
 
 /** Counts from the organization's recorded assessments; a proposal never counts as a decision. */
 export function registerProgress(items: RegisterItem[]): Progress {
   const assessed = items.filter((i) => i.assessment);
   const applying = assessed.filter((i) => i.assessment!.applicability === "applies");
+  const waiting = items.filter(toConfirm).length;
   return {
-    total: items.length,
+    total: items.length - waiting,
+    toConfirm: waiting,
     assessed: assessed.length,
     applies: applying.length,
     notApplicable: assessed.length - applying.length,
@@ -144,16 +159,14 @@ export function useRecordAssignment(orgId: string, frameworkKey: string) {
 /** Not implemented and past its due date: the one state an owner must act on now. */
 export function isOverdue(item: RegisterItem, today: string): boolean {
   const due = item.assignment?.due_on;
-  const done = item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
-  return Boolean(due && due < today && !done);
+  return Boolean(due && due < today && !isSettled(item));
 }
 
 /** Open measures (applicable and not yet implemented) per owner id; null collects the unowned. */
 export function workload(items: RegisterItem[]): Map<string | null, number> {
   const counts = new Map<string | null, number>();
   for (const item of items) {
-    const done = item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
-    if (done) continue;
+    if (isSettled(item)) continue;
     const owner = item.assignment?.owner_user_id ?? null;
     counts.set(owner, (counts.get(owner) ?? 0) + 1);
   }

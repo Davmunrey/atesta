@@ -6,13 +6,13 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, type Membership, orgAccessReview, orgDossier, orgFramework, orgIncident, orgMeasure, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgDossier, orgFramework, orgIncident, orgMeasure, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 
-export type Step = { kind: "scope" | "assess" | "review" | "export"; count: number };
+export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export"; count: number };
 /**
  * One task on the home (console-unification spec). `group` orders the list: 0 running legal
  * clocks, 1 overdue, 2 my measures due this week, 3 the rest; `due` (epoch ms) orders a group.
@@ -32,10 +32,14 @@ const DAY = 86_400_000;
 const LATER = Number.MAX_SAFE_INTEGER;
 const dayStart = (iso: string) => new Date(`${iso}T00:00:00Z`).getTime();
 
+/** The measures that count: all but those the scope excludes and nobody has confirmed (issue 621). */
+export const measures = (r: Readiness) => r.total - r.to_confirm;
+
 /** The one next step of a framework, in the order the self-assessment flows (requirement-register spec). */
 export function nextStep(r: Readiness): Step {
   if (r.has_axes && !r.scope_defined) return { kind: "scope", count: 0 };
-  if (r.assessed < r.total) return { kind: "assess", count: r.total - r.assessed };
+  if (r.assessed < measures(r)) return { kind: "assess", count: measures(r) - r.assessed };
+  if (r.to_confirm > 0) return { kind: "confirm", count: r.to_confirm };
   if (!r.review_on) return { kind: "review", count: 0 };
   return { kind: "export", count: 0 };
 }
@@ -123,6 +127,9 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   for (const r of readiness.filter((x) => x.total > 0 && x.assessed === x.total && !x.review_on)) {
     items.push({ key: `review:${r.key}`, area: "measures", severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
   }
+  for (const r of readiness.filter((x) => x.to_confirm > 0)) {
+    items.push({ key: `confirm:${r.key}`, area: "measures", severity: "pending", group: 3, due: LATER, text: t("confirm", { count: r.to_confirm, framework: r.name }), href: `${at(r)}${EXCLUSIONS_HASH}` });
+  }
   for (const r of readiness.filter((x) => started(x) && x.unowned_open > 0)) {
     items.push({ key: `unowned:${r.key}`, area: "measures", severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${ASSIGN_HASH}` });
   }
@@ -193,8 +200,8 @@ const SEGMENTS = ["implemented", "partial", "not_implemented", "not_applicable"]
 
 /** Decorative: the same counts are always written next to it. */
 export function ReadinessBar({ r }: { r: Readiness }) {
-  if (r.total === 0) return null;
-  const widths = SEGMENTS.map((s) => (r[s] / r.total) * 100);
+  if (measures(r) <= 0) return null;
+  const widths = SEGMENTS.map((s) => (r[s] / measures(r)) * 100);
   const offsets = widths.map((_, i) => widths.slice(0, i).reduce((sum, w) => sum + w, 0));
   return <svg className="readiness-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
     <rect className="readiness-track" x="0" width="100" height="4" />
@@ -205,7 +212,7 @@ export function ReadinessBar({ r }: { r: Readiness }) {
 export function ReadinessCounts({ r }: { r: Readiness }) {
   const t = useTranslations("cockpit");
   return <span className="readiness-counts">
-    {t("counts", { assessed: r.assessed, total: r.total, implemented: r.implemented, partial: r.partial, notImplemented: r.not_implemented, notApplicable: r.not_applicable })}
+    {t("counts", { assessed: r.assessed, total: measures(r), implemented: r.implemented, partial: r.partial, notImplemented: r.not_implemented, notApplicable: r.not_applicable })}
   </span>;
 }
 

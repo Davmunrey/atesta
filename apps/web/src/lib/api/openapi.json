@@ -3756,6 +3756,60 @@
         "title": "ExchangeYear",
         "type": "object"
       },
+      "ExclusionsIn": {
+        "description": "The measures the scope's rules exclude, confirmed by a person in one step (issue 621).",
+        "properties": {
+          "justification": {
+            "title": "Justification",
+            "type": "string"
+          },
+          "performed_by": {
+            "default": "",
+            "title": "Performed By",
+            "type": "string"
+          },
+          "performed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performed On"
+          },
+          "requirement_codes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Requirement Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requirement_codes",
+          "justification"
+        ],
+        "title": "ExclusionsIn",
+        "type": "object"
+      },
+      "ExclusionsOut": {
+        "properties": {
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "confirmed"
+        ],
+        "title": "ExclusionsOut",
+        "type": "object"
+      },
       "ExpectedAccess": {
         "description": "Exactly what the customer grants: the allowlist of the connection's version.",
         "properties": {
@@ -4281,6 +4335,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "to_confirm": {
+            "title": "To Confirm",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -4299,6 +4357,7 @@
           "partial",
           "not_implemented",
           "not_applicable",
+          "to_confirm",
           "has_axes",
           "scope_defined",
           "review_on",
@@ -6674,6 +6733,10 @@
             "title": "Scope Defined",
             "type": "boolean"
           },
+          "to_confirm": {
+            "title": "To Confirm",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -6696,6 +6759,7 @@
           "partial",
           "not_implemented",
           "not_applicable",
+          "to_confirm",
           "has_axes",
           "scope_defined",
           "review_on",
@@ -7335,6 +7399,41 @@
         "title": "PreparationControl",
         "type": "object"
       },
+      "Preview": {
+        "properties": {
+          "access_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires On"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "organization_name",
+          "invited_by",
+          "role",
+          "access_expires_on"
+        ],
+        "title": "Preview",
+        "type": "object"
+      },
       "ProfileOut": {
         "description": "A pack's scope profile as the scope step offers it (requirement-register spec).",
         "properties": {
@@ -7394,41 +7493,6 @@
           "title_es",
           "title_en",
           "summary_es",
-      "Preview": {
-        "properties": {
-          "access_expires_on": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Access Expires On"
-          },
-          "invited_by": {
-            "title": "Invited By",
-            "type": "string"
-          },
-          "organization_name": {
-            "title": "Organization Name",
-            "type": "string"
-          },
-          "role": {
-            "$ref": "#/components/schemas/Role"
-          }
-        },
-        "required": [
-          "organization_name",
-          "invited_by",
-          "role",
-          "access_expires_on"
-        ],
-        "title": "Preview",
-        "type": "object"
-      },
           "summary_en",
           "refs",
           "reviewed_by",
@@ -11360,7 +11424,7 @@
     },
     "/api/v1/gaps": {
       "get": {
-        "description": "Measures not assessed, not implemented or partially implemented, per granted framework.",
+        "description": "Measures not assessed, not implemented or partially implemented, per granted framework.\nThe ones the scope excludes are not gaps: they only wait for a person to confirm it.",
         "operationId": "list_gaps_api_v1_gaps_get",
         "responses": {
           "200": {
@@ -11637,6 +11701,53 @@
         ]
       }
     },
+    "/api/v1/invitations/preview": {
+      "post": {
+        "description": "What the person is about to accept (issue 622). It changes nothing.",
+        "operationId": "preview_invitation_api_v1_invitations_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Invitation",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/key": {
       "get": {
         "operationId": "read_key_api_v1_key_get",
@@ -11696,53 +11807,6 @@
             }
           },
           "required": true
-    "/api/v1/invitations/preview": {
-      "post": {
-        "description": "What the person is about to accept (issue 622). It changes nothing.",
-        "operationId": "preview_invitation_api_v1_invitations_preview_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AcceptIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Preview"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Preview Invitation",
-        "tags": [
-          "identity"
-        ]
-      }
-    },
         },
         "responses": {
           "201": {
@@ -14371,6 +14435,74 @@
           }
         ],
         "summary": "Dossier",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/exclusions": {
+      "post": {
+        "description": "A person confirms what the rules propose as not applicable: one assessment and one audit\nevent each, all or nothing. 409 when a measure is no longer both excluded and undecided.",
+        "operationId": "confirm_exclusions_api_v1_orgs__org_id__frameworks__framework_key__exclusions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "framework_key",
+            "required": true,
+            "schema": {
+              "title": "Framework Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExclusionsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExclusionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Exclusions",
         "tags": [
           "compliance"
         ]

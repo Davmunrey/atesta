@@ -17,6 +17,7 @@ import { useGuideReference } from "./expected-evidence";
 import type { Role } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
+import { ConfirmExclusions } from "./confirm-exclusions";
 import { MaturityField, MaturityStep, useMaturityLabel } from "./maturity-step";
 import { ScopeGuide } from "./scope-guide";
 import { percent } from "@atesta/ui/format";
@@ -60,6 +61,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
       {step("actions", actions.data ? t("step.openActions", { count: actions.data.filter((a) => a.status === "open").length }) : "—")}
       {step("export", t("step.exportFormats"))}
     </ul>
+    <ConfirmExclusions register={register} {...ctx} />
     {open ? <SidePanel title={titles[open]} onClose={() => setOpen(null)}>
       {open === "scope" ? <ScopeStep register={register} {...ctx} />
         : open === "review" ? <ReviewStep register={register} {...ctx} />

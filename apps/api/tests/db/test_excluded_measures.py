@@ -1,0 +1,51 @@
+"""A measure the scope excludes is not open work in any list (requirement-register spec, #621)."""
+
+import uuid
+from datetime import date, timedelta
+
+from atesta_api.modules.compliance.api import due_items
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from .conftest import auth
+from .test_api_keys_v2 import bearer, make_key
+from .test_members import org_with
+from .test_notify_daily import in_org
+from .test_overview import overview_catalog as overview_catalog
+from .test_requirement_register import BASIC, _uid, base
+from .test_requirement_register import pack as pack
+
+
+def test_an_excluded_measure_is_not_open_work_anywhere(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+    due = date.today() + timedelta(days=7)
+    assigned = client.post(
+        base(org, pack) + "/assignments",
+        json={
+            "requirement_codes": ["m.cat", "m.dim"],
+            "owner_user_id": _uid(client, subs["owner"]),
+            "due_on": due.isoformat(),
+        },
+        headers=owner,
+    )
+    assert assigned.status_code == 201, assigned.text
+    key = make_key(client, org, subs["owner"], ["compliance:read"])
+
+    def open_work() -> list[set[str]]:
+        mine = client.get(f"/api/v1/orgs/{org}/my-work", headers=owner).json()
+        gaps = client.get("/api/v1/gaps", headers=bearer(key["token"])).json()
+        with in_org(db_commit, org) as session:
+            notices = due_items(session, uuid.UUID(org), frozenset({due}))
+        return [
+            {i["code"] for i in mine},
+            {g["code"] for g in gaps if g["framework_key"] == pack} - {"m.none"},
+            {i.title_es.split(":")[0].split()[-1] for i in notices if i.kind == "assignment"},
+        ]
+
+    assert open_work() == [{"m.cat", "m.dim"}] * 3
+    client.post(base(org, pack) + "/scope", json={"axis_values": BASIC}, headers=owner)
+    assert open_work() == [{"m.dim"}] * 3

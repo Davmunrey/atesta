@@ -268,6 +268,7 @@ export interface paths {
         /**
          * List Gaps
          * @description Measures not assessed, not implemented or partially implemented, per granted framework.
+         *     The ones the scope excludes are not gaps: they only wait for a person to confirm it.
          */
         get: operations["list_gaps_api_v1_gaps_get"];
         put?: never;
@@ -364,7 +365,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/key": {
     "/api/v1/invitations/preview": {
         parameters: {
             query?: never;
@@ -385,6 +385,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/key": {
         parameters: {
             query?: never;
             header?: never;
@@ -1049,6 +1050,27 @@ export interface paths {
         get: operations["dossier_api_v1_orgs__org_id__frameworks__framework_key__dossier_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/exclusions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Exclusions
+         * @description A person confirms what the rules propose as not applicable: one assessment and one audit
+         *     event each, all or nothing. 409 when a measure is no longer both excluded and undecided.
+         */
+        post: operations["confirm_exclusions_api_v1_orgs__org_id__frameworks__framework_key__exclusions_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3591,6 +3613,28 @@ export interface components {
             year: number;
         };
         /**
+         * ExclusionsIn
+         * @description The measures the scope's rules exclude, confirmed by a person in one step (issue 621).
+         */
+        ExclusionsIn: {
+            /** Justification */
+            justification: string;
+            /**
+             * Performed By
+             * @default
+             */
+            performed_by: string;
+            /** Performed On */
+            performed_on?: string | null;
+            /** Requirement Codes */
+            requirement_codes: string[];
+        };
+        /** ExclusionsOut */
+        ExclusionsOut: {
+            /** Confirmed */
+            confirmed: number;
+        };
+        /**
          * ExpectedAccess
          * @description Exactly what the customer grants: the allowlist of the connection's version.
          */
@@ -3787,6 +3831,8 @@ export interface components {
             review_on: string | null;
             /** Scope Defined */
             scope_defined: boolean;
+            /** To Confirm */
+            to_confirm: number;
             /** Total */
             total: number;
             /** Unowned Open */
@@ -4579,6 +4625,8 @@ export interface components {
             review_on: string | null;
             /** Scope Defined */
             scope_defined: boolean;
+            /** To Confirm */
+            to_confirm: number;
             /** Total */
             total: number;
             /** Unevidenced */
@@ -4803,6 +4851,16 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** Preview */
+        Preview: {
+            /** Access Expires On */
+            access_expires_on: string | null;
+            /** Invited By */
+            invited_by: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["Role"];
+        };
         /**
          * ProfileOut
          * @description A pack's scope profile as the scope step offers it (requirement-register spec).
@@ -4849,16 +4907,6 @@ export interface components {
              */
             performed_by: string;
             /** Performed On */
-        /** Preview */
-        Preview: {
-            /** Access Expires On */
-            access_expires_on: string | null;
-            /** Invited By */
-            invited_by: string;
-            /** Organization Name */
-            organization_name: string;
-            role: components["schemas"]["Role"];
-        };
             performed_on?: string | null;
             /** Rationale */
             rationale: string;
@@ -6624,6 +6672,39 @@ export interface operations {
             };
         };
     };
+    preview_invitation_api_v1_invitations_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_key_api_v1_key_get: {
         parameters: {
             query?: never;
@@ -6670,39 +6751,6 @@ export interface operations {
             header?: never;
             path?: never;
             cookie?: never;
-    preview_invitation_api_v1_invitations_preview_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AcceptIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Preview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
         };
         requestBody: {
             content: {
@@ -8152,6 +8200,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Dossier"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_exclusions_api_v1_orgs__org_id__frameworks__framework_key__exclusions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExclusionsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExclusionsOut"];
                 };
             };
             /** @description Validation Error */

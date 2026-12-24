@@ -6,12 +6,12 @@ import { useId } from "react";
 import type { components } from "@/lib/api/schema";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { percent } from "@atesta/ui/format";
-import { ASSESS_HASH, GROUP_HASH, orgDossier, orgFramework, orgFrameworks, orgMyWork } from "@/lib/org";
+import { ASSESS_HASH, EXCLUSIONS_HASH, GROUP_HASH, orgDossier, orgFramework, orgFrameworks, orgMyWork } from "@/lib/org";
 import { canReviewControls, isContributor, type Role } from "@/lib/permissions";
 import { Panel } from "@atesta/ui/page-frame";
 import { AuditDate } from "./audit-date";
 import { leadFramework } from "./getting-started";
-import { nextStep, ReadinessBar } from "./readiness";
+import { measures, nextStep, ReadinessBar } from "./readiness";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 
@@ -26,7 +26,7 @@ export function leadOf(frameworks: Framework[], readiness: Readiness[]): Readine
 export function PhoneFigure({ r, orgId }: { r: Readiness; orgId: string }) {
   const t = useTranslations("cockpit");
   return <div className="home-figure">
-    <Link href={orgFramework(orgId, r.key)}>{t("figure", { framework: r.name, assessed: r.assessed, total: r.total })}</Link>
+    <Link href={orgFramework(orgId, r.key)}>{t("figure", { framework: r.name, assessed: r.assessed, total: measures(r) })}</Link>
     <ReadinessBar r={r} />
   </div>;
 }
@@ -55,7 +55,7 @@ export function FrameworkLines({ frameworks, readiness, orgId, role }: { framewo
   const choices = [...untouched].sort((a, b) => Number(b.key === first) - Number(a.key === first));
   const state = (f: Framework) => {
     const r = progress.get(f.key);
-    return r && r.assessed > 0 ? t("line", { assessed: r.assessed, total: r.total, implemented: r.implemented })
+    return r && r.assessed > 0 ? t("line", { assessed: r.assessed, total: measures(r), implemented: r.implemented })
       : f.snapshot!.score === null ? t("lineUnscored") : t("lineScore", { score: percent(locale, f.snapshot!.score!) });
   };
   const started = lead !== undefined || underway.length > 0;
@@ -71,7 +71,7 @@ export function FrameworkLines({ frameworks, readiness, orgId, role }: { framewo
   </Panel>;
 }
 
-const LEGEND = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed"] as const;
+const LEGEND = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed", "to_confirm"] as const;
 
 /** The one main action, for what this person can do (home-roles spec). */
 function LeadAction({ r, orgId, role }: { r: Readiness; orgId: string; role: Role }) {
@@ -79,18 +79,18 @@ function LeadAction({ r, orgId, role }: { r: Readiness; orgId: string; role: Rol
   if (!isContributor(role)) return <Link href={orgDossier(orgId, r.key)} className="button-primary">{t("dossier")}</Link>;
   if (!canReviewControls(role)) return <Link href={orgMyWork(orgId)} className="button-primary">{t("myWork")}</Link>;
   const step = nextStep(r);
-  return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : ""}`} className="button-primary">{t(step.kind, { count: step.count })}</Link>;
+  return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : step.kind === "confirm" ? EXCLUSIONS_HASH : ""}`} className="button-primary">{t(step.kind, { count: step.count })}</Link>;
 }
 
 function LeadFramework({ name, r, orgId, role = "admin" }: { name: string; r: Readiness; orgId: string; role?: Role }) {
   const t = useTranslations("cockpit");
   const format = useFormatter();
-  const counts = { ...r, unassessed: r.total - r.assessed };
+  const counts = { ...r, unassessed: measures(r) - r.assessed };
   return <div className="lead-framework">
     <h3><Link href={orgFramework(orgId, r.key)}>{name}</Link></h3>
-    <p className="lead-figure">{t.rich("lead", { assessed: r.assessed, total: r.total, key: (c) => <strong className="key-figure">{c}</strong>, rest: (c) => <span>{c}</span> })}</p>
+    <p className="lead-figure">{t.rich("lead", { assessed: r.assessed, total: measures(r), key: (c) => <strong className="key-figure">{c}</strong>, rest: (c) => <span>{c}</span> })}</p>
     <ReadinessBar r={r} />
-    <dl className="readiness-legend">{LEGEND.map((s) => <div key={s} data-readiness={s}>
+    <dl className="readiness-legend">{LEGEND.filter((s) => s !== "to_confirm" || r.to_confirm > 0).map((s) => <div key={s} data-readiness={s}>
       <dt>{t(`legend.${s}`)}</dt><dd>{format.number(counts[s])}</dd></div>)}</dl>
     <LeadAction r={r} orgId={orgId} role={role} />
     <AuditDate r={r} orgId={orgId} canEdit={canReviewControls(role)} />

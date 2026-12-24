@@ -6,10 +6,10 @@ assignment of each requirement. Nothing here is a compliance score (ADR-005, cla
 
 import uuid
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -26,7 +26,7 @@ from atesta_api.modules.compliance.models import (
     RequirementAssessment,
     RequirementAssignment,
 )
-from atesta_api.modules.compliance.scoring import active_frameworks
+from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.db import DbSession
 
@@ -42,6 +42,8 @@ class FrameworkReadiness(BaseModel):
     partial: int
     not_implemented: int
     not_applicable: int
+    # The scope's rules exclude them and nobody has confirmed it: neither assessed nor open work.
+    to_confirm: int
     has_axes: bool
     scope_defined: bool
     review_on: date | None
@@ -106,6 +108,7 @@ def organization_readiness(
         session, org, shapes, datetime.now().astimezone().date(), assessed=assessed
     )
     goal = goals(session, org)
+    scopes = _latest_scopes(session, org, [s.key for s in shapes])
     evidenced = requirements_with_control_evidence(session, org, [s.key for s in shapes])
     return [
         OrganizationReadiness(
@@ -120,23 +123,28 @@ def organization_readiness(
                 and a.implementation == "implemented"
                 and not (a.cites_evidence or code in evidenced[shape.key])
             ),
-            groups=_group_counts(shape, assessed[shape.key]),
+            groups=_group_counts(shape, assessed[shape.key], shape.excluded(scopes.get(shape.key))),
         )
         for shape, found in zip(shapes, counts, strict=True)
     ]
 
 
-def _group_counts(shape: FrameworkShape, assessed: dict[str, _Assessed]) -> list[GroupReadiness]:
+def _group_counts(
+    shape: FrameworkShape, assessed: dict[str, _Assessed], excluded: frozenset[str]
+) -> list[GroupReadiness]:
+    """Per group, without the measures the scope excludes and nobody has assessed (issue 621)."""
+    counted = shape.codes - (excluded - assessed.keys())
     return [
         GroupReadiness(
             prefix=group.prefix,
             title_es=group.title_es,
             title_en=group.title_en,
-            total=len(group.codes),
+            total=len(group.codes & counted),
             assessed=len(group.codes & assessed.keys()),
-            open=sum(1 for c in group.codes if not (c in assessed and assessed[c].done)),
+            open=sum(1 for c in group.codes & counted if not (c in assessed and assessed[c].done)),
         )
         for group in shape.groups
+        if group.codes & counted
     ]
 
 
@@ -155,24 +163,43 @@ def framework_counts(
         assessed = _latest_assessments(session, org, keys)
     assigned = _latest_assignments(session, org, keys)
     reviewed = _latest_reviews(session, org, keys)
-    scoped = set(
-        session.scalars(
-            select(FrameworkScope.framework_key)
-            .where(FrameworkScope.organization_id == org, FrameworkScope.framework_key.in_(keys))
-            .distinct()
-        )
-    )
+    scopes = _latest_scopes(session, org, keys)
     return [
         _counts(
             shape,
             {c: a for c, a in assessed[shape.key].items() if c in shape.codes},
             {c: a for c, a in assigned[shape.key].items() if c in shape.codes},
-            scope_defined=shape.key in scoped,
+            scope=scopes.get(shape.key),
             review_on=reviewed.get(shape.key),
             today=today,
         )
         for shape in shapes
     ]
+
+
+def awaiting_confirmation(
+    session: Session, org: uuid.UUID, frameworks: Iterable[FrameworkInfo]
+) -> dict[str, frozenset[str]]:
+    """The measures of each framework that the recorded scope excludes and nobody has assessed:
+    not open work anywhere (requirement-register spec, issue 621)."""
+    shapes = framework_shapes(session, frameworks)
+    keys = [s.key for s in shapes]
+    scopes = _latest_scopes(session, org, keys)
+    assessed = _latest_assessments(session, org, keys)
+    return {s.key: s.excluded(scopes.get(s.key)) - assessed[s.key].keys() for s in shapes}
+
+
+def _latest_scopes(
+    session: Session, org: uuid.UUID, keys: Sequence[str]
+) -> dict[str, dict[str, Any]]:
+    row = FrameworkScope
+    rows = session.execute(
+        select(row.framework_key, row.axis_values)
+        .where(row.organization_id == org, row.framework_key.in_(keys))
+        .ext(distinct_on(row.framework_key))
+        .order_by(row.framework_key.desc(), row.decided_at.desc(), row.id.desc())
+    )
+    return {key: values for key, values in rows}
 
 
 def _latest_assessments(
@@ -241,7 +268,7 @@ def _counts(
     assessed: dict[str, _Assessed],
     assigned: dict[str, _Assigned],
     *,
-    scope_defined: bool,
+    scope: dict[str, Any] | None,
     review_on: date | None,
     today: date,
 ) -> FrameworkReadiness:
@@ -250,7 +277,8 @@ def _counts(
         for a in assessed.values()
     )
     done = {c for c, a in assessed.items() if a.done}
-    open_codes = shape.codes - done
+    to_confirm = shape.excluded(scope) - assessed.keys()
+    open_codes = shape.codes - done - to_confirm
     owners = Counter(
         owner
         for c in open_codes
@@ -266,8 +294,9 @@ def _counts(
         partial=states["partially_implemented"],
         not_implemented=states["not_implemented"],
         not_applicable=states["not_applicable"],
+        to_confirm=len(to_confirm),
         has_axes=shape.has_axes,
-        scope_defined=scope_defined,
+        scope_defined=scope is not None,
         review_on=review_on,
         overdue=len([d for d in dues if d is not None and d < today]),
         unowned_open=len(open_codes) - owners.total(),

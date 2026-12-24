@@ -33,7 +33,7 @@ const render = (role: "admin" | "member" = "admin") =>
 it("leads with the self-assessment and shows each requirement's decision or proposal", async () => {
   stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register] }); render();
   expect(await screen.findByRole("heading", { name: "Autoevaluación de tu organización" })).toBeTruthy();
-  expect(screen.getByText("1 de 4 medidas")).toBeTruthy();
+  expect(screen.getByText("1 de 3 medidas")).toBeTruthy();
   const row = (code: string) => Array.from(document.querySelectorAll("details.requirement-row")).find((r) => r.querySelector(".requirement-code")?.textContent === code)!;
   expect(within(row("R1") as HTMLElement).getByText(/Pendiente/).textContent).toContain("Aplica");
   expect(within(row("R4") as HTMLElement).getByText("Implantada")).toBeTruthy();
@@ -170,7 +170,7 @@ it("orders groups as the pack declares its headings, not alphabetically", async 
 it("groups by code prefix and counts only recorded decisions", () => {
   expect(groupByPrefix([{ code: "a.1" }, { code: "a.2" }, { code: "b.c.1" }, { code: "x" }]).map(([p, g]) => [p, g.length]))
     .toEqual([["a", 2], ["b.c", 1], ["x", 1]]);
-  expect(registerProgress(register.items)).toEqual({ total: 4, assessed: 1, applies: 1, notApplicable: 0, implemented: 1, partial: 0 });
+  expect(registerProgress(register.items)).toEqual({ total: 3, toConfirm: 1, assessed: 1, applies: 1, notApplicable: 0, implemented: 1, partial: 0 });
 });
 
 it("orders assessed frameworks, then those with requirements, then empty templates", () => {
@@ -187,7 +187,7 @@ it("orders assessed frameworks, then those with requirements, then empty templat
 it("orders frameworks in progress by their self-assessment, most advanced first", () => {
   const ledger = (key: string, name: string) => ({ ...overview.frameworks[3]!, key, name, requirements: 10, snapshot: null });
   const ready = (key: string, assessed: number) => ({
-    key, name: key, total: 10, assessed, implemented: assessed, partial: 0, not_implemented: 0, not_applicable: 0,
+    key, name: key, total: 10, assessed, implemented: assessed, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0,
     has_axes: false, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: null,
   });
   renderWithProviders(<FrameworkLedger orgId="primary" frameworks={[ledger("a", "Untouched"), ledger("b", "Started"), ledger("c", "Advanced")]}
@@ -202,7 +202,7 @@ it("points first steps at the framework with the most requirements", async () =>
   stubApi({ [`GET ${base}/register`]: [200, register] });
   renderWithProviders(<FirstSteps orgId="primary" frameworks={overview.frameworks} />);
   expect(await screen.findByRole("heading", { name: "Primeros pasos" })).toBeTruthy();
-  expect(await screen.findByText("Evalúa las medidas (1 de 4)")).toBeTruthy();
+  expect(await screen.findByText("Evalúa las medidas (1 de 3)")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Continuar con Synthetic Alpha" }).getAttribute("href")).toContain("framework=synthetic_alpha");
 });
 

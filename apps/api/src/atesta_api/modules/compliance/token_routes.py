@@ -41,7 +41,11 @@ from atesta_api.modules.compliance.maturity import MaturityReport, maturity_repo
 from atesta_api.modules.compliance.models import Mapping
 from atesta_api.modules.compliance.proposal_view import pending_proposals
 from atesta_api.modules.compliance.proposals import framework_for_key
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
+from atesta_api.modules.compliance.readiness import (
+    FrameworkReadiness,
+    awaiting_confirmation,
+    framework_counts,
+)
 from atesta_api.modules.compliance.register import (
     ApplicabilityStatement,
     AssessmentOut,
@@ -229,14 +233,19 @@ def read_measure(
 
 @router.get("/gaps")
 def list_gaps(caller: ComplianceReader, session: DbSession) -> list[Gap]:
-    """Measures not assessed, not implemented or partially implemented, per granted framework."""
+    """Measures not assessed, not implemented or partially implemented, per granted framework.
+    The ones the scope excludes are not gaps: they only wait for a person to confirm it."""
     org = caller.organization_id
     gaps: list[Gap] = []
-    for framework in _granted(session, org):
+    granted = _granted(session, org)
+    waiting = awaiting_confirmation(session, org, granted)
+    for framework in granted:
         assessed = _assessments(session, org, framework.key)
         assigned = _assignments(session, org, framework.key)
         for r in _requirements(session, framework.key):
             latest = assessed.get(r.code)
+            if r.code in waiting.get(framework.key, ()):
+                continue
             if latest is None:
                 state: GapState = "not_assessed"
             elif latest.applicability == "not_applicable" or latest.implementation == "implemented":

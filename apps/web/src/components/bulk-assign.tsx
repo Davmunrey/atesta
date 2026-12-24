@@ -3,13 +3,11 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
-import { type RegisterItem, useRecordAssignments } from "@/lib/api/register-hooks";
+import { isSettled, type RegisterItem, useRecordAssignments } from "@/lib/api/register-hooks";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { SidePanel } from "@atesta/ui/overlay";
 
 type Group = { prefix: string; title: string; codes: string[] };
-
-const finished = (i: RegisterItem) => i.assessment?.applicability === "not_applicable" || i.assessment?.implementation === "implemented";
 
 /**
  * One owner and one due date for many measures (guided-work spec): the ones shown, or one of
@@ -31,7 +29,7 @@ export function BulkAssign({ orgId, frameworkKey, groups, items, startOpen = fal
   const ids = { group: useId(), owner: useId(), due: useId(), replace: useId() };
   const close = (count: number | null) => { setOpen(false); setAssigned(count); };
   const targets = groups.filter((g) => !group || g.prefix === group).flatMap((g) => g.codes)
-    .filter((code) => { const item = items.get(code); return item && !finished(item); });
+    .filter((code) => { const item = items.get(code); return item && !isSettled(item); });
   const owned = targets.filter((code) => items.get(code)!.assignment?.owner_user_id).length;
   const codes = replace ? targets : targets.filter((code) => !items.get(code)!.assignment?.owner_user_id);
   const submit = (e: FormEvent) => {

@@ -254,7 +254,8 @@
       "maturity_unavailable": "Este marco no define niveles de madurez.",
       "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
-      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero."
+      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
+      "exclusion_changed": "Alguna de estas medidas ha cambiado mientras las revisabas. Actualiza la página y vuelve a confirmarlas."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -856,6 +857,17 @@
       "level": "Nivel de madurez",
       "noLevel": "Sin nivel"
     },
+    "exclusions": {
+      "title": "{count, plural, one {# medida no te aplica según tu alcance} other {# medidas no te aplican según tu alcance}}",
+      "help": "No cuentan como pendientes, pero siguen siendo una propuesta hasta que una persona las confirme.",
+      "profile": "Lo propone el perfil adoptado ({reference}).",
+      "list": "{count, plural, one {Ver la medida y su regla} other {Ver las # medidas y su regla}}",
+      "justification": "Justificación, igual para todas",
+      "reason": "No aplica según las reglas de selección del marco para el alcance registrado.",
+      "confirm": "{count, plural, one {Confirmar que no aplica} other {Confirmar que las # no aplican}}",
+      "done": "{count, plural, one {# medida confirmada como no aplicable.} other {# medidas confirmadas como no aplicables.}}",
+      "adminOnly": "Las confirma una persona administradora."
+    },
     "step": {
       "scope": "Alcance",
       "scoped": "Definido",
@@ -1153,13 +1165,15 @@
         "supplier_document": "Renovar o retirar el documento de proveedor «{title}», con fin el {date}"
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
-      "mineOverdue": "venció el {date}"
+      "mineOverdue": "venció el {date}",
+      "confirm": "Confirmar {count, plural, one {# medida que no aplica} other {# medidas que no aplican}} en {framework}"
     },
     "step": {
       "scope": "Define el alcance de {framework}",
       "assess": "Evalúa {count, plural, one {# medida pendiente} other {# medidas pendientes}} de {framework}",
       "review": "Registra la revisión de {framework}",
-      "export": "Exporta la declaración de aplicabilidad de {framework}"
+      "export": "Exporta la declaración de aplicabilidad de {framework}",
+      "confirm": "Confirma {count, plural, one {la medida que no aplica} other {las # medidas que no aplican}} en {framework}"
     },
     "counts": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}} · {implemented, plural, one {# implantada} other {# implantadas}} · {partial} en parte · {notImplemented} sin implantar · {notApplicable, plural, one {# no aplica} other {# no aplican}}",
     "noDue": "Sin fecha",
@@ -1175,13 +1189,15 @@
       "partial": "En parte",
       "not_implemented": "Sin implantar",
       "not_applicable": "No aplican",
-      "unassessed": "Sin evaluar"
+      "unassessed": "Sin evaluar",
+      "to_confirm": "No aplican, sin confirmar"
     },
     "leadStep": {
       "scope": "Definir el alcance",
       "assess": "Evaluar {count, plural, one {la medida pendiente} other {las # medidas pendientes}}",
       "review": "Registrar la revisión",
       "export": "Exportar la declaración",
+      "confirm": "Confirmar {count, plural, one {la que no aplica} other {las # que no aplican}}",
       "myWork": "Ver mi trabajo",
       "dossier": "Abrir el dossier"
     },
@@ -1821,7 +1837,8 @@
       "partial": "Implantadas en parte",
       "notImplemented": "No implantadas",
       "notApplicable": "No aplican",
-      "overdue": "Vencidas"
+      "overdue": "Vencidas",
+      "toConfirm": "No aplican, sin confirmar"
     },
     "noRequirements": "Este marco aún no tiene medidas importadas.",
     "review": "Revisión del responsable de seguridad",

@@ -1,9 +1,10 @@
 """Readiness counts for the dashboard cockpit (readiness-cockpit spec), on real PostgreSQL."""
 
+import json
 from datetime import date, timedelta
 
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from .conftest import auth
 from .test_members import org_with, uid
@@ -92,3 +93,73 @@ def test_frameworks_without_requirements_are_absent(
     response = client.get(f"/api/v1/orgs/{org}/readiness", headers=auth(subs["owner"]))
     assert response.status_code == 200
     assert all(e["total"] > 0 for e in response.json())
+
+
+def test_a_measure_the_scope_excludes_is_not_open_work(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    """Issue 621: under this scope the rules mark m.cat as "n.a."; nobody has decided yet."""
+    org, subs = org_with(client, superuser, ana="member")
+    owner = auth(subs["owner"])
+    assert _entry(client, org, subs["owner"], pack)["to_confirm"] == 0  # no scope, no proposal
+    scope = {"categoría": "BÁSICA", "nivel": {"C": "BAJO", "T": "BAJO"}}
+    client.post(base(org, pack) + "/scope", json={"axis_values": scope}, headers=owner)
+    ana = uid(client, subs["ana"])
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    client.post(
+        base(org, pack) + "/register/m.cat/assignment",
+        json={"owner_user_id": ana, "due_on": yesterday},
+        headers=owner,
+    )
+    entry = _entry(client, org, subs["owner"], pack)
+    assert (entry["total"], entry["assessed"], entry["to_confirm"]) == (3, 0, 1)
+    assert (entry["unowned_open"], entry["overdue"], entry["open_by_owner"]) == (2, 0, {})
+
+    # A person's decision wins over the rules, whichever it is.
+    client.post(
+        base(org, pack) + "/register/m.cat",
+        json=assessment(implementation="not_implemented", justification="La aplicamos."),
+        headers=owner,
+    )
+    entry = _entry(client, org, subs["owner"], pack)
+    assert (entry["to_confirm"], entry["assessed"], entry["overdue"]) == (0, 1, 1)
+
+    # The latest scope decides: with MEDIA the rule applies to m.cat.
+    client.post(base(org, pack) + "/scope", json={"axis_values": SCOPE}, headers=owner)
+    assert _entry(client, org, subs["owner"], pack)["to_confirm"] == 0
+
+
+def test_an_adopted_profile_excludes_too(client: TestClient, superuser: Engine, pack: str) -> None:
+    profile = {
+        "key": "p1",
+        "title_es": "Perfil",
+        "title_en": "Profile",
+        "summary_es": "Sintético",
+        "summary_en": "Synthetic",
+        "refs": [{"guide": "G", "edition": "2026-11", "section": "1", "page": 1}],
+        "levels": {"m.cat": "BÁSICA", "m.dim": "n.a.", "m.none": "n.a."},
+        "reviewed_by": None,
+        "reviewed_on": None,
+    }
+    with superuser.begin() as conn:
+        before = conn.execute(
+            text("SELECT attributes FROM frameworks WHERE key = :k"), {"k": pack}
+        ).scalar_one()
+        conn.execute(
+            text("UPDATE frameworks SET attributes = CAST(:a AS jsonb) WHERE key = :k"),
+            {"a": json.dumps({**before, "scope_profiles": [profile]}), "k": pack},
+        )
+    try:
+        org, subs = org_with(client, superuser)
+        client.post(
+            base(org, pack) + "/scope",
+            json={"axis_values": {**SCOPE, "profile": "p1"}},
+            headers=auth(subs["owner"]),
+        )
+        assert _entry(client, org, subs["owner"], pack)["to_confirm"] == 2
+    finally:
+        with superuser.begin() as conn:
+            conn.execute(
+                text("UPDATE frameworks SET attributes = CAST(:a AS jsonb) WHERE key = :k"),
+                {"a": json.dumps(before), "k": pack},
+            )

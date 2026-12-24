@@ -28,6 +28,7 @@ from atesta_api.modules.compliance.models import (
     RequirementAssignment,
 )
 from atesta_api.modules.compliance.overview import latest_snapshots
+from atesta_api.modules.compliance.readiness import awaiting_confirmation
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import DueItem
 
@@ -144,19 +145,19 @@ def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
         for a in latest
         if a.owner_user_id is not None and a.due_on is not None and a.framework_key not in hidden
     ]
-    names = {f.key: f.name for f in session.scalars(select(Framework))} if owned else {}
-    titles = (
-        {
-            (r.framework_key, r.code): (r.title_es, r.title_en)
-            for r in session.scalars(
-                select(Requirement).where(
-                    Requirement.framework_key.in_({a.framework_key for a in owned})
-                )
+    if not owned:
+        return []
+    waiting = awaiting_confirmation(session, org, followed_frameworks(session, org))
+    owned = [a for a in owned if a.requirement_code not in waiting.get(a.framework_key, ())]
+    names = {f.key: f.name for f in session.scalars(select(Framework))}
+    titles = {
+        (r.framework_key, r.code): (r.title_es, r.title_en)
+        for r in session.scalars(
+            select(Requirement).where(
+                Requirement.framework_key.in_({a.framework_key for a in owned})
             )
-        }
-        if owned
-        else {}
-    )
+        )
+    }
     items: list[DueItem] = []
     for a in owned:
         name = names.get(a.framework_key, a.framework_key)

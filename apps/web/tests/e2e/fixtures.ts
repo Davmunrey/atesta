@@ -3,7 +3,7 @@ export const dossier = {
   framework_key: "synthetic_alpha", framework_name: "Synthetic framework", framework_version: "1", catalog_version: "a".repeat(64),
   generated_at: "2026-11-23T12:00:00Z", statement: "Not a certification", signer: { name: null, role: null, date: null, signature: null },
   summary: {
-    counts: { key: "synthetic_alpha", name: "Synthetic", total: 3, assessed: 1, implemented: 1, partial: 0, not_implemented: 0, not_applicable: 0,
+    counts: { key: "synthetic_alpha", name: "Synthetic", total: 3, assessed: 1, implemented: 1, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0,
       has_axes: false, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: null },
     review: null,
     corrective_actions: [{ id: "a1", title: "Activar el segundo factor en todas las cuentas de administración del inquilino", detail: "", requirement_code: "m.cat",

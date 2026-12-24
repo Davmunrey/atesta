@@ -19,7 +19,7 @@ const base = "/api/v1/orgs/primary";
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const alpha = (over: Partial<Readiness> = {}): Readiness => ({
   key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
-  not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
+  not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
   last_assessed_at: null, ...over,
 });
 const measure = (code: string, due: string | null) => ({

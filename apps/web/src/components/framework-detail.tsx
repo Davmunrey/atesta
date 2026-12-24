@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
-import { groupByPrefix, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
+import { groupByPrefix, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
 import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
@@ -110,7 +110,7 @@ type Item = Register["items"][number];
 function matchesAssessment(item: Item | undefined, filter: AssessmentFilter): boolean {
   const a = item?.assessment;
   if (filter === "all") return true;
-  if (filter === "pending") return !a;
+  if (filter === "pending") return Boolean(item) && !a && !toConfirm(item!);
   if (filter === "not_applicable") return a?.applicability === "not_applicable";
   if (filter === "applies") return a?.applicability === "applies";
   const implemented = a?.applicability === "applies" && a.implementation === "implemented";
@@ -140,13 +140,13 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
   const groups = register ? orderGroups(groupByPrefix([...visible].sort((a, b) => a.code.localeCompare(b.code, locale, { numeric: true }))), register.groups_es.map((g) => g.prefix)) : [];
   // Working through the pending measures one after another (guided-work spec), in the order on screen.
   const queue = groups.flatMap(([, group]) => group.map((r) => r.code));
-  const pending = (code: string) => items.has(code) && !items.get(code)!.assessment && mayAssess(code);
+  const pending = (code: string) => items.has(code) && matchesAssessment(items.get(code), "pending") && mayAssess(code);
   const following = (code: string) => {
     const at = queue.indexOf(code);
     return [...queue.slice(at + 1), ...queue.slice(0, Math.max(at, 0))].find(pending);
   };
   // A search or a filter shows what it found; otherwise only the group with the next pending measure is open.
-  const narrowed = needle !== "" || assessment !== "all" || filter !== "all";
+  const narrowed = needle !== "" || assessment !== "all" || filter !== "all" || related !== null;
   const prefixes = groups.map(([prefix]) => prefix);
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => {
     if (detail.requirements.length <= FOLD_ABOVE) return new Set(prefixes);
@@ -199,7 +199,7 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
           <summary className="requirement-group-heading"><h3>{titles.get(prefix)
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
             : <span className="requirement-code">{prefix}</span>}</h3>
-            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span>
+            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.filter((r) => { const i = items.get(r.code); return !i || !toConfirm(i); }).length })}</span>
             <Icon name="chevron" size={16} /></summary>
           {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} crosswalks={crosswalks} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)}
             mayAssess={mayAssess(requirement.code)} assessing={assessing === requirement.code} next={pending(requirement.code) ? following(requirement.code) : undefined} onNext={setAssessing} />)}

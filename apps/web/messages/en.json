@@ -254,7 +254,8 @@
       "maturity_unavailable": "This framework defines no maturity levels.",
       "rating_invalid": "Choose the class and impact from the guide's values.",
       "incidents_unrated": "Some incidents of that year have no class and impact. Complete them before you download the file.",
-      "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file."
+      "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file.",
+      "exclusion_changed": "One of these measures changed while you were reviewing them. Refresh the page and confirm them again."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -856,6 +857,17 @@
       "level": "Maturity level",
       "noLevel": "No level"
     },
+    "exclusions": {
+      "title": "{count, plural, one {# measure does not apply to you under your scope} other {# measures do not apply to you under your scope}}",
+      "help": "They do not count as pending, but they stay a proposal until a person confirms them.",
+      "profile": "The adopted profile proposes it ({reference}).",
+      "list": "{count, plural, one {See the measure and its rule} other {See the # measures and their rule}}",
+      "justification": "Justification, the same for all",
+      "reason": "Does not apply by the framework's selection rules for the recorded scope.",
+      "confirm": "{count, plural, one {Confirm it does not apply} other {Confirm the # do not apply}}",
+      "done": "{count, plural, one {# measure confirmed as not applicable.} other {# measures confirmed as not applicable.}}",
+      "adminOnly": "An administrator confirms them."
+    },
     "step": {
       "scope": "Scope",
       "scoped": "Set",
@@ -1153,13 +1165,15 @@
         "supplier_document": "Renew or withdraw the supplier document “{title}”, which ends on {date}"
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
-      "mineOverdue": "was due on {date}"
+      "mineOverdue": "was due on {date}",
+      "confirm": "Confirm {count, plural, one {# measure that does not apply} other {# measures that do not apply}} in {framework}"
     },
     "step": {
       "scope": "Define the scope of {framework}",
       "assess": "Assess {count, plural, one {# pending measure} other {# pending measures}} of {framework}",
       "review": "Record the review of {framework}",
-      "export": "Export the statement of applicability of {framework}"
+      "export": "Export the statement of applicability of {framework}",
+      "confirm": "Confirm {count, plural, one {the measure that does not apply} other {the # measures that do not apply}} in {framework}"
     },
     "counts": "{assessed} of {total} assessed · {implemented} implemented · {partial} partially · {notImplemented} not implemented · {notApplicable, plural, one {# does not apply} other {# do not apply}}",
     "noDue": "No date",
@@ -1175,13 +1189,15 @@
       "partial": "Partly",
       "not_implemented": "Not implemented",
       "not_applicable": "Not applicable",
-      "unassessed": "Not assessed"
+      "unassessed": "Not assessed",
+      "to_confirm": "Not applicable, to confirm"
     },
     "leadStep": {
       "scope": "Define the scope",
       "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
       "review": "Record the review",
       "export": "Export the statement",
+      "confirm": "Confirm {count, plural, one {the one that does not apply} other {the # that do not apply}}",
       "myWork": "See my work",
       "dossier": "Open the dossier"
     },
@@ -1821,7 +1837,8 @@
       "partial": "Partly implemented",
       "notImplemented": "Not implemented",
       "notApplicable": "Not applicable",
-      "overdue": "Overdue"
+      "overdue": "Overdue",
+      "toConfirm": "Not applicable, to confirm"
     },
     "noRequirements": "This framework has no imported measures yet.",
     "review": "Security officer review",

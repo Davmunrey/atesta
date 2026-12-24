@@ -85,7 +85,7 @@ def _summary(
         return None
     return summarize(
         (
-            FrameworkCounts(f.total, f.assessed, f.overdue, f.last_assessed_at)
+            FrameworkCounts(f.total - f.to_confirm, f.assessed, f.overdue, f.last_assessed_at)
             for f in frameworks
             if f.followed
         ),

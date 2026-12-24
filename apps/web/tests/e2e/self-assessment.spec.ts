@@ -173,7 +173,7 @@ test("the dashboard cockpit says where we stand, what needs attention and who do
   const org = await createOrganization(page);
   const readiness = [{
     key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
-    not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3,
+    not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3,
     open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
   }];
   await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));

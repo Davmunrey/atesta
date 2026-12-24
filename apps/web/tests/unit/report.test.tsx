@@ -11,7 +11,7 @@ const zero = { measures_assessed: 0, assessments_reviewed: 0, evidence_by_people
 const report = (done: Partial<typeof zero>) => ({
   month: "2026-11", starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", status_is_current: true, done: { ...zero, ...done },
-  frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 40, implemented: 24, partial: 6, not_implemented: 6, not_applicable: 4,
+  frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 40, implemented: 24, partial: 6, not_implemented: 6, not_applicable: 4, to_confirm: 0,
     has_axes: true, scope_defined: true, review_on: "2026-11-20", overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null }],
   due: [{ kind: "policy_unapproved", id: "p", title: "Política de uso aceptable", due_on: null, overdue: false, due_at: null, clock: null }],
 });

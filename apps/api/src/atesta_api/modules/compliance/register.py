@@ -27,7 +27,7 @@ from atesta_core.ordering import in_official_order
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -158,6 +158,29 @@ class AssignmentsIn(AssignmentIn):
 
 class AssignmentsOut(BaseModel):
     assigned: int
+
+
+class ExclusionsIn(BaseModel):
+    """The measures the scope's rules exclude, confirmed by a person in one step (issue 621)."""
+
+    requirement_codes: list[str] = Field(min_length=1, max_length=500)
+    justification: str
+    performed_by: str = ""
+    performed_on: date | None = None
+
+    @field_validator("justification")
+    @classmethod
+    def reason(cls, value: str) -> str:
+        return _clean(value, 2000, 1)
+
+    @field_validator("performed_by")
+    @classmethod
+    def name(cls, value: str) -> str:
+        return _clean(value, 200)
+
+
+class ExclusionsOut(BaseModel):
+    confirmed: int
 
 
 class AssignmentOut(BaseModel):
@@ -517,6 +540,7 @@ def record_scope(
     profiles = {p.key for p in _profiles(framework)}
     if not valid_scope(body.axis_values, _axes(_requirements(session, framework_key)), profiles):
         raise HTTPException(422, detail={"code": "compliance.scope_invalid"})
+    _lock(session, member.organization_id, framework_key)
     row = FrameworkScope(
         organization_id=member.organization_id,
         framework_key=framework_key,
@@ -635,6 +659,15 @@ def recorded_maturity(
     return current.maturity if current.maturity in {level.key for level in scale.levels} else None
 
 
+def _lock(session: Session, organization_id: uuid.UUID, framework_key: str) -> None:
+    """One at a time per organization and framework, until this transaction ends, so confirming
+    the exclusions decides on the scope and assessments that stand when it writes."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"register:{organization_id}:{framework_key}"},
+    )
+
+
 def write_assessment(
     session: Session,
     organization_id: uuid.UUID,
@@ -645,6 +678,7 @@ def write_assessment(
     from_proposal: bool = False,
 ) -> RequirementAssessment:
     """Record a person's assessment (append-only) and its audit event."""
+    _lock(session, organization_id, requirement.framework_key)
     row = RequirementAssessment(
         organization_id=organization_id,
         framework_key=requirement.framework_key,
@@ -659,6 +693,9 @@ def write_assessment(
         notes=body.notes,
         maturity=body.maturity,
         recorded_by=recorded_by,
+        # The moment of writing, under the lock: now() is when the transaction began, and one that
+        # waited its turn would sort before the assessment it follows.
+        recorded_at=func.clock_timestamp(),
     )
     session.add(row)
     session.flush()
@@ -699,6 +736,43 @@ def record_assessment(
     differs = check_assessment(session, org, framework, requirement, body)
     row = write_assessment(session, org, requirement, body, member.user_id, differs)
     return AssessmentOut.model_validate(row, from_attributes=True)
+
+
+@router.post("/exclusions", status_code=201)
+def confirm_exclusions(
+    framework_key: str,
+    body: ExclusionsIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> ExclusionsOut:
+    """A person confirms what the rules propose as not applicable: one assessment and one audit
+    event each, all or nothing. 409 when a measure is no longer both excluded and undecided."""
+    framework = _framework(session, framework_key)
+    org = member.organization_id
+    requirements = {r.code: r for r in _requirements(session, framework_key)}
+    codes = list(dict.fromkeys(body.requirement_codes))
+    if not set(codes) <= requirements.keys():
+        raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
+    _lock(session, org, framework_key)
+    scope = _scope(session, org, framework_key)
+    profile = _profile_levels(framework, scope)
+    decided = _assessments(session, org, framework_key)
+    for code in codes:
+        proposal = _proposal(requirements[code], scope, profile)
+        excluded = proposal.decision == "not_applicable" and proposal.criterion is None
+        if code in decided or not excluded:
+            raise HTTPException(409, detail={"code": "compliance.exclusion_changed"})
+    decision = AssessmentIn(
+        applicability="not_applicable",
+        implementation="not_implemented",
+        regularly_reviewed=False,
+        justification=body.justification,
+        performed_by=body.performed_by,
+        performed_on=body.performed_on,
+    )
+    for code in codes:
+        write_assessment(session, org, requirements[code], decision, member.user_id, differs=False)
+    return ExclusionsOut(confirmed=len(codes))
 
 
 def _assign(

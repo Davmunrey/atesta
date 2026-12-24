@@ -23,6 +23,7 @@
   "compliance.control_not_manual",
   "compliance.evidence_not_found",
   "compliance.exchange_name_refused",
+  "compliance.exclusion_changed",
   "compliance.incident_classified",
   "compliance.incident_closed",
   "compliance.incident_not_found",

@@ -36,7 +36,7 @@ export function AuditDate({ r, orgId, canEdit }: { r: Readiness; orgId: string; 
       <button type="button" className="dashboard-button" onClick={close}>{t("cancel")}</button></div>
   </form>;
   if (!r.audit_on) return canEdit ? <p className="audit-date"><button ref={button} type="button" className="text-link underline" onClick={() => setEditing(true)}>{t("set")}</button></p> : null;
-  const open = r.total - r.implemented - r.not_applicable;
+  const open = r.total - r.to_confirm - r.implemented - r.not_applicable;
   const { days, perWeek } = auditPace(open, r.audit_on, today);
   const date = format.dateTime(new Date(`${r.audit_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" });
   return <div className="audit-date">

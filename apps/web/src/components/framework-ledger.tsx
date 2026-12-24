@@ -8,7 +8,7 @@ import { percent } from "@atesta/ui/format";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { orgFramework } from "@/lib/org";
 import { Panel } from "@atesta/ui/page-frame";
-import { ReadinessBar, ReadinessCounts, StepLink } from "./readiness";
+import { measures, ReadinessBar, ReadinessCounts, StepLink } from "./readiness";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 const states = ["passed", "failed", "manual", "not_applicable"] as const;
@@ -58,7 +58,7 @@ export function FrameworkLedger({ frameworks, orgId, readiness = [], headless = 
                   {r && r.assessed > 0 ? <><ReadinessBar r={r} /><ReadinessCounts r={r} /></> : null}
                 </span>
                 <span className="framework-score">{snapshot ? (snapshot.score === null ? t("unscored") : percent(locale, snapshot.score))
-                  : r && r.assessed > 0 ? `${format.number(r.assessed)} / ${format.number(r.total)}` : t("notAssessed")}</span>
+                  : r && r.assessed > 0 ? `${format.number(r.assessed)} / ${format.number(measures(r))}` : t("notAssessed")}</span>
                 <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
               </summary>
               <div className="framework-detail">
