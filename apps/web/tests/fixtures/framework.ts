@@ -70,3 +70,16 @@ export const paperEvidence = {
   }],
   total: 1,
 };
+
+/** A synthetic transposition record: Spain has notified nothing, Austria one measure. */
+export const transposition: components["schemas"]["Transposition"] = {
+  act: "32099L0001", source: "https://example.test/sparql", listing: "https://example.test/nim", relation: "http://example.test/implements",
+  pulled_on: "2026-11-24", reviewed_by: null, reviewed_on: null,
+  member_states: [
+    { country: "AUT", status: "notified", measures: [{ celex: "72099L0001AUT_1", title: "Bundesgesetz (synthetisch)", act_type: null, reference: null, date: "2026-01-02", notified_on: "2026-01-03", url: "https://example.test/aut/1", declaration: null }] },
+    { country: "BEL", status: "notified", measures: [{ celex: "72099L0001BEL_1", title: "Loi (synthétique)", act_type: null, reference: null, date: "2026-01-02", notified_on: "2026-01-03", url: "https://example.test/bel/1", declaration: null }] },
+    { country: "ESP", status: "none_notified", measures: [] },
+  ],
+  national_context: [{ country: "ESP", checked_on: "2026-11-24", sources: ["https://example.test/boe"], summary_es: "Resumen sintético.", summary_en: "Synthetic summary.",
+    references: [{ id: "BOE-A-2099-1", title: "Real Decreto sintético", url: "https://example.test/boe/1", section: "Artículo 1", quote_es: "Cita sintética." }], authorities: [] }],
+};

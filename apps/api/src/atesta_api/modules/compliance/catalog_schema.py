@@ -437,7 +437,7 @@ class NationalContext(Content):
 
 class Transposition(Content):
     """National measures notified for a directive, for exactly the 27 Member States, from one
-    pull of the Publications Office (transposition spec, #437). Context, never requirements; a
+    pull of the Publications Office (transposition spec, issue 437). Context, never requirements; a
     candidate until the owner signs it: the reviewer's name and the date, both or neither."""
 
     act: Annotated[str, StringConstraints(pattern=r"^[0-9]{5}[A-Z][0-9]{4}$")]

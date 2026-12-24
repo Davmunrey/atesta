@@ -890,6 +890,21 @@
       "dd": "Disposición derogatoria"
     }
   },
+  "transposition": {
+    "heading": "Transposición nacional",
+    "notified": "{count, plural, one {# medida nacional notificada} other {# medidas nacionales notificadas}} a la Comisión",
+    "noneNotified": "Ninguna medida nacional notificada en EUR-Lex a {date}",
+    "notifiedOn": "Notificada el {date}",
+    "caveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante.",
+    "unreviewed": "Pendiente de revisión",
+    "source": "Fuente: Oficina de Publicaciones de la UE, consultada el {date}",
+    "context": "Qué dicen las fuentes oficiales: {country}",
+    "references": "Normas que citan la Directiva",
+    "authorities": "Autoridades y CSIRT",
+    "checked": "Fuentes nacionales consultadas el {date}",
+    "others": "{count, plural, one {Otro Estado miembro} other {Otros # Estados miembros}}",
+    "listing": "Ver el listado en EUR-Lex"
+  },
   "settings": {
     "title": "Ajustes de {org}",
     "ownersOnly": "Solo la persona propietaria puede ver los ajustes de la organización.",
@@ -1628,7 +1643,8 @@
       "profile": "Perfil de cumplimiento específico",
       "valuation": "Valoración del sistema",
       "clock": "Plazo de notificación",
-      "faq": "Preguntas frecuentes"
+      "faq": "Preguntas frecuentes",
+      "transposition": "Transposición nacional"
     },
     "cite": {
       "label": "Fuente:",
@@ -1636,7 +1652,9 @@
       "guide": "{guide} ({edition}), apartado {section}, pág. {page}",
       "official": "Texto oficial",
       "faq": "Preguntas frecuentes de Atesta",
-      "pending": "Pendiente de revisión"
+      "pending": "Pendiente de revisión",
+      "record": "{name}, consultada el {date}",
+      "recordLink": "Ver en la fuente"
     },
     "fullText": "Texto completo",
     "inOrg": "Ver en tu organización",
@@ -1682,7 +1700,8 @@
       "faq": {
         "title": "¿Qué cubre Atesta?"
       }
-    }
+    },
+    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante."
   },
   "apiDocs": {
     "title": "Referencia de la API",

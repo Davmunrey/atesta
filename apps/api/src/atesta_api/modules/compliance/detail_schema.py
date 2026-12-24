@@ -4,7 +4,12 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from atesta_api.modules.compliance.catalog_schema import Coverage, PackContext, RequirementContext
+from atesta_api.modules.compliance.catalog_schema import (
+    Coverage,
+    PackContext,
+    RequirementContext,
+    Transposition,
+)
 from atesta_api.modules.compliance.overview import SnapshotSummary
 from atesta_api.modules.compliance.reviews import ReviewOut
 
@@ -68,4 +73,6 @@ class FrameworkDetail(BaseModel):
     development: bool
     catalog_context: PackContext | None = None
     coverage: Coverage | None = None  # every unit of the official source, covered or excluded
+    # National measures notified for the act (nis2-transposition spec): context, never a score.
+    transposition: Transposition | None = None
     preparation_controls: list[PreparationControl] = Field(default_factory=list)
