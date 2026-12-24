@@ -145,14 +145,9 @@ function useProposals<K extends keyof DocumentReading["fields"]>(seen: DocumentR
   return { values, field };
 }
 
-/** A double click sends one request, before React disables the button. */
-function useOnce() {
-  const sending = useRef(false);
-  return async (work: () => unknown) => {
-    if (sending.current) return;
-    sending.current = true;
-    try { await work(); } catch { /* the mutation shows its own error */ } finally { sending.current = false; }
-  };
+/** Runs a confirmation. The mutation shows its own error, and sends a double click once (issue 667). */
+async function confirming(work: () => unknown) {
+  try { await work(); } catch { /* shown under the form */ }
 }
 
 function SupplierDocumentForm({ org, seen, kind, chosenId, onDone }: {
@@ -200,7 +195,6 @@ function DocumentForm({ orgId, supplierId, supplierName, seen, kind, onDone }: {
   const s = useTranslations("routines.suppliers");
   const add = useAddSupplierDocument(orgId, supplierId);
   const held = useSupplier(orgId, supplierId);
-  const once = useOnce();
   const quote = useQuote();
   const id = useId();
   const { values, field } = useProposals(seen, ["title", "issuer", "scope", "starts_on", "expires_on"]);
@@ -210,7 +204,7 @@ function DocumentForm({ orgId, supplierId, supplierName, seen, kind, onDone }: {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
-    void once(async () => {
+    void confirming(async () => {
       await add.mutateAsync({
         kind, title: values.title, scope: values.scope, issuer: kind === "certificate" ? values.issuer : "", location_url: text("location_url") || null,
         starts_on: values.starts_on, expires_on: values.expires_on || null, terms: data.getAll("terms") as SupplierDocumentInput["terms"], replaces: text("replaces") || null,
@@ -251,7 +245,6 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
   const list = usePolicies(orgId);
   const create = useCreatePolicy(orgId);
   const approve = useApprovePolicy(orgId);
-  const once = useOnce();
   const id = useId();
   const { values, field } = useProposals(seen, ["title", "version", "approver", "approved_on"]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -267,7 +260,7 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    void once(async () => {
+    void confirming(async () => {
       let target = policyId;
       if (!target) {
         const made = await create.mutateAsync({ title: values.title, location_url: String(data.get("location_url") ?? ""), locale: "es", review_months: Number(data.get("review_months") ?? 12) });
