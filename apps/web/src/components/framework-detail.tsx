@@ -27,6 +27,8 @@ const RESULT_ICON: Record<string, "done" | "missing" | "pending" | "notApplicabl
 
 type Detail = components["schemas"]["FrameworkDetail"];
 type Requirement = components["schemas"]["RequirementDetail"];
+/** Past this many measures the register folds by group (register-groups spec). */
+const FOLD_ABOVE = 20;
 const statuses = ["fail", "manual", "not_evaluated", "pass", "not_applicable"] as const;
 type Filter = "all" | typeof statuses[number];
 
@@ -34,6 +36,7 @@ type Filter = "all" | typeof statuses[number];
 export function FrameworkDetailView({ orgId, frameworkKey, role = "member", userId = "", orgName = "", measure }: { orgId: string; frameworkKey: string; measure?: string; role?: Role; userId?: string; orgName?: string }) {
   const c = useTranslations("console");
   const t = useTranslations("framework");
+  const p = useTranslations("preparation");
   const dashboard = useTranslations("dashboard");
   const format = useFormatter();
   const locale = useLocale();
@@ -84,7 +87,9 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
         {register ? null : requirements}
-        <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
+        {register && query.data.preparation_controls?.length
+          ? <details className="catalog-about"><summary id="preparation-controls-heading">{p("controls")}</summary><PreparationGuides orgId={orgId} controls={query.data.preparation_controls} folded /></details>
+          : <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />}
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
           <details className="technical-details"><summary>{t("technicalDetails")}</summary>
@@ -135,6 +140,22 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
     const at = queue.indexOf(code);
     return [...queue.slice(at + 1), ...queue.slice(0, Math.max(at, 0))].find(pending);
   };
+  // A search or a filter shows what it found; otherwise only the group with the next pending measure is open.
+  const narrowed = needle !== "" || assessment !== "all" || filter !== "all";
+  const prefixes = groups.map(([prefix]) => prefix);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => {
+    if (detail.requirements.length <= FOLD_ABOVE) return new Set(prefixes);
+    const next = groups.find(([, group]) => group.some((r) => pending(r.code)))?.[0] ?? prefixes[0];
+    const linked = window.location.hash.startsWith(GROUP_HASH) ? decodeURIComponent(window.location.hash.slice(GROUP_HASH.length)) : undefined;
+    return new Set([next, linked].filter((p) => p !== undefined));
+  });
+  const allOpen = prefixes.every((p) => openGroups.has(p));
+  const setGroup = (prefix: string, open: boolean) => setOpenGroups((now) => {
+    if (now.has(prefix) === open) return now;
+    const next = new Set(now);
+    if (open) next.add(prefix); else next.delete(prefix);
+    return next;
+  });
   const [assessing, setAssessing] = useState<string | null>(null);
   const [fromHome, setFromHome] = useState(() => window.location.hash === ASSESS_HASH);
   const [assignFromHome] = useState(() => window.location.hash === ASSIGN_HASH);
@@ -163,17 +184,20 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
+      <div className="register-tools">{register && !narrowed && prefixes.length > 1 ? <button type="button" className="dashboard-button" onClick={() => setOpenGroups(new Set(allOpen ? [] : prefixes))}>{t(allOpen ? "closeGroups" : "openGroups")}</button> : null}
       {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
-        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}
+        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}</div>
       {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
-        <section key={prefix} id={`${GROUP_HASH.slice(1)}${prefix}`} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
-          <h3 className="requirement-group-heading"><span>{titles.get(prefix)
+        <details key={prefix} id={`${GROUP_HASH.slice(1)}${prefix}`} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix} open={narrowed || openGroups.has(prefix)}
+          onToggle={(e) => { if (e.target === e.currentTarget && !narrowed) setGroup(prefix, e.currentTarget.open); }}>
+          <summary className="requirement-group-heading"><h3>{titles.get(prefix)
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
-            : <span className="requirement-code">{prefix}</span>}</span>
-            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span></h3>
+            : <span className="requirement-code">{prefix}</span>}</h3>
+            <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span>
+            <Icon name="chevron" size={16} /></summary>
           {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)}
             mayAssess={mayAssess(requirement.code)} assessing={assessing === requirement.code} next={pending(requirement.code) ? following(requirement.code) : undefined} onNext={setAssessing} />)}
-        </section>)}</div>
+        </details>)}</div>
         : <div className="requirement-list">{visible.map((requirement, index) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={index === 0} review={review} />)}</div>}
       {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setSearch(""); }}>{t("clear")}</button></div> : null}
     </>}
@@ -193,9 +217,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
   useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
     const show = () => {
       if (window.location.hash !== `#req-${r.code}` || !row.current) return;
-      for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
-        if (node instanceof HTMLDetailsElement) node.open = true;
-      }
+      openWithParents(row.current);
       row.current.scrollIntoView({ block: "start" });
     };
     show();
@@ -205,7 +227,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
   const [opened, setOpened] = useState(initiallyOpen);
   useEffect(() => { // its turn in the queue: open, in view and focused
     if (!assessing || !row.current) return;
-    row.current.open = true;
+    openWithParents(row.current);
     row.current.scrollIntoView({ block: "start" });
     row.current.querySelector("summary")?.focus({ preventScroll: true });
   }, [assessing]);
@@ -241,6 +263,12 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
       </div>
     </Collapsible>
   </MeasureSheet>;
+}
+
+function openWithParents(row: HTMLElement) {
+  for (let node: HTMLElement | null = row; node; node = node.parentElement) {
+    if (node instanceof HTMLDetailsElement) node.open = true;
+  }
 }
 
 /** Groups in the order the pack declares its headings (the source's own order), then the rest. */

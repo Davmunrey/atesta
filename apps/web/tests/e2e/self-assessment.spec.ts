@@ -69,7 +69,7 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
   await expect(page.getByRole("heading", { name: "Autoevaluación de tu organización" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Medidas implantadas a lo largo del tiempo/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Requisitos sintéticos" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Requisitos sintéticos" })).toBeVisible();
   await expectAccessible(page, "workspace before scope");
 
   await page.getByLabel("tier").selectOption("HIGH");

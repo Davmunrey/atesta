@@ -496,7 +496,9 @@
     },
     "technicalDetails": "Detalles técnicos del catálogo",
     "aboutContent": "Sobre este contenido: borrador en revisión, fuentes y alcance",
-    "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó."
+    "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó.",
+    "openGroups": "Abrir todos los grupos",
+    "closeGroups": "Cerrar todos los grupos"
   },
   "dashboard": {
     "viewRequirements": "Ver requisitos y configuración",

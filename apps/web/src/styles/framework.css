@@ -195,7 +195,16 @@
   .requirement-state[data-assessment="not_applicable"], .requirement-state[data-assessment="pending"] { color: var(--color-muted); }
   .proposal-hint { font-weight: 400; }
   .requirement-group { margin-top: 1.5rem; }
-  .requirement-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; border-block-end: 1px solid var(--color-fg); font-weight: 600; }
+  .requirement-group-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto 1rem; align-items: center; gap: 0.25rem 1rem; min-height: 2.75rem; padding-block: 0.5rem; border-block-end: 1px solid var(--color-fg); cursor: pointer; list-style: none; }
+  .requirement-group-heading::-webkit-details-marker { display: none; }
+  .requirement-group-heading h3 { font-size: 1rem; font-weight: 600; }
+  .requirement-group-heading:hover h3 { text-decoration: underline; text-underline-offset: 0.2em; }
+  .requirement-group[open] > .requirement-group-heading > svg { transform: rotate(90deg); }
+  .requirement-group:not([open]) { margin-top: 0; }
+  .requirement-group:not([open]) > .requirement-group-heading { border-color: var(--color-border-subtle); }
+  .register-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+  .register-tools > .bulk-assign { margin-top: 0; }
+  .register-tools > .bulk-assign-form { flex: 1 0 100%; }
   .row-section { margin-top: 0.75rem; border-block-start: 1px solid var(--color-border); }
   .row-section > summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 500; font-size: 0.875rem; }
   /* The assessment card's bottom rule already separates it from the section that follows (issue 295). */

@@ -496,7 +496,9 @@
     },
     "technicalDetails": "Catalog technical details",
     "aboutContent": "About this content: draft under review, sources and scope",
-    "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Atesta does not translate them."
+    "officialSpanish": "Measure titles and official texts are the official Spanish text, as published. Atesta does not translate them.",
+    "openGroups": "Open all groups",
+    "closeGroups": "Close all groups"
   },
   "dashboard": {
     "viewRequirements": "View requirements and configuration",

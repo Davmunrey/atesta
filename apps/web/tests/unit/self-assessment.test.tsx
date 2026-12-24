@@ -151,7 +151,7 @@ it("titles each group with the pack's official heading, keeping the code", async
   const dotted = { ...unassessed, requirements: unassessed.requirements.map((r) => ({ ...r, code: `R.${r.code}` })) };
   stubApi({ [`GET ${base}`]: [200, dotted], [`GET ${base}/register`]: [200, { ...register, items: register.items.map((i) => ({ ...i, code: `R.${i.code}` })) }] });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  const group = await screen.findByRole("region", { name: "Requisitos sintéticos" });
+  const group = await screen.findByRole("group", { name: "Requisitos sintéticos" });
   expect(within(group).getByText("R")).toBeTruthy();
 });
 
@@ -161,7 +161,7 @@ it("orders groups as the pack declares its headings, not alphabetically", async 
   const items = codes.map((code, i) => ({ ...register.items[i]!, code }));
   stubApi({ [`GET ${base}`]: [200, detailRows], [`GET ${base}/register`]: [200, { ...register, items, groups_es: [{ prefix: "b", title: "Primero" }, { prefix: "a", title: "Segundo" }] }] });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  await screen.findByRole("region", { name: "Primero" });
+  await screen.findByRole("group", { name: "Primero" });
   const names = Array.from(document.querySelectorAll(".requirement-group")).map((g) => g.getAttribute("aria-label"));
   expect(names).toEqual(["Primero", "Segundo"]);
 });
