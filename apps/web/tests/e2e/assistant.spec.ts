@@ -105,7 +105,7 @@ test("app assistant: links answers to the organization's measure; axe light and 
     await ask(page, "op.acc.6");
     const dialog = page.getByRole("dialog", { name: "Asistente del catálogo" });
     await expectCitedCards(page);
-    await expect(dialog.getByRole("link", { name: "Ver en tu organización" }).first()).toHaveAttribute("href", `/app/framework?org=${org}&framework=ens_rd311_2022#req-op.acc.6`);
+    await expect(dialog.getByRole("link", { name: "Ver en tu organización" }).first()).toHaveAttribute("href", `/app/framework?org=${org}&framework=ens_rd311_2022&measure=op.acc.6`);
     await expectAccessible(page, `app assistant, ${scheme}, ${width}`);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

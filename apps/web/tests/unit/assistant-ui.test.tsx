@@ -88,7 +88,7 @@ describe("search", () => {
     panel({ surface: "app", orgId: "org-1" });
     await ask("op.acc.6");
     const link = await screen.findAllByRole("link", { name: "Ver en tu organización" });
-    expect(link[0]?.getAttribute("href")).toBe("/app/framework?org=org-1&framework=ens_rd311_2022#req-op.acc.6");
+    expect(link[0]?.getAttribute("href")).toBe("/app/framework?org=org-1&framework=ens_rd311_2022&measure=op.acc.6");
     cleanup();
     panel();
     await ask("op.acc.6");

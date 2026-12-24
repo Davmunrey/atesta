@@ -399,6 +399,8 @@
     "back": "Back to overview",
     "loading": "Loading requirements…",
     "intro": "The framework's requirements and where each stands in your organization.",
+    "measureTitle": "Measure {code}",
+    "allMeasures": "See {count, plural, one {the only measure} other {all # measures}}",
     "development": "Development environment. Synthetic frameworks are examples, not regulatory assessments.",
     "recordedScore": "Recorded score:",
     "unassessed": "There is no recorded assessment for this framework yet.",

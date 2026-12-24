@@ -10,7 +10,7 @@ const register = {
   axes: { tier: { keys: [], levels: ["LOW", "MID", "HIGH"] } }, groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null,
   scope: null as null | { axis_values: Record<string, string>; decided_by: string; decided_at: string }, review: null,
   items: framework.requirements.filter((r) => r.in_current_catalog).map((r) => ({
-    code: `R.${r.code}`, title_es: r.title_es!, title_en: null, selection_basis: "tier · Todas",
+    code: `R.${r.code}`, title_es: r.title_es!, title_en: null, has_evidence: false, selection_basis: "tier · Todas",
     proposal: { decision: "applies", rule: "+ R1", level: "MID" }, assessment: null as null | Record<string, unknown>, assignment: null,
   })),
 };
@@ -179,9 +179,10 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register", (route) => route.fulfill({ json: register }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/history", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/trend", (route) => route.fulfill({ json: [] }));
-  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha#req-R.R1`);
+  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha&measure=R.R1`);
   const row = page.locator("details.requirement-row.measure-sheet").filter({ hasText: "R.R1" });
   await expect(row).toHaveAttribute("open", "");
+  await expect(page.locator("details.requirement-row")).toHaveCount(1); // the measure alone (home-roles spec)
   await row.locator("summary", { hasText: "Leer texto oficial" }).click();
   const law = row.locator(".measure-sheet-law");
   await expect(law.locator("blockquote.official-text")).toHaveAttribute("lang", "es");

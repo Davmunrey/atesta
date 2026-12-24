@@ -98,7 +98,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     if (!overdue && dayStart(i.due_on) > weekEnd) continue; // later work lives in Mi trabajo
     const title = english ? i.title_en ?? i.title_es : i.title_es;
     items.push({ key: `mine:${i.framework_key}:${i.code}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(i.due_on),
-      label: overdue ? undefined : day(i.due_on), href: `${orgFramework(id, i.framework_key)}#req-${encodeURIComponent(i.code)}`,
+      label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
       text: <><span className="requirement-code">{i.code}</span> <span lang={english && !i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
   }
   for (const r of readiness.filter((x) => x.overdue > 0)) {

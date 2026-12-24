@@ -6,7 +6,7 @@ import { orgHome as homeOf } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
-import { type Membership, orgFramework, orgFrameworks } from "@/lib/org";
+import { type Membership, orgFramework, orgFrameworks, orgMeasure } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { AttentionItems, open, orderTasks, useRoutineTasks } from "./readiness";
 import { Badge } from "@atesta/ui/badge";
@@ -43,7 +43,7 @@ export function MyWorkView({ org }: { org: Membership }) {
               const state = item.applicability === "not_applicable" ? "not_applicable" : item.implementation ?? null;
               return <tr key={`${item.framework_key}:${item.code}`} className="border-t border-border">
                 <td data-label={t("measure")} className="py-3 pr-4">
-                  <Link href={`${orgFramework(org.organization_id, item.framework_key)}#req-${encodeURIComponent(item.code)}`}
+                  <Link href={orgMeasure(org.organization_id, item.framework_key, item.code)}
                     aria-label={t("open", { code: item.code })} className="text-link underline">
                     <span className="requirement-code">{item.code}</span>
                   </Link>{" "}

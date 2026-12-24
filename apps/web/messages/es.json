@@ -399,6 +399,8 @@
     "back": "Volver al resumen",
     "loading": "Cargando requisitos…",
     "intro": "Los requisitos del marco y el estado de cada uno en tu organización.",
+    "measureTitle": "Medida {code}",
+    "allMeasures": "Ver {count, plural, one {la única medida} other {las # medidas}}",
     "development": "Entorno de desarrollo. Los marcos sintéticos son ejemplos, no evaluaciones normativas.",
     "recordedScore": "Puntuación registrada:",
     "unassessed": "Todavía no hay una evaluación registrada para este marco.",

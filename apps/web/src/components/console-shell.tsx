@@ -8,7 +8,7 @@ import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, 
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgConnections, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMeasure, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -180,7 +180,7 @@ function GlobalSearch({ org }: { org: Membership }) {
     ...(measures.data ?? []).map((m) => ({
       id: `m:${m.framework_key}:${m.code}`, group: "measures" as const, label: english ? m.title_en ?? m.title_es : m.title_es,
       lang: english && !m.title_en ? "es" : undefined, detail: `${m.code} · ${m.framework_name}`,
-      href: `${orgFramework(org.organization_id, m.framework_key)}#req-${encodeURIComponent(m.code)}`,
+      href: orgMeasure(org.organization_id, m.framework_key, m.code),
     })),
   ];
   const shown = open && needle.length >= 2;

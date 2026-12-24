@@ -58,7 +58,7 @@ it("searches pages, frameworks and measures, and opens a measure with the keyboa
   await within(list).findByText("Mecanismo de autenticación");
   expect(box.getAttribute("aria-expanded")).toBe("true");
   fireEvent.keyDown(box, { key: "Enter" });
-  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/app/framework?org=primary&framework=synthetic_alpha#req-op.acc.5");
+  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.acc.5");
 });
 
 it("finds pages and frameworks by name before measures", async () => {

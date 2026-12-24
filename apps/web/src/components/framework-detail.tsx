@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
@@ -30,7 +31,7 @@ const statuses = ["fail", "manual", "not_evaluated", "pass", "not_applicable"] a
 type Filter = "all" | typeof statuses[number];
 
 /** role is a UI hint only: it hides the forms a role cannot use. The API decides. */
-export function FrameworkDetailView({ orgId, frameworkKey, role = "member", userId = "", orgName = "" }: { orgId: string; frameworkKey: string; role?: Role; userId?: string; orgName?: string }) {
+export function FrameworkDetailView({ orgId, frameworkKey, role = "member", userId = "", orgName = "", measure }: { orgId: string; frameworkKey: string; measure?: string; role?: Role; userId?: string; orgName?: string }) {
   const c = useTranslations("console");
   const t = useTranslations("framework");
   const dashboard = useTranslations("dashboard");
@@ -42,6 +43,19 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const register = registerQuery.data && registerQuery.data.items.length > 0 ? registerQuery.data : null;
   const canEdit = canReviewControls(role);
   const crumbs = [{ label: orgName || t("back"), href: orgHome(orgId) }, { label: c("frameworks"), href: orgFrameworks(orgId) }];
+  const single = measure === undefined ? undefined : query.data?.requirements.find((r) => r.code === measure);
+  if (query.data && single) {
+    const all = orgFramework(orgId, frameworkKey);
+    const item = register?.items.find((i) => i.code === single.code);
+    return <section className="framework-page">
+      <PageHeader crumbs={[...crumbs, { label: query.data.name, href: all }, { label: single.code }]} title={t("measureTitle", { code: single.code })}
+        actions={<Link href={all} className="dashboard-button">{t("allMeasures", { count: query.data.requirements.length })}</Link>} />
+      {locale === "en" && !single.title_en && single.title_es ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
+      {registerQuery.isPending ? <Loading label={t("loading")} /> : <section aria-label={single.code} className="requirement-register"><div className="requirement-list"><RequirementRow requirement={single} initiallyOpen item={item} recorded={Boolean(query.data.snapshot)}
+        review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }}
+        mayAssess={item !== undefined && canAssess(role, item.assignment?.owner_user_id, userId)} /></div></section>}
+    </section>;
+  }
   const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} /> : null;
   return <section className="framework-page">
     {query.data ? null : <PageHeader crumbs={crumbs} title={c("frameworks")} />}
