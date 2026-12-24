@@ -82,7 +82,11 @@ it("leaves the KPI strip, team, activity and scans off the home, and shows each 
   for (const gone of ["Equipo", "Actividad reciente", "Últimos análisis", "Medidas evaluadas", "Marcos en curso"]) expect(screen.queryByText(gone)).toBeNull();
   expect(document.querySelector(".kpis")).toBeNull();
   expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
-  expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).closest("li")?.textContent).toBe("Synthetic Alpha6 de 10 medidas evaluadas · 4 implantadas");
+  expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")?.querySelector(".lead-figure")?.textContent).toBe("6 de 10 medidas evaluadas");
+  // The bar is decorative: every segment is written in the legend, and the next step is a button.
+  expect([...document.querySelectorAll(".readiness-legend > div")].map((d) => d.textContent)).toEqual([
+    "Implantadas4", "En parte1", "Sin implantar1", "No aplican0", "Sin evaluar4"]);
+  expect(frameworks.getByRole("link", { name: "Evaluar las 4 medidas pendientes" }).className).toBe("button-primary");
   expect(frameworks.getByText("Último análisis: 0 %")).toBeTruthy();
   // The lead framework's measures assessed is the one key figure; templates stay on the Marcos page.
   const key = document.querySelectorAll(".key-figure");
@@ -164,4 +168,28 @@ it("closes at once when every notice has been sent", async () => {
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
   fireEvent.click(await screen.findByRole("button", { name: "Cerrar el incidente" }));
   await vi.waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(1));
+});
+
+it("gives a new organization one start, on the framework the checklist leads with", async () => {
+  // NIS2's implementing act has the most requirements; ENS has the selection axes, so it leads.
+  const untouched = { assessed: 0, implemented: 0, partial: 0, not_implemented: 0, scope_defined: false, overdue: 0, unowned_open: 0 };
+  const big = alpha({ ...untouched, key: "big", name: "Big Act", total: 162, has_axes: false });
+  const lead = alpha({ ...untouched, key: "ens", name: "ENS", total: 73 });
+  const framework = (r: Readiness) => ({ key: r.key, name: r.name, version: "1", status: "released" as const, requirements: r.total, snapshot: null });
+  const home = (role: "owner" | "member") => {
+    stubApi({
+      [`GET ${base}/overview`]: [200, { ...overview, scans: [], frameworks: [framework(big), framework(lead)] }],
+      [`GET ${base}/readiness`]: [200, [big, lead]], [`GET ${base}/register`]: [404, {}],
+      [`GET ${base}/members`]: [200, [{ user_id: "u" }]], [`GET ${base}/my-work`]: [200, []], [`GET ${base}/routines/due`]: [200, []],
+      [`GET ${base}/policies`]: [200, []], [`GET ${base}/access-reviews`]: [200, []], [`GET ${base}/training-campaigns`]: [200, []], [`GET ${base}/api-tokens`]: [200, []],
+    });
+    renderWithProviders(<OverviewDashboard orgId="primary" org={{ ...owner, role }} />);
+  };
+  home("owner");
+  const begin = await screen.findByRole("link", { name: "Empezar: Define el alcance de ENS" });
+  expect(begin.getAttribute("href")).toContain("framework=ens");
+  expect(screen.queryByRole("heading", { name: "Primeros pasos" })).toBeNull();
+  expect(document.querySelectorAll(".button-primary")).toHaveLength(1);
+  // The choice of framework starts with the same one.
+  expect(within(screen.getByRole("region", { name: "Marcos" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["ENS", "Big Act"]);
 });

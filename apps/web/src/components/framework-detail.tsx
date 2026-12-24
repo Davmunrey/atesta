@@ -6,14 +6,15 @@ import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, useRegister, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
-import { orgFrameworks, orgHome } from "@/lib/org";
+import { ASSESS_HASH, ASSIGN_HASH, orgFrameworks, orgHome } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
+import { BulkAssign } from "./bulk-assign";
 import { CatalogPreparation, PreparationGuides, RequirementGuidance } from "./catalog-preparation";
 import { ExpectedEvidence } from "./expected-evidence";
 import { CatalogReference as Reference } from "./catalog-reference";
 import { ControlReview } from "./control-review";
-import { ControlEvidence } from "./control-evidence";
+import { ControlEvidence, MeasureEvidence } from "./control-evidence";
 import { Icon } from "@atesta/ui/icons";
 import { MeasureSheet } from "./measure-sheet";
 import { NationalTransposition } from "./national-transposition";
@@ -41,6 +42,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
   const register = registerQuery.data && registerQuery.data.items.length > 0 ? registerQuery.data : null;
   const canEdit = canReviewControls(role);
   const crumbs = [{ label: orgName || t("back"), href: orgHome(orgId) }, { label: c("frameworks"), href: orgFrameworks(orgId) }];
+  const requirements = query.data ? <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} /> : null;
   return <section className="framework-page">
     {query.data ? null : <PageHeader crumbs={crumbs} title={c("frameworks")} />}
     {query.isPending ? <Loading label={t("loading")} />
@@ -55,19 +57,19 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
           <p><time dateTime={query.data.snapshot.computed_at}>{format.dateTime(new Date(query.data.snapshot.computed_at), { dateStyle: "medium", timeStyle: "short" })}</time> · {dashboard("version", { version: query.data.snapshot.framework_version })} · {dashboard("organizationScope")}</p>
         </div> : register ? null : <p className="framework-notice">{t("unassessed")}</p>}
         {query.data.snapshot && !query.data.catalog_matches_snapshot ? <p className="framework-notice">{t("catalogChanged")}</p> : null}
-        {register ? <>
-          <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} role={role} userId={userId} />
-          <div className="insights-grid">
-            <ProgressInsights orgId={orgId} frameworkKey={frameworkKey} register={register} />
-            <OwnerInsights orgId={orgId} register={register} showPeople={isContributor(role)} />
-          </div>
-        </> : null}
+        {register ? <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} role={role} userId={userId} /> : null}
+        {/* The register is the work, so it follows the steps; figures and sources come after it (console-redesign spec). */}
+        {register ? requirements : null}
+        {register ? <div className="insights-grid">
+          <ProgressInsights orgId={orgId} frameworkKey={frameworkKey} register={register} />
+          <OwnerInsights orgId={orgId} register={register} showPeople={isContributor(role)} />
+        </div> : null}
         {query.data.catalog_context ? register
           ? <details className="catalog-about"><summary>{t("aboutContent")}</summary>
             <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /></details>
           : <CatalogPreparation context={query.data.catalog_context} requirements={query.data.requirements.length} controls={query.data.preparation_controls?.length ?? 0} coverage={query.data.coverage} /> : null}
         {query.data.transposition ? <NationalTransposition record={query.data.transposition} /> : null}
-        <RequirementRegister key={`${orgId}:${frameworkKey}`} detail={query.data} register={register} review={{ orgId, frameworkKey, canReview: canEdit, role, userId, scale: register?.maturity_scale }} />
+        {register ? null : requirements}
         <PreparationGuides orgId={orgId} controls={query.data.preparation_controls ?? []} />
         <div className="framework-catalog"><h2>{t("catalogTitle")}</h2>
           <p>{t("catalogHelp")}</p><Reference value={query.data.source} />
@@ -105,10 +107,26 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   // Group headings are official: the English heading when the act has one, else Spanish.
   const titles = new Map((register?.groups_es ?? []).map((g) => [g.prefix, english && g.title_en ? { text: g.title_en, lang: undefined } : { text: g.title, lang: "es" }]));
   const needle = search.trim().toLocaleLowerCase(locale);
+  const mayAssess = (code: string) => canAssess(review.role ?? (review.canReview ? "admin" : "member"), items.get(code)?.assignment?.owner_user_id, review.userId ?? "");
   const visible = detail.requirements.filter((r) => (filter === "all" || r.status === filter)
     && (!register || matchesAssessment(items.get(r.code), assessment))
     && [r.code, r.title_es, r.title_en, ...r.controls.flatMap((c) => [c.key, c.title_es, c.title_en, ...c.checks.map((check) => check.check_id)])].join(" ").toLocaleLowerCase(locale).includes(needle))
     .sort((a, b) => statuses.indexOf(a.status) - statuses.indexOf(b.status) || (a.guidance?.section ?? a.code).localeCompare(b.guidance?.section ?? b.code, locale, { numeric: true }));
+  const groups = register ? orderGroups(groupByPrefix([...visible].sort((a, b) => a.code.localeCompare(b.code, locale, { numeric: true }))), register.groups_es.map((g) => g.prefix)) : [];
+  // Working through the pending measures one after another (guided-work spec), in the order on screen.
+  const queue = groups.flatMap(([, group]) => group.map((r) => r.code));
+  const pending = (code: string) => items.has(code) && !items.get(code)!.assessment && mayAssess(code);
+  const following = (code: string) => {
+    const at = queue.indexOf(code);
+    return [...queue.slice(at + 1), ...queue.slice(0, Math.max(at, 0))].find(pending);
+  };
+  const [assessing, setAssessing] = useState<string | null>(null);
+  const [fromHome, setFromHome] = useState(() => window.location.hash === ASSESS_HASH);
+  const [assignFromHome] = useState(() => window.location.hash === ASSIGN_HASH);
+  if (fromHome && register) { // the home's button opens the first pending measure, once
+    setFromHome(false);
+    setAssessing(queue.find(pending) ?? null);
+  }
   return <section aria-labelledby="requirements-heading" className="requirement-register">
     <h2 id="requirements-heading">{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
     {detail.requirements.length === 0 ? <div className="dashboard-empty"><h3>{t("empty")}</h3><p>{t("emptyHelp")}</p></div> : <>
@@ -125,13 +143,16 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
       <label htmlFor={searchId} className="dashboard-search-label">{t("search")}</label>
       <input id={searchId} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="requirement-match" role="status">{t("matches", { shown: visible.length, total: detail.requirements.length })}</p>
-      {register ? <div className="requirement-list">{orderGroups(groupByPrefix([...visible].sort((a, b) => a.code.localeCompare(b.code, locale, { numeric: true }))), register.groups_es.map((g) => g.prefix)).map(([prefix, group]) =>
+      {register && review.canReview ? <BulkAssign orgId={review.orgId} frameworkKey={review.frameworkKey} items={items} startOpen={assignFromHome}
+        groups={groups.map(([prefix, group]) => ({ prefix, title: titles.get(prefix)?.text ?? prefix, codes: group.map((r) => r.code) }))} /> : null}
+      {register ? <div className="requirement-list">{groups.map(([prefix, group]) =>
         <section key={prefix} className="requirement-group" aria-label={titles.get(prefix)?.text ?? prefix}>
           <h3 className="requirement-group-heading"><span>{titles.get(prefix)
             ? <><span lang={titles.get(prefix)!.lang}>{titles.get(prefix)!.text}</span> <span className="requirement-code">{prefix}</span></>
             : <span className="requirement-code">{prefix}</span>}</span>
             <span className="text-sm text-muted">{r9("groupProgress", { assessed: group.filter((r) => items.get(r.code)?.assessment).length, total: group.length })}</span></h3>
-          {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)} />)}
+          {group.map((requirement) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={false} review={review} item={items.get(requirement.code)} recorded={Boolean(detail.snapshot)}
+            mayAssess={mayAssess(requirement.code)} assessing={assessing === requirement.code} next={pending(requirement.code) ? following(requirement.code) : undefined} onNext={setAssessing} />)}
         </section>)}</div>
         : <div className="requirement-list">{visible.map((requirement, index) => <RequirementRow key={requirement.code} requirement={requirement} initiallyOpen={index === 0} review={review} />)}</div>}
       {visible.length === 0 ? <div className="dashboard-empty"><p>{t("noMatches")}</p><button className="dashboard-button" onClick={() => { setFilter("all"); setSearch(""); }}>{t("clear")}</button></div> : null}
@@ -139,7 +160,10 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
   </section>;
 }
 
-function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded = true }: { requirement: Requirement; initiallyOpen: boolean; review: ReviewContext; item?: Item; recorded?: boolean }) {
+function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded = true, mayAssess = false, assessing = false, next, onNext }: {
+  requirement: Requirement; initiallyOpen: boolean; review: ReviewContext; item?: Item; recorded?: boolean;
+  mayAssess?: boolean; assessing?: boolean; next?: string; onNext?: (code: string) => void;
+}) {
   const t = useTranslations("framework");
   const r9 = useTranslations("register");
   const english = useLocale() === "en";
@@ -158,15 +182,23 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
     window.addEventListener("hashchange", show);
     return () => window.removeEventListener("hashchange", show);
   }, [r.code]);
-  const mayAssess = canAssess(review.role ?? (review.canReview ? "admin" : "member"), item?.assignment?.owner_user_id, review.userId ?? "");
+  const [opened, setOpened] = useState(initiallyOpen);
+  useEffect(() => { // its turn in the queue: open, in view and focused
+    if (!assessing || !row.current) return;
+    row.current.open = true;
+    row.current.scrollIntoView({ block: "start" });
+    row.current.querySelector("summary")?.focus({ preventScroll: true });
+  }, [assessing]);
   // Recorded results explain the scan; with the register leading they sit with the configurations.
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;
-  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen }} ref={row}
+  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, onToggle: setOpened }} ref={row}
     state={<>{item ? <AssessmentBadge item={item} /> : null}
       {!item || recorded ? <span className="requirement-state" data-state={r.status}><Icon name={RESULT_ICON[r.status] ?? "pending"} size={16} />{t(`states.${r.status}`)}</span> : null}</>}
-    record={<>{item ? <AssessmentForm item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale} /> : status}
-      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}</>}
+    record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale}
+        startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
+      {r.guidance?.expected_evidence ? <ExpectedEvidence evidence={r.guidance.expected_evidence} /> : null}
+      {item && r.controls.length > 0 ? <MeasureEvidence orgId={review.orgId} active={opened} controls={r.controls.map((c) => ({ key: c.key, title: english ? c.title_en : c.title_es }))} /> : null}</>}
     law={<>{!r.in_current_catalog ? <p className="framework-notice">{t("historicalHelp")}</p> : null}
       {r.applies_to.length > 0 ? <p className="text-sm text-muted">{t("applicability")}: {r.applies_to.join(", ")}</p> : null}
       {r.guidance ? <RequirementGuidance guidance={r.guidance} /> : null}</>}>
@@ -182,7 +214,7 @@ function RequirementRow({ requirement: r, initiallyOpen, review, item, recorded 
           {control.checks.length > 0 ? <ul className="configuration-checks" aria-label={t("checks")}>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}>
             <span><span className="requirement-code">{check.check_id}</span><span className="check-engine">{check.engine}</span></span><span>{t(`observations.${check.observed_status ?? "missing"}`)}</span>
           </li>)}</ul> : null}
-          <ControlEvidence orgId={review.orgId} controlKey={control.key} />
+          {item ? null : <ControlEvidence orgId={review.orgId} controlKey={control.key} />}
           {control.manual ? <ControlReview {...review} controlKey={control.key} review={control.review ?? null} /> : null}
           <div className="control-references"><h5>{t("applyGuide")}</h5>{control.remediation_refs.length ? <ul>{control.remediation_refs.map((value, i) => <li key={i}><Reference value={value} /></li>)}</ul> : <p>{t("missingReferences")}</p>}</div>
         </article>)}

@@ -547,7 +547,6 @@
     "loading": "Loading results",
     "retry": "Retry",
     "development": "Development environment",
-    "recordedResults": "Recorded results",
     "refreshing": "Refreshing…",
     "refresh": "Refresh results",
     "assessmentNote": "Atesta organizes results and evidence to help prepare for audits. It does not certify compliance.",
@@ -597,6 +596,9 @@
     "ownGuideNote": "Title and guide written by Atesta. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
+    "measure": "Evidence for this measure",
+    "control": "Control",
+    "shared": "They belong to the control “{control}”, so they also serve the other measures that use it.",
     "show": "View evidence",
     "hide": "Hide evidence",
     "boundary": "Statements, references and files provided by the team. Atesta does not validate their content or approve the control.",
@@ -646,6 +648,18 @@
     }
   },
   "register": {
+    "bulk": {
+      "open": "Assign several measures",
+      "title": "Assign several measures",
+      "which": "Which measures",
+      "shown": "All the ones shown",
+      "choose": "Choose a person",
+      "due": "Due date (optional)",
+      "replace": "{count, plural, one {Also change the one that already has an owner} other {Also change the # that already have an owner}}",
+      "effect": "{count, plural, =0 {This selection changes no measure.} one {# measure changes. Implemented and not applicable ones stay as they are.} other {# measures change. Implemented and not applicable ones stay as they are.}}",
+      "save": "{count, plural, =0 {Assign} one {Assign # measure} other {Assign # measures}}",
+      "done": "{count, plural, one {# measure assigned.} other {# measures assigned.}}"
+    },
     "title": "Your organization's self-assessment",
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",
@@ -685,7 +699,7 @@
       "not_applicable": "Do not apply"
     },
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
-    "configurationAndEvidence": "Configuration, evidence and review ({count, plural, one {# control} other {# controls}})",
+    "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
       "pending": "Pending",
       "implemented": "Implemented",
@@ -701,6 +715,8 @@
     "proposalUndecided": "No proposal: define the scope or decide from the official text.",
     "yourAssessment": "Your self-assessment",
     "assess": "Assess this measure",
+    "chooseImplementation": "Choose how it stands today",
+    "saveNext": "Save and go to the next",
     "update": "Update",
     "save": "Save",
     "applicability": "Applicability",
@@ -1032,10 +1048,24 @@
     "allMyWork": "See everything in My work",
     "frameworks": "Frameworks",
     "allFrameworks": "See all frameworks",
-    "line": "<key>{assessed}</key> of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
+    "line": "{assessed} of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
     "lineScore": "Latest scan: {score}",
     "lineUnscored": "Latest scan without a score",
-    "lineNotStarted": "Not assessed"
+    "lead": "<key>{assessed}</key> <rest>of {total, plural, one {# measure assessed} other {# measures assessed}}</rest>",
+    "legend": {
+      "implemented": "Implemented",
+      "partial": "Partly",
+      "not_implemented": "Not implemented",
+      "not_applicable": "Not applicable",
+      "unassessed": "Not assessed"
+    },
+    "leadStep": {
+      "scope": "Define the scope",
+      "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
+      "review": "Record the review",
+      "export": "Export the statement"
+    },
+    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
   },
   "console": {
     "skip": "Skip to content",
@@ -1655,7 +1685,8 @@
         "help": "The security officer reviews; management reads the summary and signs."
       }
     },
-    "line": "{done} of {total, plural, other {#}}"
+    "line": "{done} of {total, plural, other {#}}",
+    "begin": "Start"
   },
   "report": {
     "title": "Monthly report",

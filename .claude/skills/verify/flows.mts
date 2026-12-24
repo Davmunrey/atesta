@@ -54,7 +54,7 @@ await flow("assess a measure", async () => {
   await row.getByRole("button", { name: "Evaluar esta medida" }).click();
   await row.getByRole("radio", { name: "No aplica" }).check();
   await row.getByLabel("Justificación (obligatoria)").fill(reason);
-  await row.getByRole("button", { name: "Guardar" }).click();
+  await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await row.locator("summary").first().getByText("No aplica").waitFor();
   await owner.reload();
   await row.locator("summary").first().getByText("No aplica").waitFor();

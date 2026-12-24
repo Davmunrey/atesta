@@ -17,7 +17,7 @@ import { Icon } from "@atesta/ui/icons";
  */
 export function MeasureSheet({ code, title, titleLang, state, record, law, source, row, ref, children }: {
   code: string; title: string; titleLang?: string; state: ReactNode; record: ReactNode; law: ReactNode; source?: string | null;
-  row?: { id: string; open: boolean }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
+  row?: { id: string; open: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
 }) {
   const t = useTranslations("framework");
   const heading = <span className="requirement-heading"><span className="requirement-code">{code}</span><strong lang={titleLang}>{title}</strong></span>;
@@ -26,7 +26,7 @@ export function MeasureSheet({ code, title, titleLang, state, record, law, sourc
     <div className="measure-sheet-law">{law}{source ? <p className="requirement-source">{t("source")}: <CatalogReference value={source} /></p> : null}</div>
   </div>;
   if (!row) return <article className="measure-sheet" aria-label={`${code} ${title}`}><div className="measure-sheet-head">{heading}{state}</div>{body}</article>;
-  return <details ref={ref} id={row.id} className="measure-sheet requirement-row" open={row.open}>
+  return <details ref={ref} id={row.id} className="measure-sheet requirement-row" open={row.open} onToggle={(e) => { if (e.target === e.currentTarget) row.onToggle?.(e.currentTarget.open); }}>
     <summary>{heading}{state}
       <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
     </summary>

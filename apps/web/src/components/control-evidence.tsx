@@ -24,6 +24,27 @@ export function ControlEvidence(props: Context) {
   </div>;
 }
 
+/**
+ * The evidence of a measure beside its self-assessment (guided-work spec). It still belongs to
+ * the common control, so it serves every framework (ADR-011). Loaded once the measure is opened.
+ */
+export function MeasureEvidence({ orgId, controls, active }: { orgId: string; controls: { key: string; title: string }[]; active: boolean }) {
+  const t = useTranslations("evidence");
+  const id = useId();
+  const [chosen, setChosen] = useState(controls[0]!.key);
+  const [loaded, setLoaded] = useState(active);
+  if (active && !loaded) setLoaded(true);
+  return <section className="row-section measure-evidence" aria-labelledby={`${id}-heading`}>
+    <h3 id={`${id}-heading`} className="measure-sheet-section">{t("measure")}</h3>
+    {controls.length > 1 ? <span className="axis-select"><label htmlFor={`${id}-control`}>{t("control")}</label>
+      <select id={`${id}-control`} value={chosen} onChange={(e) => setChosen(e.target.value)}>
+        {controls.map((c) => <option key={c.key} value={c.key}>{c.title}</option>)}
+      </select></span> : null}
+    <p className="text-sm text-muted">{t("shared", { control: controls.find((c) => c.key === chosen)?.title ?? "" })}</p>
+    {loaded ? <EvidenceWorkspace key={chosen} orgId={orgId} controlKey={chosen} active={active} /> : null}
+  </section>;
+}
+
 function EvidenceWorkspace({ orgId, controlKey, active }: Context & { active: boolean }) {
   const t = useTranslations("evidence");
   const format = useFormatter();
