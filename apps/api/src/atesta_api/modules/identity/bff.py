@@ -1,7 +1,9 @@
 """Backend for frontend (web-shell spec): the API signs users in and keeps the tokens.
 
-Tokens live only in AES-GCM sealed, HttpOnly cookies; the browser never reads them. Nothing
-here logs a token, a cookie or a code.
+Tokens live only in AES-GCM sealed, HttpOnly cookies; the browser never reads them. The access
+cookie also seals when the person signed in: a request that refreshes the session can answer after
+sign-out and store its cookies again, so sign-out leaves a sealed mark, and a session that started
+before the mark has ended. Nothing here logs a token, a cookie or a code.
 """
 
 import base64
@@ -12,6 +14,7 @@ import json
 import logging
 import os
 import secrets
+import time
 from typing import Protocol
 
 from cryptography.exceptions import InvalidTag
@@ -29,6 +32,7 @@ from atesta_api.modules.identity.cognito import (
 AUTH_COOKIE = "atesta_auth"  # pending sign-in: state, nonce, PKCE verifier, return path
 ACCESS_COOKIE = "atesta_at"
 REFRESH_COOKIE = "atesta_rt"
+SIGNED_OUT_COOKIE = "atesta_out"  # when this browser last signed out
 SESSION_SECONDS = 12 * 3600  # refresh token lifetime (identity spec)
 LOGIN_SECONDS = 600
 _log = logging.getLogger(__name__)
@@ -90,13 +94,35 @@ def clear_session(response: Response) -> None:
         response.delete_cookie(name, path="/", secure=True, httponly=True, samesite="lax")
 
 
-def store_tokens(response: Response, crypto: SessionCrypto, tokens: TokenSet) -> None:
-    set_cookie(
-        response, ACCESS_COOKIE, crypto.seal(ACCESS_COOKIE, tokens.access_token), SESSION_SECONDS
-    )
+def store_tokens(
+    response: Response, crypto: SessionCrypto, tokens: TokenSet, started: float
+) -> None:
+    value = json.dumps({"started": started, "token": tokens.access_token})
+    set_cookie(response, ACCESS_COOKIE, crypto.seal(ACCESS_COOKIE, value), SESSION_SECONDS)
     if tokens.refresh_token:
         sealed = crypto.seal(REFRESH_COOKIE, tokens.refresh_token)
         set_cookie(response, REFRESH_COOKIE, sealed, SESSION_SECONDS)
+
+
+def _signed_out_at(request: Request, crypto: SessionCrypto) -> float:
+    """When this browser last signed out. A mark that does not open (rotated key) counts as none."""
+    try:
+        return float(crypto.open(SIGNED_OUT_COOKIE, request.cookies.get(SIGNED_OUT_COOKIE, "")))
+    except (InvalidTokenError, ValueError):
+        return 0.0
+
+
+def open_access(request: Request, crypto: SessionCrypto) -> tuple[str, float]:
+    """The access token of the session cookie and when the session started."""
+    sealed = crypto.open(ACCESS_COOKIE, request.cookies.get(ACCESS_COOKIE, ""))
+    try:
+        value = json.loads(sealed)
+        token, started = str(value["token"]), float(value["started"])
+    except (ValueError, KeyError, TypeError) as exc:
+        raise InvalidTokenError("invalid session cookie") from exc
+    if started <= _signed_out_at(request, crypto):
+        raise InvalidTokenError("signed out")
+    return token, started
 
 
 def safe_return(target: str | None, fallback: str = "/app") -> str:
@@ -163,7 +189,7 @@ def callback(request: Request, code: str, state: str) -> RedirectResponse:
     if not hmac.compare_digest(nonce, str(pending["nonce"])):
         raise _error(400, "auth.bad_nonce")
     response = RedirectResponse(pending["return_to"], status_code=302)
-    store_tokens(response, crypto, tokens)
+    store_tokens(response, crypto, tokens, time.time())
     response.delete_cookie(AUTH_COOKIE, path="/auth", secure=True, httponly=True, samesite="lax")
     return response
 
@@ -190,4 +216,7 @@ def logout(request: Request) -> RedirectResponse:
     _revoke_session(request, oauth)
     response = RedirectResponse(oauth.logout_url(), status_code=302)
     clear_session(response)
+    crypto: SessionCrypto = request.app.state.session_crypto
+    mark = crypto.seal(SIGNED_OUT_COOKIE, str(time.time()))
+    set_cookie(response, SIGNED_OUT_COOKIE, mark, SESSION_SECONDS)
     return response

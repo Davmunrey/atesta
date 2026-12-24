@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from atesta_api.modules.billing.api import Feature, require_feature
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
+from atesta_api.modules.compliance.corrective import CorrectiveActionOut, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
@@ -62,6 +63,7 @@ class RoutineState(BaseModel):
 class DossierSummary(BaseModel):
     counts: FrameworkReadiness | None  # None when the framework has no requirements
     review: AssessmentReviewOut | None
+    corrective_actions: list[CorrectiveActionOut]
     routines: RoutineState
 
 
@@ -178,6 +180,7 @@ def dossier(
         summary=DossierSummary(
             counts=counts,
             review=_review(session, org, framework_key),
+            corrective_actions=corrective_actions(session, org, framework_key),
             routines=RoutineState(
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],

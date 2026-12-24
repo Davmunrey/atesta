@@ -205,9 +205,13 @@ def require_feature(session: Session, organization_id: uuid.UUID, feature: Featu
         raise _beyond_plan(feature.value)
 
 
-def require_framework(session: Session, organization_id: uuid.UUID, framework_key: str) -> None:
+def grants_framework(session: Session, organization_id: uuid.UUID, framework_key: str) -> bool:
     granted = entitlements(session, organization_id)
-    if not has_framework(granted.plan, framework_key, addons=granted.addons):
+    return has_framework(granted.plan, framework_key, addons=granted.addons)
+
+
+def require_framework(session: Session, organization_id: uuid.UUID, framework_key: str) -> None:
+    if not grants_framework(session, organization_id, framework_key):
         raise _beyond_plan("framework")
 
 
@@ -333,6 +337,7 @@ __all__ = [
     "plan_frameworks",
     "require_connector_slot",
     "require_feature",
+    "grants_framework",
     "require_framework",
     "set_billing_profile",
     "set_subscription",

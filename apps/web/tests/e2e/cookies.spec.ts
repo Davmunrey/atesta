@@ -41,7 +41,7 @@ test("rendered cookie lifetimes match actual sign-in, language choice and sign-o
   const inventory = await page.locator("dl > div").evaluateAll((rows) => Object.fromEntries(rows.map((row) => [
     row.querySelector("dt")!.textContent!.trim(), Number(row.querySelector("time")!.getAttribute("datetime")!.slice(2, -1)),
   ])));
-  expect(Object.keys(inventory).sort()).toEqual(["atesta_at", "atesta_auth", "atesta_locale", "atesta_rt"]);
+  expect(Object.keys(inventory).sort()).toEqual(["atesta_at", "atesta_auth", "atesta_locale", "atesta_out", "atesta_rt"]);
   await page.goto("/app");
   await page.waitForURL(/localhost:9000/);
   await expectLifetime(context, "atesta_auth", inventory.atesta_auth!, true);
@@ -62,7 +62,8 @@ test("rendered cookie lifetimes match actual sign-in, language choice and sign-o
   await page.getByRole("button", { name: "Account" }).click();
   await page.getByRole("link", { name: "Sign out" }).click();
   await page.waitForURL("/");
-  expect((await context.cookies()).map(({ name }) => name)).toEqual(["atesta_locale"]);
+  expect((await context.cookies()).map(({ name }) => name).sort()).toEqual(["atesta_locale", "atesta_out"]);
+  await expectLifetime(context, "atesta_out", inventory.atesta_out!, true);
 });
 
 test("the information stays readable and accessible in both locales and all viewport sizes", async ({ page }) => {

@@ -15,6 +15,7 @@ with an in-page index and separated inventory rows fits the content; no cards or
 | `atesta_auth` cookie | Protect the pending sign-in | 600 seconds; cleared by a successful callback |
 | `atesta_at` cookie | Authenticated API access | 43200 seconds from the last update; cleared at sign-out |
 | `atesta_rt` cookie | Renew authenticated access | 43200 seconds from the last update; cleared at sign-out |
+| `atesta_out` cookie | Keep the previous session closed after sign-out | 43200 seconds from sign-out |
 | `atesta_invite:v1` session storage | Keep an invitation through sign-in | Tab session; removed after successful acceptance |
 
 Sources: `src/i18n/locale.ts`, `src/lib/invite.ts`, and the API identity `bff.py`.

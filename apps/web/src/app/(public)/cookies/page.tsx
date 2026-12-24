@@ -10,6 +10,7 @@ const COOKIES = [
   { key: "auth", name: "atesta_auth", seconds: 600 },
   { key: "access", name: "atesta_at", seconds: 43200 },
   { key: "refresh", name: "atesta_rt", seconds: 43200 },
+  { key: "signedOut", name: "atesta_out", seconds: 43200 },
 ] as const;
 const SECTIONS = ["inventory", "storage", "signin", "choices"] as const;
 

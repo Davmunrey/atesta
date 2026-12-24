@@ -54,6 +54,7 @@ function Cover({ d, orgName }: { d: Dossier; orgName: string }) {
 
 function Summary({ d }: { d: Dossier }) {
   const t = useTranslations("dossier");
+  const actions = useTranslations("correctiveActions");
   const format = useFormatter();
   const c = d.summary.counts;
   const r = d.summary.routines;
@@ -75,6 +76,12 @@ function Summary({ d }: { d: Dossier }) {
       ? <p>{t("reviewBy", { name: d.summary.review.reviewer_name, role: d.summary.review.reviewer_role,
         date: format.dateTime(new Date(`${d.summary.review.reviewed_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })}<span className="block">{d.summary.review.conclusions}</span></p>
       : <p className="text-muted">{t("noReview")}</p>}
+    {d.summary.corrective_actions.length > 0 ? <>
+      <h3>{t("correctiveActions")}</h3>
+      <ul className="dossier-list">{d.summary.corrective_actions.map((a) => <li key={a.id}>{a.title} · {actions(`status.${a.status}`)}
+        {a.requirement_code ? <> · {a.requirement_code}</> : null}
+        {a.due_on ? <> · {actions("due")}: {format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" })}</> : null}
+        {a.status !== "open" && a.history[0] ? <span className="block">{a.history[0].note}</span> : null}</li>)}</ul></> : null}
     <h3>{t("routinesState")}</h3>
     {pending.every(([, n]) => n === 0) ? <p>{t("routinesClear")}</p>
       : <ul className="dossier-list">{pending.filter(([, n]) => n > 0).map(([k, n]) => <li key={k}>{t(`pending.${k}`, { count: n })}</li>)}</ul>}
