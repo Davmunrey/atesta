@@ -19,6 +19,7 @@ it("shows a new token once, with a curl example, and never lists it again", asyn
     [`POST ${base}`]: [201, { ...row({}), token: TOKEN }],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Nuevo token" }));
   fireEvent.change(await screen.findByLabelText("Nombre"), { target: { value: "GitHub Actions" } });
   fireEvent.click(screen.getByRole("checkbox", { name: "Registrar evidencias" }));
   fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
@@ -63,6 +64,7 @@ it("asks for at least one permission and offers a read-only preset", async () =>
     [`POST ${base}`]: [201, { ...row({ scopes: ["compliance:read", "incidents:read"], read_only: true, rate_limit_per_minute: 30 }), token: TOKEN }],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Nuevo token" }));
   fireEvent.change(await screen.findByLabelText("Nombre"), { target: { value: "Agente" } });
   for (const box of screen.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
@@ -125,6 +127,7 @@ it("authorizes an agent for the person signed in and lists it apart from keys", 
     [`DELETE ${base}/g1`]: [204, null],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Autorizar un agente de IA" }));
   const panel = within(await screen.findByRole("region", { name: "Autorizar un agente de IA" }));
   expect(panel.getByText(/solo para ti.*dejas de ser administrador/)).toBeTruthy();
   for (const box of panel.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
@@ -158,6 +161,7 @@ it.each([
     [`POST ${grants}`]: [status, { detail: { code } }],
   });
   renderWithProviders(<IntegrationsView org={owner} />, locale);
+  fireEvent.click(await screen.findByRole("button", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
   const panel = within(await screen.findByRole("region", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
   fireEvent.click(panel.getAllByRole("checkbox")[0]!);
   fireEvent.click(panel.getByRole("button", { name: locale === "es" ? "Autorizar el agente" : "Authorize the agent" }));

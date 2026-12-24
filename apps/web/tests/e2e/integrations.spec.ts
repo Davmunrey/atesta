@@ -12,6 +12,7 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con integraciones");
   await page.getByRole("link", { name: "Integraciones" }).first().click();
+  await page.getByRole("button", { name: "Nuevo token" }).click();
   await page.getByLabel("Nombre").fill("GitHub Actions");
   await page.getByRole("button", { name: "Crear el token" }).click();
   await expect(page.getByText("Elige al menos un permiso.")).toBeVisible(); // no scope by default
@@ -51,6 +52,7 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con agentes");
   await page.getByRole("link", { name: "Integraciones" }).first().click();
+  await page.getByRole("button", { name: "Autorizar un agente de IA" }).click();
   const panel = page.getByRole("region", { name: "Autorizar un agente de IA" });
   const authorize = async () => {
     await panel.getByRole("button", { name: "Marcar solo lectura" }).click();

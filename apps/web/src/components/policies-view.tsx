@@ -8,6 +8,7 @@ import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** Policies (recorded-routines spec): where each lives, its approved version and when it is due. */
@@ -16,15 +17,17 @@ export function PoliciesView({ org }: { org: Membership }) {
   const list = usePolicies(org.organization_id);
   const admin = canReviewControls(org.role);
   const states = useRecordStates();
+  const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+      actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    {admin ? <CreatePolicy orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.policies(list.data)} /> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
         : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
         : <ul className="policy-list">{list.data.map((p) => <PolicyRow key={p.id} policy={p} orgId={org.organization_id} admin={admin} />)}</ul>}
     </Panel>
-    {admin ? <CreatePolicy orgId={org.organization_id} /> : null}
   </div>;
 }
 
@@ -84,18 +87,17 @@ function ApproveForm({ policyId, orgId, onDone }: { policyId: string; orgId: str
   </form>;
 }
 
-function CreatePolicy({ orgId }: { orgId: string }) {
+function CreatePolicy({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.policies");
   const create = useCreatePolicy(orgId);
   const ids = { title: useId(), url: useId(), months: useId() };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(e.currentTarget);
     create.mutate({ title: String(data.get("title") ?? ""), location_url: String(data.get("location_url") ?? ""), review_months: Number(data.get("review_months") ?? 12) },
-      { onSuccess: () => form.reset() });
+      { onSuccess: panel.close });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.title}>{t("policyTitle")}</label><input id={ids.title} name="title" required maxLength={200} /></span>
       <span><label htmlFor={ids.url}>{t("location")}</label><input id={ids.url} name="location_url" type="url" required pattern="https://.+" maxLength={2000} /></span>
@@ -103,5 +105,5 @@ function CreatePolicy({ orgId }: { orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }

@@ -27,6 +27,7 @@ async function expectSound(page: Page, where: string) {
 test("an access review is decided and closed, and a policy approved, through the real API", async ({ page }) => {
   const org = await createOrganization(page);
   await page.goto(`/app/access-reviews?org=${org}`);
+  await page.getByRole("button", { name: "Nueva revisión", exact: true }).click();
   await page.getByLabel("Nombre de la revisión").fill("Administradores Q4");
   await page.getByLabel("Sistema revisado").fill("Microsoft 365");
   await page.getByLabel("Cuentas", { exact: true }).fill("ana@example.test, Global admin\nbecario@example.test");
@@ -43,6 +44,7 @@ test("an access review is decided and closed, and a policy approved, through the
   await expect(page.getByText(/^Cerrada el /)).toBeVisible();
 
   await page.goto(`/app/policies?org=${org}`);
+  await page.getByRole("button", { name: "Nueva política", exact: true }).click();
   await page.getByLabel("Nombre de la política").fill("Política de seguridad");
   await page.getByLabel("Enlace al documento (https)").fill("https://example.test/politica.pdf");
   await page.getByRole("button", { name: "Añadir política" }).click();
@@ -58,6 +60,7 @@ test("an access review is decided and closed, and a policy approved, through the
 test("a training link is confirmed without an account, and an incident is recorded and closed", async ({ page, browser }) => {
   const org = await createOrganization(page);
   await page.goto(`/app/training-campaigns?org=${org}`);
+  await page.getByRole("button", { name: "Nueva formación", exact: true }).click();
   await page.getByLabel("Nombre de la formación").fill("Phishing 2026");
   await page.getByLabel("Enlace al material (https)").fill("https://example.test/phishing.pdf");
   await page.getByLabel("Fecha de cierre").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
@@ -85,6 +88,7 @@ test("a training link is confirmed without an account, and an incident is record
   await expect(page.getByText(/^Cerrada el /)).toBeVisible();
 
   await page.goto(`/app/incidents?org=${org}`);
+  await page.getByRole("button", { name: "Registrar un incidente", exact: true }).click();
   await page.getByLabel("Descripción breve").fill("Correo de phishing con enlace pulsado");
   await page.getByLabel("Afecta a datos personales").check();
   await expectSound(page, "incidents");

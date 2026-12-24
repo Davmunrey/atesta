@@ -8,6 +8,7 @@ import { type Membership, orgHome, orgSupplier } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { SupplierForm, isoToday } from "./supplier-form";
 
@@ -17,8 +18,14 @@ export function SuppliersView({ org }: { org: Membership }) {
   const list = useSuppliers(org.organization_id);
   const create = useCreateSupplier(org.organization_id);
   const states = useRecordStates();
+  const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+      actions={isContributor(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    <CreatePanel panel={form} title={t("create")} description={t("createHelp")}>
+      <SupplierForm pending={create.isPending} error={create.error} submitLabel={t("add")}
+        onSubmit={(body) => create.mutate(body, { onSuccess: (s) => goTo(orgSupplier(org.organization_id, s.id)) })} />
+    </CreatePanel>
     {list.data?.length ? <RecordSummary state={states.suppliers(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
@@ -34,10 +41,6 @@ export function SuppliersView({ org }: { org: Membership }) {
           </tr>)}</tbody>
         </table></div>}
     </Panel>
-    {isContributor(org.role) ? <Panel title={t("create")} description={t("createHelp")}>
-      <SupplierForm pending={create.isPending} error={create.error} submitLabel={t("add")}
-        onSubmit={(body) => create.mutate(body, { onSuccess: (s) => goTo(orgSupplier(org.organization_id, s.id)) })} />
-    </Panel> : null}
   </div>;
 }
 

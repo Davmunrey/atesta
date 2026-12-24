@@ -10,6 +10,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 const EXPIRIES = [30, 90, 180, 365] as const;
@@ -20,8 +21,15 @@ export function IntegrationsView({ org }: { org: Membership }) {
   const t = useTranslations("integrations");
   const list = useApiTokens(org.organization_id);
   const states = useRecordStates();
+  const form = useCreatePanel();
+  const agentForm = useCreatePanel();
+  const clients = useAgentClients(org.organization_id).data ?? [];
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+      actions={<>{clients.length > 0 ? <CreateButton panel={agentForm} secondary>{t("agent.title")}</CreateButton> : null}
+        <CreateButton panel={form}>{t("create")}</CreateButton></>} />
+    <CreateToken orgId={org.organization_id} panel={form} />
+    <AuthorizeAgent orgId={org.organization_id} clients={clients} panel={agentForm} />
     {list.data?.length ? <RecordSummary state={states.tokens(list.data)} /> : null}
     <p className="text-sm">{t.rich("docs", { api: (c) => <Link href="/docs/api" className="underline">{c}</Link>, mcp: (c) => <Link href="/docs/mcp" className="underline">{c}</Link> })}</p>
     <Panel title={t("list")}>
@@ -32,8 +40,6 @@ export function IntegrationsView({ org }: { org: Membership }) {
           <tbody>{list.data.map((token) => <TokenRow key={token.id} token={token} orgId={org.organization_id} />)}</tbody>
         </table></div>}
     </Panel>
-    <CreateToken orgId={org.organization_id} />
-    <AuthorizeAgent orgId={org.organization_id} />
     <Templates />
   </div>;
 }
@@ -75,7 +81,7 @@ function Usage({ token, orgId }: { token: ApiToken; orgId: string }) {
   </details>;
 }
 
-function CreateToken({ orgId }: { orgId: string }) {
+function CreateToken({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("integrations");
   const create = useCreateApiToken(orgId);
   const ids = { name: useId(), token: useId(), example: useId() };
@@ -98,7 +104,7 @@ function CreateToken({ orgId }: { orgId: string }) {
       setCopied(false); // the field stays selectable for a manual copy
     }
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.name}>{t("name")}</label><input id={ids.name} name="name" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <AccessFields access={access} />
@@ -115,7 +121,7 @@ function CreateToken({ orgId }: { orgId: string }) {
       <label htmlFor={ids.example} className="text-sm">{t("example")}</label>
       <textarea id={ids.example} readOnly rows={5} className="code-example" value={curlExample(window.location.origin, token)} />
     </div> : null}
-  </Panel>;
+  </CreatePanel>;
 }
 
 /** What a key or an agent may do and for how long: permissions, none ticked by default, expiry
@@ -157,13 +163,11 @@ function AccessFields({ access }: { access: ReturnType<typeof useAccess> }) {
 
 /** Lets an approved agent act for the person signed in (mcp-oauth spec, issue 459). Shown only
  *  when the API lists an approved client, so nothing appears while sign-in for agents is off. */
-function AuthorizeAgent({ orgId }: { orgId: string }) {
+function AuthorizeAgent({ orgId, clients, panel }: { orgId: string; clients: { client_id: string; name: string }[]; panel: CreateState }) {
   const t = useTranslations("integrations.agent");
-  const clients = useAgentClients(orgId);
   const grant = useCreateAgentGrant(orgId);
   const access = useAccess();
   const client = useId();
-  if (!clients.data?.length) return null;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -171,16 +175,16 @@ function AuthorizeAgent({ orgId }: { orgId: string }) {
     if (!chosen) return;
     grant.mutate({ client_id: String(new FormData(form).get("client_id") ?? ""), ...chosen }, { onSuccess: () => { form.reset(); access.clear(); } });
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <CreatePanel panel={panel} title={t("title")} description={t("help")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={client}>{t("client")}</label>
-        <select id={client} name="client_id" required>{clients.data.map((c) => <option key={c.client_id} value={c.client_id}>{c.name}</option>)}</select></span>
+        <select id={client} name="client_id" required>{clients.map((c) => <option key={c.client_id} value={c.client_id}>{c.name}</option>)}</select></span>
       <AccessFields access={access} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={grant.isPending}>{t("add")}</button></div>
       {grant.isError ? <ErrorMessage error={grant.error} /> : null}
     </form>
     {grant.isSuccess ? <p className="notice" role="status">{t("done", { name: grant.data.name })}</p> : null}
-  </Panel>;
+  </CreatePanel>;
 }
 
 /** Ready-made scripts per use case and runner (evidence-ingestion-api spec, templates). */

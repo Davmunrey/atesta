@@ -25,6 +25,7 @@ test("a supplier gets a contract and a review, through the real API", async ({ p
 
   await page.goto(`/app/suppliers?org=${org}`);
   await expect(page.getByText("Aún no hay proveedores registrados.")).toBeVisible();
+  await page.getByRole("button", { name: "Nuevo proveedor", exact: true }).click();
   await page.getByLabel("Nombre del proveedor").fill("Nube Ejemplo");
   await page.getByLabel("Servicio que presta").fill("Correo y archivos");
   await page.getByLabel("Criticidad").selectOption("critical");

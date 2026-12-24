@@ -9,6 +9,7 @@ import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** Access reviews (recorded-routines spec): who keeps access, decided and recorded per account. */
@@ -18,9 +19,12 @@ export function AccessReviewsView({ org }: { org: Membership }) {
   const list = useAccessReviews(org.organization_id);
   const admin = canReviewControls(org.role);
   const states = useRecordStates();
+  const form = useCreatePanel();
   const today = new Date().toISOString().slice(0, 10);
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+      actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    {admin ? <CreateReview org={org} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.access(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
@@ -37,11 +41,10 @@ export function AccessReviewsView({ org }: { org: Membership }) {
           </tr>)}</tbody>
         </table></div>}
     </Panel>
-    {admin ? <CreateReview org={org} /> : null}
   </div>;
 }
 
-function CreateReview({ org }: { org: Membership }) {
+function CreateReview({ org, panel }: { org: Membership; panel: CreateState }) {
   const t = useTranslations("routines.access");
   const create = useCreateAccessReview(org.organization_id);
   const ids = { title: useId(), system: useId(), due: useId(), accounts: useId(), file: useId(), help: useId() };
@@ -54,9 +57,9 @@ function CreateReview({ org }: { org: Membership }) {
     create.mutate({
       title: String(data.get("title") ?? ""), system: String(data.get("system") ?? ""),
       due_on: String(data.get("due_on") ?? "") || null, accounts,
-    }, { onSuccess: () => setText("") });
+    }, { onSuccess: () => { setText(""); panel.close(); } });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.title}>{t("reviewTitle")}</label><input id={ids.title} name="title" required maxLength={200} /></span>
       <span><label htmlFor={ids.system}>{t("system")}</label><input id={ids.system} name="system" required maxLength={200} /></span>
@@ -71,5 +74,5 @@ function CreateReview({ org }: { org: Membership }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending || accounts.length === 0}>{t("start")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
