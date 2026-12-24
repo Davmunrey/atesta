@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
+import { BreachPanel } from "./breach-panel";
 import { IncidentRatings } from "./incident-exchange";
 import { localInput } from "./incidents-view";
 import { type Membership, orgHome, orgIncidents } from "@/lib/org";
@@ -85,6 +86,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           </tr>)}</tbody>
         </table></div>}
     </Panel>
+    <BreachPanel org={org} incident={incident} />
     <IncidentRatings org={org} incident={incident} />
     <Panel title={t("updates")}>
       {incident.updates.length === 0 ? <p className="text-muted">{t("noUpdates")}</p>
