@@ -2,12 +2,12 @@
 
 import ast
 import datetime
-import importlib
 import logging
+import sys
 import uuid
 from pathlib import Path
 
-import atesta_api
+import atesta_api.main
 import pytest
 from atesta_api.modules.notifications.api import RETRY_TASK
 from atesta_api.modules.scanning.api import (
@@ -52,7 +52,7 @@ def test_every_job_the_api_queues_is_one_the_worker_registers() -> None:
         ]
         if named:
             parts = path.relative_to(source.parent).with_suffix("").parts
-            module = importlib.import_module(".".join(parts))
+            module = sys.modules[".".join(parts)]  # atesta_api.main loads them all
             for name in named:
                 assert isinstance(name, ast.Name), f"{path}: name the job with a constant"
                 if name.id == "task":  # defer_retry's own parameter; its callers are read too

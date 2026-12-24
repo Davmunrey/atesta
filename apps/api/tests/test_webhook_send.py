@@ -2,6 +2,7 @@
 sockets and TLS on this machine."""
 
 import datetime as dt
+import runpy
 import socket
 import ssl
 import threading
@@ -10,7 +11,6 @@ import uuid
 from collections.abc import Callable, Iterator
 from ipaddress import IPv4Address
 from pathlib import Path
-from typing import Any
 
 import pytest
 from atesta_api.modules.notifications import webhook_send
@@ -269,13 +269,13 @@ def test_a_certificate_for_another_name_is_refused(receiver: Callable[..., list[
     assert received == []
 
 
-def test_the_documented_check_accepts_a_real_notice_and_nothing_else() -> None:
+def test_the_documented_check_accepts_a_real_notice_and_nothing_else(tmp_path: Path) -> None:
     """The exact code the API reference shows (apps/web/src/lib/webhook-example.ts)."""
     source = Path(__file__).resolve().parents[3] / "apps/web/src/lib/webhook-example.ts"
     code = source.read_text().split("VERIFY_EXAMPLE = `")[1].split("`;")[0]
-    shown: dict[str, Any] = {}
-    exec(code, shown)  # noqa: S102 - our own documentation, from this repository
-    check, keys, endpoint = shown["is_from_atesta"], WebhookKeys(bytes(range(32))), uuid.uuid4()
+    (tmp_path / "receiver.py").write_text(code)
+    check = runpy.run_path(str(tmp_path / "receiver.py"))["is_from_atesta"]
+    keys, endpoint = WebhookKeys(bytes(range(32))), uuid.uuid4()
     body, now = b'{"type":"webhook.test"}', str(int(time.time()))
     signed = f"id-1.{now}.".encode() + body
     both = f"{keys.sign(endpoint, 1, signed)} {keys.sign(endpoint, 2, signed)}"
