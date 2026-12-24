@@ -91,7 +91,8 @@
       "control_review": "Review of the control “{title}”: expires on {date}",
       "policy_review": "Policy “{title}”: review on {date}",
       "access_review": "Access review “{title}”: due on {date}",
-      "assignment": "Measure {title}: deadline on {date}"
+      "assignment": "Measure {title}: deadline on {date}",
+      "corrective_action": "Corrective action “{title}”: deadline on {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",

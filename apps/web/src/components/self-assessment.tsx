@@ -11,6 +11,8 @@ import {
 } from "@/lib/api/register-hooks";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { useGuideReference } from "./expected-evidence";
+import type { Role } from "@/lib/permissions";
+import { CorrectiveActions } from "./corrective-actions";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
 import { ScopeGuide } from "./scope-guide";
 import { Icon } from "@atesta/ui/icons";
@@ -18,7 +20,7 @@ import { Icon } from "@atesta/ui/icons";
 type Ctx = { orgId: string; frameworkKey: string; canEdit: boolean };
 
 /** Scope, progress, reviewer sign-off and export for one framework (requirement-register spec). */
-export function SelfAssessmentPanel({ register, ...ctx }: Ctx & { register: Register }) {
+export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { register: Register; role: Role; userId: string }) {
   const t = useTranslations("register");
   const locale = useLocale();
   const progress = registerProgress(register.items);
@@ -44,6 +46,7 @@ export function SelfAssessmentPanel({ register, ...ctx }: Ctx & { register: Regi
         </p>
       </li>
     </ol>
+    <CorrectiveActions {...ctx} role={role} userId={userId} codes={register.items.map((i) => i.code)} />
   </section>;
 }
 

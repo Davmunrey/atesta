@@ -200,7 +200,11 @@
       "classified_before_aware": "La clasificación no puede ser anterior a la constancia del incidente.",
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
-      "proposal_not_found": "No encontramos esa propuesta."
+      "proposal_not_found": "No encontramos esa propuesta.",
+      "action_not_found": "Esta acción correctora no existe.",
+      "action_closed": "Esta acción ya está cerrada. Reábrela para cambiarla.",
+      "action_open": "Esta acción ya está abierta.",
+      "action_not_yours": "Solo puedes dar por hechas las acciones que tienes a tu cargo."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -856,7 +860,11 @@
       "operator_erasure_approved": "Aprobó borrar los datos",
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
-      "agent_grant_revoked": "Revocó la autorización de un agente de IA"
+      "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "corrective_action_created": "Añadió una acción correctora",
+      "corrective_action_planned": "Cambió el responsable o la fecha de una acción correctora",
+      "corrective_action_closed": "Cerró una acción correctora",
+      "corrective_action_reopened": "Reabrió una acción correctora"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -878,7 +886,10 @@
     "loading": "Cargando…",
     "open": "Abrir {code}",
     "emptyAdmin": "No tienes medidas asignadas.",
-    "assign": "Asigna medidas desde Marcos"
+    "assign": "Asigna medidas desde Marcos",
+    "actions": "Acciones correctoras",
+    "actionsHelp": "Las acciones abiertas que tienes a tu cargo. Ciérralas desde su marco.",
+    "action": "Acción"
   },
   "coverage": {
     "title": "Cobertura de la fuente oficial",
@@ -1393,7 +1404,8 @@
     "trainingClosed": "{count, plural, one {# confirmación} other {# confirmaciones}}; cerrada el {date}",
     "incidentClosed": "constancia el {aware}; cerrado el {date}",
     "reviewCites": "{count, plural, one {Cita una evidencia: {titles}.} other {Cita # evidencias: {titles}.}}",
-    "reviewCitesNone": "La revisión no cita evidencias."
+    "reviewCitesNone": "La revisión no cita evidencias.",
+    "correctiveActions": "Acciones correctoras"
   },
   "portfolio": {
     "title": "Tus organizaciones",
@@ -2186,5 +2198,40 @@
     "ownerActions": "Mientras tanto puedes exportar los datos o cerrar la organización.",
     "export": "Exportar los datos",
     "closure": "Cerrar la organización"
+  },
+  "correctiveActions": {
+    "title": "Acciones correctoras",
+    "help": "Lo que hay que corregir tras la revisión: quién lo hace, para cuándo y cómo se resolvió. Cada cambio queda registrado.",
+    "loading": "Cargando acciones…",
+    "empty": "Todavía no hay acciones correctoras.",
+    "add": "Añadir acción",
+    "what": "Qué hay que corregir",
+    "detail": "Detalle (opcional)",
+    "measure": "Medida",
+    "noMeasure": "Ninguna en concreto",
+    "owner": "Responsable",
+    "noOwner": "Sin responsable",
+    "assigned": "Asignada",
+    "formerMember": "Antiguo miembro",
+    "due": "Fecha límite",
+    "noDue": "sin fecha",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "status": {
+      "open": "Abierta",
+      "overdue": "Vencida",
+      "done": "Hecha",
+      "dropped": "Descartada"
+    },
+    "do": {
+      "close": "Cerrar",
+      "plan": "Cambiar responsable o fecha",
+      "reopen": "Reabrir"
+    },
+    "outcome": "Resultado",
+    "closeNote": "Qué se hizo, o por qué se descarta",
+    "reopenNote": "Por qué se reabre",
+    "history": "Historial: {count, plural, one {# cambio} other {# cambios}}",
+    "change": "{status} · Responsable: {owner} · Fecha: {due} · Registrado por: {by}"
   }
 }

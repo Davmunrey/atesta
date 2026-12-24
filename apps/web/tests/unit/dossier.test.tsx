@@ -14,6 +14,8 @@ const dossier = {
     counts: { key: "ens", name: "ENS", total: 73, assessed: 10, implemented: 6, partial: 2, not_implemented: 1, not_applicable: 1, has_axes: true, scope_defined: true,
       review_on: null, overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null },
     review: { reviewer_name: "Ana Pérez", reviewer_role: "Responsable de seguridad", reviewed_on: "2026-11-20", conclusions: "Avance correcto.", corrective_actions: "", recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" },
+    corrective_actions: [{ id: "a1", title: "Activar MFA", detail: "", requirement_code: "R1", created_at: "2026-11-20T10:00:00Z", status: "done", owner_user_id: null, due_on: "2026-12-01",
+      history: [{ status: "done", owner_user_id: null, due_on: "2026-12-01", note: "Activado en todas las cuentas", recorded_by: "u1", recorded_at: "2026-11-28T10:00:00Z" }] }],
     routines: { policies_due: 1, policies_unapproved: 0, access_reviews_overdue: 0, trainings_unclosed: 0, incident_clocks_overdue: 0 },
   },
   applicability: [{ code: "op.acc.6", title_es: "Mecanismo de autenticación", decision: "applies", decided_by_person: true, rule: null, level: null, justification: "Usuarios internos.", implementation: "implemented" }],
@@ -30,6 +32,7 @@ it("gathers the management summary, applicability and evidence by requirement", 
   expect(within(summary).getByText("73")).toBeTruthy();
   expect(within(summary).getByText(/Ana Pérez \(Responsable de seguridad\), 20 de noviembre de 2026/)).toBeTruthy();
   expect(within(summary).getByText("1 política por revisar")).toBeTruthy();
+  expect(within(summary).getByText(/Activar MFA · Hecha/).textContent).toContain("Activado en todas las cuentas");
   const evidence = screen.getByRole("region", { name: "Evidencias por requisito" });
   expect(within(evidence).getByText(/Comprobación superada/)).toBeTruthy();
   expect(within(evidence).getByText(/Enviada por una herramienta/)).toBeTruthy();
