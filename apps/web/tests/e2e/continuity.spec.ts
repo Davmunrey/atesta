@@ -57,5 +57,5 @@ test("a service is recorded, approved, tested and asks for approval again when i
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("El análisis o el plan ha cambiado desde la última aprobación.")).toBeVisible();
   await page.goto(`/app/continuity?org=${org}`);
-  await expect(page.getByText("1 servicio sin aprobar.")).toBeVisible();
+  await expect(page.getByText("1 servicio sin aprobar y 1 servicio con problemas en la última prueba.")).toBeVisible();
 });

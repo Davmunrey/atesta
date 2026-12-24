@@ -1735,6 +1735,8 @@
       "reviewOverdue": "Review overdue since {date}",
       "untested": "Not tested",
       "testOverdue": "Test overdue since {date}",
+      "lastFailed": "The last test failed",
+      "lastProblems": "The last test had problems",
       "current": "Up to date",
       "analysis": "Impact analysis and plan",
       "edit": "Change",
@@ -2374,6 +2376,8 @@
       "reviews": "{count, plural, one {# overdue review} other {# overdue reviews}}",
       "untested": "{count, plural, one {# service not tested} other {# services not tested}}",
       "tests": "{count, plural, one {# overdue test} other {# overdue tests}}",
+      "failed": "{count, plural, one {# service whose last test failed} other {# services whose last test failed}}",
+      "problems": "{count, plural, one {# service with problems in its last test} other {# services with problems in their last test}}",
       "calm": "Every service has its plan approved and tested.",
       "calmNone": "There are no active services."
     }

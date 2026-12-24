@@ -1735,6 +1735,8 @@
       "reviewOverdue": "Revisión vencida el {date}",
       "untested": "Sin probar",
       "testOverdue": "Prueba vencida el {date}",
+      "lastFailed": "La última prueba falló",
+      "lastProblems": "La última prueba tuvo problemas",
       "current": "Al día",
       "analysis": "Análisis de impacto y plan",
       "edit": "Cambiar",
@@ -2374,6 +2376,8 @@
       "reviews": "{count, plural, one {# revisión vencida} other {# revisiones vencidas}}",
       "untested": "{count, plural, one {# servicio sin probar} other {# servicios sin probar}}",
       "tests": "{count, plural, one {# prueba vencida} other {# pruebas vencidas}}",
+      "failed": "{count, plural, one {# servicio con la última prueba fallida} other {# servicios con la última prueba fallida}}",
+      "problems": "{count, plural, one {# servicio con problemas en la última prueba} other {# servicios con problemas en la última prueba}}",
       "calm": "Todos los servicios tienen el plan aprobado y probado.",
       "calmNone": "No hay servicios activos."
     }

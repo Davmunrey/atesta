@@ -73,6 +73,9 @@ export function continuitySummary(services: ContinuitySummary[], today: string) 
     reviews: active.filter((s) => s.next_review_on !== null && s.next_review_on < today).length,
     untested: active.filter((s) => s.approval && !s.last_test).length,
     tests: active.filter((s) => s.next_test_on !== null && s.next_test_on < today).length,
+    // What the last test showed counts until a later one works.
+    failed: active.filter((s) => s.last_test?.outcome === "failed").length,
+    problems: active.filter((s) => s.last_test?.outcome === "with_problems").length,
   };
 }
 

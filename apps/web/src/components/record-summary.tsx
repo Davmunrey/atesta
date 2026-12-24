@@ -52,7 +52,8 @@ export function useRecordStates() {
     continuity: (list: ContinuitySummary[]): RecordState => {
       const s = continuitySummary(list, today);
       return { needs: some(s.unapproved > 0 && t("continuity.unapproved", { count: s.unapproved }), s.reviews > 0 && t("continuity.reviews", { count: s.reviews }),
-        s.untested > 0 && t("continuity.untested", { count: s.untested }), s.tests > 0 && t("continuity.tests", { count: s.tests })),
+        s.untested > 0 && t("continuity.untested", { count: s.untested }), s.tests > 0 && t("continuity.tests", { count: s.tests }),
+        s.failed > 0 && t("continuity.failed", { count: s.failed }), s.problems > 0 && t("continuity.problems", { count: s.problems })),
         calm: t(s.active === 0 ? "continuity.calmNone" : "continuity.calm") };
     },
     risks: (list: RiskAnalysisSummary[]): RecordState => {
