@@ -1770,6 +1770,29 @@
       "calmNone": "There are no active suppliers."
     }
   },
+  "crosswalk": {
+    "title": "If you already work with {name}",
+    "intro": "An official guide relates each measure to {name}. Filter the measures by what you already have prepared. It is guidance: it does not fill in your self-assessment or change any score.",
+    "closed": "Your plan does not open {name}, so you only see the identifiers.",
+    "filter": "Filter by relation to {name}",
+    "levels": {
+      "analogous": "Analogous",
+      "partial": "Partly analogous",
+      "none": "No counterpart"
+    },
+    "row": "{name}: {level}",
+    "meaning": {
+      "analogous": "What {name} asks for in these references is comparable. Still check the requirements of this measure.",
+      "partial": "{name} prepares part of it. Review what this measure requires that your references do not cover.",
+      "none": "{name} does not cover this measure. Treat it as new work, even if there are nearby references."
+    },
+    "main": "main",
+    "unrecorded": "Not recorded",
+    "about": "Origin and limits",
+    "candidate": "Relation transcribed by Atesta from the cited guide. Awaiting qualified review.",
+    "reviewed": "Relation transcribed by Atesta from the cited guide and reviewed by {name} on {date}.",
+    "source": "Source"
+  },
   "expectedEvidence": {
     "title": "Evidence the guide proposes ({count, plural, one {# item} other {# items}})",
     "candidate": "A guidance list Atesta wrote from the cited guide. Pending qualified review; it does not assess your organization.",

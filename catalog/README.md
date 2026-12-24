@@ -15,6 +15,7 @@ catalog/
     mappings.yaml           Requirement -> control mappings
     review_notes.yaml       Atesta's case for each unsigned mapping, for the qualified reviewer
     coverage.yaml           Every unit of the source: covered by requirements or excluded with a reason
+    crosswalks/<pack>.yaml  Optional: how a published guide relates this pack to another one
     SOURCES.md              Provenance: captures, hashes, normalization and limits
 ```
 
