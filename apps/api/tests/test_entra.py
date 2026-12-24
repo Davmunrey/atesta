@@ -34,8 +34,8 @@ TENANT = "11111111-2222-4333-8444-555555555555"
 OID = "66666666-7777-4888-8999-aaaaaaaaaaaa"
 CLIENT = "signin-client-id"
 NONCE = "synthetic-nonce"
-KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+OTHER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 TOKEN_ENDPOINT = f"{AUTHORITY}/organizations/oauth2/v2.0/token"
 ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 
@@ -71,7 +71,7 @@ def pfx(key: Any, cert: x509.Certificate | None, password: bytes | None = None) 
     ).decode()
 
 
-SIGNIN_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+SIGNIN_KEY = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 SIGNIN_CERT = certificate(SIGNIN_KEY)
 SIGNIN_PFX = pfx(SIGNIN_KEY, SIGNIN_CERT)
 ENV = {
@@ -230,7 +230,7 @@ def test_settings_are_optional_and_never_show_the_key() -> None:
 
 
 WEAK_KEY = rsa.generate_private_key(public_exponent=65537, key_size=1024)  # noqa: S505  # nosemgrep: python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size - the weak key the API must refuse
-EC_KEY = ec.generate_private_key(ec.SECP256R1())
+EC_KEY = ec.generate_private_key(ec.SECP384R1())
 
 
 @pytest.mark.parametrize(

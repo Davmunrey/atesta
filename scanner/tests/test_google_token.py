@@ -29,7 +29,7 @@ SCOPES = frozenset(
         "https://www.googleapis.com/auth/admin.directory.domain.readonly",
     }
 )
-PRIVATE = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+PRIVATE = rsa.generate_private_key(public_exponent=65537, key_size=3072)
 PEM = PRIVATE.private_bytes(
     serialization.Encoding.PEM,
     serialization.PrivateFormat.PKCS8,
@@ -154,7 +154,7 @@ def test_a_network_failure_or_an_answer_that_is_not_json_is_transient() -> None:
 
 
 EC_PEM = (
-    ec.generate_private_key(ec.SECP256R1())
+    ec.generate_private_key(ec.SECP384R1())
     .private_bytes(
         serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,
