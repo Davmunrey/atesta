@@ -89,6 +89,7 @@ class AssessmentIn(BaseModel):
     performed_on: date | None = None
     evidence_statement_ids: list[uuid.UUID] = Field(default_factory=list, max_length=50)
     notes: str = ""
+    maturity: str | None = Field(default=None, max_length=10)  # a level of the pack's scale
 
     @field_validator("justification", "notes")
     @classmethod
@@ -110,6 +111,7 @@ class AssessmentOut(BaseModel):
     performed_on: date | None
     evidence_statement_ids: list[uuid.UUID]
     notes: str
+    maturity: str | None = None
     recorded_by: uuid.UUID
     recorded_at: datetime
 
@@ -145,6 +147,14 @@ class ProfileOut(BaseModel):
 class AssignmentIn(BaseModel):
     owner_user_id: uuid.UUID | None  # None clears the owner
     due_on: date | None = None
+
+
+class AssignmentsIn(AssignmentIn):
+    requirement_codes: list[str] = Field(min_length=1, max_length=500)
+
+
+class AssignmentsOut(BaseModel):
+    assigned: int
 
 
 class AssignmentOut(BaseModel):
@@ -243,6 +253,25 @@ class ScopeGuideOut(BaseModel):
     reviewed_on: date | None
 
 
+class MaturityLevelOut(BaseModel):
+    key: str
+    points: int
+    es: str
+    en: str
+
+
+class MaturityScaleOut(BaseModel):
+    """The levels a person may give a measure, from the pack (status-report-exchange spec)."""
+
+    category_axis: str
+    levels: list[MaturityLevelOut]
+    required_by_category: dict[str, str]
+    compliance_target: int
+    refs: list[GuideRef]
+    reviewed_by: str | None
+    reviewed_on: date | None = None
+
+
 class Register(BaseModel):
     framework_key: str
     framework_version: str
@@ -250,6 +279,7 @@ class Register(BaseModel):
     axes: dict[str, dict[str, list[str]]]
     profiles: list[ProfileOut]  # published profiles the scope may name (issue 227)
     scope_guide: ScopeGuideOut | None  # the pack's valuation steps (issue 225)
+    maturity_scale: MaturityScaleOut | None = None
     groups_es: list[GroupTitle]  # official group headings in the source's order; empty if none
     term_labels: list[TermLabelOut]  # readable ES/EN labels for the official scope terms
     scope: ScopeOut | None
@@ -419,6 +449,11 @@ def _scope_guide(framework: Framework) -> ScopeGuideOut | None:
     return ScopeGuideOut(**guide) if guide else None
 
 
+def maturity_scale(framework: Framework) -> MaturityScaleOut | None:
+    scale = framework.attributes.get("maturity_scale")
+    return MaturityScaleOut(**scale) if scale else None
+
+
 def _profile_levels(framework: Framework, scope: ScopeOut | None) -> dict[str, Any] | None:
     """The profile the scope names, as the pack publishes it; None without one."""
     chosen = scope.axis_values.get(PROFILE) if scope else None
@@ -525,6 +560,7 @@ def read_register(
         axes=_axes(requirements),
         profiles=_profiles(framework),
         scope_guide=_scope_guide(framework),
+        maturity_scale=maturity_scale(framework),
         groups_es=_groups(framework),
         term_labels=_term_labels(framework),
         scope=scope,
@@ -561,10 +597,26 @@ def check_assessment(
     differs = proposal.decision != "undecided" and proposal.decision != body.applicability
     if (body.applicability == "not_applicable" or differs) and not body.justification:
         raise HTTPException(422, detail={"code": "compliance.justification_required"})
+    if body.maturity is not None:
+        scale = maturity_scale(framework)
+        known = {level.key for level in scale.levels} if scale else set()
+        if body.applicability != "applies" or body.maturity not in known:
+            raise HTTPException(422, detail={"code": "compliance.maturity_invalid"})
     wanted = set(body.evidence_statement_ids)
     if wanted - statements_in_org(session, organization_id, wanted):
         raise HTTPException(422, detail={"code": "compliance.evidence_not_found"})
     return differs
+
+
+def recorded_maturity(
+    session: Session, organization_id: uuid.UUID, framework: Framework, code: str
+) -> str | None:
+    """The level a person last gave the measure, while the pack's scale still has it."""
+    current = _assessments(session, organization_id, framework.key).get(code)
+    scale = maturity_scale(framework)
+    if current is None or scale is None:
+        return None
+    return current.maturity if current.maturity in {level.key for level in scale.levels} else None
 
 
 def write_assessment(
@@ -589,6 +641,7 @@ def write_assessment(
         performed_on=body.performed_on,
         evidence_statement_ids=sorted(set(body.evidence_statement_ids)),
         notes=body.notes,
+        maturity=body.maturity,
         recorded_by=recorded_by,
     )
     session.add(row)
@@ -608,6 +661,7 @@ def write_assessment(
             "differs_from_proposal": differs,
             "evidence_count": len(row.evidence_statement_ids),
             "from_proposal": from_proposal,
+            "maturity": body.maturity,
         },
     )
     return row
@@ -631,6 +685,46 @@ def record_assessment(
     return AssessmentOut.model_validate(row, from_attributes=True)
 
 
+def _assign(
+    session: Session, member: Member, framework_key: str, codes: list[str], body: AssignmentIn
+) -> list[RequirementAssignment]:
+    """One append-only row and one audit event per requirement, all or nothing."""
+    _framework(session, framework_key)
+    if not set(codes) <= {r.code for r in _requirements(session, framework_key)}:
+        raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
+    if body.owner_user_id is not None and not is_member(
+        session, member.organization_id, body.owner_user_id
+    ):
+        raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
+    rows = [
+        RequirementAssignment(
+            organization_id=member.organization_id,
+            framework_key=framework_key,
+            requirement_code=code,
+            owner_user_id=body.owner_user_id,
+            due_on=body.due_on,
+            assigned_by=member.user_id,
+        )
+        for code in codes
+    ]
+    session.add_all(rows)
+    session.flush()
+    for row in rows:
+        record(
+            session,
+            organization_id=member.organization_id,
+            action="requirement.assigned",
+            target_type="requirement",
+            target_id=f"{framework_key}:{row.requirement_code}",
+            actor_user_id=member.user_id,
+            metadata={
+                "has_owner": body.owner_user_id is not None,
+                "has_due": body.due_on is not None,
+            },
+        )
+    return rows
+
+
 @router.post("/register/{requirement_code}/assignment", status_code=201)
 def record_assignment(
     framework_key: str,
@@ -639,34 +733,21 @@ def record_assignment(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> AssignmentOut:
-    _framework(session, framework_key)
-    if requirement_code not in {r.code for r in _requirements(session, framework_key)}:
-        raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
-    if body.owner_user_id is not None and not is_member(
-        session, member.organization_id, body.owner_user_id
-    ):
-        raise HTTPException(422, detail={"code": "compliance.owner_not_member"})
-    row = RequirementAssignment(
-        organization_id=member.organization_id,
-        framework_key=framework_key,
-        requirement_code=requirement_code,
-        owner_user_id=body.owner_user_id,
-        due_on=body.due_on,
-        assigned_by=member.user_id,
-    )
-    session.add(row)
-    session.flush()
+    [row] = _assign(session, member, framework_key, [requirement_code], body)
     session.refresh(row)
-    record(
-        session,
-        organization_id=member.organization_id,
-        action="requirement.assigned",
-        target_type="requirement",
-        target_id=f"{framework_key}:{requirement_code}",
-        actor_user_id=member.user_id,
-        metadata={"has_owner": body.owner_user_id is not None, "has_due": body.due_on is not None},
-    )
     return AssignmentOut.model_validate(row, from_attributes=True)
+
+
+@router.post("/assignments", status_code=201)
+def record_assignments(
+    framework_key: str,
+    body: AssignmentsIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> AssignmentsOut:
+    """Many requirements to one owner and due date, in one step (guided-work spec)."""
+    codes = list(dict.fromkeys(body.requirement_codes))
+    return AssignmentsOut(assigned=len(_assign(session, member, framework_key, codes, body)))
 
 
 @router.get("/register/history")

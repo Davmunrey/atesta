@@ -56,9 +56,13 @@ def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> "Comp
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.corrective import my_router as my_actions_router
+    from atesta_api.modules.compliance.corrective import router as corrective_router
     from atesta_api.modules.compliance.detail import router as detail_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
+    from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
+    from atesta_api.modules.compliance.maturity import router as maturity_router
     from atesta_api.modules.compliance.my_work import router as my_work_router
     from atesta_api.modules.compliance.overview import router
     from atesta_api.modules.compliance.portfolio import router as portfolio_router
@@ -70,6 +74,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.reviews import router as reviews_router
     from atesta_api.modules.compliance.routines import router as routines_router
     from atesta_api.modules.compliance.search import router as search_router
+    from atesta_api.modules.compliance.suppliers import router as suppliers_router
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
     from atesta_api.modules.compliance.training import router as training_router
@@ -79,13 +84,18 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(reviews_router)
     app.include_router(register_router)
     app.include_router(my_work_router)
+    app.include_router(corrective_router)
+    app.include_router(my_actions_router)
     app.include_router(readiness_router)
     app.include_router(portfolio_router)
     app.include_router(search_router)
     app.include_router(routines_router)
     app.include_router(training_router)
     app.include_router(training_link_router)
+    app.include_router(exchange_router)  # before incidents: /incidents/exchanges is not an id
     app.include_router(incidents_router)
+    app.include_router(suppliers_router)
+    app.include_router(maturity_router)
     app.include_router(dossier_router)
     app.include_router(report_router)
     app.include_router(token_router)

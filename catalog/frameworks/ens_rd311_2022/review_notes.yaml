@@ -1,0 +1,551 @@
+# Case for the qualified reviewer: one note per unsigned mapping (docs/specs/expert-review-pack.md).
+# Written by Atesta, never by the reviewer, and never read by the product. `covers` lists the
+# official codes that the control's guide or checks address, at least in general terms; the
+# workbook works out the rest. A signature lives only in mappings.yaml.
+questions:
+- id: Q1
+  es: "Criterio general: ¿se firma un mapeo cuando la guía del control cubre solo parte de los requisitos de la medida, o hay que completar antes la guía?"
+  en: "General criterion: is a mapping signed when the control's guide covers only part of the measure's requirements, or must the guide be completed first?"
+  proposal_es: "Firmarlo si lo que falta queda anotado, porque el control es una vía de revisión y no una equivalencia."
+  proposal_en: "Sign it when what is missing is noted, because the control is a review route and not an equivalence."
+  mappings: []
+- id: Q2
+  es: "¿Deben apoyar op.nub.1 los controles automáticos que leen la configuración de Microsoft 365 y Google Workspace?"
+  en: "Should the automated controls that read Microsoft 365 and Google Workspace settings support op.nub.1?"
+  proposal_es: "Sí, como apoyo parcial de op.nub.1.r2.1. El contraste de noviembre de 2026 (issue 210) indica que la CCN-STIC 808 pregunta si el servicio en la nube está configurado según la guía aplicable. Hoy solo lo apoya la revisión de proveedores."
+  proposal_en: "Yes, as partial support for op.nub.1.r2.1. The November 2026 contrast (issue 210) reports that CCN-STIC 808 asks whether the cloud service is configured to the applicable guide. Today only the supplier review supports it."
+  mappings: ["op.nub.1:ctl.supplier_cloud_review"]
+- id: Q3
+  es: "¿Debe apoyar op.acc.3 el control de cuentas privilegiadas, en lugar del de gobierno del directorio?"
+  en: "Should the privileged accounts control support op.acc.3, in place of the directory governance one?"
+  proposal_es: "Sí. La aprobación en PIM hace que otra persona autorice la activación de un rol crítico; limitar quién crea grupos no segrega funciones."
+  proposal_en: "Yes. PIM approval makes another person authorise the activation of a critical role; limiting who creates groups does not segregate duties."
+  mappings: ["op.acc.3:ctl.directory_governance", "op.acc.4:ctl.privileged_accounts"]
+- id: Q4
+  es: "¿Debe apoyar op.acc.2 la cobertura del acceso condicional?"
+  en: "Should Conditional Access coverage support op.acc.2?"
+  proposal_es: "Sí: es el mecanismo que impide usar los recursos sin derecho suficiente (op.acc.2.1). Decidid además si se mantiene en op.exp.3."
+  proposal_en: "Yes: it is the mechanism that prevents use of resources without sufficient rights (op.acc.2.1). Decide as well whether it stays under op.exp.3."
+  mappings: ["op.exp.3:ctl.conditional_access_coverage", "op.acc.6:ctl.conditional_access_coverage"]
+- id: Q5
+  es: "op.acc.5 trata de usuarios externos. ¿Qué controles automáticos deben quedarse en ella?"
+  en: "op.acc.5 is about external users. Which automated controls should stay under it?"
+  proposal_es: "Mantener la autenticación de usuarios solo por su check de MFA para invitados y retirar el de contraseñas y recuperación, que mira las cuentas de la organización."
+  proposal_en: "Keep user authentication only for its guest MFA check, and withdraw password and recovery, which reads the organization's own accounts."
+  mappings: ["op.acc.5:ctl.user_authentication", "op.acc.5:ctl.password_and_recovery"]
+- id: Q6
+  es: "Un check exige que las contraseñas no caduquen; op.acc.6.4 pide cambiarlas con la periodicidad que marque la política. ¿Cómo se resuelve?"
+  en: "One check requires passwords never to expire; op.acc.6.4 asks to change them as often as the policy says. How is this resolved?"
+  proposal_es: "Que mande la política aprobada: el resultado del check es informativo y no cuenta contra op.acc.6 si la política fija una periodicidad."
+  proposal_en: "Let the approved policy decide: the check's result is informative and does not count against op.acc.6 when the policy sets a period."
+  mappings: ["op.acc.6:ctl.password_and_recovery"]
+- id: Q7
+  es: "El bloqueo de Entra se levanta solo al pasar un tiempo; op.acc.6.8 pide una intervención específica para reactivar la cuenta. ¿Es suficiente?"
+  en: "Entra's lockout lifts by itself after a time; op.acc.6.8 asks for a specific intervention to reactivate the account. Is it enough?"
+  proposal_es: "Tratarlo como cobertura parcial: limita los intentos, pero la reactivación necesita un procedimiento documentado o una excepción aprobada."
+  proposal_en: "Treat it as partial coverage: it limits attempts, but reactivation needs a documented procedure or an approved exception."
+  mappings: ["op.acc.6:ctl.password_and_recovery"]
+- id: Q8
+  es: "Los checks fallan si se permite el código por SMS, voz o correo. ¿Es un incumplimiento de op.acc.6 o una recomendación?"
+  en: "The checks fail when codes by SMS, voice or email are allowed. Is that a breach of op.acc.6 or a recommendation?"
+  proposal_es: "Recomendación: op.acc.6.r2.1 admite un código de un solo uso sin excluir el canal. El contraste de noviembre de 2026 indica que la CCN-STIC 888A desaconseja el SMS y no halló guía sobre el código por correo."
+  proposal_en: "A recommendation: op.acc.6.r2.1 accepts a one-time code and excludes no channel. The November 2026 contrast reports that CCN-STIC 888A advises against SMS, and found no guide on codes by email."
+  mappings: ["op.acc.6:ctl.user_authentication"]
+- id: Q9
+  es: "¿Debe apoyar mp.eq.2 el control de inicio de sesión, por su cierre de sesiones inactivas?"
+  en: "Should the sign-in control support mp.eq.2, for closing idle sessions?"
+  proposal_es: "Sí, solo para mp.eq.2.r1.1. El cierre de la sesión web no bloquea el equipo, que es lo que pide mp.eq.2.1."
+  proposal_en: "Yes, only for mp.eq.2.r1.1. Closing the web session does not lock the device, which is what mp.eq.2.1 asks for."
+  mappings: ["mp.eq.2:ctl.secure_configuration", "op.acc.6:ctl.sign_in_controls"]
+notes:
+- requirement_id: org.1
+  control_id: ctl.security_governance
+  covers: [org.1.3, org.1.5]
+  es: "La guía pide nombramientos, responsables y una política separada, versionada y aprobada. No pide que la política recoja la misión, el marco legal ni la composición del comité."
+  en: "The guide asks for appointments, owners and a separate, versioned and approved policy. It does not ask the policy to state the mission, the legal framework or the committee's make-up."
+- requirement_id: org.2
+  control_id: ctl.security_governance
+  covers: [org.2.1]
+  es: "La guía pide normas de uso aprobadas y difundidas. No menciona los derechos, deberes y medidas disciplinarias del personal."
+  en: "The guide asks for approved and communicated rules of use. It does not mention staff rights, duties and disciplinary measures."
+- requirement_id: org.3
+  control_id: ctl.security_governance
+  covers: [org.3.1, org.3.2]
+  es: "La guía pide procedimientos operativos con responsable. Cómo reportar anomalías se trata en respuesta a incidentes, y el tratamiento de la información, en manejo de la información; ninguno de esos controles está mapeado a org.3."
+  en: "The guide asks for operating procedures with an owner. Reporting anomalies sits in incident response and handling information in its own control; neither is mapped to org.3."
+- requirement_id: org.4
+  control_id: ctl.security_governance
+  covers: [org.4.1, org.4.2, org.4.3, org.4.4, org.4.5, org.4.6, org.4.7, org.4.8]
+  es: "Correspondencia directa: la guía pide autorización formal para los ocho elementos de la medida y un registro de esas autorizaciones."
+  en: "Direct match: the guide asks for formal authorisation of the measure's eight elements and a register of those authorisations."
+- requirement_id: op.pl.1
+  control_id: ctl.risk_analysis
+  covers: [op.pl.1.1, op.pl.1.2, op.pl.1.3, op.pl.1.4, op.pl.1.r2.4]
+  es: "Correspondencia directa con el requisito base, incluida la aceptación formal del riesgo residual. La guía no indica que MEDIA exige un análisis semiformal y ALTA uno formal."
+  en: "Direct match with the base requirement, including formal acceptance of residual risk. The guide does not say that MEDIA requires a semi-formal analysis and ALTA a formal one."
+- requirement_id: op.pl.2
+  control_id: ctl.security_architecture
+  covers: [op.pl.2.2, op.pl.2.3]
+  es: "La guía pide componentes, zonas, interconexiones y reglas de separación. Faltan la documentación de las instalaciones, el sistema de autenticación y el sistema de gestión que MEDIA y ALTA añaden."
+  en: "The guide asks for components, zones, interconnections and separation rules. Missing: documentation of the premises, the authentication system, and the management system that MEDIA and ALTA add."
+- requirement_id: op.ext.4
+  control_id: ctl.security_architecture
+  covers: [op.ext.4.1, op.ext.4.2, op.ext.4.r1.1]
+  es: "La guía pide flujos autorizados, acuerdos de interconexión y responsabilidades de cada enlace. No pide anotar la naturaleza de la información intercambiada ni sus requisitos de protección de datos."
+  en: "The guide asks for authorised flows, interconnection agreements and responsibilities per link. It does not ask to record the nature of the information exchanged or its data protection requirements."
+- requirement_id: mp.com.1
+  control_id: ctl.security_architecture
+  covers: [mp.com.1.1, mp.com.1.2]
+  es: "La guía pide reglas de entrada y salida, y probar tráfico autorizado y bloqueado. No exige demostrar que todo el tráfico cruza el perímetro ni cita la instrucción técnica de interconexión."
+  en: "The guide asks for inbound and outbound rules, and tests with allowed and blocked traffic. It does not require proof that all traffic crosses the perimeter, nor cites the technical instruction on interconnection."
+- requirement_id: mp.com.4
+  control_id: ctl.security_architecture
+  covers: [mp.com.4.1]
+  es: "La guía trata la separación de zonas y flujos. No menciona la red inalámbrica en un segmento propio ni las subredes mínimas de usuarios, servicios y administración."
+  en: "The guide covers separation of zones and flows. It does not mention wireless in its own segment or the minimum subnets for users, services and administration."
+- requirement_id: op.pl.3
+  control_id: ctl.secure_procurement
+  covers: [op.pl.3.1, op.pl.3.2, op.pl.3.3]
+  es: "Correspondencia directa: la guía pide un proceso formal que parta del análisis de riesgos, siga la arquitectura y prevea técnica, formación y financiación."
+  en: "Direct match: the guide asks for a formal process that starts from the risk analysis, follows the architecture and plans technical, training and funding needs."
+- requirement_id: op.pl.5
+  control_id: ctl.secure_procurement
+  covers: [op.pl.5.1]
+  es: "La guía pide revisar las certificaciones exigibles, su versión, alcance y vigencia. No nombra el catálogo CPSTIC, que es la primera fuente que la medida obliga a usar."
+  en: "The guide asks to review the certifications required, their version, scope and validity. It does not name the CPSTIC catalogue, the first source the measure requires."
+- requirement_id: op.pl.4
+  control_id: ctl.capacity_resilience
+  covers: [op.pl.4.1, op.pl.4.r1.2]
+  es: "La guía pide estimar la carga y vigilar métricas y umbrales. No exige el estudio previo a la explotación ni cubre almacenamiento, comunicaciones, personal e instalaciones."
+  en: "The guide asks to estimate load and watch metrics and thresholds. It does not require the study before going live, nor cover storage, communications, staff and premises."
+- requirement_id: mp.s.4
+  control_id: ctl.capacity_resilience
+  covers: [mp.s.4.1, mp.s.4.2, mp.s.4.r1.1, mp.s.4.r1.2]
+  es: "La guía pide capacidad de reserva, protección frente a saturación, alertas y respuesta acordada con el proveedor. Solo queda fuera R2, que la tabla no exige en ningún nivel."
+  en: "The guide asks for spare capacity, protection against saturation, alerts and a response agreed with the provider. Only R2 is left out, and the table requires it at no level."
+- requirement_id: op.acc.1
+  control_id: ctl.access_review
+  covers: [op.acc.1.3, op.acc.1.4, op.acc.1.r1.1, op.acc.1.r1.3]
+  es: "La guía pide un identificador y un propietario por cuenta, y probar una baja completa. No pide identificadores distintos por perfil, un periodo de retención de cuentas ni la correspondencia con los niveles de identificación electrónica."
+  en: "The guide asks for an identifier and an owner per account, and a full leaver test. It does not ask for separate identifiers per profile, an account retention period or the match with electronic identification levels."
+- requirement_id: op.acc.2
+  control_id: ctl.access_review
+  covers: [op.acc.2.1, op.acc.2.2, op.acc.2.r1.1]
+  es: "La guía contrasta los permisos efectivos con la autorización vigente y pide una matriz de acceso. No trata el acceso al sistema operativo y sus ficheros de configuración."
+  en: "The guide checks effective permissions against current authorisation and asks for an access matrix. It does not cover access to the operating system and its configuration files."
+- requirement_id: op.acc.3
+  control_id: ctl.access_review
+  covers: [op.acc.3.1, op.acc.3.2]
+  es: "La guía pide separar funciones incompatibles, sin concretar cuáles. No nombra desarrollo y operación, ni la independencia de la auditoría que exige el nivel ALTO."
+  en: "The guide asks to separate incompatible duties without saying which. It does not name development and operations, or the independence of audit that level ALTO requires."
+- requirement_id: op.acc.4
+  control_id: ctl.access_review
+  covers: [op.acc.4.2, op.acc.4.4, op.acc.4.5]
+  es: "Correspondencia fuerte: mínimo privilegio, quién autoriza, revisión periódica y acceso remoto. No menciona la prohibición por defecto ni la necesidad de conocer."
+  en: "Strong match: least privilege, who authorises, periodic review and remote access. It does not mention default denial or need to know."
+- requirement_id: op.acc.5
+  control_id: ctl.authentication_review
+  covers: [op.acc.5.1, op.acc.5.2, op.acc.5.3, op.acc.5.5, op.acc.5.6, op.acc.5.8]
+  es: "La guía distingue usuarios externos y recorre registro, entrega, custodia, revocación e intentos. Remite al texto oficial para elegir los refuerzos. No menciona la periodicidad de cambio, la información mínima antes del acceso ni el aviso de derechos."
+  en: "The guide separates external users and follows registration, delivery, custody, revocation and attempts. It refers to the official text to choose reinforcements. It does not mention how often credentials change, minimal information before access or the notice of rights."
+- requirement_id: op.acc.6
+  control_id: ctl.authentication_review
+  covers: [op.acc.6.2, op.acc.6.3, op.acc.6.5, op.acc.6.6, op.acc.6.8, op.acc.6.r9.2]
+  es: "Es la revisión documental que completa los controles automáticos de esta medida. No menciona la aceptación previa de la política, la periodicidad de cambio, la información mínima antes del acceso ni el aviso de derechos."
+  en: "It is the documentary review that completes this measure's automated controls. It does not mention prior acceptance of the policy, how often credentials change, minimal information before access or the notice of rights."
+- requirement_id: op.exp.1
+  control_id: ctl.asset_inventory
+  covers: [op.exp.1.1]
+  es: "Correspondencia directa: inventario con naturaleza, propietario y criticidad. Los refuerzos sin cubrir no los exige la tabla en ninguna categoría."
+  en: "Direct match: inventory with type, owner and criticality. The table requires none of the uncovered reinforcements in any category."
+- requirement_id: mp.if.7
+  control_id: ctl.asset_inventory
+  covers: [mp.if.7.1]
+  es: "Correspondencia directa: la guía pide autorización y registro de entrada, salida, traslado y retirada."
+  en: "Direct match: the guide asks for authorisation and a record of entry, exit, transfer and disposal."
+- requirement_id: op.exp.2
+  control_id: ctl.secure_configuration
+  covers: [op.exp.2.1, op.exp.2.2]
+  es: "La guía pide una configuración base, sin servicios innecesarios ni valores predeterminados inseguros. No trata la seguridad por defecto para el usuario ni las máquinas virtuales y su anfitrión."
+  en: "The guide asks for a baseline with no unnecessary services or insecure defaults. It does not cover security by default for the user, or virtual machines and their host."
+- requirement_id: op.exp.3
+  control_id: ctl.secure_configuration
+  covers: [op.exp.3.1, op.exp.3.r1.1, op.exp.3.r1.2]
+  es: "La guía pide controlar desviaciones y contrastar una muestra con la configuración aprobada. Faltan quién puede editar la configuración, la reacción a vulnerabilidades e incidentes y, en ALTA, la copia de la configuración."
+  en: "The guide asks to control drift and compare a sample with the approved baseline. Missing: who may edit the configuration, the reaction to vulnerabilities and incidents and, for ALTA, a backup of the configuration."
+- requirement_id: mp.eq.1
+  control_id: ctl.secure_configuration
+  covers: [mp.eq.1.1]
+  es: "La guía pide reglas de puesto despejado. No pide guardar el material en lugar cerrado, que se exige desde MEDIA."
+  en: "The guide asks for clear desk rules. It does not ask to store material in a locked place, required from MEDIA."
+- requirement_id: mp.eq.2
+  control_id: ctl.secure_configuration
+  covers: [mp.eq.2.1]
+  es: "La guía pide configurar el bloqueo de sesión. No distingue el cierre de las sesiones abiertas, que se exige en ALTO."
+  en: "The guide asks to configure session lock. It does not separate the closing of open sessions, required at ALTO."
+- requirement_id: mp.eq.3
+  control_id: ctl.secure_configuration
+  covers: [mp.eq.3.1]
+  es: "La guía pide inventario y protección de portátiles. Faltan el aviso de pérdida o robo, los límites del acceso remoto, las claves guardadas en el equipo y el cifrado de disco."
+  en: "The guide asks for an inventory and protection of laptops. Missing: reporting loss or theft, limits on remote access, keys kept on the device and disk encryption."
+- requirement_id: mp.eq.4
+  control_id: ctl.secure_configuration
+  covers: [mp.eq.4.1]
+  es: "La guía cita los dispositivos conectados, sin nombrar impresoras, IoT o equipos personales. No trata el borrado de su almacenamiento interno."
+  en: "The guide mentions connected devices without naming printers, IoT or personal devices. It does not cover wiping their internal storage."
+- requirement_id: op.exp.4
+  control_id: ctl.change_vulnerability_review
+  covers: [op.exp.4.2, op.exp.4.r1.1, op.exp.4.r2.1]
+  es: "La guía prioriza vulnerabilidades según exposición e impacto, con pruebas y reversión. No pide seguir los avisos del fabricante ni limitar el mantenimiento a personal autorizado."
+  en: "The guide ranks vulnerabilities by exposure and impact, with tests and rollback. It does not ask to follow vendor notices or limit maintenance to authorised staff."
+- requirement_id: op.exp.5
+  control_id: ctl.change_vulnerability_review
+  covers: [op.exp.5.3, op.exp.5.5, op.exp.5.r1.1]
+  es: "La guía pide revisión, pruebas, aprobación y reversión. Faltan el número de referencia de cada petición, el análisis de riesgos del cambio y la aprobación expresa del Responsable de la Seguridad si el riesgo es alto."
+  en: "The guide asks for review, tests, approval and rollback. Missing: a reference number per request, the risk analysis of the change and the Security Officer's express approval when the risk is high."
+- requirement_id: mp.sw.1
+  control_id: ctl.change_vulnerability_review
+  covers: [mp.sw.1.1]
+  es: "La guía separa desarrollo y producción. Desde MEDIA la tabla exige además mínimo privilegio, metodología de desarrollo seguro, seguridad desde el diseño y datos de prueba, que la guía no trata."
+  en: "The guide separates development and production. From MEDIA the table also requires least privilege, a secure development method, security by design and test data, which the guide does not cover."
+- requirement_id: mp.sw.2
+  control_id: ctl.change_vulnerability_review
+  covers: [mp.sw.2.1]
+  es: "La guía pide criterios de aceptación en seguridad antes de publicar. No exige que las pruebas se hagan en un entorno aislado, obligatorio desde MEDIA."
+  en: "The guide asks for security acceptance criteria before release. It does not require tests to run in an isolated environment, mandatory from MEDIA."
+- requirement_id: op.exp.6
+  control_id: ctl.threat_monitoring
+  covers: [op.exp.6.1, op.exp.6.2, op.exp.6.4]
+  es: "La guía pide protección, actualizaciones y cobertura de agentes. No trata el análisis de ficheros externos, el escaneo periódico ni, en ALTA, la lista blanca y el EDR."
+  en: "The guide asks for protection, updates and agent coverage. It does not cover scanning external files, periodic scans or, for ALTA, allowlisting and EDR."
+- requirement_id: op.mon.1
+  control_id: ctl.threat_monitoring
+  covers: [op.mon.1.1, op.mon.1.r1.1, op.mon.1.r2.1]
+  es: "Correspondencia directa: detección, reglas y procedimientos de respuesta, con prueba de una alerta de principio a fin."
+  en: "Direct match: detection, rules and response procedures, with one alert tested from start to finish."
+- requirement_id: op.mon.2
+  control_id: ctl.threat_monitoring
+  covers: [op.mon.2.1, op.mon.2.r1.1, op.mon.2.r2.1]
+  es: "La guía pide datos de implantación de las medidas, gestión de incidentes y recursos consumidos. No nombra el informe anual del artículo 32 ni la instrucción técnica de notificación. Las métricas comparten control con la vigilancia; valorad si merecen uno propio."
+  en: "The guide asks for data on implementation of measures, incident management and resources used. It does not name the annual report of article 32 or the technical instruction on notification. Metrics share a control with monitoring; consider whether they deserve their own."
+- requirement_id: op.mon.3
+  control_id: ctl.threat_monitoring
+  covers: [op.mon.3.1, op.mon.3.r1.1, op.mon.3.r2.1, op.mon.3.r6.1, op.mon.3.r6.2, op.mon.3.r6.3]
+  es: "La guía pide recolección automática, correlación, superficie de exposición e inspecciones periódicas. No trata las amenazas avanzadas, los observatorios digitales ni la minería de datos, exigidos en ALTA."
+  en: "The guide asks for automatic collection, correlation, exposure surface and periodic inspections. It does not cover advanced threats, digital observatories or data mining, required at ALTA."
+- requirement_id: mp.s.1
+  control_id: ctl.threat_monitoring
+  covers: [mp.s.1.4]
+  es: "La guía cubre el código dañino en el correo. El spam lo tratan los controles automáticos de esta medida. Nadie cubre las normas de uso del correo ni su concienciación."
+  en: "The guide covers malicious code in email. This measure's automated controls handle spam. Nothing covers the rules for using email or its awareness training."
+- requirement_id: mp.s.2
+  control_id: ctl.threat_monitoring
+  covers: [mp.s.2.1, mp.s.2.2, mp.s.2.3, mp.s.2.r1.1, mp.s.2.r1.2, mp.s.2.r2.1, mp.s.2.r2.3]
+  es: "La guía nombra las amenazas web de la medida y pide auditorías de caja negra o blanca según el sistema. No exige herramientas automáticas de detección (R2) ni trata proxies y cachés (R3), obligatorios en ALTA."
+  en: "The guide names the measure's web threats and asks for black-box or white-box audits depending on the system. It does not require automatic detection tools (R2) or cover proxies and caches (R3), mandatory at ALTA."
+- requirement_id: mp.s.3
+  control_id: ctl.threat_monitoring
+  covers: [mp.s.3.5, mp.s.3.6]
+  es: "La guía cubre la protección técnica de la navegación. Faltan la normativa de uso, la concienciación, la protección de la resolución de direcciones (DNS) y la política de cookies."
+  en: "The guide covers technical protection of browsing. Missing: the rules of use, awareness, protection of name resolution (DNS) and the cookie policy."
+- requirement_id: op.exp.7
+  control_id: ctl.incident_response
+  covers: [op.exp.7.1, op.exp.7.2, op.exp.7.r2.1, op.exp.7.r2.4]
+  es: "Correspondencia fuerte: clasificación, escalado, contención, evidencias y mejoras. No nombra la notificación al CCN-CERT por ventanilla única, exigida desde MEDIA."
+  en: "Strong match: classification, escalation, containment, evidence and improvements. It does not name notification to CCN-CERT through the single window, required from MEDIA."
+- requirement_id: op.exp.9
+  control_id: ctl.incident_response
+  covers: [op.exp.9.1, op.exp.9.2]
+  es: "La guía pide registro de incidentes y preservación de evidencias. No pide revisar qué eventos se auditan tras un incidente ni asesoramiento legal sobre la prueba."
+  en: "The guide asks for an incident register and preservation of evidence. It does not ask to review which events are audited after an incident, or for legal advice on evidence."
+- requirement_id: op.exp.8
+  control_id: ctl.activity_logging_review
+  covers: [op.exp.8.1, op.exp.8.2, op.exp.8.r1.1, op.exp.8.r2.1, op.exp.8.r3.1, op.exp.8.r4.1]
+  es: "Correspondencia directa: eventos, retención, sincronización horaria, acceso restringido y revisión. Queda fuera la correlación automática de R5, exigida en ALTO."
+  en: "Direct match: events, retention, time synchronisation, restricted access and review. R5's automatic correlation, required at ALTO, is left out."
+- requirement_id: op.exp.10
+  control_id: ctl.cryptography_review
+  covers: [op.exp.10.1, op.exp.10.r1.1]
+  es: "La guía recorre el ciclo de vida de las claves y pide algoritmos conforme a los requisitos aplicables. No pide aislar los medios de generación y de archivo de los de explotación."
+  en: "The guide follows the life cycle of keys and asks for algorithms that meet applicable requirements. It does not ask to isolate generation and archive media from operation."
+- requirement_id: mp.com.2
+  control_id: ctl.cryptography_review
+  covers: [mp.com.2.1, mp.com.2.r1.1]
+  es: "La guía pide identificar los canales que requieren protección y elegir mecanismo y algoritmos. No nombra la VPN cifrada ni, en ALTO, los dispositivos hardware y productos certificados."
+  en: "The guide asks to identify channels that need protection and choose mechanism and algorithms. It does not name the encrypted VPN or, at ALTO, hardware devices and certified products."
+- requirement_id: mp.com.3
+  control_id: ctl.cryptography_review
+  covers: [mp.com.3.1, mp.com.3.r2.1]
+  es: "La guía pide verificar certificados y revisar los extremos de la comunicación. No trata la detección de ataques activos (alteración, inyección, secuestro de sesión) ni la VPN exigida desde MEDIO."
+  en: "The guide asks to verify certificates and review the ends of the communication. It does not cover detection of active attacks (tampering, injection, session hijacking) or the VPN required from MEDIO."
+- requirement_id: mp.si.2
+  control_id: ctl.cryptography_review
+  covers: [mp.si.2.1, mp.si.2.2]
+  es: "La guía pide cifrar la información que lo requiera, sin nombrar los dispositivos extraíbles, que son el objeto de la medida. Tampoco el cifrado de las copias de seguridad, exigido en ALTO."
+  en: "The guide asks to encrypt information that needs it, without naming removable devices, the subject of the measure. Nor the encryption of backups, required at ALTO."
+- requirement_id: mp.info.3
+  control_id: ctl.cryptography_review
+  covers: [mp.info.3.1, mp.info.3.r2.1]
+  es: "La guía incluye la firma y los servicios de confianza. No exige certificados cualificados ni la validación de la firma a lo largo del tiempo, obligatorios desde MEDIO."
+  en: "The guide includes signatures and trust services. It does not require qualified certificates or validation of the signature over time, mandatory from MEDIO."
+- requirement_id: mp.info.4
+  control_id: ctl.cryptography_review
+  covers: [mp.info.4.1]
+  es: "La guía pide identificar qué necesita sellado de tiempo. No trata la renovación de los sellos, la protección de sus datos de verificación ni que sean cualificados. Solo se aplica en ALTO."
+  en: "The guide asks to identify what needs a time stamp. It does not cover renewing stamps, protecting their verification data or using qualified ones. It applies only at ALTO."
+- requirement_id: op.ext.1
+  control_id: ctl.supplier_cloud_review
+  covers: [op.ext.1.1]
+  es: "Correspondencia directa: niveles de servicio y responsabilidades acordados. La guía no nombra el servicio mínimo admisible ni las consecuencias del incumplimiento."
+  en: "Direct match: agreed service levels and responsibilities. The guide does not name the minimum acceptable service or the consequences of a breach."
+- requirement_id: op.ext.2
+  control_id: ctl.supplier_cloud_review
+  covers: [op.ext.2.1, op.ext.2.2]
+  es: "La guía acuerda supervisión, incidentes y continuidad en términos generales. No pide la medición rutinaria ni la coordinación del mantenimiento de forma expresa."
+  en: "The guide agrees on supervision, incidents and continuity in general terms. It does not expressly ask for routine measurement or coordination of maintenance."
+- requirement_id: op.ext.3
+  control_id: ctl.supplier_cloud_review
+  covers: [op.ext.3.1, op.ext.3.2, op.ext.3.3]
+  es: "Correspondencia directa: impacto, riesgo y contención de un incidente en la cadena de suministro. Solo se aplica en ALTA, y la tabla no exige refuerzos."
+  en: "Direct match: impact, risk and containment of a supply chain incident. It applies only at ALTA, and the table requires no reinforcement."
+- requirement_id: op.nub.1
+  control_id: ctl.supplier_cloud_review
+  covers: [op.nub.1.2, op.nub.1.r1.1, op.nub.1.r2.1]
+  es: "La guía verifica las garantías del proveedor y pide configurar el servicio con su guía específica. op.nub.1.1 solo afecta a quien presta servicios en la nube al sector público."
+  en: "The guide verifies the provider's assurances and asks to configure the service with its specific guide. op.nub.1.1 only concerns those who supply cloud services to the public sector."
+- requirement_id: op.cont.1
+  control_id: ctl.continuity_restore
+  covers: [op.cont.1.1]
+  es: "Correspondencia directa: análisis de impacto con tiempos de recuperación y pérdida tolerable por servicio."
+  en: "Direct match: impact analysis with recovery times and acceptable loss per service."
+- requirement_id: op.cont.2
+  control_id: ctl.continuity_restore
+  covers: [op.cont.2.1, op.cont.2.2]
+  es: "La guía pide un plan con responsables y medios alternativos. Faltan los contratos que los respaldan, la formación de las personas implicadas y el encaje con otros planes de la organización."
+  en: "The guide asks for a plan with owners and alternate resources. Missing: the contracts behind them, training for the people involved and the fit with the organization's other plans."
+- requirement_id: op.cont.3
+  control_id: ctl.continuity_restore
+  covers: [op.cont.3.1]
+  es: "Correspondencia directa: ejercitar el plan y registrar mejoras. La guía no fija que las pruebas sean periódicas."
+  en: "Direct match: exercise the plan and record improvements. The guide does not say the tests must be periodic."
+- requirement_id: op.cont.4
+  control_id: ctl.continuity_restore
+  covers: [op.cont.4.1, op.cont.4.2]
+  es: "La guía pide medios alternativos y tiempos de recuperación. No detalla los cinco tipos de medios ni exige que tengan las mismas garantías de seguridad que los originales."
+  en: "The guide asks for alternate resources and recovery times. It does not list the five types of resource or require the same security guarantees as the originals."
+- requirement_id: mp.info.6
+  control_id: ctl.continuity_restore
+  covers: [mp.info.6.1, mp.info.6.r1.1, mp.info.6.r2.1]
+  es: "Correspondencia fuerte: copias, separación y prueba de restauración. No pide documentar la frecuencia ni el control de acceso a las copias."
+  en: "Strong match: backups, separation and a restore test. It does not ask to document frequency or access control to the backups."
+- requirement_id: mp.if.1
+  control_id: ctl.physical_security
+  covers: [mp.if.1.1, mp.if.1.2]
+  es: "Correspondencia directa: zonas delimitadas y acceso autorizado. Si todo está en la nube, decidid qué parte sigue en el alcance de la organización."
+  en: "Direct match: defined zones and authorised access. When everything is in the cloud, decide which part stays in the organization's scope."
+- requirement_id: mp.if.2
+  control_id: ctl.physical_security
+  covers: [mp.if.2.1]
+  es: "Correspondencia directa: identificación de personas y registros de acceso. La guía no dice de forma expresa que se registren también las salidas."
+  en: "Direct match: identification of people and access records. The guide does not expressly say that exits are recorded too."
+- requirement_id: mp.if.3
+  control_id: ctl.physical_security
+  covers: [mp.if.3.1]
+  es: "La guía pide revisar las condiciones ambientales. No menciona la protección del cableado ni la relación con el análisis de riesgos."
+  en: "The guide asks to review environmental conditions. It does not mention protection of cabling or the link to the risk analysis."
+- requirement_id: mp.if.4
+  control_id: ctl.physical_security
+  covers: [mp.if.4.1]
+  es: "La guía pide revisar la energía, sin nombrar las luces de emergencia ni el suministro para un apagado ordenado, exigido desde MEDIO."
+  en: "The guide asks to review power, without naming emergency lighting or supply for an orderly shutdown, required from MEDIO."
+- requirement_id: mp.if.5
+  control_id: ctl.physical_security
+  covers: [mp.if.5.1]
+  es: "Correspondencia directa. La guía no cita la normativa industrial aplicable, que es el mínimo que fija la medida."
+  en: "Direct match. The guide does not cite the applicable industrial regulations, the minimum the measure sets."
+- requirement_id: mp.if.6
+  control_id: ctl.physical_security
+  covers: [mp.if.6.1]
+  es: "Correspondencia directa: la guía pide revisar las inundaciones según los activos."
+  en: "Direct match: the guide asks to review flooding according to the assets."
+- requirement_id: mp.per.1
+  control_id: ctl.people_awareness
+  covers: [mp.per.1.1]
+  es: "La guía define requisitos de seguridad por puesto. No trata la verificación de antecedentes laborales, formación y referencias en la selección."
+  en: "The guide defines security requirements per position. It does not cover checking work history, training and references during selection."
+- requirement_id: mp.per.2
+  control_id: ctl.people_awareness
+  covers: [mp.per.2.2, mp.per.2.r1.1]
+  es: "La guía comunica obligaciones, recoge compromisos y revisa bajas y cambios. No menciona medidas disciplinarias, el deber de confidencialidad posterior ni el personal de terceros."
+  en: "The guide communicates duties, collects commitments and reviews leavers and changes. It does not mention disciplinary measures, the lasting duty of confidentiality or third-party staff."
+- requirement_id: mp.per.3
+  control_id: ctl.people_awareness
+  covers: [mp.per.3.1]
+  es: "La guía planifica la concienciación según funciones y riesgos. No fija los contenidos: ingeniería social, detección de incidentes y cómo informar de ellos."
+  en: "The guide plans awareness by function and risk. It does not set the content: social engineering, spotting incidents and how to report them."
+- requirement_id: mp.per.4
+  control_id: ctl.people_awareness
+  covers: [mp.per.4.1]
+  es: "Correspondencia directa: formación por función y evaluación de la comprensión. La guía no enumera las tres materias mínimas."
+  en: "Direct match: training by function and evaluation of understanding. The guide does not list the three minimum subjects."
+- requirement_id: mp.si.1
+  control_id: ctl.media_handling
+  covers: [mp.si.1.1]
+  es: "Correspondencia directa: marcado según la información. La marca de agua de R1 no la exige la tabla en ningún nivel."
+  en: "Direct match: marking according to the information. The table requires R1's watermark at no level."
+- requirement_id: mp.si.3
+  control_id: ctl.media_handling
+  covers: [mp.si.3.1]
+  es: "La guía define la custodia. No menciona las condiciones de conservación del fabricante, como temperatura y humedad."
+  en: "The guide defines custody. It does not mention the manufacturer's storage conditions, such as temperature and humidity."
+- requirement_id: mp.si.4
+  control_id: ctl.media_handling
+  covers: [mp.si.4.1, mp.si.4.3]
+  es: "La guía pide autorización, registro de entrega y protección en el traslado. No pide cotejar salidas con llegadas ni gestionar las claves según op.exp.10."
+  en: "The guide asks for authorisation, a delivery record and protection in transit. It does not ask to match departures with arrivals or manage keys under op.exp.10."
+- requirement_id: mp.si.5
+  control_id: ctl.media_handling
+  covers: [mp.si.5.1, mp.si.5.r2.1]
+  es: "Correspondencia directa: borrado o destrucción antes de reutilizar o retirar. No pide productos certificados, exigidos desde MEDIO."
+  en: "Direct match: wiping or destruction before reuse or disposal. It does not ask for certified products, required from MEDIO."
+- requirement_id: mp.info.1
+  control_id: ctl.information_handling
+  covers: [mp.info.1.1]
+  es: "La guía identifica datos personales y aplica las obligaciones pertinentes. No nombra el asesoramiento del DPD ni la evaluación de impacto, que la medida cita."
+  en: "The guide identifies personal data and applies the relevant duties. It does not name the DPO's advice or the impact assessment, which the measure cites."
+- requirement_id: mp.info.2
+  control_id: ctl.information_handling
+  covers: [mp.info.2.2, mp.info.2.3]
+  es: "La guía pide propietarios y reglas de clasificación. No nombra el valor USO OFICIAL ni la aprobación formal y exclusiva del nivel por el responsable de la información."
+  en: "The guide asks for owners and classification rules. It does not name the USO OFICIAL value or the formal, exclusive approval of the level by the information owner."
+- requirement_id: mp.info.5
+  control_id: ctl.information_handling
+  covers: [mp.info.5.1]
+  es: "Correspondencia directa: revisar contenido oculto y metadatos antes de publicar."
+  en: "Direct match: review hidden content and metadata before publishing."
+- requirement_id: op.acc.6
+  control_id: ctl.admin_mfa
+  covers: [op.acc.6.r2.1, op.acc.6.r8.1]
+  es: "Apoyo parcial: comprueba que una política exige MFA a los roles administrativos de Entra. No dice nada del resto de personas ni del ciclo de las credenciales."
+  en: "Partial support: it checks that a policy requires MFA from Entra administrative roles. It says nothing about everyone else or the credential life cycle."
+- requirement_id: op.acc.6
+  control_id: ctl.legacy_authentication
+  covers: [op.acc.6.r8.1]
+  es: "Apoyo parcial: bloquear los clientes heredados cierra una vía de acceso desde internet que elude el doble factor."
+  en: "Partial support: blocking legacy clients closes a route from the internet that bypasses the second factor."
+- requirement_id: op.acc.6
+  control_id: ctl.workspace_mfa
+  covers: [op.acc.6.r2.1, op.acc.6.r8.1]
+  es: "Apoyo parcial: comprueba que Google Workspace exige la verificación en dos pasos. Las excepciones por unidad o grupo necesitan revisión manual."
+  en: "Partial support: it checks that Google Workspace enforces 2-Step Verification. Exceptions by unit or group need manual review."
+- requirement_id: op.acc.4
+  control_id: ctl.application_consent
+  covers: [op.acc.4.4]
+  es: "Apoyo parcial: comprueba que existe un flujo para que un administrador apruebe los permisos de las aplicaciones. No revisa los ya concedidos."
+  en: "Partial support: it checks that a flow exists for an administrator to approve application permissions. It does not review those already granted."
+- requirement_id: op.exp.8
+  control_id: ctl.mailbox_audit_bypass
+  covers: [op.exp.8.1]
+  es: "Apoyo parcial y estrecho: comprueba que ningún buzón queda fuera de la auditoría. Necesita PowerShell, que hoy no se ejecuta, así que aún no da resultado."
+  en: "Partial and narrow support: it checks that no mailbox is excluded from auditing. It needs PowerShell, which does not run today, so it gives no result yet."
+- requirement_id: op.acc.4
+  control_id: ctl.privileged_accounts
+  covers: [op.acc.4.2, op.acc.4.4]
+  es: "Apoyo parcial: número de administradores, dedicación exclusiva y aprobación en PIM. Quién tiene cada rol y por qué sigue siendo revisión documental."
+  en: "Partial support: number of administrators, dedicated accounts and PIM approval. Who holds each role and why stays a documentary review."
+- requirement_id: op.acc.4
+  control_id: ctl.m365_external_sharing
+  covers: [op.acc.4.1, op.acc.4.3]
+  es: "Apoyo parcial: límites de compartición y de invitados en SharePoint, OneDrive y Entra. No revisa los sitios ni los enlaces ya compartidos."
+  en: "Partial support: limits on sharing and guests in SharePoint, OneDrive and Entra. It does not review sites or links already shared."
+- requirement_id: op.acc.5
+  control_id: ctl.user_authentication
+  covers: [op.acc.5.r2.1]
+  es: "Solo uno de sus nueve checks trata de usuarios externos: MFA para invitados. Los demás miran a los usuarios de la organización, que son op.acc.6."
+  en: "Only one of its nine checks concerns external users: MFA for guests. The others look at the organization's users, which belong to op.acc.6."
+- requirement_id: op.acc.6
+  control_id: ctl.user_authentication
+  covers: [op.acc.6.r2.1, op.acc.6.r8.1]
+  es: "Apoyo parcial: MFA para todas las personas y métodos permitidos. Las exclusiones y las cuentas de servicio necesitan revisión manual."
+  en: "Partial support: MFA for everyone and the methods allowed. Exclusions and service accounts need manual review."
+- requirement_id: op.acc.6
+  control_id: ctl.sign_in_controls
+  covers: [op.acc.6.r6.1]
+  es: "Apoyo parcial: frecuencia de inicio de sesión y políticas de riesgo que obligan a autenticarse de nuevo. Dependen de la licencia. R6 se exige en ALTO."
+  en: "Partial support: sign-in frequency and risk policies that force a new authentication. They depend on the licence. R6 is required at ALTO."
+- requirement_id: mp.s.1
+  control_id: ctl.email_protection
+  covers: [mp.s.1.3, mp.s.1.4]
+  es: "Apoyo parcial: DMARC y las protecciones de Gmail frente a suplantación, adjuntos y enlaces. No cubre la protección del contenido enviado ni las normas de uso."
+  en: "Partial support: DMARC and Gmail protections against spoofing, attachments and links. It does not cover protection of sent content or the rules of use."
+- requirement_id: op.mon.1
+  control_id: ctl.workspace_security_alerts
+  covers: [op.mon.1.1, op.mon.1.r1.1]
+  es: "Apoyo parcial: reglas de alerta de Google Workspace activas. Detectan accesos sospechosos a cuentas, no intrusiones en la red ni en los equipos."
+  en: "Partial support: Google Workspace alert rules are on. They detect suspicious account access, not intrusions in the network or on devices."
+- requirement_id: op.acc.6
+  control_id: ctl.conditional_access_coverage
+  covers: [op.acc.6.r6.1, op.acc.6.r8.1]
+  es: "Apoyo parcial: comprueba que las políticas alcanzan a todas las aplicaciones y personas y que las exclusiones no dejan huecos en el doble factor."
+  en: "Partial support: it checks that policies reach every application and person and that exclusions leave no gaps in the second factor."
+- requirement_id: op.exp.3
+  control_id: ctl.conditional_access_coverage
+  covers: [op.exp.3.6]
+  change_es: "Mapearlo a op.acc.2 y decidir si se mantiene aquí (pregunta Q4)."
+  change_en: "Map it to op.acc.2 and decide whether it stays here (question Q4)."
+  es: "Relación débil: solo la protección de los grupos usados en las políticas limita quién puede cambiar la configuración. El resto trata del acceso, no de la gestión de la configuración."
+  en: "Weak link: only protecting the groups used in policies limits who can change the configuration. The rest is about access, not configuration management."
+- requirement_id: mp.eq.3
+  control_id: ctl.device_management
+  covers: [mp.eq.3.3]
+  es: "Apoyo parcial: exige dispositivo gestionado o conforme y limita el acceso desde los que no lo son. No inventaría los equipos ni comprueba su cifrado."
+  en: "Partial support: it requires a managed or compliant device and limits access from others. It neither inventories devices nor checks their encryption."
+- requirement_id: op.exp.2
+  control_id: ctl.device_management
+  covers: [op.exp.2.1, op.exp.2.2]
+  es: "Apoyo parcial: LAPS gestiona la contraseña del administrador local y el registro de dispositivos queda restringido. No revisa la configuración base de cada equipo."
+  en: "Partial support: LAPS manages the local administrator password and device registration is restricted. It does not review each device's baseline."
+- requirement_id: op.acc.4
+  control_id: ctl.app_governance
+  covers: [op.acc.4.2, op.acc.4.4]
+  es: "Apoyo parcial: quién autoriza aplicaciones y qué privilegios tienen los principales de servicio. Lo que hace cada aplicación con los datos es revisión manual."
+  en: "Partial support: who authorises applications and what privileges service principals hold. What each application does with data is a manual review."
+- requirement_id: op.exp.3
+  control_id: ctl.app_governance
+  covers: [op.exp.3.1, op.exp.3.2]
+  es: "Apoyo parcial: retira accesos heredados y restringe aplicaciones, en línea con la funcionalidad mínima y el mínimo privilegio. Solo alcanza al inquilino en la nube."
+  en: "Partial support: it removes legacy access and restricts applications, in line with minimum functionality and least privilege. It only reaches the cloud tenant."
+- requirement_id: op.acc.5
+  control_id: ctl.password_and_recovery
+  covers: []
+  change_es: "Retirar este mapeo (pregunta Q5)."
+  change_en: "Withdraw this mapping (question Q5)."
+  es: "Los checks leen las contraseñas, el bloqueo y la recuperación de las cuentas de la organización. La medida trata de usuarios que no son de la organización."
+  en: "The checks read passwords, lockout and recovery of the organization's accounts. The measure is about users who do not belong to the organization."
+- requirement_id: op.acc.6
+  control_id: ctl.password_and_recovery
+  covers: [op.acc.6.8, op.acc.6.r1.2]
+  es: "Apoyo parcial: robustez de la contraseña y límite de intentos. Dos checks chocan con el texto: la caducidad (Q6) y el desbloqueo automático (Q7)."
+  en: "Partial support: password strength and limit on attempts. Two checks conflict with the text: expiry (Q6) and automatic unlocking (Q7)."
+- requirement_id: op.acc.6
+  control_id: ctl.hybrid_identity
+  covers: [op.acc.6.r1.2]
+  es: "Apoyo parcial y condicionado: la protección de contraseñas en el directorio local. Solo tiene sentido si hay Active Directory sincronizado con Entra."
+  en: "Partial and conditional support: password protection in the on-premises directory. It only makes sense when Active Directory is synchronised with Entra."
+- requirement_id: op.acc.4
+  control_id: ctl.workspace_collaboration
+  covers: [op.acc.4.3]
+  es: "Apoyo parcial: límites al uso compartido externo de Drive, Calendar, Chat y Grupos. No revisa los archivos ni los enlaces ya compartidos."
+  en: "Partial support: limits on external sharing in Drive, Calendar, Chat and Groups. It does not review files or links already shared."
+- requirement_id: op.acc.4
+  control_id: ctl.directory_governance
+  covers: [op.acc.4.4]
+  es: "Apoyo parcial: comprueba que hay revisiones de acceso programadas para invitados y roles privilegiados. No demuestra que se hagan."
+  en: "Partial support: it checks that access reviews are scheduled for guests and privileged roles. It does not prove they are carried out."
+- requirement_id: op.acc.3
+  control_id: ctl.directory_governance
+  covers: [op.acc.3.r3.1]
+  change_es: "Sustituirlo por el control de cuentas privilegiadas (pregunta Q3)."
+  change_en: "Replace it with the privileged accounts control (question Q3)."
+  es: "Relación débil: restringir los portales de administración limita el acceso a la información de seguridad (R3, que la tabla no exige). Limitar quién crea grupos no segrega funciones."
+  en: "Weak link: restricting admin portals limits access to security information (R3, which the table does not require). Limiting who creates groups does not segregate duties."

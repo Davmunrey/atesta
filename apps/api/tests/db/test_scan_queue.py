@@ -134,7 +134,8 @@ def test_a_second_scan_of_the_connection_waits_until_the_first_is_done(
     db_rollback.execute(text("UPDATE scans SET status = 'collected'"))
     second = queue_scan(db_rollback, ORG_A, connection_id, trigger="schedule")
     assert second.id != first.id
-    assert [(r[2]["trigger"]) for r in requested(db_rollback)] == ["user", "schedule"]
+    # One transaction, one now(): the two events carry the same time, so their order is undefined.
+    assert sorted(r[2]["trigger"] for r in requested(db_rollback)) == ["schedule", "user"]
 
 
 @pytest.mark.parametrize(

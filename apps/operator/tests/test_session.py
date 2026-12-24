@@ -10,13 +10,19 @@ from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from atesta_api.modules.identity.api import InvalidTokenError, SessionCrypto, TokenSet
+from atesta_api.modules.identity.api import (
+    InvalidTokenError,
+    ProviderUnavailableError,
+    SessionCrypto,
+    TokenSet,
+)
 from atesta_operator.auth import CurrentStaff
 from atesta_operator.session import (
     ACCESS_COOKIE,
     LOGIN_COOKIE,
     REFRESH_COOKIE,
     SESSION_COOKIES,
+    SIGNED_OUT_COOKIE,
     TIMES_COOKIE,
 )
 from fastapi.testclient import TestClient
@@ -127,6 +133,20 @@ def test_a_bad_state_is_refused(client: TestClient, oauth: FakeStaffOAuth) -> No
     assert done.status_code == 400 and done.json() == {"detail": {"code": "auth.bad_state"}}
 
 
+def test_the_callback_during_a_provider_outage_is_a_503(
+    client: TestClient, oauth: FakeStaffOAuth, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def down(code: str, verifier: str) -> TokenSet:
+        raise ProviderUnavailableError
+
+    monkeypatch.setattr(oauth, "exchange_code", down)
+    login = client.get("/auth/login", follow_redirects=False)
+    state = parse_qs(urlsplit(login.headers["location"]).query)["state"][0]
+    done = client.get("/auth/callback", params={"code": "code-x", "state": state})
+    assert done.status_code == 503
+    assert done.json() == {"detail": {"code": "auth.provider_unavailable"}}
+
+
 def test_a_write_without_the_portal_origin_is_403(
     client: TestClient, oauth: FakeStaffOAuth, make_staff: MakeStaff
 ) -> None:
@@ -206,3 +226,37 @@ def test_sign_out_revokes_the_refresh_token_and_clears_the_session(
     assert oauth.revoked == [f"rt-{sub}"]
     assert REFRESH_COOKIE in set_cookies(out.headers.get_list("set-cookie"))
     assert client.get("/api/v1/me").status_code == 401
+
+
+def test_an_answer_that_arrives_after_sign_out_does_not_bring_the_session_back(
+    client: TestClient, oauth: FakeStaffOAuth, make_staff: MakeStaff
+) -> None:
+    """Every answer stores the session cookies again, and a slow one can land after sign-out."""
+    sub = make_staff("admin")
+    sign_in(client, sub)
+    slow = client.get("/api/v1/me")
+    late = {n: slow.cookies[n] for n in SESSION_COOKIES if n in slow.cookies}
+    assert {ACCESS_COOKIE, TIMES_COOKIE} <= set(late)
+    client.get("/auth/logout", follow_redirects=False)
+    for name, value in late.items():
+        client.cookies.set(name, value, **JAR)
+    ended = client.get("/api/v1/me")
+    assert ended.status_code == 401
+    assert all(n not in client.cookies for n in SESSION_COOKIES)
+    # The mark ends only what started before it: the next sign-in works.
+    sign_in(client, sub)
+    assert client.get("/api/v1/me").status_code == 200
+
+
+def test_the_sign_out_mark_is_a_strict_cookie_and_one_that_does_not_open_is_ignored(
+    client: TestClient, oauth: FakeStaffOAuth, make_staff: MakeStaff
+) -> None:
+    sign_in(client, make_staff("admin"))
+    out = client.get("/auth/logout", follow_redirects=False)
+    mark = set_cookies(out.headers.get_list("set-cookie"))[SIGNED_OUT_COOKIE]
+    assert "samesite=strict" in mark and "httponly" in mark and "secure" in mark
+    assert "domain=" not in mark and int(SimpleCookie(mark)[SIGNED_OUT_COOKIE]["max-age"]) == 28800
+    # After a key rotation an old mark does not open; it must not lock anyone out.
+    client.cookies.set(SIGNED_OUT_COOKIE, "from-another-key", **JAR)
+    sign_in(client, make_staff("support"))
+    assert client.get("/api/v1/me").status_code == 200

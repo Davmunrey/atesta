@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
+import { IncidentRatings } from "./incident-exchange";
 import { localInput } from "./incidents-view";
 import { type Membership, orgHome, orgIncidents } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
@@ -84,12 +85,13 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
           </tr>)}</tbody>
         </table></div>}
     </Panel>
+    <IncidentRatings org={org} incident={incident} />
     <Panel title={t("updates")}>
       {incident.updates.length === 0 ? <p className="text-muted">{t("noUpdates")}</p>
         : <ol className="update-list">{incident.updates.map((u) => <li key={`${u.recorded_at}:${u.kind}:${u.clock ?? ""}`}>
           <span className="text-sm text-muted tabular-nums">{time(u.recorded_at)}</span>
           <span>{u.kind === "clock" ? t("kind.clock", { clock: u.clock && byRef.has(u.clock) ? title(byRef.get(u.clock)!) : u.clock ?? "" })
-            : u.kind === "classified" ? t("kind.classified", { time: u.classified_at ? time(u.classified_at) : "" }) : t(`kind.${u.kind}`)}
+            : u.kind === "classified" ? t("kind.classified", { time: u.classified_at ? time(u.classified_at) : "" }) : u.kind === "rated" ? t("kind.rated", { incidentClass: u.rating?.incident_class ?? "", impact: u.rating?.impact ?? "" }) : t(`kind.${u.kind}`)}
             {u.note ? <span className="block">{u.note}</span> : null}</span>
         </li>)}</ol>}
       {canAct ? <form onSubmit={addNote} className="routine-form">

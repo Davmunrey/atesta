@@ -29,6 +29,23 @@
     "yes": "Sí",
     "no": "No"
   },
+  "maturity": {
+    "category": "Categoría del sistema",
+    "maturity": "Índice de madurez",
+    "compliance": "Índice de cumplimiento",
+    "counted": "{rated} de {total} medidas con nivel",
+    "columns": {
+      "code": "Código",
+      "title_es": "Medida (título oficial)",
+      "applies": "Aplica",
+      "required": "Exigida por el alcance",
+      "level": "Nivel de madurez",
+      "points": "Puntos",
+      "adjusted": "Puntos ajustados a la categoría"
+    },
+    "yes": "Sí",
+    "no": "No"
+  },
   "routines": {
     "access_review_title": "Revisión de accesos: {title}",
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
@@ -43,6 +60,23 @@
     "incident_clock_open": "{clock} ({framework}): sin registrar.",
     "incident_on_time": "dentro de plazo",
     "incident_late": "fuera de plazo"
+  },
+  "suppliers": {
+    "title": "Revisión de proveedor: {name}",
+    "reviewed": "Proveedor «{name}» ({service}). Criticidad: {criticality}. Resultado de la revisión: {outcome}. Revisado el {date}; registrado por {email}.",
+    "impact": "Impacto si falla: {text}",
+    "measures": "Medidas acordadas: {text}",
+    "documents": "Contratos en vigor: {contracts}; certificados en vigor: {certificates}; documentos vencidos: {expired}.",
+    "criticality": {
+      "low": "baja",
+      "important": "importante",
+      "critical": "crítica"
+    },
+    "outcome": {
+      "acceptable": "aceptable",
+      "with_measures": "aceptable con medidas",
+      "not_acceptable": "no aceptable"
+    }
   },
   "api_token": {
     "invalid": "La clave de API no es válida, se ha revocado o ha caducado.",
@@ -91,7 +125,10 @@
       "control_review": "Revisión del control «{title}»: caduca el {date}",
       "policy_review": "Política «{title}»: revisión el {date}",
       "access_review": "Revisión de accesos «{title}»: vence el {date}",
-      "assignment": "Medida {title}: fecha límite el {date}"
+      "assignment": "Medida {title}: fecha límite el {date}",
+      "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
+      "supplier_review": "Proveedor «{title}»: revisión el {date}",
+      "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",

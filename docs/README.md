@@ -54,6 +54,7 @@ Start with the question you have.
 - [dashboard-overview](specs/dashboard-overview.md)
 - [device-agent](specs/device-agent.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
+- [expert-review-pack](specs/expert-review-pack.md)
 - [framework-catalog-preview](specs/framework-catalog-preview.md)
 - [framework-detail](specs/framework-detail.md)
 - [hosted-environment](specs/hosted-environment.md)

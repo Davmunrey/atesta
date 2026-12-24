@@ -10,7 +10,13 @@ from collections.abc import Iterator
 from typing import Any
 
 import pytest
-from atesta_api.modules.notifications.api import MailConfig, MemoryMailer, configure_mail
+from atesta_api.modules.notifications.api import (
+    MailConfig,
+    MailSendError,
+    MemoryMailer,
+    Message,
+    configure_mail,
+)
 from atesta_api.platform import db
 from atesta_worker import context
 from atesta_worker.jobs import make_blueprint, send_service_notices
@@ -101,6 +107,49 @@ def test_suspension_queues_a_notice_the_worker_sends_once_to_owners_and_admins(
     assert sorted(map(tuple, kinds)) == [("service_notice", "sent")] * 2
 
 
+def test_someone_removed_during_a_mail_outage_does_not_hold_the_other_notices_back(
+    client: TestClient,
+    superuser: Engine,
+    admin: dict[str, str],
+    mailer: MemoryMailer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first, people = team(superuser, "Outage")
+    second, _ = team(superuser, "Behind")
+    # First in line, so the outage leaves this person's delivery waiting.
+    waiting = f"0000000-{first.id.hex}@customer.test"
+    seed.run(
+        superuser,
+        "UPDATE users SET email = :new WHERE email = :old",
+        new=waiting,
+        old=people["admin"],
+    )
+    body = {"reason_code": "non_payment", "reason": "Invoice 9"}
+    for o in (first, second):
+        url = f"/api/v1/organizations/{o.id}/suspension"
+        assert client.post(url, json=body | {"confirm_name": o.name}, headers=admin).is_success
+
+    def down(message: Message) -> str:
+        raise MailSendError("ServiceUnavailable", retry=True)
+
+    monkeypatch.setattr("atesta_api.modules.notifications.send.time.sleep", lambda _: None)
+    with monkeypatch.context() as outage:
+        outage.setattr(mailer, "send", down)
+        send_service_notices(0)
+    assert outbox(superuser, first.id)[0].sent_at is None
+    gone = seed.run(
+        superuser,
+        "DELETE FROM memberships WHERE organization_id = :o AND user_id IN"
+        " (SELECT user_id FROM notification_deliveries"
+        " WHERE organization_id = :o AND status = 'queued') RETURNING role",
+        o=first.id,
+    )
+    assert gone.scalars().all() == ["admin"]
+    send_service_notices(0)
+    assert [m.to for m in to(mailer, first)] == [people["owner"]]
+    assert all(outbox(superuser, o.id)[0].sent_at is not None for o in (first, second))
+
+
 def test_reactivation_and_closure_notices(
     client: TestClient, superuser: Engine, admin: dict[str, str], mailer: MemoryMailer
 ) -> None:
@@ -181,3 +230,28 @@ def test_a_notice_whose_news_no_longer_holds_is_not_sent(
     send_service_notices(0)
     assert {m.subject for m in to(mailer, o)} == {f"Atesta: {o.name} vuelve a estar activa"}
     assert all(sent is not None for _, sent in outbox(superuser, o.id))
+
+
+def test_a_notice_waits_in_the_outbox_while_mail_is_down(
+    superuser: Engine, mailer: MemoryMailer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    o, people = team(superuser, "Outage")
+    seed.run(
+        superuser,
+        "INSERT INTO service_notices (id, organization_id, kind)"
+        " VALUES (gen_random_uuid(), :o, 'export_requested')",
+        o=o.id,
+    )
+
+    def down(message: Message) -> str:
+        raise MailSendError("ServiceUnavailable", retry=True)
+
+    monkeypatch.setattr("atesta_api.modules.notifications.send.time.sleep", lambda _: None)
+    with monkeypatch.context() as outage:
+        outage.setattr(mailer, "send", down)
+        send_service_notices(0)
+    assert outbox(superuser, o.id)[0].sent_at is None
+    send_service_notices(0)
+    send_service_notices(0)
+    assert [m.to for m in to(mailer, o)] == [people["owner"]]
+    assert outbox(superuser, o.id)[0].sent_at is not None

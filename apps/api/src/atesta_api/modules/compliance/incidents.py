@@ -6,6 +6,7 @@ and to whom, is the organization's decision (ADR-005).
 """
 
 import uuid
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -37,6 +38,7 @@ INCIDENT_CONTROL = "ctl.incident_response"
 CLOCK_SKEW = timedelta(minutes=5)
 
 type UpdateKind = Literal["note", "clock", "closed", "classified"]
+type RecordedKind = UpdateKind | Literal["rated"]  # rated: see incident_exchange.py
 
 
 def _error(status: int, code: str) -> HTTPException:
@@ -159,12 +161,21 @@ class ClockOut(BaseModel):
     late: bool
 
 
+class RatingOut(BaseModel):
+    """Class and impact in the words of a framework's incident file."""
+
+    framework_key: str
+    incident_class: str
+    impact: str
+
+
 class UpdateOut(BaseModel):
-    kind: UpdateKind
+    kind: RecordedKind
     clock: str | None
     note: str
     recorded_at: datetime
     classified_at: datetime | None = None
+    rating: RatingOut | None = None
 
 
 class IncidentSummary(BaseModel):
@@ -193,6 +204,15 @@ def _updates(session: Session, org: uuid.UUID, ids: Sequence[uuid.UUID]) -> list
             .order_by(IncidentUpdate.recorded_at, IncidentUpdate.id)
         )
     )
+
+
+def _updates_by_incident(
+    session: Session, org: uuid.UUID, incidents: Sequence[Incident]
+) -> dict[uuid.UUID, list[IncidentUpdate]]:
+    found: dict[uuid.UUID, list[IncidentUpdate]] = defaultdict(list)
+    for update in _updates(session, org, [i.id for i in incidents]):
+        found[update.incident_id].append(update)
+    return found
 
 
 def _classification(updates: list[IncidentUpdate]) -> IncidentUpdate | None:
@@ -234,6 +254,12 @@ def _clocks(
     ]
 
 
+def _rating(update: IncidentUpdate) -> RatingOut | None:
+    if update.kind != "rated":
+        return None
+    return RatingOut.model_validate(update, from_attributes=True)
+
+
 def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]) -> IncidentOut:
     clocks = _clocks(incident, updates, defs)
     closed = next((u.recorded_at for u in updates if u.kind == "closed"), None)
@@ -253,11 +279,12 @@ def _out(incident: Incident, updates: list[IncidentUpdate], defs: list[ClockDef]
         clocks=clocks,
         updates=[
             UpdateOut(
-                kind=cast(UpdateKind, u.kind),
+                kind=cast(RecordedKind, u.kind),
                 clock=u.clock_ref,
                 note=u.note,
                 recorded_at=u.recorded_at,
                 classified_at=u.classified_at,
+                rating=_rating(u),
             )
             for u in updates
         ],
@@ -273,13 +300,23 @@ def _incident(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> Incid
     return row
 
 
-def open_incidents(session: Session, org: uuid.UUID) -> list[IncidentOut]:
-    """Open incidents with their clocks, for "Ahora"."""
-    incidents = list(session.scalars(select(Incident).where(Incident.organization_id == org)))
-    updates = _updates(session, org, [i.id for i in incidents])
-    defs = clock_defs(session)
-    out = [_out(i, [u for u in updates if u.incident_id == i.id], defs) for i in incidents]
-    return [o for o in out if o.closed_at is None]
+def open_incidents(
+    session: Session, org: uuid.UUID, defs: list[ClockDef] | None = None
+) -> list[IncidentOut]:
+    """Open incidents with their clocks, for "Ahora". Closed ones are never read: they pile up
+    with the years. `defs` are the catalog's clocks, when the caller already holds them."""
+    closed = select(IncidentUpdate.id).where(
+        IncidentUpdate.organization_id == org,
+        IncidentUpdate.incident_id == Incident.id,
+        IncidentUpdate.kind == "closed",
+    )
+    incidents = session.scalars(
+        select(Incident).where(Incident.organization_id == org, ~closed.exists())
+    ).all()
+    updates = _updates_by_incident(session, org, incidents)
+    if defs is None:
+        defs = clock_defs(session)
+    return [_out(i, updates[i.id], defs) for i in incidents]
 
 
 type Via = Mapping[str, str] | None  # an API key's audit metadata (api-keys-v2 spec)
@@ -405,14 +442,10 @@ def list_incidents(
             .order_by(Incident.aware_at.desc(), Incident.id)
         )
     )
-    updates = _updates(session, org, [i.id for i in incidents])
+    updates = _updates_by_incident(session, org, incidents)
     defs = clock_defs(session)
     return [
-        IncidentSummary(
-            **_out(i, [u for u in updates if u.incident_id == i.id], defs).model_dump(
-                exclude={"clocks", "updates"}
-            )
-        )
+        IncidentSummary(**_out(i, updates[i.id], defs).model_dump(exclude={"clocks", "updates"}))
         for i in incidents
     ]
 

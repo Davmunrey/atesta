@@ -20,7 +20,7 @@ export function useRegister(orgId: string, frameworkKey: string) {
   });
 }
 
-function useRegisterMutation<T>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<unknown>) {
+function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
   // Invalidating the register prefix also refreshes its history.
   return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
@@ -38,9 +38,15 @@ export function useRecordAssessment(orgId: string, frameworkKey: string) {
     })));
 }
 
+/** One owner and due date for many measures, all or nothing (guided-work spec). */
+export function useRecordAssignments(orgId: string, frameworkKey: string) {
+  return useRegisterMutation(orgId, frameworkKey, (body: components["schemas"]["AssignmentsIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: path(orgId, frameworkKey), body })));
+}
+
 /** A person confirms or rejects an API key's proposal (mcp-server spec, ADR-005). */
 export function useDecideProposal(orgId: string, frameworkKey: string) {
-  return useRegisterMutation(orgId, frameworkKey, ({ id, verb }: { id: string; verb: "confirm" | "reject" }) => {
+  return useRegisterMutation<{ id: string; verb: "confirm" | "reject" }, unknown>(orgId, frameworkKey, ({ id, verb }) => {
     const params = { path: { org_id: orgId, framework_key: frameworkKey, proposal_id: id } };
     return verb === "confirm"
       ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/proposals/{proposal_id}/confirm", { params }))
@@ -58,6 +64,20 @@ export function useRecordAssessmentReview(orgId: string, frameworkKey: string) {
 export function applicabilityUrl(orgId: string, frameworkKey: string, format: "csv" | "json", locale = "es"): string {
   const base = `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/applicability`;
   return format === "csv" ? `${base}.csv?lang=${encodeURIComponent(locale)}` : base;
+}
+
+export type MaturityReport = components["schemas"]["MaturityReport"];
+
+/** Levels and indices for the yearly status report (status-report-exchange spec). */
+export function useMaturity(orgId: string, frameworkKey: string) {
+  return useQuery({
+    queryKey: [...key(orgId, frameworkKey), "maturity"], retry: false,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity", { params: path(orgId, frameworkKey) })),
+  });
+}
+
+export function maturityCsvUrl(orgId: string, frameworkKey: string, locale: string): string {
+  return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv?lang=${encodeURIComponent(locale)}`;
 }
 
 export type Progress = { total: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };

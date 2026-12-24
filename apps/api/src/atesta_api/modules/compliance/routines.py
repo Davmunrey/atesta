@@ -6,6 +6,7 @@ customer's systems (rule 1) and never decides whether a measure is met (ADR-005)
 """
 
 import uuid
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal, cast
@@ -13,11 +14,11 @@ from typing import Annotated, Literal, cast
 from atesta_core.dates import add_months
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import ColumnElement, Subquery, func, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.incidents import open_incidents
+from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
 from atesta_api.modules.compliance.models import (
     AccessReview,
     AccessReviewDecision,
@@ -25,6 +26,7 @@ from atesta_api.modules.compliance.models import (
     Policy,
     PolicyApproval,
 )
+from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
@@ -124,10 +126,16 @@ def _review(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> AccessRev
     return row
 
 
-def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[EntryOut]:
-    latest = (
+def _latest_decisions(org: uuid.UUID, *entries: ColumnElement[bool]) -> Subquery:
+    """The latest decision of each entry that `entries` selects."""
+    return (
         select(AccessReviewDecision)
-        .where(AccessReviewDecision.organization_id == org)
+        .join(AccessReviewEntry, AccessReviewEntry.id == AccessReviewDecision.entry_id)
+        .where(
+            AccessReviewDecision.organization_id == org,
+            AccessReviewEntry.organization_id == org,
+            *entries,
+        )
         .ext(distinct_on(AccessReviewDecision.entry_id))
         .order_by(
             AccessReviewDecision.entry_id,
@@ -136,6 +144,10 @@ def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[Ent
         )
         .subquery()
     )
+
+
+def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[EntryOut]:
+    latest = _latest_decisions(org, AccessReviewEntry.review_id == review_id)
     rows = session.execute(
         select(AccessReviewEntry, latest.c.decision, latest.c.note, latest.c.decided_at)
         .outerjoin(latest, latest.c.entry_id == AccessReviewEntry.id)
@@ -151,8 +163,12 @@ def _entries(session: Session, org: uuid.UUID, review_id: uuid.UUID) -> list[Ent
 
 
 def _summary(row: AccessReview, entries: list[EntryOut]) -> AccessReviewSummary:
-    keep = sum(1 for e in entries if e.decision == "keep")
-    revoke = sum(1 for e in entries if e.decision == "revoke")
+    return _counted(row, Counter(e.decision for e in entries))
+
+
+def _counted(row: AccessReview, decisions: Counter[str | None]) -> AccessReviewSummary:
+    """The review with its entries counted by latest decision; None is an entry without one."""
+    keep, revoke, total = decisions["keep"], decisions["revoke"], decisions.total()
     return AccessReviewSummary(
         id=row.id,
         title=row.title,
@@ -160,10 +176,10 @@ def _summary(row: AccessReview, entries: list[EntryOut]) -> AccessReviewSummary:
         due_on=row.due_on,
         created_at=row.created_at,
         closed_at=row.closed_at,
-        total=len(entries),
+        total=total,
         keep=keep,
         revoke=revoke,
-        pending=len(entries) - keep - revoke,
+        pending=total - keep - revoke,
     )
 
 
@@ -223,7 +239,16 @@ def list_access_reviews(
         .where(AccessReview.organization_id == org)
         .order_by(AccessReview.created_at.desc())
     ).all()
-    return [_summary(r, _entries(session, org, r.id)) for r in reviews]
+    latest = _latest_decisions(org)
+    counts: dict[uuid.UUID, Counter[str | None]] = defaultdict(Counter)
+    for review_id, decision, number in session.execute(
+        select(AccessReviewEntry.review_id, latest.c.decision, func.count())
+        .outerjoin(latest, latest.c.entry_id == AccessReviewEntry.id)
+        .where(AccessReviewEntry.organization_id == org)
+        .group_by(AccessReviewEntry.review_id, latest.c.decision)
+    ):
+        counts[review_id][decision] = number
+    return [_counted(r, counts[r.id]) for r in reviews]
 
 
 @router.get("/access-reviews/{review_id}")
@@ -525,8 +550,12 @@ class DueItem(BaseModel):
         "access_review_overdue",
         "training_unclosed",
         "incident_clock",
+        "supplier_unreviewed",
+        "supplier_review",
+        "supplier_document",
     ]
     id: uuid.UUID
+    item_id: uuid.UUID | None = None  # the document, when a supplier's document ends
     title: str
     due_on: date | None
     overdue: bool
@@ -541,8 +570,11 @@ def routines_due(
     return due_items(session, member.organization_id)
 
 
-def due_items(session: Session, org: uuid.UUID) -> list[DueItem]:
-    """What falls due in the organization, overdue first (the app and API keys share it)."""
+def due_items(
+    session: Session, org: uuid.UUID, clocks: list[ClockDef] | None = None
+) -> list[DueItem]:
+    """What falls due in the organization, overdue first (the app and API keys share it). The
+    portfolio passes the catalog's `clocks`, read once for all its organizations."""
     today = datetime.now().astimezone().date()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = _latest_approvals(session, org)
@@ -589,7 +621,19 @@ def due_items(session: Session, org: uuid.UUID) -> list[DueItem]:
         DueItem(kind="training_unclosed", id=c.id, title=c.title, due_on=c.closes_on, overdue=True)
         for c in unclosed_campaigns(session, org)
     ]
-    for incident in open_incidents(session, org):
+    items += [
+        DueItem(
+            kind=d.kind,
+            id=d.supplier_id,
+            item_id=d.document_id,
+            title=d.title,
+            due_on=d.due_on,
+            overdue=d.due_on is not None and d.due_on < today,
+        )
+        for d in supplier_dues(session, org)
+        if d.due_on is None or d.due_on <= soon
+    ]
+    for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:
             if clock.state not in ("running", "overdue") or clock.due_at is None:
                 continue

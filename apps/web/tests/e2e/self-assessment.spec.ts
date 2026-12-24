@@ -83,7 +83,7 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
   const justification = row.getByLabel("Justificación (obligatoria)");
   await expect(justification).toHaveAttribute("required", "");
   await justification.fill("No prestamos ese servicio.");
-  await row.getByRole("button", { name: "Guardar" }).click();
+  await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(row.locator("summary").first().getByText("No aplica")).toBeVisible();
   await expect(page.getByText("1 de 4 medidas evaluadas")).toBeVisible();
   await expect(page.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute("href", `/api/v1/orgs/${org}/frameworks/synthetic_alpha/applicability.csv?lang=es`);
@@ -161,9 +161,10 @@ test("the dashboard cockpit says where we stand, what needs attention and who do
   await page.reload();
   const now = page.getByRole("region", { name: "Ahora" });
   await expect(now.getByRole("link", { name: "2 medidas con fecha límite vencida en Synthetic Alpha" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha`);
-  // The task list is the first region after the header; progress is stated once, on the framework line.
+  // The task list is the first region after the header; progress is stated once, on the lead framework.
   expect(await page.locator("main section.panel").first().evaluate((el) => el.classList.contains("attention"))).toBe(true);
-  await expect(page.getByRole("region", { name: "Marcos" }).getByRole("listitem").filter({ hasText: "Synthetic Alpha" })).toHaveText("Synthetic Alpha6 de 10 medidas evaluadas · 4 implantadas");
+  await expect(page.getByRole("region", { name: "Marcos" }).locator(".lead-figure")).toHaveText("6 de 10 medidas evaluadas");
+  await expect(page.getByRole("link", { name: "Evaluar las 4 medidas pendientes" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha#assess`);
   for (const width of [375, 390, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`).toBe(true);
@@ -199,4 +200,46 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
       await expectAccessible(page, `measure sheet ${colorScheme} ${width}`);
     }
   }
+});
+
+test("a person works through the pending measures and assigns the rest, accessibly at every width", async ({ page }) => {
+  const org = await createOrganization(page);
+  const state = { ...register, items: register.items.map((i) => ({ ...i, assignment: null as null | Record<string, unknown> })) };
+  const me = ((await (await page.request.get("/api/v1/me")).json()) as { id: string }).id;
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha", (route) => route.fulfill({ json: detail }));
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register", (route) => route.fulfill({ json: state }));
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/R.*", async (route) => {
+    const code = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-1)!);
+    const saved = { ...route.request().postDataJSON(), recorded_by: me, recorded_at: "2026-11-22T10:05:00Z" };
+    state.items = state.items.map((i) => i.code === code ? { ...i, assessment: saved } : i);
+    return route.fulfill({ status: 201, json: saved });
+  });
+  await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/assignments", async (route) => {
+    const body = route.request().postDataJSON() as { requirement_codes: string[]; owner_user_id: string; due_on: string | null };
+    state.items = state.items.map((i) => body.requirement_codes.includes(i.code) ? { ...i, assignment: { owner_user_id: body.owner_user_id, due_on: body.due_on, assigned_at: "2026-11-22T10:05:00Z" } } : i);
+    return route.fulfill({ status: 201, json: { assigned: body.requirement_codes.length } });
+  });
+
+  // Where the home's button lands: the first pending measure, its form open.
+  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha#assess`);
+  const open = page.locator("details.requirement-row[open]");
+  await expect(open.locator(".requirement-code").first()).toHaveText("R.R1");
+  await open.getByLabel("Implantación").selectOption("implemented");
+  await open.getByRole("button", { name: "Guardar y seguir con la siguiente" }).click();
+  await expect(open).toHaveCount(1);
+  await expect(open.locator(".requirement-code").first()).toHaveText("R.R2");
+  await expect(open.locator("summary").first()).toBeFocused();
+  await expectAccessible(page, "second measure");
+
+  await page.getByRole("button", { name: "Asignar varias medidas" }).click();
+  const form = page.getByRole("form", { name: "Asignar varias medidas" });
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width)).toBe(true);
+    await expectAccessible(page, `bulk form ${width}`);
+  }
+  await form.getByLabel("Responsable", { exact: true }).selectOption(me);
+  await form.getByRole("button", { name: "Asignar 3 medidas" }).click(); // R.R1 is implemented
+  await expect(page.getByText("3 medidas asignadas.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Asignar varias medidas" })).toBeFocused();
 });

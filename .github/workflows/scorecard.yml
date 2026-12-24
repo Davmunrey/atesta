@@ -4,8 +4,6 @@ name: scorecard
 # OpenSSF API for the README badge. No SARIF upload: that needs the CodeQL action, whose terms
 # exclude code that is not under an OSI-approved licence (SECURITY.md).
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '23 7 * * 1'
   workflow_dispatch:
