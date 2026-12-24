@@ -6,7 +6,7 @@ import { useReadiness } from "@/lib/api/register-hooks";
 import type { Membership } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { FirstSteps } from "./first-steps";
-import { FrameworkLines } from "./framework-lines";
+import { FrameworkLines, leadOf, PhoneFigure } from "./framework-lines";
 import { GettingStarted } from "./getting-started";
 import { LoadError, PageHeader } from "@atesta/ui/page-frame";
 import { RecordsGlance } from "./records-glance";
@@ -32,6 +32,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   </div></>;
   if (query.isError) return <>{header()}<LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const frameworks = query.data.frameworks.filter((f) => !hidden.has(f.key));
+  const lead = leadOf(frameworks, readiness);
   const underway = readiness.some(started);
   const refresh = query.data.frameworks.some((f) => f.snapshot) || query.data.scans.length > 0
     ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("refreshing") : t("refresh")}</button> : null;
@@ -40,6 +41,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   return <div className="dashboard panel-grid">
     {header(refresh)}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
+    {lead ? <PhoneFigure r={lead} orgId={orgId} /> : null}
     <div className="home-grid">
       <div className="home-main">
         {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} orgId={orgId} />

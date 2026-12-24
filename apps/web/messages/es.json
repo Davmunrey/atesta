@@ -1107,7 +1107,18 @@
       "myWork": "Ver mi trabajo",
       "dossier": "Abrir el dossier"
     },
-    "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}"
+    "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}",
+    "figure": "{framework}: {assessed} de {total, plural, one {# medida evaluada} other {# medidas evaluadas}}",
+    "moreTasks": "Ver {count, plural, one {# tarea más} other {# tareas más}}",
+    "area": {
+      "measures": "Medidas",
+      "policies": "Políticas",
+      "access": "Accesos",
+      "training": "Formación",
+      "incidents": "Incidentes",
+      "suppliers": "Proveedores",
+      "people": "Personas"
+    }
   },
   "console": {
     "skip": "Saltar al contenido",
@@ -1152,7 +1163,8 @@
     "integrations": "Integraciones",
     "report": "Informe mensual",
     "searchShort": "Buscar",
-    "suppliers": "Proveedores"
+    "suppliers": "Proveedores",
+    "closeForm": "Cerrar"
   },
   "routines": {
     "access": {

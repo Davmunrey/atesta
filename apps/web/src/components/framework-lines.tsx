@@ -15,6 +15,22 @@ import { nextStep, ReadinessBar } from "./readiness";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 
+/** The framework the home leads with: the one with recorded work that is furthest along. */
+export function leadOf(frameworks: Framework[], readiness: Readiness[]): Readiness | undefined {
+  const usable = new Map(frameworks.filter((f) => f.requirements > 0).map((f) => [f.key, f.requirements]));
+  return readiness.filter((r) => r.assessed > 0 && usable.has(r.key))
+    .sort((a, b) => b.assessed / usable.get(b.key)! - a.assessed / usable.get(a.key)!)[0];
+}
+
+/** On a phone the figure comes before the tasks, in one line; the panel below has the rest. */
+export function PhoneFigure({ r, orgId }: { r: Readiness; orgId: string }) {
+  const t = useTranslations("cockpit");
+  return <div className="home-figure">
+    <Link href={orgFramework(orgId, r.key)}>{t("figure", { framework: r.name, assessed: r.assessed, total: r.total })}</Link>
+    <ReadinessBar r={r} />
+  </div>;
+}
+
 /**
  * Where the organization stands (console-redesign spec): the lead framework with its key figure,
  * the segmented bar, its written legend and the next step; then one line per other framework with

@@ -1107,7 +1107,18 @@
       "myWork": "See my work",
       "dossier": "Open the dossier"
     },
-    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
+    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}",
+    "figure": "{framework}: {assessed} of {total, plural, one {# measure assessed} other {# measures assessed}}",
+    "moreTasks": "See {count, plural, one {# more task} other {# more tasks}}",
+    "area": {
+      "measures": "Measures",
+      "policies": "Policies",
+      "access": "Access",
+      "training": "Training",
+      "incidents": "Incidents",
+      "suppliers": "Suppliers",
+      "people": "People"
+    }
   },
   "console": {
     "skip": "Skip to content",
@@ -1152,7 +1163,8 @@
     "integrations": "Integrations",
     "report": "Monthly report",
     "searchShort": "Search",
-    "suppliers": "Suppliers"
+    "suppliers": "Suppliers",
+    "closeForm": "Close"
   },
   "routines": {
     "access": {

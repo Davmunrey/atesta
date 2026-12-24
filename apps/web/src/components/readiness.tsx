@@ -17,13 +17,17 @@ export type Step = { kind: "scope" | "assess" | "review" | "export"; count: numb
  * One task on the home (console-unification spec). `group` orders the list: 0 running legal
  * clocks, 1 overdue, 2 my measures due this week, 3 the rest; `due` (epoch ms) orders a group.
  */
+type Area = "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people";
 export type Attention = {
   key: string; severity: "clock" | "overdue" | "missing" | "pending"; text: ReactNode; href: string;
   group: 0 | 1 | 2 | 3; due: number; dueAt?: string; label?: string;
+  /** What it is about; shown when neither a clock nor a date says more (home-roles spec). */
+  area?: Area;
 };
 
 const AUDITOR_WARNING_DAYS = 14;
 const WEEK_DAYS = 7;
+const HOME_TASKS = 5;
 const DAY = 86_400_000;
 const LATER = Number.MAX_SAFE_INTEGER;
 const dayStart = (iso: string) => new Date(`${iso}T00:00:00Z`).getTime();
@@ -58,6 +62,8 @@ export function useRoutineTasks(id: string): Attention[] {
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
   } as const;
+  const areas = { policy_review: "policies", policy_unapproved: "policies", access_review_overdue: "access", training_unclosed: "training",
+    incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers" } as const;
   for (const d of due.data ?? []) {
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
     const href = hrefs[d.kind](d.id);
@@ -69,7 +75,7 @@ export function useRoutineTasks(id: string): Attention[] {
       continue;
     }
     const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
-    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
+    items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, area: areas[d.kind], group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
       text: t(`due.${d.kind}`, { title: d.title, date }), href });
   }
   return items;
@@ -115,16 +121,16 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
       text: t(listed > 0 ? "overdueOthers" : "overdue", { count: others, framework: r.name }) });
   }
   for (const r of readiness.filter((x) => x.total > 0 && x.assessed === x.total && !x.review_on)) {
-    items.push({ key: `review:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
+    items.push({ key: `review:${r.key}`, area: "measures", severity: "missing", group: 3, due: LATER, text: t("review", { framework: r.name }), href: at(r) });
   }
   for (const r of readiness.filter((x) => started(x) && x.unowned_open > 0)) {
-    items.push({ key: `unowned:${r.key}`, severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${ASSIGN_HASH}` });
+    items.push({ key: `unowned:${r.key}`, area: "measures", severity: "pending", group: 3, due: LATER, text: t("unowned", { count: r.unowned_open, framework: r.name }), href: `${at(r)}${ASSIGN_HASH}` });
   }
   for (const r of readiness.filter((x) => x.unevidenced)) {
-    items.push({ key: `unevidenced:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("unevidenced", { count: r.unevidenced ?? 0, framework: r.name }), href: `${at(r)}${EVIDENCE_HASH}` });
+    items.push({ key: `unevidenced:${r.key}`, area: "measures", severity: "missing", group: 3, due: LATER, text: t("unevidenced", { count: r.unevidenced ?? 0, framework: r.name }), href: `${at(r)}${EVIDENCE_HASH}` });
   }
   for (const r of readiness.filter((x) => x.assessed > 0 && x.has_axes && !x.scope_defined)) {
-    items.push({ key: `scope:${r.key}`, severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
+    items.push({ key: `scope:${r.key}`, area: "measures", severity: "missing", group: 3, due: LATER, text: t("scope", { framework: r.name }), href: at(r) });
   }
   items.push(...routines);
   const soon = now.getTime() + AUDITOR_WARNING_DAYS * DAY;
@@ -132,7 +138,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     if (m.role !== "auditor" || !m.access_expires_on) continue;
     const ends = new Date(`${m.access_expires_on}T00:00:00Z`);
     if (ends.getTime() <= soon) {
-      items.push({ key: `auditor:${m.user_id}`, severity: "pending", group: 3, due: ends.getTime(), href: orgMembers(id),
+      items.push({ key: `auditor:${m.user_id}`, area: "people", severity: "pending", group: 3, due: ends.getTime(), href: orgMembers(id),
         text: t("auditor", { email: m.email, date: format.dateTime(ends, { dateStyle: "long", timeZone: "UTC" }) }) });
     }
   }
@@ -143,13 +149,19 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
 export function AttentionList({ items, readiness, org }: { items: Attention[]; readiness: Readiness[]; org: Membership }) {
   const t = useTranslations("cockpit");
   const orgId = org.organization_id;
+  // What has a deadline running or past is never folded.
+  const cut = Math.max(HOME_TASKS, items.filter((i) => i.group === 0 || i.group === 1).length);
+  const [shown, rest] = [items.slice(0, cut), items.slice(cut)];
   const next = !canReviewControls(org.role) ? undefined : readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
   return <Panel title={t("now")} className="attention"
     actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link text-sm action-link">{t("allMyWork")}</Link> : null}>
     {items.length === 0 ? <p className="text-muted">
       {t(next ? "calm" : "calmMine")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
-    </p> : <AttentionItems items={items} />}
+    </p> : <>
+      <AttentionItems items={shown} />
+      {rest.length > 0 ? <details className="attention-more"><summary>{t("moreTasks", { count: rest.length })}</summary><AttentionItems items={rest} /></details> : null}
+    </>}
   </Panel>;
 }
 
@@ -169,6 +181,7 @@ export function AttentionItems({ items }: { items: Attention[] }) {
   return <ul className="attention-list">
       {items.map((item) => <li key={item.key} data-severity={item.severity}>
         {item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
+          : item.area && item.severity !== "overdue" ? <span className="tag attention-tag">{t(`area.${item.area}`)}</span>
           : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>}
         <Link href={item.href}>{item.text}</Link>
         <Icon name="chevron" size={16} />

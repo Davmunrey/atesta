@@ -33,6 +33,11 @@
      page reads tasks, checklist, frameworks, records in one column, and in that order in the DOM. */
   .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .home-main { display: grid; gap: 1.25rem; min-width: 0; align-content: start; }
+  /* In one column the figure would land below every task: it comes first, in a line (home-roles spec). */
+  .home-figure { margin-block-end: 0.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .home-figure .readiness-bar { max-width: none; border-radius: 999px; overflow: hidden; }
+  @media (min-width: 75rem) { .home-figure { display: none; } }
+  @media (max-width: 74.99rem) { .home-figure ~ .home-grid .lead-framework > :is(.lead-figure, .readiness-bar) { display: none; } }
   @media (min-width: 75rem) {
     .home-grid { grid-template-columns: minmax(0, 1.7fr) minmax(20rem, 1fr); grid-template-rows: auto 1fr; align-items: start; }
     .home-main { grid-column: 1; grid-row: 1; }

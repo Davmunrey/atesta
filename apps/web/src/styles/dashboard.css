@@ -95,6 +95,10 @@
   .attention-list a::after { content: ""; position: absolute; inset: 0; }
   .attention-list a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .attention-tag { justify-self: start; }
+  .attention-list .tag.attention-tag { margin-inline-start: 0; color: var(--color-muted); }
+  .attention-more { margin-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
+  .attention-more > summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--color-link); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+  .attention-more > .attention-list { margin-block: 0 -0.5rem; }
   .audit-date { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
   .audit-date strong { font-weight: 600; }
   .weakest-areas { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
