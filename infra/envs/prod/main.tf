@@ -163,6 +163,11 @@ variable "mail_domain" {
   default = null
 }
 
+variable "mail_enabled" {
+  type    = bool
+  default = false
+}
+
 variable "scan_organizations" {
   description = "Customers whose scan roles to create: organization id => connectors. Set in the untracked tfvars."
   type        = map(set(string))
@@ -181,6 +186,7 @@ module "platform" {
   edge                  = var.edge
   app_environment       = var.app_environment
   mail_domain           = var.mail_domain
+  mail_enabled          = var.mail_enabled
   alert_email           = var.budget_email
   scan_organizations    = var.scan_organizations
   staff_pool = {

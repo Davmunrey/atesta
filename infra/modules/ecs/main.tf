@@ -60,6 +60,12 @@ variable "file_scan_queue_arn" {
   type        = string
 }
 
+variable "mail" {
+  description = "Notification email (notifications spec, PR 4): the SES identity and configuration set the worker may use, and its only From address. Null: no email right."
+  type        = object({ identity_arn = string, configuration_set_arn = string, from = string })
+  default     = null
+}
+
 variable "m365_secret_arn" {
   description = "The platform's M365 scanner credential, named in M365 job files (issue 453)."
   type        = string
@@ -355,6 +361,20 @@ data "aws_iam_policy_document" "worker" {
     sid       = "FileScanKey"
     actions   = ["kms:Decrypt"]
     resources = [var.queues_key_arn]
+  }
+  # Notification email (issue 223): only the worker sends, only as the notices address.
+  dynamic "statement" {
+    for_each = var.mail == null ? [] : [var.mail]
+    content {
+      sid       = "SendNotices"
+      actions   = ["ses:SendEmail"]
+      resources = [statement.value.identity_arn, statement.value.configuration_set_arn]
+      condition {
+        test     = "StringEquals"
+        variable = "ses:FromAddress"
+        values   = [statement.value.from]
+      }
+    }
   }
   # Scan storage (issue 453): the worker writes each attempt's job file and reads outputs, and
   # lists only scan prefixes: evidence keys carry document names. Without a bucket-wide list a

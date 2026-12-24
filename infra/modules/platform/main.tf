@@ -189,6 +189,14 @@ resource "aws_secretsmanager_secret" "session_key" {
   kms_key_id  = module.kms.secrets_key_arn
 }
 
+# Seals the unsubscribe links (notifications spec, PR 4): the worker issues them, the API opens
+# them. The services read it only once mail_enabled is set, so write its value first (runbook).
+resource "aws_secretsmanager_secret" "notifications_key" {
+  name        = "atesta/${var.name}/notifications-key"
+  description = "ATESTA_NOTIFICATIONS_KEY (base64, 32 bytes), set by hand; differs from the session keys"
+  kms_key_id  = module.kms.secrets_key_arn
+}
+
 # The operator service's session key (ADR-017): ATESTA_OPERATOR_SESSION_KEY, never the console's.
 resource "aws_secretsmanager_secret" "operator_session_key" {
   name        = "atesta/${var.name}/operator/session-key"
@@ -236,7 +244,16 @@ resource "aws_sns_topic_subscription" "alerts" {
 # Evidence file uploads (#222): the services find the evidence bucket through these settings.
 # Later arguments win in merge(), so a hand-set value cannot point the API at another bucket.
 locals {
-  app_environment = merge(var.app_environment, {
+  mail_on   = var.mail_domain != null && var.mail_enabled
+  mail_from = local.mail_on ? "avisos@${var.mail_domain}" : null
+  mail_environment = !local.mail_on ? {} : {
+    ATESTA_MAIL_FROM             = local.mail_from
+    ATESTA_SES_CONFIGURATION_SET = module.ses_notifications[0].configuration_set
+  }
+  mail_secrets = !local.mail_on ? {} : {
+    ATESTA_NOTIFICATIONS_KEY = aws_secretsmanager_secret.notifications_key.arn
+  }
+  app_environment = merge(var.app_environment, local.mail_environment, {
     ATESTA_EVIDENCE_STORE      = "s3"
     ATESTA_EVIDENCE_BUCKET     = module.evidence.bucket_name
     ATESTA_FILE_SCAN_QUEUE_URL = aws_sqs_queue.file_scans.url
@@ -273,11 +290,16 @@ module "ecs" {
   file_scan_queue_arn   = aws_sqs_queue.file_scans.arn
   queues_key_arn        = module.kms.queues_key_arn
   m365_secret_arn       = aws_secretsmanager_secret.m365_scanner.arn
-  alert_topic_arn       = aws_sns_topic.alerts.arn
-  egress_count          = var.nat_per_az ? 2 : 1
-  certificate_arn       = var.edge.api_certificate_arn
-  images                = var.images
-  environment           = local.app_environment
+  mail = !local.mail_on ? null : {
+    identity_arn          = module.ses_notifications[0].identity_arn
+    configuration_set_arn = module.ses_notifications[0].configuration_set_arn
+    from                  = local.mail_from
+  }
+  alert_topic_arn = aws_sns_topic.alerts.arn
+  egress_count    = var.nat_per_az ? 2 : 1
+  certificate_arn = var.edge.api_certificate_arn
+  images          = var.images
+  environment     = local.app_environment
   operator = {
     staff_pool_arn = var.staff_pool.user_pool_arn
     environment    = local.operator_environment
@@ -286,11 +308,11 @@ module "ecs" {
   api_count              = var.api_count
   worker_count           = var.worker_count
   secrets = {
-    api = {
+    api = merge(local.mail_secrets, {
       ATESTA_DATABASE_URL = module.database.app_url_secret_arn
       ATESTA_SESSION_KEY  = aws_secretsmanager_secret.session_key.arn
-    }
-    worker  = { ATESTA_DATABASE_URL = module.database.app_url_secret_arn }
+    })
+    worker  = merge(local.mail_secrets, { ATESTA_DATABASE_URL = module.database.app_url_secret_arn })
     migrate = { ATESTA_MIGRATION_DATABASE_URL = module.database.migration_url_secret_arn }
     bootstrap = {
       ATESTA_MASTER_PASSWORD        = "${module.database.master_secret_arn}:password::"
@@ -371,11 +393,19 @@ variable "mail_domain" {
   default     = null
 }
 
+variable "mail_enabled" {
+  description = "Send notification email. Turn on only once the identity is verified and SES granted production access (deploy runbook): a notice SES refuses is not sent later."
+  type        = bool
+  default     = false
+}
+
 module "ses_notifications" {
   source = "../ses"
   count  = var.mail_domain == null ? 0 : 1
   name   = "${var.name}-notifications"
   domain = var.mail_domain
+
+  mail_from_label = "bounce-avisos" # Cognito's identity in eu-west-3 has "bounce"
 }
 
 output "database_endpoint" {

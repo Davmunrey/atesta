@@ -146,7 +146,7 @@ email separately.
       `notify_event` job. The job arguments are ids only (ADR-012 amendment 2).
   - The job resolves the recipients, applies preferences and writes one delivery row per
     recipient, keyed `<event id>`.
-  - It then sends each email. Up to 3 retries with backoff; a failure never blocks the event's
+  - It then sends each email. Retries with backoff (PR 4 sets which errors); a failure never blocks the event's
     own transaction.
 - [ ] **Incident clocks.** When an incident is created or updated, compliance calls
       `notifications.api.schedule_clock_notices(...)`. It defers jobs at the clock's start, at 6
@@ -196,14 +196,26 @@ email separately.
 ### PR 4: infrastructure (owner applies)
 
 - [ ] **SES.** The existing `ses` module is instantiated in eu-south-2 for notifications, with
-      its own configuration set. The task roles of the API and the worker get `ses:SendEmail`
-      limited to that identity and configuration set.
+      its own configuration set. Amended 2026-12-24: only the worker's task role gets
+      `ses:SendEmail`, limited to that identity, that configuration set and the notices address.
+      The API sends nothing, so it gets no right.
 - [ ] **`SesMailer`:** SES v2 `SendEmail` in eu-south-2 with the configuration set from
-      `ATESTA_SES_CONFIGURATION_SET`, through the AWS SDK added in this PR.
+      `ATESTA_SES_CONFIGURATION_SET`, through the AWS SDK.
+  - It sends the `Simple` content with its `Headers`, so SES builds the message and the
+    unsubscribe URL is never folded into encoded words.
+  - The sender's display name goes as RFC 2047 encoded words.
+  - A failure carries the provider's error code only: SES puts the address in its message. The
+    worker logs that code with the notice type and the attempt.
+  - Throttling, a 5xx answer and an unreachable endpoint are tried up to 5 times over about 15
+    seconds. A refusal is not retried. Neither is a lost answer, because SES may have sent the
+    message and `SendEmail` has no idempotency token.
+  - A sender longer than SES accepts has its display name cut short.
 - [ ] **Key.** `ATESTA_NOTIFICATIONS_KEY` lives in Secrets Manager and is given to the API and
-      worker tasks.
-- [ ] **Variables.** `ATESTA_MAIL_FROM` and `ATESTA_SES_CONFIGURATION_SET` are wired to the
-      ECS tasks.
+      worker tasks, only once `mail_enabled` is set.
+- [ ] **Variables.** `ATESTA_MAIL_FROM` (`avisos@<mail_domain>`) and
+      `ATESTA_SES_CONFIGURATION_SET` are wired to the ECS tasks. A worker told to use SES with a
+      setting missing does not start. `mail_enabled` stays false until
+      the identity is verified and SES granted production access.
 - [ ] **Owner steps.** These go in `docs/runbooks/deploy.md`: the sender domain, DKIM, MAIL
       FROM and DMARC records, and requesting production access for SES.
 
@@ -246,6 +258,8 @@ email separately.
 |---|---|
 | SES suppresses addresses that bounced or complained when the account-level suppression list is on | AWS SES documentation, then the dev account |
 | A new SES account starts in the sandbox and needs a production access request | AWS SES documentation; owner step |
+| SES refuses a sender over 320 characters, display name included; Atesta cuts the name to fit | AWS SES quotas page, then the dev account |
+| `ses:FromAddress` compares the address without its display name, so the worker's policy matches | One real send in the dev account |
 | Gmail and Yahoo accept RFC 8058 one-click with a sealed token in the URL | Live test with the dev sender |
 
 ## Test plan

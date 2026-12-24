@@ -21,6 +21,16 @@ variable "name" {
   type = string
 }
 
+variable "mail_from_label" {
+  description = "Subdomain for bounces. A MAIL FROM domain takes one MX record, which names one region, so two identities on one domain need different labels."
+  type        = string
+  default     = "bounce"
+}
+
+locals {
+  mail_from = "${var.mail_from_label}.${var.domain}"
+}
+
 resource "aws_sesv2_configuration_set" "this" {
   configuration_set_name = var.name
 
@@ -46,7 +56,7 @@ resource "aws_sesv2_email_identity" "this" {
 
 resource "aws_sesv2_email_identity_mail_from_attributes" "this" {
   email_identity         = aws_sesv2_email_identity.this.email_identity
-  mail_from_domain       = "bounce.${var.domain}"
+  mail_from_domain       = local.mail_from
   behavior_on_mx_failure = "REJECT_MESSAGE"
 }
 
@@ -60,6 +70,10 @@ output "configuration_set" {
   value = aws_sesv2_configuration_set.this.configuration_set_name
 }
 
+output "configuration_set_arn" {
+  value = aws_sesv2_configuration_set.this.arn
+}
+
 # Records the owner publishes: three DKIM CNAMEs, MAIL FROM MX and SPF, and a DMARC policy.
 output "dns_records" {
   value = concat(
@@ -71,10 +85,10 @@ output "dns_records" {
     [
       {
         type  = "MX"
-        name  = "bounce.${var.domain}"
+        name  = local.mail_from
         value = "10 feedback-smtp.${data.aws_region.current.region}.amazonses.com"
       },
-      { type = "TXT", name = "bounce.${var.domain}", value = "v=spf1 include:amazonses.com -all" },
+      { type = "TXT", name = local.mail_from, value = "v=spf1 include:amazonses.com -all" },
       { type = "TXT", name = "_dmarc.${var.domain}", value = "v=DMARC1; p=reject; adkim=s; aspf=s" },
     ],
   )
