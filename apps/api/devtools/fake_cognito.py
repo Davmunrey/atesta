@@ -37,7 +37,7 @@ class _Grant:
 
 
 def create_app(issuer: str, client_id: str) -> FastAPI:
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     jwk = jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
     codes: dict[str, _Grant] = {}
     refresh_tokens: dict[str, tuple[str, int]] = {}
