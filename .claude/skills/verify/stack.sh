@@ -14,7 +14,7 @@ IMAGE=$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' "$ROOT/compose.yaml")
 down() {
   for name in web api cognito; do
     [ -f "$STATE/$name.pid" ] || continue
-    # setsid made each service a process group, so its children stop with it.
+    # set -m made each service a process group, so its children stop with it.
     kill -- "-$(cat "$STATE/$name.pid")" 2>/dev/null || true
     rm -f "$STATE/$name.pid"
   done
@@ -24,8 +24,10 @@ down() {
 start() { # name, url to wait for, command...
   local name=$1 url=$2
   shift 2
-  setsid "$@" >"$STATE/$name.log" 2>&1 &
+  set -m # its own process group; macOS has no setsid
+  "$@" >"$STATE/$name.log" 2>&1 </dev/null &
   echo $! >"$STATE/$name.pid"
+  set +m
   for _ in $(seq 60); do
     curl -fs -o /dev/null "$url" && return
     kill -0 "$(cat "$STATE/$name.pid")" 2>/dev/null || break
