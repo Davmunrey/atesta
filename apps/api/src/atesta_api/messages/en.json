@@ -176,7 +176,10 @@
       "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
       "continuity_review": "Continuity of “{title}”: review on {date}",
-      "continuity_test": "Continuity of “{title}”: test on {date}"
+      "continuity_test": "Continuity of “{title}”: test on {date}",
+      "objective": "Objective \"{title}\": due on {date}",
+      "objective_check": "Objective \"{title}\": a new value is due on {date}",
+      "meeting": "Meeting \"{title}\": planned for {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",
@@ -187,8 +190,7 @@
       "not_an_assessment": "Note: this is not a conformity assessment.",
       "scans": "Scans in the last 7 days: {ok} finished, {problems} with problems.",
       "connections": "Connections that are not active: {count}.",
-      "due": "Due in the next 7 days: {soon}. Overdue: {overdue}.",
-      "report": "The monthly report is ready: {url}"
+      "due": "Due in the next 7 days: {soon}. Overdue: {overdue}."
     },
     "service": {
       "organization_suspended": {
@@ -231,6 +233,22 @@
         "personal": "I will send you what falls due, deadlines and the measures assigned to you. To start, link your Atesta account. Your organization has to have connected a channel in this Teams workspace first.",
         "limits": "I only send notices: I do not read conversations, files or the list of people."
       }
+    },
+    "monthly": {
+      "subject": "Atesta: {month} report",
+      "intro": "{org}: this was {month}.",
+      "framework": "- {name}: {implemented} of {total} measures implemented ({change}) and {assessed} assessed, at the end of the month.",
+      "more": "{count} more than the month before",
+      "fewer": "{count} fewer than the month before",
+      "same": "same as the month before",
+      "done": "Activity recorded in the month: {count} (the month before, {previous}).",
+      "actions": "Corrective actions: {open} open, {overdue} overdue and {closed} closed in the month.",
+      "register": "Risks: {open} open and {above} above the acceptable limit.",
+      "risks": "Risk analyses: {current} in force and {overdue} with an overdue review.",
+      "objectives": "Objectives: {on} of {total} meet their target with the last value recorded.",
+      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}.",
+      "not_an_assessment": "These are counts of what is recorded in Atesta, not a conformity assessment.",
+      "open": "Open the full report: {url}"
     }
   },
   "standing": {
@@ -416,5 +434,32 @@
       "register_file": "self-assessment",
       "supplier_file": "suppliers"
     }
+  },
+  "objectives": {
+    "title": "Objective: {title}",
+    "closed": {
+      "achieved": "Objective \"{title}\" closed as achieved on {date}; recorded by {email}.",
+      "not_achieved": "Objective \"{title}\" closed as not achieved on {date}; recorded by {email}."
+    },
+    "target": {
+      "at_least": "Indicator: {indicator}. Target: at least {target} {unit} by {date}.",
+      "at_most": "Indicator: {indicator}. Target: at most {target} {unit} by {date}."
+    },
+    "last": "Last value: {value} {unit}, from {date}.",
+    "note": "Assessment: {text}"
+  },
+  "meetings": {
+    "title": {
+      "meeting": "Meeting minutes: {title}",
+      "management_review": "Management review: {title}"
+    },
+    "approved": {
+      "meeting": "Meeting \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}.",
+      "management_review": "Management review \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}."
+    },
+    "committee": "Committee: {name}.",
+    "attendees": "Attendees: {text}.",
+    "decisions": "Decisions: {text}.",
+    "no_decisions": "No decisions were recorded."
   }
 }

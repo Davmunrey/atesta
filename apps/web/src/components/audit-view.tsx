@@ -1,33 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Audit, type AuditFinding, type AuditFindingInput, FINDING_KINDS, useAudit, useChangeAudit, useConcludeAudit, useOpenFindingAction, useRecordFinding, useWithdrawFinding } from "@/lib/api/audits";
-import { useOverview } from "@/lib/api/hooks";
-import { useRegister } from "@/lib/api/register-hooks";
-import { type Membership, orgAudits, orgFramework, orgHome } from "@/lib/org";
+import { type Membership, orgAudits, orgHome } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { AuditForm } from "./audit-form";
 import { AuditStatus } from "./audits-view";
-import { PlanFields, planOf } from "./corrective-actions";
+import { OpenAction, OpenedAction } from "./open-action";
+import { RecordFacts, useDay, useFrameworkName } from "./record-facts";
 import { isoToday } from "./supplier-form";
 
 const KIND_STATE = { major: "findingMajor", minor: "findingMinor", observation: "findingObservation" } as const;
-
-function useDay() {
-  const format = useFormatter();
-  return (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
-}
-
-/** A key's name as the organization's overview gives it; the key itself when the plan no longer grants it. */
-function useFrameworkName(orgId: string) {
-  const overview = useOverview(orgId);
-  return (key: string) => overview.data?.frameworks.find((f) => f.key === key)?.name ?? key;
-}
 
 /** One audit (internal-audits spec): its plan, what it found, its conclusion and its history. */
 export function AuditView({ org, auditId }: { org: Membership; auditId: string }) {
@@ -55,17 +42,12 @@ export function AuditView({ org, auditId }: { org: Membership; auditId: string }
   </div>;
 }
 
-function Facts({ facts }: { facts: readonly (readonly [string, React.ReactNode])[] }) {
-  const t = useTranslations("routines.audits");
-  return <dl className="dossier-facts record-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd className={value ? undefined : "text-muted"}>{value || t("notRecorded")}</dd></div>)}</dl>;
-}
-
 function Conclusion({ report: r }: { report: NonNullable<Audit["report"]> }) {
   const t = useTranslations("routines.audits");
   const day = useDay();
   return <Panel title={t("conclusion")}>
     <p className="mb-4 wrap-anywhere typed-lines">{r.conclusion}</p>
-    <Facts facts={[[t("finishedOn"), day(r.finished_on)], [t("auditor"), r.auditor], [t("independence"), r.independence],
+    <RecordFacts facts={[[t("finishedOn"), day(r.finished_on)], [t("auditor"), r.auditor], [t("independence"), r.independence],
       [t("report"), r.report_url ? <a href={r.report_url} className="text-link underline" rel="noopener noreferrer" target="_blank">{t("openReport")}</a> : null]]} />
   </Panel>;
 }
@@ -81,7 +63,7 @@ function Plan({ audit: a, orgId, canEdit }: { audit: Audit; orgId: string; canEd
     {editing ? <AuditForm orgId={orgId} audit={a} pending={change.isPending} error={change.error} submitLabel={t("save")}
       onSubmit={(body) => change.mutate({ ...body, version_id: editing }, { onSuccess: () => setEditing(null) })}
       cancel={<button type="button" className="dashboard-button" onClick={() => { change.reset(); setEditing(null); }}>{t("cancel")}</button>} />
-      : <Facts facts={[[t("plannedOn"), day(a.planned_on)], [t("criteria"), a.criteria], [t("plannedAuditor"), a.auditor],
+      : <RecordFacts facts={[[t("plannedOn"), day(a.planned_on)], [t("criteria"), a.criteria], [t("plannedAuditor"), a.auditor],
         [t("frameworks"), a.frameworks.length ? format.list(a.frameworks.map(nameOf), { type: "conjunction" }) : t("noFrameworks")],
         ...(a.cancelled_reason ? [[t("cancelledReason"), a.cancelled_reason] as const] : [])]} />}
   </Panel>;
@@ -90,20 +72,16 @@ function Plan({ audit: a, orgId, canEdit }: { audit: Audit; orgId: string; canEd
 function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: AuditFinding; audit: Audit; orgId: string; canWithdraw: boolean; canAct: boolean }) {
   const t = useTranslations("routines.audits");
   const day = useDay();
-  const nameOf = useFrameworkName(orgId);
+  const act = useOpenFindingAction(orgId, audit.id, f.id);
   const withdraw = useWithdrawFinding(orgId, audit.id, f.id);
   const [doing, setDoing] = useState<"withdraw" | "action" | null>(null);
-  const c = useTranslations("correctiveActions");
   const free = !f.withdrawn_at && !f.action;
-  const x = f.action;
-  const late = x?.status === "open" && x.due_on !== null && x.due_on < isoToday();
   return <li>
     <div className="policy-row">
       <div className="min-w-0 wrap-anywhere">
         <span>{f.title}</span>
         <p className="text-sm text-muted typed-lines">{f.detail}</p>
-        {x ? <p className="text-sm">{t.rich("actionIn", { framework: nameOf(x.framework_key), link: (text) => <Link className="text-link underline" href={`${orgFramework(orgId, x.framework_key)}#corrective-actions`}>{text}</Link> })}{" "}
-          <Badge state={late ? "actionOverdue" : x.status === "open" ? "actionOpen" : x.status === "done" ? "actionDone" : "actionDropped"}>{c(`status.${late ? "overdue" : x.status}`)}</Badge></p> : null}
+        {f.action ? <OpenedAction action={f.action} orgId={orgId} /> : null}
       </div>
       {f.withdrawn_at ? <Badge state="findingWithdrawn">{t("withdrawn", { date: day(isoToday(new Date(f.withdrawn_at))) })}</Badge>
         : <Badge state={KIND_STATE[f.kind]}>{t(`kinds.${f.kind}`)}</Badge>}
@@ -112,7 +90,7 @@ function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: A
         {canWithdraw ? <button type="button" className="dashboard-button" onClick={() => setDoing("withdraw")}>{t("withdraw")}{" "}<span className="sr-only">{t("which", { title: f.title })}</span></button> : null}
       </span> : null}
     </div>
-    {free && doing === "action" ? <OpenAction finding={f} audit={audit} orgId={orgId} close={() => setDoing(null)} /> : null}
+    {free && doing === "action" ? <OpenAction title={f.title} prefer={audit.frameworks} orgId={orgId} open={act} close={() => setDoing(null)} /> : null}
     {free && doing === "withdraw" ? <span className="confirm-row" role="group" aria-label={t("withdraw")}>
       <span>{t("withdrawConfirm")}</span>
       <button type="button" className="button-danger" disabled={withdraw.isPending} onClick={() => withdraw.mutate(undefined, { onSettled: () => setDoing(null) })}>{t("withdraw")}</button>
@@ -120,42 +98,6 @@ function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: A
     </span> : null}
     {withdraw.isError ? <ErrorMessage error={withdraw.error} /> : null}
   </li>;
-}
-
-/** The finding's title and evidence become the action: only where, who and by when are asked. */
-function OpenAction({ finding, audit, orgId, close }: { finding: AuditFinding; audit: Audit; orgId: string; close: () => void }) {
-  const t = useTranslations("routines.audits");
-  const id = useId();
-  const overview = useOverview(orgId);
-  const open = useOpenFindingAction(orgId, audit.id, finding.id);
-  const frameworks = overview.data?.frameworks ?? [];
-  const [chosen, setChosen] = useState<string | null>(null);
-  const framework = chosen ?? frameworks.find((f) => audit.frameworks.includes(f.key))?.key ?? "";
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    open.mutate({ framework_key: framework, requirement_code: String(new FormData(form).get("code") ?? "") || null, ...planOf(form) }, { onSuccess: close });
-  }
-  if (overview.isPending) return <Loading label={t("loading")} />;
-  return <form onSubmit={submit} className="register-form" aria-label={`${t("openAction")} ${t("which", { title: finding.title })}`}>
-    <label htmlFor={`${id}-framework`}>{t("actionFramework")}</label>
-    <select id={`${id}-framework`} required value={framework} onChange={(e) => setChosen(e.target.value)}>
-      <option value="" disabled>{t("choose")}</option>
-      {frameworks.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
-    </select>
-    {framework ? <Measure key={framework} id={`${id}-code`} orgId={orgId} framework={framework} /> : null}
-    <PlanFields orgId={orgId} id={id} owner="" due="" />
-    {open.isError ? <ErrorMessage error={open.error} /> : null}
-    <div className="form-actions"><button type="submit" className="button-primary" disabled={open.isPending}>{t("openAction")}</button>
-      <button type="button" className="dashboard-button" onClick={close}>{t("cancel")}</button></div>
-  </form>;
-}
-
-function Measure({ id, orgId, framework }: { id: string; orgId: string; framework: string }) {
-  const c = useTranslations("correctiveActions");
-  const register = useRegister(orgId, framework);
-  return <><label htmlFor={id}>{c("measure")}</label>
-    <select id={id} name="code" defaultValue=""><option value="">{c("noMeasure")}</option>{(register.data?.items ?? []).map((i) => <option key={i.code}>{i.code}</option>)}</select></>;
 }
 
 function AddFinding({ auditId, orgId }: { auditId: string; orgId: string }) {

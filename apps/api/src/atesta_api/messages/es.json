@@ -176,7 +176,10 @@
       "register_risk_review": "Riesgo «{title}»: revisión el {date}",
       "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
       "continuity_review": "Continuidad de «{title}»: revisión el {date}",
-      "continuity_test": "Continuidad de «{title}»: prueba el {date}"
+      "continuity_test": "Continuidad de «{title}»: prueba el {date}",
+      "objective": "Objetivo «{title}»: su plazo termina el {date}",
+      "objective_check": "Objetivo «{title}»: toca registrar un valor el {date}",
+      "meeting": "Reunión «{title}»: prevista para el {date}"
     },
     "weekly": {
       "subject": "Atesta: resumen semanal",
@@ -187,8 +190,7 @@
       "not_an_assessment": "Nota: no es una evaluación de conformidad.",
       "scans": "Escaneos de los últimos 7 días: {ok} terminados, {problems} con problemas.",
       "connections": "Conexiones que no están activas: {count}.",
-      "due": "Vencimientos en los próximos 7 días: {soon}. Vencidos: {overdue}.",
-      "report": "El informe mensual ya está disponible: {url}"
+      "due": "Vencimientos en los próximos 7 días: {soon}. Vencidos: {overdue}."
     },
     "service": {
       "organization_suspended": {
@@ -231,6 +233,22 @@
         "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
         "limits": "Solo envío avisos: no leo conversaciones, archivos ni la lista de personas."
       }
+    },
+    "monthly": {
+      "subject": "Atesta: informe de {month}",
+      "intro": "{org}: así fue {month}.",
+      "framework": "- {name}: {implemented} de {total} medidas implantadas ({change}) y {assessed} evaluadas, al cierre del mes.",
+      "more": "{count} más que el mes anterior",
+      "fewer": "{count} menos que el mes anterior",
+      "same": "igual que el mes anterior",
+      "done": "Actividad registrada en el mes: {count} (el mes anterior, {previous}).",
+      "actions": "Acciones correctoras: {open} abiertas, {overdue} vencidas y {closed} cerradas en el mes.",
+      "register": "Riesgos: {open} abiertos y {above} por encima del límite aceptable.",
+      "risks": "Análisis de riesgos: {current} en vigor y {overdue} con la revisión vencida.",
+      "objectives": "Objetivos: {on} de {total} están en su meta con el último valor registrado.",
+      "due": "Vencimientos en los próximos 30 días: {soon}. Vencidos: {overdue}.",
+      "not_an_assessment": "Son recuentos de lo registrado en Atesta, no una evaluación de conformidad.",
+      "open": "Abre el informe completo: {url}"
     }
   },
   "standing": {
@@ -416,5 +434,32 @@
       "register_file": "autoevaluacion",
       "supplier_file": "proveedores"
     }
+  },
+  "objectives": {
+    "title": "Objetivo: {title}",
+    "closed": {
+      "achieved": "Objetivo «{title}» cerrado como alcanzado el {date}; registrado por {email}.",
+      "not_achieved": "Objetivo «{title}» cerrado como no alcanzado el {date}; registrado por {email}."
+    },
+    "target": {
+      "at_least": "Indicador: {indicator}. Meta: al menos {target} {unit} antes del {date}.",
+      "at_most": "Indicador: {indicator}. Meta: como máximo {target} {unit} antes del {date}."
+    },
+    "last": "Último valor: {value} {unit}, del {date}.",
+    "note": "Valoración: {text}"
+  },
+  "meetings": {
+    "title": {
+      "meeting": "Acta de reunión: {title}",
+      "management_review": "Revisión por la dirección: {title}"
+    },
+    "approved": {
+      "meeting": "Reunión «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}.",
+      "management_review": "Revisión por la dirección «{title}», celebrada el {held}. Acta aprobada por {approver} el {approved}; registrada por {email}."
+    },
+    "committee": "Comité: {name}.",
+    "attendees": "Asistentes: {text}.",
+    "decisions": "Decisiones: {text}.",
+    "no_decisions": "No se registraron decisiones."
   }
 }

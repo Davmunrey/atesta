@@ -22,11 +22,13 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.incidents import ClockDef, open_incidents
+from atesta_api.modules.compliance.meetings import meeting_dues
 from atesta_api.modules.compliance.models import (
     AccessReview,
     AccessReviewDecision,
     AccessReviewEntry,
 )
+from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
@@ -405,6 +407,9 @@ class DueItem(BaseModel):
         "risk_review",
         "register_risk_review",
         "register_risk_unevaluated",
+        "objective",
+        "objective_check",
+        "meeting",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -541,6 +546,24 @@ def due_items(
         )
         for d in risk_dues(session, org)
         if d.due_on is None or d.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind=o.kind, id=o.objective_id, title=o.title, due_on=o.due_on, overdue=o.due_on < today
+        )
+        for o in objective_dues(session, org)
+        if o.due_on <= soon
+    ]
+    items += [
+        DueItem(
+            kind="meeting",
+            id=m.meeting_id,
+            title=m.title,
+            due_on=m.due_on,
+            overdue=m.due_on < today,
+        )
+        for m in meeting_dues(session, org)
+        if m.due_on <= soon
     ]
     for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:

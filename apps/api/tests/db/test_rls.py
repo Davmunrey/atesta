@@ -249,6 +249,25 @@ d AS (INSERT INTO chat_deliveries (id, organization_id, destination_id, kind, de
   SELECT gen_random_uuid(), :o, id, 'due_digest', 'rls' FROM c RETURNING id)
 INSERT INTO chat_acknowledgements (id, organization_id, delivery_id, user_id)
   SELECT gen_random_uuid(), :o, id, :u FROM d;
+WITH o AS (INSERT INTO objectives (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO objective_versions (id, organization_id, objective_id, title, indicator, unit,
+  source, direction, target, due_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', 'i', '%', 'manual', 'at_least', 1, current_date, :u FROM o)
+INSERT INTO objective_measurements (id, organization_id, objective_id, value, measured_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 1, current_date, :u FROM o;
+WITH c AS (INSERT INTO committees (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+w AS (INSERT INTO committee_versions (id, organization_id, committee_id, name, members, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'n', 'm', :u FROM c),
+m AS (INSERT INTO meetings (id, organization_id, kind, created_by)
+  VALUES (gen_random_uuid(), :o, 'meeting', :u) RETURNING id),
+v AS (INSERT INTO meeting_versions (id, organization_id, meeting_id, committee_id, title, held_on,
+  recorded_by) SELECT gen_random_uuid(), :o, m.id, c.id, 't', current_date, :u FROM m, c),
+d AS (INSERT INTO meeting_decisions (id, organization_id, meeting_id, title, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', :u FROM m)
+INSERT INTO meeting_approvals (id, organization_id, meeting_id, approver_name, approved_on,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'n', current_date, :u FROM m;
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

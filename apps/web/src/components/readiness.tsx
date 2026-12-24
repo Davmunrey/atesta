@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -100,6 +100,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
     risk_review: (d: string) => orgRiskAnalysis(id, d),
     register_risk_review: (d: string) => orgRisk(id, d), register_risk_unevaluated: (d: string) => orgRisk(id, d),
+    objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
   } as const;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {

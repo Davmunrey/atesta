@@ -47,6 +47,12 @@ export const orgReadDocument = (orgId: string, about: { supplier?: string; polic
 export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
 export const orgAudit = (orgId: string, id: string): string =>
   `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Objectives, committees and meetings share one page (governance spec). */
+export const orgGovernance = (orgId: string): string => `/app/governance?org=${encodeURIComponent(orgId)}`;
+export const orgObjective = (orgId: string, id: string): string =>
+  `/app/objective?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgMeeting = (orgId: string, id: string): string =>
+  `/app/meeting?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

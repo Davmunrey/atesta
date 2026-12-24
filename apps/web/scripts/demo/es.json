@@ -237,5 +237,51 @@
       "approval": null,
       "tests": []
     }
+  ],
+  "objectives": [
+    {
+      "title": "Tener implantadas las medidas del ENS",
+      "indicator": "Medidas implantadas, ENS",
+      "unit": "%",
+      "source": "implemented",
+      "direction": "at_least",
+      "target": 90,
+      "due_in_days": 180
+    },
+    {
+      "title": "Contener antes los incidentes",
+      "indicator": "Horas hasta contener un incidente",
+      "unit": "horas",
+      "source": "manual",
+      "direction": "at_most",
+      "target": 8,
+      "check_months": 3,
+      "due_in_days": 150,
+      "value": 11
+    }
+  ],
+  "committee": {
+    "name": "Comité de seguridad de la información",
+    "purpose": "Decidir sobre riesgos, medidas y presupuesto de seguridad.",
+    "members": "Marta Ejemplo, dirección\nLuis Ejemplo, responsable de seguridad\nAna Ejemplo, responsable de sistemas"
+  },
+  "management_review": {
+    "kind": "management_review",
+    "title": "Revisión por la dirección",
+    "agenda": "Estado de los marcos\nIncidentes y auditorías\nObjetivos del año",
+    "minutes": "Se revisan las cifras de los registros. La dirección mantiene los objetivos y prioriza las bajas de usuarios.",
+    "context_changes": "Un cliente público exige la conformidad con el ENS antes de renovar.",
+    "feedback": "Dos clientes han preguntado por las copias de seguridad.",
+    "improvements": "Automatizar el aviso de bajas desde recursos humanos."
+  },
+  "decisions": [
+    {
+      "title": "Contratar una prueba de restauración externa",
+      "detail": "Antes del verano, con un informe por escrito.",
+      "action_in_days": 60
+    },
+    {
+      "title": "Mantener la revisión trimestral de accesos"
+    }
   ]
 }

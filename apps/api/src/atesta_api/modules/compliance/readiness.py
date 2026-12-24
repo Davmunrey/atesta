@@ -108,6 +108,27 @@ def framework_counts(
     ]
 
 
+def open_dues(session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape]) -> list[date]:
+    """The due dates of the measures of these frameworks still to be done."""
+    keys = [s.key for s in shapes]
+    assessed = _latest_assessments(session, org, keys)
+    assigned = _latest_assignments(session, org, keys)
+    dues: list[date] = []
+    for shape in shapes:
+        still_open = shape.codes - _done(assessed[shape.key])
+        found = assigned[shape.key].items()
+        dues += [a.due_on for code, a in found if code in still_open and a.due_on is not None]
+    return dues
+
+
+def _done(assessed: dict[str, _Assessed]) -> set[str]:
+    return {
+        c
+        for c, a in assessed.items()
+        if a.applicability == "not_applicable" or a.implementation == "implemented"
+    }
+
+
 def _latest_assessments(
     session: Session, org: uuid.UUID, keys: Sequence[str]
 ) -> dict[str, dict[str, _Assessed]]:
@@ -181,12 +202,7 @@ def _counts(
         "not_applicable" if a.applicability == "not_applicable" else a.implementation
         for a in assessed.values()
     )
-    done = {
-        c
-        for c, a in assessed.items()
-        if a.applicability == "not_applicable" or a.implementation == "implemented"
-    }
-    open_codes = shape.codes - done
+    open_codes = shape.codes - _done(assessed)
     owners = Counter(
         owner
         for c in open_codes

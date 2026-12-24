@@ -411,6 +411,29 @@
         "title": "ActionCloseIn",
         "type": "object"
       },
+      "ActionFacts": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "overdue",
+          "closed"
+        ],
+        "title": "ActionFacts",
+        "type": "object"
+      },
       "ActionIn": {
         "properties": {
           "detail": {
@@ -667,6 +690,18 @@
         ],
         "title": "AgentClient",
         "type": "object"
+      },
+      "Amount": {
+        "anyOf": [
+          {
+            "maximum": 100000000000.0,
+            "minimum": -100000000000.0,
+            "type": "number"
+          },
+          {
+            "type": "string"
+          }
+        ]
       },
       "AnalysesSummary": {
         "properties": {
@@ -1900,6 +1935,45 @@
           "version_id"
         ],
         "title": "AuditChangeIn",
+        "type": "object"
+      },
+      "AuditFigure": {
+        "properties": {
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "major": {
+            "title": "Major",
+            "type": "integer"
+          },
+          "minor": {
+            "title": "Minor",
+            "type": "integer"
+          },
+          "observations": {
+            "title": "Observations",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "without_action": {
+            "title": "Without Action",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "finished_on",
+          "major",
+          "minor",
+          "observations",
+          "without_action"
+        ],
+        "title": "AuditFigure",
         "type": "object"
       },
       "AuditFindingAction": {
@@ -3262,6 +3336,154 @@
         "title": "ColumnOut",
         "type": "object"
       },
+      "CommitteeChangeIn": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "members": {
+            "title": "Members",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "default": "",
+            "title": "Purpose",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "members",
+          "version_id"
+        ],
+        "title": "CommitteeChangeIn",
+        "type": "object"
+      },
+      "CommitteeIn": {
+        "properties": {
+          "active": {
+            "default": true,
+            "title": "Active",
+            "type": "boolean"
+          },
+          "members": {
+            "title": "Members",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "default": "",
+            "title": "Purpose",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "members"
+        ],
+        "title": "CommitteeIn",
+        "type": "object"
+      },
+      "CommitteeOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "members": {
+            "title": "Members",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/CommitteeVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "members",
+          "active",
+          "id",
+          "version_id",
+          "versions"
+        ],
+        "title": "CommitteeOut",
+        "type": "object"
+      },
+      "CommitteeVersionOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "members": {
+            "title": "Members",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "purpose",
+          "members",
+          "active",
+          "recorded_at"
+        ],
+        "title": "CommitteeVersionOut",
+        "type": "object"
+      },
       "ConnectionDetail": {
         "properties": {
           "allowlist_version": {
@@ -3685,6 +3907,48 @@
           "version_id"
         ],
         "title": "ContinuityChangeIn",
+        "type": "object"
+      },
+      "ContinuityFigure": {
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tested_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested On"
+          }
+        },
+        "required": [
+          "name",
+          "approved",
+          "tested_on",
+          "outcome"
+        ],
+        "title": "ContinuityFigure",
         "type": "object"
       },
       "ContinuityImpact": {
@@ -5212,6 +5476,106 @@
         ],
         "type": "string"
       },
+      "DecisionAction": {
+        "description": "The corrective action a decision opened, as it stands in its framework.",
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ActionStatus"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "status",
+          "owner_user_id",
+          "due_on"
+        ],
+        "title": "DecisionAction",
+        "type": "object"
+      },
+      "DecisionActionIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "framework_key": {
+            "maxLength": 100,
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          }
+        },
+        "required": [
+          "framework_key"
+        ],
+        "title": "DecisionActionIn",
+        "type": "object"
+      },
       "DecisionIn": {
         "properties": {
           "decision": {
@@ -5234,6 +5598,60 @@
           "decision"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "DecisionOut": {
+        "properties": {
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "withdrawn_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Withdrawn At"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "recorded_at",
+          "withdrawn_at",
+          "action"
+        ],
+        "title": "DecisionOut",
         "type": "object"
       },
       "DeliveryOut": {
@@ -5347,6 +5765,13 @@
         ],
         "title": "DeliveryOut",
         "type": "object"
+      },
+      "Direction": {
+        "enum": [
+          "at_least",
+          "at_most"
+        ],
+        "type": "string"
       },
       "DocumentKind": {
         "enum": [
@@ -5489,6 +5914,10 @@
             "title": "Measures Assessed",
             "type": "integer"
           },
+          "minutes_approved": {
+            "title": "Minutes Approved",
+            "type": "integer"
+          },
           "people_joined": {
             "title": "People Joined",
             "type": "integer"
@@ -5520,6 +5949,7 @@
           "suppliers_reviewed",
           "audits_concluded",
           "continuity_tests",
+          "minutes_approved",
           "people_joined"
         ],
         "title": "Done",
@@ -5788,6 +6218,20 @@
             "title": "Incidents",
             "type": "array"
           },
+          "meetings": {
+            "items": {
+              "$ref": "#/components/schemas/MeetingSummary"
+            },
+            "title": "Meetings",
+            "type": "array"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveSummary"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
           "policies": {
             "items": {
               "$ref": "#/components/schemas/PolicyOut"
@@ -5830,6 +6274,8 @@
           "trainings",
           "incidents",
           "suppliers",
+          "objectives",
+          "meetings",
           "audits",
           "continuity",
           "risk_analyses",
@@ -5975,7 +6421,10 @@
               "control_worsened",
               "risk_review",
               "register_risk_review",
-              "register_risk_unevaluated"
+              "register_risk_unevaluated",
+              "objective",
+              "objective_check",
+              "meeting"
             ],
             "title": "Kind",
             "type": "string"
@@ -6019,6 +6468,43 @@
           "overdue"
         ],
         "title": "DueItem",
+        "type": "object"
+      },
+      "EarlierDecision": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "due_on"
+        ],
+        "title": "EarlierDecision",
         "type": "object"
       },
       "EntryOut": {
@@ -7072,6 +7558,49 @@
         "title": "FrameworkDetail",
         "type": "object"
       },
+      "FrameworkFigure": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_applicable": {
+            "title": "Not Applicable",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "total",
+          "assessed",
+          "implemented",
+          "not_applicable",
+          "overdue"
+        ],
+        "title": "FrameworkFigure",
+        "type": "object"
+      },
       "FrameworkReadiness": {
         "properties": {
           "assessed": {
@@ -7175,6 +7704,120 @@
           "last_assessed_at"
         ],
         "title": "FrameworkReadiness",
+        "type": "object"
+      },
+      "FrameworkStatus": {
+        "description": "The counts are today's; `months` holds the measures at each month's end, oldest first. The\nlast one is the month asked, up to now when it has not ended.",
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "has_axes": {
+            "title": "Has Axes",
+            "type": "boolean"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "last_assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Assessed At"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MeasuresAt"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_applicable": {
+            "title": "Not Applicable",
+            "type": "integer"
+          },
+          "not_implemented": {
+            "title": "Not Implemented",
+            "type": "integer"
+          },
+          "open_by_owner": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Open By Owner",
+            "type": "object"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "integer"
+          },
+          "review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review On"
+          },
+          "scope_defined": {
+            "title": "Scope Defined",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unowned_open": {
+            "title": "Unowned Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "total",
+          "assessed",
+          "implemented",
+          "partial",
+          "not_implemented",
+          "not_applicable",
+          "has_axes",
+          "scope_defined",
+          "review_on",
+          "overdue",
+          "unowned_open",
+          "open_by_owner",
+          "last_assessed_at",
+          "months"
+        ],
+        "title": "FrameworkStatus",
         "type": "object"
       },
       "FrameworkSummary": {
@@ -7950,6 +8593,29 @@
         "title": "IncidentExchange",
         "type": "object"
       },
+      "IncidentFigures": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "recorded",
+          "closed",
+          "open"
+        ],
+        "title": "IncidentFigures",
+        "type": "object"
+      },
       "IncidentIn": {
         "properties": {
           "aware_at": {
@@ -8621,6 +9287,7 @@
           "scan_problem",
           "due_digest",
           "weekly_summary",
+          "monthly_report",
           "service_notice"
         ],
         "title": "Kind",
@@ -9307,6 +9974,588 @@
         "title": "MeasureOut",
         "type": "object"
       },
+      "MeasurementIn": {
+        "properties": {
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Note",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Amount"
+          }
+        },
+        "required": [
+          "value",
+          "measured_on"
+        ],
+        "title": "MeasurementIn",
+        "type": "object"
+      },
+      "MeasurementOut": {
+        "properties": {
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "measured_on",
+          "note",
+          "recorded_at"
+        ],
+        "title": "MeasurementOut",
+        "type": "object"
+      },
+      "MeasuresAt": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "unevidenced": {
+            "title": "Unevidenced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "assessed",
+          "implemented",
+          "unevidenced"
+        ],
+        "title": "MeasuresAt",
+        "type": "object"
+      },
+      "MeetingApprovalIn": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "decision_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "title": "Decision Ids",
+            "type": "array"
+          },
+          "next_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next On"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version_id",
+          "decision_ids",
+          "approver_name",
+          "approved_on"
+        ],
+        "title": "MeetingApprovalIn",
+        "type": "object"
+      },
+      "MeetingApprovalOut": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "approver_name": {
+            "title": "Approver Name",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approver_name",
+          "approved_on",
+          "recorded_at"
+        ],
+        "title": "MeetingApprovalOut",
+        "type": "object"
+      },
+      "MeetingChange": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recorded_at",
+          "fields"
+        ],
+        "title": "MeetingChange",
+        "type": "object"
+      },
+      "MeetingDecisionIn": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Detail",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "MeetingDecisionIn",
+        "type": "object"
+      },
+      "MeetingIn": {
+        "properties": {
+          "agenda": {
+            "default": "",
+            "title": "Agenda",
+            "type": "string"
+          },
+          "attendees": {
+            "default": "",
+            "title": "Attendees",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "committee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Id"
+          },
+          "context_changes": {
+            "default": "",
+            "title": "Context Changes",
+            "type": "string"
+          },
+          "feedback": {
+            "default": "",
+            "title": "Feedback",
+            "type": "string"
+          },
+          "held_on": {
+            "format": "date",
+            "title": "Held On",
+            "type": "string"
+          },
+          "improvements": {
+            "default": "",
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MeetingKind",
+            "default": "meeting"
+          },
+          "minutes": {
+            "default": "",
+            "title": "Minutes",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "held_on"
+        ],
+        "title": "MeetingIn",
+        "type": "object"
+      },
+      "MeetingKind": {
+        "enum": [
+          "meeting",
+          "management_review"
+        ],
+        "type": "string"
+      },
+      "MeetingOut": {
+        "properties": {
+          "agenda": {
+            "title": "Agenda",
+            "type": "string"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendees": {
+            "title": "Attendees",
+            "type": "string"
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "cancelled_reason": {
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/MeetingChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "committee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Id"
+          },
+          "committee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Name"
+          },
+          "context_changes": {
+            "title": "Context Changes",
+            "type": "string"
+          },
+          "decision_rows": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionOut"
+            },
+            "title": "Decision Rows",
+            "type": "array"
+          },
+          "decisions": {
+            "title": "Decisions",
+            "type": "integer"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "figures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewFigures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "held_on": {
+            "format": "date",
+            "title": "Held On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "improvements": {
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MeetingKind"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "string"
+          },
+          "open_actions": {
+            "title": "Open Actions",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "held_on",
+          "committee_id",
+          "committee_name",
+          "cancelled",
+          "approval",
+          "decisions",
+          "open_actions",
+          "version_id",
+          "attendees",
+          "agenda",
+          "minutes",
+          "context_changes",
+          "feedback",
+          "improvements",
+          "cancelled_reason",
+          "decision_rows",
+          "figures",
+          "changes"
+        ],
+        "title": "MeetingOut",
+        "type": "object"
+      },
+      "MeetingSaveIn": {
+        "properties": {
+          "agenda": {
+            "default": "",
+            "title": "Agenda",
+            "type": "string"
+          },
+          "attendees": {
+            "default": "",
+            "title": "Attendees",
+            "type": "string"
+          },
+          "cancelled_reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Cancelled Reason",
+            "type": "string"
+          },
+          "committee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Id"
+          },
+          "context_changes": {
+            "default": "",
+            "title": "Context Changes",
+            "type": "string"
+          },
+          "feedback": {
+            "default": "",
+            "title": "Feedback",
+            "type": "string"
+          },
+          "held_on": {
+            "format": "date",
+            "title": "Held On",
+            "type": "string"
+          },
+          "improvements": {
+            "default": "",
+            "title": "Improvements",
+            "type": "string"
+          },
+          "minutes": {
+            "default": "",
+            "title": "Minutes",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "held_on",
+          "version_id"
+        ],
+        "title": "MeetingSaveIn",
+        "type": "object"
+      },
+      "MeetingSummary": {
+        "properties": {
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingApprovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelled": {
+            "title": "Cancelled",
+            "type": "boolean"
+          },
+          "committee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Id"
+          },
+          "committee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Committee Name"
+          },
+          "decisions": {
+            "title": "Decisions",
+            "type": "integer"
+          },
+          "held_on": {
+            "format": "date",
+            "title": "Held On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MeetingKind"
+          },
+          "open_actions": {
+            "title": "Open Actions",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "held_on",
+          "committee_id",
+          "committee_name",
+          "cancelled",
+          "approval",
+          "decisions",
+          "open_actions"
+        ],
+        "title": "MeetingSummary",
+        "type": "object"
+      },
       "MemberOut": {
         "properties": {
           "access_expires_on": {
@@ -9672,6 +10921,23 @@
         "minimum": 0.0,
         "type": "integer"
       },
+      "MonthDone": {
+        "properties": {
+          "done": {
+            "$ref": "#/components/schemas/Done"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "done"
+        ],
+        "title": "MonthDone",
+        "type": "object"
+      },
       "Months": {
         "maximum": 36.0,
         "minimum": 1.0,
@@ -10017,6 +11283,675 @@
           "quote_es"
         ],
         "title": "NationalReference",
+        "type": "object"
+      },
+      "ObjectiveChangeIn": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "indicator": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Indicator",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource",
+            "default": "manual"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "default": "%",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "direction",
+          "target",
+          "due_on",
+          "version_id"
+        ],
+        "title": "ObjectiveChangeIn",
+        "type": "object"
+      },
+      "ObjectiveCloseIn": {
+        "properties": {
+          "note": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/ObjectiveOutcome"
+          }
+        },
+        "required": [
+          "outcome",
+          "note"
+        ],
+        "title": "ObjectiveCloseIn",
+        "type": "object"
+      },
+      "ObjectiveIn": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "maximum": 12.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "indicator": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Indicator",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource",
+            "default": "manual"
+          },
+          "target": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "default": "%",
+            "maxLength": 30,
+            "minLength": 1,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "direction",
+          "target",
+          "due_on"
+        ],
+        "title": "ObjectiveIn",
+        "type": "object"
+      },
+      "ObjectiveOut": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicator": {
+            "title": "Indicator",
+            "type": "string"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementOut"
+            },
+            "title": "Measurements",
+            "type": "array"
+          },
+          "next_check_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Check On"
+          },
+          "on_target": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Target"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome_note": {
+            "title": "Outcome Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveValue"
+            },
+            "title": "Values",
+            "type": "array"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveVersionOut"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "unit",
+          "source",
+          "framework_key",
+          "direction",
+          "target",
+          "due_on",
+          "owner_user_id",
+          "check_months",
+          "outcome",
+          "outcome_note",
+          "id",
+          "created_at",
+          "last",
+          "on_target",
+          "next_check_on",
+          "version_id",
+          "values",
+          "measurements",
+          "versions"
+        ],
+        "title": "ObjectiveOut",
+        "type": "object"
+      },
+      "ObjectiveOutcome": {
+        "enum": [
+          "achieved",
+          "not_achieved",
+          "dropped"
+        ],
+        "type": "string"
+      },
+      "ObjectiveSource": {
+        "enum": [
+          "manual",
+          "implemented",
+          "assessed"
+        ],
+        "type": "string"
+      },
+      "ObjectiveSummary": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicator": {
+            "title": "Indicator",
+            "type": "string"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_check_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Check On"
+          },
+          "on_target": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Target"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome_note": {
+            "title": "Outcome Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "unit",
+          "source",
+          "framework_key",
+          "direction",
+          "target",
+          "due_on",
+          "owner_user_id",
+          "check_months",
+          "outcome",
+          "outcome_note",
+          "id",
+          "created_at",
+          "last",
+          "on_target",
+          "next_check_on"
+        ],
+        "title": "ObjectiveSummary",
+        "type": "object"
+      },
+      "ObjectiveValue": {
+        "properties": {
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "measured_on"
+        ],
+        "title": "ObjectiveValue",
+        "type": "object"
+      },
+      "ObjectiveVersionOut": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "indicator": {
+            "title": "Indicator",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome_note": {
+            "title": "Outcome Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "unit",
+          "source",
+          "framework_key",
+          "direction",
+          "target",
+          "due_on",
+          "owner_user_id",
+          "check_months",
+          "outcome",
+          "outcome_note",
+          "recorded_at"
+        ],
+        "title": "ObjectiveVersionOut",
         "type": "object"
       },
       "Observation": {
@@ -11735,6 +13670,36 @@
         "title": "Register",
         "type": "object"
       },
+      "RegisterFacts": {
+        "description": "The organization's risks of any kind (risk-register spec).",
+        "properties": {
+          "above": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAboveLimit"
+            },
+            "title": "Above",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/RiskCategoryFact"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "undecided": {
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categories",
+          "above",
+          "undecided"
+        ],
+        "title": "RegisterFacts",
+        "type": "object"
+      },
       "RegisterItem": {
         "properties": {
           "assessment": {
@@ -11911,6 +13876,16 @@
       },
       "Report": {
         "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "done": {
             "$ref": "#/components/schemas/Done"
           },
@@ -11928,7 +13903,7 @@
           },
           "frameworks": {
             "items": {
-              "$ref": "#/components/schemas/FrameworkReadiness"
+              "$ref": "#/components/schemas/FrameworkStatus"
             },
             "title": "Frameworks",
             "type": "array"
@@ -11938,9 +13913,40 @@
             "title": "Generated At",
             "type": "string"
           },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MonthDone"
+            },
+            "title": "History",
+            "type": "array"
+          },
           "month": {
             "title": "Month",
             "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveSummary"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "register_risks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegisterFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFact"
+            },
+            "title": "Risks",
+            "type": "array"
           },
           "starts": {
             "format": "date-time",
@@ -11953,9 +13959,12 @@
             "type": "string"
           },
           "status_is_current": {
-            "default": true,
             "title": "Status Is Current",
             "type": "boolean"
+          },
+          "work_overdue": {
+            "title": "Work Overdue",
+            "type": "integer"
           }
         },
         "required": [
@@ -11964,8 +13973,15 @@
           "ends",
           "generated_at",
           "done",
+          "history",
+          "status_is_current",
           "frameworks",
-          "due"
+          "actions",
+          "register_risks",
+          "risks",
+          "objectives",
+          "due",
+          "work_overdue"
         ],
         "title": "Report",
         "type": "object"
@@ -12317,6 +14333,102 @@
         "title": "RetirementOut",
         "type": "object"
       },
+      "ReviewFigures": {
+        "description": "What a management review is shown. An approval keeps it as JSON, so a field added later, here\nor in a model it holds, needs a default: test_a_kept_review_always_opens guards it.",
+        "properties": {
+          "actions": {
+            "$ref": "#/components/schemas/ActionFacts"
+          },
+          "audits": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFigure"
+            },
+            "title": "Audits",
+            "type": "array"
+          },
+          "continuity": {
+            "items": {
+              "$ref": "#/components/schemas/ContinuityFigure"
+            },
+            "title": "Continuity",
+            "type": "array"
+          },
+          "earlier_decisions": {
+            "items": {
+              "$ref": "#/components/schemas/EarlierDecision"
+            },
+            "title": "Earlier Decisions",
+            "type": "array"
+          },
+          "first": {
+            "title": "First",
+            "type": "boolean"
+          },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkFigure"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "incidents": {
+            "$ref": "#/components/schemas/IncidentFigures"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveSummary"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "register_risks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegisterFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFact"
+            },
+            "title": "Risks",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "suppliers": {
+            "$ref": "#/components/schemas/SupplierFigures"
+          }
+        },
+        "required": [
+          "since",
+          "first",
+          "generated_at",
+          "earlier_decisions",
+          "frameworks",
+          "actions",
+          "audits",
+          "incidents",
+          "risks",
+          "suppliers",
+          "continuity",
+          "objectives"
+        ],
+        "title": "ReviewFigures",
+        "type": "object"
+      },
       "ReviewIn": {
         "properties": {
           "evidence_ids": {
@@ -12414,6 +14526,76 @@
           "fail"
         ],
         "type": "string"
+      },
+      "RiskAboveLimit": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/Treatment"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "es",
+          "en",
+          "treatment"
+        ],
+        "title": "RiskAboveLimit",
+        "type": "object"
+      },
+      "RiskCategoryFact": {
+        "properties": {
+          "above": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "integer"
+          },
+          "unevaluated": {
+            "title": "Unevaluated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "open",
+          "above",
+          "unevaluated",
+          "review_overdue"
+        ],
+        "title": "RiskCategoryFact",
+        "type": "object"
       },
       "RiskChange": {
         "properties": {
@@ -12634,6 +14816,75 @@
         "title": "RiskDetail",
         "type": "object"
       },
+      "RiskFact": {
+        "description": "One analysis: accepted and in force, or still open.",
+        "properties": {
+          "accepted_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/RiskLevelCount"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "method_name": {
+            "title": "Method Name",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review On"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "method_name",
+          "accepted_on",
+          "review_on",
+          "overdue",
+          "incomplete",
+          "levels"
+        ],
+        "title": "RiskFact",
+        "type": "object"
+      },
       "RiskIn": {
         "properties": {
           "category": {
@@ -12688,6 +14939,29 @@
           "category"
         ],
         "title": "RiskIn",
+        "type": "object"
+      },
+      "RiskLevelCount": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "threats": {
+            "title": "Threats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "es",
+          "en",
+          "threats"
+        ],
+        "title": "RiskLevelCount",
         "type": "object"
       },
       "RiskOut": {
@@ -12878,6 +15152,10 @@
             "format": "date",
             "title": "On",
             "type": "string"
+          },
+          "undecided": {
+            "title": "Undecided",
+            "type": "integer"
           }
         },
         "required": [
@@ -12885,6 +15163,7 @@
           "categories",
           "analyses",
           "exceeding",
+          "undecided",
           "appetite"
         ],
         "title": "RiskSummaryOut",
@@ -14112,6 +16391,34 @@
           "withdrawn_at"
         ],
         "title": "SupplierDocumentOut",
+        "type": "object"
+      },
+      "SupplierFigures": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "unreviewed": {
+            "title": "Unreviewed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active",
+          "critical",
+          "unreviewed",
+          "overdue"
+        ],
+        "title": "SupplierFigures",
         "type": "object"
       },
       "SupplierIn": {
@@ -18259,6 +20566,183 @@
         "summary": "Request Closure",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/committees": {
+      "get": {
+        "operationId": "list_committees_api_v1_orgs__org_id__committees_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommitteeOut"
+                  },
+                  "title": "Response List Committees Api V1 Orgs  Org Id  Committees Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Committees",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_committee_api_v1_orgs__org_id__committees_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitteeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitteeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Committee",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/committees/{committee_id}": {
+      "put": {
+        "description": "The whole committee, as a new version; saving without a change records nothing.",
+        "operationId": "change_committee_api_v1_orgs__org_id__committees__committee_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "committee_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Committee Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommitteeChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitteeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Committee",
+        "tags": [
+          "compliance"
         ]
       }
     },
@@ -22618,6 +25102,522 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/meetings": {
+      "get": {
+        "operationId": "list_meetings_api_v1_orgs__org_id__meetings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MeetingSummary"
+                  },
+                  "title": "Response List Meetings Api V1 Orgs  Org Id  Meetings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Meetings",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "plan_meeting_api_v1_orgs__org_id__meetings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan Meeting",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}": {
+      "get": {
+        "operationId": "read_meeting_api_v1_orgs__org_id__meetings__meeting_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Meeting",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole meeting, as a new version; saving without a change records nothing.",
+        "operationId": "save_meeting_api_v1_orgs__org_id__meetings__meeting_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingSaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Meeting",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}/approve": {
+      "post": {
+        "operationId": "approve_meeting_api_v1_orgs__org_id__meetings__meeting_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingApprovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Meeting",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}/decisions": {
+      "post": {
+        "operationId": "record_decision_api_v1_orgs__org_id__meetings__meeting_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Decision",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}/decisions/{decision_id}/action": {
+      "post": {
+        "description": "Before or after the approval: the work outlives the meeting.",
+        "operationId": "open_decision_action_api_v1_orgs__org_id__meetings__meeting_id__decisions__decision_id__action_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionActionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Decision Action",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/meetings/{meeting_id}/decisions/{decision_id}/withdraw": {
+      "post": {
+        "operationId": "withdraw_decision_api_v1_orgs__org_id__meetings__meeting_id__decisions__decision_id__withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meeting_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Meeting Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "decision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Decision Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Decision",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/members": {
       "get": {
         "description": "Auditors do not see the people list (rbac spec).",
@@ -23002,6 +26002,433 @@
         "summary": "Change Preference",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/objectives": {
+      "get": {
+        "operationId": "list_objectives_api_v1_orgs__org_id__objectives_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ObjectiveSummary"
+                  },
+                  "title": "Response List Objectives Api V1 Orgs  Org Id  Objectives Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Objectives",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_objective_api_v1_orgs__org_id__objectives_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectiveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Objective",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/objectives/{objective_id}": {
+      "get": {
+        "operationId": "read_objective_api_v1_orgs__org_id__objectives__objective_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Objective",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole objective, as a new version; saving without a change records nothing.",
+        "operationId": "change_objective_api_v1_orgs__org_id__objectives__objective_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectiveChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Objective",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/objectives/{objective_id}/close": {
+      "post": {
+        "operationId": "close_objective_api_v1_orgs__org_id__objectives__objective_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectiveCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close Objective",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/objectives/{objective_id}/measurements": {
+      "post": {
+        "operationId": "record_measurement_api_v1_orgs__org_id__objectives__objective_id__measurements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeasurementIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Measurement",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/objectives/{objective_id}/reopen": {
+      "post": {
+        "operationId": "reopen_objective_api_v1_orgs__org_id__objectives__objective_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "objective_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Objective Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectiveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Objective",
+        "tags": [
+          "compliance"
         ]
       }
     },

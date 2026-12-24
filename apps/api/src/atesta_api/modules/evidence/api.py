@@ -56,6 +56,21 @@ def wire_evidence(app: FastAPI) -> None:
     app.state.evidence_store = store_from_env(os.environ)
 
 
+def controls_with_evidence(session: Session, organization_id: uuid.UUID) -> dict[str, datetime]:
+    """The controls this organization has evidence for, and when the first was recorded."""
+    rows = session.execute(
+        select(EvidenceControl.control_key, func.min(Evidence.created_at))
+        .join(
+            Evidence,
+            (Evidence.organization_id == EvidenceControl.organization_id)
+            & (Evidence.id == EvidenceControl.evidence_id),
+        )
+        .where(EvidenceControl.organization_id == organization_id)
+        .group_by(EvidenceControl.control_key)
+    )
+    return {control: first for control, first in rows}
+
+
 def statements_in_org(
     session: Session, organization_id: uuid.UUID, evidence_ids: Iterable[uuid.UUID]
 ) -> set[uuid.UUID]:

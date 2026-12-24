@@ -51,6 +51,17 @@ it("sends business continuity bodies the contract accepts", () => {
   }
 });
 
+it("sends objective and meeting bodies the contract accepts", () => {
+  for (const { value, ...rest } of demo.objectives) {
+    const goal = Object.fromEntries(Object.entries(rest).filter(([k]) => k !== "due_in_days"));
+    conforms({ ...goal, due_on: "2027-01-01", framework_key: goal.source === "manual" ? null : "ens_rd311_2022" }, "ObjectiveIn");
+    if (value !== undefined) conforms({ value, measured_on: "2026-01-01" }, "MeasurementIn");
+  }
+  conforms(demo.committee, "CommitteeIn");
+  conforms({ ...demo.management_review, held_on: "2026-01-01", committee_id: "c", attendees: demo.committee.members }, "MeetingIn");
+  for (const d of demo.decisions) conforms(Object.fromEntries(Object.entries(d).filter(([k]) => k !== "action_in_days")), "MeetingDecisionIn"); // the seed turns it into a date
+});
+
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });
