@@ -17,7 +17,7 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executabl
 async function signIn(email: string) {
   const page = await (await browser.newContext({ locale: "es-ES" })).newPage();
   page.setDefaultTimeout(10_000);
-  await page.goto(`${base}/app`);
+  await page.goto(`${base}/auth/login?via=email&return_to=/app`);
   await page.locator("input[name=email]").fill(email);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();

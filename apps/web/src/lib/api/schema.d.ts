@@ -2154,6 +2154,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/callback/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company Callback */
+        get: operations["company_callback_auth_callback__provider__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -2161,7 +2178,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Login */
+        /**
+         * Login
+         * @description Start a sign-in: with email (Cognito), Microsoft or Google. Without `via`, the page that
+         *     offers them, or straight to Cognito where there is nothing to choose.
+         */
         get: operations["login_auth_login_get"];
         put?: never;
         post?: never;
@@ -2214,6 +2235,26 @@ export interface paths {
         };
         /** Signin Callback */
         get: operations["signin_callback_auth_m365_signin_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Providers
+         * @description Which company sign-ins this environment offers. Public: the sign-in page reads it.
+         */
+        get: operations["providers_auth_providers_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4236,6 +4277,11 @@ export interface components {
             locale: string;
             /** Memberships */
             memberships: components["schemas"]["MembershipOut"][];
+            /**
+             * Sign In
+             * @enum {string}
+             */
+            sign_in: "email" | "microsoft" | "google";
         };
         /** MeasureDetail */
         MeasureDetail: {
@@ -4288,6 +4334,11 @@ export interface components {
             /** Email */
             email: string;
             role: components["schemas"]["Role"];
+            /**
+             * Sign In
+             * @enum {string}
+             */
+            sign_in: "email" | "microsoft" | "google";
             /**
              * User Id
              * Format: uuid
@@ -4767,6 +4818,13 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "confirmed" | "rejected";
+        };
+        /** ProvidersOut */
+        ProvidersOut: {
+            /** Google */
+            google: boolean;
+            /** Microsoft */
+            microsoft: boolean;
         };
         /** PublicCampaign */
         PublicCampaign: {
@@ -10342,11 +10400,47 @@ export interface operations {
             };
         };
     };
+    company_callback_auth_callback__provider__get: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+                error?: string;
+            };
+            header?: never;
+            path: {
+                provider: "microsoft" | "google";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_auth_login_get: {
         parameters: {
             query?: {
                 lang?: string;
                 return_to?: string | null;
+                via?: string | null;
             };
             header?: never;
             path?: never;
@@ -10456,6 +10550,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    providers_auth_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProvidersOut"];
                 };
             };
         };

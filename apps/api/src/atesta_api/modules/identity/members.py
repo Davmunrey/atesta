@@ -10,6 +10,7 @@ from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_date, end_of
+from atesta_api.modules.identity.company_sign_in import SignInMethod, sign_in_method
 from atesta_api.modules.identity.deps import Member, error, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
@@ -22,6 +23,7 @@ class MemberOut(BaseModel):
     user_id: uuid.UUID
     email: str
     display_name: str | None
+    sign_in: SignInMethod
     role: Role
     access_expires_on: date | None = None
 
@@ -67,15 +69,27 @@ def list_members(
     """Auditors do not see the people list (rbac spec)."""
     rows = session.execute(
         select(
-            User.id, User.email, User.display_name, Membership.role, Membership.access_expires_at
+            User.id,
+            User.cognito_sub,
+            User.email,
+            User.display_name,
+            Membership.role,
+            Membership.access_expires_at,
         )
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.organization_id == member.organization_id)
         .order_by(User.email)
     ).all()
     return [
-        MemberOut(user_id=u, email=e, display_name=d, role=Role(r), access_expires_on=end_date(x))
-        for u, e, d, r, x in rows
+        MemberOut(
+            user_id=u,
+            email=e,
+            display_name=d,
+            sign_in=sign_in_method(s),
+            role=Role(r),
+            access_expires_on=end_date(x),
+        )
+        for u, s, e, d, r, x in rows
     ]
 
 
@@ -110,13 +124,14 @@ def change_role(
             else body.access_expires_on.isoformat(),
         },
     )
-    email, name = session.execute(
-        select(User.email, User.display_name).where(User.id == user_id)
+    subject, email, name = session.execute(
+        select(User.cognito_sub, User.email, User.display_name).where(User.id == user_id)
     ).one()
     return MemberOut(
         user_id=user_id,
         email=email,
         display_name=name,
+        sign_in=sign_in_method(subject),
         role=body.role,
         access_expires_on=body.access_expires_on,
     )

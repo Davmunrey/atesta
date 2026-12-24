@@ -214,7 +214,8 @@ def accept_invitation(
     session: DbSession,
     provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
 ) -> Accepted:
-    if not caller.profile_refreshed:  # decide on Cognito's current email, never a stale cache
+    # Decide on Cognito's current email; a Microsoft or Google session has the one it began with.
+    if not caller.profile_refreshed:
         refresh_profile(session, provider, caller.sub, caller.access_token)
     user = session.execute(select(User).where(User.id == caller.user_id)).scalar_one()
     digest = token_hash(body.token)

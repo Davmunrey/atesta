@@ -178,6 +178,9 @@ PUBLIC = {
     ("GET", "/auth/login"),
     ("GET", "/auth/callback"),
     ("GET", "/auth/logout"),
+    # Which company sign-ins there are, and their return address (company-sign-in spec).
+    ("GET", "/auth/providers"),
+    ("GET", "/auth/callback/{provider}"),
     ("POST", "/api/v1/training/link"),
     ("POST", "/api/v1/training/acknowledge"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).

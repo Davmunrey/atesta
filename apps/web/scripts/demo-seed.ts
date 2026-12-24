@@ -22,7 +22,7 @@ async function call(api: APIRequestContext, method: "GET" | "POST", path: string
 // The same override the Playwright configs read, for machines with their own Chromium.
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const page = await (await browser.newContext()).newPage();
-await page.goto(`${base}/app`);
+await page.goto(`${base}/auth/login?via=email&return_to=/app`);
 await page.locator("input[name=email]").fill(demo.owner);
 await page.locator("input[name=code]").fill("123456");
 await page.getByRole("button").click();

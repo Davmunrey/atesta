@@ -5,10 +5,14 @@ import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
 import { useState } from "react";
 import { useChangeRole, useMembers, useRemoveMember } from "@/lib/api/hooks";
+import type { components } from "@/lib/api/schema";
 import type { Membership } from "@/lib/org";
 import { ROLES, type Role, auditorWindow, canChangeRoles, canRemove } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { ErrorMessage } from "@atesta/ui/error-message";
+
+/** Two members can share an email, one per way to sign in (company-sign-in spec): say which. */
+const companyOf = (m: components["schemas"]["MemberOut"]) => (m.sign_in === "microsoft" || m.sign_in === "google" ? m.sign_in : null);
 
 export function MembersView({ org }: { org: Membership }) {
   const t = useTranslations();
@@ -46,6 +50,7 @@ export function MembersView({ org }: { org: Membership }) {
             <tr key={m.user_id} className="border-t border-border">
               <td data-label={t("members.member")} className="py-2 pr-4">
                 <span>{m.email}</span>
+                {companyOf(m) ? <span className="ml-2 text-sm text-muted">{t("members.with", { method: companyOf(m)! })}</span> : null}
                 {m.display_name ? <span className="ml-2 text-muted">{m.display_name}</span> : null}
                 {m.user_id === me.id ? <span className="ml-2 text-sm text-muted">{t("members.you")}</span> : null}
               </td>
@@ -93,7 +98,7 @@ export function MembersView({ org }: { org: Membership }) {
               <td data-label={t("members.actions")} className="py-2">
                 {!canRemove(org.role, m.role) ? null : confirming === m.user_id ? (
                   <span className="confirm-row">
-                    <span>{t("members.confirmRemove", { email: m.email })}</span>
+                    <span>{t("members.confirmRemove", { email: companyOf(m) ? `${m.email} (${t("members.with", { method: companyOf(m)! })})` : m.email })}</span>
                     <button
                       type="button"
                       onClick={() => remove.mutate(m.user_id, { onSettled: () => setConfirming(null) })}
