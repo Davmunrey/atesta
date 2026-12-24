@@ -21,7 +21,7 @@ export function PoliciesView({ org }: { org: Membership }) {
     {list.data?.length ? <RecordSummary state={states.policies(list.data)} /> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-        : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
+        : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
         : <ul className="policy-list">{list.data.map((p) => <PolicyRow key={p.id} policy={p} orgId={org.organization_id} admin={admin} />)}</ul>}
     </Panel>
     {admin ? <CreatePolicy orgId={org.organization_id} /> : null}
