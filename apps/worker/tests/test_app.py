@@ -137,7 +137,7 @@ def test_build_app_installs_log_redaction(monkeypatch: pytest.MonkeyPatch) -> No
 def test_notification_jobs_are_registered_with_ids_only() -> None:
     """notifications spec PR 2 (issue 386): one job per audit event, one per incident."""
     tasks = make_blueprint().tasks
-    names = ("notify_event", "notify_clock", "notify_daily")  # notify_daily: PR 3, issue 388
+    names = ("notify_event", "notify_clock", "notify_daily", "retry_daily_mail")
     assert set(names) <= set(tasks)
     assert non_id_parameters([tasks[n] for n in names]) == []
     assert {tasks[n].queue for n in names} == {"notifications"}

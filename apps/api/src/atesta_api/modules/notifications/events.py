@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
 from atesta_api.modules.notifications.config import mail_config
+from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import madrid_day, provider, text
@@ -45,7 +46,8 @@ def queue_event(
 def handle_event(
     session: Session, organization_id: uuid.UUID, event_id: uuid.UUID, *, now: datetime
 ) -> None:
-    """The notify_event job: one notice per owner and admin, at most once."""
+    """The notify_event job: one notice per owner and admin, at most once. While mail is down it
+    defers itself again for whoever is still missing it."""
     event = session.scalar(
         select(AuditEvent).where(
             AuditEvent.organization_id == organization_id, AuditEvent.id == event_id
@@ -77,7 +79,8 @@ def handle_event(
         if details.get("trigger") == "activation":
             return  # the admin is on the connections page, verifying
         connection = str(details.get("connection_id") or event.target_id)
-        kind, key = Kind.SCAN_PROBLEM, f"scan:{connection}:{madrid_day(now).isoformat()}"
+        day = madrid_day(event.occurred_at)  # the event's day, so a retry keeps its key
+        kind, key = Kind.SCAN_PROBLEM, f"scan:{connection}:{day.isoformat()}"
         link = base
         subject = text(locale, "scan_problem.subject")
         body = text(
@@ -99,6 +102,10 @@ def handle_event(
             lines=[body, "", text(locale, "open", url=url)],
             today=madrid_day(now),
         )
+    wait = retry_in(session, organization_id, kind, {key}, now=now)
+    if wait is not None:
+        org = str(organization_id)
+        defer_retry(session, TASK, wait, organization_id=org, event_id=str(event_id))
 
 
 def _url(path: str) -> str:

@@ -210,6 +210,21 @@ email separately.
     seconds. A refusal is not retried. Neither is a lost answer, because SES may have sent the
     message and `SendEmail` has no idempotency token.
   - A sender longer than SES accepts has its display name cut short.
+- [ ] **Mail outages (issue 555).** When those 5 tries end on throttling, a 5xx answer or an
+      unreachable endpoint, the delivery stays `queued` and the job runs again.
+  - The wait is the age of the oldest queued delivery: 5 minutes, then doubling, at most 4 hours
+    (1 hour for an incident clock, whose warnings are owed for 3 hours).
+    A delivery older than 24 hours ends as `failed` at its next try. One retry waits per job
+    (queueing lock `retry:<task>:<ids>`), and its arguments are ids only.
+  - A claim takes a new or a `queued` delivery. `sent`, `failed` and `suppressed` are final, so
+    nobody is sent the same notice twice. A delivery claimed again gets one try, not 5, so an
+    outage does not hold the worker.
+  - Incident clocks are recomputed on each try: a milestone that no longer applies is not sent
+    late, and its delivery stays `queued`.
+  - `retry_daily_mail` sends the digest and the summary again until midnight (Europe/Madrid).
+    The next day has its own.
+  - A service notice stays in the outbox, which the worker reads every minute. That run stops at
+    the first person mail cannot reach, and one run waits at a time.
 - [ ] **Key.** `ATESTA_NOTIFICATIONS_KEY` lives in Secrets Manager and is given to the API and
       worker tasks, only once `mail_enabled` is set.
 - [ ] **Variables.** `ATESTA_MAIL_FROM` (`avisos@<mail_domain>`) and
