@@ -19,6 +19,7 @@ Spec: <!-- docs/specs/<slug>.md, or "not a feature" -->
 
 ## Checklist
 
+- [ ] Code review of the final diff, with its result under Evidence (AGENTS.md)
 - [ ] One commit per issue when several issues share this pull request
 - [ ] A changelog fragment per issue in `changes/` (changes/README.md)
 - [ ] User-facing strings in ES and EN

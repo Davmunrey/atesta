@@ -1,7 +1,8 @@
 /**
- * The three flows that must never break, through the real web, API and Postgres, with nothing
- * mocked: a measure is assessed and reaches the dossier and the CSV; another organization reads
- * nothing; a write from another origin is refused. Run it after stack.sh up.
+ * The four flows that must never break, through the real web, API and Postgres, with nothing
+ * mocked: a measure is assessed and reaches the dossier and the CSV; a record reaches what falls
+ * due, the report and the dossier; another organization reads nothing; a write from another origin
+ * is refused. Run it after stack.sh up.
  * Usage: node .claude/skills/verify/flows.mts
  */
 import assert from "node:assert/strict";
@@ -74,12 +75,40 @@ await flow("assess a measure", async () => {
   return `${target.code} saved, still there after a reload, in the dossier and in the CSV`;
 });
 
+await flow("a record reaches everything that reads it", async () => {
+  const name = `Servicio ${crypto.randomUUID()}`;
+  await owner.goto(`${base}/app/continuity?org=${org}`);
+  for (const [label, value] of [["Servicio", name], ["Para qué sirve", "Verificación"], ["Interrupción máxima tolerada", "24"], ["Tiempo de recuperación objetivo", "8"],
+    ["Pérdida de datos máxima", "2"], ["Qué se hace si se detiene", "Restaurar la copia."], ["Quién dirige el plan", "Sistemas"]] as const) await owner.getByLabel(label, { exact: true }).fill(value);
+  for (const label of ["A las 4 horas", "Al cabo de 1 día", "A los 3 días", "Tras 1 semana"]) await owner.getByLabel(label).selectOption("severe");
+  await owner.getByRole("button", { name: "Registrar servicio" }).click();
+  await owner.getByRole("heading", { level: 1, name }).waitFor();
+  const service = owner.url();
+
+  // Each reader is asked on its own, so a missing one is named.
+  const read = async (path: string) => (await owner.request.get(path)).json();
+  type Due = { kind: string; title: string };
+  const kinds = (list: Due[]) => list.filter((d) => d.title === name).map((d) => d.kind).join(" ");
+  const o = `${base}/api/v1/orgs/${org}`;
+  assert.equal(kinds(await read(`${o}/routines/due`)), "continuity_unapproved", "what falls due");
+  assert.equal(kinds((await read(`${o}/report`)).due), "continuity_unapproved", "the report");
+  const listed = (await read(`${f}/dossier`)).routines.continuity as { name: string }[];
+  assert.ok(listed.some((s) => s.name === name), "the dossier does not list it");
+
+  await owner.goto(service);
+  await owner.getByLabel("Quién lo aprueba").fill("Dirección");
+  await owner.getByRole("button", { name: "Registrar aprobación" }).click();
+  await owner.getByText(/^Aprobado por Dirección/).waitFor();
+  assert.equal(kinds(await read(`${o}/routines/due`)), "continuity_untested", "what falls due once approved");
+  return "due, in the report and in the dossier, and the approval settles it";
+});
+
 await flow("another organization reads nothing", async () => {
   const outsider = await signIn(`outsider-${crypto.randomUUID()}@example.test`);
   const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Otra organización" }, headers: { Origin: base } });
   assert.equal(created.status(), 201);
   const o = `${base}/api/v1/orgs/${org}`;
-  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/incidents`, `${o}/report`, `${o}/export`, `${f}/register`, `${f}/dossier`, `${f}/applicability.csv`];
+  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/internal-audits`, `${o}/continuity`, `${o}/routines/due`, `${o}/report`, `${o}/export`, `${f}/register`, `${f}/dossier`, `${f}/applicability.csv`];
   for (const path of paths) {
     // The owner's answer first: a path that fails for everyone would prove nothing.
     assert.equal((await owner.request.get(path)).status(), 200, `owner on ${path}`);
