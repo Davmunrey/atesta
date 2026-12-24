@@ -53,7 +53,7 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
         : shown.length === 0 ? <Empty>{t("empty")}</Empty>
-        : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="connections-table w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("list")} tabIndex={0}><table className="connections-table w-full text-left">
           <thead><tr><th scope="col">{t("connection")}</th><th scope="col">{t("tenant")}</th><th scope="col">{t("state")}</th><th scope="col">{t("lastVerified")}</th>
             {admin ? <th scope="col"><span className="sr-only">{t("actions")}</span></th> : null}</tr></thead>
           <tbody>{shown.map((c) => <Row key={c.id} connection={c} org={org} admin={admin} current={c.id === focus} navigate={navigate} />)}</tbody>

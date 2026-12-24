@@ -43,7 +43,7 @@ export function ActivityView({ org }: { org: Membership }) {
         {query.data.daily.filter((d) => d.count > 0).length < CHART_MIN_DAYS ? null : <Panel><ColumnChart title={t("perDay")} periodLabel={t("day")} valueLabel={t("events")} tableLabel={t("showTable")}
           points={query.data.daily.map((d) => ({ label: format.dateTime(new Date(`${d.day}T00:00:00`), { day: "numeric", month: "short" }), value: d.count }))} /></Panel>}
         <Panel title={t("latest")}>
-        {query.data.events.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty> : <div className="table-region" role="region" aria-label={t("latest")} tabIndex={0}><table className="activity-table">
+        {query.data.events.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty> : <div className="table-region" role="group" aria-label={t("latest")} tabIndex={0}><table className="activity-table">
           <thead><tr><th scope="col">{t("when")}</th><th scope="col">{t("who")}</th><th scope="col">{t("what")}</th></tr></thead>
           <tbody>{rows.map(({ event: e, count }, i) => { const r = read(e); return <tr key={`${e.occurred_at}-${i}`}>
             <td data-label={t("when")}><time dateTime={e.occurred_at}>{r.when}</time></td>

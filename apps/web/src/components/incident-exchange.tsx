@@ -17,7 +17,7 @@ export function IncidentFilePanel({ org }: { org: Membership }) {
   const cite = useGuideReference();
   const exchanges = (useIncidentExchanges(org.organization_id).data ?? []).filter((e) => e.years.length > 0);
   return <>{exchanges.map((e) => <Panel key={e.framework_key} title={t("title", { framework: e.framework_name })} help={t("help", { platform: e.platform })}>
-    <div className="table-region" role="region" aria-label={t("title", { framework: e.framework_name })} tabIndex={0}><table className="w-full text-left">
+    <div className="table-region" role="group" aria-label={t("title", { framework: e.framework_name })} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("year")}</th><th scope="col">{t("rated")}</th><th scope="col">{t("file")}</th></tr></thead>
       <tbody>{e.years.map((y) => <tr key={y.year}>
         <td data-label={t("year")} className="tabular-nums">{y.year}</td>

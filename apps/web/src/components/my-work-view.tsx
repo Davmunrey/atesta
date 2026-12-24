@@ -75,7 +75,7 @@ function MyActions({ org, today }: { org: Membership; today: string }) {
   if (query.isError) return <Panel title={t("actions")}><LoadError error={query.error} onRetry={() => void query.refetch()} /></Panel>;
   if (query.data.length === 0) return null;
   return <Panel title={t("actions")} help={t("actionsHelp")}>
-    <div className="table-region" role="region" aria-label={t("actions")} tabIndex={0}>
+    <div className="table-region" role="group" aria-label={t("actions")} tabIndex={0}>
       <table className="w-full text-left">
         <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("framework")}</th><th scope="col">{t("due")}</th></tr></thead>
         <tbody>{query.data.map((a) => <tr key={a.id} className="border-t border-border">

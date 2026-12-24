@@ -339,7 +339,8 @@
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos se borrarán el {date}. Exporta lo que necesites antes.",
     "trialEnds": "Prueba de 14 días: termina el {date}.",
-    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}."
+    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}.",
+    "notices": "Avisos de la organización"
   },
   "roles": {
     "owner": "Propietario",

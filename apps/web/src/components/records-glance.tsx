@@ -34,7 +34,7 @@ export function RecordsGlance({ org }: { org: Membership }) {
     { name: r("suppliers.title"), href: orgSuppliers(id), query: suppliers, empty: r("suppliers.empty"), read: () => states.suppliers(suppliers.data ?? []) },
   ];
   return <Panel title={t("glance.title")} help={t("glance.help")}>
-    <div className="table-region" role="region" aria-label={t("glance.title")} tabIndex={0}><table className="w-full text-left records-glance" aria-label={t("glance.title")}>
+    <div className="table-region" role="group" aria-label={t("glance.title")} tabIndex={0}><table className="w-full text-left records-glance" aria-label={t("glance.title")}>
       <thead><tr><th scope="col">{t("glance.record")}</th><th scope="col">{t("glance.state")}</th><th scope="col">{t("glance.summary")}</th></tr></thead>
       <tbody>{rows.map((row) => {
         const state = row.query.isPending || row.query.isError ? null : row.query.data.length === 0 ? "empty" : row.read();

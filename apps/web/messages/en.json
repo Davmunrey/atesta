@@ -339,7 +339,8 @@
     "settings": "Settings",
     "closing": "This organization will close and its data will be erased on {date}. Export what you need before then.",
     "trialEnds": "14-day trial: it ends on {date}.",
-    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}."
+    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}.",
+    "notices": "Organization notices"
   },
   "roles": {
     "owner": "Owner",

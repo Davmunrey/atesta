@@ -137,14 +137,14 @@ function Notices({ org }: { org: Membership }) {
   const trialRunning = trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
   const trialEnded = trial?.ended && trial.ends_at ? trial.ends_at : null;
   if (!org.access_expires_on && !org.closure_erase_after && !trialRunning && !trialEnded) return null;
-  return <div className="notices">
+  return <section className="notices" aria-label={t("notices")}>
     {trialRunning ? <Notice>{t("trialEnds", { date: day(trialRunning) })}</Notice> : null}
     {trialEnded ? <Notice severity="overdue">{t("trialEnded", { date: day(trialEnded), email: legalEntity.email })}</Notice> : null}
     {org.access_expires_on ? <Notice>
       {t("auditorUntil", { date: format.dateTime(new Date(`${org.access_expires_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })}</Notice> : null}
     {org.closure_erase_after ? <Notice severity="overdue">
       {t("closing", { date: format.dateTime(new Date(org.closure_erase_after), { dateStyle: "long" }) })}</Notice> : null}
-  </div>;
+  </section>;
 }
 
 type Result = { id: string; group: "pages" | "frameworks" | "measures"; label: string; detail?: string; href: string; lang?: string };

@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 import { framework, requirementGuidance } from "../fixtures/framework";
 import { overview } from "../fixtures/overview";
 
@@ -30,8 +30,7 @@ async function createOrganization(page: Page) {
 
 async function expectAccessible(page: Page, where: string) {
   await settled(page);
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), where).toEqual([]);
+  expect(await axeFaults(page), where).toEqual([]);
 }
 
 test("an admin scopes, assesses and exports the self-assessment, accessibly at every width", async ({ page }) => {
@@ -288,9 +287,12 @@ test("an admin sets the audit date, reads where most is left, and stops followin
   await expect(page.getByRole("region", { name: "Donde más queda por hacer" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `home goals ${width}`); }
   await page.getByRole("link", { name: "Ver todos los marcos" }).click();
+  await page.getByRole("button", { name: "Elegir marcos" }).click();
   await page.getByRole("checkbox", { name: other.name }).click();
-  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
   await expect(page.getByText("Sigues 1 marco de 2.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: alpha.name })).toBeDisabled();
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `framework choice ${width}`); }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden(); // each tick is saved at once: nothing to ask
+  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
 });

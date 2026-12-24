@@ -79,7 +79,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
         {classification}
       </section> : null}
       {incident.clocks.length === 0 ? <p className="text-muted">{t("noClocks")}</p>
-        : <div className="table-region" role="region" aria-label={t("clocks")} tabIndex={0}><table className="w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("clocks")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("clock")}</th><th scope="col">{t("due")}</th><th scope="col">{t("status")}</th></tr></thead>
           <tbody>{incident.clocks.map((c) => <tr key={c.ref}>
             <td data-label={t("clock")}>{title(c)}<span className="block text-sm text-muted">{c.framework_name} · {articleOf(c.requirement) ? t("article", { number: articleOf(c.requirement)! }) : c.requirement}</span></td>
