@@ -78,6 +78,7 @@ Start with the question you have.
 - [recorded-routines](specs/recorded-routines.md)
 - [requirement-register](specs/requirement-register.md)
 - [scanner-connectors](specs/scanner-connectors.md)
+- [spreadsheet-import](specs/spreadsheet-import.md)
 - [tenant-data-layer](specs/tenant-data-layer.md)
 - [ui-package](specs/ui-package.md)
 - [web-shell](specs/web-shell.md)

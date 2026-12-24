@@ -357,6 +357,21 @@
       "webhook_rotating": "The previous secret is still valid. You can change it again when it expires, 24 hours after the last change.",
       "webhook_paused": "It is paused. Turn it on before sending.",
       "webhook_pending": "That notice is still pending. Wait for it to finish."
+    },
+    "import": {
+      "file_empty": "The file is empty.",
+      "file_too_large": "The file is too large. The limit is 5 MB; remove images or sheets you do not need.",
+      "file_type": "Only .xlsx and .csv files can be imported. Save an .xls or .ods as .xlsx.",
+      "file_protected": "The file has a password or is in an old Excel format. Save it as .xlsx with no password.",
+      "file_unreadable": "We could not read the file. Open it in Excel, save it again as .xlsx and upload it once more.",
+      "file_missing": "The file is missing.",
+      "length_required": "We could not receive the file. Try again.",
+      "too_many_rows": "The sheet has more than 2000 rows with content. Split it into several files.",
+      "sheet_not_found": "The file has no such sheet.",
+      "header_not_found": "That row is empty. Choose the row with the headings.",
+      "default_invalid": "One of the values you filled in is not valid.",
+      "options_invalid": "We could not understand the settings. Choose the file again.",
+      "changed": "The data or the file changed since the preview. Nothing was imported: check the file again."
     }
   },
   "app": {
@@ -851,7 +866,8 @@
       "candidate": "Scale Atesta extracted from the cited guide, pending qualified review.",
       "level": "Maturity level",
       "noLevel": "No level"
-    }
+    },
+    "import": "Import from Excel"
   },
   "insights": {
     "title": "Progress",
@@ -980,7 +996,9 @@
       "webhook_secret_rotated": "Changed a webhook's secret",
       "webhook_paused": "Webhook paused: the receiver does not answer",
       "policy_text_saved": "Saved a policy text",
-      "policy_retired": "Retired a policy"
+      "policy_retired": "Retired a policy",
+      "register_imported": "Imported a self-assessment from a file",
+      "suppliers_imported": "Imported suppliers from a file"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1476,7 +1494,8 @@
       "reviewRecorded": "Review recorded as evidence.",
       "history": "Record history",
       "recorded": "Supplier recorded",
-      "changed": "Changed: {fields}"
+      "changed": "Changed: {fields}",
+      "import": "Import from Excel"
     },
     "exchange": {
       "title": "Incident file: {framework}",
@@ -2787,5 +2806,66 @@
     "reopenNote": "Why it is reopened",
     "history": "History: {count, plural, one {# change} other {# changes}}",
     "change": "{status} · Owner: {owner} · Date: {due} · Recorded by: {by}"
+  },
+  "import": {
+    "title": "Import from Excel",
+    "register": "Import your self-assessment",
+    "suppliers": "Import suppliers",
+    "intro": "Bring what you already have in Excel or CSV. Before anything is saved you will see, row by row, what is added and what changes.",
+    "readOnly": "Your role in the organization does not allow importing data.",
+    "chooseTitle": "Choose the file",
+    "file": "Excel or CSV file",
+    "fileHelp": "Your own sheet works: there is no format to copy it into. Up to {size} and {rows, number} rows, as .xlsx or .csv. Atesta does not keep the file.",
+    "template": "Download the template with what is already in Atesta",
+    "reading": "Reading the file…",
+    "understoodTitle": "What we understood",
+    "understood": "Sheet “{sheet}”, with the headings in row {row}. We recognise {matched} of {total, plural, one {# column} other {# columns}}.",
+    "keyMissing": "We do not know which column holds “{field}”. Choose it and update the preview.",
+    "adjust": "Adjust the sheet and the columns",
+    "sheet": "Sheet",
+    "headerRow": "Row with the headings",
+    "noColumn": "Not in the file",
+    "columnOption": "{letter}: {title}",
+    "untitled": "no heading, for example “{sample}”",
+    "unknownTitle": "Tell us what these values mean",
+    "unknown": "“{value}” in {field} ({count, plural, one {# row} other {# rows}})",
+    "chooseMeaning": "Choose a value",
+    "ignore": "Leave empty",
+    "missingTitle": "Complete what the file does not have",
+    "missingHelp": "Used only in the empty cells of new rows.",
+    "missing": "{field} (missing in {count, plural, one {# row} other {# rows}})",
+    "given": "{field}",
+    "update": "Update the preview",
+    "stale": "You changed something. Update the preview before importing.",
+    "reviewTitle": "Review before importing",
+    "nothing": "There is nothing to import in this file.",
+    "same": "{count, plural, one {# row is already the same in Atesta.} other {# rows are already the same in Atesta.}}",
+    "skipped": "{count, plural, one {# row has nothing to import.} other {# rows have nothing to import.}}",
+    "newTitle": "New",
+    "changeTitle": "Change something you already have",
+    "errorTitle": "Cannot be imported",
+    "newHelp": "The ones you leave ticked are added.",
+    "changeHelp": "Tick only the ones you want to replace. The earlier version stays in the history.",
+    "errorHelp": "Answer above what Atesta does not understand, or correct them in your file and upload it again. What you have already imported will show as equal.",
+    "all": "Tick all",
+    "include": "Import row {row}: {title}",
+    "row": "Row",
+    "item": "Item",
+    "detail": "Data",
+    "problem": "What is wrong",
+    "added": "{field}: {after}",
+    "changed": "{field}: {before} → {after}",
+    "empty": "empty",
+    "showAll": "{count, plural, other {Show all # rows}}",
+    "submit": "{count, plural, =0 {Import} one {Import # row} other {Import # rows}}",
+    "importing": "Importing…",
+    "effect": "{added, plural, =0 {None new} one {# new} other {# new}} and {changed, plural, =0 {no changes} one {# change} other {# changes}}.",
+    "doneTitle": "Import finished",
+    "done": "{added, plural, =0 {No row was added} one {# row was added} other {# rows were added}} and {changed, plural, =0 {none changed} one {# changed} other {# changed}}.",
+    "leftErrors": "{count, plural, one {# row with errors was not imported.} other {# rows with errors were not imported.}}",
+    "backRegister": "See the self-assessment",
+    "backSuppliers": "See the suppliers",
+    "another": "Import another file",
+    "reload": "Check the file again"
   }
 }

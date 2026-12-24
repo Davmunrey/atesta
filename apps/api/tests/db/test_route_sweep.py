@@ -126,6 +126,13 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/documents/{{document_id}}/withdraw"),
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/reviews"),
     ("PUT", f"{ORG}/suppliers/{{supplier_id}}"),
+    # spreadsheet import: a person reads the preview and confirms each row
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/import/apply"),
+    ("GET", f"{ORG}/suppliers/import/template.xlsx"),
+    ("POST", f"{ORG}/suppliers/import/preview"),
+    ("POST", f"{ORG}/suppliers/import/apply"),
     # access
     ("GET", f"{ORG}/members"),
     ("PATCH", f"{ORG}/members/{{user_id}}"),
