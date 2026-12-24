@@ -1972,7 +1972,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read Portfolio */
+        /**
+         * Read Portfolio
+         * @description The caller's organizations in name order, whole or in parts (issue 634).
+         */
         get: operations["read_portfolio_api_v1_portfolio_get"];
         put?: never;
         post?: never;
@@ -4606,6 +4609,8 @@ export interface components {
         };
         /** PortfolioOut */
         PortfolioOut: {
+            /** Next Offset */
+            next_offset: number | null;
             /** Not Shown */
             not_shown: number;
             /** Rows */
@@ -10011,7 +10016,10 @@ export interface operations {
     };
     read_portfolio_api_v1_portfolio_get: {
         parameters: {
-            query?: never;
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -10025,6 +10033,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

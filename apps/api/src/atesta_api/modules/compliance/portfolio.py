@@ -9,9 +9,10 @@ import logging
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Annotated
 
 from atesta_core.portfolio import FrameworkCounts, Summary, summarize, urgency
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
@@ -51,8 +52,9 @@ class PortfolioRow(BaseModel):
 
 
 class PortfolioOut(BaseModel):
-    rows: list[PortfolioRow]  # most urgent first
-    not_shown: int  # organizations beyond the limit, not read
+    rows: list[PortfolioRow]  # most urgent first, within what was asked for
+    not_shown: int  # organizations beyond the maximum, never read
+    next_offset: int | None  # where the next part starts; None when this is the last one
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,9 +90,17 @@ def _summary(
 
 
 @router.get("/portfolio")
-def read_portfolio(caller: CurrentCaller, session: DbSession) -> PortfolioOut:
+def read_portfolio(
+    caller: CurrentCaller,
+    session: DbSession,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    limit: Annotated[int, Query(ge=1, le=MAX_ORGANIZATIONS)] = MAX_ORGANIZATIONS,
+) -> PortfolioOut:
+    """The caller's organizations in name order, whole or in parts (issue 634)."""
     organizations = own_organizations(session, caller.user_id)
-    read = organizations[:MAX_ORGANIZATIONS]
+    readable = organizations[:MAX_ORGANIZATIONS]
+    end = offset + limit
+    read = readable[offset:end]
     catalog = _Catalog(framework_shapes(session, active_frameworks(session)), clock_defs(session))
     found = [(org, _summary(caller.sub, caller.user_id, org, catalog)) for org in read]
     found.sort(key=lambda pair: urgency(pair[0].name, pair[1]))
@@ -108,5 +118,6 @@ def read_portfolio(caller: CurrentCaller, session: DbSession) -> PortfolioOut:
             )
             for org, summary in found
         ],
-        not_shown=len(organizations) - len(read),
+        not_shown=len(organizations) - len(readable),
+        next_offset=end if end < len(readable) else None,
     )
