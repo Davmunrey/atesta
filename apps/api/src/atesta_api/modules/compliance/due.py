@@ -1,7 +1,8 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
 The same rules as Rutinas (policies, access reviews and suppliers), Mi trabajo (assigned
-measures) and manual control reviews (valid_until), read once for the daily digest and the weekly summary.
+measures) and manual control reviews (valid_until), read once for the daily digest and the
+weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
