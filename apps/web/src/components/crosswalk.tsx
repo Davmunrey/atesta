@@ -25,8 +25,9 @@ export function CrosswalkFilters({ crosswalk, value, onChange }: { crosswalk: Cr
   const english = useLocale() === "en";
   const name = crosswalk.framework_name;
   const active = value?.framework === crosswalk.framework_key ? value.level : null;
-  return <section className="crosswalk" aria-label={t("title", { name })}>
-    <h3>{t("title", { name })}</h3>
+  // Only some teams come from the other framework: one line, which says what it filters while it does.
+  return <details className="crosswalk row-section">
+    <summary>{t("title", { name })}{active ? ` · ${t(`levels.${active}`)}` : null}</summary>
     <p className="text-sm text-muted">{t("intro", { name })} {crosswalk.readable ? null : t("closed", { name })}</p>
     <div role="group" aria-label={t("filter", { name })} className="requirement-filters">
       {levels.map((level) => <button key={level} type="button" className="dashboard-button" aria-pressed={active === level}
@@ -41,7 +42,7 @@ export function CrosswalkFilters({ crosswalk, value, onChange }: { crosswalk: Cr
         : t("candidate")}</p>
       <p className="text-sm">{t("source")}: <CatalogReference value={crosswalk.source} /></p>
     </details>
-  </section>;
+  </details>;
 }
 
 /** One measure's related references, with what the organization recorded for each. */

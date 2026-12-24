@@ -32,7 +32,8 @@ it("adds an address with at least one notice and shows its secret once", async (
     [`POST ${base}`]: [201, { endpoint: hook(), secret: "whsec_c2VjcmV0" }],
   });
   renderWithProviders(<WebhooksPanel orgId="primary" />);
-  fireEvent.change(await screen.findByLabelText("Nombre"), { target: { value: "SIEM" } });
+  fireEvent.click(await screen.findByRole("button", { name: "Nuevo webhook" }));
+  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "SIEM" } });
   fireEvent.change(screen.getByLabelText("Dirección del receptor"), { target: { value: "https://hooks.example.com/in" } });
   fireEvent.click(screen.getByRole("button", { name: "Añadir la dirección" }));
   expect(await screen.findByText("Elige al menos un aviso.")).toBeTruthy();
