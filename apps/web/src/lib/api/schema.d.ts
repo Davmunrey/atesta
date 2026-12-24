@@ -1468,6 +1468,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Assessment */
+        get: operations["read_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Assessment */
+        post: operations["cancel_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/evaluations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Evaluate Assessment
+         * @description A supplier review that keeps the risk computed from the answers it checked.
+         */
+        post: operations["evaluate_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__evaluations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Replace Link
+         * @description A new link with a new date; the earlier one stops working at once.
+         */
+        post: operations["replace_link_api_v1_orgs__org_id__supplier_assessments__assessment_id__link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}/risk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Risk
+         * @description The risk with these corrections, before anyone decides. Nothing is recorded.
+         */
+        post: operations["preview_risk_api_v1_orgs__org_id__supplier_assessments__assessment_id__risk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-questionnaires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Questionnaires
+         * @description The ones in use first, by title.
+         */
+        get: operations["list_questionnaires_api_v1_orgs__org_id__supplier_questionnaires_get"];
+        put?: never;
+        /** Create Questionnaire */
+        post: operations["create_questionnaire_api_v1_orgs__org_id__supplier_questionnaires_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/supplier-questionnaires/{questionnaire_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Questionnaire */
+        get: operations["read_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__get"];
+        /**
+         * Update Questionnaire
+         * @description The whole questionnaire, as a new version; saving without a change records nothing.
+         */
+        put: operations["update_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/suppliers": {
         parameters: {
             query?: never;
@@ -1507,6 +1643,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Assessments */
+        get: operations["list_assessments_api_v1_orgs__org_id__suppliers__supplier_id__assessments_get"];
+        put?: never;
+        /** Create Assessment */
+        post: operations["create_assessment_api_v1_orgs__org_id__suppliers__supplier_id__assessments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/documents": {
         parameters: {
             query?: never;
@@ -1535,6 +1689,81 @@ export interface paths {
         put?: never;
         /** Withdraw Document */
         post: operations["withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Followups */
+        get: operations["list_followups_api_v1_orgs__org_id__suppliers__supplier_id__followups_get"];
+        put?: never;
+        /** Create Followup */
+        post: operations["create_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Followup
+         * @description An admin closes any follow-up; its owner closes it as done, never as dropped.
+         */
+        post: operations["close_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Followup
+         * @description Who chases it and by when; None clears either.
+         */
+        post: operations["plan_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/followups/{followup_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Followup */
+        post: operations["reopen_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__reopen_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1638,6 +1867,40 @@ export interface paths {
         get: operations["read_portfolio_api_v1_portfolio_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-assessment/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Answers */
+        post: operations["submit_answers_api_v1_supplier_assessment_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-assessment/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read Assessment Link */
+        post: operations["read_assessment_link_api_v1_supplier_assessment_link_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2039,6 +2302,31 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /**
+             * Comment
+             * @default
+             */
+            comment: string;
+            /** Document Url */
+            document_url?: string | null;
+            /** Question */
+            question: number;
+            value?: components["schemas"]["AnswerValue"] | null;
+        };
+        /** AnswerOut */
+        AnswerOut: {
+            /** Comment */
+            comment: string;
+            /** Document Url */
+            document_url: string | null;
+            /** Question */
+            question: number;
+            value: components["schemas"]["AnswerValue"] | null;
+        };
+        /** @enum {string} */
+        AnswerValue: "yes" | "partial" | "no" | "not_applicable";
         /** @enum {string} */
         Applicability: "applies" | "not_applicable";
         /** ApplicabilityRow */
@@ -2154,6 +2442,11 @@ export interface components {
             /** Regularly Reviewed */
             regularly_reviewed: boolean;
         };
+        /** AssessmentLinkIn */
+        AssessmentLinkIn: {
+            /** Token */
+            token: string;
+        };
         /** AssessmentOut */
         AssessmentOut: {
             applicability: components["schemas"]["Applicability"];
@@ -2230,6 +2523,37 @@ export interface components {
             reviewer_name: string;
             /** Reviewer Role */
             reviewer_role: string;
+        };
+        /** @enum {string} */
+        AssessmentStatus: "waiting" | "late" | "cancelled" | "answered" | "evaluated";
+        /** AssessmentSummary */
+        AssessmentSummary: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            level: components["schemas"]["RiskLevel"] | null;
+            /** Questionnaire Title */
+            questionnaire_title: string;
+            status: components["schemas"]["AssessmentStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
         };
         /** AssignmentIn */
         AssignmentIn: {
@@ -2557,6 +2881,20 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** CorrectedValue */
+        CorrectedValue: {
+            /** Question */
+            question: number;
+            value: components["schemas"]["AnswerValue"];
+        };
+        /** CorrectionIn */
+        CorrectionIn: {
+            /** Question */
+            question: number;
+            /** Reason */
+            reason: string;
+            value: components["schemas"]["AnswerValue"];
+        };
         /** CorrectiveActionOut */
         CorrectiveActionOut: {
             /**
@@ -2609,6 +2947,37 @@ export interface components {
             status: "covered" | "excluded";
             /** Units */
             units: string[];
+        };
+        /** CreatedAssessment */
+        CreatedAssessment: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            level: components["schemas"]["RiskLevel"] | null;
+            /** Link */
+            link: string;
+            /** Questionnaire Title */
+            questionnaire_title: string;
+            status: components["schemas"]["AssessmentStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
         };
         /** CreatedCampaign */
         CreatedCampaign: {
@@ -2909,7 +3278,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup";
             /** Overdue */
             overdue: boolean;
             /** Title */
@@ -2931,6 +3300,57 @@ export interface components {
             id: string;
             /** Note */
             note: string;
+        };
+        /** EvaluationIn */
+        EvaluationIn: {
+            /** Corrections */
+            corrections?: components["schemas"]["CorrectionIn"][];
+            /** Impact */
+            impact: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** EvaluationOut */
+        EvaluationOut: {
+            /** Contributions */
+            contributions: components["schemas"]["RiskContribution"][];
+            /** Corrections */
+            corrections: components["schemas"]["CorrectionIn"][];
+            criticality: components["schemas"]["Criticality"];
+            /** Exposure */
+            exposure: number;
+            /** Gap Level */
+            gap_level: number;
+            /** Gap Percent */
+            gap_percent: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            level: components["schemas"]["RiskLevel"];
+            /** Outdated */
+            outdated: boolean;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Raised By Essential */
+            raised_by_essential: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Score */
+            score: number;
         };
         /** EvidenceItem */
         EvidenceItem: {
@@ -3128,6 +3548,52 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** FollowupIn */
+        FollowupIn: {
+            /** Assessment Id */
+            assessment_id?: string | null;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Question */
+            question?: number | null;
+            /** Title */
+            title: string;
+        };
+        /** FollowupOut */
+        FollowupOut: {
+            /** Assessment Id */
+            assessment_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /** Due On */
+            due_on: string | null;
+            /** History */
+            history: components["schemas"]["ActionUpdateOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Question */
+            question: number | null;
+            status: components["schemas"]["ActionStatus"];
+            /** Title */
+            title: string;
         };
         /** FrameworkDetail */
         FrameworkDetail: {
@@ -3550,6 +4016,14 @@ export interface components {
             limits: string[];
             /** Missing */
             missing: string[];
+        };
+        /** LinkDateIn */
+        LinkDateIn: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
         };
         /** LinkIn */
         LinkIn: {
@@ -4219,6 +4693,22 @@ export interface components {
              */
             status: "pending" | "confirmed" | "rejected";
         };
+        /** PublicAssessment */
+        PublicAssessment: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /** Intro */
+            intro: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Questions */
+            questions: components["schemas"]["PublicQuestion"][];
+            /** Title */
+            title: string;
+        };
         /** PublicCampaign */
         PublicCampaign: {
             /**
@@ -4230,6 +4720,92 @@ export interface components {
             material_url: string;
             /** Title */
             title: string;
+        };
+        /**
+         * PublicQuestion
+         * @description No weight: a supplier is not told which answers cost more.
+         */
+        PublicQuestion: {
+            /** Help */
+            help: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "control" | "open";
+            /** Text */
+            text: string;
+            /** Topic */
+            topic: string;
+        };
+        /**
+         * Question
+         * @description Its number is its place in the questionnaire, from 1.
+         */
+        Question: {
+            /**
+             * Help
+             * @default
+             */
+            help: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "control" | "open";
+            /** Text */
+            text: string;
+            /**
+             * Topic
+             * @default
+             */
+            topic: string;
+            /**
+             * Weight
+             * @default 1
+             * @enum {integer}
+             */
+            weight: 1 | 2 | 3;
+        };
+        /** QuestionnaireIn */
+        QuestionnaireIn: {
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /**
+             * Retired
+             * @default false
+             */
+            retired: boolean;
+            /** Title */
+            title: string;
+        };
+        /** QuestionnaireOut */
+        QuestionnaireOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intro */
+            intro: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Retired */
+            retired: boolean;
+            /** Title */
+            title: string;
+            /** Versions */
+            versions: number;
         };
         /** RatingIn */
         RatingIn: {
@@ -4463,6 +5039,42 @@ export interface components {
         };
         /** @enum {string} */
         ReviewStatus: "pass" | "fail";
+        /** RiskContribution */
+        RiskContribution: {
+            /** Percent */
+            percent: number;
+            /** Question */
+            question: number;
+        };
+        /** @enum {string} */
+        RiskLevel: "low" | "medium" | "high" | "very_high";
+        /**
+         * RiskOut
+         * @description Both factors and everything behind them (method 1, supplier-assessment spec).
+         */
+        RiskOut: {
+            /** Contributions */
+            contributions: components["schemas"]["RiskContribution"][];
+            criticality: components["schemas"]["Criticality"];
+            /** Exposure */
+            exposure: number;
+            /** Gap Level */
+            gap_level: number;
+            /** Gap Percent */
+            gap_percent: number;
+            level: components["schemas"]["RiskLevel"];
+            /** Personal Data */
+            personal_data: boolean;
+            /** Raised By Essential */
+            raised_by_essential: boolean;
+            /** Score */
+            score: number;
+        };
+        /** RiskPreviewIn */
+        RiskPreviewIn: {
+            /** Corrections */
+            corrections?: components["schemas"]["CorrectedValue"][];
+        };
         /**
          * Role
          * @enum {string}
@@ -4484,8 +5096,12 @@ export interface components {
             policies_due: number;
             /** Policies Unapproved */
             policies_unapproved: number;
+            /** Supplier Assessments Pending */
+            supplier_assessments_pending: number;
             /** Supplier Documents Due */
             supplier_documents_due: number;
+            /** Supplier Followups Due */
+            supplier_followups_due: number;
             /** Suppliers Due */
             suppliers_due: number;
             /** Suppliers Unreviewed */
@@ -4775,6 +5391,80 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** SubmitIn */
+        SubmitIn: {
+            /** Answers */
+            answers: components["schemas"]["AnswerIn"][];
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /** Token */
+            token: string;
+        };
+        /** Submitted */
+        Submitted: {
+            /**
+             * Submitted
+             * @default true
+             * @constant
+             */
+            submitted: true;
+        };
+        /** SupplierAssessmentIn */
+        SupplierAssessmentIn: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /**
+             * Questionnaire Id
+             * Format: uuid
+             */
+            questionnaire_id: string;
+        };
+        /** SupplierAssessmentOut */
+        SupplierAssessmentOut: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            evaluation: components["schemas"]["EvaluationOut"] | null;
+            /** Followups */
+            followups: components["schemas"]["FollowupOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Intro */
+            intro: string;
+            level: components["schemas"]["RiskLevel"] | null;
+            /** Questionnaire Title */
+            questionnaire_title: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            response: components["schemas"]["SupplierResponseOut"] | null;
+            status: components["schemas"]["AssessmentStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Supplier Active */
+            supplier_active: boolean;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+            /** Supplier Name */
+            supplier_name: string;
+        };
         /** SupplierDocumentIn */
         SupplierDocumentIn: {
             /** Expires On */
@@ -4908,6 +5598,9 @@ export interface components {
             review_months: number;
             /** Reviews */
             reviews: components["schemas"]["SupplierReviewOut"][];
+            risk: components["schemas"]["RiskLevel"] | null;
+            /** Risk Outdated */
+            risk_outdated: boolean;
             /** Security Contact */
             security_contact: string;
             /** Service */
@@ -4916,6 +5609,20 @@ export interface components {
             subcontractors: string;
             /** Versions */
             versions: components["schemas"]["SupplierVersionOut"][];
+        };
+        /** SupplierResponseOut */
+        SupplierResponseOut: {
+            /** Answers */
+            answers: components["schemas"]["AnswerOut"][];
+            /** Email */
+            email: string;
+            /** Full Name */
+            full_name: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
         };
         /** SupplierReviewIn */
         SupplierReviewIn: {
@@ -4987,6 +5694,9 @@ export interface components {
             personal_data: boolean;
             /** Review Months */
             review_months: number;
+            risk: components["schemas"]["RiskLevel"] | null;
+            /** Risk Outdated */
+            risk_outdated: boolean;
             /** Security Contact */
             security_contact: string;
             /** Service */
@@ -8398,6 +9108,312 @@ export interface operations {
             };
         };
     };
+    read_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierAssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierAssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    evaluate_assessment_api_v1_orgs__org_id__supplier_assessments__assessment_id__evaluations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvaluationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierAssessmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_link_api_v1_orgs__org_id__supplier_assessments__assessment_id__link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinkDateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedAssessment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_risk_api_v1_orgs__org_id__supplier_assessments__assessment_id__risk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                assessment_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiskPreviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_questionnaires_api_v1_orgs__org_id__supplier_questionnaires_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionnaireOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_questionnaire_api_v1_orgs__org_id__supplier_questionnaires_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionnaireIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_questionnaire_api_v1_orgs__org_id__supplier_questionnaires__questionnaire_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionnaireIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_suppliers_api_v1_orgs__org_id__suppliers_get: {
         parameters: {
             query?: never;
@@ -8532,6 +9548,74 @@ export interface operations {
             };
         };
     };
+    list_assessments_api_v1_orgs__org_id__suppliers__supplier_id__assessments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssessmentSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_assessment_api_v1_orgs__org_id__suppliers__supplier_id__assessments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierAssessmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedAssessment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     add_document_api_v1_orgs__org_id__suppliers__supplier_id__documents_post: {
         parameters: {
             query?: never;
@@ -8588,6 +9672,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_followups_api_v1_orgs__org_id__suppliers__supplier_id__followups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FollowupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                followup_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                followup_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_followup_api_v1_orgs__org_id__suppliers__supplier_id__followups__followup_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                followup_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowupOut"][];
                 };
             };
             /** @description Validation Error */
@@ -8814,6 +10077,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortfolioOut"];
+                };
+            };
+        };
+    };
+    submit_answers_api_v1_supplier_assessment_answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submitted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_assessment_link_api_v1_supplier_assessment_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAssessment"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

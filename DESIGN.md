@@ -235,6 +235,8 @@ read the deadline the API computed; hours below 72 h, days from there.
 
 The operator portal uses the same table (operator-portal spec): an organization that is active is `done`, suspended `overdue`, closing `missing`; its connections' health is `done` when healthy, `missing` when one needs attention, `pending` while being set up or when there is none; complete billing details are `done`, incomplete `missing`.
 
+Supplier assessments use the same table (supplier-assessment spec). A questionnaire sent is `pending` while it waits, `overdue` past its date, `missing` once answered and not evaluated, and `done` when evaluated. A risk level is `done` when low, `pending` medium, `missing` high and `overdue` very high. A level never stands alone: its page shows both factors and each answer behind it.
+
 An uploaded evidence file's malware scan uses the same table (evidence-malware-scanning spec):
 - being scanned: `pending` ("En análisis");
 - blocked as possible malware: `overdue`;

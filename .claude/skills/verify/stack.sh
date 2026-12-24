@@ -81,7 +81,7 @@ up() {
   start api http://localhost:8000/health \
     uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
   cd apps/web
-  NO_REFERRER=/invite,/training,/unsubscribe start web http://localhost:3000/ \
+  NO_REFERRER=/invite,/training,/unsubscribe,/supplier-questionnaire start web http://localhost:3000/ \
     node node_modules/@atesta/ui/scripts/serve.mjs
   node scripts/demo-seed.ts
 }

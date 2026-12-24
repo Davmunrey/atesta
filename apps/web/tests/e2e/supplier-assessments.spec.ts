@@ -1,0 +1,104 @@
+import AxeBuilder from "@axe-core/playwright";
+import { type Page, expect, test } from "@playwright/test";
+import { settled } from "@atesta/ui/e2e-polish";
+
+async function expectSound(page: Page, where: string) {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
+    await settled(page);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${where} ${width}`).toEqual([]);
+  }
+}
+
+test("a supplier answers a questionnaire without an account, and a person evaluates it, through the real API", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  await page.goto("/app");
+  await page.waitForURL(/localhost:9000/);
+  await page.locator("input[name=email]").fill(`assessments-${crypto.randomUUID()}@example.test`);
+  await page.locator("input[name=code]").fill("123456");
+  await page.getByRole("button").click();
+  await page.getByLabel("Nombre de la organización").fill("Organización que pregunta");
+  await page.getByRole("button", { name: "Crear organización" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización que pregunta");
+  const org = new URL(page.url()).searchParams.get("org")!;
+
+  // Write it from the template and leave three questions, one of them open.
+  await page.goto(`/app/suppliers?org=${org}`);
+  await page.getByRole("link", { name: "Cuestionarios" }).click();
+  await page.getByRole("link", { name: "Nuevo cuestionario" }).click();
+  await page.getByRole("button", { name: "Plantilla en español" }).click();
+  await expect(page.getByRole("heading", { name: "16 preguntas" })).toBeVisible();
+  for (let left = 16; left > 7; left--) await page.getByRole("button", { name: `Quitar la pregunta ${left}`, exact: true }).click();
+  for (const n of [6, 4, 2, 1]) await page.getByRole("button", { name: `Quitar la pregunta ${n}`, exact: true }).click();
+  await expect(page.getByRole("heading", { name: "3 preguntas" })).toBeVisible();
+  await expectSound(page, "questionnaire editor");
+  await page.getByRole("button", { name: "Guardar cuestionario" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seguridad del servicio");
+
+  // Send it.
+  const today = Date.now();
+  const response = await page.request.post(`/api/v1/orgs/${org}/suppliers`, { headers: { Origin: "http://localhost:3000" }, data: { name: "Nube Ejemplo", service: "Correo", criticality: "critical", cloud: true, personal_data: true, review_months: 12 } });
+  const supplier = (await response.json()).id as string;
+  await page.goto(`/app/supplier?org=${org}&id=${supplier}`);
+  await page.getByLabel("Fecha límite para responder").fill(new Date(today + 7 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Crear enlace" }).click();
+  const link = await page.getByLabel("Enlace para el proveedor").inputValue();
+  expect(link).toMatch(/\/supplier-questionnaire#token=[\w-]{43}$/);
+  await expectSound(page, "supplier with a link");
+
+  // The supplier, in another browser with no session.
+  const guest = await (await browser.newContext()).newPage();
+  const seen: string[] = [];
+  guest.on("request", (r) => seen.push(r.url() + (r.headers().referer ?? "")));
+  await guest.goto(link.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(guest.getByRole("heading", { level: 1 })).toHaveText("Seguridad del servicio");
+  expect(new URL(guest.url()).hash).toBe("");
+  await expect(guest.getByText(/^Organización que pregunta te pide/)).toBeVisible();
+  await expectSound(guest, "supplier page");
+  await guest.getByRole("group", { name: /segundo factor/ }).getByLabel("No", { exact: true }).check();
+  await guest.getByRole("group", { name: /cifrados/ }).getByLabel("En parte").check();
+  await guest.getByRole("button", { name: "Enviar respuestas" }).click(); // an explanation is missing: the browser stops it
+  await expect(guest.getByLabel(/^Explica qué falta/)).toBeFocused();
+  await guest.getByLabel(/^Explica qué falta/).fill("<b>Solo</b> en tránsito");
+  await guest.reload();
+  await expect(guest.getByLabel(/^Explica qué falta/)).toHaveValue("<b>Solo</b> en tránsito");
+  await guest.getByRole("textbox", { name: /países/ }).fill("España");
+  await guest.getByText("Añadir un enlace a un documento").first().click();
+  await guest.getByLabel("Enlace (https)").first().fill("https://nube.example.test/plan.pdf");
+  await guest.getByLabel("Nombre y apellidos").fill("Luis Gil");
+  await guest.getByLabel("Correo electrónico").fill("luis@nube.example.test");
+  await guest.getByRole("button", { name: "Enviar respuestas" }).click();
+  await expect(guest.getByRole("heading", { level: 1 })).toHaveText("Respuestas enviadas");
+  await guest.reload();
+  await expect(guest.getByText(/ya se respondió/)).toBeVisible();
+  const token = link.split("token=")[1]!;
+  expect(seen.filter((url) => url.includes(token))).toEqual([]);
+
+  // Check, correct and evaluate.
+  await page.reload();
+  await page.getByRole("link", { name: "Seguridad del servicio" }).click();
+  await expect(page.getByText("Exposición 4 × carencias 4 = 16 de 16")).toBeVisible(); // (3 + 1,5) of 6: 75 %
+  await expect(page.getByText("<b>Solo</b> en tránsito")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Documento en nube.example.test" })).toBeVisible();
+  await page.getByRole("button", { name: "Corregir Pregunta 1" }).click();
+  await page.getByLabel("Valor que aceptas").selectOption("yes");
+  await expect(page.getByText("Exposición 4 × carencias 2 = 8 de 16")).toBeVisible(); // 1,5 of 6: 25 %
+  await expectSound(page, "assessment to evaluate");
+  await page.getByLabel("Motivo").fill("Lo vimos funcionando.");
+  await page.getByRole("button", { name: "Añadir pendiente Pregunta 2" }).click();
+  await page.getByLabel("Qué falta").fill("Cifrado en reposo");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByLabel("Motivo")).toHaveValue("Lo vimos funcionando."); // adding it keeps the correction
+  await page.getByLabel("Resultado").selectOption("with_measures");
+  await page.getByLabel("Qué pasa si este proveedor falla").fill("Sin correo.");
+  await page.getByLabel("Medidas acordadas").fill("Cifrar en marzo.");
+  await page.getByRole("button", { name: "Registrar la evaluación" }).click();
+  await expect(page.getByText("Evaluación registrada como revisión del proveedor y como evidencia.")).toBeVisible();
+  await expect(page.getByText("Aceptado: Sí. Lo vimos funcionando.")).toBeVisible();
+  await page.goto(`/app/supplier?org=${org}&id=${supplier}`);
+  await expect(page.getByText("Riesgo alto").first()).toBeVisible();
+  await expect(page.getByText("Cifrado en reposo")).toBeVisible();
+  await expect(page.getByText("Impacto si falla: Sin correo.")).toBeVisible();
+});

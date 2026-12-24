@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import contract from "@/lib/api/openapi.json";
+import starter from "@/content/supplier-questionnaire-starter.json";
 import demo from "../../scripts/demo/es.json";
 
 // The demo seed (docs/runbooks/demo.md) talks to the real API; a required field added to a
@@ -30,6 +31,12 @@ it("sends supplier bodies the contract accepts", () => {
     for (const d of s.documents) {
       const sent = Object.fromEntries(Object.entries(d).filter(([k]) => k !== "starts_days_ago" && k !== "ends_in_days")); // the seed turns them into dates
       conforms({ ...sent, starts_on: "2026-01-01", expires_on: "2026-12-31" }, "SupplierDocumentIn");
+    }
+    const a = s.assessment;
+    if (a.answers) {
+      expect(a.answers.map((x) => x.question)).toEqual(starter.es.questions.map((_, i) => i + 1)); // one answer per question of the template it sends
+      conforms({ token: "", ...a.respondent, answers: a.answers }, "SubmitIn");
+      conforms({ ...a.evaluation, reviewed_on: "2026-01-01" }, "EvaluationIn");
     }
     if (s.review) conforms({ ...s.review, reviewed_on: "2026-01-01" }, "SupplierReviewIn");
   }

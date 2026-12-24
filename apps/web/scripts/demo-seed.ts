@@ -11,6 +11,7 @@ import { chromium, type APIRequestContext } from "@playwright/test";
 const base = process.argv[2] ?? "http://localhost:3000";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error("demo-seed only runs against a local stack");
 const demo = JSON.parse(readFileSync(new URL("./demo/es.json", import.meta.url), "utf8"));
+const starter = JSON.parse(readFileSync(new URL("../src/content/supplier-questionnaire-starter.json", import.meta.url), "utf8"));
 const FRAMEWORK = "ens_rd311_2022";
 
 async function call(api: APIRequestContext, method: "GET" | "POST", path: string, data?: unknown, expected = [200, 201]) {
@@ -81,12 +82,21 @@ const incident = await call(api, "POST", `${o}/incidents`, { title: inc.title, a
 await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note", note: inc.note });
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const { title, intro, questions } = starter.es;
+const questionnaire = await call(api, "POST", `${o}/supplier-questionnaires`, { title, intro, questions });
 for (const s of demo.suppliers) {
   const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);
   for (const { starts_days_ago, ends_in_days, ...document } of s.documents) {
     await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
   }
   if (s.review) await call(api, "POST", `${o}/suppliers/${supplier.id}/reviews`, { ...s.review, reviewed_on: today });
+  const a = s.assessment;
+  const assessment = await call(api, "POST", `${o}/suppliers/${supplier.id}/assessments`, { questionnaire_id: questionnaire.id, answer_by: daysFromNow(a.answer_in_days) });
+  if (!a.answers) continue;
+  await call(api, "POST", "/api/v1/supplier-assessment/answers", { token: new URL(assessment.link).hash.replace("#token=", ""), ...a.respondent, answers: a.answers });
+  await call(api, "POST", `${o}/supplier-assessments/${assessment.id}/evaluations`, { ...a.evaluation, reviewed_on: today });
+  const { due_in_days, ...followup } = a.followup;
+  await call(api, "POST", `${o}/suppliers/${supplier.id}/followups`, { ...followup, assessment_id: assessment.id, due_on: daysFromNow(due_in_days) });
 }
 
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn

@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { type Membership, orgAccessReview, orgFramework, orgIncident, orgMembers, orgMyWork, orgPolicies, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Panel } from "@atesta/ui/page-frame";
@@ -91,10 +91,12 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
+    supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
+    supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
   } as const;
   for (const d of due.data ?? []) {
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
-    const href = hrefs[d.kind](d.id);
+    const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
       const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
       items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,
@@ -102,7 +104,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
         text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
-    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "policy_unapproved" ? "missing" : "pending";
+    const severity = d.overdue ? "overdue" : d.kind === "supplier_unreviewed" || d.kind === "supplier_evaluation" || d.kind === "policy_unapproved" ? "missing" : "pending";
     items.push({ key: `due:${d.kind}:${d.item_id ?? d.id}`, severity, group: d.overdue ? 1 : 3, due: d.due_on ? dayStart(d.due_on) : LATER,
       text: t(`due.${d.kind}`, { title: d.title, date }), href });
   }

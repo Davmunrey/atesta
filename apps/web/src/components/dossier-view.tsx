@@ -62,6 +62,7 @@ function Summary({ d }: { d: Dossier }) {
     ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
     ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
     ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
+    ["supplierAssessmentsPending", r.supplier_assessments_pending], ["supplierFollowupsDue", r.supplier_followups_due],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>

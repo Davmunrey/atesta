@@ -60,7 +60,7 @@ export default defineConfig({
       command: "node node_modules/@atesta/ui/scripts/serve.mjs",
       url: "http://localhost:3000/",
       reuseExistingServer: false,
-      env: { NO_REFERRER: "/invite,/training,/unsubscribe" },
+      env: { NO_REFERRER: "/invite,/training,/unsubscribe,/supplier-questionnaire" },
     },
   ],
 });
