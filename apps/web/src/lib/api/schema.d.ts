@@ -3157,6 +3157,10 @@ export interface components {
             expected_evidence: components["schemas"]["ExpectedEvidenceItem"][];
             /** Framework Key */
             framework_key: string;
+            /** Guidance En */
+            guidance_en: string | null;
+            /** Guidance Es */
+            guidance_es: string | null;
             /** Official Text En */
             official_text_en: string | null;
             /** Official Text Es */
@@ -3371,7 +3375,7 @@ export interface components {
              * Content State
              * @enum {string}
              */
-            content_state: "template" | "partial" | "complete";
+            content_state: "template" | "reference" | "partial" | "complete";
             /** Groups Es */
             groups_es?: components["schemas"]["GroupHeading"][];
             /** Incident Criteria */
@@ -3772,17 +3776,23 @@ export interface components {
         };
         /**
          * RequirementContext
-         * @description Official text of one requirement (content model v2). Selection tables by category or
-         *     dimension are optional; an act also published in English carries its official English text.
+         * @description Official text of one requirement (content model v2), or Atesta's own guide where the
+         *     standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
+         *     category or dimension are optional; an act also published in English carries its official
+         *     English text.
          */
         RequirementContext: {
             /** Applicability Es */
             applicability_es?: string | null;
             expected_evidence?: components["schemas"]["ExpectedEvidence"] | null;
+            /** Guidance En */
+            guidance_en?: string | null;
+            /** Guidance Es */
+            guidance_es?: string | null;
             /** Official Text En */
             official_text_en?: string | null;
             /** Official Text Es */
-            official_text_es: string;
+            official_text_es?: string | null;
             /** Section */
             section: string;
             /** Selection Basis */
@@ -3790,7 +3800,7 @@ export interface components {
             /** Selection Rules */
             selection_rules?: components["schemas"]["SelectionRule"][];
             /** Source Sha256 */
-            source_sha256: string;
+            source_sha256?: string | null;
         };
         /** RequirementDetail */
         RequirementDetail: {

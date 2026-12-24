@@ -2,6 +2,8 @@
 
 Copied unmodified at a pinned commit, read in full before commit. Never auto-updated.
 
+`verify` is not vendored: it is Atesta's own skill, reviewed like any other code here.
+
 | Skill | Source | Commit | License | Read in full |
 |---|---|---|---|---|
 | test-driven-development | https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development | 22f0b463e7a5e579904dd6211a520321035526f7 (2026-11-03) | MIT, see `LICENSE.superpowers` | 2026-11-13 |

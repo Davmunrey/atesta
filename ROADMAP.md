@@ -53,7 +53,7 @@ score, and is released only after a qualified reviewer signs it off and the owne
   - Implementing Regulation (EU) 2024/2690, the LOPDGDD security provisions and the DORA RTS (EU) 2024/1774 are in as drafts.
   - Qualified review is the main gap: 19 of 469 mappings name a reviewer. Spain had notified no NIS2 transposition measure on 2026-11-24 (#437), and the other DORA technical standards are still to come.
 - **ISO/IEC 27001:2022 and SOC 2:** clause and control identifiers with Atesta-authored guides
-  only; no ISO or AICPA text is stored.
+  only; no ISO or AICPA text is stored. In as drafts (#544, #545); qualified review pending.
 - **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001.
 
 ## Gate B: live, read-only tenant collection

@@ -556,7 +556,8 @@
     "states": {
       "template": "Plantilla de preparación",
       "partial": "Contenido normativo en revisión",
-      "complete": "Contenido preparado, pendiente de publicación"
+      "complete": "Contenido preparado, pendiente de publicación",
+      "reference": "Identificadores de la norma con guías de Atesta"
     },
     "disabled": "Puntuación automática desactivada mientras el contenido está en revisión. Tu autoevaluación sí se registra y puedes exportarla.",
     "navigate": "Contenido de preparación",
@@ -577,7 +578,9 @@
     "manual": "Revisión documental",
     "technical": "Configuración técnica",
     "candidateChecks": "Comprobaciones candidatas, sin observación",
-    "officialTextOwn": "Leer texto oficial completo"
+    "officialTextOwn": "Leer texto oficial completo",
+    "ownGuide": "Guía de Atesta",
+    "ownGuideNote": "Título y guía escritos por Atesta. No es el texto de la norma, que tiene derechos de autor: consúltalo en tu copia con licencia."
   },
   "evidence": {
     "show": "Ver evidencias",
@@ -888,7 +891,10 @@
       "df": "Disposición final {n}",
       "dt": "Disposición transitoria",
       "dd": "Disposición derogatoria"
-    }
+    },
+    "summaryReference": "{covered, plural, one {# parte con guías de Atesta} other {# partes con guías de Atesta}} y {excluded, plural, one {# excluida con su motivo} other {# excluidas con su motivo}}.",
+    "helpReference": "Cada parte de la norma aparece aquí: o tiene guías de Atesta por cada referencia, o se explica por qué no. El texto de la norma no se guarda.",
+    "coveredReference": "{count, plural, one {# referencia con guía} other {# referencias con guía}}"
   },
   "transposition": {
     "heading": "Transposición nacional",

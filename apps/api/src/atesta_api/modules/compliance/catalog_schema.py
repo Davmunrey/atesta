@@ -144,22 +144,37 @@ class ScopeGuide(Content):
 
 
 class RequirementContext(Content):
-    """Official text of one requirement (content model v2). Selection tables by category or
-    dimension are optional; an act also published in English carries its official English text."""
+    """Official text of one requirement (content model v2), or Atesta's own guide where the
+    standard's text is licensed and cannot be stored (reference-packs spec). Selection tables by
+    category or dimension are optional; an act also published in English carries its official
+    English text."""
 
-    official_text_es: Text
+    official_text_es: Text | None = None
     official_text_en: Text | None = None
+    guidance_es: Text | None = None
+    guidance_en: Text | None = None
     applicability_es: Text | None = None
     selection_basis: Text | None = None
     selection_rules: list[SelectionRule] = Field(default_factory=list)
     section: Text
-    source_sha256: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+    source_sha256: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")] | None = None
     expected_evidence: ExpectedEvidence | None = None
 
     @model_validator(mode="after")
     def rules_need_a_basis(self) -> Self:
         if bool(self.selection_basis) != bool(self.selection_rules):
             raise ValueError("selection rules and their basis come together")
+        return self
+
+    @model_validator(mode="after")
+    def official_text_or_guide(self) -> Self:
+        official = (self.official_text_es, self.source_sha256)
+        guide = (self.guidance_es, self.guidance_en)
+        if any(guide):
+            if not all(guide) or any(official) or self.official_text_en:
+                raise ValueError("a guide comes in ES and EN, and never beside official text")
+        elif not all(official):
+            raise ValueError("a requirement has its official text and hash, or a guide")
         return self
 
 
@@ -261,7 +276,8 @@ class IncidentCriterion(Content):
 
 
 class PackContext(Content):
-    content_state: Literal["template", "partial", "complete"]
+    # `reference`: identifiers of a licensed standard with Atesta's own guides, no official text.
+    content_state: Literal["template", "reference", "partial", "complete"]
     assessment_enabled: Literal[False]
     summary_es: Text
     summary_en: Text

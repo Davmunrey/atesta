@@ -1,0 +1,150 @@
+source: 2017 Trust Services Criteria with revised points of focus (2022), by identifier; the text is not
+  stored
+entries:
+- units:
+  - CC1
+  status: covered
+  requirements:
+  - CC1.1
+  - CC1.2
+  - CC1.3
+  - CC1.4
+  - CC1.5
+- units:
+  - CC2
+  status: covered
+  requirements:
+  - CC2.1
+  - CC2.2
+  - CC2.3
+- units:
+  - CC3
+  status: covered
+  requirements:
+  - CC3.1
+  - CC3.2
+  - CC3.3
+  - CC3.4
+- units:
+  - CC4
+  status: covered
+  requirements:
+  - CC4.1
+  - CC4.2
+- units:
+  - CC5
+  status: covered
+  requirements:
+  - CC5.1
+  - CC5.2
+  - CC5.3
+- units:
+  - CC6
+  status: covered
+  requirements:
+  - CC6.1
+  - CC6.2
+  - CC6.3
+  - CC6.4
+  - CC6.5
+  - CC6.6
+  - CC6.7
+  - CC6.8
+- units:
+  - CC7
+  status: covered
+  requirements:
+  - CC7.1
+  - CC7.2
+  - CC7.3
+  - CC7.4
+  - CC7.5
+- units:
+  - CC8
+  status: covered
+  requirements:
+  - CC8.1
+- units:
+  - CC9
+  status: covered
+  requirements:
+  - CC9.1
+  - CC9.2
+- units:
+  - A1
+  status: covered
+  requirements:
+  - A1.1
+  - A1.2
+  - A1.3
+- units:
+  - C1
+  status: covered
+  requirements:
+  - C1.1
+  - C1.2
+- units:
+  - PI1
+  status: covered
+  requirements:
+  - PI1.1
+  - PI1.2
+  - PI1.3
+  - PI1.4
+  - PI1.5
+- units:
+  - P1
+  status: covered
+  requirements:
+  - P1.1
+- units:
+  - P2
+  status: covered
+  requirements:
+  - P2.1
+- units:
+  - P3
+  status: covered
+  requirements:
+  - P3.1
+  - P3.2
+- units:
+  - P4
+  status: covered
+  requirements:
+  - P4.1
+  - P4.2
+  - P4.3
+- units:
+  - P5
+  status: covered
+  requirements:
+  - P5.1
+  - P5.2
+- units:
+  - P6
+  status: covered
+  requirements:
+  - P6.1
+  - P6.2
+  - P6.3
+  - P6.4
+  - P6.5
+  - P6.6
+  - P6.7
+- units:
+  - P7
+  status: covered
+  requirements:
+  - P7.1
+- units:
+  - P8
+  status: covered
+  requirements:
+  - P8.1
+- units:
+  - Points of focus
+  status: excluded
+  reason_es: 'Aclaraciones que acompañan a cada criterio: tienen derechos de autor y no son exigencias
+    por sí mismas.'
+  reason_en: 'Notes that go with each criterion: they are copyrighted and are not demands of their own.'

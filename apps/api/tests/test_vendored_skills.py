@@ -1,7 +1,11 @@
 """Vendored agent skills are byte-for-byte what was reviewed (ADR-013, issue #120).
 
 .claude/skills/VENDORED.sha256 lists every vendored file; regenerate it only with a review:
-git ls-files .claude/skills | grep -vE 'VENDORED\\.(md|sha256)$' | xargs shasum -a 256 | sort -k2
+git ls-files .claude/skills | grep -vE 'VENDORED\\.(md|sha256)$|^\\.claude/skills/verify/' \\
+  | xargs shasum -a 256 | sort -k2
+
+Atesta's own skills (OWN_SKILLS) are reviewed as our code in each pull request, so they have no
+manifest line and no row in VENDORED.md. They still need a name, a description and no hooks.
 """
 
 import hashlib
@@ -13,6 +17,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / ".claude" / "skills"
 OWN = {"VENDORED.md", "VENDORED.sha256"}
+OWN_SKILLS = {"verify"}
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 
 
@@ -25,7 +30,10 @@ def drift(skills: Path, manifest: str) -> list[str]:
     actual = {
         str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in skills.rglob("*")
-        if p.is_file() and p.name not in OWN and "__pycache__" not in p.parts
+        if p.is_file()
+        and p.name not in OWN
+        and p.relative_to(skills).parts[0] not in OWN_SKILLS
+        and "__pycache__" not in p.parts
     }
     problems = [f"changed: {p}" for p in expected if p in actual and actual[p] != expected[p]]
     problems += [f"missing: {p}" for p in expected if p not in actual]
@@ -56,6 +64,15 @@ def test_an_edited_added_or_removed_file_is_caught(tmp_path: Path) -> None:
     ]
 
 
+def test_only_a_skill_named_as_ours_escapes_the_manifest(tmp_path: Path) -> None:
+    skills = tmp_path / ".claude" / "skills"
+    for name in ("verify", "verify-copy"):
+        (skills / name).mkdir(parents=True)
+        (skills / name / "SKILL.md").write_text("x")
+    assert drift(skills, "") == ["unlisted: .claude/skills/verify-copy/SKILL.md"]
+    assert unrecorded(skills, "") == ["verify-copy"]
+
+
 def frontmatter_problems(skill_md: Path) -> list[str]:
     """A skill loads only with a name and a description; a hook would run code (ADR-013)."""
     match = FRONTMATTER.match(skill_md.read_text())
@@ -79,10 +96,12 @@ def unrecorded(skills: Path, vendored_md: str) -> list[str]:
         for line in vendored_md.splitlines()
         if line.startswith("| ")
     }
-    return sorted(p.name for p in skills.iterdir() if p.is_dir() and p.name not in rows)
+    return sorted(
+        p.name for p in skills.iterdir() if p.is_dir() and p.name not in rows | OWN_SKILLS
+    )
 
 
-def test_every_vendored_skill_has_a_name_a_description_and_no_hooks() -> None:
+def test_every_skill_has_a_name_a_description_and_no_hooks() -> None:
     skills = sorted(SKILLS.glob("*/SKILL.md"))
     assert len(skills) == len([p for p in SKILLS.iterdir() if p.is_dir()])
     assert [problem for p in skills for problem in frontmatter_problems(p)] == []

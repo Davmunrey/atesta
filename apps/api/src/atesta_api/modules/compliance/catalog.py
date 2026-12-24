@@ -54,8 +54,14 @@ class Catalog:
     def fingerprint(self, pack: Pack) -> str:
         # A pack without a transposition record keeps the fingerprint it had before records.
         absent = set() if pack.transposition else {"transposition"}
+        content = pack.model_dump(mode="json", exclude=absent)
+        # Likewise a requirement with official text: the guide fields came later.
+        for requirement in content["requirements"]:
+            for field in ("guidance_es", "guidance_en"):
+                if requirement["attributes"][field] is None:
+                    del requirement["attributes"][field]
         payload = {
-            "pack": pack.model_dump(mode="json", exclude=absent),
+            "pack": content,
             "controls": [c.model_dump(mode="json") for c in self.used_controls(pack)],
             "engine_version": self.engine_version,
         }
@@ -109,6 +115,9 @@ def read_catalog(root: Path, *, expected_checks: set[str], engine_version: str) 
         _unique(metadata.attributes.preparation_controls, "preparation control")
         if (metadata.attributes.content_state == "template") != (not pack.requirements):
             raise ValueError("only empty packs are templates")
+        guides = {r.attributes.guidance_es is not None for r in pack.requirements}
+        if guides and guides != {metadata.attributes.content_state == "reference"}:
+            raise ValueError("a reference pack holds guides only, and no other pack holds any")
         codes = {r.id for r in pack.requirements}
         _check_coverage(pack, codes)
         mapped: dict[str, list[ControlContent]] = defaultdict(list)

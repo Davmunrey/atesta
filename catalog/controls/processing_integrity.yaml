@@ -1,0 +1,22 @@
+id: ctl.processing_integrity
+title_es: Integridad del procesamiento
+title_en: Processing integrity
+description_es: |-
+  1. Define qué datos entran, qué resultado se espera y qué margen de error y de tiempo se admite.
+  2. Valida las entradas, detecta errores y duplicados durante el proceso y concilia los resultados.
+  3. Protege los datos almacenados frente a cambios indebidos y registra cada corrección.
+  Evidencia: especificaciones, reglas de validación, conciliaciones y errores corregidos.
+  Verificación: introduce datos erróneos autorizados en un entorno de prueba y confirma que se rechazan y se registran.
+  Límite: revisión documental candidata; contrasta cada requisito con su fuente oficial.
+description_en: |-
+  1. Define what data goes in, what result is expected and what error and time margins are accepted.
+  2. Validate inputs, detect errors and duplicates during processing, and reconcile the results.
+  3. Protect stored data from improper change and log every correction.
+  Evidence: specifications, validation rules, reconciliations and fixed errors.
+  Verification: feed authorized bad data into a test environment and confirm it is rejected and logged.
+  Limit: candidate documentary review; check every requirement against its official source.
+manual: true
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+- https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022

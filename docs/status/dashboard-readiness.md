@@ -54,16 +54,16 @@ when it names its reviewer.
 | --- | --- | --- | --- | --- |
 | ENS, RD 311/2022 | `2024-11-06.draft8` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
 | NIS2, Directive (EU) 2022/2555 | `2022-2555.draft7` | 23, Spanish and English | 51 (3) | Spanish transposition; qualified review |
-| NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft2` | 162, Spanish and English | 162 (0) | Qualified review |
+| NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft3` | 162, Spanish and English | 298 (0) | Qualified review |
 | GDPR Articles 32 to 34 | `2016-679.art32-34.draft7` | 14, Spanish and English | 39 (3) | Qualified review; the rest of the GDPR is out of the pack |
 | LOPDGDD security provisions | `lo-3-2018.draft1` | 6, Spanish | 8 (0) | Qualified review |
 | DORA, Regulation (EU) 2022/2554 | `2022-2554.draft8` | 22, Spanish and English | 62 (4) | Qualified review; remaining technical standards |
-| DORA RTS (EU) 2024/1774 | `2024-1774.draft1` | 41, Spanish and English | 41 (0) | Qualified review |
-| ISO/IEC 27001:2022 | `2022-amd1-2024.template1` | 0: template, no ISO text stored | 0 | Licensed content or identifiers with Atesta's own guides |
-| SOC 2 | `2017-tsc-2022.template1` | 0: template, no AICPA text stored | 0 | Licensed criteria |
+| DORA RTS (EU) 2024/1774 | `2024-1774.draft2` | 41, Spanish and English | 119 (0) | Qualified review |
+| ISO/IEC 27001:2022 | `2022-amd1-2024.draft1` | 123 identifiers with Atesta guides, no ISO text | 220 (0) | Check against a licensed copy; qualified review |
+| SOC 2 | `2017-tsc-2022.draft1` | 61 identifiers with Atesta guides, no AICPA text | 133 (0) | Check against an authorized copy; qualified review |
 
-- **Common controls:** 43 in `catalog/controls/`: 20 documentary (`manual: true`) and 23 technical, 23
-  of them with a pinned scanner check. Controls are shared across packs (ADR-011).
+- **Common controls:** 47 in `catalog/controls/`: 23 documentary (`manual: true`) and 24 technical,
+  23 of them with a pinned scanner check. Controls are shared across packs (ADR-011).
 - **Sources:** each pack with requirements has a `SOURCES.md` and a `coverage.yaml` ledger of its
   official source. The ENS hashes can be recomputed from `source_records.json`
   (`apps/api/tests/test_ens_boe.py`).

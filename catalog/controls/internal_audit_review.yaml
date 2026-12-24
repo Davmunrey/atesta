@@ -1,0 +1,23 @@
+id: ctl.internal_audit_review
+title_es: Auditoría interna, revisión y mejora
+title_en: Internal audit, review and improvement
+description_es: |-
+  1. Programa revisiones independientes: qué se audita, cuándo, con qué criterio y quién lo hace.
+  2. Presenta los resultados a la dirección junto con indicadores, incidentes y cambios; registra sus decisiones.
+  3. Analiza la causa de cada incumplimiento, asigna acción y plazo, y comprueba que ha funcionado.
+  Evidencia: programa, informes, acta de revisión por la dirección y registro de acciones correctivas.
+  Verificación: quien audita no gestiona lo que audita; toma una muestra de acciones cerradas y comprueba su efecto.
+  Límite: revisión documental candidata; contrasta cada requisito con su fuente oficial.
+description_en: |-
+  1. Schedule independent reviews: what is audited, when, against which criteria and by whom.
+  2. Take the results to management together with indicators, incidents and changes; record its decisions.
+  3. Analyze the cause of each nonconformity, assign an action and a deadline, and check that it worked.
+  Evidence: programme, reports, management review minutes and corrective action log.
+  Verification: auditors do not run what they audit; sample closed actions and check their effect.
+  Limit: candidate documentary review; check every requirement against its official source.
+manual: true
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+- https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32024R2690#anx_1
+- https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191

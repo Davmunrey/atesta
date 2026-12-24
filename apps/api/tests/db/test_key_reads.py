@@ -186,6 +186,27 @@ def test_a_measure_carries_its_official_text_and_citation(
     assert missing.status_code == 404
 
 
+def test_a_licensed_standard_returns_the_guide_and_no_official_text(
+    client: TestClient, superuser: Engine, agent_pack: str
+) -> None:
+    guide = {"guidance_es": "Guía propia.", "guidance_en": "Own guide.", "section": "A.5.1"}
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE requirements SET attributes = CAST(:a AS jsonb)"
+                " WHERE framework_key = :k AND code = 'm.two'"
+            ),
+            {"k": agent_pack, "a": json.dumps(guide)},
+        )
+    org, subs = org_with(client, superuser)
+    key = make_key(client, org, subs["owner"], ["compliance:read"])
+    url = f"/api/v1/frameworks/{agent_pack}/measures/m.two"
+    measure = client.get(url, headers=bearer(key["token"])).json()
+    assert (measure["guidance_es"], measure["guidance_en"]) == ("Guía propia.", "Own guide.")
+    assert measure["official_text_es"] is None and measure["official_text_en"] is None
+    assert measure["citation"]["source_sha256"] is None
+
+
 def test_gaps_list_what_is_not_done(client: TestClient, superuser: Engine, agent_pack: str) -> None:
     org, subs = org_with(client, superuser)
     _assess(client, org, subs["owner"], agent_pack, "m.one", "")

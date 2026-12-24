@@ -1,6 +1,6 @@
 id: nis2_ir_2024_2690
 name: NIS2 · Reglamento de Ejecución (UE) 2024/2690
-version: 2024-2690.draft2
+version: 2024-2690.draft3
 jurisdiction: EU; applies to the relevant entities listed in its Article 1
 source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2690
 license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
@@ -41,17 +41,47 @@ attributes:
     incidents (Articles 3 to 14) are not; the coverage explains why. Confirm with your reviewer whether
     your entity is among those in Article 1.
   preparation_controls:
-  - ctl.security_governance
   - ctl.risk_analysis
+  - ctl.security_governance
+  - ctl.people_awareness
+  - ctl.supplier_cloud_review
+  - ctl.access_review
+  - ctl.internal_audit_review
   - ctl.incident_response
   - ctl.continuity_restore
-  - ctl.supplier_cloud_review
-  - ctl.change_vulnerability_review
-  - ctl.people_awareness
-  - ctl.cryptography_review
-  - ctl.access_review
+  - ctl.threat_monitoring
+  - ctl.activity_logging_review
+  - ctl.workspace_security_alerts
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
   - ctl.asset_inventory
+  - ctl.capacity_resilience
+  - ctl.secure_procurement
+  - ctl.change_vulnerability_review
+  - ctl.information_handling
+  - ctl.security_architecture
+  - ctl.secure_configuration
+  - ctl.device_management
+  - ctl.conditional_access_coverage
+  - ctl.exchange_access_hardening
+  - ctl.app_governance
+  - ctl.cryptography_review
+  - ctl.email_protection
+  - ctl.m365_mail_threat_policies
   - ctl.physical_security
+  - ctl.authentication_review
+  - ctl.directory_governance
+  - ctl.privileged_accounts
+  - ctl.m365_external_sharing
+  - ctl.workspace_collaboration
+  - ctl.admin_mfa
+  - ctl.hybrid_identity
+  - ctl.user_authentication
+  - ctl.legacy_authentication
+  - ctl.password_and_recovery
+  - ctl.sign_in_controls
+  - ctl.workspace_mfa
+  - ctl.media_handling
   source_refs:
   - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2690
   - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2690
