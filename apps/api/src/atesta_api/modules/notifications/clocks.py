@@ -22,7 +22,7 @@ from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import madrid_day, text, when
 from atesta_api.platform.queue import defer
 
-TASK = "notify_clock"
+TASK = "atesta:notify_clock"
 QUEUE = "notifications"
 SHORT_HOURS = 72
 GRACE = timedelta(hours=3)  # a job that runs late still warns, within this window

@@ -1,9 +1,13 @@
 """Worker app wiring: ids-only job arguments, TLS settings, org context entry."""
 
+import ast
 import datetime
+import importlib
 import logging
 import uuid
+from pathlib import Path
 
+import atesta_api
 import pytest
 from atesta_api.modules.scanning.api import (
     INGEST_TASK,
@@ -32,6 +36,24 @@ def test_real_jobs_take_ids_only() -> None:
     # The names the scanning module defers by.
     assert {SNAPSHOT_TASK, RESCORE_TASK, RUN_TASK, INGEST_TASK, SCHEDULE_TASK} <= set(app.tasks)
     assert non_id_parameters(make_blueprint().tasks.values()) == []
+
+
+def test_every_job_the_api_queues_is_one_the_worker_registers() -> None:
+    """Issue 589: a job queued under another name ends in TaskNotFound and nobody is told. Every
+    `defer(session, NAME, ...)` in the API is read, so a new one is checked too."""
+    source = Path(atesta_api.__file__).parent
+    queued: dict[str, str] = {}
+    for path in source.rglob("*.py"):
+        calls = [n for n in ast.walk(ast.parse(path.read_text())) if isinstance(n, ast.Call)]
+        named = [c.args[1] for c in calls if getattr(c.func, "id", None) == "defer"]
+        if named:
+            parts = path.relative_to(source.parent).with_suffix("").parts
+            module = importlib.import_module(".".join(parts))
+            for name in named:
+                assert isinstance(name, ast.Name), f"{path}: name the job with a constant"
+                queued[getattr(module, name.id)] = str(path)
+    assert len(queued) >= 9
+    assert queued.keys() - build_app(URL, "disable").tasks.keys() == set()
 
 
 def test_non_id_arguments_are_refused() -> None:

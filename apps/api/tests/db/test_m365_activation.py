@@ -215,7 +215,8 @@ def test_a_blocked_activation_scan_names_its_connection_and_trigger_for_notices(
     query = text(
         "SELECT a.metadata FROM procrastinate_jobs j JOIN audit_events a"
         " ON a.id = (j.args->>'event_id')::uuid"
-        " WHERE j.task_name = 'notify_event' AND a.action = 'scan.blocked' AND a.target_id = :s"
+        " WHERE j.task_name = 'atesta:notify_event' AND a.action = 'scan.blocked'"
+        " AND a.target_id = :s"
     )
     [details] = db_rollback.execute(query, {"s": str(job.scan_id)}).scalars().all()
     assert (details["connection_id"], details["trigger"]) == (str(connection_id), "activation")

@@ -23,7 +23,7 @@ from atesta_api.modules.notifications.texts import MADRID, day, madrid_day, text
 from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
-DAILY_TASK = "notify_daily"
+DAILY_TASK = "atesta:notify_daily"
 QUEUE = "notifications"
 SEND_HOUR = 8  # Europe/Madrid
 NOTICE_DAYS = (30, 7, 1)

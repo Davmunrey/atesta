@@ -272,7 +272,7 @@ def test_only_notifiable_actions_queue_a_job_with_ids_only(
         jobs = (
             conn.execute(
                 text(
-                    "SELECT args FROM procrastinate_jobs WHERE task_name = 'notify_event'"
+                    "SELECT args FROM procrastinate_jobs WHERE task_name = 'atesta:notify_event'"
                     " AND args->>'organization_id' = :o"
                 ),
                 {"o": org},
@@ -347,7 +347,8 @@ def test_scheduling_defers_one_job_per_future_milestone_with_ids_only(
     with superuser.connect() as conn:
         rows = conn.execute(
             text(
-                "SELECT args, scheduled_at FROM procrastinate_jobs WHERE task_name = 'notify_clock'"
+                "SELECT args, scheduled_at FROM procrastinate_jobs"
+                " WHERE task_name = 'atesta:notify_clock'"
                 " AND args->>'incident_id' = :i ORDER BY scheduled_at NULLS FIRST"
             ),
             {"i": str(incident)},
@@ -375,7 +376,8 @@ def test_reporting_an_incident_schedules_its_clock_notices(
     with superuser.connect() as conn:
         jobs = conn.execute(
             text(
-                "SELECT count(*) FROM procrastinate_jobs WHERE task_name = 'notify_clock'"
+                "SELECT count(*) FROM procrastinate_jobs"
+                " WHERE task_name = 'atesta:notify_clock'"
                 " AND args->>'incident_id' = :i AND args->>'organization_id' = :o"
             ),
             {"i": made.json()["id"], "o": org},

@@ -19,7 +19,7 @@ from atesta_api.modules.notifications.texts import madrid_day, provider, text
 from atesta_api.platform.audit import AuditEvent
 from atesta_api.platform.queue import defer
 
-TASK = "notify_event"
+TASK = "atesta:notify_event"
 QUEUE = "notifications"
 CONNECTION_ALERTS = {"connection.revoked": "revoked", "connection.over_privileged": "extra"}
 SCAN_PROBLEMS = frozenset({"scan.failed", "scan.blocked"})

@@ -173,7 +173,8 @@ def notify_jobs(session: Session) -> list[str]:
     query = text(
         "SELECT a.action FROM procrastinate_jobs j JOIN audit_events a"
         " ON a.id = (j.args->>'event_id')::uuid"
-        " WHERE j.task_name = 'notify_event' AND j.args->>'organization_id' = :o ORDER BY j.id"
+        " WHERE j.task_name = 'atesta:notify_event' AND j.args->>'organization_id' = :o"
+        " ORDER BY j.id"
     )
     return list(session.execute(query, {"o": str(ORG_A)}).scalars())
 
