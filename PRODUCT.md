@@ -17,8 +17,8 @@ and the test behind each row. Read it before describing the product. In short:
   assistant answers from the catalog and cites it.
 - **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, GDPR Articles
   32 to 34, the LOPDGDD and DORA with one of its technical standards hold official text and
-  candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 are templates with no
-  licensed text. No pack is released.
+  candidate mappings; few mappings are reviewed. ISO/IEC 27001 and SOC 2 hold identifiers
+  with Atesta's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a
   customer's tools and AI agents record evidence and propose assessments; a person confirms a
   proposal. Microsoft 365 can be connected from the web, on the local stack only.

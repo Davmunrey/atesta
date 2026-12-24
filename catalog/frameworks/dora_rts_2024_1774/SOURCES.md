@@ -26,10 +26,11 @@ This pack cannot be scored, including when development draft visibility is enabl
   - The generator checks that the captured text contains the corrigendum's "for" / "donde dice" wording exactly once, then replaces it with the "read" / "debe decir" wording.
   - The imported Article 22 is the corrected text.
 
-## Candidate mappings
+## Candidate mappings (draft2)
 
-- **41 candidate mappings,** one per article, to the documentary guide of its subject. For example:
-  - Articles 4, 5 and 30 → asset inventory;
-  - Article 12 → activity logging review;
-  - Articles 24 to 26, 39 and 40 → continuity and restore.
+- **119 candidate mappings** for the 41 articles, chosen by the subjects each article names. For example:
+  - Article 10 → updates and vulnerabilities, and suppliers;
+  - Article 12 → activity logging, with the Microsoft 365 audit checks;
+  - Articles 21 and 33 → access, authentication and physical access, with the identity checks.
+- **Automated controls are partial:** every article keeps a documentary control.
 - **No reviewer identity is invented;** every `reviewed_by` is null. Mappings are preparation aids, not equivalence claims.
