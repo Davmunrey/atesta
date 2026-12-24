@@ -60,13 +60,7 @@ requirements:
 
 
       i) establecerá, a escala corporativa, canales de comunicación que le permitan estar debidamente
-      informado de lo siguiente: i) de los acuerdos celebrados con proveedores terceros de servicios de
-      TIC sobre el uso de servicios de TIC, ii) de cualquier cambio sustancial pertinente previsto en
-      relación con los proveedores terceros de servicios de TIC, iii) de las posibles repercusiones de
-      tales cambios en las funciones esenciales o importantes reguladas por dichos acuerdos, incluido
-      un resumen del análisis de riesgos para evaluar las repercusiones de dichos cambios, y al menos
-      de los incidentes graves relacionados con las TIC y sus repercusiones, así como de las medidas de
-      respuesta, recuperación y corrección.
+      informado de lo siguiente:
 
 
       i) de los acuerdos celebrados con proveedores terceros de servicios de TIC sobre el uso de servicios
@@ -144,11 +138,7 @@ requirements:
 
 
       (i) put in place, at corporate level, reporting channels enabling it to be duly informed of the
-      following: (i) arrangements concluded with ICT third-party service providers on the use of ICT services,
-      (ii) any relevant planned material changes regarding the ICT third-party service providers, (iii)
-      the potential impact of such changes on the critical or important functions subject to those arrangements,
-      including a risk analysis summary to assess the impact of those changes, and at least major ICT-related
-      incidents and their impact, as well as response, recovery and corrective measures.
+      following:
 
 
       (i) arrangements concluded with ICT third-party service providers on the use of ICT services,
@@ -173,7 +163,7 @@ requirements:
       entity, including by following specific training on a regular basis, commensurate to the ICT risk
       being managed.'
     section: Artículo 5
-    source_sha256: 650fe5179cd1823bf39f45001062d6ac31ed7a4200bb344ed61b2106b8078394
+    source_sha256: af5c79ee701adffa332b239012b8fae22f19030b118f3e11d25702e434bc3f5e
 - id: c2.art6
   title_es: Marco de gestión del riesgo relacionado con las TIC
   title_en: ICT risk management framework
@@ -2289,10 +2279,7 @@ requirements:
       b) los requisitos y normas que rigen el recurso a probadores internos;
 
 
-      c) los requisitos en relación con: i) el alcance de las pruebas de penetración basadas en amenazas
-      a que se refiere el apartado 2, ii) la metodología y el enfoque de realización de pruebas que deberán
-      seguirse en cada fase específica del proceso de prueba, iii) las fases de resultados, conclusión
-      y adopción de medidas correctoras del proceso de prueba;
+      c) los requisitos en relación con:
 
 
       i) el alcance de las pruebas de penetración basadas en amenazas a que se refiere el apartado 2,
@@ -2446,9 +2433,7 @@ requirements:
       (b) the requirements and standards governing the use of internal testers;
 
 
-      (c) the requirements in relation to: (i) the scope of TLPT referred to in paragraph 2; (ii) the
-      testing methodology and approach to be followed for each specific phase of the testing process;
-      (iii) the results, closure and remediation stages of the testing;
+      (c) the requirements in relation to:
 
 
       (i) the scope of TLPT referred to in paragraph 2;
@@ -2480,7 +2465,7 @@ requirements:
       standards referred to in the first subparagraph in accordance with Articles 10 to 14 of Regulations
       (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.'
     section: Artículo 26
-    source_sha256: 6693cd39e2a0ae48af13c5e504d7b2120dd4ed1951decc784c89cb658303fdb0
+    source_sha256: 5ba4a83aa8189308680d8bd5bcfb6f405f739b6f497aad883d4547b2e26d4e7b
 - id: c4.art27
   title_es: Requisitos aplicables a los probadores para la realización de pruebas de penetración basadas
     en amenazas
@@ -2596,12 +2581,7 @@ requirements:
 
 
       b) las entidades financieras gestionarán el riesgo relacionado con las TIC derivado de terceros
-      con arreglo al principio de proporcionalidad, teniendo en cuenta: i) la naturaleza, la escala, la
-      complejidad y la importancia de las dependencias con respecto a las TIC, ii) los riesgos derivados
-      de los acuerdos contractuales sobre el uso de servicios de TIC celebrados con proveedores terceros
-      de servicios de TIC, teniendo en cuenta el carácter esencial o la importancia del servicio, el proceso
-      o la función de que se trate, y la repercusión potencial en la continuidad y la disponibilidad de
-      las actividades y los servicios financieros, a escala particular y de grupo.
+      con arreglo al principio de proporcionalidad, teniendo en cuenta:
 
 
       i) la naturaleza, la escala, la complejidad y la importancia de las dependencias con respecto a
@@ -2802,11 +2782,7 @@ requirements:
 
 
       (b) financial entities’ management of ICT third-party risk shall be implemented in light of the
-      principle of proportionality, taking into account: (i) the nature, scale, complexity and importance
-      of ICT-related dependencies, (ii) the risks arising from contractual arrangements on the use of
-      ICT services concluded with ICT third-party service providers, taking into account the criticality
-      or importance of the respective service, process or function, and the potential impact on the continuity
-      and availability of financial services and activities, at individual and at group level.
+      principle of proportionality, taking into account:
 
 
       (i) the nature, scale, complexity and importance of ICT-related dependencies,
@@ -2982,7 +2958,7 @@ requirements:
       standards referred to in the first subparagraph in accordance with Articles 10 to 14 of Regulations
       (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.'
     section: Artículo 28
-    source_sha256: e6db0f6a43c6d76efdde3a1cb4406e36b453eb2fbaf43a54fa110f74b36adbb9
+    source_sha256: 65bbfe4030884dbf365c49b9d661da0a9a05f5b5497bdb246e5af68ddf50c008
 - id: c5.art29
   title_es: Evaluación preliminar del riesgo de concentración de TIC a nivel de la entidad
   title_en: Preliminary assessment of ICT concentration risk at entity level
@@ -3173,16 +3149,7 @@ requirements:
 
 
       e) el derecho a realizar un seguimiento continuo de la actuación del proveedor tercero de servicios
-      de TIC, lo que implica lo siguiente: i) derechos ilimitados de acceso, inspección y auditoría por
-      la entidad financiera o un tercero designado, y por la autoridad competente, y el derecho a hacer
-      copias de la documentación pertinente in situ si son esenciales para las operaciones del proveedor
-      tercero de servicios de TIC, cuyo ejercicio efectivo no se vea obstaculizado o limitado por otros
-      acuerdos contractuales o políticas de aplicación, ii) el derecho a pactar niveles de garantía alternativos
-      si se ven afectados los derechos de otros clientes, iii) la obligación de que el proveedor tercero
-      de servicios de TIC coopere plenamente durante las inspecciones y las auditorías in situ realizadas
-      por las autoridades competentes, el supervisor principal, la entidad financiera o un tercero designado,
-      y iv) la obligación de proporcionar detalles sobre el alcance, los procedimientos que deben seguirse
-      y la frecuencia de tales inspecciones y auditorías;
+      de TIC, lo que implica lo siguiente:
 
 
       i) derechos ilimitados de acceso, inspección y auditoría por la entidad financiera o un tercero
@@ -3205,11 +3172,7 @@ requirements:
 
 
       f) estrategias de salida, en particular el establecimiento de un período transitorio suficiente
-      obligatorio: i) durante el cual el proveedor tercero de servicios de TIC seguirá proporcionando
-      las funciones o los servicios de TIC de que se trate con el fin de reducir el riesgo de perturbación
-      en la entidad financiera o de garantizar su resolución y reestructuración efectivas, ii) que permita
-      a la entidad financiera migrar a otro proveedor tercero de servicios de TIC o adoptar soluciones
-      internas coherentes con la complejidad del servicio prestado.
+      obligatorio:
 
 
       i) durante el cual el proveedor tercero de servicios de TIC seguirá proporcionando las funciones
@@ -3333,15 +3296,7 @@ requirements:
 
 
       (e) the right to monitor, on an ongoing basis, the ICT third-party service provider’s performance,
-      which entails the following: (i) unrestricted rights of access, inspection and audit by the financial
-      entity, or an appointed third party, and by the competent authority, and the right to take copies
-      of relevant documentation on-site if they are critical to the operations of the ICT third-party
-      service provider, the effective exercise of which is not impeded or limited by other contractual
-      arrangements or implementation policies; (ii) the right to agree on alternative assurance levels
-      if other clients’ rights are affected; (iii) the obligation of the ICT third-party service provider
-      to fully cooperate during the onsite inspections and audits performed by the competent authorities,
-      the Lead Overseer, financial entity or an appointed third party; and (iv) the obligation to provide
-      details on the scope, procedures to be followed and frequency of such inspections and audits;
+      which entails the following:
 
 
       (i) unrestricted rights of access, inspection and audit by the financial entity, or an appointed
@@ -3364,11 +3319,6 @@ requirements:
 
 
       (f) exit strategies, in particular the establishment of a mandatory adequate transition period:
-      (i) during which the ICT third-party service provider will continue providing the respective functions,
-      or ICT services, with a view to reducing the risk of disruption at the financial entity or to ensure
-      its effective resolution and restructuring; (ii) allowing the financial entity to migrate to another
-      ICT third-party service provider or change to in-house solutions consistent with the complexity
-      of the service provided.
 
 
       (i) during which the ICT third-party service provider will continue providing the respective functions,
@@ -3409,4 +3359,4 @@ requirements:
       standards referred to in the first subparagraph in accordance with Articles 10 to 14 of Regulations
       (EU) No 1093/2010, (EU) No 1094/2010 and (EU) No 1095/2010.'
     section: Artículo 30
-    source_sha256: 38d46df6e569f6dbb13b0f90f7dec9a1b7de6bbe6bf5d654f7eba09eee760f31
+    source_sha256: 53ddb452a22345412b08cbcf2a318297b7f980087a3ad7312a3cd27a98642bb9

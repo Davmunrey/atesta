@@ -6,11 +6,14 @@ Capture (both languages, same CELEX, outside CI; EUR-Lex HTML answers bots with 
       -o act-es.xhtml http://publications.europa.eu/resource/celex/32022L2555
 
 Then `uv run python -m apps.api.devtools.eu_act act-es.xhtml 20 21 23` prints the articles as
-JSON: number, heading, title and paragraphs, with lettered points kept as "a) text". With
-`--annex`, it prints the first annex instead: its numbered headings, and each numbered point
-("1.1.1") with its paragraphs; a subsection without numbered points becomes one point. The only
-normalization is whitespace (no-break spaces and runs of spaces become one space); wording,
-spelling and punctuation are the Journal's. Pack SOURCES.md files record the capture hashes.
+JSON: number, heading, title and paragraphs, with lettered points kept as "a) text" and each
+subpoint in its own paragraph. With `--annex`, it prints the first annex instead: its numbered
+headings, and each numbered point ("1.1.1") with its paragraphs; a subsection without numbered
+points becomes one point. With `--annexes`, it prints every annex by section, for acts whose
+annexes are templates: each table row is one paragraph, its cells named by their column. The only
+normalization of the text is whitespace (no-break spaces and runs of spaces become one space);
+wording, spelling and punctuation are the Journal's. Pack SOURCES.md files record the capture
+hashes.
 """
 
 import argparse
@@ -19,6 +22,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -38,36 +42,42 @@ def _text(element: ET.Element) -> str:
     return _SPACE.sub(" ", "".join(element.itertext()).replace("\xa0", " ")).strip()
 
 
+_ENDS_ARTICLE = {"oj-ti-section-1", "oj-ti-grseq-1", "oj-doc-ti", "oj-final"}
+
+
 def _classes(element: ET.Element) -> set[str]:
     return set((element.get("class") or "").split())
 
 
 def articles(document: bytes) -> list[Article]:
-    """Every article in document order. A table row of a lettered point becomes one paragraph."""
+    """Every article in document order. Each point and subpoint is one paragraph, read once."""
     # A local devtool reading an official capture: expat caps entity expansion and
     # ElementTree never fetches external entities.
     root = ET.fromstring(document)  # noqa: S314 - official capture, no external entities
     found: list[Article] = []
     current: Article | None = None
-    for element in root.iter():
-        tag = element.tag.removeprefix(_XHTML)
-        classes = _classes(element)
-        if tag == "p" and "oj-ti-art" in classes:
-            text = _text(element)
-            current = Article(number=text.split(" ")[-1], heading=text, title="")
-            found.append(current)
-        elif current is None:
-            continue
-        elif tag == "p" and "oj-sti-art" in classes:
-            current.title = _text(element)
-        elif tag == "tr":
-            cells = [_text(c) for c in element if c.tag.removeprefix(_XHTML) == "td"]
-            if any(cells):
-                current.paragraphs.append(" ".join(c for c in cells if c))
-        elif tag == "p" and "oj-normal" in classes and not _inside_table(element, root):
-            current.paragraphs.append(_text(element))
-        elif tag == "p" and ({"oj-ti-section-1", "oj-ti-grseq-1"} & classes):
-            current = None  # a chapter or annex heading ends the article
+
+    def walk(parent: ET.Element) -> None:
+        nonlocal current
+        for element in parent:
+            tag = element.tag.removeprefix(_XHTML)
+            classes = _classes(element)
+            if tag == "p" and "oj-ti-art" in classes:
+                text = _text(element)
+                current = Article(number=text.split(" ")[-1], heading=text, title="")
+                found.append(current)
+            elif _ENDS_ARTICLE & classes:
+                current = None  # a chapter, the signature or an annex ends the article
+            elif current is not None and tag == "p" and "oj-sti-art" in classes:
+                current.title = _text(element)
+            elif current is not None and tag == "p" and "oj-normal" in classes:
+                current.paragraphs.append(_text(element))
+            elif current is not None and tag == "table":
+                current.paragraphs.extend(_points(element))
+            else:
+                walk(element)
+
+    walk(root)
     return found
 
 
@@ -107,9 +117,13 @@ def _lettered(table: ET.Element) -> list[str]:
     return out
 
 
-def _flow(elements: ET.Element | list[ET.Element], lead: str = "") -> list[str]:
+def _flow(
+    elements: ET.Element | list[ET.Element],
+    lead: str = "",
+    expand: Callable[[ET.Element], list[str]] = _lettered,
+) -> list[str]:
     """Paragraphs in document order: loose text (including .text and .tail strings) and
-    paragraphs, with each lettered table expanded by _lettered."""
+    paragraphs, with each table expanded by `expand`."""
     out: list[str] = []
     buffer = [lead]
 
@@ -126,7 +140,7 @@ def _flow(elements: ET.Element | list[ET.Element], lead: str = "") -> list[str]:
         tag = child.tag.removeprefix(_XHTML)
         if tag == "table":
             flush()
-            out.extend(_lettered(child))
+            out.extend(expand(child))
         elif tag == "p":
             flush()
             buffer.append("".join(child.itertext()))
@@ -136,6 +150,132 @@ def _flow(elements: ET.Element | list[ET.Element], lead: str = "") -> list[str]:
         buffer.append(child.tail or "")
     flush()
     return out
+
+
+_MARK = re.compile(r"^(?:\(?(?:[a-z]{1,5}|\d{1,3})\)|\d{1,3}(?:\.\d{1,3})*\.|[—–☐])$")
+
+
+def _points(table: ET.Element) -> list[str]:
+    """A list laid out as a table, flat: "a) text", then its subpoints as their own paragraphs.
+    A table of data (class oj-table) gives one paragraph per row."""
+    if "oj-table" in _classes(table):
+        return [text for _, text in _data_rows(table)]
+    out: list[str] = []
+    for row in _rows(table):
+        cells = _cells(row)
+        if len(cells) >= 2 and _MARK.match(_text(cells[-2])):
+            first, *rest = _flow(cells[-1], expand=_points) or [""]
+            out += [f"{_text(cells[-2])} {first}".strip(), *rest]
+        elif _text(row):
+            out += [p for cell in cells for p in _flow(cell, expand=_points)]
+    return out
+
+
+def _data_rows(table: ET.Element) -> list[tuple[bool, str]]:
+    """Each row after the header, with whether it is a heading (one cell across the table). The
+    first cell opens the paragraph and each other cell follows on its own line, after the name
+    of its column. A cell that spans rows is repeated in each. An empty cell is left out, unless
+    the whole column is empty: then its name is what the reader has to fill in."""
+    header: list[str] = []
+    out: list[tuple[bool, list[str]]] = []
+    spans: dict[int, tuple[int, ET.Element]] = {}  # column -> rows left, cell
+    for row in _rows(table):
+        own = _cells(row)
+        if len(own) == 1 and not spans:
+            out.append((True, _flow(own[0], expand=_points)))
+            continue
+        cells: list[ET.Element] = []
+        while own or len(cells) in spans:
+            column = len(cells)
+            left, cell = spans.pop(column, (0, None))
+            if cell is None:
+                cell = own.pop(0)
+                left = int(cell.get("rowspan") or 1)
+            if left > 1:
+                spans[column] = (left - 1, cell)
+            cells.append(cell)
+        if any("oj-tbl-hdr" in _classes(p) for p in row.iter()):
+            names = header or [""] * len(cells)
+            texts = [_text(c) for c in cells]
+            header = [
+                n if n == t else f"{n} {t}".strip() for n, t in zip(names, texts, strict=True)
+            ]
+            continue
+        out.append((False, ["\n".join(_flow(cell, expand=_points)) for cell in cells]))
+    filled = {i for heading, row in out if not heading for i, value in enumerate(row) if value}
+
+    def paragraph(row: list[str]) -> str:
+        named = [(i, name, value) for i, (name, value) in enumerate(zip(header, row, strict=True))]
+        return "\n".join(
+            [
+                row[0],
+                *(
+                    f"{name}: {value}".strip()
+                    for i, name, value in named[1:]
+                    if value or (name and i not in filled)
+                ),
+            ]
+        )
+
+    return [(heading, "\n".join(row) if heading else paragraph(row)) for heading, row in out]
+
+
+@dataclass
+class Section:
+    title: str
+    paragraphs: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Annex:
+    number: str
+    title: str
+    sections: list[Section] = field(default_factory=list)
+
+
+def annexes(document: bytes) -> list[Annex]:
+    """Every annex of an act that has several, by section: the text under each heading, or under
+    each heading row of its table. Footnotes are left out."""
+    root = ET.fromstring(document)  # noqa: S314 - official capture, no external entities
+    found: list[Annex] = []
+
+    def walk(annex: Annex, parent: ET.Element) -> None:
+        for element in parent:
+            tag = element.tag.removeprefix(_XHTML)
+            classes = _classes(element)
+            if tag == "p" and "oj-doc-ti" in classes:
+                annex.title = _text(element)  # "ANEXO I", then its title
+            elif tag == "p" and "oj-ti-grseq-1" in classes:
+                annex.sections.append(Section(_text(element)))
+            elif tag == "table" and "oj-table" in classes:
+                for heading, text in _data_rows(element):
+                    if heading:
+                        annex.sections.append(Section(text))
+                    else:
+                        section(annex).paragraphs.append(text)
+            elif tag == "table":
+                section(annex).paragraphs.extend(_points(element))
+            elif "oj-enumeration-spacing" in classes:  # "1." and its text, loose or not
+                number, *rest = list(element)
+                first, *others = _flow(rest, expand=_points)
+                section(annex).paragraphs += [f"{_text(number)} {first}", *others]
+            elif tag == "p" and "oj-note" not in classes:
+                if _text(element):
+                    section(annex).paragraphs.append(_text(element))
+            else:
+                walk(annex, element)
+
+    def section(annex: Annex) -> Section:
+        if not annex.sections:
+            annex.sections.append(Section(""))
+        return annex.sections[-1]
+
+    for element in root.iter():
+        match = re.fullmatch(r"anx_([IVX]+)", element.get("id") or "")
+        if match:
+            found.append(Annex(match.group(1), ""))
+            walk(found[-1], element)
+    return found
 
 
 def annex_points(document: bytes) -> tuple[dict[str, str], list[AnnexPoint]]:
@@ -180,23 +320,25 @@ def annex_points(document: bytes) -> tuple[dict[str, str], list[AnnexPoint]]:
     return headings, points
 
 
-def _inside_table(element: ET.Element, root: ET.Element) -> bool:
-    parents = {child: parent for parent in root.iter() for child in parent}
-    node: ET.Element | None = parents.get(element)
-    while node is not None:
-        if node.tag.removeprefix(_XHTML) == "table":
-            return True
-        node = parents.get(node)
-    return False
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path)
     parser.add_argument("numbers", nargs="*", help="article numbers; all when omitted")
     parser.add_argument("--annex", action="store_true", help="read the first annex instead")
+    parser.add_argument("--annexes", action="store_true", help="read every annex by section")
     args = parser.parse_args()
     raw = args.path.read_bytes()
+    if args.annexes:
+        json.dump(
+            {
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "annexes": [asdict(a) for a in annexes(raw)],
+            },
+            sys.stdout,
+            ensure_ascii=False,
+            indent=2,
+        )
+        return
     if args.annex:
         headings, points = annex_points(raw)
         annex = {"headings": headings, "points": [asdict(p) for p in points]}

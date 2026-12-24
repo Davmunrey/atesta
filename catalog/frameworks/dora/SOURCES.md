@@ -34,6 +34,13 @@ This pack cannot be scored, including when development draft visibility is enabl
   - the oversight framework for critical ICT third-party providers (Articles 31 to 44).
 - **Reuse:** under Commission Decision 2011/833/EU, © European Union.
 
+## Text read again (draft9, #561)
+
+- `eu_act.py` printed each nested point twice: inside its parent point and again on its own. It
+  affected Articles 5, 26, 28 and 30.
+- The four articles were read again on 2026-12-24 from the same manifestations (both SHA-256 values
+  above matched) and have new hashes. Every other article gave the same text and hash as before.
+
 ## Candidate mappings
 
 - 47 candidate mappings link the 22 articles to existing common guides.

@@ -4,6 +4,7 @@ SOURCES.md, not from memory."""
 
 import json
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -248,3 +249,20 @@ def test_dora_reporting_clocks_follow_delegated_regulation_2025_301() -> None:
         ("final_report", None, 1, "intermediate_report", "aware", None),
     ]
     assert all(c.needs == "significant" and c.requirement == "c3.art19" for c in clocks)
+
+
+def test_no_official_text_repeats_the_points_that_follow() -> None:
+    """A point with subpoints was once printed twice: inside its own paragraph and again (#561)."""
+    repeated = []
+    for found in catalog().packs:
+        attributes = [(r.id, r.attributes) for r in found.requirements]
+        criteria = [c.text for c in found.metadata.attributes.incident_criteria if c.text]
+        texts = [(i, t) for i, a in attributes for t in (a.official_text_es, a.official_text_en)]
+        texts += [
+            (c.section, t) for c in criteria for t in (c.official_text_es, c.official_text_en)
+        ]
+        for code, text in texts:
+            paragraphs = [p.strip() for p in (text or "").split("\n\n")]
+            if any(len(b) > 8 and b in a for a, b in pairwise(paragraphs)):
+                repeated.append(f"{found.metadata.id}:{code}")
+    assert repeated == []
