@@ -88,12 +88,12 @@
   /* Evidence totals sit inside the collections panel as a ruled row: panels never nest. */
   .console .evidence-summary { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
   .console .framework-page > .page-header { margin-bottom: 0; }
+  .console .catalog-about > .preparation-guides { padding: 0; border: 0; }
   .console .catalog-about { padding: 0.75rem 1.25rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-panel); }
 
   /* Recorded routines (recorded-routines spec). */
   .routine-form { display: grid; gap: 1rem; }
   @media (min-width: 48rem) { .routine-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .routine-form-wide, .routine-form > .form-actions, .routine-form > [role="alert"] { grid-column: 1 / -1; } }
-  .console .catalog-about > .preparation-guides { padding: 0; border: 0; }
   .routine-form > span { display: grid; gap: 0.375rem; min-width: 0; }
   /* Console form controls look like the shared field (`.field`, packages/ui; DESIGN.md, fields). */
   .routine-form :is(input, textarea, select) { min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); caret-color: var(--color-link); }
@@ -179,12 +179,18 @@
    for assistive technology (console-redesign spec). */
 body:has(.console) .assistant-launcher { width: 3rem; height: 3rem; justify-content: center; padding: 0; border-radius: 999px; }
 body:has(.console) .assistant-launcher > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* The assistant launcher floats bottom-right and does not move (console-unification spec). The
-   console keeps room for it instead: focus scrolls clear of it, and on phones the page ends below
-   it, so it never covers a primary button such as "Registrar aprobación". */
-html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
+/* On a wide screen it floats bottom-right and focus scrolls clear of it. On a phone, where a floating
+   button covers the controls under it, it sits in the top bar beside the account (home-roles spec). */
+@media (min-width: 40.01rem) {
+  html:has(.console):has(.assistant-launcher) { scroll-padding-bottom: 5rem; }
+  .assistant-launcher > .icon-assistant { display: none; }
+}
 @media (max-width: 40rem) {
-  body:has(.assistant-launcher) .console-page { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  body:has(.console) .assistant-launcher { inset: 0.375rem 3rem auto auto; width: 2.75rem; height: 2.75rem; border: 0; background: none; box-shadow: none; color: var(--color-topbar-fg); }
+  body:has(.console) .assistant-launcher > .brand-seal { display: none; } /* the bar already has the seal */
+  body:has(.console) .assistant-launcher:focus-visible { outline-color: var(--color-accent); outline-offset: -3px; }
+  body:has(.console):has(.assistant-launcher) .topbar-end { padding-inline-start: 2.75rem; }
+  body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.5rem; }
 }
 /* Links that stand alone as actions are full-height targets (`.action-link`, packages/ui). */
 .preparation-jumps a, .policy-index a { display: inline-flex; align-items: center; min-height: 2.75rem; }

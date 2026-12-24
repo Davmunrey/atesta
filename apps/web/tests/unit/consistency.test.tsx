@@ -65,7 +65,7 @@ it("bounds page descriptions, takes placeholders from the muted token and keeps 
   const console_ = css("console.css");
   expect(shared).toMatch(/\.page-description \{ max-width: 72ch;/);
   expect(shared).toMatch(/\.console-page :is\(input, textarea\)::placeholder \{ color: var\(--color-muted\);/);
-  expect(console_).toMatch(/body:has\(\.assistant-launcher\) \.console-page \{ padding-bottom:/);
+  expect(console_).toMatch(/@media \(max-width: 40rem\) \{\s+body:has\(\.console\) \.assistant-launcher \{ inset: 0\.375rem 3rem auto auto;/); // in the bar
   expect(console_).toMatch(/html:has\(\.console\):has\(\.assistant-launcher\) \{ scroll-padding-bottom:/);
 });
 

@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Suspense, lazy, useId, useState } from "react";
 import { BrandMark } from "@atesta/ui/brand-mark";
+import { Icon } from "@atesta/ui/icons";
 import type { Surface } from "./panel";
 
 const Panel = lazy(() => import("./panel"));
@@ -24,6 +25,7 @@ export function AssistantLauncher({ surface, orgId, invite }: { surface: Surface
       {invite ? <button type="button" className="landing-cta" popoverTarget={`assistant-${id}`}>{invite}</button> : null}
       <button type="button" className="assistant-launcher" popoverTarget={`assistant-${id}`}>
         <BrandMark />
+        {surface === "app" ? <Icon name="assistant" size={22} className="icon-assistant" /> : null}
         <span>{t("open")}</span>
       </button>
       <dialog id={`assistant-${id}`} popover="auto" className="assistant-dialog" aria-labelledby={`assistant-${id}-title`}
