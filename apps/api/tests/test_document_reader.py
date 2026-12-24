@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from atesta_api.platform import document_reader, documents
 from atesta_api.platform.documents import Finding, Reading, read_document
-from atesta_core.documents import fold
+from atesta_core.documents import Words, fold
 from document_samples import docx, pdf, rendered, samples, scanned_pdf, word_file, word_part
 from fastapi import HTTPException
 from pypdf import PdfReader, PdfWriter
@@ -40,8 +40,20 @@ def one(name: str) -> dict[str, Any]:
     return next(s for part in SETS for s in samples(part) if s["id"] == name)
 
 
+WORDS = Words(
+    tomllib.loads(Path(document_reader.__file__).with_name("document_words.toml").read_text())
+)
+
+
+def propose(filename: str, data: bytes, us: str = US) -> Reading:
+    """The work of the reader without its process, which coverage cannot see. The tests of the
+    process itself, its limits and its refusals go through `read_document`."""
+    header = {"extension": filename.rpartition(".")[2], "us": us, "kind": None}
+    return Reading.model_validate(document_reader.answer(header, data, WORDS))
+
+
 def read_sample(name: str) -> Reading:
-    return read_document(*rendered(one(name)), us=US)
+    return propose(*rendered(one(name)))
 
 
 # --- how often it is right -------------------------------------------------------------------
@@ -52,7 +64,7 @@ def measure(part: str) -> Counter[str]:
     out: Counter[str] = Counter()
     for sample in samples(part):
         expect = sample["expect"]
-        reading = read_document(*rendered(sample), us=US)
+        reading = propose(*rendered(sample))
         out["kind right" if reading.kind == expect["kind"] else "kind wrong"] += 1
         for name, wanted in expect.items():
             if name in ("kind", "terms"):
@@ -128,7 +140,7 @@ Fecha de inicio: 15/01/2026
 
 def said(text: str, kind: str = "contract", us: str = US) -> Reading:
     sample = {"id": "x", "layout": "docx", "pages": [text]}
-    reading = read_document("x.docx", docx(sample), us=us)
+    reading = propose("x.docx", docx(sample), us)
     assert reading.kind == kind
     return reading
 
