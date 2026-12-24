@@ -14,9 +14,11 @@ from atesta_api.modules.notifications.api import (
     WeeklyFacts,
     defer_daily,
     handle_event,
+    is_retry_slot,
     is_send_slot,
     notice_days,
     pending_service_notices,
+    retry_daily_mail,
     send_clock_notices,
     send_due_digest,
     send_service_notice,
@@ -37,6 +39,7 @@ from atesta_api.modules.scanning.api import rescore_reviews as rescore_org
 from atesta_api.modules.scanning.api import snapshot_scores as score_scan
 from procrastinate import Blueprint, JobContext, RetryStrategy
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from atesta_worker import file_scans
 from atesta_worker.context import org_session, outbox_session
@@ -155,6 +158,32 @@ def notify_clock(organization_id: str, incident_id: str) -> None:
             send_clock_notices(session, uuid.UUID(organization_id), view, now=datetime.now(UTC))
 
 
+def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
+    """The due digest and, on Monday, the weekly summary; whatever mail could not take is tried
+    again later the same day."""
+    today = now.astimezone(MADRID).date()
+    send_due_digest(session, org, due_items(session, org, notice_days(today)), now=now)
+    if today.weekday() == 0:
+        week = weekly_compliance(session, org, today=today)
+        facts = WeeklyFacts(
+            frameworks=week.frameworks,
+            scans=scan_counts(session, org, since=now - timedelta(days=7)),
+            inactive_connections=inactive_connection_count(session),
+            due_soon=week.due_soon,
+            overdue=week.overdue,
+        )
+        send_weekly_summary(session, org, facts, now=now)
+    retry_daily_mail(session, org, now=now)
+
+
+def retry_daily(organization_id: str) -> None:
+    """The day's digest and summary again, for whoever mail did not reach at 08:00."""
+    now = datetime.now(UTC)
+    if is_retry_slot(now):
+        with org_session(organization_id) as session:
+            _daily_mail(session, uuid.UUID(organization_id), now)
+
+
 def notify_daily(organization_id: str) -> None:
     """The organization's daily job. 08:00 in Madrid: the due digest, and on Monday the weekly
     summary; then re-arm. After that, in its own transaction, the key usage log loses the rows
@@ -163,18 +192,7 @@ def notify_daily(organization_id: str) -> None:
     now = datetime.now(UTC)
     with org_session(organization_id) as session:
         if is_send_slot(now):  # a chain started at another hour only re-arms
-            today = now.astimezone(MADRID).date()
-            send_due_digest(session, org, due_items(session, org, notice_days(today)), now=now)
-            if today.weekday() == 0:
-                week = weekly_compliance(session, org, today=today)
-                facts = WeeklyFacts(
-                    frameworks=week.frameworks,
-                    scans=scan_counts(session, org, since=now - timedelta(days=7)),
-                    inactive_connections=inactive_connection_count(session),
-                    due_soon=week.due_soon,
-                    overdue=week.overdue,
-                )
-                send_weekly_summary(session, org, facts, now=now)
+            _daily_mail(session, org, now)
         defer_daily(session, org, now=now)
     with org_session(organization_id) as session:
         expired = expire_key_usage(session, org, now=now)
@@ -199,12 +217,15 @@ def poll_file_scans(timestamp: int) -> None:
 
 def send_service_notices(timestamp: int) -> None:
     """Drain the service notice outbox (ADR-012 amendment 12): each notice in its organization's
-    own transaction, so one failure leaves the others sent and itself pending for the next run."""
+    own transaction, so one failure leaves the others sent and itself pending for the next run.
+    While mail is down the run stops at the first notice it cannot send, instead of waiting on
+    each of them."""
     with outbox_session() as session:
         pending = pending_service_notices(session)
     for notice in pending:
         with org_session(str(notice.organization_id)) as session:
-            send_service_notice(session, notice, now=datetime.now(UTC))
+            if not send_service_notice(session, notice, now=datetime.now(UTC)):
+                return
 
 
 def make_blueprint() -> Blueprint:
@@ -237,10 +258,14 @@ def make_blueprint() -> Blueprint:
     blueprint.task(name="notify_clock", queue="notifications", retry=transient)(notify_clock)
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
+    blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)
     # Every minute; an unfinished message stays in SQS, so the job itself is never retried.
     poll = blueprint.task(name="poll_file_scans", queue="files")
     blueprint.periodic(cron="* * * * *")(poll(poll_file_scans))
     # Every minute; an unsent notice stays in the outbox, so the job itself is never retried.
-    notices = blueprint.task(name="send_service_notices", queue="notifications")
+    # One run waits at a time, so they do not pile up while mail is down.
+    notices = blueprint.task(
+        name="send_service_notices", queue="notifications", queueing_lock="send_service_notices"
+    )
     blueprint.periodic(cron="* * * * *")(notices(send_service_notices))
     return blueprint

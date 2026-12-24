@@ -27,7 +27,8 @@
       "locale": "Recuerda el idioma que eliges. Solo se crea o actualiza cuando utilizas el selector de idioma.",
       "auth": "Protege el proceso de inicio de sesión. Se crea al comenzar y se elimina cuando se completa correctamente.",
       "access": "Identifica tu sesión al acceder a tu organización. Se crea al iniciar sesión y se actualiza cuando se renueva el acceso.",
-      "refresh": "Permite renovar el acceso sin pedirte que vuelvas a identificarte en cada petición. Se crea al iniciar sesión."
+      "refresh": "Permite renovar el acceso sin pedirte que vuelvas a identificarte en cada petición. Se crea al iniciar sesión.",
+      "signedOut": "Guarda la hora a la que cerraste sesión, para que la sesión anterior no pueda volver a abrirse en este navegador. Se crea al cerrar sesión."
     },
     "storage": {
       "title": "Invitaciones",
@@ -200,6 +201,10 @@
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
       "proposal_not_found": "No encontramos esa propuesta.",
+      "action_not_found": "Esta acción correctora no existe.",
+      "action_closed": "Esta acción ya está cerrada. Reábrela para cambiarla.",
+      "action_open": "Esta acción ya está abierta.",
+      "action_not_yours": "Solo puedes dar por hechas las acciones que tienes a tu cargo.",
       "supplier_not_found": "No encontramos ese proveedor.",
       "supplier_ended": "La relación con este proveedor ha terminado. Quita la fecha de fin para añadir documentos o revisiones.",
       "supplier_document_not_found": "No encontramos ese contrato o certificado.",
@@ -881,6 +886,10 @@
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
       "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "corrective_action_created": "Añadió una acción correctora",
+      "corrective_action_planned": "Cambió el responsable o la fecha de una acción correctora",
+      "corrective_action_closed": "Cerró una acción correctora",
+      "corrective_action_reopened": "Reabrió una acción correctora",
       "supplier_created": "Registró un proveedor",
       "supplier_updated": "Cambió la ficha de un proveedor",
       "supplier_document_added": "Añadió un contrato o certificado de un proveedor",
@@ -910,7 +919,10 @@
     "loading": "Cargando…",
     "open": "Abrir {code}",
     "emptyAdmin": "No tienes medidas asignadas.",
-    "assign": "Asigna medidas desde Marcos"
+    "assign": "Asigna medidas desde Marcos",
+    "actions": "Acciones correctoras",
+    "actionsHelp": "Las acciones abiertas que tienes a tu cargo. Ciérralas desde su marco.",
+    "action": "Acción"
   },
   "coverage": {
     "title": "Cobertura de la fuente oficial",
@@ -1580,6 +1592,7 @@
     "incidentClosed": "constancia el {aware}; cerrado el {date}",
     "reviewCites": "{count, plural, one {Cita una evidencia: {titles}.} other {Cita # evidencias: {titles}.}}",
     "reviewCitesNone": "La revisión no cita evidencias.",
+    "correctiveActions": "Acciones correctoras",
     "suppliers": "Proveedores activos",
     "noSuppliers": "Ninguno.",
     "supplierFacts": "criticidad: {criticality}",
@@ -2408,5 +2421,40 @@
     "ownerActions": "Mientras tanto puedes exportar los datos o cerrar la organización.",
     "export": "Exportar los datos",
     "closure": "Cerrar la organización"
+  },
+  "correctiveActions": {
+    "title": "Acciones correctoras",
+    "help": "Lo que hay que corregir tras la revisión: quién lo hace, para cuándo y cómo se resolvió. Cada cambio queda registrado.",
+    "loading": "Cargando acciones…",
+    "empty": "Todavía no hay acciones correctoras.",
+    "add": "Añadir acción",
+    "what": "Qué hay que corregir",
+    "detail": "Detalle (opcional)",
+    "measure": "Medida",
+    "noMeasure": "Ninguna en concreto",
+    "owner": "Responsable",
+    "noOwner": "Sin responsable",
+    "assigned": "Asignada",
+    "formerMember": "Antiguo miembro",
+    "due": "Fecha límite",
+    "noDue": "sin fecha",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "status": {
+      "open": "Abierta",
+      "overdue": "Vencida",
+      "done": "Hecha",
+      "dropped": "Descartada"
+    },
+    "do": {
+      "close": "Cerrar",
+      "plan": "Cambiar responsable o fecha",
+      "reopen": "Reabrir"
+    },
+    "outcome": "Resultado",
+    "closeNote": "Qué se hizo, o por qué se descarta",
+    "reopenNote": "Por qué se reabre",
+    "history": "Historial: {count, plural, one {# cambio} other {# cambios}}",
+    "change": "{status} · Responsable: {owner} · Fecha: {due} · Registrado por: {by}"
   }
 }

@@ -5,6 +5,7 @@ exists (username attributes, case sensitivity), so a drift must fail before any 
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -1489,3 +1490,152 @@ def test_the_two_mail_identities_never_share_a_mail_from_domain() -> None:
     label = platform["ses_notifications"]["mail_from_label"]
     assert label != variables["mail_from_label"]["default"]
     assert _modules("dev")["platform"]["mail_enabled"] == "${var.mail_enabled}"
+
+
+# DNS firewall (scanner-connectors spec, issue 458): security groups do not filter Amazon DNS.
+
+DNS = resources("modules/network/dns.tf")
+
+
+def _allowed_domains() -> list[str]:
+    (names,) = [b["dns_allowlist"] for b in load("modules/network/dns.tf")["locals"]]
+    return list(names)
+
+
+def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None:
+    """A host added to envoy.yaml alone would stop resolving once the final rule blocks."""
+    envoy = (INFRA / "egress/envoy.yaml").read_text()
+    hosts = set(re.findall(r"socket_address: \{ address: ([a-z0-9.-]+), port_value: 443", envoy))
+    assert "graph.microsoft.com" in hosts
+    platform = [
+        "*.amazonaws.com",
+        "*.auth.${data.aws_region.current.region}.amazoncognito.com",
+        "egress.${var.name}.internal",
+    ]
+    assert sorted(_allowed_domains()) == sorted([*hosts, *platform])
+
+
+def test_dns_answers_the_allowlist_first_and_everything_else_meets_the_final_rule() -> None:
+    allow = DNS["aws_route53_resolver_firewall_rule.allow"]
+    rest = DNS["aws_route53_resolver_firewall_rule.rest"]
+    group = "${aws_route53_resolver_firewall_rule_group.this.id}"
+    assert allow["firewall_rule_group_id"] == rest["firewall_rule_group_id"] == group
+    assert allow["priority"] < rest["priority"]  # the lowest number is evaluated first
+    assert allow["action"] == "ALLOW"
+    # Microsoft and Google answer with CNAME chains; only the name asked for is ours to list.
+    assert allow["firewall_domain_redirection_action"] == "TRUST_REDIRECTION_DOMAIN"
+    assert (
+        DNS["aws_route53_resolver_firewall_domain_list.allow"]["domains"]
+        == "${local.dns_allowlist}"
+    )
+    assert DNS["aws_route53_resolver_firewall_domain_list.rest"]["domains"] == ["*"]
+    assert rest["action"] == "${var.dns_firewall_action}"
+    assert rest["block_response"] == '${var.dns_firewall_action == "BLOCK" ? "NODATA" : null}'
+    association = DNS["aws_route53_resolver_firewall_rule_group_association.this"]
+    assert association["vpc_id"] == "${aws_vpc.this.id}"
+
+
+def test_the_final_dns_rule_alerts_until_the_owner_switches_it() -> None:
+    variable = {k: v for b in load("modules/network/dns.tf")["variable"] for k, v in b.items()}
+    action = variable["dns_firewall_action"]
+    assert action["default"] == "ALERT"
+    assert action["validation"][0]["condition"] == (
+        '${contains(["ALERT", "BLOCK"], var.dns_firewall_action)}'
+    )
+    platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
+    assert platform["network"]["dns_firewall_action"] == "${var.dns_firewall_action}"
+    for env in ("dev", "prod"):
+        assert _modules(env)["platform"]["dns_firewall_action"] == "ALERT", env
+    # While it only alerts, a firewall outage must not stop DNS; once it blocks, it fails closed.
+    config = DNS["aws_route53_resolver_firewall_config.this"]
+    assert (
+        config["firewall_fail_open"]
+        == '${var.dns_firewall_action == "BLOCK" ? "DISABLED" : "ENABLED"}'
+    )
+
+
+def test_dns_queries_are_logged_encrypted() -> None:
+    log = DNS["aws_cloudwatch_log_group.dns"]
+    assert log["kms_key_id"] == "${var.logs_key_arn}"
+    assert log["retention_in_days"] == "${var.log_retention_days}"
+    config = DNS["aws_route53_resolver_query_log_config.this"]
+    assert config["destination_arn"] == "${aws_cloudwatch_log_group.dns.arn}"
+    association = DNS["aws_route53_resolver_query_log_config_association.this"]
+    assert association["resource_id"] == "${aws_vpc.this.id}"
+
+
+# The IAM prefix behind each resource type, longest match first.
+SERVICES = {
+    "aws_budgets_": "budgets",
+    "aws_cloudfront_": "cloudfront",
+    "aws_cloudwatch_event_": "events",
+    "aws_cloudwatch_log_": "logs",
+    "aws_cloudwatch_metric_alarm": "cloudwatch",
+    "aws_cognito_": "cognito-idp",
+    "aws_db_": "rds",
+    "aws_ecr_": "ecr",
+    "aws_ecs_": "ecs",
+    "aws_eip": "ec2",
+    "aws_flow_log": "ec2",
+    "aws_guardduty_": "guardduty",
+    "aws_iam_": "iam",
+    "aws_internet_gateway": "ec2",
+    "aws_kms_": "kms",
+    "aws_lb": "elasticloadbalancing",
+    "aws_nat_gateway": "ec2",
+    "aws_route53_resolver_": "route53resolver",
+    "aws_route_table": "ec2",
+    "aws_s3_": "s3",
+    "aws_scheduler_": "scheduler",
+    "aws_secretsmanager_": "secretsmanager",
+    "aws_security_group": "ec2",
+    "aws_service_discovery_": "servicediscovery",
+    "aws_sesv2_": "ses",
+    "aws_sns_": "sns",
+    "aws_sqs_": "sqs",
+    "aws_subnet": "ec2",
+    "aws_vpc": "ec2",
+}
+
+
+def _apply_statements() -> dict[str, dict[str, Any]]:
+    (document,) = [
+        d["aws_iam_policy_document"]["apply"]
+        for d in load("modules/github-oidc/main.tf")["data"]
+        if "apply" in d.get("aws_iam_policy_document", {})
+    ]
+    return {s["sid"]: s for s in document["statement"]}
+
+
+def test_the_apply_role_reaches_every_service_the_modules_create() -> None:
+    granted = {a.split(":")[0] for s in _apply_statements().values() for a in s["actions"]}
+    files = [p for d in ("modules", "envs") for p in sorted((INFRA / d).rglob("*.tf"))]
+    kinds = {
+        name.split(".")[0]
+        for path in files
+        if ".terraform" not in path.parts
+        for name in resources(str(path.relative_to(INFRA)))
+        if name.startswith("aws_")
+    }
+    assert "aws_sns_topic" in kinds
+    for kind in sorted(kinds):
+        matches = [prefix for prefix in SERVICES if kind.startswith(prefix)]
+        assert matches, f"{kind}: map it to its IAM prefix, and grant that to the apply role"
+        assert SERVICES[max(matches, key=len)] in granted, kind
+
+
+def test_the_apply_role_manages_dns_names_and_topics_no_wider_than_needed() -> None:
+    statements = _apply_statements()
+    assert statements["OwnTopics"]["resources"] == ["arn:aws:sns:*:${local.account}:${var.name}-*"]
+    dns = statements["PrivateDns"]["actions"]
+    # AWS Cloud Map API permissions reference: what CreatePrivateDnsNamespace needs.
+    assert {
+        "route53:CreateHostedZone",
+        "route53:GetHostedZone",
+        "route53:ListHostedZonesByName",
+    } == {a for a in dns if a.startswith("route53:")}
+    # Never resolver endpoints or forwarding rules, which would carry DNS around the firewall.
+    assert "route53resolver:*" not in dns
+    assert not any("Endpoint" in a or "ResolverRule" in a for a in dns)
+    linked = statements["ServiceLinkedRoles"]["condition"][0]["values"]
+    assert "route53resolver.amazonaws.com" in linked  # query logging

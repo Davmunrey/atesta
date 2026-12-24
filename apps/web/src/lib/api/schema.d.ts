@@ -751,6 +751,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Corrective Actions */
+        get: operations["list_corrective_actions_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_get"];
+        put?: never;
+        /** Create Corrective Action */
+        post: operations["create_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Corrective Action
+         * @description An admin closes any action; its owner closes it as done, never as dropped.
+         */
+        post: operations["close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Corrective Action
+         * @description Who does it and by when; None clears either.
+         */
+        post: operations["plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/frameworks/{framework_key}/corrective-actions/{action_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen Corrective Action */
+        post: operations["reopen_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/frameworks/{framework_key}/crosswalks": {
         parameters: {
             query?: never;
@@ -1193,6 +1268,26 @@ export interface paths {
         };
         /** My Work */
         get: operations["my_work_api_v1_orgs__org_id__my_work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/my-work/corrective-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Corrective Actions
+         * @description The open actions the signed-in person owns, soonest first, in the frameworks in use.
+         */
+        get: operations["my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1864,6 +1959,66 @@ export interface components {
             /** Full Name */
             full_name: string;
         };
+        /** ActionCloseIn */
+        ActionCloseIn: {
+            /** Note */
+            note: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "dropped";
+        };
+        /** ActionIn */
+        ActionIn: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Requirement Code */
+            requirement_code?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ActionNoteIn */
+        ActionNoteIn: {
+            /** Note */
+            note: string;
+        };
+        /** ActionPlanIn */
+        ActionPlanIn: {
+            /** Due On */
+            due_on?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+        };
+        /** @enum {string} */
+        ActionStatus: "open" | "done" | "dropped";
+        /** ActionUpdateOut */
+        ActionUpdateOut: {
+            /** Due On */
+            due_on: string | null;
+            /** Note */
+            note: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            status: components["schemas"]["ActionStatus"];
+        };
         /** Activity */
         Activity: {
             /** Daily */
@@ -2419,6 +2574,32 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** CorrectiveActionOut */
+        CorrectiveActionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Detail */
+            detail: string;
+            /** Due On */
+            due_on: string | null;
+            /** History */
+            history: components["schemas"]["ActionUpdateOut"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Requirement Code */
+            requirement_code: string | null;
+            status: components["schemas"]["ActionStatus"];
+            /** Title */
+            title: string;
+        };
         /** Coverage */
         Coverage: {
             /** Entries */
@@ -2760,6 +2941,8 @@ export interface components {
         };
         /** DossierSummary */
         DossierSummary: {
+            /** Corrective Actions */
+            corrective_actions: components["schemas"]["CorrectiveActionOut"][];
             counts: components["schemas"]["FrameworkReadiness"] | null;
             review: components["schemas"]["AssessmentReviewOut"] | null;
             routines: components["schemas"]["RoutineState"];
@@ -3663,6 +3846,24 @@ export interface components {
             suspended_at?: string | null;
             /** Suspension Reason */
             suspension_reason?: string | null;
+        };
+        /** MyAction */
+        MyAction: {
+            /** Due On */
+            due_on: string | null;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Requirement Code */
+            requirement_code: string | null;
+            /** Title */
+            title: string;
         };
         /** MyWorkItem */
         MyWorkItem: {
@@ -6701,6 +6902,185 @@ export interface operations {
             };
         };
     };
+    list_corrective_actions_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plan_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_corrective_action_api_v1_orgs__org_id__frameworks__framework_key__corrective_actions__action_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                framework_key: string;
+                action_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionNoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectiveActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     read_crosswalks_api_v1_orgs__org_id__frameworks__framework_key__crosswalks_get: {
         parameters: {
             query?: never;
@@ -7645,6 +8025,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyWorkItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_corrective_actions_api_v1_orgs__org_id__my_work_corrective_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAction"][];
                 };
             };
             /** @description Validation Error */

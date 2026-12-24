@@ -160,6 +160,35 @@ dimension (section 4.1, page 12). People defining a scope today guess the levels
       Nothing of the guide is copied; no table is reproduced.
 - [ ] Every label exists in ES and EN.
 
+## Corrective actions (issue #557)
+
+**Problem.** The management review has one free-text field for corrective actions. Nobody owns
+them, they have no date, and an auditor cannot see whether they were carried out.
+
+**Behaviour.**
+
+- An organization lists corrective actions per framework: what to correct, an optional detail and
+  measure, an optional owner and due date.
+- Only an administrator adds an action, changes its owner or date, drops it or reopens it. A member
+  closes an action they own, and only as done. Everyone in the organization, auditors included,
+  reads the list.
+- Closing takes a note: what was done, or why it is dropped. Reopening takes a reason.
+- An owner can close the action, so an auditor cannot be one. Changes to one action run one at a
+  time: of two people closing it at once, the second gets 409.
+- Every change is a new row in `corrective_action_updates`; nothing is edited or deleted. The
+  current state is the latest row, and the page shows the whole history.
+- "Mi trabajo" lists the open actions a person owns, across frameworks, and the daily digest
+  reminds them of the due date as it does for measures. Both leave out a framework that is
+  withdrawn or that the plan no longer grants, where the action could not be closed.
+- The auditor's dossier lists the actions with their state, date and closing note.
+- Every change emits an audit event: `corrective_action.created`, `.planned`, `.closed`, `.reopened`.
+- The review's free-text field stays, for what the reviewer writes at the time.
+
+**Out of scope.** Turning the review's text into actions automatically, and attaching evidence to an
+action: evidence belongs to the measure the action names.
+
+**Tests.** `apps/api/tests/db/test_corrective_actions.py`, `apps/web/tests/unit/corrective-actions.test.tsx`.
+
 ## Out of scope
 
 - The web screens (next PR, same spec).

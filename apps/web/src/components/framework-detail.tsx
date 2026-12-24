@@ -58,7 +58,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
         </div> : register ? null : <p className="framework-notice">{t("unassessed")}</p>}
         {query.data.snapshot && !query.data.catalog_matches_snapshot ? <p className="framework-notice">{t("catalogChanged")}</p> : null}
         {register ? <>
-          <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} />
+          <SelfAssessmentPanel register={register} orgId={orgId} frameworkKey={frameworkKey} canEdit={canEdit} role={role} userId={userId} />
           <div className="insights-grid">
             <ProgressInsights orgId={orgId} frameworkKey={frameworkKey} register={register} />
             <OwnerInsights orgId={orgId} register={register} showPeople={isContributor(role)} />
@@ -151,12 +151,17 @@ function RequirementRow({ requirement: r, initiallyOpen, review, crosswalks = []
   const title = (english ? r.title_en ?? r.title_es : r.title_es) ?? t("historicalTitle");
   const spanishOnly = english && !r.title_en && Boolean(r.title_es); // official text, never translated
   const row = useRef<HTMLDetailsElement>(null);
-  useEffect(() => { // a link from Mi trabajo (#req-<code>) opens the measure and its group
-    if (window.location.hash !== `#req-${r.code}` || !row.current) return;
-    for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
-      if (node instanceof HTMLDetailsElement) node.open = true;
-    }
-    row.current.scrollIntoView({ block: "start" });
+  useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
+    const show = () => {
+      if (window.location.hash !== `#req-${r.code}` || !row.current) return;
+      for (let node: HTMLElement | null = row.current; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+      row.current.scrollIntoView({ block: "start" });
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
   }, [r.code]);
   const mayAssess = canAssess(review.role ?? (review.canReview ? "admin" : "member"), item?.assignment?.owner_user_id, review.userId ?? "");
   // Recorded results explain the scan; with the register leading they sit with the configurations.
