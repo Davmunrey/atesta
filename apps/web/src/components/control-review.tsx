@@ -6,6 +6,7 @@ import { EVIDENCE_PAGE_SIZE, useControlEvidence } from "@/lib/api/evidence-hooks
 import { useMembers, useRecordReview } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { useFormFocus } from "@atesta/ui/focus";
 import { Icon } from "@atesta/ui/icons";
 
 type Review = components["schemas"]["ReviewOut"];
@@ -22,10 +23,11 @@ export function ControlReview(props: { orgId: string; frameworkKey: string; cont
   const members = useMembers(props.orgId);
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const scope = useFormFocus<HTMLDivElement>(editing);
   const { review } = props;
   const author = members.data?.find((m) => m.user_id === review?.reviewed_by)?.email ?? t("someone");
   const day = (value: string) => format.dateTime(new Date(`${value.slice(0, 10)}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
-  return <div className="control-review">
+  return <div ref={scope} className="control-review">
     <h5>{t("title")}</h5>
     {review ? <>
       <p><span className="requirement-state" data-state={review.expired ? "manual" : review.status}>{review.expired ? t("expired") : t(`status.${review.status}`)}</span>{" "}
@@ -39,7 +41,7 @@ export function ControlReview(props: { orgId: string; frameworkKey: string; cont
       </> : <p className="text-muted">{t("citesNone")}</p>}
     </> : <p className="text-muted">{t("none")}</p>}
     {saved ? <p role="status" className="notice"><Icon name="done" />{t("saved")}</p> : null}
-    {props.canReview && !editing ? <button type="button" className="dashboard-button" onClick={() => { setEditing(true); setSaved(false); }}>{t(review ? "update" : "record")}</button> : null}
+    {props.canReview && !editing ? <button type="button" className="dashboard-button" data-opens-form onClick={() => { setEditing(true); setSaved(false); }}>{t(review ? "update" : "record")}</button> : null}
     {props.canReview && editing ? <ReviewForm {...props} onDone={(ok) => { setEditing(false); setSaved(ok); }} /> : null}
   </div>;
 }

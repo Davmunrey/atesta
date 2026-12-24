@@ -328,6 +328,7 @@
     "overview": "Overview",
     "membersHelp": "See who belongs to the team and what access they have.",
     "invitationsHelp": "Invite your team and review pending access.",
+    "notices": "Organization notices",
     "switcher": "Organization",
     "yourRole": "Your role: {role}",
     "sections": "Organization sections",
@@ -666,6 +667,10 @@
     "scopeHelp": "Choose the system category and the level of each security dimension. Atesta then proposes which measures apply.",
     "noAxes": "This framework defines no selection levels.",
     "saveScope": "Save scope",
+    "assessmentSaved": "{code}: assessment saved.",
+    "ownerSaved": "{code}: owner saved.",
+    "scopeSaved": "Scope saved.",
+    "reviewSaved": "Review saved.",
     "changeScope": "Change scope",
     "scopeRecorded": "Scope recorded on {date}.",
     "scopeMissingMember": "An administrator must define the scope.",
@@ -1266,6 +1271,7 @@
       "cancel": "Cancel"
     },
     "suppliers": {
+      "saved": "Supplier saved.",
       "title": "Suppliers",
       "intro": "Who you depend on, which contract or certificate covers it, and when it is due for review. Each review is kept as evidence.",
       "loading": "Loading…",

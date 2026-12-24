@@ -328,6 +328,7 @@
     "overview": "Resumen",
     "membersHelp": "Consulta quién forma parte del equipo y qué acceso tiene.",
     "invitationsHelp": "Invita a tu equipo y revisa los accesos pendientes.",
+    "notices": "Avisos de la organización",
     "switcher": "Organización",
     "yourRole": "Tu rol: {role}",
     "sections": "Secciones de la organización",
@@ -666,6 +667,10 @@
     "scopeHelp": "Elige la categoría del sistema y el nivel de cada dimensión de seguridad. Con eso Atesta propone qué medidas aplican.",
     "noAxes": "Este marco no define niveles de selección.",
     "saveScope": "Guardar alcance",
+    "assessmentSaved": "{code}: evaluación guardada.",
+    "ownerSaved": "{code}: responsable guardado.",
+    "scopeSaved": "Alcance guardado.",
+    "reviewSaved": "Revisión guardada.",
     "changeScope": "Cambiar alcance",
     "scopeRecorded": "Alcance registrado el {date}.",
     "scopeMissingMember": "Una persona administradora debe definir el alcance.",
@@ -1266,6 +1271,7 @@
       "cancel": "Cancelar"
     },
     "suppliers": {
+      "saved": "Proveedor guardado.",
       "title": "Proveedores",
       "intro": "De quién dependes, qué contrato o certificado lo cubre y cuándo toca revisarlo. Cada revisión queda como evidencia.",
       "loading": "Cargando…",
