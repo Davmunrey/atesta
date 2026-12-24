@@ -14,7 +14,9 @@ from atesta_api.modules.identity.bff import (
     REFRESH_COOKIE,
     SIGNED_OUT_COOKIE,
     SessionCrypto,
+    TokenSet,
 )
+from atesta_api.modules.identity.cognito import ProviderUnavailableError
 from fastapi.testclient import TestClient
 
 from .conftest import SESSION_KEY, WEB_ORIGIN, FakeOAuth, new_sub
@@ -115,6 +117,23 @@ def test_callback_rejects_a_mismatched_nonce(client: TestClient) -> None:
     params, _ = login(client)
     response = client.get(f"/auth/callback?code=code-badnonce&state={params['state']}")
     assert (response.status_code, response.json()["detail"]["code"]) == (400, "auth.bad_nonce")
+
+
+def test_callback_during_a_provider_outage_is_a_503(
+    client: TestClient, oauth: FakeOAuth, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """#594: the person saw a 500 after typing their code."""
+
+    def down(code: str, verifier: str) -> TokenSet:
+        raise ProviderUnavailableError
+
+    monkeypatch.setattr(oauth, "exchange_code", down)
+    params, _ = login(client)
+    response = client.get(f"/auth/callback?code=code-x&state={params['state']}")
+    assert (response.status_code, response.json()["detail"]["code"]) == (
+        503,
+        "auth.provider_unavailable",
+    )
 
 
 def test_callback_stores_tokens_only_in_encrypted_cookies(

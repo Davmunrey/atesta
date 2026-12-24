@@ -211,7 +211,8 @@ is the WITH CHECK, and INSERT ... RETURNING must pass the SELECT policy.
 
 JWKS URL is derived from region and pool. JWKS cached in process; refetched on unknown `kid`, at
 most once every 5 minutes. One fetch at a time, outside the verifier lock, so cached kids never
-wait on the network. A failed or malformed fetch is retried at most once every 30 s; until a fetch
+wait on the network. Until the first fetch of a process ends, tokens wait for it, for a few seconds
+at most (#594). A failed or malformed fetch is retried at most once every 30 s; until a fetch
 succeeds, an unknown `kid` gets 503 `auth.provider_unavailable` (retryable), never 401, and cached
 kids keep verifying. Token lifetimes: access and ID 30 min, refresh 12 h.
 
