@@ -55,6 +55,8 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
   const [dirty, setDirty] = useState(false);
   const list = useRef<HTMLOListElement>(null);
   const [focus, setFocus] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(saved ? null : 0); // one question is edited at a time
+  const [blank, setBlank] = useState<number | null>(null);
   const save = useSaveQuestionnaire(orgId, saved?.id ?? null);
   const noControl = questions.every((q) => q.kind === "open");
   const unsaved = useRef(false); // read at the moment of leaving: saving a new questionnaire navigates at once
@@ -64,9 +66,11 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
   useEffect(() => { // a question added or moved keeps the keyboard with it
-    if (focus !== null) list.current?.querySelector<HTMLElement>(`[data-question="${focus}"] textarea`)?.focus();
-  }, [focus, questions]);
-  const change = (update: () => void) => { update(); unsaved.current = true; setDirty(true); setFocus(null); if (!save.isIdle) save.reset(); };
+    if (focus === null) return;
+    const row = list.current?.querySelector(`[data-question="${focus}"]`);
+    (row?.querySelector<HTMLElement>("textarea") ?? row?.querySelector<HTMLElement>("button"))?.focus();
+  }, [focus, questions, open]);
+  const change = (update: () => void) => { update(); unsaved.current = true; setDirty(true); setFocus(null); setBlank(null); if (!save.isIdle) save.reset(); };
   const edit = (key: number, patch: Partial<Question>) => change(() => setQuestions((all) => all.map((q) => q.key === key ? { ...q, ...patch } : q)));
   function move(index: number, by: -1 | 1) {
     change(() => setQuestions((all) => {
@@ -78,11 +82,18 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
   function add() {
     const [draft] = keyed([{ ...EMPTY, topic: questions.at(-1)?.topic ?? "" }]);
     change(() => setQuestions((all) => [...all, draft!]));
+    setOpen(draft!.key);
     setFocus(draft!.key);
+  }
+  function remove(index: number) {
+    const rest = questions.filter((_, i) => i !== index);
+    change(() => setQuestions(rest));
+    setOpen(null);
+    setFocus(rest[Math.min(index, rest.length - 1)]!.key); // the keyboard goes to the question that takes its place
   }
   function start(locale: "es" | "en") {
     const s = starter[locale];
-    change(() => { setTitle(s.title); setIntro(s.intro); setQuestions(keyed(s.questions.map((q) => ({ ...EMPTY, ...q }) as Question))); });
+    change(() => { setTitle(s.title); setIntro(s.intro); setQuestions(keyed(s.questions.map((q) => ({ ...EMPTY, ...q }) as Question))); setOpen(null); });
   }
   function write(retired: boolean) {
     const body: QuestionnaireInput = { title, intro, retired,
@@ -91,6 +102,8 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const empty = questions.find((q) => q.text.trim() === "");
+    if (empty) { setOpen(empty.key); setFocus(empty.key); setBlank(empty.key); return; } // a closed question has no field for the browser to check
     if (!noControl) write(saved?.retired ?? false);
   }
   return <form onSubmit={submit} className="panel-grid" aria-label={t(saved ? "edit" : "new")}>
@@ -108,9 +121,15 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
     <Panel title={t("questionsCount", { count: questions.length })} description={t("questionsHelp")}>
       <ol ref={list} className="question-list">{questions.map((q, i) => {
         const f = `${id}-${q.key}`;
-        return <li key={q.key} data-question={q.key}><fieldset className="routine-form">
-          <legend>{t("question", { number: i + 1 })}</legend>
-          <span className="routine-form-wide"><label htmlFor={`${f}-text`}>{t("text")}</label><textarea id={`${f}-text`} rows={2} required maxLength={500} value={q.text} onChange={(e) => edit(q.key, { text: e.target.value })} /></span>
+        const shown = open === q.key;
+        return <li key={q.key} data-question={q.key}>
+          <button type="button" className="question-row" aria-expanded={shown} onClick={() => { setFocus(null); setOpen(shown ? null : q.key); }}>
+            <span className="tabular-nums"><span className="sr-only">{t("question", { number: i + 1 })}{" "}</span><span aria-hidden="true">{i + 1}.</span></span>{" "}
+            <span className="question-row-text">{q.text.trim() || t("noText")}</span>{" "}
+            <span className="tag">{q.kind === "open" ? t("openTag") : a(`weights.${q.weight ?? 1}`)}</span></button>
+          {shown ? <fieldset className="routine-form" aria-label={t("question", { number: i + 1 })}>
+          <span className="routine-form-wide"><label htmlFor={`${f}-text`}>{t("text")}</label><textarea id={`${f}-text`} rows={2} required maxLength={500} value={q.text} aria-describedby={blank === q.key ? `${f}-blank` : undefined} onChange={(e) => edit(q.key, { text: e.target.value })} />
+            {blank === q.key ? <span id={`${f}-blank`} role="alert" className="text-sm">{t("blank", { number: i + 1 })}</span> : null}</span>
           <span><label htmlFor={`${f}-kind`}>{t("kind")}</label><select id={`${f}-kind`} value={q.kind} onChange={(e) => edit(q.key, { kind: e.target.value as Question["kind"] })}>
             {(["control", "open"] as const).map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></span>
           {q.kind === "control" ? <span><label htmlFor={`${f}-weight`}>{t("weight")}</label><select id={`${f}-weight`} value={q.weight} onChange={(e) => edit(q.key, { weight: Number(e.target.value) as Question["weight"] })}>
@@ -120,9 +139,9 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
           <div className="form-actions">
             <button type="button" className="dashboard-button" disabled={i === 0} aria-label={t("upWhich", { number: i + 1 })} onClick={() => move(i, -1)}>{t("up")}</button>
             <button type="button" className="dashboard-button" disabled={i === questions.length - 1} aria-label={t("downWhich", { number: i + 1 })} onClick={() => move(i, 1)}>{t("down")}</button>
-            <button type="button" className="dashboard-button" disabled={questions.length === 1} aria-label={t("removeWhich", { number: i + 1 })} onClick={() => change(() => setQuestions((all) => all.filter((x) => x.key !== q.key)))}>{t("remove")}</button>
+            <button type="button" className="dashboard-button" disabled={questions.length === 1} aria-label={t("removeWhich", { number: i + 1 })} onClick={() => remove(i)}>{t("remove")}</button>
           </div>
-        </fieldset></li>;
+        </fieldset> : null}</li>;
       })}</ol>
       <div className="form-actions"><button type="button" className="dashboard-button" disabled={questions.length >= MAX_QUESTIONS} onClick={add}>{t("addQuestion")}</button></div>
     </Panel>

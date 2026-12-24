@@ -135,8 +135,18 @@ it("writes a questionnaire from the template, reorders it and saves it", async (
   const requests = stubApi({ [`POST ${base}/supplier-questionnaires`]: [201, { id: "q9" }] });
   show(<QuestionnaireView org={org("owner")} questionnaireId={null} />);
   fireEvent.click(screen.getByRole("button", { name: "Plantilla en español" }));
+  const rows = () => screen.getAllByRole("button", { name: /^Pregunta \d+/ });
+  expect(rows()).toHaveLength(16);
+  expect(screen.queryByLabelText("Texto de la pregunta")).toBeNull(); // one line each until one is opened
+  fireEvent.click(rows()[0]!);
+  fireEvent.click(rows()[1]!);
+  expect(screen.getAllByLabelText("Texto de la pregunta")).toHaveLength(1); // only the one being edited
+  expect(rows().map((r) => r.getAttribute("aria-expanded")).slice(0, 3)).toEqual(["false", "true", "false"]);
+  fireEvent.click(rows()[0]!);
   fireEvent.click(screen.getByRole("button", { name: "Bajar la pregunta 1" }));
+  fireEvent.click(rows()[2]!);
   fireEvent.click(screen.getByRole("button", { name: "Quitar la pregunta 3" }));
+  expect(document.activeElement).toBe(rows()[2]);
   fireEvent.click(screen.getByRole("button", { name: "Guardar cuestionario" }));
   await waitFor(() => expect(go).toHaveBeenCalledWith("/app/supplier-questionnaire?org=primary&id=q9"));
   const body = await requests[0]!.json();
@@ -150,6 +160,19 @@ it("keeps both languages of the template equal in structure", () => {
   expect(shape("en")).toEqual(shape("es"));
   expect(starter.es.questions).toHaveLength(16); // the number the interface states
   expect(JSON.stringify(starter.es)).not.toMatch(/vuestr|\p{L}(áis|éis|ís)\b/u); // "tú", as everywhere (DESIGN.md, Voice)
+});
+
+it("opens the question with no text instead of saving", () => {
+  const requests = stubApi({});
+  show(<QuestionnaireView org={org("owner")} questionnaireId={null} />);
+  fireEvent.click(screen.getByRole("button", { name: "Plantilla en español" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Pregunta 2/ }));
+  fireEvent.change(screen.getByLabelText("Texto de la pregunta"), { target: { value: " " } });
+  fireEvent.click(screen.getByRole("button", { name: /^Pregunta 2.*Sin texto/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar cuestionario" }));
+  expect(document.activeElement).toBe(screen.getByLabelText("Texto de la pregunta"));
+  expect(screen.getByRole("alert").textContent).toBe("La pregunta 2 no tiene texto.");
+  expect(requests).toHaveLength(0);
 });
 
 it("needs a question that can be scored", async () => {
@@ -177,7 +200,15 @@ it("lets a supplier answer without an account, keeps the draft in the tab and er
   expect((await screen.findByLabelText("Explica qué falta de la pregunta 1") as HTMLTextAreaElement).value).toBe("Falta el acceso remoto");
   fireEvent.click(within(screen.getByRole("group", { name: "2. ¿Copias de seguridad?" })).getByLabelText("Sí"));
   fireEvent.change(screen.getByLabelText("3. ¿Dónde están los datos?"), { target: { value: "Madrid" } });
-  expect(screen.getByText(/^3 respondidas de 3\./)).toBeTruthy();
+  expect(screen.getByText("3 respondidas de 3")).toBeTruthy();
+  const extra = screen.getByText("Añadir un comentario o un documento").closest("details")!; // folded: it is optional
+  expect(extra.open).toBe(false);
+  expect(within(extra).getByLabelText("Comentario (opcional) de la pregunta 2")).toBeTruthy();
+  fireEvent.change(within(extra).getByLabelText("Enlace (https)"), { target: { value: "http://sin-cifrar.example" } });
+  fireEvent.invalid(within(extra).getByLabelText("Enlace (https)"));
+  expect(extra.open).toBe(true); // the browser can only point at a field that shows
+  fireEvent.change(within(extra).getByLabelText("Enlace (https)"), { target: { value: "" } });
+  expect(extra.open).toBe(true);
   fireEvent.change(screen.getByLabelText("Nombre y apellidos"), { target: { value: "Luis Gil" } });
   fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "luis@nube.example" } });
   fireEvent.click(screen.getByRole("button", { name: "Enviar respuestas" }));

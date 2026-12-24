@@ -2650,7 +2650,10 @@
     "save": "Save questionnaire",
     "saved": "Saved.",
     "retire": "Retire",
-    "restore": "Restore"
+    "restore": "Restore",
+    "noText": "No text",
+    "blank": "Question {number} has no text.",
+    "openTag": "Free text"
   },
   "supplierLink": {
     "unavailable": "Questionnaire not available",
@@ -2669,10 +2672,11 @@
     "who": "Who is answering",
     "name": "Full name",
     "email": "Email",
-    "progress": "{count, plural, one {# answered} other {# answered}} of {questions}.",
+    "progress": "{count, plural, one {# answered} other {# answered}} of {questions}",
     "once": "It can be sent only once: check your answers first.",
     "send": "Send answers",
     "sentTitle": "Answers sent",
-    "sent": "Thank you. {organization} now has your answers. You can close this page."
+    "sent": "Thank you. {organization} now has your answers. You can close this page.",
+    "addExtra": "Add a comment or a document"
   }
 }

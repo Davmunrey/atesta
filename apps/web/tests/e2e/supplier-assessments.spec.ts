@@ -30,10 +30,14 @@ test("a supplier answers a questionnaire without an account, and a person evalua
   await page.getByRole("link", { name: "Nuevo cuestionario" }).click();
   await page.getByRole("button", { name: "Plantilla en español" }).click();
   await expect(page.getByRole("heading", { name: "16 preguntas" })).toBeVisible();
-  for (let left = 16; left > 7; left--) await page.getByRole("button", { name: `Quitar la pregunta ${left}`, exact: true }).click();
-  for (const n of [6, 4, 2, 1]) await page.getByRole("button", { name: `Quitar la pregunta ${n}`, exact: true }).click();
+  for (const n of [16, 15, 14, 13, 12, 11, 10, 9, 8, 6, 4, 2, 1]) {
+    await page.getByRole("button", { name: new RegExp(`^Pregunta ${n} `) }).click();
+    await page.getByRole("button", { name: `Quitar la pregunta ${n}`, exact: true }).click();
+  }
   await expect(page.getByRole("heading", { name: "3 preguntas" })).toBeVisible();
   await expectSound(page, "questionnaire editor");
+  await page.getByRole("button", { name: /^Pregunta 1 / }).click();
+  await expectSound(page, "questionnaire editor, one question open");
   await page.getByRole("button", { name: "Guardar cuestionario" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Seguridad del servicio");
 
@@ -57,15 +61,18 @@ test("a supplier answers a questionnaire without an account, and a person evalua
   expect(new URL(guest.url()).hash).toBe("");
   await expect(guest.getByText(/^Organización que pregunta te pide/)).toBeVisible();
   await expectSound(guest, "supplier page");
+  await expect(guest.getByRole("link", { name: "Solicitar acceso" })).toHaveCount(0);
   await guest.getByRole("group", { name: /segundo factor/ }).getByLabel("No", { exact: true }).check();
   await guest.getByRole("group", { name: /cifrados/ }).getByLabel("En parte").check();
+  await guest.getByLabel("Nombre y apellidos").scrollIntoViewIfNeeded();
+  await expect(guest.getByText("2 respondidas de 3")).toBeInViewport(); // the count stays while scrolling
   await guest.getByRole("button", { name: "Enviar respuestas" }).click(); // an explanation is missing: the browser stops it
   await expect(guest.getByLabel(/^Explica qué falta/)).toBeFocused();
   await guest.getByLabel(/^Explica qué falta/).fill("<b>Solo</b> en tránsito");
   await guest.reload();
   await expect(guest.getByLabel(/^Explica qué falta/)).toHaveValue("<b>Solo</b> en tránsito");
   await guest.getByRole("textbox", { name: /países/ }).fill("España");
-  await guest.getByText("Añadir un enlace a un documento").first().click();
+  await guest.getByText("Añadir un comentario o un documento").first().click();
   await guest.getByLabel("Enlace (https)").first().fill("https://nube.example.test/plan.pdf");
   await guest.getByLabel("Nombre y apellidos").fill("Luis Gil");
   await guest.getByLabel("Correo electrónico").fill("luis@nube.example.test");

@@ -26,6 +26,8 @@ spreadsheet sent by email, and nobody can say later why a supplier was called "h
 - [x] At least one question is a control question.
 - [x] **Starter:** the form offers a starter questionnaire written by Atesta, in Spanish and
   English. It names no framework and quotes no official text. It is a draft to edit.
+- [x] **Short editor:** one line per question (number, text, weight), and only the one being edited
+      is open. Saving with an empty question opens it and says so.
 - [x] **History:** each change is a new version. An assessment keeps the version it was sent with.
 - [x] **Retire (admins):** a retired questionnaire sends no new assessments, and can be restored.
 
@@ -56,6 +58,8 @@ spreadsheet sent by email, and nobody can say later why a supplier was called "h
   unknown token costs one indexed read and writes nothing. A valid link writes once.
 - [x] A body over 512 KB is refused before it is read (413), and one without a declared length too
   (411).
+- [x] **Only the task:** the page has the logo, the language and the legal links, with no menu and
+      nothing to buy. The count of answered questions stays in view, and what is optional is folded.
 - [x] What was typed survives a reload of the same tab, and is erased once sent.
 - [x] **No files.** The evidence store keeps every object for 365 days and Atesta cannot delete
   one, so an open door would let a stranger fill it. A member uploads a received document as

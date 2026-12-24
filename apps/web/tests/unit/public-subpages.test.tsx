@@ -6,7 +6,8 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import InvitePage from "@/app/(public)/invite/page";
-import SupplierQuestionnairePage from "@/app/(public)/supplier-questionnaire/page";
+import SupplierQuestionnairePage from "@/app/(guest)/supplier-questionnaire/page";
+import GuestLayout from "@/app/(guest)/layout";
 import TrainingPage from "@/app/(public)/training/page";
 import UnsubscribePage from "@/app/(public)/unsubscribe/page";
 import { McpGuide } from "@/components/mcp-guide";
@@ -62,4 +63,11 @@ it("draws the page index as a compact list, never as underlined utility links", 
     const nav = source.slice(source.indexOf("policy-index"), source.indexOf("</nav>", source.indexOf("policy-index")));
     expect(nav, file).not.toMatch(/className="underline"/);
   }
+});
+
+it("gives a supplier the logo, the language and the legal links, and nothing to buy", () => {
+  renderWithProviders(<GuestLayout><p>Preguntas</p></GuestLayout>);
+  expect(screen.queryByText("Solicitar acceso")).toBeNull();
+  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/aviso-legal", "/privacidad", "/cookies"]);
+  expect(screen.getByRole("button", { name: /EN|English/ })).toBeTruthy();
 });

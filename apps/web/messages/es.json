@@ -2650,7 +2650,10 @@
     "save": "Guardar cuestionario",
     "saved": "Guardado.",
     "retire": "Retirar",
-    "restore": "Recuperar"
+    "restore": "Recuperar",
+    "noText": "Sin texto",
+    "blank": "La pregunta {number} no tiene texto.",
+    "openTag": "Texto libre"
   },
   "supplierLink": {
     "unavailable": "Cuestionario no disponible",
@@ -2669,10 +2672,11 @@
     "who": "Quién responde",
     "name": "Nombre y apellidos",
     "email": "Correo electrónico",
-    "progress": "{count, plural, one {# respondida} other {# respondidas}} de {questions}.",
+    "progress": "{count, plural, one {# respondida} other {# respondidas}} de {questions}",
     "once": "Solo se puede enviar una vez: revisa las respuestas antes.",
     "send": "Enviar respuestas",
     "sentTitle": "Respuestas enviadas",
-    "sent": "Gracias. {organization} ya tiene tus respuestas. Puedes cerrar esta página."
+    "sent": "Gracias. {organization} ya tiene tus respuestas. Puedes cerrar esta página.",
+    "addExtra": "Añadir un comentario o un documento"
   }
 }

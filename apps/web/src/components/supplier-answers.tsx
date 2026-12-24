@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormatter, useMessages, useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { ANSWERS, type AnswerValue, type PublicAssessment, useAssessmentLink, useSubmitAnswers } from "@/lib/api/supplier-assessments";
 import { ASSESSMENT_KEY, DRAFT_KEY } from "@/lib/supplier-link";
 import { ApiError, messageKey } from "@atesta/ui/api-error";
@@ -67,6 +67,13 @@ export function SupplierAnswers() {
   return <AnswerForm token={token} assessment={link.data} onSent={() => { tab.write(DRAFT_KEY, null); setSent(true); }} />;
 }
 
+/** What is optional, folded so that a long questionnaire stays short. It starts open when it holds
+ * something, and opens when a field inside is refused: a browser cannot point at a hidden field. */
+function Extra({ label, filled, children }: { label: ReactNode; filled: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(filled);
+  return <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} onInvalidCapture={(e) => { e.currentTarget.open = true; }}><summary>{label}</summary>{children}</details>;
+}
+
 function AnswerForm({ token, assessment: a, onSent }: { token: string; assessment: PublicAssessment; onSent: () => void }) {
   const t = useTranslations("supplierLink");
   const v = useTranslations("assessments.values");
@@ -88,31 +95,33 @@ function AnswerForm({ token, assessment: a, onSent }: { token: string; assessmen
     {a.intro ? <p className="action-text">{a.intro}</p> : null}
     <p className="text-sm text-muted">{t("privacy", { organization: a.organization_name })}</p>
     <form onSubmit={submit} aria-label={t("form")}>
+      <p className="answer-progress"><span>{t("progress", { count: answered, questions: a.questions.length })}</span><progress value={answered} max={a.questions.length} aria-hidden="true" /></p>
       <ol className="supplier-questions">{a.questions.map((q, i) => {
         const x = draft.answers[i]!;
         const f = `${id}-${i}`;
         const explain = q.kind === "open" || x.value === "partial" || x.value === "not_applicable";
         const text = <><span className="tabular-nums">{i + 1}.</span> {q.text}</>;
+        const which = <span className="sr-only">{t("ofQuestion", { number: i + 1 })}</span>;
+        const comment = <textarea id={`${f}-comment`} rows={q.kind === "open" ? 4 : 2} maxLength={2000} required={explain} value={x.comment} onChange={(e) => answer(i, { comment: e.target.value })}
+          aria-describedby={q.kind === "open" && q.help ? `${f}-help` : undefined} />;
         return <li key={i}>
           {q.topic && q.topic !== a.questions[i - 1]?.topic ? <h2>{q.topic}</h2> : null}
           {q.kind === "control" ? <fieldset aria-describedby={q.help ? `${f}-help` : undefined}><legend>{text}</legend>
             {q.help ? <p id={`${f}-help`} className="text-sm text-muted">{q.help}</p> : null}
             <div className="answer-options">{ANSWERS.map((value) => <label key={value}><input type="radio" name={f} value={value} required checked={x.value === value} onChange={() => answer(i, { value })} />{v(value)}</label>)}</div>
           </fieldset> : <><label htmlFor={`${f}-comment`} className="supplier-question">{text}</label>{q.help ? <p id={`${f}-help`} className="text-sm text-muted">{q.help}</p> : null}</>}
-          {q.kind === "control" ? <label htmlFor={`${f}-comment`}>{t(x.value === "partial" ? "explainPartial" : x.value === "not_applicable" ? "explainNotApplicable" : "comment")}{" "}<span className="sr-only">{t("ofQuestion", { number: i + 1 })}</span></label> : null}
-          <textarea id={`${f}-comment`} rows={q.kind === "open" ? 4 : 2} maxLength={2000} required={explain} value={x.comment} onChange={(e) => answer(i, { comment: e.target.value })}
-            aria-describedby={q.kind === "open" && q.help ? `${f}-help` : undefined} />
-          {/* Folded, so that a long questionnaire stays short; open when it holds a link, so an invalid one can be seen. */}
-          <details open={x.document_url !== "" || undefined}><summary>{t("addDocument")}{" "}<span className="sr-only">{t("ofQuestion", { number: i + 1 })}</span></summary>
+          {explain ? <>{q.kind === "control" ? <label htmlFor={`${f}-comment`}>{t(x.value === "partial" ? "explainPartial" : "explainNotApplicable")}{" "}{which}</label> : null}{comment}</> : null}
+          <Extra key={String(explain)} filled={x.document_url !== "" || (!explain && x.comment !== "")} label={<>{t(explain ? "addDocument" : "addExtra")}{" "}{which}</>}>
+            {explain ? null : <><label htmlFor={`${f}-comment`}>{t("comment")}{" "}{which}</label>{comment}</>}
             <label htmlFor={`${f}-url`}>{t("document")}</label>
             <input id={`${f}-url`} type="url" pattern="https://.+" maxLength={2000} value={x.document_url} onChange={(e) => answer(i, { document_url: e.target.value })} />
-          </details>
+          </Extra>
         </li>;
       })}</ol>
       <h2>{t("who")}</h2>
       <label htmlFor={`${id}-name`}>{t("name")}</label><input id={`${id}-name`} required maxLength={200} autoComplete="name" value={draft.full_name} onChange={(e) => change({ ...draft, full_name: e.target.value })} />
       <label htmlFor={`${id}-email`}>{t("email")}</label><input id={`${id}-email`} type="email" required maxLength={320} autoComplete="email" value={draft.email} onChange={(e) => change({ ...draft, email: e.target.value })} />
-      <p className="text-sm text-muted">{t("progress", { count: answered, questions: a.questions.length })} {t("once")}</p>
+      <p className="text-sm text-muted">{t("once")}</p>
       <div className="form-actions"><button type="submit" className="button-primary" disabled={submitAnswers.isPending}>{t("send")}</button></div>
       {submitAnswers.isError ? <ErrorMessage error={submitAnswers.error} /> : null}
     </form>
