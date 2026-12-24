@@ -13,6 +13,7 @@ catalog/
     pack.yaml               Framework metadata and version
     requirements.yaml       Requirements copied from the official text
     mappings.yaml           Requirement -> control mappings
+    review_notes.yaml       Atesta's case for each unsigned mapping, for the qualified reviewer
     coverage.yaml           Every unit of the source: covered by requirements or excluded with a reason
     crosswalks/<pack>.yaml  Optional: how a published guide relates this pack to another one
     SOURCES.md              Provenance: captures, hashes, normalization and limits
@@ -29,6 +30,13 @@ Pack order: ENS (wedge) -> NIS2 -> ISO 27001 -> RGPD art. 32 -> DORA -> SOC 2 an
 - Every `prowler_checks` id must exist in the pinned Prowler version (validated in CI).
 - `manual: true` controls are organizational: evidence comes from documents, not scans.
 - A new pack ships only with 3+ customers/deals asking and >= 60% mapping to existing controls.
+
+## Qualified review
+
+`uv run python -m apps.api.devtools.review_pack build ens_rd311_2022 --out review.xlsx` writes the
+reviewer's workbook, and `read ens_rd311_2022 review.xlsx` checks the one they return
+(`docs/specs/expert-review-pack.md`). A new unsigned mapping in a pack with `review_notes.yaml`
+needs its note there. Only `--write`, run on a workbook the reviewer signed, fills `reviewed_by`.
 
 ## Preparation content
 
