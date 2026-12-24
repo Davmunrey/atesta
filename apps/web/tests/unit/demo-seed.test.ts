@@ -36,7 +36,7 @@ it("sends supplier bodies the contract accepts", () => {
     if (a.answers) {
       expect(a.answers.map((x) => x.question)).toEqual(starter.es.questions.map((_, i) => i + 1)); // one answer per question of the template it sends
       conforms({ token: "", ...a.respondent, answers: a.answers }, "SubmitIn");
-      conforms({ ...a.evaluation, reviewed_on: "2026-01-01" }, "EvaluationIn");
+      conforms({ ...a.evaluation, reviewed_on: "2026-01-01" }, "SupplierEvaluationIn");
     }
     if (s.review) conforms({ ...s.review, reviewed_on: "2026-01-01" }, "SupplierReviewIn");
   }

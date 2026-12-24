@@ -118,7 +118,7 @@ class SupplierAssessmentIn(LinkDateIn):
     questionnaire_id: uuid.UUID
 
 
-class CorrectionIn(BaseModel):
+class SupplierCorrectionIn(BaseModel):
     question: int = Field(ge=1, le=100)
     value: AnswerValue
     reason: str
@@ -134,12 +134,12 @@ class CorrectedValue(BaseModel):
     value: AnswerValue
 
 
-class RiskPreviewIn(BaseModel):
+class SupplierRiskPreviewIn(BaseModel):
     corrections: list[CorrectedValue] = Field(default_factory=list, max_length=100)
 
 
-class EvaluationIn(SupplierReviewIn):
-    corrections: list[CorrectionIn] = Field(default_factory=list, max_length=100)
+class SupplierEvaluationIn(SupplierReviewIn):
+    corrections: list[SupplierCorrectionIn] = Field(default_factory=list, max_length=100)
 
 
 class RiskContribution(BaseModel):
@@ -147,7 +147,7 @@ class RiskContribution(BaseModel):
     percent: float
 
 
-class RiskOut(BaseModel):
+class SupplierRiskOut(BaseModel):
     """Both factors and everything behind them (method 1, supplier-assessment spec)."""
 
     criticality: Criticality
@@ -161,9 +161,9 @@ class RiskOut(BaseModel):
     contributions: list[RiskContribution]  # largest first
 
 
-class EvaluationOut(RiskOut):
+class SupplierEvaluationOut(SupplierRiskOut):
     id: uuid.UUID
-    corrections: list[CorrectionIn]
+    corrections: list[SupplierCorrectionIn]
     outdated: bool
     recorded_at: datetime
 
@@ -199,7 +199,7 @@ class SupplierAssessmentOut(AssessmentSummary):
     intro: str
     questions: list[Question]
     response: SupplierResponseOut | None
-    evaluation: EvaluationOut | None
+    evaluation: SupplierEvaluationOut | None
     followups: list[FollowupOut]
 
 
@@ -257,15 +257,15 @@ def _out(session: Session, org: uuid.UUID, state: AssessmentState) -> SupplierAs
         response=SupplierResponseOut.model_validate(response, from_attributes=True)
         if response
         else None,
-        evaluation=EvaluationOut(
+        evaluation=SupplierEvaluationOut(
             **{
                 k: getattr(found, k)
-                for k in RiskOut.model_fields
+                for k in SupplierRiskOut.model_fields
                 if k not in ("contributions", "outdated")
             },
             contributions=[RiskContribution(**c) for c in found.contributions],
             id=found.id,
-            corrections=[CorrectionIn(**c) for c in found.corrections],
+            corrections=[SupplierCorrectionIn(**c) for c in found.corrections],
             outdated=found.exposure != row.exposure,
             recorded_at=found.recorded_at,
         )
@@ -403,7 +403,7 @@ def cancel_assessment(
 
 
 def _risk(
-    row: _Row, state: AssessmentState, corrections: Iterable[CorrectionIn | CorrectedValue]
+    row: _Row, state: AssessmentState, corrections: Iterable[SupplierCorrectionIn | CorrectedValue]
 ) -> SupplierRisk:
     """The declared answers, with the values a person accepts instead."""
     if state.response is None:
@@ -444,21 +444,21 @@ def _risk_fields(row: _Row, risk: SupplierRisk) -> dict[str, Any]:
 @router.post("/supplier-assessments/{assessment_id}/risk")
 def preview_risk(
     assessment_id: uuid.UUID,
-    body: RiskPreviewIn,
+    body: SupplierRiskPreviewIn,
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-) -> RiskOut:
+) -> SupplierRiskOut:
     """The risk with these corrections, before anyone decides. Nothing is recorded."""
     org = member.organization_id
     state = _state(session, org, assessment_id)
     row = _row(session, org, state.assessment.supplier_id)
-    return RiskOut(**_risk_fields(row, _risk(row, state, body.corrections)))
+    return SupplierRiskOut(**_risk_fields(row, _risk(row, state, body.corrections)))
 
 
 @router.post("/supplier-assessments/{assessment_id}/evaluations", status_code=201)
 def evaluate_assessment(
     assessment_id: uuid.UUID,
-    body: EvaluationIn,
+    body: SupplierEvaluationIn,
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> SupplierAssessmentOut:

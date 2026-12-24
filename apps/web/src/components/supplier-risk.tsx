@@ -19,7 +19,7 @@ export function RiskExplanation({ risk, questions }: { risk: SupplierRisk; quest
   const s = useTranslations("routines.suppliers");
   const locale = useLocale();
   return <div className="risk-explanation">
-    <p className="risk-result"><RiskBadge level={risk.level} /><span>{t("product", { exposure: risk.exposure, gap: risk.gap_level, score: risk.score })}</span></p>
+    <p className="supplier-risk-result"><RiskBadge level={risk.level} /><span>{t("product", { exposure: risk.exposure, gap: risk.gap_level, score: risk.score })}</span></p>
     <dl className="risk-factors">
       <div><dt>{t("exposure")}</dt><dd><strong className="tabular-nums">{t("ofFour", { value: risk.exposure })}</strong>
         <span>{t(risk.personal_data ? "exposureWithData" : "exposureNoData", { criticality: s(`criticalities.${risk.criticality}`), points: risk.exposure - Number(risk.personal_data) })}</span></dd></div>

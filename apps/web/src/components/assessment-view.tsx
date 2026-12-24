@@ -167,7 +167,7 @@ function Evaluate({ assessment: a, orgId, formId, corrections, risk, onRecorded,
     evaluate.mutateAsync({ ...reviewOf(e.currentTarget, outcome), corrections }).then(onRecorded, () => undefined);
   }
   return <Panel title={t("evaluate")} description={t("evaluateHelp")}>
-    <div role="status">{risk?.level ? <p className="risk-result"><RiskBadge level={risk.level} /><span>{t("riskWith", { count: corrections.length })}</span></p> : null}</div>
+    <div role="status">{risk?.level ? <p className="supplier-risk-result"><RiskBadge level={risk.level} /><span>{t("riskWith", { count: corrections.length })}</span></p> : null}</div>
     <form id={formId} onSubmit={submit} className="routine-form" aria-label={t("evaluate")}>
       <ReviewFields outcome={outcome} onOutcome={setOutcome} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={evaluate.isPending || risk === null}>{t("recordEvaluation")}</button>

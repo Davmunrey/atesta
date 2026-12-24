@@ -2258,30 +2258,6 @@
         "title": "CorrectedValue",
         "type": "object"
       },
-      "CorrectionIn": {
-        "properties": {
-          "question": {
-            "maximum": 100.0,
-            "minimum": 1.0,
-            "title": "Question",
-            "type": "integer"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "value": {
-            "$ref": "#/components/schemas/AnswerValue"
-          }
-        },
-        "required": [
-          "question",
-          "value",
-          "reason"
-        ],
-        "title": "CorrectionIn",
-        "type": "object"
-      },
       "CorrectiveActionOut": {
         "properties": {
           "created_at": {
@@ -3463,124 +3439,6 @@
           "decided_at"
         ],
         "title": "EntryOut",
-        "type": "object"
-      },
-      "EvaluationIn": {
-        "properties": {
-          "corrections": {
-            "items": {
-              "$ref": "#/components/schemas/CorrectionIn"
-            },
-            "maxItems": 100,
-            "title": "Corrections",
-            "type": "array"
-          },
-          "impact": {
-            "maxLength": 2000,
-            "minLength": 1,
-            "title": "Impact",
-            "type": "string"
-          },
-          "measures": {
-            "default": "",
-            "maxLength": 2000,
-            "title": "Measures",
-            "type": "string"
-          },
-          "outcome": {
-            "$ref": "#/components/schemas/Outcome"
-          },
-          "reviewed_on": {
-            "format": "date",
-            "title": "Reviewed On",
-            "type": "string"
-          }
-        },
-        "required": [
-          "reviewed_on",
-          "outcome",
-          "impact"
-        ],
-        "title": "EvaluationIn",
-        "type": "object"
-      },
-      "EvaluationOut": {
-        "properties": {
-          "contributions": {
-            "items": {
-              "$ref": "#/components/schemas/RiskContribution"
-            },
-            "title": "Contributions",
-            "type": "array"
-          },
-          "corrections": {
-            "items": {
-              "$ref": "#/components/schemas/CorrectionIn"
-            },
-            "title": "Corrections",
-            "type": "array"
-          },
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
-          },
-          "exposure": {
-            "title": "Exposure",
-            "type": "integer"
-          },
-          "gap_level": {
-            "title": "Gap Level",
-            "type": "integer"
-          },
-          "gap_percent": {
-            "title": "Gap Percent",
-            "type": "number"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "level": {
-            "$ref": "#/components/schemas/RiskLevel"
-          },
-          "outdated": {
-            "title": "Outdated",
-            "type": "boolean"
-          },
-          "personal_data": {
-            "title": "Personal Data",
-            "type": "boolean"
-          },
-          "raised_by_essential": {
-            "title": "Raised By Essential",
-            "type": "boolean"
-          },
-          "recorded_at": {
-            "format": "date-time",
-            "title": "Recorded At",
-            "type": "string"
-          },
-          "score": {
-            "title": "Score",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "criticality",
-          "personal_data",
-          "exposure",
-          "gap_percent",
-          "gap_level",
-          "raised_by_essential",
-          "score",
-          "level",
-          "contributions",
-          "id",
-          "corrections",
-          "outdated",
-          "recorded_at"
-        ],
-        "title": "EvaluationOut",
         "type": "object"
       },
       "EvidenceItem": {
@@ -8534,75 +8392,6 @@
         ],
         "type": "string"
       },
-      "RiskOut": {
-        "description": "Both factors and everything behind them (method 1, supplier-assessment spec).",
-        "properties": {
-          "contributions": {
-            "items": {
-              "$ref": "#/components/schemas/RiskContribution"
-            },
-            "title": "Contributions",
-            "type": "array"
-          },
-          "criticality": {
-            "$ref": "#/components/schemas/Criticality"
-          },
-          "exposure": {
-            "title": "Exposure",
-            "type": "integer"
-          },
-          "gap_level": {
-            "title": "Gap Level",
-            "type": "integer"
-          },
-          "gap_percent": {
-            "title": "Gap Percent",
-            "type": "number"
-          },
-          "level": {
-            "$ref": "#/components/schemas/RiskLevel"
-          },
-          "personal_data": {
-            "title": "Personal Data",
-            "type": "boolean"
-          },
-          "raised_by_essential": {
-            "title": "Raised By Essential",
-            "type": "boolean"
-          },
-          "score": {
-            "title": "Score",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "criticality",
-          "personal_data",
-          "exposure",
-          "gap_percent",
-          "gap_level",
-          "raised_by_essential",
-          "score",
-          "level",
-          "contributions"
-        ],
-        "title": "RiskOut",
-        "type": "object"
-      },
-      "RiskPreviewIn": {
-        "properties": {
-          "corrections": {
-            "items": {
-              "$ref": "#/components/schemas/CorrectedValue"
-            },
-            "maxItems": 100,
-            "title": "Corrections",
-            "type": "array"
-          }
-        },
-        "title": "RiskPreviewIn",
-        "type": "object"
-      },
       "Role": {
         "enum": [
           "owner",
@@ -9527,7 +9316,7 @@
           "evaluation": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/EvaluationOut"
+                "$ref": "#/components/schemas/SupplierEvaluationOut"
               },
               {
                 "type": "null"
@@ -9628,6 +9417,30 @@
           "followups"
         ],
         "title": "SupplierAssessmentOut",
+        "type": "object"
+      },
+      "SupplierCorrectionIn": {
+        "properties": {
+          "question": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Question",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/components/schemas/AnswerValue"
+          }
+        },
+        "required": [
+          "question",
+          "value",
+          "reason"
+        ],
+        "title": "SupplierCorrectionIn",
         "type": "object"
       },
       "SupplierDocumentIn": {
@@ -9802,6 +9615,124 @@
           "withdrawn_at"
         ],
         "title": "SupplierDocumentOut",
+        "type": "object"
+      },
+      "SupplierEvaluationIn": {
+        "properties": {
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierCorrectionIn"
+            },
+            "maxItems": 100,
+            "title": "Corrections",
+            "type": "array"
+          },
+          "impact": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Impact",
+            "type": "string"
+          },
+          "measures": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Measures",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewed_on",
+          "outcome",
+          "impact"
+        ],
+        "title": "SupplierEvaluationIn",
+        "type": "object"
+      },
+      "SupplierEvaluationOut": {
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/RiskContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierCorrectionIn"
+            },
+            "title": "Corrections",
+            "type": "array"
+          },
+          "criticality": {
+            "$ref": "#/components/schemas/Criticality"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "integer"
+          },
+          "gap_level": {
+            "title": "Gap Level",
+            "type": "integer"
+          },
+          "gap_percent": {
+            "title": "Gap Percent",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "outdated": {
+            "title": "Outdated",
+            "type": "boolean"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "raised_by_essential": {
+            "title": "Raised By Essential",
+            "type": "boolean"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criticality",
+          "personal_data",
+          "exposure",
+          "gap_percent",
+          "gap_level",
+          "raised_by_essential",
+          "score",
+          "level",
+          "contributions",
+          "id",
+          "corrections",
+          "outdated",
+          "recorded_at"
+        ],
+        "title": "SupplierEvaluationOut",
         "type": "object"
       },
       "SupplierIn": {
@@ -10141,6 +10072,75 @@
           "recorded_at"
         ],
         "title": "SupplierReviewOut",
+        "type": "object"
+      },
+      "SupplierRiskOut": {
+        "description": "Both factors and everything behind them (method 1, supplier-assessment spec).",
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/RiskContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "criticality": {
+            "$ref": "#/components/schemas/Criticality"
+          },
+          "exposure": {
+            "title": "Exposure",
+            "type": "integer"
+          },
+          "gap_level": {
+            "title": "Gap Level",
+            "type": "integer"
+          },
+          "gap_percent": {
+            "title": "Gap Percent",
+            "type": "number"
+          },
+          "level": {
+            "$ref": "#/components/schemas/RiskLevel"
+          },
+          "personal_data": {
+            "title": "Personal Data",
+            "type": "boolean"
+          },
+          "raised_by_essential": {
+            "title": "Raised By Essential",
+            "type": "boolean"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "criticality",
+          "personal_data",
+          "exposure",
+          "gap_percent",
+          "gap_level",
+          "raised_by_essential",
+          "score",
+          "level",
+          "contributions"
+        ],
+        "title": "SupplierRiskOut",
+        "type": "object"
+      },
+      "SupplierRiskPreviewIn": {
+        "properties": {
+          "corrections": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectedValue"
+            },
+            "maxItems": 100,
+            "title": "Corrections",
+            "type": "array"
+          }
+        },
+        "title": "SupplierRiskPreviewIn",
         "type": "object"
       },
       "SupplierSummary": {
@@ -16670,7 +16670,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/EvaluationIn"
+                "$ref": "#/components/schemas/SupplierEvaluationIn"
               }
             }
           },
@@ -16808,7 +16808,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RiskPreviewIn"
+                "$ref": "#/components/schemas/SupplierRiskPreviewIn"
               }
             }
           },
@@ -16819,7 +16819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RiskOut"
+                  "$ref": "#/components/schemas/SupplierRiskOut"
                 }
               }
             },

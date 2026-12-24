@@ -2887,14 +2887,6 @@ export interface components {
             question: number;
             value: components["schemas"]["AnswerValue"];
         };
-        /** CorrectionIn */
-        CorrectionIn: {
-            /** Question */
-            question: number;
-            /** Reason */
-            reason: string;
-            value: components["schemas"]["AnswerValue"];
-        };
         /** CorrectiveActionOut */
         CorrectiveActionOut: {
             /**
@@ -3300,57 +3292,6 @@ export interface components {
             id: string;
             /** Note */
             note: string;
-        };
-        /** EvaluationIn */
-        EvaluationIn: {
-            /** Corrections */
-            corrections?: components["schemas"]["CorrectionIn"][];
-            /** Impact */
-            impact: string;
-            /**
-             * Measures
-             * @default
-             */
-            measures: string;
-            outcome: components["schemas"]["Outcome"];
-            /**
-             * Reviewed On
-             * Format: date
-             */
-            reviewed_on: string;
-        };
-        /** EvaluationOut */
-        EvaluationOut: {
-            /** Contributions */
-            contributions: components["schemas"]["RiskContribution"][];
-            /** Corrections */
-            corrections: components["schemas"]["CorrectionIn"][];
-            criticality: components["schemas"]["Criticality"];
-            /** Exposure */
-            exposure: number;
-            /** Gap Level */
-            gap_level: number;
-            /** Gap Percent */
-            gap_percent: number;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            level: components["schemas"]["RiskLevel"];
-            /** Outdated */
-            outdated: boolean;
-            /** Personal Data */
-            personal_data: boolean;
-            /** Raised By Essential */
-            raised_by_essential: boolean;
-            /**
-             * Recorded At
-             * Format: date-time
-             */
-            recorded_at: string;
-            /** Score */
-            score: number;
         };
         /** EvidenceItem */
         EvidenceItem: {
@@ -5049,33 +4990,6 @@ export interface components {
         /** @enum {string} */
         RiskLevel: "low" | "medium" | "high" | "very_high";
         /**
-         * RiskOut
-         * @description Both factors and everything behind them (method 1, supplier-assessment spec).
-         */
-        RiskOut: {
-            /** Contributions */
-            contributions: components["schemas"]["RiskContribution"][];
-            criticality: components["schemas"]["Criticality"];
-            /** Exposure */
-            exposure: number;
-            /** Gap Level */
-            gap_level: number;
-            /** Gap Percent */
-            gap_percent: number;
-            level: components["schemas"]["RiskLevel"];
-            /** Personal Data */
-            personal_data: boolean;
-            /** Raised By Essential */
-            raised_by_essential: boolean;
-            /** Score */
-            score: number;
-        };
-        /** RiskPreviewIn */
-        RiskPreviewIn: {
-            /** Corrections */
-            corrections?: components["schemas"]["CorrectedValue"][];
-        };
-        /**
          * Role
          * @enum {string}
          */
@@ -5436,7 +5350,7 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            evaluation: components["schemas"]["EvaluationOut"] | null;
+            evaluation: components["schemas"]["SupplierEvaluationOut"] | null;
             /** Followups */
             followups: components["schemas"]["FollowupOut"][];
             /**
@@ -5464,6 +5378,14 @@ export interface components {
             supplier_id: string;
             /** Supplier Name */
             supplier_name: string;
+        };
+        /** SupplierCorrectionIn */
+        SupplierCorrectionIn: {
+            /** Question */
+            question: number;
+            /** Reason */
+            reason: string;
+            value: components["schemas"]["AnswerValue"];
         };
         /** SupplierDocumentIn */
         SupplierDocumentIn: {
@@ -5526,6 +5448,57 @@ export interface components {
             title: string;
             /** Withdrawn At */
             withdrawn_at: string | null;
+        };
+        /** SupplierEvaluationIn */
+        SupplierEvaluationIn: {
+            /** Corrections */
+            corrections?: components["schemas"]["SupplierCorrectionIn"][];
+            /** Impact */
+            impact: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            outcome: components["schemas"]["Outcome"];
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** SupplierEvaluationOut */
+        SupplierEvaluationOut: {
+            /** Contributions */
+            contributions: components["schemas"]["RiskContribution"][];
+            /** Corrections */
+            corrections: components["schemas"]["SupplierCorrectionIn"][];
+            criticality: components["schemas"]["Criticality"];
+            /** Exposure */
+            exposure: number;
+            /** Gap Level */
+            gap_level: number;
+            /** Gap Percent */
+            gap_percent: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            level: components["schemas"]["RiskLevel"];
+            /** Outdated */
+            outdated: boolean;
+            /** Personal Data */
+            personal_data: boolean;
+            /** Raised By Essential */
+            raised_by_essential: boolean;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Score */
+            score: number;
         };
         /** SupplierIn */
         SupplierIn: {
@@ -5657,6 +5630,33 @@ export interface components {
              * Format: date
              */
             reviewed_on: string;
+        };
+        /**
+         * SupplierRiskOut
+         * @description Both factors and everything behind them (method 1, supplier-assessment spec).
+         */
+        SupplierRiskOut: {
+            /** Contributions */
+            contributions: components["schemas"]["RiskContribution"][];
+            criticality: components["schemas"]["Criticality"];
+            /** Exposure */
+            exposure: number;
+            /** Gap Level */
+            gap_level: number;
+            /** Gap Percent */
+            gap_percent: number;
+            level: components["schemas"]["RiskLevel"];
+            /** Personal Data */
+            personal_data: boolean;
+            /** Raised By Essential */
+            raised_by_essential: boolean;
+            /** Score */
+            score: number;
+        };
+        /** SupplierRiskPreviewIn */
+        SupplierRiskPreviewIn: {
+            /** Corrections */
+            corrections?: components["schemas"]["CorrectedValue"][];
         };
         /** SupplierSummary */
         SupplierSummary: {
@@ -9184,7 +9184,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EvaluationIn"];
+                "application/json": components["schemas"]["SupplierEvaluationIn"];
             };
         };
         responses: {
@@ -9256,7 +9256,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RiskPreviewIn"];
+                "application/json": components["schemas"]["SupplierRiskPreviewIn"];
             };
         };
         responses: {
@@ -9266,7 +9266,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RiskOut"];
+                    "application/json": components["schemas"]["SupplierRiskOut"];
                 };
             };
             /** @description Validation Error */
