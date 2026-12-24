@@ -199,7 +199,12 @@
       "classified_before_aware": "La clasificación no puede ser anterior a la constancia del incidente.",
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
-      "proposal_not_found": "No encontramos esa propuesta."
+      "proposal_not_found": "No encontramos esa propuesta.",
+      "maturity_invalid": "Ese nivel de madurez no es de este marco, o la medida no aplica.",
+      "maturity_unavailable": "Este marco no define niveles de madurez.",
+      "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
+      "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
+      "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -745,7 +750,23 @@
     "agentRationale": "Motivo que da el agente",
     "agentProposalHelp": "Es solo una propuesta: no cambia la medida hasta que una persona la confirma. Al confirmarla, la evaluación queda registrada a tu nombre.",
     "confirmProposal": "Confirmar la propuesta",
-    "rejectProposal": "Rechazar la propuesta"
+    "rejectProposal": "Rechazar la propuesta",
+    "maturity": {
+      "title": "Madurez para el informe anual",
+      "help": "Registra el nivel de madurez de cada medida en su autoevaluación. Atesta calcula los índices de la guía; el nivel lo decides tú.",
+      "loading": "Cargando los índices…",
+      "maturity": "Índice de madurez",
+      "compliance": "Índice de cumplimiento",
+      "partial": "Parcial: {rated} de {count, plural, one {# medida} other {# medidas}} con nivel. Objetivo: {target}.",
+      "complete": "{count, plural, one {# medida} other {# medidas}} con nivel. Objetivo: {target}.",
+      "noCategory": "Define la categoría del sistema en el alcance para calcular los índices.",
+      "undecided": "{count, plural, one {Queda # medida sin decidir si aplica; no cuenta en los índices.} other {Quedan # medidas sin decidir si aplican; no cuentan en los índices.}}",
+      "csv": "Descargar niveles en CSV",
+      "source": "Fuente: {refs}.",
+      "candidate": "Escala extraída por Atesta de la guía citada, pendiente de revisión cualificada.",
+      "level": "Nivel de madurez",
+      "noLevel": "Sin nivel"
+    }
   },
   "insights": {
     "title": "Evolución",
@@ -855,7 +876,10 @@
       "operator_erasure_approved": "Aprobó borrar los datos",
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
-      "agent_grant_revoked": "Revocó la autorización de un agente de IA"
+      "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "framework_maturity_exported": "Exportó los niveles de madurez",
+      "incident_rated": "Registró la clase y el impacto de un incidente",
+      "incidents_exported": "Descargó el fichero anual de incidentes"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1166,7 +1190,8 @@
         "note": "Anotación",
         "clock": "Aviso enviado: {clock}",
         "closed": "Incidente cerrado",
-        "classified": "Clasificado como significativo el {time}"
+        "classified": "Clasificado como significativo el {time}",
+        "rated": "Clase e impacto: {incidentClass}, {impact}"
       },
       "flags": "Características",
       "noFlags": "Ni significativo ni con datos personales",
@@ -1184,6 +1209,26 @@
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
       "cancel": "Cancelar"
+    },
+    "exchange": {
+      "title": "Fichero de incidentes: {framework}",
+      "help": "Los incidentes de cada año en el fichero XML que publica la guía. No incluye descripciones ni anotaciones. Atesta no lo envía: impórtalo tú en {platform} y revisa allí la vista previa antes de guardar.",
+      "year": "Año",
+      "rated": "Con clase e impacto",
+      "file": "Fichero",
+      "progress": "{rated} de {count, plural, one {# incidente} other {# incidentes}}",
+      "download": "Descargar el XML de {year}",
+      "missing": "{count, plural, one {Falta # incidente por valorar} other {Faltan # incidentes por valorar}}",
+      "source": "Formato: {refs}. Pendiente de comprobar en la plataforma {platform}.",
+      "rateTitle": "Clase e impacto: {framework}",
+      "rateHelp": "Se usan en el fichero anual de incidentes. Decídelos según la guía {guide}; puedes corregirlos aunque el incidente esté cerrado.",
+      "current": "Registrado: <official>{incidentClass}</official>, <official>{impact}</official>.",
+      "none": "Sin registrar.",
+      "class": "Clase de incidente",
+      "impact": "Impacto",
+      "choose": "Elige una opción",
+      "save": "Guardar clase e impacto",
+      "saved": "Clase e impacto guardados."
     }
   },
   "trainingLink": {

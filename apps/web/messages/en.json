@@ -199,7 +199,12 @@
       "classified_before_aware": "The classification cannot be earlier than becoming aware of the incident.",
       "proposal_pending": "This measure already has a pending proposal. Confirm or reject it before sending another.",
       "proposal_decided": "This proposal has already been confirmed or rejected.",
-      "proposal_not_found": "We could not find that proposal."
+      "proposal_not_found": "We could not find that proposal.",
+      "maturity_invalid": "That maturity level is not in this framework, or the measure does not apply.",
+      "maturity_unavailable": "This framework defines no maturity levels.",
+      "rating_invalid": "Choose the class and impact from the guide's values.",
+      "incidents_unrated": "Some incidents of that year have no class and impact. Complete them before you download the file.",
+      "exchange_name_refused": "Your organization's name contains a word the guide does not allow in the file."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -745,7 +750,23 @@
     "agentRationale": "The agent's reason",
     "agentProposalHelp": "This is only a proposal: the measure does not change until a person confirms it. When you confirm it, the assessment is recorded in your name.",
     "confirmProposal": "Confirm the proposal",
-    "rejectProposal": "Reject the proposal"
+    "rejectProposal": "Reject the proposal",
+    "maturity": {
+      "title": "Maturity for the yearly report",
+      "help": "Record each measure's maturity level in its self-assessment. Atesta works out the guide's indices; the level is your decision.",
+      "loading": "Loading the indices…",
+      "maturity": "Maturity index",
+      "compliance": "Compliance index",
+      "partial": "Partial: {rated} of {count, plural, one {# measure} other {# measures}} with a level. Target: {target}.",
+      "complete": "{count, plural, one {# measure} other {# measures}} with a level. Target: {target}.",
+      "noCategory": "Define the system category in the scope to work out the indices.",
+      "undecided": "{count, plural, one {# measure has no decision on whether it applies; it is not in the indices.} other {# measures have no decision on whether they apply; they are not in the indices.}}",
+      "csv": "Download levels as CSV",
+      "source": "Source: {refs}.",
+      "candidate": "Scale Atesta extracted from the cited guide, pending qualified review.",
+      "level": "Maturity level",
+      "noLevel": "No level"
+    }
   },
   "insights": {
     "title": "Progress",
@@ -855,7 +876,10 @@
       "operator_erasure_approved": "Approved erasing the data",
       "operator_erasure_cancelled": "Cancelled erasing the data",
       "agent_grant_created": "Authorized an AI agent",
-      "agent_grant_revoked": "Revoked an AI agent's authorization"
+      "agent_grant_revoked": "Revoked an AI agent's authorization",
+      "framework_maturity_exported": "Exported the maturity levels",
+      "incident_rated": "Recorded an incident's class and impact",
+      "incidents_exported": "Downloaded the yearly incident file"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1166,7 +1190,8 @@
         "note": "Entry",
         "clock": "Notice sent: {clock}",
         "closed": "Incident closed",
-        "classified": "Classified as significant on {time}"
+        "classified": "Classified as significant on {time}",
+        "rated": "Class and impact: {incidentClass}, {impact}"
       },
       "flags": "Characteristics",
       "noFlags": "Neither significant nor involving personal data",
@@ -1184,6 +1209,26 @@
       "closeConfirm": "{count, plural, one {# notice not sent yet. Close anyway?} other {# notices not sent yet. Close anyway?}}",
       "closeAnyway": "Close",
       "cancel": "Cancel"
+    },
+    "exchange": {
+      "title": "Incident file: {framework}",
+      "help": "Each year's incidents in the XML file the guide publishes. It holds no descriptions or entries. Atesta does not send it: import it in {platform} yourself and check the preview there before you save.",
+      "year": "Year",
+      "rated": "With class and impact",
+      "file": "File",
+      "progress": "{rated} of {count, plural, one {# incident} other {# incidents}}",
+      "download": "Download the {year} XML",
+      "missing": "{count, plural, one {# incident still to rate} other {# incidents still to rate}}",
+      "source": "Format: {refs}. Not yet checked on the {platform} platform.",
+      "rateTitle": "Class and impact: {framework}",
+      "rateHelp": "Used in the yearly incident file. Decide them with guide {guide}; you can correct them even once the incident is closed.",
+      "current": "Recorded: <official>{incidentClass}</official>, <official>{impact}</official>.",
+      "none": "Not recorded.",
+      "class": "Incident class",
+      "impact": "Impact",
+      "choose": "Choose an option",
+      "save": "Save class and impact",
+      "saved": "Class and impact saved."
     }
   },
   "trainingLink": {

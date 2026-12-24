@@ -29,6 +29,23 @@
     "yes": "Sí",
     "no": "No"
   },
+  "maturity": {
+    "category": "Categoría del sistema",
+    "maturity": "Índice de madurez",
+    "compliance": "Índice de cumplimiento",
+    "counted": "{rated} de {total} medidas con nivel",
+    "columns": {
+      "code": "Código",
+      "title_es": "Medida (título oficial)",
+      "applies": "Aplica",
+      "required": "Exigida por el alcance",
+      "level": "Nivel de madurez",
+      "points": "Puntos",
+      "adjusted": "Puntos ajustados a la categoría"
+    },
+    "yes": "Sí",
+    "no": "No"
+  },
   "routines": {
     "access_review_title": "Revisión de accesos: {title}",
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
