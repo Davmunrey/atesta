@@ -1,6 +1,7 @@
 """Deliver one notice to one person (notifications spec; issue 386).
 
-Claim the delivery first, so a retried job never sends twice; then apply the person's choice,
+Claim the delivery first, so a retried job never sends twice. A notice that mail could not take
+(throttled or down) stays queued for a later job. After the claim, apply the person's choice,
 compose in the organization's language and send. Nothing here logs an address, a token or a
 body (rule 2): a failure is logged by type only.
 """
@@ -17,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import OrganizationProfile, Recipient, is_suspended
 from atesta_api.modules.notifications.config import mail_config
-from atesta_api.modules.notifications.deliveries import claim_delivery
+from atesta_api.modules.notifications.deliveries import GIVE_UP_AFTER, claim_delivery
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, Kind
 from atesta_api.modules.notifications.mail import MailSendError, UnsubscribeLinks, compose
 from atesta_api.modules.notifications.models import NotificationDelivery, NotificationPreference
@@ -61,6 +62,16 @@ def _finish(
     return status
 
 
+def _too_old(session: Session, organization_id: uuid.UUID, delivery_id: uuid.UUID) -> bool:
+    created = session.scalar(
+        select(NotificationDelivery.created_at).where(
+            NotificationDelivery.organization_id == organization_id,
+            NotificationDelivery.id == delivery_id,
+        )
+    )
+    return created is not None and datetime.now(UTC) - created > GIVE_UP_AFTER
+
+
 def sender(profile: OrganizationProfile, address: str) -> str:
     """ "Atesta · <organization>": quoted as RFC 5322 needs, so a name cannot break the header."""
     return str(Address(display_name=f"Atesta · {profile.name}", addr_spec=address))
@@ -78,15 +89,17 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
     lines: list[str],
     today: date,
 ) -> str:
-    """`sent`, `suppressed`, `failed`, or `duplicate` when this one was already claimed.
+    """`sent`, `suppressed`, `failed`, `queued` when mail was down and a later job must try again,
+    or `duplicate` when this one already ended.
 
     Nothing goes to a suspended organization but a service notice (operator-portal spec), and
     nothing is claimed, so a notice still due once it is reactivated can go then."""
     if kind not in SERVICE and is_suspended(session, organization_id):
         return "suppressed"
-    delivery = claim_delivery(session, organization_id, recipient.user_id, kind, dedupe_key)
-    if delivery is None:
+    claim = claim_delivery(session, organization_id, recipient.user_id, kind, dedupe_key)
+    if claim is None:
         return "duplicate"
+    delivery = claim.id
     config = mail_config()
     optional = kind in OPTIONAL
     if not enabled(session, organization_id, recipient.user_id, kind):
@@ -106,7 +119,10 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
         lines=lines,
         unsubscribe=links,
     )
-    for attempt in range(1, SEND_ATTEMPTS + 1):
+    outage = False  # the last error is one that a later attempt may not meet
+    # Mail was down the last time: one attempt tells whether it is back, and the worker moves on.
+    attempts = 1 if claim.again else SEND_ATTEMPTS
+    for attempt in range(1, attempts + 1):
         try:
             message_id = config.mailer.send(message)
         except Exception as error:  # noqa: BLE001 - any provider error; logged by type, never content
@@ -114,10 +130,13 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
             _log.warning(
                 "notification send failed: kind=%s attempt=%d error=%s", kind.value, attempt, reason
             )
+            outage = isinstance(error, MailSendError) and error.retry
             if isinstance(error, MailSendError) and not error.retry:
                 break
-            if attempt < SEND_ATTEMPTS:
+            if attempt < attempts:
                 time.sleep(2 ** (attempt - 1) + random.random())  # noqa: S311 - spreads retries
             continue
         return _finish(session, organization_id, delivery, "sent", message_id)
+    if outage and not _too_old(session, organization_id, delivery):
+        return "queued"
     return _finish(session, organization_id, delivery, "failed")

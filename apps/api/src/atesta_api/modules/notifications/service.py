@@ -108,11 +108,11 @@ def _lines(
     return text(locale, f"{key}.subject", **values), [body, "", text(locale, "open", url=link)]
 
 
-def send_service_notice(session: Session, notice: PendingNotice, *, now: datetime) -> int:
+def send_service_notice(session: Session, notice: PendingNotice, *, now: datetime) -> bool:
     """In the organization's own context: send to each recipient once, then mark the row sent.
     Nothing is sent, and the row is marked all the same, when the organization was erased since
-    or what the notice announces no longer holds."""
-    sent = 0
+    or what the notice announces no longer holds. False when mail is down: the row stays pending,
+    and whoever is still missing the notice gets it on a later run."""
     org = organization_metadata(session, notice.organization_id)
     stale = org is None or (notice.kind in _DATED and _date(org, notice.kind) is None)
     if org is not None and not stale:
@@ -123,7 +123,7 @@ def send_service_notice(session: Session, notice: PendingNotice, *, now: datetim
         subject, lines = _lines(session, org, notice, config.web_base_url if config else "")
         profile = organization_profile(session, notice.organization_id)
         for person in recipients(session, notice.organization_id, roles):
-            status = deliver(
+            outcome = deliver(
                 session,
                 notice.organization_id,
                 person,
@@ -134,10 +134,11 @@ def send_service_notice(session: Session, notice: PendingNotice, *, now: datetim
                 lines=lines,
                 today=madrid_day(now),
             )
-            sent += status == "sent"
+            if outcome == "queued":  # mail is down: the others wait for the next run too
+                return False
     session.execute(
         update(ServiceNotice)
         .where(ServiceNotice.id == notice.id, ServiceNotice.sent_at.is_(None))
         .values(sent_at=now)
     )
-    return sent
+    return True

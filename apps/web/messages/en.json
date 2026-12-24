@@ -27,7 +27,8 @@
       "locale": "Remembers the language you choose. It is only created or updated when you use the language selector.",
       "auth": "Protects the sign-in process. It is created when sign-in starts and removed when it completes successfully.",
       "access": "Identifies your session when you access your organization. It is created at sign-in and updated when access is renewed.",
-      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in."
+      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in.",
+      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
     },
     "storage": {
       "title": "Invitations",
@@ -241,6 +242,10 @@
       "proposal_pending": "This measure already has a pending proposal. Confirm or reject it before sending another.",
       "proposal_decided": "This proposal has already been confirmed or rejected.",
       "proposal_not_found": "We could not find that proposal.",
+      "action_not_found": "This corrective action does not exist.",
+      "action_closed": "This action is already closed. Reopen it to change it.",
+      "action_open": "This action is already open.",
+      "action_not_yours": "You can only mark as done the actions you are in charge of.",
       "supplier_not_found": "We could not find that supplier.",
       "supplier_ended": "The relationship with this supplier has ended. Remove the end date to add documents or reviews.",
       "supplier_document_not_found": "We could not find that contract or certificate.",
@@ -583,7 +588,6 @@
     "loading": "Loading results",
     "retry": "Retry",
     "development": "Development environment",
-    "recordedResults": "Recorded results",
     "refreshing": "Refreshing…",
     "refresh": "Refresh results",
     "assessmentNote": "Atesta organizes results and evidence to help prepare for audits. It does not certify compliance.",
@@ -633,6 +637,9 @@
     "ownGuideNote": "Title and guide written by Atesta. This is not the text of the standard, which is copyrighted: read it in your licensed copy."
   },
   "evidence": {
+    "measure": "Evidence for this measure",
+    "control": "Control",
+    "shared": "They belong to the control “{control}”, so they also serve the other measures that use it.",
     "show": "View evidence",
     "hide": "Hide evidence",
     "boundary": "Statements, references and files provided by the team. Atesta does not validate their content or approve the control.",
@@ -682,6 +689,18 @@
     }
   },
   "register": {
+    "bulk": {
+      "open": "Assign several measures",
+      "title": "Assign several measures",
+      "which": "Which measures",
+      "shown": "All the ones shown",
+      "choose": "Choose a person",
+      "due": "Due date (optional)",
+      "replace": "{count, plural, one {Also change the one that already has an owner} other {Also change the # that already have an owner}}",
+      "effect": "{count, plural, =0 {This selection changes no measure.} one {# measure changes. Implemented and not applicable ones stay as they are.} other {# measures change. Implemented and not applicable ones stay as they are.}}",
+      "save": "{count, plural, =0 {Assign} one {Assign # measure} other {Assign # measures}}",
+      "done": "{count, plural, one {# measure assigned.} other {# measures assigned.}}"
+    },
     "title": "Your organization's self-assessment",
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",
@@ -721,7 +740,7 @@
       "not_applicable": "Do not apply"
     },
     "groupProgress": "{assessed} of {total, plural, one {# assessed} other {# assessed}}",
-    "configurationAndEvidence": "Configuration, evidence and review ({count, plural, one {# control} other {# controls}})",
+    "configurationAndEvidence": "Configuration and review ({count, plural, one {# control} other {# controls}})",
     "states": {
       "pending": "Pending",
       "implemented": "Implemented",
@@ -737,6 +756,8 @@
     "proposalUndecided": "No proposal: define the scope or decide from the official text.",
     "yourAssessment": "Your self-assessment",
     "assess": "Assess this measure",
+    "chooseImplementation": "Choose how it stands today",
+    "saveNext": "Save and go to the next",
     "update": "Update",
     "save": "Save",
     "applicability": "Applicability",
@@ -922,6 +943,10 @@
       "operator_erasure_cancelled": "Cancelled erasing the data",
       "agent_grant_created": "Authorized an AI agent",
       "agent_grant_revoked": "Revoked an AI agent's authorization",
+      "corrective_action_created": "Added a corrective action",
+      "corrective_action_planned": "Changed the owner or date of a corrective action",
+      "corrective_action_closed": "Closed a corrective action",
+      "corrective_action_reopened": "Reopened a corrective action",
       "supplier_created": "Recorded a supplier",
       "supplier_updated": "Changed a supplier’s record",
       "supplier_document_added": "Added a supplier contract or certificate",
@@ -951,7 +976,10 @@
     "loading": "Loading…",
     "open": "Open {code}",
     "emptyAdmin": "No measures are assigned to you.",
-    "assign": "Assign measures from Frameworks"
+    "assign": "Assign measures from Frameworks",
+    "actions": "Corrective actions",
+    "actionsHelp": "The open actions you are in charge of. Close them from their framework.",
+    "action": "Action"
   },
   "coverage": {
     "title": "Coverage of the official source",
@@ -1061,10 +1089,24 @@
     "allMyWork": "See everything in My work",
     "frameworks": "Frameworks",
     "allFrameworks": "See all frameworks",
-    "line": "<key>{assessed}</key> of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
+    "line": "{assessed} of {total, plural, one {# measure assessed} other {# measures assessed}} · {implemented} implemented",
     "lineScore": "Latest scan: {score}",
     "lineUnscored": "Latest scan without a score",
-    "lineNotStarted": "Not assessed"
+    "lead": "<key>{assessed}</key> <rest>of {total, plural, one {# measure assessed} other {# measures assessed}}</rest>",
+    "legend": {
+      "implemented": "Implemented",
+      "partial": "Partly",
+      "not_implemented": "Not implemented",
+      "not_applicable": "Not applicable",
+      "unassessed": "Not assessed"
+    },
+    "leadStep": {
+      "scope": "Define the scope",
+      "assess": "Assess {count, plural, one {the pending measure} other {the # pending measures}}",
+      "review": "Record the review",
+      "export": "Export the statement"
+    },
+    "untouched": "{count, plural, one {# more framework not started} other {# more frameworks not started}}"
   },
   "console": {
     "skip": "Skip to content",
@@ -1621,6 +1663,7 @@
     "incidentClosed": "became aware on {aware}; closed on {date}",
     "reviewCites": "{count, plural, one {Cites one item of evidence: {titles}.} other {Cites # items of evidence: {titles}.}}",
     "reviewCitesNone": "The review cites no evidence.",
+    "correctiveActions": "Corrective actions",
     "suppliers": "Active suppliers",
     "noSuppliers": "None.",
     "supplierFacts": "criticality: {criticality}",
@@ -1683,7 +1726,8 @@
         "help": "The security officer reviews; management reads the summary and signs."
       }
     },
-    "line": "{done} of {total, plural, other {#}}"
+    "line": "{done} of {total, plural, other {#}}",
+    "begin": "Start"
   },
   "report": {
     "title": "Monthly report",
@@ -2427,5 +2471,40 @@
     "ownerActions": "Meanwhile you can export the data or close the organization.",
     "export": "Export the data",
     "closure": "Close the organization"
+  },
+  "correctiveActions": {
+    "title": "Corrective actions",
+    "help": "What has to be corrected after the review: who does it, by when and how it was resolved. Every change is kept.",
+    "loading": "Loading actions…",
+    "empty": "There are no corrective actions yet.",
+    "add": "Add action",
+    "what": "What has to be corrected",
+    "detail": "Detail (optional)",
+    "measure": "Measure",
+    "noMeasure": "None in particular",
+    "owner": "Owner",
+    "noOwner": "No owner",
+    "assigned": "Assigned",
+    "formerMember": "Former member",
+    "due": "Due date",
+    "noDue": "no date",
+    "save": "Save",
+    "cancel": "Cancel",
+    "status": {
+      "open": "Open",
+      "overdue": "Overdue",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "do": {
+      "close": "Close",
+      "plan": "Change owner or date",
+      "reopen": "Reopen"
+    },
+    "outcome": "Outcome",
+    "closeNote": "What was done, or why it is dropped",
+    "reopenNote": "Why it is reopened",
+    "history": "History: {count, plural, one {# change} other {# changes}}",
+    "change": "{status} · Owner: {owner} · Date: {due} · Recorded by: {by}"
   }
 }

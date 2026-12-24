@@ -8,6 +8,9 @@
 - **Limits:** the session cookie seals when it started and when it was last used. A request
   more than 30 minutes after the last one, or 8 hours after sign-in, ends it: 401 and every
   session cookie cleared. Each request moves "last used".
+- **Sign-out:** every answer stores the session cookies again, so a slow one can land after
+  sign-out. A sealed cookie that only sign-out writes holds when it happened, and ends any session
+  that started before.
 - **Writes:** a cookie-authenticated write must carry the portal's origin (403 `auth.bad_origin`).
 
 Nothing here logs a token, a cookie or a code.
@@ -38,6 +41,7 @@ LOGIN_COOKIE = "atesta_op_login"
 ACCESS_COOKIE = "atesta_op_at"
 REFRESH_COOKIE = "atesta_op_rt"
 TIMES_COOKIE = "atesta_op_session"
+SIGNED_OUT_COOKIE = "atesta_op_out"
 SESSION_COOKIES = (ACCESS_COOKIE, REFRESH_COOKIE, TIMES_COOKIE)
 IDLE_SECONDS = 30 * 60
 TOTAL_SECONDS = 8 * 3600
@@ -89,6 +93,15 @@ def _store(request: Request, response: Response, tokens: TokenSet, started: floa
     _set(response, TIMES_COOKIE, _seal(request, TIMES_COOKIE, times), left)
 
 
+def _signed_out_at(request: Request) -> float:
+    """When this browser last signed out. A mark that does not open (rotated key) counts as none."""
+    crypto: SessionCrypto = request.app.state.session_crypto
+    try:
+        return float(crypto.open(SIGNED_OUT_COOKIE, request.cookies.get(SIGNED_OUT_COOKIE, "")))
+    except (InvalidTokenError, ValueError):
+        return 0.0
+
+
 def has_session(request: Request) -> bool:
     return ACCESS_COOKIE in request.cookies
 
@@ -104,6 +117,8 @@ def session_token(request: Request, response: Response) -> str:
         raise SessionEndedError from None
     now = time.time()
     if now - seen > IDLE_SECONDS or now - started > TOTAL_SECONDS:
+        raise SessionEndedError
+    if started <= _signed_out_at(request):
         raise SessionEndedError
     verifier: TokenVerifier = request.app.state.token_verifier
     tokens = TokenSet(_open(request, ACCESS_COOKIE), None, None)
@@ -171,6 +186,8 @@ def callback(request: Request, code: str, state: str) -> RedirectResponse:
         verifier.verify(tokens.access_token)
     except InvalidTokenError:
         raise _error(401, "auth.invalid_token") from None
+    except ProviderUnavailableError:
+        raise _error(503, "auth.provider_unavailable") from None
     if not hmac.compare_digest(nonce, str(pending["nonce"])):
         raise _error(400, "auth.bad_nonce")
     response = RedirectResponse(pending["return_to"], status_code=302)
@@ -192,4 +209,6 @@ def logout(request: Request) -> RedirectResponse:
             _log.warning("sign-out: refresh token not revoked (%s)", type(exc).__name__)
     response = RedirectResponse(oauth.logout_url(), status_code=302)
     _clear(response)
+    mark = _seal(request, SIGNED_OUT_COOKIE, str(time.time()))
+    _set(response, SIGNED_OUT_COOKIE, mark, TOTAL_SECONDS)
     return response

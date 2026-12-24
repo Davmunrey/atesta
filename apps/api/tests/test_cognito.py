@@ -2,12 +2,14 @@
 
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
 import jwt
 import pytest
 from atesta_api.modules.identity.cognito import (
+    CognitoOAuth,
     CognitoSettings,
     CognitoUserInfo,
     InvalidTokenError,
@@ -192,6 +194,48 @@ def test_fetch_runs_outside_the_lock() -> None:
     assert sorted(map(str, outcome)) == ["InvalidTokenError", "sub-1"]
 
 
+def _parallel_first_calls(fetch: Callable[[], dict[str, Any]], people: int = 4) -> list[object]:
+    """Tokens that all reach a verifier with no keys yet, while its first fetch is running."""
+    started, release = threading.Event(), threading.Event()
+    calls: list[int] = []
+
+    def held() -> dict[str, Any]:
+        calls.append(1)
+        started.set()
+        assert release.wait(5)
+        return fetch()
+
+    v = TokenVerifier(SETTINGS, held)
+    outcome: list[object] = []
+
+    def call() -> None:
+        try:
+            outcome.append(v.verify(token()).sub)
+        except ProviderUnavailableError:
+            outcome.append("unavailable")
+
+    threads = [threading.Thread(target=call) for _ in range(people)]
+    threads[0].start()
+    assert started.wait(5)
+    for thread in threads[1:]:
+        thread.start()
+    threads[-1].join(timeout=0.2)  # long enough for the others to reach the verifier
+    release.set()
+    for thread in threads:
+        thread.join(timeout=5)
+    assert calls == [1]  # one fetch, whoever waits
+    return outcome
+
+
+def test_the_first_sign_ins_of_a_process_wait_for_the_keys() -> None:
+    """#594: the second person got a 500 while the first one's fetch was running."""
+    assert _parallel_first_calls(lambda: {"keys": [jwk(KEY, "k1")]}) == ["sub-1"] * 4
+
+
+def test_a_failed_first_fetch_releases_everyone_who_waits() -> None:
+    assert _parallel_first_calls(FailingJwks()) == ["unavailable"] * 4
+
+
 def _try(v: TokenVerifier, raw: str) -> object:
     try:
         return v.verify(raw)
@@ -227,7 +271,6 @@ def test_expired_token_is_distinguishable_for_refresh() -> None:
 
 
 def _oauth(handler: Any) -> Any:
-    from atesta_api.modules.identity.cognito import CognitoOAuth
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     return CognitoOAuth(SETTINGS, client, verifier(), "https://app.example.com")
@@ -273,6 +316,19 @@ def test_code_exchange_and_refresh_post_forms_without_a_secret() -> None:
 def test_rejected_grant_raises_invalid_token() -> None:
     with pytest.raises(InvalidTokenError):
         _oauth(lambda r: httpx.Response(400, json={"error": "invalid_grant"})).refresh("r")
+
+
+@pytest.mark.parametrize("status", [429, 500, 503])
+def test_a_provider_that_cannot_answer_is_unavailable_not_an_error(status: int) -> None:
+    """#594: sign-in and the first /me answered 500 when Cognito was throttling or down."""
+    answer = httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(status)))
+    oauth = CognitoOAuth(SETTINGS, answer, verifier(Jwks()), "https://app.example.com")
+    with pytest.raises(ProviderUnavailableError):
+        oauth.exchange_code("c", "v")
+    with pytest.raises(ProviderUnavailableError):
+        oauth.refresh("rt")
+    with pytest.raises(ProviderUnavailableError):
+        CognitoUserInfo(SETTINGS, answer).userinfo("at-1")
 
 
 def test_revoke_posts_the_refresh_token_and_tells_an_outage_from_a_refusal() -> None:

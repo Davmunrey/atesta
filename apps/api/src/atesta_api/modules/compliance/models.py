@@ -290,6 +290,11 @@ class RequirementAssessment(TenantMixin, Base):
             "framework_key",
             "requirement_code",
             "recorded_at",
+            "id",
+            postgresql_include=[
+                "applicability",
+                "implementation",
+            ],  # the counts read the index alone
         ),
     )
 
@@ -427,6 +432,8 @@ class RequirementAssignment(TenantMixin, Base):
             "framework_key",
             "requirement_code",
             "assigned_at",
+            "id",
+            postgresql_include=["owner_user_id", "due_on"],  # the counts read the index alone
         ),
     )
 
@@ -437,6 +444,57 @@ class RequirementAssignment(TenantMixin, Base):
     due_on: Mapped[date | None] = mapped_column(Date)
     assigned_by: Mapped[uuid.UUID]
     assigned_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class CorrectiveAction(TenantMixin, Base):
+    """What a review asks to be corrected (requirement-register spec, "Corrective actions").
+    Fixed once written; its state is the latest CorrectiveActionUpdate."""
+
+    __tablename__ = "corrective_actions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title"),
+        CheckConstraint("char_length(detail) <= 2000", name="detail"),
+        Index("ix_corrective_actions_framework", "organization_id", "framework_key"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    requirement_code: Mapped[str | None] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    detail: Mapped[str] = mapped_column(Text, server_default="")
+    created_by: Mapped[uuid.UUID]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CorrectiveActionUpdate(TenantMixin, Base):
+    """One change of a corrective action: append-only, the latest row is the current state.
+    owner_user_id has no FK to users (ADR-008); membership is checked when it is written."""
+
+    __tablename__ = "corrective_action_updates"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "action_id"],
+            ["corrective_actions.organization_id", "corrective_actions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("status IN ('open', 'done', 'dropped')", name="status"),
+        CheckConstraint("char_length(note) <= 2000", name="note"),
+        CheckConstraint("status = 'open' OR char_length(note) > 0", name="closed_with_note"),
+        Index("ix_corrective_action_updates_latest", "organization_id", "action_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    action_id: Mapped[uuid.UUID]
+    status: Mapped[str] = mapped_column(Text)
+    owner_user_id: Mapped[uuid.UUID | None]
+    due_on: Mapped[date | None] = mapped_column(Date)
+    note: Mapped[str] = mapped_column(Text, server_default="")
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
 

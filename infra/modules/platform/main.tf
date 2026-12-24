@@ -28,6 +28,11 @@ variable "nat_per_az" {
   type = bool
 }
 
+variable "dns_firewall_action" {
+  description = "What the DNS firewall does with a name outside its allowlist: ALERT or BLOCK (deploy runbook, 7b)."
+  type        = string
+}
+
 variable "api_count" {
   type = number
 }
@@ -58,6 +63,8 @@ module "network" {
   name         = var.name
   logs_key_arn = module.kms.logs_key_arn
   nat_per_az   = var.nat_per_az
+
+  dns_firewall_action = var.dns_firewall_action
 }
 
 module "evidence" {

@@ -12,11 +12,13 @@ from pydantic import BaseModel
 
 from atesta_api.modules.billing.api import Feature, require_feature
 from atesta_api.modules.compliance.catalog_schema import ExpectedEvidence
+from atesta_api.modules.compliance.catalog_shape import framework_shapes
+from atesta_api.modules.compliance.corrective import CorrectiveActionOut, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_readiness
+from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
 from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
     ApplicabilityRow,
@@ -32,6 +34,7 @@ from atesta_api.modules.compliance.routines import (
     list_policies,
     routines_due,
 )
+from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
 from atesta_api.modules.evidence.api import statements_by_control
@@ -62,6 +65,7 @@ class RoutineState(BaseModel):
 class DossierSummary(BaseModel):
     counts: FrameworkReadiness | None  # None when the framework has no requirements
     review: AssessmentReviewOut | None
+    corrective_actions: list[CorrectiveActionOut]
     routines: RoutineState
 
 
@@ -126,7 +130,10 @@ def dossier(
     detail = framework_detail(framework_key, member, session)  # 404 for an unknown framework
     statement = applicability_statement(session, org, framework_key)
     today = datetime.now().astimezone().date()
-    counts = framework_readiness(session, org, detail.key, detail.name, today)
+    shapes = framework_shapes(
+        session, [f for f in active_frameworks(session) if f.key == framework_key]
+    )
+    counts = next(iter(framework_counts(session, org, shapes, today)), None)
     due_items = routines_due(member, session)
     due = Counter(item.kind for item in due_items)
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
@@ -178,6 +185,7 @@ def dossier(
         summary=DossierSummary(
             counts=counts,
             review=_review(session, org, framework_key),
+            corrective_actions=corrective_actions(session, org, framework_key),
             routines=RoutineState(
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],

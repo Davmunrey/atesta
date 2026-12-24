@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useRef, useState, useSyncExternalStore } from "react";
 import { BrandMark } from "./brand-mark";
 import { Icon, type IconName } from "./icons";
+import { LocaleSwitcher } from "./locale-switcher";
 
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
 export type NavGroup = { group: string; items: NavItem[] };
@@ -104,6 +105,8 @@ export function AccountMenu({ email, signOutHref, children }: { email: string; s
     <div id={id} popover="auto" className="account-menu" aria-label={t("account")}>
       <p className="account-email"><span className="text-muted">{t("signedInLabel")}</span> <strong>{email}</strong></p>
       {children}
+      {/* On a phone the bar has no room for the language switch (console-redesign spec). */}
+      <div className="account-locale"><LocaleSwitcher /></div>
       <a href={signOutHref} className="account-signout">{t("signOut")}</a>
     </div>
   </>;

@@ -215,27 +215,46 @@ def test_a_delivery_is_claimed_once_per_person_type_and_key(db_rollback: Session
     again = claim_delivery(db_rollback, ORG_A, user, Kind.DUE_DIGEST, "2026-11-23")
     other_day = claim_delivery(db_rollback, ORG_A, user, Kind.DUE_DIGEST, "2026-11-24")
     other_kind = claim_delivery(db_rollback, ORG_A, user, Kind.WEEKLY_SUMMARY, "2026-11-23")
-    assert first is not None and again is None
+    assert (
+        first is not None and again is not None and again.id == first.id
+    )  # still queued: a later job may send it
     assert other_day is not None and other_kind is not None
     status = db_rollback.execute(
-        text("SELECT status FROM notification_deliveries WHERE id = :i"), {"i": first}
+        text("SELECT status FROM notification_deliveries WHERE id = :i"), {"i": first.id}
     ).scalar_one()
     assert status == "queued"
+
+
+@pytest.mark.parametrize("ended", ["sent", "failed", "suppressed"])
+def test_a_delivery_that_ended_is_never_claimed_again(db_rollback: Session, ended: str) -> None:
+    enter_org_context(db_rollback, ORG_A, ContextReason.JOB)
+    user = uuid.uuid4()
+    first = claim_delivery(db_rollback, ORG_A, user, Kind.DUE_DIGEST, "2026-11-23")
+    assert first is not None
+    db_rollback.execute(
+        text(
+            "UPDATE notification_deliveries SET status = :s,"
+            " sent_at = CASE WHEN :s = 'sent' THEN now() END WHERE id = :i"
+        ),
+        {"s": ended, "i": first.id},
+    )
+    assert claim_delivery(db_rollback, ORG_A, user, Kind.DUE_DIGEST, "2026-11-23") is None
 
 
 def test_only_a_deliverys_status_may_change(db_rollback: Session) -> None:
     enter_org_context(db_rollback, ORG_A, ContextReason.JOB)
     delivery = claim_delivery(db_rollback, ORG_A, uuid.uuid4(), Kind.SCAN_PROBLEM, "event-1")
+    assert delivery is not None
     db_rollback.execute(
         text(
             "UPDATE notification_deliveries SET status = 'sent', sent_at = now(),"
             " provider_message_id = 'm-1' WHERE id = :i"
         ),
-        {"i": delivery},
+        {"i": delivery.id},
     )
     fixed = pytest.raises(Exception, match="only the delivery status may change")
     with fixed, db_rollback.begin_nested():
         db_rollback.execute(
             text("UPDATE notification_deliveries SET dedupe_key = 'other' WHERE id = :i"),
-            {"i": delivery},
+            {"i": delivery.id},
         )

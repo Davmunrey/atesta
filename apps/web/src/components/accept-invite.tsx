@@ -55,7 +55,7 @@ export function AcceptInvite() {
         type="button"
         disabled={accept.isPending}
         onClick={() => onAccept(token)}
-        className="self-start rounded-md bg-accent px-4 py-2 font-medium text-accent-fg"
+        className="self-start rounded-md bg-primary px-4 py-2 font-medium text-primary-fg"
       >
         {t("accept")}
       </button>

@@ -5,21 +5,24 @@ assignment of each requirement. Nothing here is a compliance score (ADR-005, cla
 """
 
 import uuid
-from collections import Counter
+from collections import Counter, defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.register import (
-    _assessments,
-    _assignments,
-    _axes,
-    _requirements,
-    _review,
-    _scope,
+from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
+from atesta_api.modules.compliance.models import (
+    AssessmentReview,
+    FrameworkScope,
+    RequirementAssessment,
+    RequirementAssignment,
 )
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
@@ -46,6 +49,19 @@ class FrameworkReadiness(BaseModel):
     last_assessed_at: datetime | None
 
 
+@dataclass(frozen=True, slots=True)
+class _Assessed:
+    applicability: str
+    implementation: str
+    recorded_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class _Assigned:
+    owner_user_id: uuid.UUID | None
+    due_on: date | None
+
+
 @router.get("/readiness")
 def readiness(
     member: Annotated[Member, Depends(require_member)], session: DbSession
@@ -53,27 +69,114 @@ def readiness(
     return organization_readiness(session, member.organization_id)
 
 
-def organization_readiness(session: Session, org: uuid.UUID) -> list[FrameworkReadiness]:
-    """Every active framework's counts for one organization (the portfolio reuses it)."""
-    today = datetime.now().astimezone().date()
-    out: list[FrameworkReadiness] = []
-    for framework in active_frameworks(session):
-        found = framework_readiness(session, org, framework.key, framework.name, today)
-        if found is not None:
-            out.append(found)
+def organization_readiness(
+    session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape] | None = None
+) -> list[FrameworkReadiness]:
+    """Every active framework's counts for one organization. The portfolio passes `shapes`, read
+    once for all its organizations."""
+    if shapes is None:
+        shapes = framework_shapes(session, active_frameworks(session))
+    return framework_counts(session, org, shapes, datetime.now().astimezone().date())
+
+
+def framework_counts(
+    session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape], today: date
+) -> list[FrameworkReadiness]:
+    """Counts of the given frameworks, in their order. The number of queries does not depend on
+    how many there are (volume-performance spec)."""
+    keys = [s.key for s in shapes]
+    assessed = _latest_assessments(session, org, keys)
+    assigned = _latest_assignments(session, org, keys)
+    reviewed = _latest_reviews(session, org, keys)
+    scoped = set(
+        session.scalars(
+            select(FrameworkScope.framework_key)
+            .where(FrameworkScope.organization_id == org, FrameworkScope.framework_key.in_(keys))
+            .distinct()
+        )
+    )
+    return [
+        _counts(
+            shape,
+            {c: a for c, a in assessed[shape.key].items() if c in shape.codes},
+            {c: a for c, a in assigned[shape.key].items() if c in shape.codes},
+            scope_defined=shape.key in scoped,
+            review_on=reviewed.get(shape.key),
+            today=today,
+        )
+        for shape in shapes
+    ]
+
+
+def _latest_assessments(
+    session: Session, org: uuid.UUID, keys: Sequence[str]
+) -> dict[str, dict[str, _Assessed]]:
+    row = RequirementAssessment
+    rows = session.execute(
+        select(
+            row.framework_key,
+            row.requirement_code,
+            row.applicability,
+            row.implementation,
+            row.recorded_at,
+        )
+        .where(row.organization_id == org, row.framework_key.in_(keys))
+        .ext(distinct_on(row.framework_key, row.requirement_code))
+        # Every column descending, so that the "latest" index is read backwards, without a sort.
+        .order_by(
+            row.framework_key.desc(),
+            row.requirement_code.desc(),
+            row.recorded_at.desc(),
+            row.id.desc(),
+        )
+    )
+    out: dict[str, dict[str, _Assessed]] = defaultdict(dict)
+    for key, code, applicability, implementation, recorded_at in rows:
+        out[key][code] = _Assessed(applicability, implementation, recorded_at)
     return out
 
 
-def framework_readiness(
-    session: Session, org: uuid.UUID, key: str, name: str, today: date
-) -> FrameworkReadiness | None:
-    """Counts for one framework; None when it has no requirements (the dossier reuses it)."""
-    requirements = _requirements(session, key)
-    if not requirements:
-        return None
-    codes = {r.code for r in requirements}
-    assessed = {c: a for c, a in _assessments(session, org, key).items() if c in codes}
-    assigned = {c: a for c, a in _assignments(session, org, key).items() if c in codes}
+def _latest_assignments(
+    session: Session, org: uuid.UUID, keys: Sequence[str]
+) -> dict[str, dict[str, _Assigned]]:
+    row = RequirementAssignment
+    rows = session.execute(
+        select(row.framework_key, row.requirement_code, row.owner_user_id, row.due_on)
+        .where(row.organization_id == org, row.framework_key.in_(keys))
+        .ext(distinct_on(row.framework_key, row.requirement_code))
+        .order_by(
+            row.framework_key.desc(),
+            row.requirement_code.desc(),
+            row.assigned_at.desc(),
+            row.id.desc(),
+        )
+    )
+    out: dict[str, dict[str, _Assigned]] = defaultdict(dict)
+    for key, code, owner, due_on in rows:
+        out[key][code] = _Assigned(owner, due_on)
+    return out
+
+
+def _latest_reviews(session: Session, org: uuid.UUID, keys: Sequence[str]) -> dict[str, date]:
+    row = AssessmentReview
+    rows = session.execute(
+        select(row.framework_key, row.reviewed_on)
+        .where(row.organization_id == org, row.framework_key.in_(keys))
+        .ext(distinct_on(row.framework_key))
+        .order_by(row.framework_key.desc(), row.recorded_at.desc(), row.id.desc())
+    )
+    return {key: reviewed_on for key, reviewed_on in rows}
+
+
+def _counts(
+    shape: FrameworkShape,
+    assessed: dict[str, _Assessed],
+    assigned: dict[str, _Assigned],
+    *,
+    scope_defined: bool,
+    review_on: date | None,
+    today: date,
+) -> FrameworkReadiness:
     states = Counter(
         "not_applicable" if a.applicability == "not_applicable" else a.implementation
         for a in assessed.values()
@@ -83,27 +186,27 @@ def framework_readiness(
         for c, a in assessed.items()
         if a.applicability == "not_applicable" or a.implementation == "implemented"
     }
-    open_codes = codes - done
+    open_codes = shape.codes - done
     owners = Counter(
-        assigned[c].owner_user_id for c in open_codes if c in assigned and assigned[c].owner_user_id
+        owner
+        for c in open_codes
+        if c in assigned and (owner := assigned[c].owner_user_id) is not None
     )
-    review = _review(session, org, key)
     dues = [assigned[c].due_on for c in open_codes if c in assigned]
-    owned = {c for c, a in assigned.items() if a.owner_user_id is not None}
     return FrameworkReadiness(
-        key=key,
-        name=name,
-        total=len(codes),
+        key=shape.key,
+        name=shape.name,
+        total=len(shape.codes),
         assessed=len(assessed),
         implemented=states["implemented"],
         partial=states["partially_implemented"],
         not_implemented=states["not_implemented"],
         not_applicable=states["not_applicable"],
-        has_axes=bool(_axes(requirements)),
-        scope_defined=_scope(session, org, key) is not None,
-        review_on=review.reviewed_on if review else None,
+        has_axes=shape.has_axes,
+        scope_defined=scope_defined,
+        review_on=review_on,
         overdue=len([d for d in dues if d is not None and d < today]),
-        unowned_open=len([c for c in open_codes if c not in owned]),
-        open_by_owner={u: n for u, n in owners.items() if u is not None},
+        unowned_open=len(open_codes) - owners.total(),
+        open_by_owner=dict(owners),
         last_assessed_at=max((a.recorded_at for a in assessed.values()), default=None),
     )

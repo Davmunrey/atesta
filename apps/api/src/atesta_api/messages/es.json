@@ -126,6 +126,7 @@
       "policy_review": "Política «{title}»: revisión el {date}",
       "access_review": "Revisión de accesos «{title}»: vence el {date}",
       "assignment": "Medida {title}: fecha límite el {date}",
+      "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}"
     },

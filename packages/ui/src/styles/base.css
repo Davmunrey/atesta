@@ -11,7 +11,7 @@
   input, select { max-width: 100%; }
   /* Foreground/background swaps must be atomic to keep contrast during state changes. */
   button { transition: opacity 180ms ease-out; }
-  .bg-accent:is(a, button):hover { text-decoration: underline; }
+  :is(.bg-accent, .bg-primary):is(a, button):hover { text-decoration: underline; }
   button:enabled, select:enabled { cursor: pointer; }
   button:disabled, select:disabled { cursor: not-allowed; opacity: 0.6; }
   a { text-underline-offset: 0.2em; }

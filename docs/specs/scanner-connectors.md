@@ -868,12 +868,48 @@ proxy (issue 454).
   - `example.com` gets a 403 CONNECT;
   - plain HTTP gets a 403.
 - **Limits:**
-  - Security groups do not filter Amazon DNS (AWS, "Security groups"). A compromised scan could
-    still tunnel data out in DNS queries until a Route 53 Resolver DNS Firewall exists.
+  - Security groups do not filter Amazon DNS (AWS, "Security groups"). The DNS firewall below
+    covers that path.
   - Whether pwsh (.NET), MSAL, httpx and httplib2 inside Prowler all honour `HTTPS_PROXY` is a
     candidate until the live golden test (#300). A client that ignores it fails closed: it
     cannot leave the VPC.
-  - Adding the PowerShell hosts (PR 10) means a virtual host and a cluster in `envoy.yaml`.
+  - Adding the PowerShell hosts (PR 10) means a virtual host and a cluster in `envoy.yaml`, and
+    the same host in the DNS allowlist. An infra test fails when the two lists differ.
+
+#### DNS firewall (issue 458)
+
+A Route 53 Resolver DNS Firewall rule group on the VPC (`infra/modules/network/dns.tf`). It covers
+every task in the VPC, not only scans, so the list holds what the API, the worker and the operator
+resolve too.
+
+- **Rules, lowest priority number first; the first match decides:**
+  1. `allow` (100): ALLOW for the list below. It trusts the redirection chain, so a CNAME that
+     Microsoft or Google answers with needs no entry of its own (AWS, "Stop the CNAME chain
+     struggle").
+  2. `rest` (200): `*`, with the action in `dns_firewall_action`. ALERT answers the query and logs
+     it. BLOCK answers NODATA.
+- **Domain list:**
+
+| Entry | Where it comes from |
+|---|---|
+| `login.microsoftonline.com`, `graph.microsoft.com`, `management.azure.com`, `oauth2.googleapis.com`, `admin.googleapis.com`, `cloudidentity.googleapis.com` | The hosts in `infra/egress/envoy.yaml`, which the proxy resolves. The API's connection checks use a subset of them |
+| `*.amazonaws.com` | Every AWS endpoint the services call (S3, SQS, SES, KMS, Secrets Manager, logs, ECR, Cognito's keys and API) and the database's own name |
+| `*.auth.<region>.amazoncognito.com` | The managed login domains of the customer and staff pools |
+| `egress.<env>.internal` | The Cloud Map name of the scan proxy |
+
+- **When the firewall does not answer.** While the final rule only alerts, queries pass
+  (`firewall_fail_open`): a control that only observes must not stop the platform. With BLOCK it
+  fails closed, which is the AWS default.
+- **Query log.** `/<env>/dns` in CloudWatch, encrypted with the logs key and kept as long as the
+  flow logs. It holds the name asked for, the task's private address and the rule that matched. It
+  holds no request content.
+- **Switching to BLOCK** is a reviewed one-line change per environment (deploy runbook, 7b).
+- **Limits:**
+  - With ALERT nothing is stopped yet; the hits only become visible.
+  - The query log omits what Resolver answers from its cache, so it counts unique queries.
+  - Checked with `tofu validate` against the AWS provider and with the infra tests. Until the first
+    apply, these are candidates: the list being complete, and the query log creating its own log
+    group policy with the deploy role.
 
 #### Failure-rate alert (issue 453)
 

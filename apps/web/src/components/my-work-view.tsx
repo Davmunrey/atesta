@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
 import { type Membership, orgFramework, orgFrameworks } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
@@ -19,7 +20,7 @@ export function MyWorkView({ org }: { org: Membership }) {
   const today = new Date().toISOString().slice(0, 10);
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
-    <Panel>
+    <div className="panel-grid"><Panel>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       // Role-correct: whoever can assign gets the way to do it (console-unification spec).
@@ -53,5 +54,29 @@ export function MyWorkView({ org }: { org: Membership }) {
           </tbody>
         </table>
       </div>}
-  </Panel></>;
+  </Panel>
+  <MyActions org={org} today={today} /></div></>;
+}
+
+/** The corrective actions this person owns; nothing is shown when there are none. */
+function MyActions({ org, today }: { org: Membership; today: string }) {
+  const t = useTranslations("myWork");
+  const format = useFormatter();
+  const query = useMyCorrectiveActions(org.organization_id);
+  if (query.isPending) return null;
+  if (query.isError) return <Panel title={t("actions")}><LoadError error={query.error} onRetry={() => void query.refetch()} /></Panel>;
+  if (query.data.length === 0) return null;
+  return <Panel title={t("actions")} description={t("actionsHelp")}>
+    <div className="table-region" role="region" aria-label={t("actions")} tabIndex={0}>
+      <table className="w-full text-left">
+        <thead className="text-sm text-muted"><tr><th scope="col">{t("action")}</th><th scope="col">{t("framework")}</th><th scope="col">{t("due")}</th></tr></thead>
+        <tbody>{query.data.map((a) => <tr key={a.id} className="border-t border-border">
+          <td data-label={t("action")} className="py-3 pr-4"><Link className="text-link underline" href={`${orgFramework(org.organization_id, a.framework_key)}#corrective-actions`}>{a.title}</Link></td>
+          <td data-label={t("framework")} className="py-3 pr-4 whitespace-nowrap">{a.framework_name}{a.requirement_code ? <> · <span className="requirement-code">{a.requirement_code}</span></> : null}</td>
+          <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{a.due_on ? format.dateTime(new Date(`${a.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}
+            {a.due_on && a.due_on < today ? <> <Badge state="actionOverdue">{t("overdue")}</Badge></> : null}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </Panel>;
 }

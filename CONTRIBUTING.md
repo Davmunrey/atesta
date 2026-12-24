@@ -33,7 +33,8 @@ uv run mypy
 uv run python -m apps.api.devtools.preview_catalog
 uv run lint-imports
 uv run python -m apps.api.devtools.python_licenses
-uv run pytest -q
+uv run pytest -q -n auto --dist loadfile -m "not cluster_roles" --cov --cov-report=
+uv run pytest -q -m cluster_roles --cov --cov-append --cov-report=term:skip-covered --cov-fail-under=96
 ```
 
 **web** (from `apps/web`):
@@ -41,7 +42,7 @@ uv run pytest -q
 ```bash
 pnpm typecheck
 pnpm lint
-pnpm test
+pnpm test --coverage
 pnpm build
 pnpm check-licenses
 ```
