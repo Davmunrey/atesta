@@ -27,7 +27,8 @@
       "locale": "Remembers the language you choose. It is only created or updated when you use the language selector.",
       "auth": "Protects the sign-in process. It is created when sign-in starts and removed when it completes successfully.",
       "access": "Identifies your session when you access your organization. It is created at sign-in and updated when access is renewed.",
-      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in."
+      "refresh": "Allows access to be renewed without asking you to identify yourself again for each request. It is created at sign-in.",
+      "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
     },
     "storage": {
       "title": "Invitations",

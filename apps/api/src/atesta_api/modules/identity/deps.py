@@ -19,6 +19,7 @@ from atesta_api.modules.identity.bff import (
     OAuthClient,
     SessionCrypto,
     SessionEndedError,
+    open_access,
     store_tokens,
 )
 from atesta_api.modules.identity.cognito import (
@@ -99,7 +100,10 @@ def _cookie_token(request: Request, response: Response, verifier: TokenVerifier)
     """Access token from the session cookie; one refresh when it has expired."""
     crypto: SessionCrypto = request.app.state.session_crypto
     try:
-        token = crypto.open(ACCESS_COOKIE, request.cookies.get(ACCESS_COOKIE, ""))
+        token, started = open_access(request, crypto)
+    except InvalidTokenError:
+        raise SessionEndedError from None
+    try:
         verifier.verify(token)
         return token
     except ExpiredTokenError:
@@ -113,7 +117,7 @@ def _cookie_token(request: Request, response: Response, verifier: TokenVerifier)
         verifier.verify(tokens.access_token)
     except InvalidTokenError:
         raise SessionEndedError from None
-    store_tokens(response, crypto, tokens)
+    store_tokens(response, crypto, tokens, started)
     return tokens.access_token
 
 

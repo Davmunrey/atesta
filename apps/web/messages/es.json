@@ -27,7 +27,8 @@
       "locale": "Recuerda el idioma que eliges. Solo se crea o actualiza cuando utilizas el selector de idioma.",
       "auth": "Protege el proceso de inicio de sesión. Se crea al comenzar y se elimina cuando se completa correctamente.",
       "access": "Identifica tu sesión al acceder a tu organización. Se crea al iniciar sesión y se actualiza cuando se renueva el acceso.",
-      "refresh": "Permite renovar el acceso sin pedirte que vuelvas a identificarte en cada petición. Se crea al iniciar sesión."
+      "refresh": "Permite renovar el acceso sin pedirte que vuelvas a identificarte en cada petición. Se crea al iniciar sesión.",
+      "signedOut": "Guarda la hora a la que cerraste sesión, para que la sesión anterior no pueda volver a abrirse en este navegador. Se crea al cerrar sesión."
     },
     "storage": {
       "title": "Invitaciones",
