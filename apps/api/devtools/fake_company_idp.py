@@ -1,8 +1,9 @@
 """Local stand-in for Microsoft and Google sign-in (company-sign-in spec). Developer machines only.
 
 Run: uv run python apps/api/devtools/fake_company_idp.py  (listens on http://localhost:9002)
-Then start the API with the variables that `--env` prints, which include a throwaway certificate:
-Microsoft's side checks the API's certificate assertion as Microsoft does.
+Then start the API with the variables that `--env` prints, which include a throwaway certificate.
+This stand-in reads who signed the API's certificate assertion, but not the signature: only
+Microsoft knows the registered certificate. `test_company_sign_in.py` checks the signature.
 """
 
 import base64
@@ -157,6 +158,7 @@ def create_app(base_url: str) -> FastAPI:
         code_verifier: Annotated[str, Form()],
     ) -> JSONResponse:
         # The certificate is not registered here, so only the assertion's shape is checked.
+        # nosemgrep: python.jwt.security.unverified-jwt-decode.unverified-jwt-decode
         assertion = jwt.decode(client_assertion, options={"verify_signature": False})
         if client_id != MICROSOFT_CLIENT or assertion.get("iss") != client_id:
             return JSONResponse({"error": "invalid_client"}, status_code=401)
@@ -217,7 +219,7 @@ def create_app(base_url: str) -> FastAPI:
 
 def throwaway_certificate() -> str:
     """A self-signed certificate as the base64 PFX the API reads; new on every call."""
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "atesta-local")])
     now = datetime.now(UTC)
     certificate = (

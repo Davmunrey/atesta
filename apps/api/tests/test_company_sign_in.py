@@ -18,7 +18,13 @@ from atesta_api.modules.identity.company_sign_in import (
     company_sign_ins,
     sign_in_method,
 )
-from atesta_api.platform.oidc import MICROSOFT, ProviderDownError, SignInError, SigningKeys
+from atesta_api.platform.oidc import (
+    MICROSOFT,
+    ProviderDownError,
+    SigninCertificate,
+    SignInError,
+    SigningKeys,
+)
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # apps/api, as test_eu_act does
@@ -223,7 +229,17 @@ def test_microsoft_gets_a_certificate_assertion_and_never_a_secret() -> None:
     provider = Provider(MICROSOFT_CLAIMS)
     signed_in("microsoft", provider)
     form = parse_qs(provider.requests[0].content.decode())
-    assert "client_secret" not in form and form["client_assertion"]
+    assert "client_secret" not in form
+    certificate = SigninCertificate.from_pfx_base64(ENV["ATESTA_M365_SIGNIN_CERTIFICATE"])
+    [assertion] = form["client_assertion"]
+    claims = jwt.decode(
+        assertion,
+        certificate.private_key.public_key(),
+        algorithms=["PS256"],
+        audience=str(provider.requests[0].url),
+    )
+    assert claims["iss"] == claims["sub"] == form["client_id"][0]
+    assert jwt.get_unverified_header(assertion)["x5t#S256"] == certificate.thumbprint
 
 
 def _without(*names: str) -> dict[str, str]:
