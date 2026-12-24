@@ -173,7 +173,7 @@ are dropped.
   on page 4.
 - **Review:** `reviewed_by: null`; a candidate until the owner signs.
 
-## Crosswalk to ISO/IEC 27001 (draft9, issue 553)
+## Crosswalk to ISO/IEC 27001 (draft10, issue 553)
 
 - **Guide:** CCN-STIC 825, "Esquema Nacional de Seguridad. Certificaciones 27001", April 2026
   edition, signed by the CCN on 2026-04-29. Read on 2026-12-24 from the owner's copy (SHA-256
