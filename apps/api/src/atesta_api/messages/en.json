@@ -169,6 +169,7 @@
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
       "risk_review": "Risk analysis “{title}”: review on {date}",
+      "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
       "continuity_review": "Continuity of “{title}”: review on {date}",
       "continuity_test": "Continuity of “{title}”: test on {date}"
@@ -237,6 +238,45 @@
       "action": "Action",
       "responsible": "Responsible",
       "due_on": "Due date"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Risk",
+      "description": "Description",
+      "category": "Category",
+      "status": "Status",
+      "owner": "Owner",
+      "supplier": "Supplier",
+      "controls": "Controls",
+      "impact": "Impact",
+      "likelihood": "Likelihood",
+      "level": "Inherent level",
+      "residual_impact": "Residual impact",
+      "residual_likelihood": "Residual likelihood",
+      "residual_level": "Residual level",
+      "limit": "Acceptable limit",
+      "above_appetite": "Above the limit",
+      "treatment": "Treatment",
+      "rationale": "Reason",
+      "accepted_by": "Accepted by",
+      "evaluated_on": "Evaluated on",
+      "review_on": "Next review"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financial",
+      "operational": "Operational",
+      "technology": "Technology"
+    },
+    "statuses": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "above": {
+      "yes": "Yes",
+      "no": "No",
+      "unknown": "No limit or not evaluated"
     }
   },
   "import": {

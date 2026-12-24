@@ -169,6 +169,7 @@
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
       "risk_review": "Análisis de riesgos «{title}»: revisión el {date}",
+      "register_risk_review": "Riesgo «{title}»: revisión el {date}",
       "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
       "continuity_review": "Continuidad de «{title}»: revisión el {date}",
       "continuity_test": "Continuidad de «{title}»: prueba el {date}"
@@ -237,6 +238,45 @@
       "action": "Acción",
       "responsible": "Responsable",
       "due_on": "Fecha límite"
+    }
+  },
+  "risk_register": {
+    "columns": {
+      "title": "Riesgo",
+      "description": "Descripción",
+      "category": "Categoría",
+      "status": "Estado",
+      "owner": "Responsable",
+      "supplier": "Proveedor",
+      "controls": "Controles",
+      "impact": "Impacto",
+      "likelihood": "Probabilidad",
+      "level": "Nivel inherente",
+      "residual_impact": "Impacto residual",
+      "residual_likelihood": "Probabilidad residual",
+      "residual_level": "Nivel residual",
+      "limit": "Límite aceptable",
+      "above_appetite": "Supera el límite",
+      "treatment": "Tratamiento",
+      "rationale": "Motivo",
+      "accepted_by": "Aceptado por",
+      "evaluated_on": "Fecha de valoración",
+      "review_on": "Próxima revisión"
+    },
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financiero",
+      "operational": "Operativo",
+      "technology": "Tecnológico"
+    },
+    "statuses": {
+      "open": "Abierto",
+      "closed": "Cerrado"
+    },
+    "above": {
+      "yes": "Sí",
+      "no": "No",
+      "unknown": "Sin límite o sin valorar"
     }
   },
   "import": {

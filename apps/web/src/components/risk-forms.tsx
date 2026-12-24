@@ -8,7 +8,7 @@ import { FormField } from "@atesta/ui/form";
 
 type Levels = Record<string, string>;
 type Base = { orgId: string; analysis: RiskAnalysis; method: RiskMethod };
-const TREATMENTS = ["mitigate", "avoid", "share", "finance", "accept"] as const;
+export const TREATMENTS = ["mitigate", "avoid", "share", "finance", "accept"] as const;
 
 /** A method term in the reader's language. */
 export function useTerm() {
@@ -19,7 +19,7 @@ export function useTerm() {
   };
 }
 
-function ScaleSelect({ id, scale, value, onChange, empty, required }: { id: string; scale: RiskTerm[]; value: string; onChange: (v: string) => void; empty: string; required?: boolean }) {
+export function ScaleSelect({ id, scale, value, onChange, empty, required }: { id: string; scale: RiskTerm[]; value: string; onChange: (v: string) => void; empty: string; required?: boolean }) {
   const term = useTerm();
   return <select id={id} className="field" value={value} required={required} onChange={(e) => onChange(e.target.value)}>
     <option value="">{empty}</option>{scale.map((s) => <option key={s.key} value={s.key}>{term(scale, s.key)}</option>)}</select>;

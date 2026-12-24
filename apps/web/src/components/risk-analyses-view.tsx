@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId } from "react";
 import { type RiskAnalysisSummary, useCreateRiskAnalysis, useRiskAnalyses } from "@/lib/api/risk";
-import { type Membership, orgHome, orgRiskAnalysis } from "@/lib/org";
+import { type Membership, orgHome, orgRiskAnalysis, orgRisks } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -18,7 +18,7 @@ export function RiskAnalysesView({ org }: { org: Membership }) {
   const list = useRiskAnalyses(org.organization_id);
   const states = useRecordStates();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("register"), href: orgRisks(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
     {list.data?.length ? <RecordSummary state={states.risks(list.data)} /> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />

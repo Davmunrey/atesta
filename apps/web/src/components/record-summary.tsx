@@ -6,8 +6,9 @@ import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
 import type { RiskAnalysisSummary } from "@/lib/api/risk";
+import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, registerSummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
@@ -57,6 +58,11 @@ export function useRecordStates() {
     risks: (list: RiskAnalysisSummary[]): RecordState => {
       const s = riskSummary(list, today);
       return { needs: some(s.overdue > 0 && t("risks.overdue", { count: s.overdue }), s.open > 0 && t("risks.open", { count: s.open })), calm: t("risks.calm") };
+    },
+    register: (r: RiskRegister): RecordState => {
+      const s = registerSummary(r);
+      return { needs: some(s.overdue > 0 && t("register.overdue", { count: s.overdue }), s.above > 0 && t("register.above", { count: s.above }),
+        s.unevaluated > 0 && t("register.unevaluated", { count: s.unevaluated })), calm: t("register.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

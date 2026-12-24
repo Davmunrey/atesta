@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Fragment, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskThreat, riskCsvUrl, useRemoveAsset, useRemoveThreat, useRiskAnalysis, useRiskMethod } from "@/lib/api/risk";
-import { type Membership, orgHome, orgRiskAnalyses } from "@/lib/org";
+import { type Membership, orgHome, orgRiskAnalyses, orgRisks } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -22,7 +22,7 @@ export function RiskAnalysisView({ org, analysisId }: { org: Membership; analysi
   const id = org.organization_id;
   const query = useRiskAnalysis(id, analysisId);
   const methodQuery = useRiskMethod(id);
-  const crumbs = [{ label: org.organization_name, href: orgHome(id) }, { label: t("title"), href: orgRiskAnalyses(id) }];
+  const crumbs = [{ label: org.organization_name, href: orgHome(id) }, { label: t("register"), href: orgRisks(id) }, { label: t("title"), href: orgRiskAnalyses(id) }];
   const failed = query.isError ? query : methodQuery.isError ? methodQuery : null;
   if (failed) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={failed.error} onRetry={() => void failed.refetch()} /></>;
   if (!query.data || !methodQuery.data) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;

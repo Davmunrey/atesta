@@ -8,7 +8,7 @@ import { AccountMenu, AppShell, type NavGroup, Notice, isDesktop, subscribeMedia
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgRiskAnalyses, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -28,9 +28,11 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/policy": "/app/policies",
   "/app/audit": "/app/audits",
   "/app/continuity-service": "/app/continuity",
-  "/app/risk-analysis": "/app/risk-analyses",
+  "/app/risk": "/app/risks",
+  "/app/risk-analyses": "/app/risks",
+  "/app/risk-analysis": "/app/risks",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
@@ -51,7 +53,7 @@ export function useSections(org: Membership | null): NavGroup[] {
       { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers" as const },
       { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits" as const },
       { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity" as const },
-      { key: "/app/risk-analyses", label: c("risks"), href: orgRiskAnalyses(id), icon: "risks" as const },
+      { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks" as const },
     ] },
     { group: c("groups.team"), items: [
       ...(isContributor(org.role) ? [{ key: "/app/members", label: t("members"), href: orgMembers(id), icon: "members" as const }] : []),

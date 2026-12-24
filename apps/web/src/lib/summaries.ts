@@ -1,5 +1,6 @@
 import type { ApiToken } from "@/lib/api/tokens";
 import type { RiskAnalysisSummary } from "@/lib/api/risk";
+import type { RiskRegister } from "@/lib/api/risk-register";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
@@ -80,6 +81,16 @@ export function riskSummary(analyses: Pick<RiskAnalysisSummary, "acceptance" | "
   return {
     open: analyses.filter((a) => !a.acceptance).length,
     overdue: analyses.filter((a) => a.acceptance && !a.superseded && a.acceptance.review_on < today).length,
+  };
+}
+
+/** Open risks and accepted analyses. `above` leaves out the risks someone accepted over the limit. */
+export function registerSummary({ risks, analyses }: Pick<RiskRegister, "risks" | "analyses">) {
+  const open = risks.filter((r) => r.status === "open");
+  return {
+    unevaluated: open.filter((r) => !r.evaluation).length,
+    above: open.filter((r) => r.above_appetite && r.evaluation?.treatment !== "accept").length,
+    overdue: open.filter((r) => r.review_overdue).length + analyses.filter((a) => a.review_overdue).length,
   };
 }
 

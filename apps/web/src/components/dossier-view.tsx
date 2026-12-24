@@ -67,6 +67,7 @@ function Summary({ d }: { d: Dossier }) {
     ["continuityUnapproved", r.continuity_unapproved], ["continuityReviewsDue", r.continuity_reviews_due],
     ["continuityUntested", r.continuity_untested], ["continuityTestsDue", r.continuity_tests_due],
     ["riskReviewsDue", r.risk_reviews_due],
+    ["registerRisksDue", r.register_risks_due], ["registerRisksUnevaluated", r.register_risks_unevaluated],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>
@@ -150,9 +151,10 @@ function Routines({ d }: { d: Dossier }) {
   const day = (v: string) => format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle: "medium", ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
   const s = useTranslations("routines.suppliers");
   const a = useTranslations("routines.audits");
+  const k = useTranslations("risks");
   const c = useTranslations("routines.continuity");
   const span = useSpan();
-  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses } = d.routines;
+  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses, risks } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -187,6 +189,10 @@ function Routines({ d }: { d: Dossier }) {
       {" · "}{x.last_test ? <>{c("testedOn", { date: day(x.last_test.tested_on), outcome: c(`outcomes.${x.last_test.outcome}`) })}
         {x.last_test.recovery_minutes !== null ? <> · {c("measuredRecovery", { time: span(x.last_test.recovery_minutes) })}</> : null}
         {x.last_test.data_loss_minutes !== null ? <> · {c("measuredLoss", { time: span(x.last_test.data_loss_minutes) })}</> : null}</> : c("untested")}</li>)}</ul>}
+    <h3>{t("risks")}</h3>
+    {risks.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{risks.map((x) => <li key={x.id}>
+      <strong>{x.title}</strong> ({k(`categories.${x.category}`)}): {x.evaluation ? <>{t("riskEvaluated", { treatment: k(`evaluation.treatments.${x.evaluation.treatment}`), date: day(x.evaluation.evaluated_on) })}
+        {x.above_appetite === null ? null : <> · {t(x.above_appetite ? "riskAbove" : "riskWithin")}</>} · {t("nextReview", { date: day(x.evaluation.review_on) })}</> : k("states.unevaluated")}</li>)}</ul>}
     <h3>{t("riskAnalyses")}</h3>
     {risk_analyses.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{risk_analyses.map((a) => <li key={a.id}>
       <strong>{a.title}</strong> ({a.method_name}): {t("riskAccepted", { threats: a.threats, approver: a.acceptance!.approver_name, date: day(a.acceptance!.accepted_on) })} · {t("nextReview", { date: day(a.acceptance!.review_on) })}</li>)}</ul>}

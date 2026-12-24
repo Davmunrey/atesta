@@ -232,6 +232,16 @@ x AS (INSERT INTO risk_asset_revisions (id, organization_id, analysis_id, asset_
 INSERT INTO risk_threat_revisions (id, organization_id, analysis_id, asset_id, threat, revision,
   likelihood, degradation, control_keys, recorded_by)
   SELECT gen_random_uuid(), :o, id, gen_random_uuid(), 'A.1', 1, 'B', '{}', '[]', :u FROM a;
+WITH r AS (INSERT INTO risks (id, organization_id, created_by)
+  VALUES (gen_random_uuid(), :o, :u) RETURNING id),
+v AS (INSERT INTO risk_versions (id, organization_id, risk_id, title, category, status, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 't', 'legal', 'open', :u FROM r)
+INSERT INTO risk_evaluations (id, organization_id, risk_id, method, impact, likelihood,
+  residual_impact, residual_likelihood, treatment, evaluated_on, review_on, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'm', 'A', 'A', 'B', 'B', 'avoid', current_date,
+    current_date + 1, :u FROM r;
+INSERT INTO risk_appetites (id, organization_id, method, limits, approver_name, approved_on,
+  recorded_by) VALUES (gen_random_uuid(), :o, 'm', '{}', 'n', current_date, :u);
 INSERT INTO probe_child VALUES (:o, :p);
 """
 

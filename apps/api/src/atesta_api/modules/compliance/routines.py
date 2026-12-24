@@ -29,6 +29,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.risk import current_reviews
+from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
@@ -402,6 +403,8 @@ class DueItem(BaseModel):
         "continuity_test",
         "control_worsened",
         "risk_review",
+        "register_risk_review",
+        "register_risk_unevaluated",
     ]
     id: uuid.UUID
     item_id: uuid.UUID | None = None  # the supplier's document, or the audit's finding
@@ -527,6 +530,17 @@ def due_items(
             requirement_code=w.requirement_code,
         )
         for w in worsened_controls(session, org)
+    ]
+    items += [
+        DueItem(
+            kind="register_risk_review" if d.due_on else "register_risk_unevaluated",
+            id=d.risk_id,
+            title=d.title,
+            due_on=d.due_on,
+            overdue=d.due_on is not None and d.due_on < today,
+        )
+        for d in risk_dues(session, org)
+        if d.due_on is None or d.due_on <= soon
     ]
     for incident in open_incidents(session, org, clocks):
         for clock in incident.clocks:
