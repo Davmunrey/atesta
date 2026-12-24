@@ -21,7 +21,7 @@ export function TrainingView({ org }: { org: Membership }) {
   const states = useRecordStates();
   const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={canReviewControls(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     {canReviewControls(org.role) ? <CreateCampaign orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.training(list.data)} /> : null}

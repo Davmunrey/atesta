@@ -60,7 +60,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
         : incident.closed_at ? <Badge state="incidentClosed">{t("closed")}</Badge> : null} />
     {update.isError ? <ErrorMessage error={update.error} /> : null}
     {update.isSuccess && !open ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
-    <Panel title={t("clocks")} description={t("clocksHelp")}>
+    <Panel title={t("clocks")} help={t("clocksHelp")}>
       {open && incident.significant && incident.classified_at === null
         ? <p className="notice" data-severity="overdue" role="note"><Icon name="overdue" />{t("classificationMissingNotice")}</p> : null}
       {canAct && incident.classified_at === null ? <section className="classify-block" aria-labelledby={`${classifyId}-title`}>

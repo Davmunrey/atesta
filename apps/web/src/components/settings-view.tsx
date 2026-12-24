@@ -29,8 +29,7 @@ export function SettingsView({ org }: { org: Membership }) {
 
     <BillingDetails orgId={org.organization_id} />
 
-    <Panel title={t("exportTitle")} className="panel-flow">
-      <p className="text-muted">{t("exportHelp")}</p>
+    <Panel title={t("exportTitle")} help={t("exportHelp")} className="panel-flow">
       <p><a className="dashboard-button action-link" href={`/api/v1/orgs/${encodeURIComponent(org.organization_id)}/export`} download>{t("exportAction")}</a></p>
     </Panel>
 
@@ -64,8 +63,7 @@ function LanguagePanel({ org }: { org: Membership }) {
   const id = useId();
   const save = useSetOrganizationLocale(org.organization_id);
   const [locale, setLocale] = useState<Locale>(org.organization_locale ?? "es");
-  return <Panel title={t("languageTitle")} className="panel-flow">
-    <p className="text-muted">{t("languageHelp")}</p>
+  return <Panel title={t("languageTitle")} help={t("languageHelp")} className="panel-flow">
     <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(locale); }}>
       <span className="flex flex-col gap-1">
         <label htmlFor={`${id}-locale`}>{t("languageLabel")}</label>

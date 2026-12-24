@@ -668,15 +668,12 @@
     "intro": "Registra qué medidas aplican a tu sistema y cómo las tienes implantadas. Atesta propone la aplicabilidad a partir de las tablas oficiales; la decisión es siempre de tu organización.",
     "stepScope": "Define el alcance",
     "scopeHelp": "Elige la categoría del sistema y el nivel de cada dimensión de seguridad. Con eso Atesta propone qué medidas aplican.",
-    "noAxes": "Este marco no define niveles de selección.",
     "saveScope": "Guardar alcance",
     "changeScope": "Cambiar alcance",
     "scopeRecorded": "Alcance registrado el {date}.",
     "scopeMissingMember": "Una persona administradora debe definir el alcance.",
-    "stepAssess": "Evalúa cada medida",
     "progress": "{assessed} de {total, plural, one {# medida evaluada} other {# medidas evaluadas}}",
     "progressLabel": "Medidas evaluadas",
-    "breakdown": "{applies, plural, one {Aplica #} other {Aplican #}}: {implemented, plural, one {# implantada} other {# implantadas}} y {partial} parcialmente. {notApplicable, plural, one {No aplica #} other {No aplican #}}.",
     "stepReview": "Revisión del responsable de seguridad",
     "reviewHelp": "Quien sea responsable de la seguridad en tu organización analiza la autoevaluación y anota conclusiones y acciones correctoras.",
     "reviewRecorded": "Revisada por {name} ({role}) el {date}.",
@@ -796,6 +793,19 @@
       "candidate": "Escala extraída por Atesta de la guía citada, pendiente de revisión cualificada.",
       "level": "Nivel de madurez",
       "noLevel": "Sin nivel"
+    },
+    "step": {
+      "scope": "Alcance",
+      "scoped": "Definido",
+      "assess": "Evaluación",
+      "review": "Revisión",
+      "notReviewed": "Sin revisar",
+      "maturity": "Madurez",
+      "actions": "Acciones correctoras",
+      "openActions": "{count, plural, =0 {Ninguna abierta} one {# abierta} other {# abiertas}}",
+      "export": "Exportar",
+      "exportFormats": "Dossier y CSV",
+      "ofMeasures": "{rated} de {count, plural, one {# medida} other {# medidas}}"
     }
   },
   "insights": {
@@ -1165,7 +1175,11 @@
     "report": "Informe mensual",
     "searchShort": "Buscar",
     "suppliers": "Proveedores",
-    "closeForm": "Cerrar"
+    "helpAbout": "Ayuda: {title}",
+    "close": "Cerrar",
+    "unsaved": "Hay cambios sin guardar.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
   },
   "routines": {
     "access": {
@@ -1263,7 +1277,8 @@
     },
     "incidents": {
       "title": "Incidentes",
-      "intro": "Registra cada incidente y cuándo tuviste constancia. Atesta calcula los plazos de notificación de los marcos activos; decidir si hay que notificar te corresponde a ti.",
+      "intro": "Registra cada incidente y cuándo tuviste constancia. Atesta calcula los plazos de notificación de los marcos activos.",
+      "yourDecision": "Decidir si hay que notificar te corresponde a ti.",
       "loading": "Cargando…",
       "list": "Incidentes",
       "empty": "No hay incidentes registrados.",
@@ -1323,7 +1338,8 @@
       "classificationMissingNotice": "Este incidente es significativo, pero falta cuándo se clasificó. Los plazos que cuentan desde la clasificación solo muestran su límite exterior hasta que la registres.",
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "openClassify": "Clasificar como significativo"
     },
     "suppliers": {
       "title": "Proveedores",
@@ -1599,7 +1615,8 @@
         "deployment": "Ejecútalo al final del trabajo que despliega.",
         "vulnerability_scan": "Ejecútalo cuando termine el análisis.",
         "log_review": "Ejecútalo cuando termine la revisión."
-      }
+      },
+      "see": "Ver el script"
     }
   },
   "dossier": {

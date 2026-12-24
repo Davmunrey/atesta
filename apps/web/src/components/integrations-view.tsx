@@ -25,7 +25,7 @@ export function IntegrationsView({ org }: { org: Membership }) {
   const agentForm = useCreatePanel();
   const clients = useAgentClients(org.organization_id).data ?? [];
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={<>{clients.length > 0 ? <CreateButton panel={agentForm} secondary>{t("agent.title")}</CreateButton> : null}
         <CreateButton panel={form}>{t("create")}</CreateButton></>} />
     <CreateToken orgId={org.organization_id} panel={form} />
@@ -205,7 +205,7 @@ function Templates() {
       setCopied(false); // the text area stays selectable for a manual copy
     }
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <Panel title={t("title")} help={t("help")}>
     <div className="routine-form">
       <span><label htmlFor={ids.useCase}>{t("useCase")}</label>
         <select id={ids.useCase} value={useCase} onChange={(e) => { setUseCase(e.target.value as UseCase); setCopied(false); }}>

@@ -22,7 +22,7 @@ export function ActivityView({ org }: { org: Membership }) {
   const query = useActivity(org.organization_id, days);
   if (!canReviewControls(org.role)) return <p className="text-muted">{t("adminsOnly")}</p>;
   return <div className="activity-page panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={<div role="group" aria-label={t("period")} className="requirement-filters">
         {PERIODS.map((d) => <button key={d} type="button" className="dashboard-button" aria-pressed={days === d} onClick={() => setDays(d)}>{t("lastDays", { days: d })}</button>)}
       </div>} />

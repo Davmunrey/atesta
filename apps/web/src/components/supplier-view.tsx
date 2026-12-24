@@ -29,12 +29,12 @@ export function SupplierView({ org, supplierId }: { org: Membership; supplierId:
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.service} actions={<SupplierStatus supplier={s} />} />
     <Profile supplier={s} orgId={orgId} canEdit={isContributor(org.role)} />
-    <Panel title={t("documents")} description={t("documentsHelp")}>
+    <Panel title={t("documents")} help={t("documentsHelp")}>
       {s.documents.length === 0 ? <p className="text-muted">{t("noDocuments")}</p>
         : <ul className="policy-list">{s.documents.map((d) => <DocumentRow key={d.id} document={d} supplierId={s.id} orgId={orgId} canAct={isContributor(org.role)} />)}</ul>}
     </Panel>
     {open && isContributor(org.role) ? <AddDocument supplier={s} orgId={orgId} /> : null}
-    <Panel title={t("reviews")} description={t("reviewsHelp")}>
+    <Panel title={t("reviews")} help={t("reviewsHelp")}>
       {s.reviews.length === 0 ? <p className="text-muted">{t("noReviews")}</p> : <Reviews supplier={s} />}
     </Panel>
     {open && canReviewControls(org.role) ? <AddReview supplierId={s.id} orgId={orgId} /> : null}

@@ -17,6 +17,7 @@ import { CatalogReference as Reference } from "./catalog-reference";
 import { ControlReview } from "./control-review";
 import { ControlEvidence, MeasureEvidence } from "./control-evidence";
 import { Icon } from "@atesta/ui/icons";
+import { HelpTip } from "@atesta/ui/overlay";
 import { MeasureSheet } from "./measure-sheet";
 import { NationalTransposition } from "./national-transposition";
 import { OwnerInsights, ProgressInsights } from "./insights";
@@ -65,7 +66,7 @@ export function FrameworkDetailView({ orgId, frameworkKey, role = "member", user
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       : <>
-        <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} description={t("intro")}
+        <PageHeader crumbs={[...crumbs, { label: query.data.name }]} title={query.data.name} help={t("intro")}
           actions={query.data.snapshot ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{dashboard(query.isFetching ? "refreshing" : "refresh")}</button> : null} />
         {query.data.development ? <p className="framework-environment">{t("development")}</p> : null}
         {locale === "en" && query.data.requirements.some((r) => !r.title_en && r.title_es) ? <p className="text-sm text-muted">{t("officialSpanish")}</p> : null}
@@ -169,7 +170,7 @@ function RequirementRegister({ detail, register, review }: { detail: Detail; reg
     if (ready && window.location.hash.startsWith(GROUP_HASH)) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start" });
   }, [ready]);
   return <section aria-labelledby="requirements-heading" className="requirement-register">
-    <h2 id="requirements-heading">{t("requirements")}</h2><p className="text-muted">{t("registerHelp")}</p>
+    <div className="title-with-help"><h2 id="requirements-heading">{t("requirements")}</h2><HelpTip title={t("requirements")}>{t("registerHelp")}</HelpTip></div>
     {detail.requirements.length === 0 ? <div className="dashboard-empty"><h3>{t("empty")}</h3><p>{t("emptyHelp")}</p></div> : <>
       {register ? <div role="group" aria-label={r9("filter")} className="requirement-filters">
         {assessmentFilters.map((state) => <button key={state} aria-pressed={assessment === state} onClick={() => setAssessment(state)} className="dashboard-button">

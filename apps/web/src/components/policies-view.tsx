@@ -19,7 +19,7 @@ export function PoliciesView({ org }: { org: Membership }) {
   const states = useRecordStates();
   const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     {admin ? <CreatePolicy orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.policies(list.data)} /> : null}

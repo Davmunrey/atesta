@@ -20,7 +20,7 @@ export function SuppliersView({ org }: { org: Membership }) {
   const states = useRecordStates();
   const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={isContributor(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     <CreatePanel panel={form} title={t("create")} description={t("createHelp")}>
       <SupplierForm pending={create.isPending} error={create.error} submitLabel={t("add")}

@@ -668,15 +668,12 @@
     "intro": "Record which measures apply to your system and how you have implemented them. Atesta proposes applicability from the official tables; the decision is always your organization's.",
     "stepScope": "Define the scope",
     "scopeHelp": "Choose the system category and the level of each security dimension. Atesta then proposes which measures apply.",
-    "noAxes": "This framework defines no selection levels.",
     "saveScope": "Save scope",
     "changeScope": "Change scope",
     "scopeRecorded": "Scope recorded on {date}.",
     "scopeMissingMember": "An administrator must define the scope.",
-    "stepAssess": "Assess each measure",
     "progress": "{assessed} of {total, plural, one {# measure assessed} other {# measures assessed}}",
     "progressLabel": "Measures assessed",
-    "breakdown": "{applies, plural, one {# applies} other {# apply}}: {implemented} implemented and {partial} partially. {notApplicable, plural, one {# does not apply} other {# do not apply}}.",
     "stepReview": "Security officer review",
     "reviewHelp": "Your organization's security officer analyses the self-assessment and records conclusions and corrective actions.",
     "reviewRecorded": "Reviewed by {name} ({role}) on {date}.",
@@ -796,6 +793,19 @@
       "candidate": "Scale Atesta extracted from the cited guide, pending qualified review.",
       "level": "Maturity level",
       "noLevel": "No level"
+    },
+    "step": {
+      "scope": "Scope",
+      "scoped": "Set",
+      "assess": "Assessment",
+      "review": "Review",
+      "notReviewed": "Not reviewed",
+      "maturity": "Maturity",
+      "actions": "Corrective actions",
+      "openActions": "{count, plural, =0 {None open} one {# open} other {# open}}",
+      "export": "Export",
+      "exportFormats": "Dossier and CSV",
+      "ofMeasures": "{rated} of {count, plural, one {# measure} other {# measures}}"
     }
   },
   "insights": {
@@ -1165,7 +1175,11 @@
     "report": "Monthly report",
     "searchShort": "Search",
     "suppliers": "Suppliers",
-    "closeForm": "Close"
+    "helpAbout": "Help: {title}",
+    "close": "Close",
+    "unsaved": "There are unsaved changes.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "routines": {
     "access": {
@@ -1263,7 +1277,8 @@
     },
     "incidents": {
       "title": "Incidents",
-      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the active frameworks; deciding whether to notify is yours.",
+      "intro": "Record each incident and when you became aware of it. Atesta works out the reporting deadlines of the active frameworks.",
+      "yourDecision": "Deciding whether to notify is yours.",
       "loading": "Loading…",
       "list": "Incidents",
       "empty": "No incidents recorded.",
@@ -1323,7 +1338,8 @@
       "classificationMissingNotice": "This incident is significant, but the time it was classified is missing. Deadlines that run from classification show only their outer limit until you record it.",
       "closeConfirm": "{count, plural, one {# notice not sent yet. Close anyway?} other {# notices not sent yet. Close anyway?}}",
       "closeAnyway": "Close",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "openClassify": "Classify as significant"
     },
     "suppliers": {
       "title": "Suppliers",
@@ -1599,7 +1615,8 @@
         "deployment": "Run it at the end of the job that deploys.",
         "vulnerability_scan": "Run it when the scan finishes.",
         "log_review": "Run it when the review finishes."
-      }
+      },
+      "see": "See the script"
     }
   },
   "dossier": {

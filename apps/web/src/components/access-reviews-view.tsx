@@ -22,7 +22,7 @@ export function AccessReviewsView({ org }: { org: Membership }) {
   const form = useCreatePanel();
   const today = new Date().toISOString().slice(0, 10);
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     {admin ? <CreateReview org={org} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.access(list.data)} /> : null}

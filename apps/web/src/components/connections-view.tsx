@@ -45,7 +45,7 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
   const shown = list.data?.filter((c) => c.status !== "disconnected") ?? [];
   const focused = shown.find((c) => c.id === focus) ?? null;
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={admin ? <CreateButton panel={form}>{t("add")}</CreateButton> : null} />
     {admin ? <Add orgId={org.organization_id} panel={form} /> : null}
     {error !== null ? <ErrorMessage error={new ApiError(400, error)} />

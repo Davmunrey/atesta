@@ -29,7 +29,7 @@ function Frameworks() {
   const hidden = new Set((readiness.data ?? []).filter((r) => r.followed === false).map((r) => r.key));
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: c("frameworks") }]}
-      title={c("frameworks")} description={c("frameworksPage")} />
+      title={c("frameworks")} help={c("frameworksPage")} />
     {overview.isError ? <LoadError error={overview.error} onRetry={() => void overview.refetch()} />
       : overview.data ? <div className="panel-grid">
         <FrameworkLedger frameworks={overview.data.frameworks.filter((f) => !hidden.has(f.key))} orgId={org.organization_id} readiness={readiness.data ?? []} headless />

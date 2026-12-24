@@ -48,6 +48,7 @@ Start with the question you have.
 - [console-navigation](specs/console-navigation.md)
 - [console-redesign](specs/console-redesign.md)
 - [design-pass](specs/design-pass.md)
+- [less-text](specs/less-text.md)
 - [console-shell](specs/console-shell.md)
 - [consultancy-portfolio](specs/consultancy-portfolio.md)
 - [content-model-v2](specs/content-model-v2.md)

@@ -6,6 +6,20 @@ import { vi } from "vitest";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 
+// jsdom has no modal dialogs: enough of one to open, close and give the focus back.
+if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
+  const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
+  HTMLDialogElement.prototype.showModal = function () {
+    openers.set(this, document.activeElement as HTMLElement);
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    if (!this.open) return;
+    this.open = false;
+    openers.get(this)?.focus();
+  };
+}
+
 export function renderWithProviders(ui: ReactNode, locale: "es" | "en" = "es") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(

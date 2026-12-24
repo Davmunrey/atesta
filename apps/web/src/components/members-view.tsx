@@ -23,7 +23,7 @@ export function MembersView({ org }: { org: Membership }) {
   const range = auditorWindow();
 
   const header = <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("org.members") }]}
-    title={t("members.title", { org: org.organization_name })} description={t("org.membersHelp")}
+    title={t("members.title", { org: org.organization_name })} help={t("org.membersHelp")}
     actions={canInvite(org.role) ? <Link href={orgInvitations(org.organization_id)} className="dashboard-button">{t("org.invitations")}</Link> : null} />;
   if (list.isPending) return <>{header}<Loading /></>;
   if (list.isError) return <>{header}<LoadError error={list.error} onRetry={() => void list.refetch()} /></>;

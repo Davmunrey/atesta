@@ -28,7 +28,7 @@ export function IncidentsView({ org }: { org: Membership }) {
   const states = useRecordStates();
   const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("yourDecision")} help={t("intro")}
       actions={isContributor(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
     {isContributor(org.role) ? <CreateIncident orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.incidents(list.data)} /> : null}

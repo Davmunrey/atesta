@@ -37,7 +37,7 @@ export function InvitationsView({ org }: { org: Membership }) {
   return (
     <div className="panel-grid">
       <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("org.members"), href: orgMembers(org.organization_id) }, { label: t("org.invitations") }]}
-        title={t("invitations.title", { org: org.organization_name })} description={t("org.invitationsHelp")} />
+        title={t("invitations.title", { org: org.organization_name })} help={t("org.invitationsHelp")} />
       <Panel title={t("invitations.invite")}>
       <form onSubmit={onSubmit} className="flex flex-wrap items-end gap-3">
         <span className="flex flex-col gap-1">
