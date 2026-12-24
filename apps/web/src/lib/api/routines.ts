@@ -11,6 +11,7 @@ export type DueItem = components["schemas"]["DueItem"];
 export type TrainingCampaign = components["schemas"]["CampaignOut"];
 export type Incident = components["schemas"]["IncidentOut"];
 export type IncidentClock = components["schemas"]["ClockOut"];
+export type IncidentExchange = components["schemas"]["ExchangeOut"];
 export type IncidentCriterion = components["schemas"]["CriterionOut"];
 
 const org = (orgId: string) => ({ params: { path: { org_id: orgId } } });
@@ -155,6 +156,20 @@ export function useCreateIncident(orgId: string) {
 export function useIncidentUpdate(orgId: string, incidentId: string) {
   return useRoutineMutation(orgId, (body: components["schemas"]["UpdateIn"]) =>
     unwrap(api.POST("/api/v1/orgs/{org_id}/incidents/{incident_id}/updates", { params: { path: { org_id: orgId, incident_id: incidentId } }, body })));
+}
+
+/** The incident files the active packs declare, with each year's count (status-report-exchange spec). */
+export function useIncidentExchanges(orgId: string) {
+  return useQuery({ queryKey: ["incidents", orgId, "exchanges"], retry: false, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/incidents/exchanges", org(orgId))) });
+}
+
+export function useRateIncident(orgId: string, incidentId: string) {
+  return useRoutineMutation(orgId, (body: components["schemas"]["RatingIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/incidents/{incident_id}/ratings", { params: { path: { org_id: orgId, incident_id: incidentId } }, body })));
+}
+
+export function incidentFileUrl(orgId: string, frameworkKey: string, year: number): string {
+  return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/incidents.xml?year=${year}`;
 }
 
 /** SHA-256 of a file, computed in the browser; the file never leaves the device. */

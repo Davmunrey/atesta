@@ -66,6 +66,20 @@ export function applicabilityUrl(orgId: string, frameworkKey: string, format: "c
   return format === "csv" ? `${base}.csv?lang=${encodeURIComponent(locale)}` : base;
 }
 
+export type MaturityReport = components["schemas"]["MaturityReport"];
+
+/** Levels and indices for the yearly status report (status-report-exchange spec). */
+export function useMaturity(orgId: string, frameworkKey: string) {
+  return useQuery({
+    queryKey: [...key(orgId, frameworkKey), "maturity"], retry: false,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity", { params: path(orgId, frameworkKey) })),
+  });
+}
+
+export function maturityCsvUrl(orgId: string, frameworkKey: string, locale: string): string {
+  return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv?lang=${encodeURIComponent(locale)}`;
+}
+
 export type Progress = { total: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };
 
 /** Counts from the organization's recorded assessments; a proposal never counts as a decision. */
