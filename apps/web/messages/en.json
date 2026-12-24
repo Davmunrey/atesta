@@ -1914,6 +1914,7 @@
     "reviewed": "{result}, as reviewed on {date}. Holds until {until}.",
     "reviewExpired": "The review expired on {until} and no longer counts as proof. The one of {date} said “{result}”.",
     "notReviewed": "No current review",
+    "contradicted": "{count, plural, one {# measure is recorded as implemented, but its review in force says it is not:} other {# measures are recorded as implemented, but their review in force says they are not:}}",
     "unevidenced": "{count, plural, one {# implemented measure without evidence:} other {# implemented measures without evidence:}}",
     "openAll": "Open all",
     "closeAll": "Close all",

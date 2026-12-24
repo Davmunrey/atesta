@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
-import { type EvidenceGroup, evidenceGroups, unevidenced, useDossierDocument, useDossierText } from "@/lib/dossier-document";
+import { type EvidenceGroup, doubts, evidenceGroups, useDossierDocument, useDossierText } from "@/lib/dossier-document";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
@@ -136,12 +136,12 @@ function MeasureLink({ code, label }: { code: string; label?: string }) {
   return <a href={`#${measureId(code)}`} className="text-link underline" aria-label={label} onClick={() => reveal(code)}>{code}</a>;
 }
 
-/** One closed row per measure, and first the ones an auditor looks for: implemented with no evidence. */
+/** One closed row per measure, and first the ones an auditor asks about: implemented with no evidence, or against their own review. */
 function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: string) => ReactNode }) {
   const t = useTranslations("dossier");
   const section = useRef<HTMLElement>(null);
   const [all, setAll] = useState(false);
-  const missing = groups.flatMap((g) => g.requirements).filter(unevidenced);
+  const doubted = doubts(groups.flatMap((g) => g.requirements));
   useEffect(() => { // the document arrives after the page, so the browser cannot follow the address by itself
     const prefix = `#${measureId("")}`;
     if (window.location.hash.startsWith(prefix)) reveal(decodeURIComponent(window.location.hash.slice(prefix.length)))?.scrollIntoView({ block: "start" });
@@ -152,7 +152,7 @@ function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: strin
   };
   return <section ref={section} className="dossier-section" aria-labelledby={sectionId("evidence")}>
     <SectionTitle id={sectionId("evidence")} title={t("evidence")} help={t("evidenceHelp")} />
-    {missing.length > 0 ? <p className="notice dossier-missing"><strong>{t("unevidenced", { count: missing.length })}</strong> {missing.map((r) => <MeasureLink key={r.code} code={r.code} />)}</p> : null}
+    {doubted.map((x) => <p key={x.kind} className="notice dossier-missing"><strong>{t(x.kind, { count: x.requirements.length })}</strong> {x.requirements.map((r) => <MeasureLink key={r.code} code={r.code} />)}</p>)}
     {groups.length > 0 ? <button type="button" className="dashboard-button dossier-open-all" aria-expanded={all} onClick={toggle}>{t(all ? "closeAll" : "openAll")}</button> : null}
     {groups.map((g) => <section key={g.id} className="dossier-group" aria-labelledby={g.id}>
       <h3 id={g.id}><span lang={g.lang}>{g.title}</span>{g.title === g.prefix ? null : <> <span className="requirement-code">{g.prefix}</span></>}</h3>

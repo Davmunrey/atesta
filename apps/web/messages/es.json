@@ -1914,6 +1914,7 @@
     "reviewed": "{result}, según la revisión del {date}. Vigente hasta el {until}.",
     "reviewExpired": "Revisión caducada el {until}: ya no vale como prueba. La del {date} dio «{result}».",
     "notReviewed": "Sin revisión vigente",
+    "contradicted": "{count, plural, one {# medida consta implantada, pero su revisión vigente dice que no:} other {# medidas constan implantadas, pero su revisión vigente dice que no:}}",
     "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
     "openAll": "Abrir todas",
     "closeAll": "Cerrar todas",

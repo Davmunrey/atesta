@@ -80,6 +80,15 @@ export function useDossierText() {
 /** Implemented with no evidence, as the home and the framework page count it (home-roles spec). */
 export const unevidenced = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented" && !r.has_evidence;
 
+/** Implemented, while the review in force of one of its controls says it is not (issue 672). Atesta
+ *  names the contradiction; which of the two is right is for the organization to settle (ADR-005). */
+export const contradicted = (r: Requirement) => r.decision === "applies" && r.implementation === "implemented"
+  && r.controls.some((c) => c.manual && c.review !== null && !c.review.expired && c.review.status === "fail");
+
+/** What an auditor would ask about first, in order; only the kinds that have a measure. */
+export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced]] as const)
+  .map(([kind, test]) => ({ kind, requirements: requirements.filter(test) })).filter((d) => d.requirements.length > 0);
+
 export type EvidenceGroup = { id: string; prefix: string; title: string; lang?: "es"; requirements: Requirement[] };
 
 /** The measures that show evidence or what to look for, under the framework's own headings. They
@@ -113,11 +122,12 @@ export function useDossierDocument() {
   return (d: Dossier, orgName: string): DocumentFile => {
     const { counts, review, corrective_actions, routines } = d.summary;
     const records = text.records(d.routines);
-    const missing = evidenceGroups(d, lang === "en").flatMap((g) => g.requirements).filter(unevidenced);
+    const doubted = doubts(evidenceGroups(d, lang === "en").flatMap((g) => g.requirements))
+      .map((x) => `${t(x.kind, { count: x.requirements.length })} ${x.requirements.map((r) => r.code).join(", ")}`);
     const applicability: Table = { name: t("applicability"), columns: [t("code"), t("measure"), t("decision"), t("implementation"), t("justification")],
       rows: d.applicability.map((r) => [r.code, r.title_es, t(`decisions.${r.decision}`), text.implementation(r), r.justification]) };
     const evidence = (r: Requirement): Cell[][] => r.controls.flatMap((c) => {
-      const control: Cell[] = [text.title(c), [text.control(c), text.rationale(c), text.citation(c), text.more(c)].filter(Boolean).join(". ")];
+      const control: Cell[] = [text.title(c), [text.control(c), text.rationale(c), text.citation(c), text.more(c)].filter(Boolean).join("\n")];
       return c.evidence.length === 0 ? [[...control, null, null, null, null, null]]
         : c.evidence.map((e): Cell[] => [...control, { date: localDay(e.collected_at, zone) }, t(`sources.${e.source_type}`), e.title, e.statement ?? text.file(e), e.reference_url]);
     });
@@ -148,7 +158,7 @@ export function useDossierDocument() {
     const evidenceRows = (r: Requirement) => r.controls.length > 0 ? evidence(r) : [none];
     const summaryRows: Cell[][] = [
       ...(counts ? text.counts(counts).map(([label, n]): Cell[] => [label, n]) : []),
-      [t("review"), reviewText], ...pending.map((p): Cell[] => [t("routinesState"), p]),
+      [t("review"), reviewText], ...pending.map((p): Cell[] => [t("routinesState"), p]), ...doubted.map((x): Cell[] => [t("evidence"), x]),
       ...corrective_actions.map((a): Cell[] => [t("correctiveActions"), action(a)]),
     ];
     return {
@@ -166,7 +176,7 @@ export function useDossierDocument() {
         { kind: "heading", level: 2, text: t("routinesState") }, list(pending, t("routinesClear")),
         { kind: "heading", level: 1, text: t("applicability") }, { kind: "table", table: applicability },
         { kind: "heading", level: 1, text: t("evidence") }, { kind: "text", text: t("evidenceHelp") },
-        ...(missing.length > 0 ? [{ kind: "text", text: `${t("unevidenced", { count: missing.length })} ${missing.map((r) => r.code).join(", ")}` }] satisfies Block[] : []),
+        ...doubted.map((x): Block => ({ kind: "text", text: x })),
         ...evidenceGroups(d, lang === "en").flatMap((g): Block[] => [{ kind: "heading", level: 2, text: g.title === g.prefix ? g.prefix : `${g.title} (${g.prefix})` }, ...g.requirements.flatMap(requirement)]),
         { kind: "heading", level: 1, text: t("routines") },
         ...records.flatMap((r): Block[] => [{ kind: "heading", level: 2, text: r.heading }, list(r.entries.map(({ entry }) => entry.join(": ")), r.none)]),

@@ -41,8 +41,8 @@ the pieces on separate pages, and assembling them by hand takes days.
 
   Requirement text stays official; nothing is paraphrased. On screen each measure is one closed row with
   how many pieces it has and the date of the latest; a link to a measure opens its row, and one button opens
-  all. Above the rows, the implemented measures without evidence, as the home counts them (home-roles
-  spec). Paper and the downloads hold everything.
+  all. Above the rows, the measures recorded as implemented whose review in force says otherwise (issue #672),
+  and the implemented measures without evidence, as the home counts them (home-roles spec). Paper and the downloads hold everything.
 - [ ] **Expected evidence:** when the pack gives a requirement an `expected_evidence` checklist
   (requirement-register spec, issue #226), the requirement shows it in a disclosure with each
   item's guide reference and the candidate note. The printed dossier shows it open.

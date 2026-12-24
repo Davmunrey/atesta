@@ -102,6 +102,17 @@ it("says what each review found and whether it still holds, with its reasons, on
   for (const line of lines) expect(text).toContain(line);
 });
 
+it("names the measures recorded as implemented that their review in force contradicts, and no others (#672)", async () => {
+  const review = { id: "r1", control_key: "ctl.a", status: "fail" as const, rationale: "x", valid_until: "2027-10-01", reviewed_by: "u1", reviewed_at: "2026-10-02T09:30:00Z", expired: false, evidence: [] };
+  const measure = (code: string, over: Partial<typeof review>, implementation = "implemented") => ({ ...dossier.requirements[0]!, code, implementation,
+    controls: [{ key: "ctl.a", title_es: "Copias", title_en: "Backups", manual: true, observed_status: "manual", review: { ...review, ...over }, evidence: [], evidence_total: 0 }] });
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, requirements: [measure("org.1", {}), measure("org.2", { expired: true }), measure("org.3", {}, "partial")] }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const line = (await screen.findByText("1 medida consta implantada, pero su revisión vigente dice que no:")).closest("p")!;
+  expect(within(line).getAllByRole("link").map((a) => a.textContent)).toEqual(["org.1"]);
+  expect((await downloaded("md")).text).toContain("1 medida consta implantada, pero su revisión vigente dice que no: org.1");
+});
+
 it("shows an uploaded document with its hash, does not count a blocked one, and says when it lists only the newest (#668)", async () => {
   const file = { title: "Acta", statement: null, reference_url: null, collected_at: "2026-11-22T08:00:00Z", source_type: "upload", file_name: "acta.pdf", sha256: "ab12", scan_status: "no_threats_found" as const };
   const blocked = { ...file, title: "Otra", file_name: "otra.pdf", scan_status: "threats_found" as const };
