@@ -69,6 +69,10 @@ tofu fmt -check -recursive infra
 The **security** job (dependency audits and semgrep) runs pinned tools through `uvx` with a
 7-day cooldown; read the exact commands in `ci.yml` rather than a copy here.
 
+These checks do not use the product. After a change to the console, also run the `verify` skill
+([.claude/skills/verify/SKILL.md](.claude/skills/verify/SKILL.md)): it starts the web, API and
+Postgres on synthetic data and drives them with nothing mocked.
+
 State what you ran and what you could not run. A check you could not run is "not run", never
 "passed" (AGENTS.md, verification rules).
 

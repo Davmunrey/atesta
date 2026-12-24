@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# The whole console on synthetic data, for the verify skill: throwaway Postgres, fake Cognito,
+# API, static web export and the demo organization. Local only; it never touches port 5432.
+# Usage: stack.sh up | down | status
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+STATE="$ROOT/.atesta-dev/verify"
+CONTAINER=atesta-verify-postgres
+PG_PORT=55432
+ADMIN="postgresql+psycopg://postgres@127.0.0.1:$PG_PORT"
+IMAGE=$(sed -n 's/^ *image: \(postgres:.*\)$/\1/p' "$ROOT/compose.yaml")
+
+down() {
+  for name in web api cognito; do
+    [ -f "$STATE/$name.pid" ] || continue
+    # setsid made each service a process group, so its children stop with it.
+    kill -- "-$(cat "$STATE/$name.pid")" 2>/dev/null || true
+    rm -f "$STATE/$name.pid"
+  done
+  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+}
+
+start() { # name, url to wait for, command...
+  local name=$1 url=$2
+  shift 2
+  setsid "$@" >"$STATE/$name.log" 2>&1 &
+  echo $! >"$STATE/$name.pid"
+  for _ in $(seq 60); do
+    curl -fs -o /dev/null "$url" && return
+    kill -0 "$(cat "$STATE/$name.pid")" 2>/dev/null || break
+    sleep 0.5
+  done
+  echo "$name did not start:" >&2
+  tail -20 "$STATE/$name.log" >&2
+  return 1
+}
+
+up() {
+  docker info >/dev/null 2>&1 || { echo "Docker is not running" >&2; exit 1; }
+  [ -f "$ROOT/apps/web/out/index.html" ] || { echo "run pnpm --dir apps/web build first" >&2; exit 1; }
+  down
+  for port in 3000 8000 9000; do
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+      echo "port $port is in use by something this script did not start" >&2
+      exit 1
+    fi
+  done
+  mkdir -p "$STATE/evidence"
+  trap 'down' ERR
+  cd "$ROOT"
+
+  docker run -d --name "$CONTAINER" -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=atesta_dev \
+    -p "127.0.0.1:$PG_PORT:5432" "$IMAGE" >/dev/null
+  for _ in $(seq 60); do
+    docker exec "$CONTAINER" pg_isready -q -h 127.0.0.1 -U postgres && break
+    sleep 0.5
+  done
+  export ATESTA_ENV=local ATESTA_DB_SSLMODE=disable ATESTA_CATALOG_INCLUDE_DRAFTS=true
+  export ATESTA_MIGRATION_DATABASE_URL="$ADMIN/atesta_dev" ATESTA_MIGRATION_ROLE=atesta_owner
+  docker exec -i "$CONTAINER" psql -q -v ON_ERROR_STOP=1 -U postgres atesta_dev \
+    <apps/api/migrations/bootstrap.sql
+  docker exec "$CONTAINER" psql -q -U postgres atesta_dev \
+    -c "ALTER ROLE atesta_app LOGIN PASSWORD 'local-only'"
+  uv run alembic -c apps/api/alembic.ini upgrade head >"$STATE/migrate.log" 2>&1
+  uv run python -m apps.api.devtools.preview_catalog --import >"$STATE/catalog.log"
+  unset ATESTA_MIGRATION_DATABASE_URL ATESTA_MIGRATION_ROLE
+
+  start cognito http://localhost:9000/.well-known/jwks.json \
+    uv run python apps/api/devtools/fake_cognito.py
+  set -a
+  # shellcheck source=/dev/null
+  . apps/api/.env.example
+  set +a
+  export ATESTA_DATABASE_URL="postgresql+psycopg://atesta_app:local-only@127.0.0.1:$PG_PORT/atesta_dev"
+  export ATESTA_EVIDENCE_STORE=local ATESTA_EVIDENCE_STORE_DIR="$STATE/evidence"
+  ATESTA_SESSION_KEY=$(head -c 32 /dev/urandom | base64)
+  export ATESTA_SESSION_KEY
+  start api http://localhost:8000/health \
+    uv run uvicorn atesta_api.main:app --port 8000 --no-access-log
+  cd apps/web
+  NO_REFERRER=/invite,/training,/unsubscribe start web http://localhost:3000/ \
+    node node_modules/@atesta/ui/scripts/serve.mjs
+  node scripts/demo-seed.ts
+}
+
+status() {
+  for name in cognito api web; do
+    if [ -f "$STATE/$name.pid" ] && kill -0 "$(cat "$STATE/$name.pid")" 2>/dev/null; then
+      echo "$name running"
+    else
+      echo "$name stopped"
+    fi
+  done
+  docker ps --filter "name=$CONTAINER" --format 'postgres {{.Status}}'
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down ;;
+  status) status ;;
+  *) echo "usage: stack.sh up | down | status" >&2; exit 2 ;;
+esac
