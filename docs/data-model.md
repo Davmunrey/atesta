@@ -56,6 +56,7 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
+| Privacy | `privacy_profiles`, `privacy_reviews`, `processing_activities`, `processing_activity_versions`, `supplier_processing`, `impact_screenings`, `impact_assessments`, `impact_decisions`, `privacy_requests`, `privacy_request_updates`, `incident_breaches` |
 | Regulatory watch | `law_change_reviews` |
 | Risk | `risk_analyses`, `risk_asset_revisions`, `risk_threat_revisions`, `risks`, `risk_versions`, `risk_evaluations`, `risk_appetites` |
 

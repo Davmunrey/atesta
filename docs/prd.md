@@ -101,7 +101,9 @@ have no requirement id; each has a spec and a row in
 - **Registers:** [suppliers](specs/supplier-register.md), [risks](specs/risk-register.md),
   [risk analysis with MAGERIT](specs/risk-analysis.md), [internal audits](specs/internal-audits.md),
   [business continuity](specs/business-continuity.md),
-  [governance](specs/governance.md) (objectives, committees, management review) and
+  [governance](specs/governance.md) (objectives, committees, management review),
+  [privacy](specs/privacy-register.md) (processing record, impact assessments, rights requests,
+  breaches) and
   [routines](specs/recorded-routines.md) (access reviews, policies, training, incidents).
 - **Less typing:** [import from Excel or CSV](specs/spreadsheet-import.md) and
   [reading a document to propose its data](specs/document-reading.md).

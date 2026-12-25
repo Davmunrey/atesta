@@ -69,6 +69,8 @@ function Summary({ d }: { d: Dossier }) {
     ["continuityUntested", r.continuity_untested], ["continuityTestsDue", r.continuity_tests_due],
     ["riskReviewsDue", r.risk_reviews_due],
     ["registerRisksDue", r.register_risks_due], ["registerRisksUnevaluated", r.register_risks_unevaluated],
+    ["privacyRequestsOverdue", r.privacy_requests_overdue], ["privacyRegisterDue", r.privacy_register_due],
+    ["impactAssessmentsUndecided", r.impact_assessments_undecided], ["breachesUndocumented", r.breaches_undocumented],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>
@@ -154,8 +156,9 @@ function Routines({ d }: { d: Dossier }) {
   const a = useTranslations("routines.audits");
   const k = useTranslations("risks");
   const c = useTranslations("routines.continuity");
+  const p = useTranslations("privacy");
   const span = useSpan();
-  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses, risks, objectives, meetings } = d.routines;
+  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses, risks, objectives, meetings, processing_activities, privacy_requests } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -197,6 +200,12 @@ function Routines({ d }: { d: Dossier }) {
     <h3>{t("riskAnalyses")}</h3>
     {risk_analyses.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{risk_analyses.map((a) => <li key={a.id}>
       <strong>{a.title}</strong> ({a.method_name}): {t("riskAccepted", { threats: a.threats, approver: a.acceptance!.approver_name, date: day(a.acceptance!.accepted_on) })} · {t("nextReview", { date: day(a.acceptance!.review_on) })}</li>)}</ul>}
+    <h3>{t("processingActivities")}</h3>
+    {processing_activities.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{processing_activities.map((a) => <li key={a.id}>
+      <strong>{a.name}</strong> ({p(`roles.${a.role}`)}): {a.purpose} · {p(`impactStates.${a.impact.state}`)} · {a.missing.length > 0 ? p("missingCount", { count: a.missing.length }) : p("nothingMissing")}</li>)}</ul>}
+    <h3>{t("privacyRequests")}</h3>
+    {privacy_requests.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{privacy_requests.map((r) => <li key={r.id}>
+      <strong>{r.reference}</strong>: {t(r.late ? "privacyRequestLate" : "privacyRequestAnswered", { received: day(r.received_on), answered: day(r.answered_on!), due: day(r.due_on) })}</li>)}</ul>}
     {objectives.length > 0 ? <><h3>{t("objectives")}</h3><ObjectivesTable objectives={objectives} label={t("objectives")} /></> : null}
     {meetings.length > 0 ? <><h3>{t("meetings")}</h3><ul className="dossier-list">{meetings.map((m) => <li key={m.id}><strong>{m.title}</strong> ({day(m.held_on)}):{" "}
       {t("meetingApproved", { approver: m.approval!.approver_name, date: day(m.approval!.approved_on) })} · {t("meetingDecisions", { count: m.decisions })}</li>)}</ul></> : null}

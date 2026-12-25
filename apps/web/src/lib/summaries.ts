@@ -5,6 +5,7 @@ import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
 import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
+import type { PrivacyRequestSummary, ProcessingRegister } from "@/lib/api/privacy";
 import type { SupplierSummary } from "@/lib/api/suppliers";
 import type { Report } from "@/lib/api/report";
 
@@ -141,3 +142,22 @@ export function tokenSummary(tokens: ApiToken[], now: Date) {
 export function overdueTrainings(campaigns: Pick<TrainingCampaign, "closed_at" | "closes_on">[], today: string) {
   return campaigns.filter((c) => !c.closed_at && c.closes_on < today).length;
 }
+
+/** The record of processing and the rights requests (privacy-register spec): what a person still has to do. */
+export function privacySummary(register: ProcessingRegister, requests: PrivacyRequestSummary[], today: string) {
+  const current = register.activities.filter((a) => !a.ended_on);
+  const open = requests.filter((r) => !r.answered_on);
+  return {
+    current: current.length, open: open.length,
+    overdue: open.filter((r) => r.due_on < today).length,
+    incomplete: current.filter((a) => a.missing.length > 0).length,
+    unconfirmed: current.length > 0 && !register.next_review_on,
+    confirmationOverdue: current.length > 0 && Boolean(register.next_review_on && register.next_review_on < today),
+    // An outcome, not a date: the person decided to stop or to ask the authority, and the activity goes on.
+    held: current.filter((a) => a.impact.state === "stop" || a.impact.state === "consult").length,
+    reviewOverdue: current.filter((a) => a.impact.next_review_on && a.impact.next_review_on < today).length,
+  };
+}
+
+/** A list of short phrases starts its sentence with a capital, whichever phrase comes first. */
+export const sentenceCase = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);

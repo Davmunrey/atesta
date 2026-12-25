@@ -23,7 +23,8 @@ export function monthsUpTo(latest: string, count = MONTHS_BACK): string[] {
 }
 
 const DONE = ["measures_assessed", "assessments_reviewed", "evidence_by_people", "evidence_by_tools", "policies_approved",
-  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "audits_concluded", "continuity_tests", "minutes_approved", "people_joined"] as const;
+  "access_reviews_closed", "trainings_closed", "incidents_recorded", "incidents_closed", "deadlines_met", "suppliers_reviewed", "audits_concluded", "continuity_tests", "minutes_approved",
+  "privacy_requests_received", "privacy_requests_answered", "processing_registers_confirmed", "people_joined"] as const;
 
 /** The monthly report for management (management-report spec): printable, counts only. */
 export function ReportView({ org, initialMonth, asked = null }: { org: Membership; initialMonth: string; asked?: string | null }) {
@@ -130,7 +131,7 @@ function Body({ report, orgId, orgName, short }: { report: Report; orgId: string
                 when: due(i.overdue ? "clockOverdue" : "clockRunning", { time: format.dateTime(new Date(i.due_at), { dateStyle: "medium", timeStyle: "short" }) }) })
               : i.kind === "control_worsened"
               ? due("control_worsened", { title: english ? i.title_en ?? i.title : i.title, date: i.detected_on ? format.dateTime(new Date(`${i.detected_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "" })
-              : due(i.kind as "policy_review", { title: i.title, date });
+              : due(i.kind === "privacy_register_review" && !i.due_on ? "privacy_register_unconfirmed" : i.kind as "policy_review", { title: i.title, date });
             return <li key={`${i.kind}:${i.item_id ?? i.id}:${i.clock?.en ?? ""}`} data-severity={i.overdue ? "overdue" : undefined}>{text}</li>;
           })}</ul>}
       </section>

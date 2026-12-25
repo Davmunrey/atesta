@@ -15,7 +15,7 @@ it("counts open trainings past their closing date", () => {
   expect(overdueTrainings([campaign("a", "2026-11-01", false), campaign("b", "2026-11-01", true), campaign("c", "2026-12-01", false)], "2026-11-23")).toBe(1);
 });
 
-it("lists policies, access reviews, training, incidents, suppliers, audits, continuity and risks in order, each with a written state and its summary", async () => {
+it("lists policies, access reviews, training, incidents, suppliers, audits, continuity, risks and privacy in order, each with a written state and its summary", async () => {
   stubApi({
     [`GET ${base}/policies`]: [200, [{ id: "p", title: "p", location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null }]],
     [`GET ${base}/access-reviews`]: [200, []],
@@ -25,6 +25,8 @@ it("lists policies, access reviews, training, incidents, suppliers, audits, cont
     [`GET ${base}/internal-audits`]: [200, []],
     [`GET ${base}/continuity`]: [200, []],
     [`GET ${base}/risks`]: [200, { risks: [], analyses: [], appetite: null }],
+    [`GET ${base}/privacy/register`]: [200, { profile: null, activities: [], reviews: [], next_review_on: null, processors: [] }],
+    [`GET ${base}/privacy/requests`]: [200, []],
   });
   renderWithProviders(<RecordsGlance org={owner} />);
   const table = await screen.findByRole("table", { name: "Registros" });
@@ -39,6 +41,7 @@ it("lists policies, access reviews, training, incidents, suppliers, audits, cont
     ["Auditorías internas", "Sin registros", "Aún no hay auditorías planificadas."],
     ["Continuidad de negocio", "Sin registros", "Aún no hay servicios registrados."],
     ["Riesgos", "Sin registros", "Aún no hay riesgos registrados."],
+    ["Privacidad", "Sin registros", "Aún no hay actividades de tratamiento ni solicitudes."],
   ]);
   expect(within(table).getByRole("link", { name: "Políticas" }).getAttribute("href")).toBe("/app/policies?org=primary");
   expect(within(table).getByRole("link", { name: "Incidentes" }).getAttribute("href")).toBe("/app/incidents?org=primary");

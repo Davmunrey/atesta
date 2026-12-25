@@ -12,6 +12,7 @@ import { useFormFocus } from "@atesta/ui/focus";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { ReadDocumentLink } from "./document-reader";
 import { SupplierForm, isoToday } from "./supplier-form";
+import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
 
 function useDay() {
@@ -37,6 +38,7 @@ export function SupplierView({ org, supplierId }: { org: Membership; supplierId:
         : <ul className="policy-list">{s.documents.map((d) => <DocumentRow key={d.id} document={d} supplierId={s.id} orgId={orgId} canAct={isContributor(org.role)} />)}</ul>}
     </Panel>
     {open && isContributor(org.role) ? <AddDocument supplier={s} orgId={orgId} /> : null}
+    <SupplierProcessingPanel supplier={s} org={org} />
     <Panel title={t("reviews")} description={t("reviewsHelp")}>
       {s.reviews.length === 0 ? <p className="text-muted">{t("noReviews")}</p> : <Reviews supplier={s} />}
     </Panel>

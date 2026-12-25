@@ -104,6 +104,7 @@ Start with the question you have.
 - [operator-portal](specs/operator-portal.md)
 - [organization-closure](specs/organization-closure.md)
 - [organization-shell-design](specs/organization-shell-design.md)
+- [privacy-register](specs/privacy-register.md)
 - [public-api-docs](specs/public-api-docs.md)
 - [rbac](specs/rbac.md)
 - [readiness-cockpit](specs/readiness-cockpit.md)

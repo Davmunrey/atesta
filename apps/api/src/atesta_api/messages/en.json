@@ -79,6 +79,88 @@
       "not_acceptable": "not acceptable"
     }
   },
+  "privacy": {
+    "confirmed_title": "Record of processing activities confirmed",
+    "confirmed": "Record of processing activities confirmed as current on {date} by {email}. Current activities: {activities}; with details to complete: {incomplete}.",
+    "notes": "Notes: {text}",
+    "reasons": "Reasons: {text}",
+    "impact_title": "Impact assessment: {name}",
+    "impact_decided": "Impact assessment of the activity “{name}”. Decision: {outcome}. Decided on {date}; recorded by {email}.",
+    "impact_risks": "Risks assessed: {total}; with a high risk after the measures: {high}.",
+    "impact_outcome": {
+      "proceed": "go ahead",
+      "consult": "consult the supervisory authority first",
+      "stop": "do not go ahead"
+    },
+    "request_title": "Rights request: {reference}",
+    "request_answered": "Request “{reference}”, right: {right}. Received on {received}; time limit {due}; answered on {answered}, {timing}. Outcome: {outcome}. Recorded by {email}.",
+    "on_time": "on time",
+    "late": "late",
+    "request_outcome": {
+      "granted": "granted",
+      "partial": "granted in part",
+      "refused": "refused with reasons",
+      "no_data": "no data about the person is processed",
+      "forwarded": "passed to the controller"
+    },
+    "breach": {
+      "closed": "Personal data breach. Role of the organization: {role}. It affects: {nature}. Risk for people: {risk}. {told}",
+      "role": {
+        "controller": "controller",
+        "processor": "processor"
+      },
+      "nature": {
+        "confidentiality": "confidentiality",
+        "integrity": "integrity",
+        "availability": "availability"
+      },
+      "risk": {
+        "unlikely": "unlikely",
+        "likely": "likely",
+        "high": "high",
+        "not_assessed": "not assessed"
+      },
+      "people_told": "The people affected were told on {date}.",
+      "controller_told": "The controller was told on {date}.",
+      "excepted": "People were not told: {title} ({cite}).",
+      "nobody_told": "No communication to the people or to the controller is recorded."
+    },
+    "csv": {
+      "controller": "Organization",
+      "contact": "Contact",
+      "representative": "Representative",
+      "officer": "Data protection officer",
+      "officer_contact": "Officer's contact",
+      "yes": "yes",
+      "no": "no",
+      "role": {
+        "controller": "controller",
+        "joint": "joint controller",
+        "processor": "processor"
+      },
+      "columns": {
+        "name": "Activity",
+        "role": "Role",
+        "others": "Joint controllers, or controllers on whose behalf it acts",
+        "purpose": "Purposes",
+        "people": "Categories of people",
+        "data": "Categories of data",
+        "special_data": "Special categories",
+        "criminal_data": "Criminal convictions and offences",
+        "legal_basis": "Legal basis",
+        "basis_detail": "Detail of the legal basis",
+        "special_basis": "Condition for special categories",
+        "recipients": "Recipients",
+        "processors": "Processors",
+        "transfers": "International transfers",
+        "safeguard": "Safeguard of the transfer",
+        "retention": "Time limits for erasure",
+        "security": "Security measures",
+        "updated_at": "Updated on",
+        "ended_on": "Ended on"
+      }
+    }
+  },
   "law_changes": {
     "action": "Regulatory change: {title}"
   },
@@ -181,6 +263,9 @@
       "corrective_action": "Corrective action “{title}”: deadline on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
+      "privacy_request": "Rights request “{title}”: time limit {date}",
+      "privacy_register_review": "Record of processing activities: confirm it by {date}",
+      "impact_review": "Impact assessment of “{title}”: review on {date}",
       "risk_review": "Risk analysis “{title}”: review on {date}",
       "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",

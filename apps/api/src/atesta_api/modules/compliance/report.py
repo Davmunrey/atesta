@@ -66,6 +66,9 @@ ACTIONS: dict[str, tuple[str, ...]] = {
     "audits_concluded": ("internal_audit.concluded",),
     "continuity_tests": ("continuity.tested",),
     "minutes_approved": ("meeting.approved",),
+    "privacy_requests_received": ("privacy_request.created",),
+    "privacy_requests_answered": ("privacy_request.answered",),
+    "processing_registers_confirmed": ("privacy.register_confirmed",),
     "people_joined": ("invitation.accepted",),
 }
 
@@ -85,6 +88,9 @@ class Done(BaseModel):
     audits_concluded: int
     continuity_tests: int
     minutes_approved: int
+    privacy_requests_received: int
+    privacy_requests_answered: int
+    processing_registers_confirmed: int
     people_joined: int
 
 

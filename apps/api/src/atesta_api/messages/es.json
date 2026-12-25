@@ -79,6 +79,88 @@
       "not_acceptable": "no aceptable"
     }
   },
+  "privacy": {
+    "confirmed_title": "Registro de actividades de tratamiento confirmado",
+    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {email}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
+    "notes": "Notas: {text}",
+    "reasons": "Motivos: {text}",
+    "impact_title": "Evaluación de impacto: {name}",
+    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {email}.",
+    "impact_risks": "Riesgos evaluados: {total}; con un riesgo alto tras las medidas: {high}.",
+    "impact_outcome": {
+      "proceed": "seguir adelante",
+      "consult": "consultar antes a la autoridad de control",
+      "stop": "no seguir adelante"
+    },
+    "request_title": "Solicitud de derechos: {reference}",
+    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {email}.",
+    "on_time": "dentro de plazo",
+    "late": "fuera de plazo",
+    "request_outcome": {
+      "granted": "atendida",
+      "partial": "atendida en parte",
+      "refused": "denegada con motivos",
+      "no_data": "no se tratan datos de la persona",
+      "forwarded": "trasladada al responsable del tratamiento"
+    },
+    "breach": {
+      "closed": "Brecha de datos personales. Papel de la organización: {role}. Afecta a: {nature}. Riesgo para las personas: {risk}. {told}",
+      "role": {
+        "controller": "responsable del tratamiento",
+        "processor": "encargado del tratamiento"
+      },
+      "nature": {
+        "confidentiality": "confidencialidad",
+        "integrity": "integridad",
+        "availability": "disponibilidad"
+      },
+      "risk": {
+        "unlikely": "improbable",
+        "likely": "probable",
+        "high": "alto",
+        "not_assessed": "sin evaluar"
+      },
+      "people_told": "Comunicada a las personas afectadas el {date}.",
+      "controller_told": "Comunicada al responsable del tratamiento el {date}.",
+      "excepted": "No se avisó a las personas: {title} ({cite}).",
+      "nobody_told": "Sin comunicación registrada a las personas ni al responsable."
+    },
+    "csv": {
+      "controller": "Organización",
+      "contact": "Contacto",
+      "representative": "Representante",
+      "officer": "Delegado de protección de datos",
+      "officer_contact": "Contacto del delegado",
+      "yes": "sí",
+      "no": "no",
+      "role": {
+        "controller": "responsable",
+        "joint": "corresponsable",
+        "processor": "encargado"
+      },
+      "columns": {
+        "name": "Actividad",
+        "role": "Papel",
+        "others": "Corresponsables o responsables por cuya cuenta actúa",
+        "purpose": "Fines",
+        "people": "Categorías de interesados",
+        "data": "Categorías de datos",
+        "special_data": "Categorías especiales",
+        "criminal_data": "Condenas e infracciones penales",
+        "legal_basis": "Base jurídica",
+        "basis_detail": "Detalle de la base jurídica",
+        "special_basis": "Condición para categorías especiales",
+        "recipients": "Destinatarios",
+        "processors": "Encargados del tratamiento",
+        "transfers": "Transferencias internacionales",
+        "safeguard": "Garantía de la transferencia",
+        "retention": "Plazos de supresión",
+        "security": "Medidas de seguridad",
+        "updated_at": "Actualizada el",
+        "ended_on": "Terminó el"
+      }
+    }
+  },
   "law_changes": {
     "action": "Cambio normativo: {title}"
   },
@@ -181,6 +263,9 @@
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
+      "privacy_request": "Solicitud de derechos «{title}»: plazo hasta el {date}",
+      "privacy_register_review": "Registro de actividades de tratamiento: confirmarlo antes del {date}",
+      "impact_review": "Evaluación de impacto de «{title}»: revisión el {date}",
       "risk_review": "Análisis de riesgos «{title}»: revisión el {date}",
       "register_risk_review": "Riesgo «{title}»: revisión el {date}",
       "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",

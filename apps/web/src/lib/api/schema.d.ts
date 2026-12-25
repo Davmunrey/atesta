@@ -1672,6 +1672,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/incidents/{incident_id}/breach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Incident Breach */
+        get: operations["read_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_get"];
+        /**
+         * Save Incident Breach
+         * @description The whole record, as a new version; saving without a change records nothing.
+         */
+        put: operations["save_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/incidents/{incident_id}/ratings": {
         parameters: {
             query?: never;
@@ -2336,6 +2357,261 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/privacy/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Processing Activity */
+        post: operations["create_processing_activity_api_v1_orgs__org_id__privacy_activities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Processing Activity */
+        get: operations["read_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__get"];
+        /**
+         * Update Processing Activity
+         * @description The whole activity, as a new version; saving without a change records nothing.
+         */
+        put: operations["update_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Impact */
+        get: operations["read_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save Impact Assessment
+         * @description The whole assessment, as a new text; saving without a change records nothing.
+         */
+        post: operations["save_impact_assessment_api_v1_orgs__org_id__privacy_activities__activity_id__impact_assessments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Impact */
+        post: operations["decide_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/activities/{activity_id}/impact/screenings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Screen Activity */
+        post: operations["screen_activity_api_v1_orgs__org_id__privacy_activities__activity_id__impact_screenings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Privacy Profile */
+        put: operations["save_privacy_profile_api_v1_orgs__org_id__privacy_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Processing Register */
+        get: operations["read_processing_register_api_v1_orgs__org_id__privacy_register_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/register.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Processing Register Csv
+         * @description The record in the reader's language, ended activities included.
+         */
+        get: operations["processing_register_csv_api_v1_orgs__org_id__privacy_register_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Privacy Requests */
+        get: operations["list_privacy_requests_api_v1_orgs__org_id__privacy_requests_get"];
+        put?: never;
+        /** Create Privacy Request */
+        post: operations["create_privacy_request_api_v1_orgs__org_id__privacy_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Privacy Request */
+        get: operations["read_privacy_request_api_v1_orgs__org_id__privacy_requests__request_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/requests/{request_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Request Entry */
+        post: operations["add_request_entry_api_v1_orgs__org_id__privacy_requests__request_id__entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Processing Register
+         * @description A person confirms that the record is current; it writes evidence on the common control.
+         */
+        post: operations["confirm_processing_register_api_v1_orgs__org_id__privacy_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/privacy/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Privacy Rules
+         * @description The official texts, options and time limits the privacy pages show.
+         */
+        get: operations["read_privacy_rules_api_v1_orgs__org_id__privacy_rules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/readiness": {
         parameters: {
             query?: never;
@@ -2960,6 +3236,24 @@ export interface paths {
         put?: never;
         /** Withdraw Document */
         post: operations["withdraw_document_api_v1_orgs__org_id__suppliers__supplier_id__documents__document_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/suppliers/{supplier_id}/processing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Supplier Processing */
+        get: operations["read_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_get"];
+        /** Save Supplier Processing */
+        put: operations["save_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3753,6 +4047,66 @@ export interface components {
             /** Events */
             events: components["schemas"]["ActivityEvent"][];
         };
+        /** ActivityDetail */
+        ActivityDetail: {
+            /** Basis Detail */
+            basis_detail: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criminal Data */
+            criminal_data: boolean;
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact: components["schemas"]["ImpactStatus"];
+            /** Legal Basis */
+            legal_basis: string | null;
+            /** Missing */
+            missing: components["schemas"]["Missing"][];
+            /** Name */
+            name: string;
+            /** Others */
+            others: string;
+            /** People */
+            people: string;
+            /** Processor Names */
+            processor_names: string[];
+            /** Purpose */
+            purpose: string;
+            /** Recipients */
+            recipients: string;
+            /** Retention */
+            retention: string;
+            role: components["schemas"]["ActivityRole"];
+            /** Safeguard */
+            safeguard: string | null;
+            /** Security */
+            security: string;
+            /** Special Basis */
+            special_basis: string | null;
+            /** Special Data */
+            special_data: boolean;
+            /** Supplier Ids */
+            supplier_ids: string[];
+            /** Transfers */
+            transfers: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Versions */
+            versions: components["schemas"]["ActivityVersionOut"][];
+        };
         /** ActivityEvent */
         ActivityEvent: {
             /** Action */
@@ -3773,6 +4127,171 @@ export interface components {
             target_id: string;
             /** Target Type */
             target_type: string;
+        };
+        /** ActivityIn */
+        ActivityIn: {
+            /**
+             * Basis Detail
+             * @default
+             */
+            basis_detail: string;
+            /** Criminal Data */
+            criminal_data: boolean;
+            /**
+             * Data
+             * @default
+             */
+            data: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /** Legal Basis */
+            legal_basis?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Others
+             * @default
+             */
+            others: string;
+            /**
+             * People
+             * @default
+             */
+            people: string;
+            /** Purpose */
+            purpose: string;
+            /**
+             * Recipients
+             * @default
+             */
+            recipients: string;
+            /**
+             * Retention
+             * @default
+             */
+            retention: string;
+            role: components["schemas"]["ActivityRole"];
+            /** Safeguard */
+            safeguard?: string | null;
+            /**
+             * Security
+             * @default
+             */
+            security: string;
+            /** Special Basis */
+            special_basis?: string | null;
+            /** Special Data */
+            special_data: boolean;
+            /** Supplier Ids */
+            supplier_ids?: string[];
+            /**
+             * Transfers
+             * @default
+             */
+            transfers: string;
+        };
+        /** ActivityOut */
+        ActivityOut: {
+            /** Basis Detail */
+            basis_detail: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criminal Data */
+            criminal_data: boolean;
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            impact: components["schemas"]["ImpactStatus"];
+            /** Legal Basis */
+            legal_basis: string | null;
+            /** Missing */
+            missing: components["schemas"]["Missing"][];
+            /** Name */
+            name: string;
+            /** Others */
+            others: string;
+            /** People */
+            people: string;
+            /** Processor Names */
+            processor_names: string[];
+            /** Purpose */
+            purpose: string;
+            /** Recipients */
+            recipients: string;
+            /** Retention */
+            retention: string;
+            role: components["schemas"]["ActivityRole"];
+            /** Safeguard */
+            safeguard: string | null;
+            /** Security */
+            security: string;
+            /** Special Basis */
+            special_basis: string | null;
+            /** Special Data */
+            special_data: boolean;
+            /** Supplier Ids */
+            supplier_ids: string[];
+            /** Transfers */
+            transfers: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** @enum {string} */
+        ActivityRole: "controller" | "joint" | "processor";
+        /** ActivityVersionOut */
+        ActivityVersionOut: {
+            /** Basis Detail */
+            basis_detail: string;
+            /** Criminal Data */
+            criminal_data: boolean;
+            /** Data */
+            data: string;
+            /** Ended On */
+            ended_on: string | null;
+            /** Legal Basis */
+            legal_basis: string | null;
+            /** Name */
+            name: string;
+            /** Others */
+            others: string;
+            /** People */
+            people: string;
+            /** Purpose */
+            purpose: string;
+            /** Recipients */
+            recipients: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Retention */
+            retention: string;
+            role: components["schemas"]["ActivityRole"];
+            /** Safeguard */
+            safeguard: string | null;
+            /** Security */
+            security: string;
+            /** Special Basis */
+            special_basis: string | null;
+            /** Special Data */
+            special_data: boolean;
+            /** Supplier Ids */
+            supplier_ids: string[];
+            /** Transfers */
+            transfers: string;
         };
         /** @enum {string} */
         Affected: "listed" | "none" | "unknown" | "elsewhere";
@@ -4491,6 +5010,97 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** BreachIn */
+        BreachIn: {
+            /** Aware At */
+            aware_at?: string | null;
+            /**
+             * Consequences
+             * @default
+             */
+            consequences: string;
+            /** Controller Told On */
+            controller_told_on?: string | null;
+            /**
+             * Data
+             * @default
+             */
+            data: string;
+            /** Facts */
+            facts: string;
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            /** Nature */
+            nature: components["schemas"]["Nature"][];
+            /** Not Told Reason */
+            not_told_reason?: string | null;
+            /**
+             * People
+             * @default
+             */
+            people: string;
+            /** People Count */
+            people_count?: number | null;
+            /** People Told On */
+            people_told_on?: string | null;
+            /** Records Count */
+            records_count?: number | null;
+            risk?: components["schemas"]["BreachRisk"] | null;
+            /**
+             * Risk Reasoning
+             * @default
+             */
+            risk_reasoning: string;
+            role: components["schemas"]["BreachRole"];
+        };
+        /** BreachOut */
+        BreachOut: {
+            /** Versions */
+            versions: components["schemas"]["BreachVersionOut"][];
+        };
+        /** @enum {string} */
+        BreachRisk: "unlikely" | "likely" | "high";
+        /** @enum {string} */
+        BreachRole: "controller" | "processor";
+        /** BreachVersionOut */
+        BreachVersionOut: {
+            /** Aware At */
+            aware_at: string | null;
+            /** Consequences */
+            consequences: string;
+            /** Controller Told On */
+            controller_told_on: string | null;
+            /** Data */
+            data: string;
+            /** Facts */
+            facts: string;
+            /** Measures */
+            measures: string;
+            /** Nature */
+            nature: components["schemas"]["Nature"][];
+            /** Not Told Reason */
+            not_told_reason: string | null;
+            /** People */
+            people: string;
+            /** People Count */
+            people_count: number | null;
+            /** People Told On */
+            people_told_on: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Records Count */
+            records_count: number | null;
+            risk: components["schemas"]["BreachRisk"] | null;
+            /** Risk Reasoning */
+            risk_reasoning: string;
+            role: components["schemas"]["BreachRole"];
         };
         /** CampaignDetail */
         CampaignDetail: {
@@ -5704,6 +6314,12 @@ export interface components {
             people_joined: number;
             /** Policies Approved */
             policies_approved: number;
+            /** Privacy Requests Answered */
+            privacy_requests_answered: number;
+            /** Privacy Requests Received */
+            privacy_requests_received: number;
+            /** Processing Registers Confirmed */
+            processing_registers_confirmed: number;
             /** Suppliers Reviewed */
             suppliers_reviewed: number;
             /** Trainings Closed */
@@ -5791,6 +6407,10 @@ export interface components {
             objectives: components["schemas"]["ObjectiveSummary"][];
             /** Policies */
             policies: components["schemas"]["PolicyOut"][];
+            /** Privacy Requests */
+            privacy_requests: components["schemas"]["PrivacyRequestSummary"][];
+            /** Processing Activities */
+            processing_activities: components["schemas"]["ActivityOut"][];
             /** Risk Analyses */
             risk_analyses: components["schemas"]["AnalysisSummary"][];
             /** Risks */
@@ -5830,7 +6450,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting";
+            kind: "policy_review" | "policy_unapproved" | "access_review_overdue" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach";
             /** Overdue */
             overdue: boolean;
             /** Requirement Code */
@@ -5848,6 +6468,8 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** @enum {string} */
+        EntryKind: "note" | "identity_asked" | "identity_confirmed" | "extended" | "answered";
         /** EntryOut */
         EntryOut: {
             /** Account */
@@ -6465,6 +7087,151 @@ export interface components {
             /** Not Applicable */
             not_applicable: number;
         };
+        /** ImpactAssessmentIn */
+        ImpactAssessmentIn: {
+            /** Description */
+            description: string;
+            /** Necessity */
+            necessity: string;
+            /**
+             * Officer Advice
+             * @default
+             */
+            officer_advice: string;
+            /**
+             * People Views
+             * @default
+             */
+            people_views: string;
+            /** Risks */
+            risks: components["schemas"]["ImpactRisk"][];
+        };
+        /** ImpactAssessmentOut */
+        ImpactAssessmentOut: {
+            /** Description */
+            description: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Necessity */
+            necessity: string;
+            /** Officer Advice */
+            officer_advice: string;
+            /** People Views */
+            people_views: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Risks */
+            risks: components["schemas"]["ImpactRisk"][];
+        };
+        /** ImpactDecisionIn */
+        ImpactDecisionIn: {
+            /**
+             * Assessment Id
+             * Format: uuid
+             */
+            assessment_id: string;
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Next Review On */
+            next_review_on?: string | null;
+            outcome: components["schemas"]["ImpactOutcome"];
+            /** Reasoning */
+            reasoning: string;
+        };
+        /** ImpactDecisionOut */
+        ImpactDecisionOut: {
+            /**
+             * Assessment Id
+             * Format: uuid
+             */
+            assessment_id: string;
+            /**
+             * Decided On
+             * Format: date
+             */
+            decided_on: string;
+            /** Next Review On */
+            next_review_on: string | null;
+            outcome: components["schemas"]["ImpactOutcome"];
+            /** Reasoning */
+            reasoning: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** ImpactOut */
+        ImpactOut: {
+            /** Assessments */
+            assessments: components["schemas"]["ImpactAssessmentOut"][];
+            /** Decisions */
+            decisions: components["schemas"]["ImpactDecisionOut"][];
+            /** Screenings */
+            screenings: components["schemas"]["ImpactScreeningOut"][];
+        };
+        /** @enum {string} */
+        ImpactOutcome: "proceed" | "consult" | "stop";
+        /** ImpactRisk */
+        ImpactRisk: {
+            likelihood: components["schemas"]["RiskLevel"];
+            /**
+             * Measures
+             * @default
+             */
+            measures: string;
+            remaining: components["schemas"]["RiskLevel"];
+            /** Risk */
+            risk: string;
+            severity: components["schemas"]["RiskLevel"];
+        };
+        /** ImpactScreeningIn */
+        ImpactScreeningIn: {
+            /** Criteria */
+            criteria?: string[];
+            /** Needed */
+            needed: boolean;
+            /** Reasoning */
+            reasoning: string;
+        };
+        /** ImpactScreeningOut */
+        ImpactScreeningOut: {
+            /** Criteria */
+            criteria: string[];
+            /** Needed */
+            needed: boolean;
+            /** Reasoning */
+            reasoning: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** @enum {string} */
+        ImpactState: "not_screened" | "not_needed" | "needed" | "drafted" | "proceed" | "consult" | "stop" | "with_controller";
+        /** ImpactStatus */
+        ImpactStatus: {
+            /**
+             * Changed Since
+             * @default false
+             */
+            changed_since: boolean;
+            /** Decided On */
+            decided_on?: string | null;
+            /** Next Review On */
+            next_review_on?: string | null;
+            state: components["schemas"]["ImpactState"];
+        };
         /** @enum {string} */
         Implementation: "not_implemented" | "partially_implemented" | "implemented";
         /** ImportChange */
@@ -6619,6 +7386,8 @@ export interface components {
              * Format: date-time
              */
             aware_at: string;
+            /** Breach Recorded */
+            breach_recorded: boolean;
             /** Classified At */
             classified_at: string | null;
             /** Clocks */
@@ -6655,6 +7424,8 @@ export interface components {
              * Format: date-time
              */
             aware_at: string;
+            /** Breach Recorded */
+            breach_recorded: boolean;
             /** Classified At */
             classified_at: string | null;
             /** Closed At */
@@ -7515,6 +8286,8 @@ export interface components {
             url: string;
         };
         Minutes: number;
+        /** @enum {string} */
+        Missing: "special_basis" | "safeguard" | "retention" | "security" | "processor_contract" | "screening" | "impact_decision";
         /** MonthDone */
         MonthDone: {
             done: components["schemas"]["Done"];
@@ -7632,6 +8405,8 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** @enum {string} */
+        Nature: "confidentiality" | "integrity" | "availability";
         /** ObjectiveChangeIn */
         ObjectiveChangeIn: {
             /** Check Months */
@@ -8171,6 +8946,245 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** PrivacyProfileIn */
+        PrivacyProfileIn: {
+            /** Contact */
+            contact: string;
+            /** Controller */
+            controller: string;
+            /**
+             * Officer
+             * @default
+             */
+            officer: string;
+            /**
+             * Officer Contact
+             * @default
+             */
+            officer_contact: string;
+            /**
+             * Representative
+             * @default
+             */
+            representative: string;
+            /** Review Months */
+            review_months: number;
+        };
+        /** PrivacyProfileOut */
+        PrivacyProfileOut: {
+            /** Contact */
+            contact: string;
+            /** Controller */
+            controller: string;
+            /**
+             * Officer
+             * @default
+             */
+            officer: string;
+            /**
+             * Officer Contact
+             * @default
+             */
+            officer_contact: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Representative
+             * @default
+             */
+            representative: string;
+            /** Review Months */
+            review_months: number;
+        };
+        /** PrivacyRequestIn */
+        PrivacyRequestIn: {
+            /** Activity Id */
+            activity_id?: string | null;
+            /**
+             * Channel
+             * @default
+             */
+            channel: string;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Reference */
+            reference: string;
+            /** Right */
+            right: string;
+        };
+        /** PrivacyRequestOut */
+        PrivacyRequestOut: {
+            /** Activity Id */
+            activity_id: string | null;
+            /** Activity Name */
+            activity_name: string | null;
+            /** Answered On */
+            answered_on: string | null;
+            /** Channel */
+            channel: string;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Entries */
+            entries: components["schemas"]["RequestEntryOut"][];
+            /** Extendable Until */
+            extendable_until: string | null;
+            /** Extended */
+            extended: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Late */
+            late: boolean | null;
+            outcome: components["schemas"]["RequestOutcome"] | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Reference */
+            reference: string;
+            /** Right */
+            right: string;
+            /** Waiting Identity */
+            waiting_identity: boolean;
+        };
+        /** PrivacyRequestSummary */
+        PrivacyRequestSummary: {
+            /** Answered On */
+            answered_on: string | null;
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Extended */
+            extended: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Late */
+            late: boolean | null;
+            outcome: components["schemas"]["RequestOutcome"] | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Reference */
+            reference: string;
+            /** Right */
+            right: string;
+            /** Waiting Identity */
+            waiting_identity: boolean;
+        };
+        /** PrivacyReviewIn */
+        PrivacyReviewIn: {
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** PrivacyReviewOut */
+        PrivacyReviewOut: {
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+        };
+        /** PrivacyRules */
+        PrivacyRules: {
+            /** Breach Exceptions */
+            breach_exceptions: components["schemas"]["Rule"][];
+            impact_contents: components["schemas"]["Rule"];
+            /** Impact Criteria */
+            impact_criteria: components["schemas"]["Rule"][];
+            /** Legal Bases */
+            legal_bases: components["schemas"]["Rule"][];
+            /** National Notes */
+            national_notes: components["schemas"]["Rule"][];
+            prior_consultation: components["schemas"]["Rule"];
+            /** Processor Terms */
+            processor_terms: components["schemas"]["Rule"][];
+            register_controller: components["schemas"]["Rule"];
+            register_processor: components["schemas"]["Rule"];
+            response: components["schemas"]["ResponseTime"];
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Rights */
+            rights: components["schemas"]["Rule"][];
+            /** Safeguards */
+            safeguards: components["schemas"]["Rule"][];
+            /** Sources */
+            sources: components["schemas"]["RuleSource"][];
+            /** Special Bases */
+            special_bases: components["schemas"]["Rule"][];
+            /** Verified On */
+            verified_on: string;
+        };
+        /** ProcessingRegister */
+        ProcessingRegister: {
+            /** Activities */
+            activities: components["schemas"]["ActivityOut"][];
+            /** Next Review On */
+            next_review_on: string | null;
+            /** Processors */
+            processors: components["schemas"]["ProcessorState"][];
+            profile: components["schemas"]["PrivacyProfileOut"] | null;
+            /** Reviews */
+            reviews: components["schemas"]["PrivacyReviewOut"][];
+        };
+        /**
+         * ProcessorState
+         * @description One supplier, as the record of processing shows it.
+         */
+        ProcessorState: {
+            /** Covered */
+            covered: boolean;
+            /** Ended On */
+            ended_on: string | null;
+            /** Missing Terms */
+            missing_terms: string[];
+            /** Name */
+            name: string;
+            role: components["schemas"]["SupplierRole"] | null;
+            /** Service */
+            service: string;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+        };
         /**
          * ProfileOut
          * @description A pack's scope profile as the scope step offers it (requirement-register spec).
@@ -8582,6 +9596,42 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** RequestEntryIn */
+        RequestEntryIn: {
+            /**
+             * Happened On
+             * Format: date
+             */
+            happened_on: string;
+            kind: components["schemas"]["EntryKind"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            outcome?: components["schemas"]["RequestOutcome"] | null;
+        };
+        /** RequestEntryOut */
+        RequestEntryOut: {
+            /** Due On */
+            due_on: string | null;
+            /**
+             * Happened On
+             * Format: date
+             */
+            happened_on: string;
+            kind: components["schemas"]["EntryKind"];
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["RequestOutcome"] | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
+        /** @enum {string} */
+        RequestOutcome: "granted" | "partial" | "refused" | "no_data" | "forwarded";
         /**
          * RequirementContext
          * @description Official text of one requirement (content model v2), or Atesta's own guide where the
@@ -8629,6 +9679,15 @@ export interface components {
             title_en: string | null;
             /** Title Es */
             title_es: string | null;
+        };
+        /** ResponseTime */
+        ResponseTime: {
+            /** Extension Months */
+            extension_months: number;
+            /** Months */
+            months: number;
+            refusal: components["schemas"]["Rule"];
+            rule: components["schemas"]["Rule"];
         };
         /** RetirementIn */
         RetirementIn: {
@@ -8865,6 +9924,8 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** @enum {string} */
+        RiskLevel: "low" | "medium" | "high";
         /** RiskLevelCount */
         RiskLevelCount: {
             /** En */
@@ -8987,6 +10048,8 @@ export interface components {
             audit_findings_without_action: number;
             /** Audits Due */
             audits_due: number;
+            /** Breaches Undocumented */
+            breaches_undocumented: number;
             /** Continuity Reviews Due */
             continuity_reviews_due: number;
             /** Continuity Tests Due */
@@ -8995,12 +10058,18 @@ export interface components {
             continuity_unapproved: number;
             /** Continuity Untested */
             continuity_untested: number;
+            /** Impact Assessments Undecided */
+            impact_assessments_undecided: number;
             /** Incident Clocks Overdue */
             incident_clocks_overdue: number;
             /** Policies Due */
             policies_due: number;
             /** Policies Unapproved */
             policies_unapproved: number;
+            /** Privacy Register Due */
+            privacy_register_due: number;
+            /** Privacy Requests Overdue */
+            privacy_requests_overdue: number;
             /** Register Risks Due */
             register_risks_due: number;
             /** Register Risks Unevaluated */
@@ -9015,6 +10084,39 @@ export interface components {
             suppliers_unreviewed: number;
             /** Trainings Unclosed */
             trainings_unclosed: number;
+        };
+        /**
+         * Rule
+         * @description One option or duty: Atesta's short label and the official text behind it.
+         */
+        Rule: {
+            /** Cite En */
+            cite_en: string;
+            /** Cite Es */
+            cite_es: string;
+            /** Group */
+            group?: ("required" | "list") | null;
+            /** Key */
+            key: string;
+            /** Text En */
+            text_en?: string | null;
+            /** Text Es */
+            text_es: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /** RuleSource */
+        RuleSource: {
+            /** Name En */
+            name_en: string;
+            /** Name Es */
+            name_es: string;
+            /** Sha256 */
+            sha256: string[];
+            /** Url */
+            url: string;
         };
         /** SafeguardControl */
         SafeguardControl: {
@@ -9332,6 +10434,8 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** @enum {string} */
+        Subcontracting: "specific" | "general" | "none";
         /** SupplierDocumentIn */
         SupplierDocumentIn: {
             /** Expires On */
@@ -9485,6 +10589,29 @@ export interface components {
             /** Versions */
             versions: components["schemas"]["SupplierVersionOut"][];
         };
+        /** SupplierProcessingIn */
+        SupplierProcessingIn: {
+            /** Document Id */
+            document_id?: string | null;
+            role: components["schemas"]["SupplierRole"];
+            subcontracting?: components["schemas"]["Subcontracting"] | null;
+            /** Terms */
+            terms?: string[];
+        };
+        /** SupplierProcessingOut */
+        SupplierProcessingOut: {
+            /** Document Id */
+            document_id: string | null;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            role: components["schemas"]["SupplierRole"];
+            subcontracting: components["schemas"]["Subcontracting"] | null;
+            /** Terms */
+            terms: string[];
+        };
         /** SupplierReviewIn */
         SupplierReviewIn: {
             /** Impact */
@@ -9519,6 +10646,8 @@ export interface components {
              */
             reviewed_on: string;
         };
+        /** @enum {string} */
+        SupplierRole: "processor" | "controller" | "joint";
         /** SupplierSummary */
         SupplierSummary: {
             /** Certificates */
@@ -13554,6 +14683,74 @@ export interface operations {
             };
         };
     };
+    read_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_incident_breach_api_v1_orgs__org_id__incidents__incident_id__breach_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                incident_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreachOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     rate_incident_api_v1_orgs__org_id__incidents__incident_id__ratings_post: {
         parameters: {
             query?: never;
@@ -15142,6 +16339,546 @@ export interface operations {
             };
         };
     };
+    create_processing_activity_api_v1_orgs__org_id__privacy_activities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_processing_activity_api_v1_orgs__org_id__privacy_activities__activity_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_impact_assessment_api_v1_orgs__org_id__privacy_activities__activity_id__impact_assessments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpactAssessmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_impact_api_v1_orgs__org_id__privacy_activities__activity_id__impact_decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpactDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    screen_activity_api_v1_orgs__org_id__privacy_activities__activity_id__impact_screenings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImpactScreeningIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImpactOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_privacy_profile_api_v1_orgs__org_id__privacy_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessingRegister"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_processing_register_api_v1_orgs__org_id__privacy_register_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessingRegister"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    processing_register_csv_api_v1_orgs__org_id__privacy_register_csv_get: {
+        parameters: {
+            query?: {
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_privacy_requests_api_v1_orgs__org_id__privacy_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_privacy_request_api_v1_orgs__org_id__privacy_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_privacy_request_api_v1_orgs__org_id__privacy_requests__request_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_request_entry_api_v1_orgs__org_id__privacy_requests__request_id__entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestEntryIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_processing_register_api_v1_orgs__org_id__privacy_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcessingRegister"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_privacy_rules_api_v1_orgs__org_id__privacy_rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRules"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     readiness_api_v1_orgs__org_id__readiness_get: {
         parameters: {
             query?: never;
@@ -16562,6 +18299,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierProcessingOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_supplier_processing_api_v1_orgs__org_id__suppliers__supplier_id__processing_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierProcessingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierProcessingOut"];
                 };
             };
             /** @description Validation Error */

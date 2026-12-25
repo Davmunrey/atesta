@@ -29,11 +29,8 @@ from atesta_api.modules.compliance.incidents import (
     IncidentIn,
     IncidentOut,
     UpdateIn,
-    _incident,
-    _out,
-    _updates,
     add_incident_update,
-    clock_defs,
+    incident_state,
     open_incidents,
     record_incident,
 )
@@ -272,9 +269,7 @@ def list_incidents(caller: IncidentReader, session: DbSession) -> list[IncidentO
 def read_incident(
     incident_id: uuid.UUID, caller: IncidentReader, session: DbSession
 ) -> IncidentOut:
-    org = caller.organization_id
-    incident = _incident(session, org, incident_id)
-    return _out(incident, _updates(session, org, [incident_id]), clock_defs(session))
+    return incident_state(session, caller.organization_id, incident_id)
 
 
 @router.post("/incidents", status_code=201)

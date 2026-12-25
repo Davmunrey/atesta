@@ -65,3 +65,20 @@ it("sends objective and meeting bodies the contract accepts", () => {
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });
+
+it("sends privacy bodies the contract accepts", () => {
+  const without = (body: object, ...keys: string[]) => Object.fromEntries(Object.entries(body).filter(([k]) => !keys.includes(k)));
+  const { profile, processing, activities, requests, breach } = demo.privacy;
+  conforms(profile, "PrivacyProfileIn");
+  conforms({ ...processing, document_id: null }, "SupplierProcessingIn");
+  for (const a of activities) {
+    conforms({ ...without(a, "suppliers", "screening", "assessment"), supplier_ids: [] }, "ActivityIn");
+    if (a.screening) conforms(a.screening, "ImpactScreeningIn");
+    if (a.assessment) conforms(a.assessment, "ImpactAssessmentIn");
+  }
+  for (const r of requests) {
+    conforms({ ...without(r, "received_days_ago", "answer"), received_on: "2026-01-01" }, "PrivacyRequestIn");
+    if (r.answer) conforms({ ...without(r.answer, "days_ago"), kind: "answered", happened_on: "2026-01-02" }, "RequestEntryIn");
+  }
+  conforms(breach, "BreachIn");
+});

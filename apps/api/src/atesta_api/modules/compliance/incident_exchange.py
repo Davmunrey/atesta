@@ -21,9 +21,8 @@ from atesta_api.modules.compliance.incidents import (
     RatingOut,
     _error,
     _incident,
-    _out,
     _updates,
-    clock_defs,
+    incident_state,
 )
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
@@ -148,7 +147,7 @@ def rate_incident(
 ) -> IncidentOut:
     """Allowed on a closed incident: the report is filed after the year ends."""
     org = member.organization_id
-    incident = _incident(session, org, incident_id)
+    _incident(session, org, incident_id)  # 404 when it is not this organization's
     framework = _exchanges(session).get(body.framework_key)
     if framework is None:
         raise _error(404, "compliance.not_found")
@@ -177,7 +176,7 @@ def rate_incident(
         actor_user_id=member.user_id,
         metadata={"framework": framework.key},
     )
-    return _out(incident, _updates(session, org, [incident_id]), clock_defs(session))
+    return incident_state(session, org, incident_id)
 
 
 @router.get(
