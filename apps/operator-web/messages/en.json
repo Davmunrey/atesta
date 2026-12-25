@@ -32,6 +32,12 @@
       "title": "No access to the portal",
       "body": "Your team account has no access or is disabled. Ask an admin to check it."
     },
+    "broken": {
+      "title": "This portal page failed",
+      "body": "Nothing you saved is lost. Retry; if it fails again, reload it and tell the team which page it was.",
+      "retry": "Retry",
+      "back": "Go to Organizations"
+    },
     "notFound": {
       "title": "We could not find this page",
       "back": "Back to Organizations"

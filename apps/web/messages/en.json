@@ -867,6 +867,14 @@
     "title": "Your name",
     "save": "Save"
   },
+  "broken": {
+    "title": "This page stopped working",
+    "console": "What you had saved is safe. Try again; if it happens again, reload the page. Atesta records which page it was, not what was on it.",
+    "body": "Try again. If it happens again, reload the page.",
+    "retry": "Try again",
+    "organizations": "Your organizations",
+    "home": "Back to the home page"
+  },
   "notFound": {
     "title": "This page does not exist.",
     "home": "Back to the home page",

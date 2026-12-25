@@ -18387,6 +18387,28 @@
         "title": "Package",
         "type": "object"
       },
+      "PageFaultIn": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "pattern": "^[A-Za-z]{1,60}$",
+            "title": "Kind",
+            "type": "string"
+          },
+          "route": {
+            "maxLength": 100,
+            "pattern": "^/app(/[a-z]+(-[a-z]+)*){0,3}$",
+            "title": "Route",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "route"
+        ],
+        "title": "PageFaultIn",
+        "type": "object"
+      },
       "PageReference": {
         "additionalProperties": false,
         "description": "A section and page of the profile's own guide (its first reference).",
@@ -50597,6 +50619,45 @@
         "summary": "Test Webhook",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/page-faults": {
+      "post": {
+        "operationId": "report_page_fault_api_v1_page_faults_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PageFaultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Page Fault",
+        "tags": [
+          "identity"
         ]
       }
     },
