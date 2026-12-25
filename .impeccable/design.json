@@ -1,20 +1,20 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-13T14:25:17Z",
-  "title": "Design System: Atesta",
+  "title": "Design System: Grulla",
   "extensions": {
     "colorMeta": {
-      "accent": { "role": "primary", "displayName": "Highlighter" },
-      "bg": { "role": "neutral", "displayName": "Paper" },
-      "surface": { "role": "neutral", "displayName": "Supporting paper" },
+      "accent": { "role": "accent", "displayName": "Pale mint" },
+      "bg": { "role": "neutral", "displayName": "White" },
+      "surface": { "role": "neutral", "displayName": "Pale grey" },
       "fg": { "role": "neutral", "displayName": "Ink" },
       "muted": { "role": "neutral", "displayName": "Secondary ink" },
-      "border": { "role": "neutral", "displayName": "Ruled border" }
+      "border": { "role": "neutral", "displayName": "Grey border" }
     },
     "typographyMeta": {
-      "display": { "displayName": "Page title", "purpose": "Newsreader establishes page hierarchy." },
+      "display": { "displayName": "Page title", "purpose": "Source Serif 4 titles the public pages; the console titles stay in Figtree." },
       "dashboard-title": { "displayName": "Dashboard title", "purpose": "Organization title; reduces to 2rem on small screens." },
-      "title": { "displayName": "Section title", "purpose": "Plex Sans headings within the working surface." },
+      "title": { "displayName": "Section title", "purpose": "Figtree headings within the working surface." },
       "body": { "displayName": "Interface text", "purpose": "Readable controls and explanations." },
       "metadata": { "displayName": "Record metadata", "purpose": "Versions, dates, status and provenance." },
       "data": { "displayName": "Recorded identifier", "purpose": "Monospace catalog versions and codes." }
@@ -36,9 +36,9 @@
       "name": "Primary action",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Shared highlighter action used by organization and invitation forms.",
+      "description": "Shared charcoal action, mint in dark mode, used by organization and invitation forms.",
       "html": "<button class=\"ds-button-primary\" type=\"button\">Create organization</button>",
-      "css": ".ds-button-primary{font-family:var(--font-sans);font-size:1rem;font-weight:500;line-height:1.6;min-height:2.75rem;padding:0.5rem 1rem;border:0;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-accent-fg);cursor:pointer;transition:opacity 180ms ease-out}.ds-button-primary:hover{text-decoration:underline}.ds-button-primary:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}.ds-button-primary:disabled{opacity:0.6;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition-duration:0.01ms}}"
+      "css": ".ds-button-primary{font-family:var(--font-sans);font-size:1rem;font-weight:500;line-height:1.6;min-height:2.75rem;padding:0.5rem 1rem;border:0;border-radius:var(--radius-md);background:var(--color-primary);color:var(--color-primary-fg);cursor:pointer;transition:opacity 180ms ease-out}.ds-button-primary:hover{text-decoration:underline}.ds-button-primary:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}.ds-button-primary:disabled{opacity:0.6;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition-duration:0.01ms}}"
     },
     {
       "name": "Destructive action",
@@ -52,7 +52,7 @@
       "name": "Dashboard action",
       "kind": "button",
       "refersTo": "button-dashboard",
-      "description": "Bordered paper action for refresh, retry and clear-search.",
+      "description": "Bordered white action for refresh, retry and clear-search.",
       "html": "<button class=\"ds-button-dashboard\" type=\"button\">Update results</button>",
       "css": ".ds-button-dashboard{font-family:var(--font-sans);font-size:0.875rem;font-weight:500;line-height:1.6;min-height:2.75rem;padding:0.5rem 0.875rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-bg);color:var(--color-fg);cursor:pointer;transition:opacity 180ms ease-out}.ds-button-dashboard:hover{background:var(--color-surface)}.ds-button-dashboard:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}.ds-button-dashboard:disabled{opacity:0.6;cursor:not-allowed}@media(prefers-reduced-motion:reduce){.ds-button-dashboard{transition-duration:0.01ms}}"
     },
@@ -89,17 +89,17 @@
     }
   ],
   "narrative": {
-    "northStar": "Paper and ink",
-    "overview": "The approved identity uses warm paper, dark ink, editorial headings and a yellow highlighter. The dashboard extends this identity into a working review surface: readable rows, explicit labels and recorded provenance. It does not introduce a replacement visual world.\n\nThis record describes implemented styles, not the future landing composition. Source authority: `packages/ui/src/styles/tokens.css`, `packages/ui/src/styles/base.css`, `apps/web/src/app/globals.css` and `apps/web/src/styles/dashboard.css`; inherited identity: decisions L4/L5 in `docs/specs/landing-legal.md`. The dashboard composition and behavior remain in `docs/specs/dashboard-overview.md`.",
+    "northStar": "The watching crane",
+    "overview": "The approved identity uses charcoal, greys and one mint accent, with serif headings on the public pages. The dashboard extends this identity into a working review surface: readable rows, explicit labels and recorded provenance. It does not introduce a replacement visual world.\n\nThis record describes implemented styles, not the future landing composition. Source authority: `packages/ui/src/styles/tokens.css`, `packages/ui/src/styles/base.css`, `apps/web/src/app/globals.css` and `apps/web/src/styles/dashboard.css`; inherited identity: decisions L4/L5 in `docs/specs/landing-legal.md`. The dashboard composition and behavior remain in `docs/specs/dashboard-overview.md`.",
     "keyCharacteristics": [
-      "Newsreader page titles paired with IBM Plex Sans interface text and IBM Plex Mono identifiers.",
-      "Flat paper surfaces, fine rules and restrained rounding.",
-      "Yellow selection; text labels accompany semantic result colors.",
+      "Figtree in the console, Source Serif 4 in the wordmark and the titles of public pages, IBM Plex Mono for identifiers.",
+      "Flat white panels on a cool grey page, fine rules and restrained rounding.",
+      "Pale mint selection; text labels accompany semantic result colors.",
       "A ruled framework ledger with disclosure in place and a quieter collection summary."
     ],
     "rules": [
       { "name": "The Paired State Rule", "body": "Change foreground and background together; state changes must retain readable contrast.", "section": "colors" },
-      { "name": "The Identifier Rule", "body": "Reserve monospace for identifiers; human-readable labels and numerical summaries retain Plex Sans.", "section": "typography" }
+      { "name": "The Identifier Rule", "body": "Reserve monospace for identifiers; human-readable labels and numerical summaries retain Figtree.", "section": "typography" }
     ],
     "dos": [
       "Do reuse semantic colors and their paired dark-mode overrides from the stylesheet.",
