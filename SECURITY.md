@@ -98,8 +98,8 @@ for a control.
   held through groups and Azure RBAC stay candidates until the live golden test, and tokens issued
   before a revocation are not seen. Every report lists these limits
   (`scanner/atesta_scanner/verify_m365.py`, `M365_LIMITS`).
-- **Google has no verifier yet.** Google scans fail closed (`scanner/atesta_scanner/run.py`,
-  `verify_job`), so no Google connection is scanned until its verifier exists.
+- **Neither verifier has met a real tenant.** Both are tested with recorded and invented answers
+  (`scanner/tests/test_verify_m365.py`, `test_verify_google.py`); the live check is #300.
 - **Capability links.** A link whose path is itself the capability ("anyone with the link") cannot
   be told apart from a normal link; only credentials in the query or fragment are refused
   (`evidence/links.py`).
@@ -136,8 +136,10 @@ for a control.
   audit events.
 - **What is never stored:** customer passwords, write-capable credentials, customer document
   contents in logs.
-- **Retention and deletion:** not yet specified. A retention and offboarding policy is a release
-  gate before the first customer.
+- **Retention and deletion:** the periods decided so far are in
+  [docs/data-model.md](docs/data-model.md#how-long-data-is-kept), and offboarding in
+  `docs/runbooks/offboarding.md`. A legal review of the whole policy is a gate before the first
+  customer.
 
 ## Repository hardening
 

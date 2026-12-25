@@ -10,6 +10,14 @@ Start with the question you have.
 - [status/dashboard-readiness.md](status/dashboard-readiness.md): implementation inventory and
   what is missing per framework.
 - [ROADMAP.md](../ROADMAP.md): the engineering order of work and its gates.
+- [prd.md](prd.md): product requirements: who it is for, every requirement id and its state.
+- [glossary.md](glossary.md): the terms used here, with the Spanish a user sees.
+
+## How it is built
+
+- [architecture.md](architecture.md): the parts, how they connect and three flows end to end.
+- [data-model.md](data-model.md): what is stored, by module, and the rules of every table.
+- [testing.md](testing.md): what each kind of test proves and what none covers.
 
 ## How to change it
 
@@ -35,8 +43,8 @@ Start with the question you have.
 | [ADR-011: Framework-agnostic control model; frameworks are content packs](adr/0011-framework-agnostic-control-model.md) | accepted (2026-11-12) |
 | [ADR-012: Tenant isolation with Postgres row-level security](adr/0012-tenant-isolation-rls.md) | accepted (2026-11-12) |
 | [ADR-013: Third-party agent tooling is vendored, pinned and reviewed](adr/0013-agent-tooling.md) | accepted (2026-11-12) |
-| [ADR-014: A read-only device agent that reports posture and never acts](adr/0014-device-agent.md) | proposed (2026-11-23) |
-| [ADR-015: The repository is public](adr/0015-public-repository.md) | proposed (2026-11-23) |
+| [ADR-014: A read-only device agent that reports posture and never acts](adr/0014-device-agent.md) | accepted (2026-11-23) |
+| [ADR-015: The repository is public](adr/0015-public-repository.md) | accepted (2026-11-23) |
 | [ADR-016: An MCP server lets AI agents work with Atesta through scoped API keys](adr/0016-mcp-server-for-ai-agents.md) | accepted (2026-11-23) |
 | [ADR-017: A separate operator portal manages customer organizations from their metadata only](adr/0017-operator-portal.md) | accepted (2026-11-24) |
 | [ADR-018: Webhooks carry ids only, to addresses the customer chooses](adr/0018-webhooks.md) | accepted (2026-12-24) |
@@ -47,31 +55,52 @@ Start with the question you have.
 
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
+- [assistant](specs/assistant.md)
 - [auditor-dossier](specs/auditor-dossier.md)
+- [billing-entitlements](specs/billing-entitlements.md)
+- [business-continuity](specs/business-continuity.md)
 - [chat-notices](specs/chat-notices.md)
 - [claims-honesty](specs/claims-honesty.md)
+- [company-sign-in](specs/company-sign-in.md)
+- [console-redesign](specs/console-redesign.md)
 - [console-shell](specs/console-shell.md)
+- [console-unification](specs/console-unification.md)
 - [consultancy-portfolio](specs/consultancy-portfolio.md)
 - [content-model-v2](specs/content-model-v2.md)
 - [control-evidence-statements](specs/control-evidence-statements.md)
 - [control-model-schema](specs/control-model-schema.md)
+- [control-regressions](specs/control-regressions.md)
 - [cookie-information](specs/cookie-information.md)
 - [dashboard-overview](specs/dashboard-overview.md)
 - [device-agent](specs/device-agent.md)
+- [document-reading](specs/document-reading.md)
+- [dora-technical-standards](specs/dora-technical-standards.md)
+- [evidence-file-uploads](specs/evidence-file-uploads.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
+- [evidence-malware-scanning](specs/evidence-malware-scanning.md)
 - [expert-review-pack](specs/expert-review-pack.md)
 - [framework-catalog-preview](specs/framework-catalog-preview.md)
+- [framework-crosswalk](specs/framework-crosswalk.md)
 - [framework-detail](specs/framework-detail.md)
+- [governance](specs/governance.md)
+- [guided-work](specs/guided-work.md)
 - [hosted-environment](specs/hosted-environment.md)
 - [i18n-complete](specs/i18n-complete.md)
 - [identity-auth](specs/identity-auth.md)
 - [infra-dev](specs/infra-dev.md)
 - [insights](specs/insights.md)
+- [internal-audits](specs/internal-audits.md)
+- [keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)
 - [landing-legal](specs/landing-legal.md)
+- [law-watch](specs/law-watch.md)
 - [local-dev-auth](specs/local-dev-auth.md)
+- [log-redaction](specs/log-redaction.md)
 - [management-report](specs/management-report.md)
 - [manual-control-review](specs/manual-control-review.md)
+- [mcp-oauth](specs/mcp-oauth.md)
 - [mcp-server](specs/mcp-server.md)
+- [nis2-transposition](specs/nis2-transposition.md)
+- [notifications](specs/notifications.md)
 - [operator-portal](specs/operator-portal.md)
 - [organization-closure](specs/organization-closure.md)
 - [organization-shell-design](specs/organization-shell-design.md)
@@ -79,13 +108,27 @@ Start with the question you have.
 - [rbac](specs/rbac.md)
 - [readiness-cockpit](specs/readiness-cockpit.md)
 - [recorded-routines](specs/recorded-routines.md)
+- [reference-packs](specs/reference-packs.md)
 - [requirement-register](specs/requirement-register.md)
+- [risk-analysis](specs/risk-analysis.md)
+- [risk-register](specs/risk-register.md)
 - [scanner-connectors](specs/scanner-connectors.md)
+- [security-txt](specs/security-txt.md)
 - [spreadsheet-import](specs/spreadsheet-import.md)
+- [status-report-exchange](specs/status-report-exchange.md)
+- [supplier-register](specs/supplier-register.md)
 - [tenant-data-layer](specs/tenant-data-layer.md)
 - [ui-package](specs/ui-package.md)
+- [ui-polish](specs/ui-polish.md)
+- [volume-performance](specs/volume-performance.md)
+- [web-connections](specs/web-connections.md)
 - [web-shell](specs/web-shell.md)
 - [workspace-ux](specs/workspace-ux.md)
+- [written-policies](specs/written-policies.md)
+
+## Integrations
+
+- [evidence-api](integrations/evidence-api.md): record evidence from your own tools.
 
 ## Scanner notes
 
@@ -104,6 +147,10 @@ Start with the question you have.
   on their sign-in buttons.
 - [m365-test-tenant](runbooks/m365-test-tenant.md): the Microsoft 365 test tenant, the Atesta
   dev tenant and the two app registrations, before the first real scan.
+- [google-workspace](runbooks/google-workspace.md): create a customer's service accounts and connect
+  its domain.
+- [plans-and-trials](runbooks/plans-and-trials.md): set a plan, end a trial, handle non-payment.
+- [operator-staff](runbooks/operator-staff.md): give, change and remove access to the operator portal.
 - [chat-apps](runbooks/chat-apps.md): registering, trying and publishing the Slack and Teams apps.
 
 Restore drills come with the first applied environment.

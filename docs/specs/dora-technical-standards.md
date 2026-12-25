@@ -3,7 +3,8 @@
 - Issues: #561 (official text without repeated points), #562 (ICT supplier contracts, subcontracting
   and register of information), #563 (major incident reports), #564 (threat-led penetration testing)
 - Builds on: `content-model-v2.md`, `reference-packs.md`, ADR-011, rules 9 and 10
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

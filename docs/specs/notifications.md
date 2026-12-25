@@ -7,7 +7,8 @@
   - `scanner-connectors.md` (connection and scan events);
   - `management-report.md`, `hosted-environment.md` (the `ses` module), `i18n-complete.md`,
     `claims-honesty.md`, `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). No email has been sent in production.
 
 ## Problem
 

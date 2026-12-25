@@ -1,0 +1,102 @@
+# Data model
+
+What Atesta stores, which module owns it and the rules every table follows. Columns, policies and
+grants are not copied here: the models are in each module's `models.py`, and
+`apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
+with a real database.
+
+Tables as of migration `0052`.
+
+## Kinds of table
+
+ADR-012 closes this list. A table that fits none of them needs an amendment first.
+
+| Kind | Tables | Rule |
+| --- | --- | --- |
+| Tenant root | `organizations` | One row per customer |
+| Tenant | Everything an organization records | `organization_id` is required, with row-level security |
+| Global identity | `users` | One person can belong to several organizations; seen by themselves and their co-members |
+| Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` | Same for everyone; the application only reads |
+| Outbox | `service_notices` | Has `organization_id` but **no row-level security**: the operator service adds a row and the worker reads all of them. Ids and a kind only, never content (ADR-012 amendment 12) |
+| Queue | Procrastinate's own | Ids only in job arguments; no row-level security |
+| Operator | `operator_staff`, `operator_audit_events`, `erasure_requests`, `erasure_receipts` | The customer application has no privilege |
+
+## Rules
+
+- **Every query of a tenant table runs in one organization's context.** Without it, the database
+  returns no rows. The outbox, queue and operator tables have no such net.
+- **History is added, not overwritten.** Assessments, reviews, evidence, versions and audit events are
+  new rows. The current state is the latest one.
+- **Keys between tenant tables include `organization_id`**, so a row cannot point at another
+  customer's.
+- **Modules do not join each other's tables.** A key across modules exists only to `organizations`.
+- **Nothing names a framework.** Levels and dimensions are data in the catalog (ADR-011).
+- **Every action a user can see writes an audit event** in the same transaction, with ids and codes,
+  never content.
+
+## Tables by module
+
+### identity
+
+`organizations`, `users`, `memberships` (role, and an end date for auditors), `invitations`,
+`api_tokens` (stored as a hash) and `api_token_usage`. The base layer keeps `audit_events`.
+
+### compliance
+
+| Area | Tables |
+| --- | --- |
+| Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` |
+| Assessment | `framework_scopes`, `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
+| Correction | `corrective_actions`, `corrective_action_updates` |
+| Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
+| Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
+| Training | `training_campaigns`, `training_acknowledgements` |
+| Incidents | `incidents`, `incident_updates` |
+| Suppliers | `suppliers`, `supplier_versions`, `supplier_documents`, `supplier_reviews` |
+| Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
+| Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
+| Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
+| Regulatory watch | `law_change_reviews` |
+| Risk | `risk_analyses`, `risk_asset_revisions`, `risk_threat_revisions`, `risks`, `risk_versions`, `risk_evaluations`, `risk_appetites` |
+
+Anything to correct is a corrective action, whichever register it came from.
+
+Dates that fall due are gathered in **two** places, both named `due_items`: `routines.py` feeds the
+console's due list, the API, the report and the portfolio, and `due.py` feeds the daily digest, the
+weekly summary and the chat notices. A new kind of date goes in both.
+
+### evidence
+
+`evidence` with `evidence_controls` (which controls it supports), `evidence_statements`,
+`evidence_file_scans` (malware result) and `api_ingestions` (makes retries safe). File contents live in
+the evidence store under the organization's prefix; the row keeps their SHA-256.
+
+### connections and scanning
+
+`connections` (a reference to the credential, never the credential), `scans`, `scan_check_results`,
+`findings` and `control_regressions`.
+
+### notifications
+
+`notification_preferences`, `notification_deliveries`, `service_notices`, `webhook_endpoints`,
+`webhook_deliveries`, `chat_destinations`, `chat_deliveries` and `chat_acknowledgements`.
+
+### billing
+
+`subscriptions` (plan and add-ons; no row means the default plan) and `billing_profiles`.
+
+## How long data is kept
+
+| Data | Kept | Where it is decided |
+| --- | --- | --- |
+| An organization's records | Database rows: until it closes, then erased 30 days after the request | [organization-closure](specs/organization-closure.md) |
+| Evidence files and scan outputs in AWS | No version can be deleted for 365 days. **After that they stay: erasure does not reach them, and how they will be deleted is not decided** | [offboarding](runbooks/offboarding.md), [hosted-environment](specs/hosted-environment.md) |
+| Usage log of API keys | 90 days | [api-keys-v2](specs/api-keys-v2.md) |
+| Erasure receipts | Kept: ids, dates and row counts, no names | ADR-012 amendment 3 |
+
+## Changing the schema
+
+1. Write the migration in `apps/api/migrations/versions/` with the next free number.
+2. Update the model and the schema snapshot in the same pull request.
+3. Run the database tests: they check policies, grants, keys and banned objects against a real
+   PostgreSQL ([testing.md](testing.md)).

@@ -2,7 +2,8 @@
 
 - Issues: #222 (API, stores, infra), #400 (console screen). Builds on `control-evidence-statements.md`, `hosted-environment.md` (`s3-evidence`,
   #263) and `rbac.md`.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). The S3 store has never run in AWS.
 
 ## Problem
 

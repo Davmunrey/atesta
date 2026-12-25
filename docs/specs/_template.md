@@ -1,6 +1,6 @@
 # Spec: <feature name>
 
-- Requirement ids: FR-xx / NFR-xx / AI-xx
+- Requirement ids: FR-xx / MF-xx / NFR-xx / AI-xx (docs/prd.md), or none
 - Status: draft | approved | built
 
 ## Problem

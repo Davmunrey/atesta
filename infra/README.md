@@ -31,7 +31,7 @@ applied. Deploying is `.github/workflows/deploy.yml`; the steps, rollback and co
   until `images` is set, no ECS resource is planned. API and worker images: #236.
 - `ecs`: the scan task definition carries no role; the worker passes a per-org role whose path is
   `atesta-scan/<env>/` and whose permissions boundary is `scan_boundary`. The Fargate runner, the
-  S3 scan store and the egress allowlist are #237; until then scan jobs fail their scan in AWS.
+  S3 scan store and the egress allowlist are built (#444, #453, #454) and have never run in AWS.
 - `web`: CloudFront needs its certificate in us-east-1 (a certificate only, no customer data);
   the load balancer's is in eu-south-2 and names `api_origin_domain`. Both come from the
   `edge` variable, null until the owner has a domain.

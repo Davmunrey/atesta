@@ -2,7 +2,8 @@
 
 - Issues: #333, and #339 for proposals; the decision is recorded in #338. Builds on
   `api-keys-v2.md`; decided in ADR-016 (accepted 2026-11-23). The public guide is #334.
-- Status: draft
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one).
 
 ## Problem
 

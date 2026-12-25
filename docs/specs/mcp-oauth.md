@@ -2,7 +2,8 @@
 
 - Issue: #354. Builds on `mcp-server.md` and `api-keys-v2.md`.
 - ADRs: ADR-016 amendment 1 and ADR-012 amendment 11 (both proposed), ADR-007, ADR-005.
-- Status: draft. The owner chose the three decisions on 2026-11-24 ("sí a todo"). Off by
+- Status: built. Its issues are closed and the code is in `main` (2026-12-25; the criteria below were
+  not checked again one by one). The owner chose the three decisions on 2026-11-24 ("sí a todo"). Off by
   default: nothing here runs until the hosted server is turned on in AWS.
 
 ## Problem
