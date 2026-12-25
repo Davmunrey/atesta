@@ -31,3 +31,15 @@ uv run python apps/api/devtools/fake_chat.py
 
 Start the API and the worker from the same shell. Or let the verify skill do it all:
 `.claude/skills/verify/stack.sh up --chat`.
+
+## Drafts by AI without a provider
+
+`fake_ai.py` answers on port 9200 in the format the providers share. It is no model: it hands back
+the first passages it was given, with their ids.
+
+```bash
+eval "$(uv run python apps/api/devtools/fake_ai.py --env)"   # this shell only
+uv run python apps/api/devtools/fake_ai.py
+```
+
+Start the API from the same shell and turn it on in Settings. The verify skill always starts it.

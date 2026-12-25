@@ -386,6 +386,8 @@
       "access_review_closed": "The review is closed and takes no more decisions.",
       "access_review_pending": "Some accounts have no decision yet; decide them all before closing.",
       "policy_not_found": "This policy does not exist.",
+      "policy_section_not_found": "That section is no longer in the text. Reload the page.",
+      "policy_section_too_long": "This section is too long for a draft by AI. Split it into two sections, or edit it by hand.",
       "training_not_found": "We could not find that training course.",
       "training_link_invalid": "This training link is not valid. Ask whoever sent it for a new one.",
       "training_closed": "This training course is closed and takes no more confirmations.",
@@ -732,6 +734,16 @@
     },
     "dossier": {
       "copies_unavailable": "This installation cannot issue verifiable copies. Write to the Grulla team."
+    },
+    "ai": {
+      "busy": "Another draft is still being written. Try again in a minute.",
+      "limit_reached": "Your organization has reached this month’s limit for drafts by AI. It starts again next month. You can still write it yourself.",
+      "needs_plan": "Drafts by AI come with a plan. They are not part of the trial.",
+      "off": "Drafts by AI are off in this organization. An owner can turn them on in Settings.",
+      "provider_changed": "The provider changed while you were reading. Check who it is now and decide again.",
+      "provider_unavailable": "The AI provider is not answering. Try again later, or write it yourself.",
+      "rejected": "The draft did not rest on your records, so we discarded it. Try again, or write it yourself.",
+      "unavailable": "Drafts by AI are not available."
     }
   },
   "app": {
@@ -1592,6 +1604,9 @@
       "client_questionnaire_sent": "Marked a client's questionnaire as sent",
       "client_questionnaire_reopened": "Reopened a client's questionnaire",
       "client_questionnaire_dropped": "Discarded a client's questionnaire",
+      "ai_enabled": "Turned on drafts by AI",
+      "ai_disabled": "Turned off drafts by AI",
+      "ai_drafted": "Asked AI for a draft",
       "client_questionnaire_exported": "Filled in the file of a client's questionnaire",
       "framework_copy_issued": "Issued a verifiable copy of a dossier",
       "evidence_request_created": "Asked for evidence by link",
@@ -2403,7 +2418,13 @@
       "history": "Plan history",
       "recorded": "Audit planned",
       "changed": "Changed: {fields}",
-      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Give the first one a date and a scope; you can choose the auditor later."
+      "emptyHelp": "ENS and ISO 27001 ask for planned audits. Give the first one a date and a scope; you can choose the auditor later.",
+      "aiPoints": "Points to check with AI",
+      "aiPointsHelp": "What to look at in one measure, from what is recorded about it. It grades nothing: you do.",
+      "aiFramework": "Framework",
+      "aiMeasure": "Measure to audit",
+      "aiAsk": "Suggest points",
+      "aiFinding": "Write a finding from this"
     },
     "continuity": {
       "title": "Business continuity",
@@ -2602,7 +2623,16 @@
       "retireConfirm": "Retire",
       "printVersion": "Version {version}, approved by {approver} on {date}",
       "printDraft": "Text {number}, not approved",
-      "printHash": "SHA-256: {hash}"
+      "printHash": "SHA-256: {hash}",
+      "aiDraft": "Draft a section with AI",
+      "aiDraftHelp": "From this policy, your notes and your approved policies. Nothing is saved until you save it.",
+      "aiSection": "Section",
+      "aiChoose": "Choose a section",
+      "aiBeginning": "Beginning of the text",
+      "aiWish": "What it must say (optional)",
+      "aiWishHelp": "For example, what you do today, how often and who does it. Do not write names.",
+      "aiAsk": "Write a draft",
+      "aiUse": "Open it in the editor"
     }
   },
   "trainingLink": {
@@ -7089,7 +7119,10 @@
     "ticks": "This sheet has a column to tick for each answer. Grulla does not tick them: use the table of answers and tick them yourself.",
     "sections": "{count, plural, one {# line may be a section heading} other {# lines may be section headings}}",
     "sectionsAsk": "Treat them as questions",
-    "cut": "The file has a longer text: only its first 4,000 characters are here."
+    "cut": "The file has a longer text: only its first 4,000 characters are here.",
+    "aiAsk": "Draft the text with AI",
+    "aiUse": "Use this text",
+    "aiReplace": "Replace my text with this"
   },
   "verifiable": {
     "open": "Verifiable copy",
@@ -7223,6 +7256,34 @@
     "left": "This task has left your queue.",
     "nothingLeft": "Nothing else is waiting.",
     "home": "Go to Home"
+  },
+  "ai": {
+    "title": "Drafts by AI",
+    "on": "On since {date}.",
+    "off": "Off. Nothing is sent to an AI provider.",
+    "needsPlan": "They come with a plan. They are not part of the trial.",
+    "terms": {
+      "what": "It drafts sections of your policies, answers to clients’ questionnaires, and points to check in an internal audit.",
+      "where": "{provider} processes the text in the European Union. Grulla only uses providers that do not train models with it.",
+      "sent": "What is sent: your policies’ texts, each measure’s state, reviews and open corrective actions, how much evidence it has and from when, your notes on it, the client’s question, and answers you gave before. Never uploaded files or scan results.",
+      "names": "Email addresses, phone numbers, bank accounts and Spanish identity numbers are removed first. Names inside a text are not detected.",
+      "person": "Nothing is saved, sent or graded by itself. Your team reads each draft and decides."
+    },
+    "used": "Used this month: {percent} of the limit.",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "writing": "Writing a draft. It can take half a minute.",
+    "notEnough": "Your records do not say enough to write this. Write it yourself this time.",
+    "draft": "Draft by AI",
+    "readFirst": "Draft by AI from your own records. Read it before you use it.",
+    "toCheck": "{count, plural, one {Check this: no source has it.} other {Check these: no source has them.}}",
+    "leftOut": "In the section today, and not in the draft:",
+    "restsOn": "Rests on {sources}",
+    "sources": "{count, plural, one {See the source} other {See the # sources}}",
+    "kinds": {
+      "check": "To check",
+      "weak": "Looks weak"
+    }
   },
   "evidenceLink": {
     "unavailable": "Request not available",

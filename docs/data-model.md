@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0077`.
+Tables as of migration `0078`.
 
 ## Kinds of table
 
@@ -75,6 +75,12 @@ Anything to correct is a corrective action, whichever register it came from.
 Dates that fall due are gathered in **two** places, both named `due_items`: `routines.py` feeds the
 console's due list, the API, the report and the portfolio, and `due.py` feeds the daily digest, the
 weekly summary and the chat notices. A new kind of date goes in both.
+
+### ai
+
+| Area | Tables |
+| --- | --- |
+| Drafts by AI | `ai_settings` (append-only: the latest row says whether it is on, and with which provider), `ai_requests` (one per draft: who, for what, passages used, tokens, cost and outcome; never the text) |
 
 ### evidence
 

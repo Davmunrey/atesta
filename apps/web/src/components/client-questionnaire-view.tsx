@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useMemo, useState } from "react";
+import { useAiOn } from "@/lib/api/ai";
 import { type ClientQuestion as Question, type ClientQuestionnaire, useClientQuestionnaire, useFillClientFile, useQuestionnaireStatus, useRenameClientQuestionnaire, useReuseAnswers } from "@/lib/api/client-questionnaires";
 import { useMembers } from "@/lib/api/hooks";
 import { useHandover } from "@/lib/api/plan";
@@ -28,6 +29,7 @@ export function ClientQuestionnaireView({ org, questionnaireId }: { org: Members
   const t = useTranslations("clientQuestionnaires");
   const orgId = org.organization_id;
   const query = useClientQuestionnaire(orgId, questionnaireId);
+  const ai = useAiOn(org);
   const crumbs = [{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgClientQuestionnaires(orgId) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError && !query.data) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -35,7 +37,7 @@ export function ClientQuestionnaireView({ org, questionnaireId }: { org: Members
   return <div className="panel-grid">
     <Heading org={org} questionnaire={q} crumbs={crumbs} />
     {q.status === "open" && q.reusable.previous + q.reusable.file > 0 ? <Reuse orgId={orgId} questionnaire={q} /> : null}
-    <Questions org={org} questionnaire={q} />
+    <Questions org={org} questionnaire={q} ai={ai} />
   </div>;
 }
 
@@ -171,7 +173,7 @@ const ONLY: Record<Only, (q: Question) => boolean> = {
   contradicted: (q) => (q.answer ?? q.proposal)?.contradicted === true,
 };
 
-function Questions({ org, questionnaire: q }: { org: Membership; questionnaire: ClientQuestionnaire }) {
+function Questions({ org, questionnaire: q, ai }: { org: Membership; questionnaire: ClientQuestionnaire; ai: boolean }) {
   const t = useTranslations("clientQuestionnaires");
   // What a filter found when it was pressed: a question answered since stays where it was.
   const [only, setOnly] = useState<{ key: Only; ids: Set<string> } | null>(null);
@@ -200,7 +202,7 @@ function Questions({ org, questionnaire: q }: { org: Membership; questionnaire: 
     <p className="sr-only" role="status">{t("shown", { count: shown.length })}</p>
     {sections.map((s, i) => <section key={`${i}:${s.name}`} className="client-section">
       {s.name ? <h3>{s.name}</h3> : null}
-      {s.asked.map((a) => <ClientQuestion key={a.id} org={org} questionnaire={q} question={a} number={place.get(a.id)!} records={records} editable={editable}
+      {s.asked.map((a) => <ClientQuestion key={a.id} org={org} questionnaire={q} question={a} number={place.get(a.id)!} records={records} editable={editable} ai={ai}
         open={open === a.id} drafts={drafts} onToggle={(on) => setOpen((now) => on ? a.id : now === a.id ? null : now)} onAnswered={() => next(a.id)} />)}
     </section>)}
   </Panel>;

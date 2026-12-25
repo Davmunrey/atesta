@@ -20,8 +20,8 @@ and the test behind each row. Read it before describing the product. In short:
   what is recorded; and whoever receives a dossier can check its signed copy.
 - **Automation is partial and says so.** Scans feed technical observations on common controls.
   Every ENS measure keeps a documentary control, so a scan alone never makes a measure pass, and
-  a person approves every manual review (ADR-005). No generative AI model is called; the
-  assistant answers from the catalog and cites it.
+  a person approves every manual review (ADR-005). No generative AI model is called today; the
+  assistant answers from the catalog and cites it, and drafts by AI are built and off (ADR-010).
 - **Every framework pack is a draft.** ENS, NIS2 with its Implementing Regulation, the GDPR,
   the LOPDGDD, DORA with seven of its technical standards, the Cyber Resilience Act, the EU AI Act and
   NIST CSF 2.0 hold official text and candidate mappings; few mappings are reviewed. ISO/IEC 27001,

@@ -1422,6 +1422,174 @@
         "title": "AgentClient",
         "type": "object"
       },
+      "AiDraft": {
+        "description": "A proposal: nothing of it is recorded.",
+        "properties": {
+          "enough": {
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/AiDraftPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiDraftSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "to_check": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Check",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enough",
+          "parts",
+          "sources",
+          "to_check"
+        ],
+        "title": "AiDraft",
+        "type": "object"
+      },
+      "AiDraftPart": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text",
+          "sources"
+        ],
+        "title": "AiDraftPart",
+        "type": "object"
+      },
+      "AiDraftSource": {
+        "description": "A passage the draft rests on, as it was sent.",
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "text"
+        ],
+        "title": "AiDraftSource",
+        "type": "object"
+      },
+      "AiSettingIn": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "provider": {
+            "default": "",
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AiSettingIn",
+        "type": "object"
+      },
+      "AiStatus": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "enabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled At"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "needs_plan": {
+            "default": false,
+            "title": "Needs Plan",
+            "type": "boolean"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "used_percent": {
+            "default": 0,
+            "title": "Used Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "title": "AiStatus",
+        "type": "object"
+      },
       "Amount": {
         "anyOf": [
           {
@@ -3383,6 +3551,26 @@
           "planned_on"
         ],
         "title": "AuditPlanIn",
+        "type": "object"
+      },
+      "AuditPointsIn": {
+        "properties": {
+          "framework_key": {
+            "maxLength": 100,
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "requirement_code": {
+            "maxLength": 100,
+            "title": "Requirement Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "requirement_code"
+        ],
+        "title": "AuditPointsIn",
         "type": "object"
       },
       "AuditQuestionOut": {
@@ -19181,6 +19369,83 @@
         "title": "PolicyDetail",
         "type": "object"
       },
+      "PolicyDraft": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "enough": {
+            "title": "Enough",
+            "type": "boolean"
+          },
+          "left_out": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/AiDraftPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AiDraftSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "to_check": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Check",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enough",
+          "parts",
+          "sources",
+          "to_check",
+          "body",
+          "left_out"
+        ],
+        "title": "PolicyDraft",
+        "type": "object"
+      },
+      "PolicyDraftIn": {
+        "properties": {
+          "section": {
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Section",
+            "type": "integer"
+          },
+          "text_number": {
+            "minimum": 1.0,
+            "title": "Text Number",
+            "type": "integer"
+          },
+          "wish": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Wish",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text_number",
+          "section"
+        ],
+        "title": "PolicyDraftIn",
+        "type": "object"
+      },
       "PolicyForKey": {
         "properties": {
           "created_at": {
@@ -28596,6 +28861,13 @@
             "title": "Number",
             "type": "integer"
           },
+          "sections": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
           "sha256": {
             "title": "Sha256",
             "type": "string"
@@ -28624,7 +28896,8 @@
           "written_by",
           "written_at",
           "body",
-          "gaps"
+          "gaps",
+          "sections"
         ],
         "title": "TextOut",
         "type": "object"
@@ -32312,6 +32585,111 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/ai": {
+      "get": {
+        "operationId": "read_ai_status_api_v1_orgs__org_id__ai_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Ai Status",
+        "tags": [
+          "ai"
+        ]
+      },
+      "put": {
+        "description": "Only an owner decides that the organization's texts go to a provider.",
+        "operationId": "set_ai_api_v1_orgs__org_id__ai_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiSettingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Ai",
+        "tags": [
+          "ai"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/api-tokens": {
       "get": {
         "operationId": "list_tokens_api_v1_orgs__org_id__api_tokens_get",
@@ -34710,6 +35088,75 @@
           }
         ],
         "summary": "Fill Client File",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/ai-draft": {
+      "post": {
+        "description": "Propose the text of an answer. Its value stays with the fixed rules and the person.",
+        "operationId": "draft_client_answer_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__ai_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "questionnaire_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Questionnaire Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "question_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Question Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Client Answer",
         "tags": [
           "compliance"
         ]
@@ -40865,6 +41312,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/ai-points": {
+      "post": {
+        "description": "Propose what to look at in one measure. Findings and their kind are a person's.",
+        "operationId": "draft_audit_points_api_v1_orgs__org_id__internal_audits__audit_id__ai_points_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditPointsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Audit Points",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
       "post": {
         "operationId": "conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post",
@@ -43278,6 +43794,75 @@
           }
         ],
         "summary": "Read Policy",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/ai-draft": {
+      "post": {
+        "description": "Propose one section of a policy. Saving and approving it are a person's, as always.",
+        "operationId": "draft_policy_section_api_v1_orgs__org_id__policies__policy_id__ai_draft_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Policy Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyDraftIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Policy Section",
         "tags": [
           "compliance"
         ]

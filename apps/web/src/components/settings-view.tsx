@@ -7,6 +7,7 @@ import { PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
 import type { Membership } from "@/lib/org";
 import { useSetOrganizationLocale } from "@/lib/api/hooks";
+import { AiPanel } from "./ai-settings";
 import { BrandPanel } from "./brand";
 import { BillingDetails } from "./billing-details";
 import { LeaveAtesta, TakeAway } from "./leaving";
@@ -22,6 +23,8 @@ export function SettingsView({ org }: { org: Membership }) {
     {org.suspended ? null : <LanguagePanel org={org} />}
 
     {org.suspended ? null : <BrandPanel org={org} />}
+
+    {org.suspended ? null : <AiPanel org={org} />}
 
     <BillingDetails orgId={org.organization_id} />
 

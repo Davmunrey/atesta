@@ -78,7 +78,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Database server is authenticated (verify-full, pinned RDS CA) | tenant-data-layer spec | `apps/api/tests/test_db_tls.py` |
 | Misconfigured startup is refused | tenant-data-layer spec | `apps/api/tests/db/test_guard.py`, `apps/api/tests/test_dev_guards.py` |
 | Audit events are append-only and atomic with the action | definition of done | `apps/api/tests/db/test_audit.py` |
-| AI never decides pass or fail; answers cite retrieved chunks | rules 5–6, ADR-005, ADR-010 | Design rule. The AI module is not built yet (`apps/api/src/atesta_api/modules/ai/api.py`), so no test holds it today |
+| AI never decides pass or fail; answers cite retrieved chunks | rules 5–6, ADR-005, ADR-010 | `apps/api/tests/db/test_ai_drafts.py` and `packages/core/tests/test_ai_text.py`, against a scripted model. Off: no provider is configured |
 | Locked, audited, cooled-down dependencies | ADR-006, ADR-013 | `.github/workflows/ci.yml` job `security` (pip-audit on the exported lock and the scanner requirements, pnpm audit on `pnpm-lock.yaml`, semgrep), `apps/api/tests/test_ci_workflow.py`, `.github/dependabot.yml` (7-day cooldown) |
 | No GPL or AGPL in the web bundle or the Python dependencies; LGPL only where listed | rule 4, ADR-006 | `apps/web/scripts/check-licenses.ts` (CI job `web`), `apps/api/devtools/python_licenses.py` (CI job `python`), `apps/api/tests/test_python_licenses.py` |
 | Strict Content Security Policy for the static web | web-shell spec | `packages/ui/scripts/csp.ts`, run by `pnpm build` in CI |

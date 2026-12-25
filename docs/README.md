@@ -57,6 +57,7 @@ Start with the question you have.
 ## Feature specs
 
 - [account-deletion](specs/account-deletion.md)
+- [ai-drafts](specs/ai-drafts.md)
 - [api-integrators](specs/api-integrators.md)
 - [api-keys-v2](specs/api-keys-v2.md)
 - [assistant](specs/assistant.md)

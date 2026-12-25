@@ -38,6 +38,7 @@ agreement and the AWS GDPR DPA when the account exists.
   ADR-015).
 - **Slack, Microsoft Teams and webhook addresses.** Off until an administrator connects one. Grulla sends
   notices to a destination the customer chooses. The legal review decides how the DPA describes them.
-- **AI services.** None is in use. The cited AI assistant (ADR-010) is on the roadmap as "Later".
+- **AI services.** None is in use. Drafts by AI (`docs/specs/ai-drafts.md`) are built and off: no account, key or
+  provider is configured. The provider chosen is OVHcloud (ADR-007 amendment 3).
   Before any customer data reaches an AI service, that service must be added here and to ADR-007
   as an EU-only exception.

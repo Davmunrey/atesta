@@ -149,10 +149,36 @@ def drafted(found: Iterable[TopicRecords], lang: Language) -> str:
 
 
 @dataclass(frozen=True, slots=True)
-class _Framework:
+class FollowedFramework:
     name: str
-    records: MeasureRecords
+    records: MeasureRecords  # of the measures asked for
     scanned_on: date | None
+
+
+def measures_behind(
+    session: Session, member: Member, controls: Collection[str]
+) -> dict[str, FollowedFramework]:
+    """What is recorded about the measures of those common controls that apply to the organization,
+    in the frameworks it follows and its plan includes."""
+    org = member.organization_id
+    frameworks = [
+        f for f in followed_frameworks(session, org) if grants_framework(session, org, f.key)
+    ]
+    read: dict[str, FollowedFramework] = {}
+    for shape in framework_shapes(session, frameworks):
+        detail = framework_detail(shape.key, member, session)
+        applies = applicable_codes(session, org, shape)
+        codes = {
+            r.code
+            for r in detail.requirements
+            if r.code in applies and any(c.key in controls for c in r.controls)
+        }
+        read[shape.key] = FollowedFramework(
+            shape.name,
+            read_measures(session, org, detail, codes),
+            local_day(detail.snapshot.computed_at) if detail.snapshot else None,
+        )
+    return read
 
 
 def read_topics(
@@ -163,24 +189,7 @@ def read_topics(
     if not topics:
         return {}
     org, today = member.organization_id, local_today()
-    wanted = {key for t in topics for key in t.controls}
-    frameworks = [
-        f for f in followed_frameworks(session, org) if grants_framework(session, org, f.key)
-    ]
-    read: dict[str, _Framework] = {}
-    for shape in framework_shapes(session, frameworks):
-        detail = framework_detail(shape.key, member, session)
-        applies = applicable_codes(session, org, shape)
-        codes = {
-            r.code
-            for r in detail.requirements
-            if r.code in applies and any(c.key in wanted for c in r.controls)
-        }
-        read[shape.key] = _Framework(
-            shape.name,
-            read_measures(session, org, detail, codes),
-            local_day(detail.snapshot.computed_at) if detail.snapshot else None,
-        )
+    read = measures_behind(session, member, {key for t in topics for key in t.controls})
     in_date = [
         CitedPolicy(
             id=p.id, title=p.title, version=p.latest.version, approved_on=p.latest.approved_on
@@ -192,7 +201,7 @@ def read_topics(
 
 
 def _topic(
-    topic: ClientTopic, read: dict[str, _Framework], in_date: list[CitedPolicy], today: date
+    topic: ClientTopic, read: dict[str, FollowedFramework], in_date: list[CitedPolicy], today: date
 ) -> TopicRecords:
     measures: list[CitedMeasure] = []
     reviews: list[tuple[str, date | None]] = []
@@ -239,7 +248,7 @@ def _assessed_somewhere(measures: list[CitedMeasure]) -> list[CitedMeasure]:
 
 
 def _cited(
-    key: str, framework: _Framework, code: str, detail: RequirementDetail, today: date
+    key: str, framework: FollowedFramework, code: str, detail: RequirementDetail, today: date
 ) -> CitedMeasure:
     facts = framework.records.facts(code)
     kinds = [r.kind for r in raised(facts, today)]

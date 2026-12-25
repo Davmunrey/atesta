@@ -216,6 +216,11 @@ q AS (INSERT INTO client_questions (id, organization_id, questionnaire_id, posit
   SELECT gen_random_uuid(), :o, id, 0, 'q' FROM c RETURNING id)
 INSERT INTO client_answers (id, organization_id, question_id, value, answered_by)
   SELECT gen_random_uuid(), :o, id, 'yes', :u FROM q;
+INSERT INTO ai_settings (id, organization_id, enabled, provider, set_by)
+  VALUES (gen_random_uuid(), :o, true, 'p', :u);
+INSERT INTO ai_requests (id, organization_id, purpose, target_id, prompt_version, model,
+  passage_keys, state, cost_micros, requested_by)
+  VALUES (gen_random_uuid(), :o, 'policy', gen_random_uuid(), 'v', 'm', '{}', 'started', 1, :u);
 WITH s AS (INSERT INTO continuity_services (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO continuity_service_versions (id, organization_id, service_id, name, purpose,

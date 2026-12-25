@@ -45,3 +45,15 @@ CORS.
 | Service | Region | Data | Why |
 |---|---|---|---|
 | CloudFront (edge for the app and its API) | Global edge locations (PriceClass_100: Europe and North America) | In transit only: requests and responses of signed-in members, including session cookies and request bodies; nothing cached for `/api` and `/auth` | The single-origin web app needs one hostname for the site and the API |
+
+## Amendment 3 (accepted 2026-12-25): a model provider in the EU, for drafts
+
+Status: accepted by the owner on 2026-12-25, with the answer quoted in ADR-010 amendment 3. It is not in use: there is no account and no key.
+The drafts of ADR-010 amendment 3 send text to a language model that eu-south-2 does not have to serve.
+
+| Service | Region | Data | Why |
+|---|---|---|---|
+| OVHcloud AI Endpoints | EU (which site: to confirm in the agreement) | Texts of policies; state, reviews, open corrective actions, notes, and the number and dates of evidence of measures; a client's question; earlier answers. Email addresses, phone numbers, bank accounts and Spanish identity numbers are removed first; names inside a text are not detected. Never files, scan results or credentials | It writes the drafts an owner turned on. The host is a closed list in code, so another provider needs a change here |
+
+Before the first customer's text goes: the data agreement signed, the provider listed in `docs/legal/subprocessors.md`, and its terms on
+retention and training confirmed in that agreement.

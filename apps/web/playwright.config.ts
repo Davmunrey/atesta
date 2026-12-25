@@ -75,7 +75,20 @@ export default defineConfig({
         ATESTA_MCP_REMOTE: "1",
         ATESTA_MCP_RESOURCE_URL: "https://mcp.example.test/mcp",
         ATESTA_MCP_OAUTH_CLIENTS: "e2e-agent=Test agent",
+        // AI drafts (ai-drafts spec), written by the stand-in below: no model and no provider.
+        ATESTA_AI_URL: "http://localhost:9200/v1",
+        ATESTA_AI_KEY: "local",
+        ATESTA_AI_MODEL: "stand-in",
+        ATESTA_AI_PRICE_IN: "1",
+        ATESTA_AI_PRICE_OUT: "1",
+        ATESTA_AI_MONTHLY_LIMIT: "1",
       },
+    },
+    {
+      command: "uv run python apps/api/devtools/fake_ai.py",
+      cwd: repo,
+      url: "http://localhost:9200/",
+      reuseExistingServer: false,
     },
     {
       command: "node node_modules/@atesta/ui/scripts/serve.mjs",

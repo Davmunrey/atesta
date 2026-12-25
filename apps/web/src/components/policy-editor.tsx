@@ -55,13 +55,13 @@ export function GapForm({ orgId, policyId, text }: Target & { text: PolicyText }
 
 /** The whole text, edited by hand. When someone else saved first nothing is lost: the writer sees
  *  the difference and may save theirs as the next text. */
-export function PolicyEditor({ orgId, policyId, latest, onDone }: Target & { latest: PolicyText | null; onDone: () => void }) {
+export function PolicyEditor({ orgId, policyId, latest, proposed, onDone }: Target & { latest: PolicyText | null; /** A text to start from instead of the latest: not saved yet. */ proposed?: string; onDone: () => void }) {
   const t = useTranslations("routines.policy");
   const save = useSavePolicyText(orgId, policyId);
   const saveOnce = useSingleMutate(save);
   const ids = { body: useId(), help: useId(), note: useId() };
   const [start] = useState(latest); // the text this edit began from, whatever arrives meanwhile
-  const [body, setBody] = useState(latest?.body ?? "");
+  const [body, setBody] = useState(proposed ?? latest?.body ?? "");
   const [note, setNote] = useState("");
   const [preview, setPreview] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);

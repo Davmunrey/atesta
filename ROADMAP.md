@@ -92,7 +92,7 @@ employee-notice templates come first; the build starts when customers ask for it
 
 ## Later
 
-The cited AI readiness assistant (ADR-010, EU-only) and the hosted MCP server. Open work is in the
+Turning on drafts by AI (ADR-010, EU-only: built, waiting for the provider's account and the golden set) and the hosted MCP server. Open work is in the
 [issue tracker](https://github.com/Davmunrey/atesta/issues).
 
 ## Only a human can do

@@ -206,6 +206,15 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/action"),
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/answer"),
     # clients' questionnaires: what a person is about to tell a client (#727)
+    # AI drafts: an owner's decision, and text a person asked for and reads (ai-drafts spec)
+    ("GET", f"{ORG}/ai"),
+    ("PUT", f"{ORG}/ai"),
+    ("POST", f"{ORG}/policies/{{policy_id}}/ai-draft"),
+    (
+        "POST",
+        f"{ORG}/client-questionnaires/{{questionnaire_id}}/questions/{{question_id}}/ai-draft",
+    ),
+    ("POST", f"{ORG}/internal-audits/{{audit_id}}/ai-points"),
     ("GET", f"{ORG}/client-questionnaires"),
     ("GET", f"{ORG}/client-questionnaires/{{questionnaire_id}}"),
     ("POST", f"{ORG}/client-questionnaires"),

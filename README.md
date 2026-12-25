@@ -37,7 +37,7 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
   DORA and seven of its technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001,
   27017, 27018, 27701 and 42001, and SOC 2. Few mappings have a
   qualified review, so scoring is off.
-- **No generative AI model is called.** Checks and people decide (ADR-005).
+- **AI never decides.** Checks and people do (ADR-005). Drafts by AI are built and off: no provider is configured (ADR-010).
 - **In English.** What an organization sends out can also be in Spanish.
 
 The [inventory](docs/status/dashboard-readiness.md) gives the spec, the test and the limit of each

@@ -54,7 +54,7 @@ One deployable, split into modules that reach each other only through `api.py` (
 | `evidence` | Statements, files and their malware state |
 | `notifications` | Email, webhooks, Slack and Teams |
 | `billing` | Plans, limits and billing details |
-| `ai` | Empty: no model is called (ADR-010 sets the rules for when one is) |
+| `ai` | Drafts for a person to edit: the call to the model, its monthly limit and the checks on its answer (ADR-010). Off: no provider is configured |
 
 `platform` is a shared base (database, tenancy, audit, errors, languages) that imports no module.
 

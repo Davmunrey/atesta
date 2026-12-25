@@ -780,3 +780,17 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 .trust-certificate { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); align-items: end; gap: 0.75rem 1rem; margin-block: 1rem; }
 .trust-certificate > button { justify-self: start; }
 .trust-preview { padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg); }
+
+/* Drafts by AI (ai-drafts spec): what a person reads before using any of it. */
+.ai-draft { display: grid; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
+.ai-draft:focus { outline: none; } /* focused by us, not by a key: the text is the sign */
+.client-answer .ai-draft { margin-top: 0.5rem; }
+.ai-parts { display: grid; gap: 1.25rem; }
+.ai-parts > li { display: grid; justify-items: start; gap: 0.375rem; max-width: 72ch; }
+.ai-check p { display: flex; gap: 0.5rem; font-weight: 500; }
+.ai-check svg { flex: none; margin-top: 0.2rem; color: var(--color-warning); }
+.ai-check ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding-inline-start: 1.625rem; overflow-wrap: anywhere; }
+.ai-sources dl { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+.ai-sources dt { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+.ai-sources dd { font-size: 0.875rem; color: var(--color-muted); }
+.ai-terms { display: grid; gap: 0.5rem; max-width: 72ch; padding-inline-start: 1.25rem; list-style: disc; }

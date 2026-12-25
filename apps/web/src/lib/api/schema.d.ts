@@ -827,6 +827,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Ai Status */
+        get: operations["read_ai_status_api_v1_orgs__org_id__ai_get"];
+        /**
+         * Set Ai
+         * @description Only an owner decides that the organization's texts go to a provider.
+         */
+        put: operations["set_ai_api_v1_orgs__org_id__ai_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/api-tokens": {
         parameters: {
             query?: never;
@@ -1412,6 +1433,26 @@ export interface paths {
          *     neither kept nor logged. `x-atesta-shortened` counts the answers that did not fit whole.
          */
         post: operations["fill_client_file_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Client Answer
+         * @description Propose the text of an answer. Its value stays with the fixed rules and the person.
+         */
+        post: operations["draft_client_answer_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__ai_draft_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2896,6 +2937,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/ai-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Audit Points
+         * @description Propose what to look at in one measure. Findings and their kind are a person's.
+         */
+        post: operations["draft_audit_points_api_v1_orgs__org_id__internal_audits__audit_id__ai_points_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/conclude": {
         parameters: {
             query?: never;
@@ -3475,6 +3536,26 @@ export interface paths {
         get: operations["read_policy_api_v1_orgs__org_id__policies__policy_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/policies/{policy_id}/ai-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft Policy Section
+         * @description Propose one section of a policy. Saving and approving it are a person's, as always.
+         */
+        post: operations["draft_policy_section_api_v1_orgs__org_id__policies__policy_id__ai_draft_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6337,6 +6418,77 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * AiDraft
+         * @description A proposal: nothing of it is recorded.
+         */
+        AiDraft: {
+            /** Enough */
+            enough: boolean;
+            /** Parts */
+            parts: components["schemas"]["AiDraftPart"][];
+            /** Sources */
+            sources: components["schemas"]["AiDraftSource"][];
+            /** To Check */
+            to_check: string[];
+        };
+        /** AiDraftPart */
+        AiDraftPart: {
+            /** Kind */
+            kind: string;
+            /** Sources */
+            sources: string[];
+            /** Text */
+            text: string;
+        };
+        /**
+         * AiDraftSource
+         * @description A passage the draft rests on, as it was sent.
+         */
+        AiDraftSource: {
+            /** About */
+            about: string;
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** AiSettingIn */
+        AiSettingIn: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Provider
+             * @default
+             */
+            provider: string;
+        };
+        /** AiStatus */
+        AiStatus: {
+            /** Available */
+            available: boolean;
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled: boolean;
+            /** Enabled At */
+            enabled_at?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Needs Plan
+             * @default false
+             */
+            needs_plan: boolean;
+            /** Provider */
+            provider?: string | null;
+            /**
+             * Used Percent
+             * @default 0
+             */
+            used_percent: number;
+        };
         Amount: number | string;
         /** AnalysesSummary */
         AnalysesSummary: {
@@ -7089,6 +7241,13 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+        };
+        /** AuditPointsIn */
+        AuditPointsIn: {
+            /** Framework Key */
+            framework_key: string;
+            /** Requirement Code */
+            requirement_code: string;
         };
         /** AuditQuestionOut */
         AuditQuestionOut: {
@@ -12584,6 +12743,33 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** PolicyDraft */
+        PolicyDraft: {
+            /** Body */
+            body: string;
+            /** Enough */
+            enough: boolean;
+            /** Left Out */
+            left_out: string[];
+            /** Parts */
+            parts: components["schemas"]["AiDraftPart"][];
+            /** Sources */
+            sources: components["schemas"]["AiDraftSource"][];
+            /** To Check */
+            to_check: string[];
+        };
+        /** PolicyDraftIn */
+        PolicyDraftIn: {
+            /** Section */
+            section: number;
+            /** Text Number */
+            text_number: number;
+            /**
+             * Wish
+             * @default
+             */
+            wish: string;
+        };
         /** PolicyForKey */
         PolicyForKey: {
             /**
@@ -15938,6 +16124,8 @@ export interface components {
             note: string;
             /** Number */
             number: number;
+            /** Sections */
+            sections: string[];
             /** Sha256 */
             sha256: string;
             /**
@@ -17894,6 +18082,72 @@ export interface operations {
             };
         };
     };
+    read_ai_status_api_v1_orgs__org_id__ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_ai_api_v1_orgs__org_id__ai_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tokens_api_v1_orgs__org_id__api_tokens_get: {
         parameters: {
             query?: never;
@@ -19260,6 +19514,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_client_answer_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraft"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -22600,6 +22887,42 @@ export interface operations {
             };
         };
     };
+    draft_audit_points_api_v1_orgs__org_id__internal_audits__audit_id__ai_points_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditPointsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiDraft"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     conclude_internal_audit_api_v1_orgs__org_id__internal_audits__audit_id__conclude_post: {
         parameters: {
             query?: never;
@@ -23952,6 +24275,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PolicyDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_policy_section_api_v1_orgs__org_id__policies__policy_id__ai_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                policy_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyDraftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyDraft"];
                 };
             };
             /** @description Validation Error */

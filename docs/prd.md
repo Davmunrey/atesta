@@ -63,7 +63,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-04 | Daily scan, and a scan on demand | Must, v1 | Built; the AWS runner has never run ([scanner-connectors](specs/scanner-connectors.md)). Applications connected with a read-only key are built as data and none has met a real account ([connector-definitions](specs/connector-definitions.md)) |
 | FR-05 | Map every finding to the ENS Annex II measure and level it bears on | Must, v1 | Partial. Checks feed common controls that map to requirements (ADR-011), and few mappings are reviewed |
 | FR-06 | Guided categorization in five dimensions that gives the applicable measures and a draft statement of applicability | Must, v1 | Built; the organization decides ([requirement-register](specs/requirement-register.md)) |
-| FR-07 | Organizational measures: a policy per measure, a review of its gaps, human approval | Should, v1 | Partial. Policies, reviews and approvals are built; the AI gap review is not ([written-policies](specs/written-policies.md), [manual-control-review](specs/manual-control-review.md)) |
+| FR-07 | Organizational measures: a policy per measure, a review of its gaps, human approval | Should, v1 | Partial. Policies, reviews and approvals are built; the AI gap review is not, and a draft of a section by AI is built and off ([written-policies](specs/written-policies.md), [manual-control-review](specs/manual-control-review.md)) |
 | FR-08 | Score per measure and dimension, with its trend | Must, v1 | Partial. The scoring engine is built, but every pack is a draft with scoring off. Progress of the self-assessment is shown instead ([insights](specs/insights.md)) |
 | FR-09 | Guide to fix each failing check, citing CCN-STIC | Must, v1 | Partial. Guides belong to the common control, not to each check, and await qualified review |
 | FR-10 | Evidence pack: a PDF summary, and a ZIP with hashed files and a manifest | Must, v1 | Partial. The dossier prints to PDF from the browser ([auditor-dossier](specs/auditor-dossier.md)) and downloads as Word, Excel, Markdown or CSV. The owner can take the evidence files in a ZIP that lists the hash of each ([organization-closure](specs/organization-closure.md)); no single pack joins both. A signed copy can be checked by whoever receives it ([verifiable-dossier](specs/verifiable-dossier.md)) |
@@ -76,7 +76,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-17 | Connectors for AWS, Azure and GitHub | Should, v2 | Not built |
 | FR-18 | Buy and activate add-ons in the app | Could, v2 | Replaced: the operator sets plans and add-ons (ADR-009 amendment 3) |
 | FR-19 | Import CCN CLARA reports for Windows computers | Could, v2 | Not built |
-| FR-20 | Fill in a client's supplier questionnaire from recorded evidence | Could, v2 | Built, without an AI model ([client-questionnaires](specs/client-questionnaires.md)) |
+| FR-20 | Fill in a client's supplier questionnaire from recorded evidence | Could, v2 | Built, without an AI model; a draft of the text by AI is built and off ([client-questionnaires](specs/client-questionnaires.md)) |
 | FR-21 | Public trust page for each customer | Could, v2 | Built ([trust-page](specs/trust-page.md)). It shows what an admin picks and the records still support; no own domain and no documents on request |
 | FR-22 | Single sign-on | Could, v2 | Partial. Microsoft and Google are built and off by default ([company-sign-in](specs/company-sign-in.md)); SAML is not |
 
@@ -149,7 +149,8 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 ## AI requirements
 
 No generative model is called today. The assistant answers from the catalog and cites it, without a
-model ([assistant](specs/assistant.md)). These hold from the day one is added (ADR-010):
+model ([assistant](specs/assistant.md)). Drafts by AI ([ai-drafts](specs/ai-drafts.md)) are built and off: they meet
+AI-01 to AI-06 against a scripted model, and AI-09 with a limit instead of an alert. AI-07 is missing and blocks turning them on (ADR-010):
 
 | Id | Requirement | Priority |
 | --- | --- | --- |

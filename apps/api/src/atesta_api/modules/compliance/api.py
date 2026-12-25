@@ -88,6 +88,7 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.ai_drafts import router as ai_drafts_router
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.asset_import import router as asset_import_router
@@ -181,6 +182,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(search_router)
     app.include_router(routines_router)
     app.include_router(policies_router)
+    app.include_router(ai_drafts_router)
     app.include_router(training_router)
     app.include_router(training_link_router)
     app.include_router(exchange_router)  # before incidents: /incidents/exchanges is not an id
