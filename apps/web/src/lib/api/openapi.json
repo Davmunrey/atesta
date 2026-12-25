@@ -316,6 +316,160 @@
         "title": "AccessReviewSummary",
         "type": "object"
       },
+      "AccountChangeOut": {
+        "properties": {
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "title": "Detected At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "happened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Happened On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ChangeKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "confirmed",
+                  "unexpected"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "still_active_in": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Still Active In",
+            "type": "array"
+          },
+          "system": {
+            "title": "System",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "connection_id",
+          "system",
+          "kind",
+          "name",
+          "email",
+          "external_id",
+          "roles",
+          "opened_on",
+          "detected_at",
+          "still_active_in",
+          "outcome",
+          "happened_on",
+          "reviewed_by",
+          "reviewed_at"
+        ],
+        "title": "AccountChangeOut",
+        "type": "object"
+      },
+      "AccountChanges": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/AccountChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "changes"
+        ],
+        "title": "AccountChanges",
+        "type": "object"
+      },
       "AccountIn": {
         "properties": {
           "account": {
@@ -335,6 +489,109 @@
           "account"
         ],
         "title": "AccountIn",
+        "type": "object"
+      },
+      "AccountState": {
+        "enum": [
+          "active",
+          "disabled",
+          "gone"
+        ],
+        "type": "string"
+      },
+      "AccountSystem": {
+        "properties": {
+          "account": {
+            "title": "Account",
+            "type": "string"
+          },
+          "connection_id": {
+            "format": "uuid",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "disabled": {
+            "title": "Disabled",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "read_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read At"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SystemState"
+          },
+          "still_active": {
+            "title": "Still Active",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unread_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unread At"
+          },
+          "unread_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnreadReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "with_roles": {
+            "title": "With Roles",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "connection_id",
+          "provider",
+          "name",
+          "account",
+          "state",
+          "read_at",
+          "unread_at",
+          "unread_reason",
+          "total",
+          "disabled",
+          "with_roles",
+          "still_active",
+          "pending"
+        ],
+        "title": "AccountSystem",
         "type": "object"
       },
       "AcknowledgeIn": {
@@ -5331,6 +5588,18 @@
         "title": "CategorySummary",
         "type": "object"
       },
+      "ChangeKind": {
+        "enum": [
+          "joined",
+          "returned",
+          "left",
+          "disabled",
+          "enabled",
+          "role_gained",
+          "role_lost"
+        ],
+        "type": "string"
+      },
       "ChatDeliveryOut": {
         "properties": {
           "acknowledged_by": {
@@ -6749,6 +7018,37 @@
           "values"
         ],
         "title": "Condition",
+        "type": "object"
+      },
+      "ConfirmIn": {
+        "properties": {
+          "happened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Happened On"
+          },
+          "ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "ConfirmIn",
         "type": "object"
       },
       "ConnectionDetail": {
@@ -10857,7 +11157,8 @@
               "evidence_renewal",
               "supplier_followup",
               "client_questionnaire",
-              "employee_report"
+              "employee_report",
+              "account_changes"
             ],
             "title": "Kind",
             "type": "string"
@@ -21833,7 +22134,7 @@
           },
           "shown": {
             "items": {
-              "$ref": "#/components/schemas/Shown"
+              "$ref": "#/components/schemas/Shown-Output"
             },
             "title": "Shown",
             "type": "array"
@@ -23985,6 +24286,38 @@
           "sheets"
         ],
         "title": "ReadFile",
+        "type": "object"
+      },
+      "ReadReviewIn": {
+        "properties": {
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "only_with_roles": {
+            "default": false,
+            "title": "Only With Roles",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ReadReviewIn",
         "type": "object"
       },
       "ReadSheet": {
@@ -26750,6 +27083,24 @@
         ],
         "type": "string"
       },
+      "ReviewedOut": {
+        "properties": {
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reviewed",
+          "pending"
+        ],
+        "title": "ReviewedOut",
+        "type": "object"
+      },
       "RiskAboveLimit": {
         "properties": {
           "category": {
@@ -28624,7 +28975,17 @@
         ],
         "type": "string"
       },
-      "Shown": {
+      "Shown-Input": {
+        "enum": [
+          "active",
+          "disabled",
+          "gone",
+          "with_roles",
+          "still_active"
+        ],
+        "type": "string"
+      },
+      "Shown-Output": {
         "description": "What was recorded as done in one register since the last audit.",
         "properties": {
           "count": {
@@ -30700,6 +31061,128 @@
         "title": "SupportThreadOut",
         "type": "object"
       },
+      "SystemAccountOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "external_id": {
+            "title": "External Id",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "gone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gone At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/AccountState"
+          },
+          "state_known": {
+            "title": "State Known",
+            "type": "boolean"
+          },
+          "still_active": {
+            "title": "Still Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "external_id",
+          "state",
+          "state_known",
+          "opened_on",
+          "roles",
+          "first_seen_at",
+          "last_seen_at",
+          "gone_at",
+          "still_active"
+        ],
+        "title": "SystemAccountOut",
+        "type": "object"
+      },
+      "SystemAccounts": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/SystemAccountOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "system": {
+            "$ref": "#/components/schemas/AccountSystem"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system",
+          "total",
+          "accounts"
+        ],
+        "title": "SystemAccounts",
+        "type": "object"
+      },
+      "SystemState": {
+        "enum": [
+          "read",
+          "waiting",
+          "not_listed"
+        ],
+        "type": "string"
+      },
       "Table": {
         "additionalProperties": false,
         "properties": {
@@ -32565,6 +33048,40 @@
         "title": "TrustPicked",
         "type": "object"
       },
+      "UnexpectedIn": {
+        "properties": {
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "format": "uuid",
+            "title": "Owner User Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note",
+          "owner_user_id",
+          "due_on"
+        ],
+        "title": "UnexpectedIn",
+        "type": "object"
+      },
       "UnfollowedFramework": {
         "properties": {
           "key": {
@@ -32617,6 +33134,17 @@
         ],
         "title": "UnknownValue",
         "type": "object"
+      },
+      "UnreadReason": {
+        "enum": [
+          "denied",
+          "transient",
+          "unanswered",
+          "too_many",
+          "empty",
+          "unsealed"
+        ],
+        "type": "string"
       },
       "UnsubscribedOut": {
         "properties": {
@@ -35305,6 +35833,462 @@
           }
         ],
         "summary": "Record Access Removals",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-changes": {
+      "get": {
+        "description": "The changes that wait for a person, or the ones already looked at, newest first.",
+        "operationId": "list_account_changes_api_v1_orgs__org_id__account_changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "connection_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Connection Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewed",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Reviewed",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountChanges"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Account Changes",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-changes/confirm": {
+      "post": {
+        "description": "These changes are right. One that somebody looked at meanwhile keeps what they said.",
+        "operationId": "confirm_account_changes_api_v1_orgs__org_id__account_changes_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Account Changes",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-changes/{change_id}/unexpected": {
+      "post": {
+        "description": "This should not have happened: a corrective action says who puts it right, in the system.",
+        "operationId": "report_account_change_api_v1_orgs__org_id__account_changes__change_id__unexpected_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnexpectedIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Account Change",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-systems": {
+      "get": {
+        "operationId": "list_account_systems_api_v1_orgs__org_id__account_systems_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountSystem"
+                  },
+                  "title": "Response List Account Systems Api V1 Orgs  Org Id  Account Systems Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Account Systems",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-systems/{connection_id}/access-review": {
+      "post": {
+        "description": "An access review with the accounts of the last whole reading, ready to decide.",
+        "operationId": "start_review_from_reading_api_v1_orgs__org_id__account_systems__connection_id__access_review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Review From Reading",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/account-systems/{connection_id}/accounts": {
+      "get": {
+        "operationId": "list_system_accounts_api_v1_orgs__org_id__account_systems__connection_id__accounts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 200,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Shown-Input"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemAccounts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List System Accounts",
         "tags": [
           "compliance"
         ]

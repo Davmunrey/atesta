@@ -7,6 +7,8 @@ export type Severity = "clock" | "overdue" | "missing" | "pending" | "done";
 export const STATE_SEVERITY = {
   policyUnapproved: "missing", policyReviewOverdue: "overdue", policyCurrent: "done", policyChanges: "pending", policyRetired: "pending",
   reviewOpen: "pending", reviewLate: "overdue", reviewClosed: "done", removalMissing: "missing", removalRecorded: "done",
+  // Accounts read from the connected systems (account-reading spec).
+  accountActive: "done", accountDisabled: "pending", accountGone: "pending", accountStillActive: "missing", accountUnexpected: "missing", accountsUnread: "missing",
   trainingOpen: "pending", trainingEnded: "overdue", trainingClosed: "done",
   incidentOverdue: "overdue", incidentClosed: "done",
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.

@@ -59,6 +59,32 @@ test("an access review is decided and closed, and a policy approved, through the
   await expectSound(page, "policies");
 });
 
+test("what changed in a system is confirmed, and its accounts are listed", async ({ page }) => {
+  const org = await createOrganization(page);
+  // Only a scan writes these, so the browser gets them made up; the API's own tests hold the real ones.
+  const system = { connection_id: "c1", provider: "m365", name: "Microsoft 365", account: "Example", state: "read", read_at: "2026-12-20T08:00:00Z", unread_at: "2026-12-21T08:00:00Z", unread_reason: "denied",
+    total: 2, disabled: 1, with_roles: 1, still_active: 1, pending: 1 };
+  const person = { name: "Marta Ejemplo de Apellidos Largos", email: "marta.ejemplo.de.apellidos.largos@fixture.example", external_id: "1", roles: ["Global Administrator"], opened_on: "2026-12-15" };
+  const change = { ...person, id: "a", connection_id: "c1", system: "Microsoft 365", kind: "joined", detected_at: "2026-12-20T08:00:00Z", still_active_in: ["Sentry"], outcome: null, happened_on: null, reviewed_by: null, reviewed_at: null };
+  let waiting = [change];
+  await page.route("**/account-systems", (route) => route.fulfill({ json: [system] }));
+  await page.route("**/account-changes?**", (route) => { const list = route.request().url().includes("reviewed=true") ? [{ ...change, outcome: "confirmed", happened_on: "2026-12-14" }] : waiting; return route.fulfill({ json: { total: list.length, changes: list } }); });
+  await page.route("**/account-changes/confirm", (route) => { expect(route.request().postDataJSON()).toEqual({ ids: ["a"], happened_on: "2026-12-14" }); waiting = []; return route.fulfill({ json: { reviewed: 1, pending: 0 } }); });
+  await page.route("**/account-systems/c1/accounts?**", (route) => route.fulfill({ json: { system, total: 1, accounts: [{ ...person, id: "1", state: "active", state_known: true, first_seen_at: system.read_at, last_seen_at: system.read_at, gone_at: null, still_active: true }] } }));
+  await page.goto(`/app/access-reviews?org=${org}`);
+  await expect(page.getByRole("group", { name: "Changes to confirm" })).toBeVisible();
+  await expectSound(page, "changes to confirm");
+  await page.getByRole("button", { name: `Review ${person.name}: Joined` }).click();
+  await expectSound(page, "one change");
+  await page.getByLabel("Date it happened").fill("2026-12-14");
+  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(page.getByRole("group", { name: "Changes to confirm" })).toBeHidden();
+  await page.getByRole("link", { name: "1 active after leaving" }).click();
+  await expect(page.getByRole("region", { name: "Accounts in Microsoft 365" }).getByText("Active after leaving")).toBeVisible();
+  await page.getByText("1 change reviewed").click();
+  await expectSound(page, "accounts");
+});
+
 test("a policy goes from a template to an approved version, then changes and is retired", async ({ page }) => {
   const org = await createOrganization(page);
   await page.goto(`/app/policies?org=${org}`);

@@ -1290,7 +1290,8 @@
               "evidence_renewal",
               "supplier_followup",
               "client_questionnaire",
-              "employee_report"
+              "employee_report",
+              "account_changes"
             ],
             "title": "Kind",
             "type": "string"
