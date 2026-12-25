@@ -364,7 +364,9 @@
       "committee_changed": "Alguien ha cambiado este comité mientras lo tenías abierto, y no se ha guardado nada. Revisa la versión nueva y vuelve a intentarlo.",
       "minutes_changed": "Alguien ha cambiado el acta o sus decisiones mientras la leías, y no se ha aprobado. Revísala y vuelve a intentarlo.",
       "law_change_not_found": "No encontramos ese cambio normativo.",
-      "law_change_reviewed": "Otra persona ya ha revisado este cambio. Consulta su decisión."
+      "law_change_reviewed": "Otra persona ya ha revisado este cambio. Consulta su decisión.",
+      "start_question_not_found": "Esta pregunta ya no está disponible. Recarga la página.",
+      "start_answer_invalid": "Elige una de las respuestas de la pregunta."
     },
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
     "auth": {
@@ -414,7 +416,8 @@
       "agent_email_only": "Los agentes de IA solo se autorizan desde una cuenta con email y contraseña. Usa una clave de API, o pide la autorización a alguien que entre así.",
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
       "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
-      "activity_event_not_found": "Esa acción no existe o ya no se conserva."
+      "activity_event_not_found": "Esa acción no existe o ya no se conserva.",
+      "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -538,7 +541,7 @@
     "auditorUntil": "Acceso de auditor, para leer y preguntar, hasta el {date}",
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos se borrarán el {date}. Exporta lo que necesites antes.",
-    "trialEnds": "Prueba de 14 días: termina el {date}.",
+    "trialEnds": "Prueba de 14 días: termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
     "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}."
   },
   "roles": {
@@ -974,6 +977,7 @@
       "title": "Valorar el sistema paso a paso",
       "candidate": "Pasos redactados por Atesta a partir de la guía citada, pendientes de revisión cualificada. La valoración es tuya.",
       "reviewed": "Pasos redactados por Atesta a partir de la guía citada y revisados por {name}. La valoración es tuya.",
+      "howTo": "Cómo valorar, según la guía oficial",
       "addInformation": "Añadir un tipo de información",
       "addService": "Añadir un servicio",
       "name": {
@@ -1039,7 +1043,9 @@
       "exportFormats": "Dossier y CSV",
       "ofMeasures": "{rated} de {count, plural, one {# medida} other {# medidas}}"
     },
-    "import": "Importar desde Excel"
+    "import": "Importar desde Excel",
+    "haveLevels": "Ya tengo los niveles: indicarlos directamente",
+    "chooseLevel": "Elige un nivel"
   },
   "insights": {
     "title": "Evolución",
@@ -1257,7 +1263,10 @@
       "meeting_decision_withdrawn": "Retiró una decisión",
       "meeting_decision_actioned": "Abrió la acción correctora de una decisión",
       "meeting_approved": "Registró la aprobación de un acta",
-      "law_change_reviewed": "Registró la revisión de un cambio normativo"
+      "law_change_reviewed": "Registró la revisión de un cambio normativo",
+      "start_answered": "Respondió una pregunta del arranque",
+      "organization_brand_set": "Puso el nombre de quien prepara el cumplimiento",
+      "organization_brand_removed": "Quitó el nombre de quien prepara el cumplimiento"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -2624,7 +2633,7 @@
       },
       "tool": {
         "title": "Conecta una herramienta que registre evidencias por ti",
-        "help": "Copias de seguridad, despliegues o análisis envían la evidencia con un token."
+        "help": "Tus copias de seguridad, despliegues o análisis pueden enviar su evidencia solos."
       },
       "dossier": {
         "title": "Registra la revisión y abre el dossier de {framework}",
@@ -2632,7 +2641,19 @@
       }
     },
     "line": "Puesta en marcha: {done} de {total, plural, one {# paso} other {# pasos}}. Siguiente:",
-    "begin": "Empezar"
+    "begin": "Empezar",
+    "who": {
+      "scope": "Dirección o responsable de seguridad",
+      "assess": "Responsable de seguridad",
+      "team": "Quien administra la cuenta",
+      "policy": "Dirección",
+      "routine": "Responsable de seguridad o de personas",
+      "tool": "Persona técnica",
+      "dossier": "Responsable de seguridad"
+    },
+    "whoLabel": "Quién suele hacerlo: {who}.",
+    "optional": "Opcional",
+    "delegate": "Invitar a esa persona"
   },
   "report": {
     "title": "Informe mensual",
@@ -5183,5 +5204,59 @@
     "elsewhereAffected": "Afecta a medidas de un marco que no sigues o que tu plan no incluye.",
     "provisionInForce": "desde el {date}",
     "limits": "Atesta informa del cambio: no lo interpreta, no cambia ninguna evaluación y no sustituye el asesoramiento jurídico."
+  },
+  "guidedStart": {
+    "title": "¿Por dónde empezamos?",
+    "intro": "Unas preguntas cortas para ver qué marcos te conviene mirar. Cada respuesta se guarda al avanzar.",
+    "choiceIntro": "Elige con qué marcos quieres trabajar.",
+    "skip": "Saltar las preguntas",
+    "later": "Decidir más tarde",
+    "position": "Pregunta {step} de {total, plural, one {#} other {#}}",
+    "unknown": "No lo sé",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "proposed": "{count, plural, one {Por lo que dices, este marco puede afectarte} other {Por lo que dices, estos # marcos pueden afectarte}}",
+    "nothingProposed": "Tus respuestas no apuntan a ningún marco concreto",
+    "orientative": "Es una orientación, pendiente de revisión experta. No dice si una ley se te aplica: confírmalo con tu asesor.",
+    "measures": "{count, plural, one {# medida} other {# medidas}}",
+    "said": "Has dicho: «{answer}».",
+    "kept": "{count, plural, one {Ya trabajas con este marco} other {Ya trabajas con estos marcos}}",
+    "toFindOut": "Te queda por averiguar:",
+    "others": "{count, plural, one {Añadir otro marco} other {Añadir otro marco (# disponibles)}}",
+    "date": "¿Para cuándo lo necesitas? (opcional)",
+    "dateHelp": "La fecha de la auditoría, del contrato o del cliente que lo pide.",
+    "dateFor": "¿Qué marco es para esa fecha?",
+    "changeLater": "Puedes cambiarlo cuando quieras en Marcos. No se borra nada.",
+    "follow": "{count, plural, =0 {Elige al menos un marco} one {Empezar con # marco} other {Empezar con # marcos}}",
+    "again": "Responder las preguntas de inicio"
+  },
+  "consultancyBrand": {
+    "title": "Tu marca en tus clientes",
+    "loading": "Cargando…",
+    "preparedWith": "Preparado con",
+    "name": "Nombre",
+    "contact": "Contacto (opcional)",
+    "contactHelp": "Un teléfono, un correo o una web.",
+    "logo": "Logo (opcional)",
+    "logoHelp": "PNG, JPG o WebP. Lo ajustamos al tamaño que cabe en el informe.",
+    "logoUnreadable": "No hemos podido leer esa imagen. Prueba con un PNG o un JPG.",
+    "logoRemove": "Quitar el logo",
+    "settingsTitle": "Quién prepara tu cumplimiento",
+    "settingsHelp": "Su nombre y su logo salen junto al de Atesta en la barra superior, el dossier, el informe mensual y los correos. No le da acceso a nada.",
+    "nobody": "Nadie: los documentos salen solo con el nombre de Atesta.",
+    "add": "Añadir a quien lo prepara",
+    "change": "Cambiar",
+    "save": "Guardar",
+    "remove": "Quitar a {name}",
+    "clientsTitle": "El mismo nombre y logo para varios clientes",
+    "clientsHelp": "Salen junto al de Atesta en la barra superior, el dossier, el informe mensual y los correos de cada cliente. Cada cliente lo ve en sus ajustes y puede quitarlo.",
+    "clients": "¿En qué clientes?",
+    "pickAll": "Marcar todos",
+    "pickNone": "Desmarcar todos",
+    "replaces": "Sustituye al que tenga cada cliente marcado.",
+    "apply": "{count, plural, =0 {Marca al menos un cliente} one {Aplicar a # cliente} other {Aplicar a # clientes}}",
+    "saving": "{done, plural, =0 {Guardando…} one {Guardando… # cliente hecho} other {Guardando… # clientes hechos}}",
+    "saved": "{count, plural, one {Guardado en # cliente.} other {Guardado en # clientes.}}",
+    "failed": "{count, plural, one {No se ha podido guardar en # cliente. Sigue marcado para reintentarlo.} other {No se ha podido guardar en # clientes. Siguen marcados para reintentarlo.}}"
   }
 }

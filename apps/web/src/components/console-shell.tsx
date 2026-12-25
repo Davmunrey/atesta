@@ -11,6 +11,7 @@ import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hook
 import { LOGOUT_URL } from "@atesta/ui/auth";
 import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
+import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
 import { LocaleSwitcher } from "@atesta/ui/locale-switcher";
@@ -127,6 +128,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const account = org && navigable && isContributor(org.role) ? org : null;
   return <AppShell home="/app" nav={navigable ? groups : null} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
+      {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL}>
       {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}

@@ -1,8 +1,8 @@
 /**
- * The four flows that must never break, through the real web, API and Postgres, with nothing
- * mocked: a measure is assessed and reaches the dossier and the CSV; a record reaches what falls
- * due, the report and the dossier; another organization reads nothing; a write from another origin
- * is refused. Run it after stack.sh up.
+ * The five flows that must never break, through the real web, API and Postgres, with nothing
+ * mocked: a new company reaches its first assessed measure; a measure is assessed and reaches the
+ * dossier and the CSV; a record reaches what falls due, the report and the dossier; another
+ * organization reads nothing; a write from another origin is refused. Run it after stack.sh up.
  * Usage: node .claude/skills/verify/flows.mts
  */
 import assert from "node:assert/strict";
@@ -109,6 +109,48 @@ await flow("a record reaches everything that reads it", async () => {
   await owner.getByText(/^Aprobado por Dirección/).waitFor();
   assert.equal(kinds(await read(`${o}/routines/due`)), "continuity_untested", "what falls due once approved");
   return "due, in the report and in the dossier, and the approval settles it";
+});
+
+/** The guided start (guided-start spec): from sign-up to the first assessed measure in 25 actions
+ *  at most, counting every click, choice and field. The real questions, packs and scope form. */
+await flow("a new company starts", async () => {
+  const page = await signIn(`nueva-${crypto.randomUUID()}@example.test`);
+  let actions = 0;
+  const act = async (step: Promise<unknown>) => { actions += 1; await step; };
+  const button = (name: string | RegExp) => page.getByRole("button", { name });
+  await act(page.getByLabel("Nombre de la organización").fill("Clínica Nueva"));
+  await act(button("Crear organización").click());
+  await act(page.getByRole("radio", { name: "Le vendemos servicios o soluciones" }).check());
+  await act(button("Siguiente").click());
+  await act(page.getByRole("checkbox", { name: "Sanidad" }).check());
+  await act(button("Siguiente").click());
+  await act(page.getByRole("radio", { name: "Sí" }).check());
+  await act(button("Siguiente").click());
+  await act(page.getByRole("checkbox", { name: "Ninguno" }).check());
+  await act(button("Siguiente").click());
+  await page.getByRole("heading", { name: /^Por lo que dices/ }).waitFor(); // the last question lists "ENS" too
+  assert.ok(await page.getByRole("checkbox", { name: /^ENS/ }).isChecked(), "ENS is not proposed to who sells to the public sector");
+  await act(button(/^Empezar con/).click());
+  await act(page.getByRole("link", { name: /^Empezar: Define el alcance/ }).click());
+  for (const type of ["Información 1", "Servicio 1"]) {
+    const selects = page.getByRole("group", { name: type }).getByRole("combobox");
+    await selects.first().waitFor();
+    for (let i = 0; i < await selects.count(); i += 1) await act(selects.nth(i).selectOption({ index: 1 }));
+  }
+  await act(button("Usar estos niveles").click());
+  await act(button("Guardar alcance").click());
+  await page.locator(".self-assessment[data-scoped=true]").waitFor();
+  const row = page.locator("details.requirement-row").first();
+  await row.waitFor({ state: "attached" });
+  if (!await row.isVisible()) await act(page.locator("details", { has: row }).first().locator("> summary").click());
+  await act(row.locator("summary").first().click());
+  await act(row.getByRole("button", { name: "Evaluar esta medida" }).click());
+  await act(row.getByRole("radio", { name: "Aplica", exact: true }).check());
+  await act(row.locator(".register-form select").first().selectOption("implemented"));
+  await act(row.getByRole("button", { name: "Guardar", exact: true }).click());
+  await page.getByText(/^1 de \d+ medidas/).waitFor();
+  assert.ok(actions <= 25, `${actions} actions, the limit is 25`);
+  return `first measure assessed after ${actions} actions`;
 });
 
 await flow("another organization reads nothing", async () => {

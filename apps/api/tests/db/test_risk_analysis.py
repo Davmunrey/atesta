@@ -3,11 +3,11 @@
 import csv
 import io
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pytest
-from atesta_api.modules.compliance.suppliers import MADRID
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -16,7 +16,7 @@ from .test_members import events, org_with
 from .test_rbac import _add, _future
 from .test_routines import _statements
 
-TODAY = datetime.now(MADRID).date()
+TODAY = local_today()
 
 
 class Workspace:

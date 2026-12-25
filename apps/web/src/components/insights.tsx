@@ -7,6 +7,7 @@ import {
   isOverdue, registerProgress, useRegisterHistory, useScoreTrend, workload, type Register,
 } from "@/lib/api/register-hooks";
 import { LineChart, type Point, RankedBars, StatTiles } from "./charts";
+import { isoToday } from "@/lib/today";
 
 type Ctx = { orgId: string; frameworkKey: string; register: Register };
 
@@ -53,7 +54,7 @@ export function OwnerInsights({ orgId, register, showPeople = true }: Omit<Ctx, 
   const members = useMembers(orgId, showPeople); // auditors do not see the people list
   const emails = new Map((members.data ?? []).map((m) => [m.user_id, m.email]));
   const load = workload(register.items);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   const overdue = register.items.filter((i) => isOverdue(i, today)).length;
   const rows = [...load.entries()].filter(([owner]) => owner !== null)
     .map(([owner, value]) => ({ id: owner!, label: emails.get(owner!) ?? t("formerMember"), value }));

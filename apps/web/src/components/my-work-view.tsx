@@ -5,13 +5,15 @@ import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-fr
 import { orgHome as homeOf } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
-import { isMyWorkOverdue, useMyWork } from "@/lib/api/register-hooks";
+import { isMyWorkOverdue, useMyWork, useReadiness } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
 import { type Membership, orgFramework, orgFrameworks, orgMeasure, orgRisk } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
+import { GettingStarted } from "./getting-started";
 import { AttentionItems, open, orderTasks, useRoutineTasks } from "./readiness";
 import { Badge } from "@atesta/ui/badge";
 import { QuestionsToAnswer } from "./audit-questions";
+import { isoToday } from "@/lib/today";
 
 /** Mi trabajo (rbac spec): what the signed-in person has to do, soonest first. */
 export function MyWorkView({ org }: { org: Membership }) {
@@ -20,13 +22,15 @@ export function MyWorkView({ org }: { org: Membership }) {
   const format = useFormatter();
   const english = useLocale() === "en";
   const query = useMyWork(org.organization_id);
+  const readiness = (useReadiness(org.organization_id).data ?? []).filter((r) => r.followed !== false);
   const work = (query.data ?? []).filter(open);
   const routines = orderTasks(useRoutineTasks(org.organization_id));
   const due = useRoutinesDue(org.organization_id); // the same request: an empty list must be an answer, not a wait or a failure
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   return <>
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")} />
     <div className="panel-grid"><QuestionsToAnswer org={org} />
+    <GettingStarted org={org} readiness={readiness} line />
     <Panel title={t("measures")}>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />

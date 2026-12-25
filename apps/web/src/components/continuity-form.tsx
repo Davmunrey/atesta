@@ -6,7 +6,7 @@ import { type ContinuityInput, type ContinuitySummary, IMPACT_TIMES, IMPACTS } f
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { DurationField, minutesOf } from "./duration";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** What the API would refuse, said beside the button in the person's words. */
 function problemIn(body: ContinuityInput): "impactFalls" | "rtoTooLong" | null {

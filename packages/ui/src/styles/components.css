@@ -282,8 +282,8 @@ tr.row-detail > td { padding-top: 0; }
 }
 @media print {
   .table-region { overflow: visible !important; }
-  /* Paper holds the page alone: no top bar, no navigation, no shell spacing. */
-  .topbar, .sidenav { display: none !important; }
+  /* Paper holds the page alone: no top bar, no navigation, no account notices, no shell spacing. */
+  .topbar, .sidenav, .notices { display: none !important; }
   .console-body, .console-main, .console-page { display: block !important; margin: 0 !important; padding: 0 !important; }
 }
 @media (max-width: 40rem), (pointer: coarse) {

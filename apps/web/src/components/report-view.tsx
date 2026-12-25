@@ -6,6 +6,8 @@ import { type Report, useReport } from "@/lib/api/report";
 import { type Membership, orgHome } from "@/lib/org";
 import { useReportDocument, useReportText } from "@/lib/report-document";
 import { DownloadDocument } from "./download-document";
+import { useBrand } from "@/lib/api/brand";
+import { PreparedWith } from "./brand";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 import { ObjectivesTable, RiskSection } from "./management-facts";
 import { RecordFacts } from "./record-facts";
@@ -35,13 +37,14 @@ export function ReportView({ org, initialMonth, asked = null }: { org: Membershi
   const monthId = useId();
   const { month: label } = useReportText();
   const describe = useReportDocument();
+  const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
   const query = useReport(org.organization_id, month);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }];
   return <div className={`dossier report${short ? " report-short" : ""}`}>
     <div className="dossier-toolbar">
       <PageHeader crumbs={crumbs} title={t("title")} help={t("intro")}
-        actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={!query.data || query.isFetching}>{t("print")}</button>
-          {query.data ? <DownloadDocument describe={() => describe(query.data, org.organization_name, short)} /> : null}</>} />
+        actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={!query.data || query.isFetching || brand.isPending}>{t("print")}</button>
+          {query.data ? <DownloadDocument orgId={org.organization_id} describe={() => describe(query.data, org.organization_name, short)} /> : null}</>} />
       <p className="routine-form"><span><label htmlFor={monthId}>{t("month")}</label>
         <select id={monthId} value={month} onChange={(e) => setMonth(e.target.value)}>
           {(linked && !offered.includes(linked) ? [...offered, linked] : offered).map((m) => <option key={m} value={m}>{label(m)}</option>)}
@@ -51,11 +54,11 @@ export function ReportView({ org, initialMonth, asked = null }: { org: Membershi
             {(["full", "short"] as const).map((v) => <option key={v} value={v}>{t(`versions.${v}`)}</option>)}
           </select>{short ? <span id={`${monthId}-help`} className="text-sm text-muted">{t("shortHelp")}</span> : null}</span></p>
     </div>
-    {query.isPending ? <Loading label={t("loading")} /> : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <Body report={query.data} orgId={org.organization_id} orgName={org.organization_name} short={short} />}
+    {query.isPending ? <Loading label={t("loading")} /> : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <Body report={query.data} org={org} short={short} />}
   </div>;
 }
 
-function Body({ report, orgId, orgName, short }: { report: Report; orgId: string; orgName: string; short: boolean }) {
+function Body({ report, org, short }: { report: Report; org: Membership; short: boolean }) {
   const t = useTranslations("report");
   const d = useTranslations("dossier");
   const g = useTranslations("governance");
@@ -67,10 +70,11 @@ function Body({ report, orgId, orgName, short }: { report: Report; orgId: string
   return <>
     <section className="dossier-section" aria-labelledby="report-cover">
       <p className="text-sm text-muted">{t("kicker")}</p>
-      <h2 id="report-cover" className="page-title">{orgName} · {monthName}</h2>
+      <h2 id="report-cover" className="page-title">{org.organization_name} · {monthName}</h2>
+      <PreparedWith orgId={org.organization_id} />
       <p className="notice">{t("notCertification")}</p>
     </section>
-    <ReportOpening report={report} orgId={orgId} />
+    <ReportOpening report={report} orgId={org.organization_id} />
     <section className="dossier-section" aria-labelledby="report-status">
       <h2 id="report-status">{t("status")}</h2>
       <p className="text-sm text-muted">{t(report.status_is_current ? "statusNow" : "statusEnd")}</p>

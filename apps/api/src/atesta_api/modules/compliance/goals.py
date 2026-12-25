@@ -49,15 +49,7 @@ def followed_frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]
     return [f for f in active_frameworks(session) if f.key not in hidden]
 
 
-# Outside the plan gate on purpose: choosing not to follow a framework never needs a plan.
-@router.post("/frameworks/{framework_key}/goal", status_code=201)
-def set_goal(
-    framework_key: str,
-    body: GoalIn,
-    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
-    session: DbSession,
-) -> GoalIn:
-    _framework(session, framework_key)  # 404 when there is none
+def record_goal(session: Session, member: Member, framework_key: str, body: GoalIn) -> None:
     session.add(
         FrameworkGoal(
             organization_id=member.organization_id,
@@ -77,4 +69,16 @@ def set_goal(
         actor_user_id=member.user_id,
         metadata={"followed": body.followed, "has_audit_date": body.audit_on is not None},
     )
+
+
+# Outside the plan gate on purpose: choosing not to follow a framework never needs a plan.
+@router.post("/frameworks/{framework_key}/goal", status_code=201)
+def set_goal(
+    framework_key: str,
+    body: GoalIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> GoalIn:
+    _framework(session, framework_key)  # 404 when there is none
+    record_goal(session, member, framework_key, body)
     return body

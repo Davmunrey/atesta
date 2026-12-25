@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal, cast
 
-from atesta_core.dates import add_months
+from atesta_core.dates import MADRID, add_months
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, select, text, update
@@ -54,11 +54,12 @@ from atesta_api.modules.compliance.objectives import (
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.readiness import organization_readiness
 from atesta_api.modules.compliance.register import _clean
-from atesta_api.modules.compliance.suppliers import MADRID, list_suppliers
+from atesta_api.modules.compliance.suppliers import list_suppliers
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -75,10 +76,6 @@ type Admin = Annotated[Member, Depends(require_role(Role.ADMIN))]
 
 def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
-
-
-def _today() -> date:
-    return datetime.now(MADRID).date()
 
 
 # --- what goes in --------------------------------------------------------------------------
@@ -184,9 +181,9 @@ class MeetingApprovalIn(BaseModel):
 
     @model_validator(mode="after")
     def dates(self) -> "MeetingApprovalIn":
-        if self.approved_on > _today():
+        if self.approved_on > local_today():
             raise ValueError("the approval is in the future")
-        if self.next_on is not None and self.next_on <= _today():
+        if self.next_on is not None and self.next_on <= local_today():
             raise ValueError("the next meeting is in the future")
         return self
 
@@ -529,7 +526,7 @@ def _out(session: Session, member: Member, meeting_id: uuid.UUID) -> MeetingOut:
 
 def _figures(session: Session, member: Member, row: _Row) -> ReviewFigures:
     """The facts of every register since the previous approved review, as they are now."""
-    org, today = member.organization_id, _today()
+    org, today = member.organization_id, local_today()
     earlier = [
         r
         for r in _rows(session, org)
@@ -899,7 +896,7 @@ def approve_meeting(
     held = {d.id for d in row.decisions if d.withdrawn_at is None}
     if body.version_id != content.id or set(body.decision_ids) != held:  # not what was read
         raise _error(409, "compliance.minutes_changed")
-    if content.held_on > _today() or not content.attendees or not content.minutes:
+    if content.held_on > local_today() or not content.attendees or not content.minutes:
         raise _error(409, "compliance.meeting_incomplete")
     if body.approved_on < content.held_on:
         raise _error(422, "compliance.meeting_approval_date")

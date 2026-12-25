@@ -14,7 +14,7 @@ import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-fr
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { LegalNotice, OfficialText, ruleOf, useDay, useRule } from "./privacy-rules";
 import { RecordSummary, useRecordStates } from "./record-summary";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** Privacy (privacy-register spec): the record of processing, the rights requests, and the
  *  processors and breaches that live in their own registers. */

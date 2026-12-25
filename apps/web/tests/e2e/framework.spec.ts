@@ -83,6 +83,9 @@ test("framework register supports navigation, guidance, filters, locales and res
   await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha", (route) => route.fulfill({ json: framework }));
   await createOrganization(page);
+  // A new organization meets the questions first (guided-start spec); this test is about the register.
+  await page.getByRole("button", { name: "Saltar las preguntas" }).click();
+  await page.getByRole("button", { name: "Decidir más tarde" }).click();
   await page.getByRole("region", { name: "Marcos" }).getByRole("link", { name: "Synthetic Alpha" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Alpha");
   await expect(page.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Marcos" })).toHaveAttribute("aria-current", "page");

@@ -12,6 +12,7 @@ from atesta_api.modules.notifications.api import (
     reported_month,
     send_monthly_report,
 )
+from atesta_api.platform.clock import local_today
 from atesta_core.dates import add_months
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -109,16 +110,16 @@ def test_the_email_says_what_the_page_says_and_nothing_when_there_is_nothing(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], pack: str
 ) -> None:
     org, subs = org_with(client, superuser)
-    month = date.today().strftime("%Y-%m")
+    month = local_today().strftime("%Y-%m")
     with in_org(db_commit, org) as session:
         assert monthly_facts(session, uuid.UUID(org), "2020-01") is None
     client.post(base(org, pack) + "/register/m.cat", json=assessment(), headers=auth(subs["owner"]))
     with in_org(db_commit, org) as session:
         found = monthly_facts(session, uuid.UUID(org), month)
-    last_month = add_months(date.today(), -1).strftime("%Y-%m")
+    last_month = add_months(local_today(), -1).strftime("%Y-%m")
     with in_org(db_commit, org) as session:  # it joined this month
         assert monthly_facts(session, uuid.UUID(org), last_month) is None
-    assert found is not None and found.month == date.today().replace(day=1)
+    assert found is not None and found.month == local_today().replace(day=1)
     [framework] = found.frameworks
     assert (framework.assessed, framework.implemented, framework.change) == (1, 1, 1)
     assert (found.actions, found.risks, found.objectives) == (None, None, None)

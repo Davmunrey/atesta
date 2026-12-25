@@ -5,7 +5,7 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskTerm, type RiskThreat, type RiskThreatInput, useAcceptRisk, useRecordAsset, useRecordThreat } from "@/lib/api/risk";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 type Levels = Record<string, string>;
 type Base = { orgId: string; analysis: RiskAnalysis; method: RiskMethod };

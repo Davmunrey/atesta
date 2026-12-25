@@ -19,6 +19,7 @@ from atesta_api.modules.scanning.api import (
     start_attempt,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.context import TenantContext
 from atesta_api.platform.tenancy import set_tenant_context
 from fastapi.testclient import TestClient
@@ -327,7 +328,7 @@ def test_a_training_link_of_a_suspended_organization_is_closed(
         json={
             "title": "Phishing",
             "material_url": "https://example.test/curso",
-            "closes_on": (datetime.now(UTC).date() + timedelta(days=30)).isoformat(),
+            "closes_on": (local_today() + timedelta(days=30)).isoformat(),
         },
         headers=auth(subs["owner"]),
     )

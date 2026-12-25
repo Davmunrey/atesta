@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 
+from atesta_core.dates import local_day
 from sqlalchemy import column, insert, select, table, update
 from sqlalchemy.orm import Session
 
@@ -30,7 +31,7 @@ from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.models import ServiceNotice
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import day, madrid_day, text
+from atesta_api.modules.notifications.texts import day, text
 
 SUPPORT_ADDRESS = "hello@atesta.cloud"  # the public contact address (spec, owner answer 9)
 BATCH = 100
@@ -102,7 +103,7 @@ def _lines(
     values = {"org": profile.name, "email": SUPPORT_ADDRESS}
     moment = _date(org, notice.kind)
     if moment is not None:
-        values["date"] = day(madrid_day(moment), locale)
+        values["date"] = day(local_day(moment), locale)
     link = f"{base_url}/app/settings?org={notice.organization_id}"
     body = text(locale, f"{key}.body", **values)
     return text(locale, f"{key}.subject", **values), [body, "", text(locale, "open", url=link)]
@@ -132,7 +133,7 @@ def send_service_notice(session: Session, notice: PendingNotice, *, now: datetim
                 profile=profile,
                 subject=subject,
                 lines=lines,
-                today=madrid_day(now),
+                today=local_day(now),
             )
             if outcome == "queued":  # mail is down: the others wait for the next run too
                 return False

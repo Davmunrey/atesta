@@ -12,7 +12,7 @@ import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./c
 import { ContinuityForm } from "./continuity-form";
 import { ContinuityStatus } from "./continuity-view";
 import { DurationField, minutesOf, useSpan } from "./duration";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 const OUTCOME_STATE = { worked: "testWorked", with_problems: "testProblems", failed: "testFailed" } as const;
 

@@ -3,11 +3,11 @@
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import date
 from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -84,7 +84,11 @@ def test_the_dossier_gathers_the_pieces_for_the_auditor(
     ).json()
     client.post(
         f"/api/v1/orgs/{org}/policies/{policy['id']}/approvals",
-        json={"version": "1.0", "approver_name": "Comité", "approved_on": date.today().isoformat()},
+        json={
+            "version": "1.0",
+            "approver_name": "Comité",
+            "approved_on": local_today().isoformat(),
+        },
         headers=auth(subs["owner"]),
     )
     auditor = _add(superuser, client, org, "auditor", _future())

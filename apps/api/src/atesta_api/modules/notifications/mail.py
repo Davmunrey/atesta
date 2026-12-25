@@ -80,12 +80,16 @@ def compose(  # noqa: PLR0913 - one call site per notification type, each field 
     subject: str,
     lines: list[str],
     unsubscribe: UnsubscribeLinks | None,
+    prepared_with: str = "",
 ) -> Message:
     """A message in the recipient's language; optional types must offer the way out."""
     if kind in OPTIONAL and unsubscribe is None:
         raise ValueError(f"{kind} is optional and needs an unsubscribe link")
     headers: dict[str, str] = {}
     footer = [message(locale, "notifications.footer.why")]
+    if prepared_with:
+        who = _one_line(prepared_with, "who prepares the work")
+        footer.append(message(locale, "notifications.footer.prepared_with").format(who=who))
     if unsubscribe is not None and kind in OPTIONAL:
         one_click = _one_line(unsubscribe.one_click, "the one-click URL")
         headers["List-Unsubscribe"] = f"<{one_click}>"

@@ -23,23 +23,25 @@ export function valuation(guide: Guide, levels: string[], assets: Asset[]) {
 
 /** A worksheet that walks the pack's valuation steps, information first and then services. Nothing
  *  here is stored: "Use these levels" only fills the scope form, which the person then saves. */
-export function ScopeGuide({ guide, levels, term, onApply }: {
-  guide: Guide; levels: string[]; term: TermLabel; onApply: (dimensions: Record<string, string>, category: string | null) => void;
+export function ScopeGuide({ guide, levels, term, onApply, startOpen = false }: {
+  startOpen?: boolean; guide: Guide; levels: string[]; term: TermLabel; onApply: (dimensions: Record<string, string>, category: string | null) => void;
 }) {
   const t = useTranslations("register.guide");
   const cite = useCite();
   const english = useLocale() === "en";
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<Asset[]>(startOpen ? [{ id: 1, name: "", type: "information", values: {} }, { id: 2, name: "", type: "service", values: {} }] : []);
   const [applied, setApplied] = useState(false);
+  const [open, setOpen] = useState(startOpen);
   const add = (type: Asset["type"]) => { setApplied(false); setAssets([...assets, { id: Date.now() + assets.length, name: "", type, values: {} }]); };
   const update = (id: number, change: Partial<Asset>) => { setApplied(false); setAssets(assets.map((a) => (a.id === id ? { ...a, ...change } : a))); };
   const result = valuation(guide, levels, assets);
   const summary = Object.entries(result.dimensions).map(([k, v]) => `${term(k).text} ${term(v).text}`).join(" · ");
-  return <details className="row-section scope-guide">
+  return <details className="row-section scope-guide" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
     <summary>{t("title")}</summary>
     <p className="text-sm text-muted">{guide.reviewed_by ? t("reviewed", { name: guide.reviewed_by }) : t("candidate")}</p>
-    <ul className="dossier-list">{guide.notes.map((n, i) => <li key={i}>{english ? n.en : n.es} <span className="text-sm text-muted">({cite(n.ref)})</span></li>)}</ul>
-    {assets.map((asset, index) => <AssetValuation key={asset.id} asset={asset} index={index} guide={guide} levels={levels} term={term}
+    <details className="row-section" open={!startOpen}><summary>{t("howTo")}</summary>
+    <ul className="dossier-list">{guide.notes.map((n, i) => <li key={i}>{english ? n.en : n.es} <span className="text-sm text-muted">({cite(n.ref)})</span></li>)}</ul></details>
+    {assets.map((asset, index) => <AssetValuation key={asset.id} asset={asset} index={assets.slice(0, index).filter((a) => a.type === asset.type).length} guide={guide} levels={levels} term={term}
       onChange={(change) => update(asset.id, change)} onRemove={() => setAssets(assets.filter((a) => a.id !== asset.id))} />)}
     <div className="form-actions">
       <button type="button" className="dashboard-button" onClick={() => add("information")}>{t("addInformation")}</button>

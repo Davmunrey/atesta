@@ -1,8 +1,10 @@
 """Recorded routines, part A (recorded-routines spec), on real PostgreSQL with RLS."""
 
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.platform import clock
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -185,7 +187,7 @@ def test_a_policy_is_approved_with_its_hash_and_falls_due(
     assert [(d["kind"], d["title"]) for d in due] == [
         ("policy_unapproved", "Política de seguridad")
     ]
-    long_ago = (date.today() - timedelta(days=400)).isoformat()
+    long_ago = (local_today() - timedelta(days=400)).isoformat()
     approval = {
         "version": "1.0",
         "approver_name": "Comité de seguridad",
@@ -199,7 +201,7 @@ def test_a_policy_is_approved_with_its_hash_and_falls_due(
     assert approved.json()["latest"]["version"] == "1.0"
     due = client.get(f"/api/v1/orgs/{org}/routines/due", headers=owner).json()
     assert [(d["kind"], d["overdue"]) for d in due] == [("policy_review", True)]
-    fresh = {**approval, "version": "1.1", "approved_on": date.today().isoformat(), "sha256": None}
+    fresh = {**approval, "version": "1.1", "approved_on": local_today().isoformat(), "sha256": None}
     client.post(f"/api/v1/orgs/{org}/policies/{policy['id']}/approvals", json=fresh, headers=owner)
     assert client.get(f"/api/v1/orgs/{org}/routines/due", headers=owner).json() == []
     statements = _statements(superuser, org, "ctl.security_governance")
@@ -210,10 +212,33 @@ def test_a_policy_is_approved_with_its_hash_and_falls_due(
 def test_an_open_review_past_its_date_falls_due(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser)
     review = _review(
-        client, org, subs["owner"], due_on=(date.today() - timedelta(days=1)).isoformat()
+        client, org, subs["owner"], due_on=(local_today() - timedelta(days=1)).isoformat()
     )
     due = client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(subs["owner"])).json()
     assert [(d["kind"], d["id"]) for d in due] == [("access_review_overdue", review["id"])]
+
+
+def test_what_fell_due_yesterday_is_overdue_from_midnight_in_spain(
+    client: TestClient, superuser: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At 00:30 in Spain the UTC day is still the day it was due (#676)."""
+    org, subs = org_with(client, superuser)
+    review = _review(client, org, subs["owner"], due_on="2026-12-24")
+
+    def due_at(moment: datetime) -> list[tuple[str, str]]:
+        class Now(datetime):
+            @classmethod
+            def now(cls, tz: object = None) -> datetime:  # type: ignore[override]
+                return moment
+
+        monkeypatch.setattr(clock, "datetime", Now)
+        items = client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(subs["owner"])).json()
+        return [(d["kind"], d["id"]) for d in items]
+
+    assert due_at(datetime(2026, 12, 24, 22, 30, tzinfo=UTC)) == []  # 23:30 on the 24th
+    assert due_at(datetime(2026, 12, 24, 23, 30, tzinfo=UTC)) == [
+        ("access_review_overdue", review["id"])
+    ]
 
 
 @pytest.mark.parametrize(

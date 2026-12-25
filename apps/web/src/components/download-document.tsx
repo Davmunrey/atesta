@@ -2,16 +2,21 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
+import { useBrand } from "@/lib/api/brand";
 import { type DocumentFile, fileName, type Format, FORMATS, saveDocument } from "@/lib/document";
 
-/** Saves the document on screen in the chosen format (document-downloads spec). */
-export function DownloadDocument({ describe }: { describe: () => DocumentFile }) {
+/** Saves the document on screen in the chosen format (document-downloads spec). Its cover names who
+ *  helped to prepare it (consultancy-brand spec), so nothing is saved until that is known. */
+export function DownloadDocument({ orgId, describe }: { orgId: string; describe: () => DocumentFile }) {
   const t = useTranslations("download");
+  const prepared = useTranslations("consultancyBrand");
+  const brand = useBrand(orgId).data;
   const [format, setFormat] = useState<Format>("docx");
   const [saved, setSaved] = useState("");
   const id = useId();
   const save = () => {
-    const document = describe();
+    const plain = describe();
+    const document = brand ? { ...plain, subtitle: [plain.subtitle, `${prepared("preparedWith")} ${brand.name}`, brand.contact].filter(Boolean).join(" · ") } : plain;
     saveDocument(document, format);
     setSaved(fileName(document, format));
   };
@@ -20,7 +25,7 @@ export function DownloadDocument({ describe }: { describe: () => DocumentFile })
     <select id={id} value={format} onChange={(e) => setFormat(e.target.value as Format)}>
       {FORMATS.map((f) => <option key={f} value={f}>{t(`formats.${f}`)}</option>)}
     </select>
-    <button type="button" className="dashboard-button" onClick={save}>{t("action")}</button>
+    <button type="button" className="dashboard-button" onClick={save} disabled={brand === undefined}>{t("action")}</button>
     <span role="status" className="sr-only">{saved ? t("saved", { name: saved }) : ""}</span>
   </div>;
 }

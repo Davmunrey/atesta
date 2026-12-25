@@ -12,7 +12,7 @@ import { MeetingStatus, useAbout } from "./governance-view";
 import { OpenAction, OpenedAction } from "./open-action";
 import { RecordFacts, useDay } from "./record-facts";
 import { ReviewFiguresPanel } from "./review-figures";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** One meeting (governance spec): who met, what was said, what was decided and who approved it. A
  *  management review adds what the records say and the three things only people know. */

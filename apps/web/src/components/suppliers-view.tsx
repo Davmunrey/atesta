@@ -12,7 +12,8 @@ import { ReadDocumentLink } from "./document-reader";
 import { CreateButton, CreateFrom, CreatePanel, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { RiskBadge } from "./supplier-risk";
-import { SupplierForm, isoToday } from "./supplier-form";
+import { SupplierForm } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** Supplier register (supplier-register spec): who you depend on, what covers it, and when a person reviews it. */
 export function SuppliersView({ org }: { org: Membership }) {

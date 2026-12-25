@@ -8,11 +8,11 @@ import type { components } from "@/lib/api/schema";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { useFormFocus } from "@atesta/ui/focus";
 import { Icon } from "@atesta/ui/icons";
+import { addDays, isoToday } from "@/lib/today";
 
 type Review = components["schemas"]["ReviewOut"];
 type Decision = Review["status"];
-const DAY = 86_400_000;
-const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+const isoDay = (offsetDays: number) => addDays(isoToday(), offsetDays);
 
 /** Human review of one manual control (manual-control-review spec). The API decides who may record.
  *  A pass cites at least one evidence item of the control (issue 262); the API checks that too. */

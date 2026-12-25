@@ -15,6 +15,7 @@ from datetime import datetime, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from atesta_core.dates import MADRID, local_day
 from procrastinate.exceptions import AlreadyEnqueued
 from psycopg.errors import UniqueViolation
 from sqlalchemy import func, select
@@ -36,7 +37,6 @@ SCHEDULE_TASK = "atesta:schedule_scan"
 SCHEDULE_EVERY_SECONDS = 24 * 3600
 _UNSCHEDULED = frozenset({"disconnected", "revoked"})  # the daily chain ends with the connection
 MANUAL_SCANS_PER_DAY = 6  # owner, 2026-11-23 (#265)
-MADRID = ZoneInfo("Europe/Madrid")
 
 type Trigger = Literal["schedule", "user", "activation"]
 
@@ -65,7 +65,7 @@ def madrid_day(now: datetime) -> tuple[datetime, datetime]:
     """The Madrid calendar day holding `now`, as [start, end) in UTC; 23 h or 25 h on DST days."""
     if now.tzinfo is None:
         raise ValueError("now needs a timezone")
-    day = now.astimezone(MADRID).date()
+    day = local_day(now)
     start = datetime(day.year, day.month, day.day, tzinfo=MADRID)
     following = day + timedelta(days=1)
     end = datetime(following.year, following.month, following.day, tzinfo=MADRID)

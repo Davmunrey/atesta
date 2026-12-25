@@ -107,12 +107,12 @@ const policy = { id: "p", title: "P", location_url: "https://x.test", review_mon
   latest: { version: "1", approver_name: "C", approved_on: "2026-11-01", sha256: null, recorded_at: "2026-11-01T00:00:00Z" }, next_review_on: "2027-11-01" };
 const ens = alpha({ key: "ens", name: "ENS", total: 73, assessed: 12, review_on: "2026-11-20" });
 
-it("folds getting started to one line from five of seven steps, and hides it at seven", async () => {
+it("folds getting started to one line from five steps, and hides it once all the required ones are done", async () => {
   steps([policy], 1, 1, 1);
   renderWithProviders(<GettingStarted org={owner} readiness={[ens]} />);
   await vi.waitFor(() => { if (!document.querySelector(".getting-started-line")) throw new Error("loading"); });
   const next = screen.getByRole("link", { name: "Invita a tu equipo" });
-  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 6 de 7 pasos. Siguiente: Invita a tu equipo\u00a0→");
+  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 5 de 6 pasos. Siguiente: Invita a tu equipo\u00a0→");
   expect(next.getAttribute("href")).toBe("/app/invitations?org=primary");
   expect(screen.queryByRole("list")).toBeNull();
   cleanup();

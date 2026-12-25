@@ -34,6 +34,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.identity.api import Member
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.i18n import LOCALES, Locale, message
 from atesta_api.platform.spreadsheet import (
     ERRORS,
@@ -288,7 +289,7 @@ def read_value(spec: ImportField, cell: Cell, given: Mapping[str, str]) -> Value
         day = as_date(cell)
         if day is None:
             raise RefusedError(Refusal("date", spec.key))
-        if spec.past and day > date.today():
+        if spec.past and day > local_today():
             raise RefusedError(Refusal("future", spec.key))
         return day
     if len(raw) > spec.max_length:

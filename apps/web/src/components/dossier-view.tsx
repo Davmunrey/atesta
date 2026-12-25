@@ -8,6 +8,8 @@ import { type EvidenceGroup, doubts, evidenceGroups, useDossierDocument, useDoss
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
+import { useBrand } from "@/lib/api/brand";
+import { PreparedWith } from "./brand";
 import { ExpectedEvidence } from "./expected-evidence";
 import { AssessmentState } from "./measure-sheet";
 import { SectionTitle } from "./section-title";
@@ -27,6 +29,7 @@ const measureId = (code: string) => `dossier-measure-${code}`;
 export function DossierView({ org, frameworkKey }: { org: Membership; frameworkKey: string }) {
   const t = useTranslations("dossier");
   const english = useLocale() === "en";
+  const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
   const query = useDossier(org.organization_id, frameworkKey);
   const describe = useDossierDocument();
   const crumbs = [
@@ -41,13 +44,13 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
     <div className="dossier-toolbar">
       <PageHeader crumbs={[...crumbs, { label: d.framework_name, href: orgFramework(org.organization_id, frameworkKey) }, { label: t("title") }]}
         title={t("title")} help={t("intro")}
-        actions={<><button type="button" className="button-primary" onClick={() => window.print()}>{t("print")}</button>
-          <DownloadDocument describe={() => describe(d, org.organization_name)} /></>} />
+        actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending}>{t("print")}</button>
+          <DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} /></>} />
     </div>
     <div className="dossier-body">
       <Index groups={groups} />
       <div className="dossier-pages">
-        <Cover d={d} orgName={org.organization_name} />
+        <Cover d={d} org={org} />
         <Summary d={d} />
         <Applicability d={d} linked={new Set(groups.flatMap((g) => g.requirements.map((r) => r.code)))} />
         <Evidence groups={groups} ask={org.role === "auditor" ? (code) => <AskQuestion orgId={org.organization_id} frameworkKey={frameworkKey} code={code} /> : undefined} />
@@ -71,15 +74,16 @@ function Index({ groups }: { groups: EvidenceGroup[] }) {
     </li>)}</ol></nav>;
 }
 
-function Cover({ d, orgName }: { d: Dossier; orgName: string }) {
+function Cover({ d, org }: { d: Dossier; org: Membership }) {
   const t = useTranslations("dossier");
   const format = useFormatter();
   return <section className="dossier-section dossier-cover" aria-labelledby="dossier-cover">
     <h2 id="dossier-cover" className="page-title">{d.framework_name}</h2>
     <dl className="dossier-facts">
-      <div><dt>{t("organization")}</dt><dd>{orgName}</dd></div>
+      <div><dt>{t("organization")}</dt><dd>{org.organization_name}</dd></div>
       <div><dt>{t("generated")}</dt><dd>{format.dateTime(new Date(d.generated_at), { dateStyle: "long", timeStyle: "short" })}</dd></div>
     </dl>
+    <PreparedWith orgId={org.organization_id} />
     <p className="notice">{t("notCertification")}</p>
   </section>;
 }

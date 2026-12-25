@@ -7,6 +7,7 @@ from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+from atesta_core.dates import local_day
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
@@ -55,6 +56,7 @@ from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
 from atesta_api.modules.evidence.api import ScanStatus, evidence_by_control
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(
@@ -177,7 +179,7 @@ def dossier(
     require_feature(session, org, Feature.EVIDENCE_EXPORT)
     detail = framework_detail(framework_key, member, session)  # 404 for an unknown framework
     statement = applicability_statement(session, org, framework_key)
-    today = datetime.now().astimezone().date()
+    today = local_today()
     shapes = framework_shapes(
         session, [f for f in active_frameworks(session) if f.key == framework_key]
     )
@@ -305,20 +307,20 @@ def dossier(
             privacy_requests=[
                 r
                 for r in privacy_request_summaries(session, org)
-                if r.answered_on and r.answered_on >= since.date()
+                if r.answered_on and r.answered_on >= local_day(since)
             ],
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
             objectives=[o for o in objectives(session, org) if o.outcome is None],
             meetings=[
                 m
                 for m in meetings(session, org)
-                if m.approval and m.approval.approved_on >= since.date()
+                if m.approval and m.approval.approved_on >= local_day(since)
             ],
             audits=[
                 a
                 for a in audits
                 if (
-                    a.report.finished_on >= since.date() or a.without_action > 0
+                    a.report.finished_on >= local_day(since) or a.without_action > 0
                     if a.report
                     else not a.cancelled_reason
                 )

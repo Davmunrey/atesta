@@ -9,6 +9,7 @@ The job reads the event back by id: job arguments hold ids only (ADR-012 amendme
 import uuid
 from datetime import datetime
 
+from atesta_core.dates import local_day
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,7 +18,7 @@ from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import madrid_day, provider, text
+from atesta_api.modules.notifications.texts import provider, text
 from atesta_api.platform.audit import AuditEvent
 from atesta_api.platform.queue import defer
 
@@ -96,7 +97,7 @@ def handle_event(
             host=str(details.get("host")),
         )
     elif event.action == AUDITOR_QUESTION:  # one a day however many they ask, without the text
-        day = madrid_day(event.occurred_at)
+        day = local_day(event.occurred_at)
         kind, key = Kind.AUDITOR_QUESTION, f"auditor_question:{day.isoformat()}"
         link = f"/app/audit-questions?org={organization_id}"
         subject = text(locale, "auditor_question.subject")
@@ -123,7 +124,7 @@ def handle_event(
         if details.get("trigger") == "activation":
             return  # the admin is on the connections page, verifying
         connection = str(details.get("connection_id") or event.target_id)
-        day = madrid_day(event.occurred_at)  # the event's day, so a retry keeps its key
+        day = local_day(event.occurred_at)  # the event's day, so a retry keeps its key
         kind, key = Kind.SCAN_PROBLEM, f"scan:{connection}:{day.isoformat()}"
         link = base
         subject = text(locale, "scan_problem.subject")
@@ -144,7 +145,7 @@ def handle_event(
             profile=profile,
             subject=subject,
             lines=[body, "", text(locale, "open", url=url)],
-            today=madrid_day(now),
+            today=local_day(now),
         )
     wait = retry_in(session, organization_id, kind, {key}, now=now)
     if wait is not None:

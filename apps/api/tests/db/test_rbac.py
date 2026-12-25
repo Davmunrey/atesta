@@ -2,9 +2,10 @@
 end date and never writes; a contributor assesses only the measures assigned to them."""
 
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
@@ -139,7 +140,7 @@ def test_an_auditor_invitation_needs_an_end_date_within_a_year(
 ) -> None:
     org, subs = org_with(client, superuser)
     owner = subs["owner"]
-    today = date.today()
+    today = local_today()
     assert _invite(client, org, owner, role="auditor")[0] == 422
     too_far = (today + timedelta(days=366)).isoformat()
     assert _invite(client, org, owner, role="auditor", access_expires_on=too_far)[0] == 422
@@ -154,7 +155,7 @@ def test_accepting_an_auditor_invitation_carries_the_end_date(
 ) -> None:
     org, subs = org_with(client, superuser)
     guest = new_sub()
-    end = (date.today() + timedelta(days=30)).isoformat()
+    end = (local_today() + timedelta(days=30)).isoformat()
     response = client.post(
         f"/api/v1/orgs/{org}/invitations",
         json={"email": f"{guest}@example.com", "role": "auditor", "access_expires_on": end},
@@ -179,7 +180,7 @@ def test_changing_to_and_from_auditor_sets_and_clears_the_end_date(
     url = f"/api/v1/orgs/{org}/members/{ana}"
     owner = auth(subs["owner"])
     assert client.patch(url, json={"role": "auditor"}, headers=owner).status_code == 422
-    end = (date.today() + timedelta(days=10)).isoformat()
+    end = (local_today() + timedelta(days=10)).isoformat()
     changed = client.patch(url, json={"role": "auditor", "access_expires_on": end}, headers=owner)
     assert changed.status_code == 200, changed.text
     assert changed.json()["access_expires_on"] == end

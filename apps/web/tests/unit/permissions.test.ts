@@ -39,7 +39,7 @@ describe("roles and access (rbac spec)", () => {
   });
 
   it("the auditor end date runs from tomorrow to a year ahead", () => {
-    expect(auditorWindow(new Date("2026-11-22T23:30:00Z"))).toEqual({ min: "2026-11-23", max: "2027-11-22" });
+    expect(auditorWindow(new Date("2026-11-22T23:30:00Z"))).toEqual({ min: "2026-11-24", max: "2027-11-23" }); // 00:30 on the 23rd in Spain
   });
 });
 

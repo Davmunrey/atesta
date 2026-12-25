@@ -120,6 +120,7 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
         subject=subject,
         lines=lines,
         unsubscribe=links,
+        prepared_with=profile.prepared_with,
     )
     outage = False  # the last error is one that a later attempt may not meet
     # Mail was down the last time: one attempt tells whether it is back, and the worker moves on.

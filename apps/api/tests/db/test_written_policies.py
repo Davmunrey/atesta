@@ -2,11 +2,12 @@
 
 import hashlib
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pytest
 from atesta_api.modules.notifications.api import WebhookKeys, configure_webhooks
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -15,7 +16,7 @@ from .test_api_keys_v2 import bearer, make_key
 from .test_members import org_with
 from .test_rbac import _add, _future
 
-TODAY = date.today().isoformat()
+TODAY = local_today().isoformat()
 Json = dict[str, Any]
 
 
@@ -145,7 +146,7 @@ def test_a_text_with_gaps_or_a_future_date_is_not_approved(
         "compliance.policy_has_gaps",
     )
     _save(client, org, policy, who["owner"], "Lo revisa Ana.", 1)
-    later = (date.today() + timedelta(days=3)).isoformat()
+    later = (local_today() + timedelta(days=3)).isoformat()
     assert _code(_approve(client, org, policy, who["owner"], 2, approved_on=later)) == (
         422,
         "compliance.policy_approval_future",

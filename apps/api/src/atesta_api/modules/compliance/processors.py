@@ -16,9 +16,10 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.privacy_models import SupplierProcessing
 from atesta_api.modules.compliance.privacy_rules import known, privacy_rules
-from atesta_api.modules.compliance.suppliers import _in_force, _row, _rows, _today
+from atesta_api.modules.compliance.suppliers import _in_force, _row, _rows
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(
@@ -90,7 +91,7 @@ def processor_states(
     """These suppliers, and optionally every active one that handles personal data, by name."""
     if not ids and not with_personal_data:
         return []
-    today = _today()
+    today = local_today()
     recorded = _current(session, org)
     terms = [r.key for r in privacy_rules().processor_terms]
     out: list[ProcessorState] = []

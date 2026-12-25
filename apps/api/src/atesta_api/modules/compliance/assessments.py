@@ -44,7 +44,6 @@ from atesta_api.modules.compliance.suppliers import (
     _active_row,
     _Row,
     _row,
-    _today,
     author,
     record_review,
 )
@@ -64,6 +63,7 @@ from atesta_api.modules.identity.api import (
     token_hash,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import message
 
@@ -109,7 +109,7 @@ class LinkDateIn(BaseModel):
     @field_validator("answer_by")
     @classmethod
     def within_reach(cls, value: date) -> date:
-        if not 1 <= (value - _today()).days <= MAX_DAYS:
+        if not 1 <= (value - local_today()).days <= MAX_DAYS:
             raise ValueError(f"the answer date is 1 to {MAX_DAYS} days ahead")
         return value
 
@@ -214,7 +214,7 @@ def _status(state: AssessmentState) -> AssessmentStatus:
         return "answered"
     if state.assessment.cancelled_at is not None:
         return "cancelled"
-    return "late" if state.assessment.answer_by < _today() else "waiting"
+    return "late" if state.assessment.answer_by < local_today() else "waiting"
 
 
 def _summary(state: AssessmentState) -> AssessmentSummary:
@@ -579,7 +579,7 @@ def _open_by_token(session: Session, token: str, *, lock: bool) -> AssessmentSta
         raise _error(410, "compliance.assessment_closed")
     if state.response is not None:
         raise _error(410, "compliance.assessment_answered")
-    if row.answer_by < _today():
+    if row.answer_by < local_today():
         raise _error(410, "compliance.assessment_closed")
     return state
 

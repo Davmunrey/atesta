@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
 from atesta_api.modules.scanning.api import RESCORE_TASK
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -20,7 +21,7 @@ from .test_overview import overview_catalog as overview_catalog
 
 
 def today() -> date:
-    return datetime.now(UTC).date()
+    return local_today()
 
 
 @pytest.fixture

@@ -12,7 +12,7 @@ import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
 import { auditSummary, continuitySummary, governanceSummary, incidentSummary, lastClosed, overdueTrainings, policySummary, privacySummary, registerSummary, reviewSummary, riskSummary, sentenceCase, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** What a register needs now: the figures that need action (written), or why nothing does.
  *  `late` when something is past its date; `clock` is the soonest running legal deadline, when one

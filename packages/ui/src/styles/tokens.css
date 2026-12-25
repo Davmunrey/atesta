@@ -32,6 +32,7 @@
   --color-topbar-fg: #ffffff;
   --color-topbar-muted: #b6bac3;
   --color-topbar-field: #2a2d34;
+  --color-plate: #ffffff; /* under a customer's logo, on every theme (consultancy-brand spec) */
 
   --font-*: initial;
   --font-sans: var(--font-plex-sans), sans-serif;

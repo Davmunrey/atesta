@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { sha256Of, useApprovePolicy, useSingleMutate } from "@/lib/api/routines";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { isoToday } from "@/lib/today";
 
 /** Records a person's approval: of one exact text (`textNumber`), or of a linked document, whose
  *  hash the browser computes when the file is chosen (written-policies spec). */
@@ -15,7 +16,7 @@ export function ApproveForm({ policyId, orgId, textNumber = null, version = "", 
   const send = useSingleMutate(approve);
   const ids = { version: useId(), approver: useId(), date: useId(), file: useId(), help: useId(), read: useId() };
   const [hash, setHash] = useState<string | null>(null);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);

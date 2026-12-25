@@ -3,12 +3,12 @@
 import csv
 import io
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pytest
 from atesta_api.modules.compliance.api import due_items
-from atesta_api.modules.compliance.suppliers import MADRID
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -21,7 +21,7 @@ from .test_notify_events import in_org
 from .test_rbac import _add, _future
 from .test_risk_analysis import SAFE, Workspace
 
-TODAY = datetime.now(MADRID).date()
+TODAY = local_today()
 REVIEW = TODAY + timedelta(days=20)
 # Impact A at likelihood M is A (important); B at B is B (low). See the method's table.
 JUDGED: dict[str, Any] = {

@@ -9,7 +9,7 @@ event or model (rules 2 and 5).
 
 import uuid
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, cast
 
 from atesta_core.dates import add_months
@@ -40,6 +40,7 @@ from atesta_api.modules.identity.api import (
     require_role,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -562,7 +563,7 @@ def approve_policy(
     org = member.organization_id
     policy = _open_policy(session, org, policy_id)
     # A day of margin: the approver's calendar may be ahead of the server's.
-    if body.approved_on > datetime.now(UTC).date() + timedelta(days=1):
+    if body.approved_on > local_today() + timedelta(days=1):
         raise _error(422, "compliance.policy_approval_future")
     text = _latest_text(session, org, policy_id)
     if body.text_number != (text.number if text else None):

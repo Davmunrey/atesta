@@ -11,7 +11,7 @@ import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-fr
 import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { AuditForm } from "./audit-form";
 import { RecordSummary, useRecordStates } from "./record-summary";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** Internal audits (internal-audits spec): what is audited and when, what was found and who answers it. */
 export function AuditsView({ org }: { org: Membership }) {

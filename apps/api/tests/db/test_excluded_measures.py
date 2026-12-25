@@ -1,9 +1,10 @@
 """A measure the scope excludes is not open work in any list (requirement-register spec, #621)."""
 
 import uuid
-from datetime import date, timedelta
+from datetime import timedelta
 
 from atesta_api.modules.compliance.api import due_items
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -22,7 +23,7 @@ def test_an_excluded_measure_is_not_open_work_anywhere(
 ) -> None:
     org, subs = org_with(client, superuser)
     owner = auth(subs["owner"])
-    due = date.today() + timedelta(days=7)
+    due = local_today() + timedelta(days=7)
     assigned = client.post(
         base(org, pack) + "/assignments",
         json={

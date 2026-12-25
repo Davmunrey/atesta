@@ -9,6 +9,7 @@ import { type Role, canAssess, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading } from "@atesta/ui/page-frame";
+import { isoToday } from "@/lib/today";
 
 type Who = { orgId: string; canEdit: boolean; role: Role; userId: string };
 type Ctx = Who & { parent: ActionParent };
@@ -106,7 +107,7 @@ export function TrackedItem({ item: action, change, origin, orgId, canEdit, role
     return found ? found.display_name ?? found.email : members.isSuccess ? t("formerMember") : t("assigned"); // auditors see no names
   };
   const open = action.status === "open";
-  const overdue = open && action.due_on !== null && action.due_on < new Date().toISOString().slice(0, 10);
+  const overdue = open && action.due_on !== null && action.due_on < isoToday();
   const button = (kind: Exclude<Editing, null>) => <button type="button" className="dashboard-button" aria-label={`${t(`do.${kind}`)}: ${action.title}`}
     onClick={() => { change.reset(); setEditing(kind); }}>{t(`do.${kind}`)}</button>;
   return <li>

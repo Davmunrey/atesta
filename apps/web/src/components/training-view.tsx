@@ -12,6 +12,7 @@ import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-fr
 import { LinkOnce } from "./link-once";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { isoToday } from "@/lib/today";
 
 const utcDay = (day: string) => new Date(`${day}T00:00:00Z`);
 
@@ -48,7 +49,7 @@ export function CampaignState({ campaign }: { campaign: TrainingCampaign }) {
   if (campaign.closed_at) {
     return <Badge state="trainingClosed">{t("closedOn", { date: format.dateTime(new Date(campaign.closed_at), { dateStyle: "medium" }) })}</Badge>;
   }
-  const ended = campaign.closes_on < new Date().toISOString().slice(0, 10);
+  const ended = campaign.closes_on < isoToday();
   return ended
     ? <Badge state="trainingEnded">{t("ended", { date: day(campaign.closes_on) })}</Badge>
     : <Badge state="trainingOpen">{t("closesOn", { date: day(campaign.closes_on) })}</Badge>;
@@ -72,7 +73,7 @@ function CreateCampaign({ orgId, panel }: { orgId: string; panel: CreateState })
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.title}>{t("campaignTitle")}</label><input id={ids.title} name="title" required maxLength={200} /></span>
       <span><label htmlFor={ids.url}>{t("material")}</label><input id={ids.url} name="material_url" type="url" required pattern="https://.+" maxLength={2000} /></span>
-      <span><label htmlFor={ids.closes}>{t("closes")}</label><input id={ids.closes} name="closes_on" type="date" required min={new Date().toISOString().slice(0, 10)} /></span>
+      <span><label htmlFor={ids.closes}>{t("closes")}</label><input id={ids.closes} name="closes_on" type="date" required min={isoToday()} /></span>
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>

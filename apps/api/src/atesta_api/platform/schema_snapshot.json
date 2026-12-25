@@ -667,6 +667,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "organization_brands",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "organizations",
    "operator_metadata_read",
    "SELECT",
@@ -902,6 +911,15 @@
   ],
   [
    "score_snapshots",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "start_answers",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -1521,6 +1539,12 @@
    "INSERT,SELECT"
   ],
   [
+   "organization_brands",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "organizations",
    "",
    "atesta_app",
@@ -1753,6 +1777,12 @@
    "sent_at",
    "atesta_app",
    "UPDATE"
+  ],
+  [
+   "start_answers",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "subscriptions",

@@ -8,6 +8,7 @@ import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
 import type { PrivacyRequestSummary, ProcessingRegister } from "@/lib/api/privacy";
 import type { SupplierSummary } from "@/lib/api/suppliers";
 import type { Report } from "@/lib/api/report";
+import { isoToday } from "@/lib/today";
 
 /**
  * Executive summaries for records pages (ui-polish spec): counts from the list the page already
@@ -126,7 +127,7 @@ export function governanceSummary(
  *  `decide` is as of today, like the records it counts. Counts only: nothing here grades anyone (ADR-005). */
 export function reportOpening(r: Report) {
   const due = (kind: Report["due"][number]["kind"]) => r.due.filter((d) => d.kind === kind);
-  const day = (d: Report["due"][number]) => d.due_on ?? (d.due_at ? new Date(d.due_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }) : null);
+  const day = (d: Report["due"][number]) => d.due_on ?? (d.due_at ? isoToday(new Date(d.due_at)) : null);
   return {
     fewer: r.frameworks.map((f) => ({ key: f.key, name: f.name, value: f.months.at(-2)!.implemented - f.months.at(-1)!.implemented })).filter((f) => f.value > 0),
     incidents: { now: r.done.incidents_recorded, before: r.history.at(-1)!.done.incidents_recorded },

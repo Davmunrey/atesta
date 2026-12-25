@@ -16,6 +16,7 @@ import { ApproveForm } from "./policy-approval";
 import { PolicyDocument } from "./policy-document";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { isoToday } from "@/lib/today";
 
 /** Policies (written-policies spec): the register, and three ways to start one. */
 export function PoliciesView({ org }: { org: Membership }) {
@@ -46,7 +47,7 @@ export function PolicyStatus({ policy }: { policy: Policy }) {
   if (!policy.latest || !policy.next_review_on) return <Badge state="policyUnapproved">{t("unapproved")}</Badge>;
   const due = new Date(`${policy.next_review_on}T00:00:00Z`);
   const date = format.dateTime(due, { dateStyle: "medium", timeZone: "UTC" });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   if (policy.next_review_on < today) return <Badge state="policyReviewOverdue">{t("reviewOverdue", { date })}</Badge>;
   if (hasUnapprovedChanges(policy)) return <Badge state="policyChanges">{t("changes")}</Badge>;
   return <Badge state="policyCurrent">{t("reviewBy", { date })}</Badge>;

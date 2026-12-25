@@ -1,7 +1,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { ObjectiveSummary, RegisterFacts, RiskFact } from "@/lib/api/governance";
 import { useAmounts } from "@/components/management-facts";
-import { isoToday } from "@/components/supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** What a record is called, and what it says. */
 export type Entry = [title: string, detail: string];

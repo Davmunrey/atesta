@@ -10,7 +10,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 import type { State } from "@atesta/ui/severity";
 import { OfficialText, ruleOf, useDay, useRule } from "./privacy-rules";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 const STATES = { not_screened: "impactNotScreened", not_needed: "impactNotNeeded", needed: "impactUndecided", drafted: "impactUndecided",
   proceed: "impactDecided", consult: "impactConsult", stop: "impactStop", with_controller: "impactNotNeeded" } as const satisfies Record<ActivityDetail["impact"]["state"], State>;

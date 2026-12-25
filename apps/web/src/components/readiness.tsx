@@ -13,6 +13,7 @@ import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 import { waitingForMe } from "./audit-questions";
+import { isoToday } from "@/lib/today";
 
 export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export"; count: number };
 /**
@@ -132,7 +133,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const questions = useAuditQuestions(id);
   const items: Attention[] = [];
   const at = (r: Readiness) => orgFramework(id, r.key);
-  const today = now.toISOString().slice(0, 10);
+  const today = isoToday(now);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   const mine = contributor ? (work.data ?? []).filter(open) : [];
   const weekEnd = dayStart(today) + WEEK_DAYS * DAY;

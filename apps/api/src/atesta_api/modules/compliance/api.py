@@ -128,6 +128,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.risk_register import router as risk_register_router
     from atesta_api.modules.compliance.routines import router as routines_router
     from atesta_api.modules.compliance.search import router as search_router
+    from atesta_api.modules.compliance.start import router as start_router
     from atesta_api.modules.compliance.supplier_followups import router as followups_router
     from atesta_api.modules.compliance.supplier_import import router as supplier_import_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
@@ -141,6 +142,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(reviews_router)
     app.include_router(register_router)
     app.include_router(goals_router)
+    app.include_router(start_router)
     app.include_router(records_router)
     app.include_router(register_import_router)
     app.include_router(my_work_router)

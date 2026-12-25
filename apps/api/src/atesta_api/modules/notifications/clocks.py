@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from atesta_core.dates import local_day
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
@@ -20,7 +21,7 @@ from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import madrid_day, text, when
+from atesta_api.modules.notifications.texts import text, when
 from atesta_api.platform.queue import defer
 
 TASK = "atesta:notify_clock"
@@ -148,7 +149,7 @@ def send_clock_notices(
                     profile=profile,
                     subject=text(locale, "incident_clock.subject"),
                     lines=lines,
-                    today=madrid_day(now),
+                    today=local_day(now),
                 )
     wait = retry_in(
         session, organization_id, Kind.INCIDENT_CLOCK, keys, now=now, longest=LONGEST_WAIT

@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from atesta_core.dates import local_day
 from procrastinate.exceptions import AlreadyEnqueued
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -42,7 +43,7 @@ from atesta_api.modules.notifications.clocks import IncidentClocks, notices_due
 from atesta_api.modules.notifications.digest import DueItem
 from atesta_api.modules.notifications.events import CHAT_PAUSED, queue_event
 from atesta_api.modules.notifications.models import ChatDelivery, ChatDestination
-from atesta_api.modules.notifications.texts import madrid_day, text
+from atesta_api.modules.notifications.texts import text
 from atesta_api.platform.audit import AuditEvent, on_record, record
 from atesta_api.platform.queue import defer
 
@@ -158,7 +159,7 @@ def queue_due_chat(
         if destination.user_id is not None and role is None:
             continue  # no longer in the organization, or an auditor now
         if due_for(items, destination.user_id, role):
-            queue_message(session, destination, "due_digest", madrid_day(now).isoformat())
+            queue_message(session, destination, "due_digest", local_day(now).isoformat())
 
 
 def queue_clock_chat(

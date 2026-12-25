@@ -1,9 +1,10 @@
 """Frameworks followed and audit dates (home-goals spec), on real PostgreSQL."""
 
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -34,7 +35,7 @@ def test_an_admin_sets_the_audit_date_and_stops_following_a_framework(
     assert client.post(url, json=body, headers=owner).status_code == 201
     assert _entry(client, org, subs["ana"], pack)["audit_on"] == "2027-03-01"
 
-    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    tomorrow = (local_today() + timedelta(days=1)).isoformat()
     client.post(
         base(org, pack) + "/register/m.none/assignment",
         json={"owner_user_id": uid(client, subs["ana"]), "due_on": tomorrow},

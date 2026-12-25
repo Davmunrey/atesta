@@ -43,6 +43,14 @@ def test_an_axis_the_scope_does_not_cover_is_undecided() -> None:
     assert propose("categoría · Todas", CATEGORY_RULES, {}) == Proposal("undecided", None, None)
 
 
+def test_a_dimension_the_system_does_not_value_decides_nothing() -> None:
+    whole = {"nivel": {"C": "BAJO", "I": "ALTO", "T": "BAJO", "A": "BAJO"}}
+    part = {"nivel": {"C": "BAJO", "I": "ALTO"}}
+    basis = "nivel · C I T A"
+    assert propose(basis, DIMENSION_RULES, part) == propose(basis, DIMENSION_RULES, whole)
+    assert propose(basis, DIMENSION_RULES, part).decision != "undecided"
+
+
 def test_a_level_without_a_rule_is_undecided() -> None:
     rules = [{"level": "MEDIA", "rule": "aplica"}]
     assert propose("categoría · Todas", rules, {"categoría": "ALTA"}).decision == "undecided"

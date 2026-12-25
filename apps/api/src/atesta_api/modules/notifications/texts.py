@@ -1,11 +1,11 @@
 """Words and dates of a notice, in the organization's language (i18n-complete spec)."""
 
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
+
+from atesta_core.dates import MADRID
 
 from atesta_api.platform.i18n import Locale, message
 
-MADRID = ZoneInfo("Europe/Madrid")
 _MONTHS: dict[Locale, tuple[str, ...]] = {
     "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"),
     "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
@@ -41,10 +41,6 @@ _FULL_MONTHS: dict[Locale, tuple[str, ...]] = {
     ),
 }
 PROVIDERS = {"m365": "Microsoft 365", "google_workspace": "Google Workspace"}
-
-
-def madrid_day(moment: datetime) -> date:
-    return moment.astimezone(MADRID).date()
 
 
 def when(moment: datetime, locale: Locale) -> str:

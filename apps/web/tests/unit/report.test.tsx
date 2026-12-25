@@ -119,7 +119,7 @@ it("opens the month the email links to, also one the picker no longer offers, an
     renderWithProviders(<ReportView org={owner} initialMonth="2026-11" asked={asked} />);
     expect((screen.getByLabelText("Mes") as HTMLSelectElement).value).toBe(shown);
     await screen.findByText("No se registró actividad en este mes.");
-    expect(new URL(requests[0]!.url).searchParams.get("month")).toBe(shown);
+    expect(new URL(requests.find((r) => r.url.includes("/report"))!.url).searchParams.get("month")).toBe(shown);
     cleanup();
   }
 });
@@ -132,14 +132,15 @@ it("says so when nothing happened, in English", async () => {
 });
 
 it("downloads what the page shows (#635)", async () => {
-  stubApi({ "GET /api/v1/orgs/primary/report": [200, report({ measures_assessed: 40, policies_approved: 2 })] });
+  stubApi({ "GET /api/v1/orgs/primary/brand": [200, { name: "Consultora Norte", contact: "910 000 000", logo: null, set_at: "2026-11-01T10:00:00Z" }],
+    "GET /api/v1/orgs/primary/report": [200, report({ measures_assessed: 40, policies_approved: 2 })] });
   renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
   await screen.findByRole("region", { name: "Hecho en noviembre de 2026" });
   const md = await downloaded("md");
   expect(md.name).toBe("informe-mensual-synthetic-team-2026-11.md");
   for (const text of ["# Informe mensual · noviembre de 2026", "- **Medidas evaluadas:** 40 (0 el mes anterior)", "| ENS | 48 de 73 | 24 (2 menos que el mes anterior)", "«Política de uso aceptable»", "No es una certificación"]) expect(md.text).toContain(text);
   const { text } = await downloaded("csv");
-  expect(text).toContain("# Synthetic Team · Generado el 23 de noviembre de 2026");
+  expect(text).toContain("# Synthetic Team · Generado el 23 de noviembre de 2026 · Preparado con Consultora Norte · 910 000 000");
   expect(text).toContain("# Estado de los marcos: Es el estado de hoy; la variación compara con el cierre del mes anterior.");
   expect(text).toContain("Estado de los marcos,ENS,Medidas que aplican,73\r\n");
   expect(text).toContain("Estado de los marcos,ENS,Última revisión,2026-11-20\r\n");

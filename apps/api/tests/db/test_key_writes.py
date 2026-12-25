@@ -4,9 +4,10 @@ A key with routines:write records incidents and their updates, starts training c
 access reviews. The author is the admin who owns the key; every write is audited with the key.
 """
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -28,7 +29,7 @@ WRITES = {
         {
             "title": "Phishing 2026",
             "material_url": "https://example.test/curso",
-            "closes_on": (date.today() + timedelta(days=30)).isoformat(),
+            "closes_on": (local_today() + timedelta(days=30)).isoformat(),
         },
         "training.created",
     ),

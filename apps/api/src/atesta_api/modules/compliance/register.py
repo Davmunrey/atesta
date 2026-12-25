@@ -47,6 +47,7 @@ from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.evidence.api import statements_in_org
 from atesta_api.modules.identity.api import Member, Role, is_member, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -868,7 +869,7 @@ def progress(session: Session, org: uuid.UUID, framework_key: str) -> list[Histo
             RequirementAssessment.framework_key == framework_key,
         )
     ).all()
-    today = datetime.now().astimezone().date()
+    today = local_today()
     points = progress_history((HistoryRow(*row) for row in rows), today=today)
     return [HistoryPoint(**vars(p)) for p in points]
 

@@ -253,6 +253,13 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/suppliers/import/template.xlsx"),
     ("POST", f"{ORG}/suppliers/import/preview"),
     ("POST", f"{ORG}/suppliers/import/apply"),
+    # guided start and the consultancy's brand (guided-start, consultancy-brand specs)
+    ("DELETE", f"{ORG}/brand"),
+    ("GET", f"{ORG}/brand"),
+    ("GET", f"{ORG}/start"),
+    ("POST", f"{ORG}/start/answers"),
+    ("POST", f"{ORG}/start/frameworks"),
+    ("PUT", f"{ORG}/brand"),
     # access
     ("GET", f"{ORG}/members"),
     ("PATCH", f"{ORG}/members/{{user_id}}"),

@@ -49,8 +49,10 @@ it("shows the pack's readable labels for scope terms but stores the official val
   ] };
   const requests = stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, labelled], [`POST ${base}/scope`]: [201, { axis_values: {}, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" }] }); render();
   const tier = await screen.findByLabelText("Categoría sintética") as HTMLSelectElement;
-  expect([...tier.options].map((o) => o.textContent)).toEqual(["LOW", "MID", "Alta"]);
+  expect([...tier.options].map((o) => o.textContent)).toEqual(["Elige un nivel", "LOW", "MID", "Alta"]);
+  expect(tier.value).toBe(""); // nothing preset, and every level is required (guided-start spec)
   fireEvent.change(tier, { target: { value: "HIGH" } });
+  for (const key of ["C", "I"]) { const level = screen.getByLabelText(key) as HTMLSelectElement; expect([level.value, level.required]).toEqual(["", true]); fireEvent.change(level, { target: { value: "L" } }); }
   fireEvent.click(screen.getByRole("button", { name: "Guardar alcance" }));
   const post = await vi.waitFor(() => { const r = requests.find((q) => q.method === "POST"); if (!r) throw new Error("no post"); return r; });
   expect((await post.json()).axis_values.tier).toBe("HIGH");
@@ -59,11 +61,23 @@ it("shows the pack's readable labels for scope terms but stores the official val
 it("records the scope from the pack's declared levels", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register], [`POST ${base}/scope`]: [201, { axis_values: {}, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" }] }); render();
   fireEvent.change(await screen.findByLabelText("tier"), { target: { value: "HIGH" } });
+  fireEvent.change(screen.getByLabelText("C"), { target: { value: "L" } });
   fireEvent.change(screen.getByLabelText("I"), { target: { value: "M" } });
   fireEvent.click(screen.getByRole("button", { name: "Guardar alcance" }));
   await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
   const post = requests.find((r) => r.method === "POST")!;
   expect(await post.json()).toEqual({ axis_values: { tier: "HIGH", level: { C: "L", I: "M" } } });
+});
+
+it("records a dimension without a level as such: chosen, and left out of the scope", async () => {
+  const requests = stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, register], [`POST ${base}/scope`]: [201, { axis_values: {}, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" }] }); render();
+  fireEvent.change(await screen.findByLabelText("tier"), { target: { value: "HIGH" } });
+  fireEvent.change(screen.getByLabelText("C"), { target: { value: "L" } });
+  fireEvent.change(screen.getByLabelText("I"), { target: { value: "n/a" } });
+  expect((screen.getByLabelText("I") as HTMLSelectElement).selectedOptions[0]!.textContent).toBe("Sin nivel (N/A)");
+  fireEvent.click(screen.getByRole("button", { name: "Guardar alcance" }));
+  await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ axis_values: { tier: "HIGH", level: { C: "L" } } });
 });
 
 const profile = { key: "small_it", title_es: "Perfil sintético IT", title_en: "Synthetic IT profile", summary_es: "Resumen propio del perfil.", summary_en: "Own profile summary.",
@@ -74,6 +88,7 @@ it("offers the pack's profiles as a scope option and stores the profile key (iss
   const select = await screen.findByLabelText("Perfil de cumplimiento");
   fireEvent.change(select, { target: { value: "small_it" } });
   expect(screen.getByText("Resumen propio del perfil.")).toBeTruthy();
+  for (const [label, value] of [["tier", "LOW"], ["C", "L"], ["I", "L"]] as const) fireEvent.change(screen.getByLabelText(label), { target: { value } });
   expect(screen.getByText(/Fuentes: Guía sintética \(noviembre de 2026\), apartado 4, pág\. 8\./).textContent).toContain("pendiente de revisión cualificada");
   fireEvent.click(screen.getByRole("button", { name: "Guardar alcance" }));
   await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
@@ -100,9 +115,12 @@ const guide = { axis: "level", category_axis: "tier", category_by_level: { L: "L
 
 it("values assets dimension by dimension and fills the scope with the highest levels (issue 225)", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, unassessed], [`GET ${base}/register`]: [200, { ...register, scope_guide: guide }], [`POST ${base}/scope`]: [201, { axis_values: {}, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" }] }); render();
-  fireEvent.click(await screen.findByText("Valorar el sistema paso a paso"));
+  // Open from the start while there is no scope: the questions come before the levels.
+  expect((await screen.findByText("Valorar el sistema paso a paso")).closest("details")!.open).toBe(true);
   expect(screen.getByText(/Primero la información\./).textContent).toContain("Guía sintética (junio de 2025), apartado 1.2, pág. 5");
-  fireEvent.click(screen.getByRole("button", { name: "Añadir un tipo de información" }));
+  // One of each to begin with, and no level to fill in until there is a result or the person has them.
+  expect(screen.getByRole("group", { name: "Servicio 1" })).toBeTruthy();
+  expect((screen.getByText("Ya tengo los niveles: indicarlos directamente").closest("details"))!.open).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Añadir un tipo de información" }));
   const first = screen.getByRole("group", { name: "Información 1" });
   fireEvent.change(within(first).getByLabelText("¿Qué daño si se revela?"), { target: { value: "M" } });
@@ -111,6 +129,7 @@ it("values assets dimension by dimension and fills the scope with the highest le
   fireEvent.change(within(second).getByLabelText("¿Qué daño si se altera?"), { target: { value: "H" } });
   expect(screen.getByText("Resultado: C M · I H. Categoría: HIGH.").getAttribute("role")).toBe("status");
   fireEvent.click(screen.getByRole("button", { name: "Usar estos niveles" }));
+  expect((screen.getByText("Ya tengo los niveles: indicarlos directamente").closest("details"))!.open).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Guardar alcance" }));
   await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ axis_values: { tier: "HIGH", level: { C: "M", I: "H" } } });

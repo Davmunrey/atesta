@@ -13,7 +13,7 @@ import { AuditForm } from "./audit-form";
 import { AuditStatus } from "./audits-view";
 import { OpenAction, OpenedAction } from "./open-action";
 import { RecordFacts, useDay, useFrameworkName } from "./record-facts";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 const KIND_STATE = { major: "findingMajor", minor: "findingMinor", observation: "findingObservation" } as const;
 

@@ -4,12 +4,13 @@ dossier."""
 
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
 from atesta_api.modules.billing import api as billing
 from atesta_api.modules.compliance.api import due_items
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
@@ -23,7 +24,7 @@ from .test_rbac import _add, _future
 from .test_requirement_register import base
 from .test_requirement_register import pack as pack
 
-DUE = (datetime.now(UTC).date() + timedelta(days=7)).isoformat()
+DUE = (local_today() + timedelta(days=7)).isoformat()
 
 
 def uid(client: TestClient, sub: str) -> str:
@@ -147,7 +148,7 @@ def test_open_ones_come_first_by_date_and_reach_my_work_the_notices_and_the_doss
     assert [(w["title"], w["due_on"]) for w in work] == [("Pronto", DUE), ("Sin fecha", None)]
     assert client.get(mine, headers=auth(subs["owner"])).json() == []
 
-    week = frozenset({datetime.now(UTC).date() + timedelta(days=7)})
+    week = frozenset({local_today() + timedelta(days=7)})
     with in_org(db_commit, org) as session:
         items = due_items(session, uuid.UUID(org), week)
     assert [(i.kind, i.title_es, str(i.owner_user_id)) for i in items] == [

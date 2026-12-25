@@ -4,9 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId } from "react";
 import { CRITICALITIES, type SupplierInput, type SupplierSummary } from "@/lib/api/suppliers";
 import { ErrorMessage } from "@atesta/ui/error-message";
-
-/** Today as the API reads it, in Spain: the UTC day is still yesterday just after midnight. */
-export const isoToday = (at = new Date()) => at.toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+import { isoToday } from "@/lib/today";
 
 /** One form records a supplier and edits it; the end date exists only once there is a supplier. */
 export function SupplierForm({ supplier, initialName, pending, error, submitLabel, onSubmit, cancel }: {

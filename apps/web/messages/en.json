@@ -364,7 +364,9 @@
       "committee_changed": "Someone changed this committee while you had it open, and nothing was saved. Check the new version and try again.",
       "minutes_changed": "Someone changed the minutes or their decisions while you were reading them, and they were not approved. Check them and try again.",
       "law_change_not_found": "We could not find that regulatory change.",
-      "law_change_reviewed": "Someone else has already reviewed this change. See their decision."
+      "law_change_reviewed": "Someone else has already reviewed this change. See their decision.",
+      "start_question_not_found": "This question is no longer available. Reload the page.",
+      "start_answer_invalid": "Choose one of the question's answers."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -414,7 +416,8 @@
       "agent_email_only": "AI agents can only be authorized from an account with email and password. Use an API key, or ask someone who signs in that way.",
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
       "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
-      "activity_event_not_found": "That action does not exist or is no longer kept."
+      "activity_event_not_found": "That action does not exist or is no longer kept.",
+      "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -538,7 +541,7 @@
     "auditorUntil": "Auditor access, to read and ask, until {date}",
     "settings": "Settings",
     "closing": "This organization will close and its data will be erased on {date}. Export what you need before then.",
-    "trialEnds": "14-day trial: it ends on {date}.",
+    "trialEnds": "14-day trial: it ends on {date}. After that the organization is read only: nothing is deleted and you can export everything.",
     "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}."
   },
   "roles": {
@@ -974,6 +977,7 @@
       "title": "Value the system step by step",
       "candidate": "Steps Atesta wrote from the cited guide, pending qualified review. The valuation is yours.",
       "reviewed": "Steps Atesta wrote from the cited guide and reviewed by {name}. The valuation is yours.",
+      "howTo": "How to value, from the official guide",
       "addInformation": "Add an information type",
       "addService": "Add a service",
       "name": {
@@ -1039,7 +1043,9 @@
       "exportFormats": "Dossier and CSV",
       "ofMeasures": "{rated} of {count, plural, one {# measure} other {# measures}}"
     },
-    "import": "Import from Excel"
+    "import": "Import from Excel",
+    "haveLevels": "I already have the levels: enter them directly",
+    "chooseLevel": "Choose a level"
   },
   "insights": {
     "title": "Progress",
@@ -1257,7 +1263,10 @@
       "meeting_decision_withdrawn": "Withdrew a decision",
       "meeting_decision_actioned": "Opened a decision's corrective action",
       "meeting_approved": "Recorded the approval of minutes",
-      "law_change_reviewed": "Recorded the review of a regulatory change"
+      "law_change_reviewed": "Recorded the review of a regulatory change",
+      "start_answered": "Answered a getting-started question",
+      "organization_brand_set": "Set who prepares the compliance work",
+      "organization_brand_removed": "Removed who prepares the compliance work"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -2624,7 +2633,7 @@
       },
       "tool": {
         "title": "Connect a tool that records evidence for you",
-        "help": "Backups, deployments or scans send the evidence with a token."
+        "help": "Your backups, deployments or scans can send their own evidence."
       },
       "dossier": {
         "title": "Record the review and open the {framework} dossier",
@@ -2632,7 +2641,19 @@
       }
     },
     "line": "Getting started: {done} of {total, plural, one {# step} other {# steps}}. Next:",
-    "begin": "Start"
+    "begin": "Start",
+    "who": {
+      "scope": "Management or security lead",
+      "assess": "Security lead",
+      "team": "Whoever runs the account",
+      "policy": "Management",
+      "routine": "Security or people lead",
+      "tool": "Technical person",
+      "dossier": "Security lead"
+    },
+    "whoLabel": "Who usually does it: {who}.",
+    "optional": "Optional",
+    "delegate": "Invite that person"
   },
   "report": {
     "title": "Monthly report",
@@ -5183,5 +5204,59 @@
     "elsewhereAffected": "It affects measures of a framework you do not follow or your plan does not include.",
     "provisionInForce": "from {date}",
     "limits": "Atesta reports the change: it does not interpret it, changes no assessment and does not replace legal advice."
+  },
+  "guidedStart": {
+    "title": "Where do we start?",
+    "intro": "A few short questions to see which frameworks are worth a look. Each answer is saved as you go.",
+    "choiceIntro": "Choose which frameworks you want to work with.",
+    "skip": "Skip the questions",
+    "later": "Decide later",
+    "position": "Question {step} of {total, plural, one {#} other {#}}",
+    "unknown": "I do not know",
+    "next": "Next",
+    "back": "Back",
+    "proposed": "{count, plural, one {From what you say, this framework may affect you} other {From what you say, these # frameworks may affect you}}",
+    "nothingProposed": "Your answers do not point to a particular framework",
+    "orientative": "This is guidance, pending expert review. It does not say whether a law applies to you: confirm it with your adviser.",
+    "measures": "{count, plural, one {# measure} other {# measures}}",
+    "said": "You said: “{answer}”.",
+    "kept": "{count, plural, one {You already work with this framework} other {You already work with these frameworks}}",
+    "toFindOut": "Still to find out:",
+    "others": "{count, plural, one {Add another framework} other {Add another framework (# available)}}",
+    "date": "When do you need it? (optional)",
+    "dateHelp": "The date of the audit, the contract or the customer who asks for it.",
+    "dateFor": "Which framework is that date for?",
+    "changeLater": "You can change this at any time in Frameworks. Nothing is deleted.",
+    "follow": "{count, plural, =0 {Choose at least one framework} one {Start with # framework} other {Start with # frameworks}}",
+    "again": "Answer the starting questions"
+  },
+  "consultancyBrand": {
+    "title": "Your brand on your clients",
+    "loading": "Loading…",
+    "preparedWith": "Prepared with",
+    "name": "Name",
+    "contact": "Contact (optional)",
+    "contactHelp": "A phone number, an email or a website.",
+    "logo": "Logo (optional)",
+    "logoHelp": "PNG, JPG or WebP. We fit it to the size that the report holds.",
+    "logoUnreadable": "We could not read that picture. Try a PNG or a JPG.",
+    "logoRemove": "Remove the logo",
+    "settingsTitle": "Who prepares your compliance work",
+    "settingsHelp": "Their name and logo appear next to the Atesta name in the top bar, the dossier, the monthly report and the emails. It gives them access to nothing.",
+    "nobody": "Nobody: the documents carry only the Atesta name.",
+    "add": "Add who prepares it",
+    "change": "Change",
+    "save": "Save",
+    "remove": "Remove {name}",
+    "clientsTitle": "The same name and logo for several clients",
+    "clientsHelp": "They appear next to the Atesta name in each client's top bar, dossier, monthly report and emails. Each client sees it in their settings and can remove it.",
+    "clients": "Which clients?",
+    "pickAll": "Select all",
+    "pickNone": "Select none",
+    "replaces": "It replaces whatever each selected client has.",
+    "apply": "{count, plural, =0 {Select at least one client} one {Apply to # client} other {Apply to # clients}}",
+    "saving": "{done, plural, =0 {Saving…} one {Saving… # client done} other {Saving… # clients done}}",
+    "saved": "{count, plural, one {Saved for # client.} other {Saved for # clients.}}",
+    "failed": "{count, plural, one {Could not save for # client. It stays selected to try again.} other {Could not save for # clients. They stay selected to try again.}}"
   }
 }

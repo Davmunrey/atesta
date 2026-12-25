@@ -8,10 +8,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from xml.sax.saxutils import escape, quoteattr
-from zoneinfo import ZoneInfo
+
+from atesta_core.dates import MADRID
 
 # The annex gives no zone. Its "unknown" date is the Unix epoch as read in this one.
-ZONE = ZoneInfo("Europe/Madrid")
 UNKNOWN = "1970-01-01 01:00:00"
 
 
@@ -25,11 +25,11 @@ class IncidentRow:
 
 
 def detected_year(at: datetime) -> int:
-    return at.astimezone(ZONE).year
+    return at.astimezone(MADRID).year
 
 
 def _time(at: datetime | None) -> str:
-    return UNKNOWN if at is None else at.astimezone(ZONE).strftime("%Y-%m-%d %H:%M:%S")
+    return UNKNOWN if at is None else at.astimezone(MADRID).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def incident_file(organization: str, year: int, rows: Iterable[IncidentRow]) -> str:

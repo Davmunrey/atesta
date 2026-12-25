@@ -10,6 +10,12 @@ export function selectOrg(memberships: Membership[], requested: string | null): 
   return memberships.find((m) => m.organization_id === requested) ?? null;
 }
 
+/** The organizations whose brand this person may set (consultancy-brand spec). */
+export const brandable = (memberships: Membership[]): Membership[] =>
+  memberships.filter((m) => (m.role === "owner" || m.role === "admin") && !m.suspended);
+
+/** Opens the guided start's questions on the home (guided-start spec). */
+export const START_HASH = "#inicio";
 export const orgHome = (orgId: string): string => `/app/org?org=${encodeURIComponent(orgId)}`;
 
 export const orgDossier = (orgId: string, key: string): string =>
