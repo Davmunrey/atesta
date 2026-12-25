@@ -28,8 +28,8 @@ export function useDossierText() {
   const english = useLocale() !== "es";
   const day = (v: string, dateStyle: "medium" | "long" = "medium") =>
     format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle, ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
-  /** Whoever recorded something, with their role today (issue 812). Whoever left has no name here. */
-  const who = (p: Control["reviewed_by"]) => !p ? null : p.name && p.role ? t("person", { name: p.name, role: t(`people.${p.role}`) }) : t("someoneGone");
+  /** Whoever recorded something, with their role today (issue 812). Whoever left has neither, and whoever gave no name only a role. */
+  const who = (p: Control["reviewed_by"]) => !p ? null : !p.role ? t("someoneGone") : p.name ? t("person", { name: p.name, role: t(`people.${p.role}`) }) : t("unnamed", { role: t(`people.${p.role}`) });
   /** What became of the accounts to remove (issue 815). A copy issued before says nothing about it. */
   const removals = (r: Routines["access_reviews"][number]) => r.revoke === 0 || (r.removals_pending as number | undefined) === undefined ? [] : [
     t("accessRemovals", { removed: r.removed, revoke: r.revoke }), r.kept_after_all > 0 ? t("accessKept", { count: r.kept_after_all }) : null,

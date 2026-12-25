@@ -4,8 +4,8 @@
 - audit_questions.sample_id: the sample a question belongs to, if any.
 - audit_question_messages.conclusion: what the auditor concluded when they closed it.
 
-Revision ID: 0075
-Revises: 0074
+Revision ID: 0081
+Revises: 0080
 """
 
 import rls_v1
@@ -13,8 +13,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0075"
-down_revision = "0074"
+revision = "0081"
+down_revision = "0080"
 branch_labels = None
 depends_on = None
 

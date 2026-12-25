@@ -92,8 +92,23 @@
             "title": "Keep",
             "type": "integer"
           },
+          "kept_after_all": {
+            "default": 0,
+            "title": "Kept After All",
+            "type": "integer"
+          },
           "pending": {
             "title": "Pending",
+            "type": "integer"
+          },
+          "removals_pending": {
+            "default": 0,
+            "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
             "type": "integer"
           },
           "revoke": {
@@ -169,8 +184,23 @@
             "title": "Keep",
             "type": "integer"
           },
+          "kept_after_all": {
+            "default": 0,
+            "title": "Kept After All",
+            "type": "integer"
+          },
           "pending": {
             "title": "Pending",
+            "type": "integer"
+          },
+          "removals_pending": {
+            "default": 0,
+            "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
             "type": "integer"
           },
           "revoke": {
@@ -1222,6 +1252,7 @@
               "policy_unapproved",
               "access_review",
               "access_review_overdue",
+              "access_removal",
               "training_open",
               "training_unclosed",
               "incident_clock",
@@ -1351,6 +1382,16 @@
           "note": {
             "title": "Note",
             "type": "string"
+          },
+          "removal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3515,6 +3556,60 @@
           "never",
           "weekly",
           "monthly"
+        ],
+        "type": "string"
+      },
+      "RemovalOut": {
+        "properties": {
+          "done_on": {
+            "format": "date",
+            "title": "Done On",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RemovalOutcome"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          }
+        },
+        "required": [
+          "outcome",
+          "done_on",
+          "note",
+          "reference_url",
+          "recorded_by",
+          "recorded_at"
+        ],
+        "title": "RemovalOut",
+        "type": "object"
+      },
+      "RemovalOutcome": {
+        "enum": [
+          "removed",
+          "kept"
         ],
         "type": "string"
       },

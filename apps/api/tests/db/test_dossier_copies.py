@@ -106,14 +106,20 @@ def test_only_an_administrator_issues_and_nobody_outside_sees(
     assert _issue(client, org, framework, subs["owner"], "everything").status_code == 422
 
 
+def _pieces(copy: Any) -> list[Any]:
+    controls = [c for r in copy["dossier"]["requirements"] for c in r["controls"]]
+    return [e for c in controls for e in c["evidence"]]
+
+
 @pytest.mark.usefixtures("signing")
 def test_a_copy_leaves_out_what_the_page_does_not_show(
     client: TestClient, superuser: Engine, mapped: tuple[str, str]
 ) -> None:
-    framework, _ = mapped
+    framework, control = mapped
     org, subs = org_with(client, superuser)
     owner = auth(subs["owner"])
     today = local_today().isoformat()
+    _statement(client, org, control, subs["owner"], "Security policy")
     policy = client.post(
         f"/api/v1/orgs/{org}/policies",
         json={"title": "Seguridad", "location_url": "https://hidden.test/p", "review_months": 12},
@@ -144,6 +150,8 @@ def test_a_copy_leaves_out_what_the_page_does_not_show(
     # Names and roles, never ids (issue 812); `reviewed_by` is also the pack's own checklist's.
     assert people <= {"reviewed_by", "assessed_by", "recorded_by"}
     assert subs["owner"] not in text
+    (piece,) = _pieces(copy)
+    assert piece["recorded_by"] == {"name": None, "role": "owner"}  # no name given: never the email
 
     extract = _opened(_issue(client, org, framework, subs["owner"], "applicability").json())
     assert set(extract["dossier"]["summary"]) == {"counts"}

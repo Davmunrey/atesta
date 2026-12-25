@@ -54,7 +54,7 @@ class Author:
     """Someone who recorded something. Both are None once they are no longer in the organization:
     the policy on `users` shows co-members only (ADR-012)."""
 
-    name: str | None  # the one they gave, or their email without one
+    name: str | None  # the one they gave; None without one, and never their email
     role: Role | None  # today's
 
 
@@ -66,11 +66,11 @@ def authors(
     if not ids:
         return {}
     rows = session.execute(
-        select(User.id, User.display_name, User.email, Membership.role)
+        select(User.id, User.display_name, Membership.role)
         .join(Membership, Membership.user_id == User.id)
         .where(Membership.organization_id == organization_id, User.id.in_(ids))
     )
-    found = {i: Author(name or email, Role(role)) for i, name, email, role in rows}
+    found = {i: Author(name or None, Role(role)) for i, name, role in rows}
     return {i: found.get(i, Author(None, None)) for i in ids}
 
 

@@ -14,7 +14,7 @@ from typing import Annotated, Literal, Self, cast
 from atesta_core.rehearsal import draw
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -42,6 +42,7 @@ from atesta_api.platform.db import DbSession
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/audit-questions/samples", tags=["compliance"])
 
 LARGEST = 100  # one request; a longer list is another sample
+MOST = 50  # of a framework: they are kept for good, and every one is in each dossier and copy
 
 type Method = Literal["chosen", "drawn"]
 
@@ -195,6 +196,13 @@ def dossier_samples(session: Session, org: uuid.UUID, framework_key: str) -> lis
     ]
 
 
+def _made(session: Session, org: uuid.UUID, framework_key: str) -> int:
+    count = select(func.count()).where(
+        AuditSample.organization_id == org, AuditSample.framework_key == framework_key
+    )
+    return session.scalar(count) or 0
+
+
 @router.get("")
 def list_audit_samples(
     member: Annotated[Member, Depends(require_member)], session: DbSession
@@ -225,6 +233,12 @@ def request_audit_sample(
     org, key = member.organization_id, body.framework_key
     framework = _framework(session, key)
     require_framework(session, org, key)
+    session.execute(  # one at a time, so two at once do not pass the limit
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"audit_samples:{org}:{key}"},
+    )
+    if _made(session, org, key) >= MOST:
+        raise HTTPException(409, detail={"code": "compliance.audit_sample_limit", "limit": MOST})
     shapes = framework_shapes(session, [f for f in active_frameworks(session) if f.key == key])
     applicable = applicable_codes(session, org, shapes[0]) if shapes else set()
     row_id = uuid.uuid4()

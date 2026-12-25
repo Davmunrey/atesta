@@ -42,7 +42,8 @@ each one, whether what they saw is enough. Without it, those working papers live
   they checked. A question outside a sample is closed without one (422
   `compliance.audit_conclusion_sample` either way). Asking again reopens the measure; the earlier
   conclusion stays in its history and no longer counts.
-- **Kept for good:** a sample is only added, as its questions.
+- **Kept for good:** a sample is only added, as its questions. A framework has 50 at most (409
+  `compliance.audit_sample_limit`): the organization can remove none, and each is in every dossier.
 - **No judgement of the product's:** a conclusion is the auditor's own. It changes no assessment, review
   or score (ADR-005).
 - **Working paper:** the sample downloads in English or Spanish, in the usual formats

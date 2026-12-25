@@ -2,16 +2,16 @@
 
 access_removals is append-only, with the standard RLS policy: the latest one of an account counts.
 
-Revision ID: 0074
-Revises: 0073
+Revision ID: 0080
+Revises: 0079
 """
 
 import rls_v1
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0074"
-down_revision = "0073"
+revision = "0080"
+down_revision = "0079"
 branch_labels = None
 depends_on = None
 

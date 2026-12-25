@@ -173,8 +173,23 @@
             "title": "Keep",
             "type": "integer"
           },
+          "kept_after_all": {
+            "default": 0,
+            "title": "Kept After All",
+            "type": "integer"
+          },
           "pending": {
             "title": "Pending",
+            "type": "integer"
+          },
+          "removals_pending": {
+            "default": 0,
+            "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
             "type": "integer"
           },
           "revoke": {
@@ -250,8 +265,23 @@
             "title": "Keep",
             "type": "integer"
           },
+          "kept_after_all": {
+            "default": 0,
+            "title": "Kept After All",
+            "type": "integer"
+          },
           "pending": {
             "title": "Pending",
+            "type": "integer"
+          },
+          "removals_pending": {
+            "default": 0,
+            "title": "Removals Pending",
+            "type": "integer"
+          },
+          "removed": {
+            "default": 0,
+            "title": "Removed",
             "type": "integer"
           },
           "revoke": {
@@ -10615,6 +10645,7 @@
               "policy_unapproved",
               "access_review",
               "access_review_overdue",
+              "access_removal",
               "training_open",
               "training_unclosed",
               "incident_clock",
@@ -10979,6 +11010,16 @@
           "note": {
             "title": "Note",
             "type": "string"
+          },
+          "removal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemovalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -24615,6 +24656,111 @@
         ],
         "type": "string"
       },
+      "RemovalIn": {
+        "description": "One record for one or more accounts: often one person removes several at once.",
+        "properties": {
+          "done_on": {
+            "format": "date",
+            "title": "Done On",
+            "type": "string"
+          },
+          "entry_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "title": "Entry Ids",
+            "type": "array"
+          },
+          "note": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RemovalOutcome"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://\\S+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          }
+        },
+        "required": [
+          "entry_ids",
+          "outcome",
+          "done_on",
+          "note"
+        ],
+        "title": "RemovalIn",
+        "type": "object"
+      },
+      "RemovalOut": {
+        "properties": {
+          "done_on": {
+            "format": "date",
+            "title": "Done On",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/RemovalOutcome"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "recorded_by": {
+            "format": "uuid",
+            "title": "Recorded By",
+            "type": "string"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          }
+        },
+        "required": [
+          "outcome",
+          "done_on",
+          "note",
+          "reference_url",
+          "recorded_by",
+          "recorded_at"
+        ],
+        "title": "RemovalOut",
+        "type": "object"
+      },
+      "RemovalOutcome": {
+        "enum": [
+          "removed",
+          "kept"
+        ],
+        "type": "string"
+      },
       "Report": {
         "properties": {
           "actions": {
@@ -26711,6 +26857,11 @@
       },
       "RoutineState": {
         "properties": {
+          "access_removals_pending": {
+            "default": 0,
+            "title": "Access Removals Pending",
+            "type": "integer"
+          },
           "access_reviews_overdue": {
             "title": "Access Reviews Overdue",
             "type": "integer"
@@ -34356,6 +34507,75 @@
           }
         ],
         "summary": "Decide",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/access-reviews/{review_id}/removals": {
+      "post": {
+        "description": "What became of accounts to remove, once the review is closed. The latest record counts. With\nnone left without one, the evidence is written, and again when a correction changes it.",
+        "operationId": "record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "review_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Review Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemovalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Access Removals",
         "tags": [
           "compliance"
         ]

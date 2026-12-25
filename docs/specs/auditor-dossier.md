@@ -43,7 +43,8 @@ the pieces on separate pages, and assembling them by hand takes days.
     count as evidence. When a control has more than the 20 newest, the dossier says how many (issue #668).
 
   Each measure says who assessed it and when; each review, who made it; each piece, who added it, with
-  their role today (issue #812). A piece that a tool sent names nobody. Whoever has left the organization
+  their role today (issue #812). Whoever gave no name reads as their role, never as their email: a signed
+  copy cannot be taken back. A piece that a tool sent names nobody. Whoever has left the organization
   reads as "someone who is no longer in the organization": Grulla does not show their account any more
   (ADR-012). An automated result carries the date of its scan; with several connections, the oldest one.
 

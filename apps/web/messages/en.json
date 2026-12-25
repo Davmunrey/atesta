@@ -416,6 +416,7 @@
       "question_changed": "There is a new answer. Read it before you mark the question as resolved.",
       "audit_conclusion_sample": "A measure of a sample is closed with a conclusion, and any other question without one. Reload the page.",
       "audit_sample_nothing_to_draw": "No measure of this framework applies yet, so there is nothing to draw. Choose the measures yourself.",
+      "audit_sample_limit": "This framework already has 50 samples, the most it can have. Ask about more measures one by one.",
       "question_not_found": "This question does not exist.",
       "question_resolved": "The auditor has already marked this question as resolved.",
       "action_not_found": "This corrective action does not exist.",
@@ -3190,6 +3191,7 @@
     "reviewedBy": "Reviewed by {who}.",
     "assessedBy": "Assessed by {who} on {date}.",
     "person": "{name} ({role})",
+    "unnamed": "someone who gave no name ({role})",
     "someoneGone": "someone who is no longer in the organization",
     "people": {
       "owner": "owner",
@@ -7485,7 +7487,7 @@
       "applicability": "Only the statement of applicability"
     },
     "contentsHelp": {
-      "complete": "Everything you see in the dossier, including incidents, risks and suppliers. Meant for the auditor.",
+      "complete": "Everything you see in the dossier, including incidents, risks and suppliers, and the names of whoever recorded it. Meant for the auditor.",
       "applicability": "The counts, and each measure with its decision and justification. Meant for a customer."
     },
     "create": "Create and download",

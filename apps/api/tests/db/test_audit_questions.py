@@ -387,3 +387,32 @@ def test_only_an_auditor_makes_a_sample_and_nothing_changes_it(
         with in_org(db_commit, org) as s, pytest.raises(DBAPIError, match="permission"):
             s.execute(text(statement))
     assert samples(api, auditor) == [made]
+
+
+def test_a_framework_has_a_limit_of_samples_also_for_two_at_once(
+    client: TestClient, superuser: Engine, pack: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """None can be removed, and each one is in every dossier."""
+    monkeypatch.setattr("atesta_api.modules.compliance.audit_samples.MOST", 2)
+    org, _ = org_with(client, superuser)
+    auditor = _add(superuser, client, org, "auditor", _future())
+    api = Questions(client, org, pack)
+    sample(api, auditor)
+    body = {
+        "framework_key": pack,
+        "title": "Another",
+        "reason": "Two at once",
+        "body": "Send the latest proof.",
+        "requirement_codes": ["m.cat"],
+    }
+    with ThreadPoolExecutor(4) as pool:
+        sent = list(
+            pool.map(
+                lambda _: client.post(api.url + "/samples", json=body, headers=auth(auditor)),
+                range(4),
+            )
+        )
+    assert sorted(r.status_code for r in sent) == [201, 409, 409, 409]
+    refused = next(r for r in sent if r.status_code == 409)
+    assert refused.json()["detail"] == {"code": "compliance.audit_sample_limit", "limit": 2}
+    assert len(samples(api, auditor)) == 2

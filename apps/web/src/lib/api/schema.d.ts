@@ -801,6 +801,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/access-reviews/{review_id}/removals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Access Removals
+         * @description What became of accounts to remove, once the review is closed. The latest record counts. With
+         *     none left without one, the evidence is written, and again when a correction changes it.
+         */
+        post: operations["record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/activity": {
         parameters: {
             query?: never;
@@ -6169,8 +6190,23 @@ export interface components {
             id: string;
             /** Keep */
             keep: number;
+            /**
+             * Kept After All
+             * @default 0
+             */
+            kept_after_all: number;
             /** Pending */
             pending: number;
+            /**
+             * Removals Pending
+             * @default 0
+             */
+            removals_pending: number;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
             /** Revoke */
             revoke: number;
             /** System */
@@ -6198,8 +6234,23 @@ export interface components {
             id: string;
             /** Keep */
             keep: number;
+            /**
+             * Kept After All
+             * @default 0
+             */
+            kept_after_all: number;
             /** Pending */
             pending: number;
+            /**
+             * Removals Pending
+             * @default 0
+             */
+            removals_pending: number;
+            /**
+             * Removed
+             * @default 0
+             */
+            removed: number;
             /** Revoke */
             revoke: number;
             /** System */
@@ -9898,7 +9949,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -10017,6 +10068,7 @@ export interface components {
             id: string;
             /** Note */
             note: string;
+            removal?: components["schemas"]["RemovalOut"] | null;
         };
         /** EvaluationIn */
         EvaluationIn: {
@@ -14795,6 +14847,49 @@ export interface components {
         RelatedState: components["schemas"]["Implementation"] | "not_applicable";
         /** @enum {string} */
         Remind: "never" | "weekly" | "monthly";
+        /**
+         * RemovalIn
+         * @description One record for one or more accounts: often one person removes several at once.
+         */
+        RemovalIn: {
+            /**
+             * Done On
+             * Format: date
+             */
+            done_on: string;
+            /** Entry Ids */
+            entry_ids: string[];
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["RemovalOutcome"];
+            /** Reference Url */
+            reference_url?: string | null;
+        };
+        /** RemovalOut */
+        RemovalOut: {
+            /**
+             * Done On
+             * Format: date
+             */
+            done_on: string;
+            /** Note */
+            note: string;
+            outcome: components["schemas"]["RemovalOutcome"];
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Recorded By
+             * Format: uuid
+             */
+            recorded_by: string;
+            /** Reference Url */
+            reference_url: string | null;
+        };
+        /** @enum {string} */
+        RemovalOutcome: "removed" | "kept";
         /** Report */
         Report: {
             actions: components["schemas"]["ActionFacts"] | null;
@@ -15544,6 +15639,11 @@ export interface components {
         };
         /** RoutineState */
         RoutineState: {
+            /**
+             * Access Removals Pending
+             * @default 0
+             */
+            access_removals_pending: number;
             /** Access Reviews Overdue */
             access_reviews_overdue: number;
             /** Audit Findings Without Action */
@@ -18905,6 +19005,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_access_removals_api_v1_orgs__org_id__access_reviews__review_id__removals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                review_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemovalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccessReviewOut"];
                 };
             };
             /** @description Validation Error */

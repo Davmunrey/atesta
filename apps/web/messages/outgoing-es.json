@@ -81,6 +81,7 @@
     "reviewedBy": "Revisión de {who}.",
     "assessedBy": "Evaluación de {who}, {date}.",
     "person": "{name} ({role})",
+    "unnamed": "alguien que no puso su nombre ({role})",
     "someoneGone": "alguien que ya no está en la organización",
     "people": {
       "owner": "propietario",
