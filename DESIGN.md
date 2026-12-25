@@ -168,25 +168,25 @@ components:
 
 ## Overview
 
-**Creative North Star: "Paper and ink"**
+**Creative North Star: "The watching crane"**
 
-The approved identity uses warm paper, dark ink, editorial headings and a yellow highlighter. The dashboard extends this identity into a working review surface: readable rows, explicit labels and recorded provenance. It does not introduce a replacement visual world.
+The approved identity uses charcoal, greys and one mint accent, with serif headings on the public pages. The dashboard extends this identity into a working review surface: readable rows, explicit labels and recorded provenance. It does not introduce a replacement visual world.
 
 This record describes implemented styles, not the future landing composition. Source authority: `packages/ui/src/styles/tokens.css`, `packages/ui/src/styles/base.css`, `packages/ui/src/styles/components.css`, `apps/web/src/app/globals.css` and `apps/web/src/styles/dashboard.css`; inherited identity: decisions L4/L5 in `docs/specs/landing-legal.md`. The dashboard composition and behavior remain in `docs/specs/dashboard-overview.md`.
 
 **Key Characteristics:**
-- Source Serif 4 page titles paired with Figtree interface text and IBM Plex Mono identifiers.
-- Flat paper surfaces, fine rules and restrained rounding.
-- Yellow selection; text labels accompany semantic result colors.
+- Figtree in the console, Source Serif 4 in the wordmark and the titles of public pages, IBM Plex Mono for identifiers.
+- Flat white panels on a cool grey page, fine rules and restrained rounding.
+- Pale mint selection; text labels accompany semantic result colors.
 - A ruled framework ledger with disclosure in place and a quieter collection summary.
 
 ## Colors
 
-Warm neutrals establish the reading surface; the highlighter marks location and primary actions.
+Cool neutrals establish the reading surface; pale mint marks location and charcoal the primary action.
 
 ### Primary
 
-`accent` is the highlighter, paired with `accent-fg` for selected navigation and primary actions. `link` supplies functional charcoal, including collection progress and the input caret. These are distinct roles, not interchangeable decoration.
+`accent` is pale mint, paired with `accent-fg` for selected navigation. `primary` is the one main action: charcoal on light ground, mint in dark mode. `link` supplies functional charcoal, including collection progress and the input caret. These are distinct roles, not interchangeable decoration.
 
 ### Charts
 
@@ -199,7 +199,7 @@ single-series; counts that compete for colour become figures instead (insights s
 
 `bg` is the page; `surface` groups supporting content; `fg` carries primary text; `muted` carries explanations and metadata; `border` separates rows and defines controls. `success`, `danger` and `warning` encode recorded outcomes. Neutral borders represent not-applicable distribution segments. Danger actions pair `danger` with `danger-fg`.
 
-Inside console panels, `surface` is the second level (table header rows, row hover, inline forms) and `panel` the first; they must differ in both themes. Dark `surface` is `#2d2c28` (ui-polish spec, 2026-11-23), one step above the dark panel `#22221f`; muted text keeps 7.2:1 on it. Print forces the light palette on white paper whatever the screen's scheme.
+Inside console panels, `surface` is the second level (table header rows, row hover, inline forms) and `panel` the first; they must differ in both themes. Dark `surface` is `#292c30`, one step above the dark panel `#1c1f22`. Print forces the light palette on white paper whatever the screen's scheme.
 
 Frontmatter `dark-*` entries record the existing dark-mode overrides of the corresponding CSS tokens, not additional application tokens. The authenticated workspace follows the operating system. Public surfaces explicitly retain the light palette. In dark mode the accent, the primary action, links and focus are mint.
 
@@ -223,11 +223,11 @@ The spacing vocabulary derives from the existing quarter-rem unit. Content estab
 
 ## Elevation & Depth
 
-The inspected application uses no shadows. Depth comes from paper against a slightly darker surface, one-pixel borders and whitespace. Focus is an outline (2px) with a (2px) offset, not elevation. The current implementation uses (180ms ease-out) for button opacity and disclosure rotation; reduced-motion preferences shorten transitions and animations to (0.01ms).
+The inspected application uses no shadows. Depth comes from white panels against a slightly darker page, one-pixel borders and whitespace. Focus is an outline (2px) with a (2px) offset, not elevation. The current implementation uses (180ms ease-out) for button opacity and disclosure rotation; reduced-motion preferences shorten transitions and animations to (0.01ms).
 
 ## Shapes
 
-Controls and navigation use the small radius; shared primary actions and the collection summary use the medium radius. Ledger rows stay open and ruled, without individual rounded containers. The brand mark has a yellow underline (4px); it is the inherited wordmark treatment, not a general-purpose section ornament. Progress and result-distribution bars are thin (0.375rem), with square ends.
+Controls and navigation use the small radius; shared primary actions and the collection summary use the medium radius. Ledger rows stay open and ruled, without individual rounded containers. The mint of the brand mark is its stone, not a general-purpose section ornament. Progress and result-distribution bars are thin (0.375rem), with square ends.
 
 ## Components
 
@@ -245,9 +245,9 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 **Lists (`FilterBar`, `Pagination`).** A long list's filters sit above it in one wrapping row inside its panel: labelled fields (`.field`), a search submitted with its own button, and toggles as bordered buttons that show the highlighter pair when pressed (`aria-pressed`). Below the list, `Pagination` states the range ("1–50 of 53") and offers Previous and Next; it is absent when everything fits on one page. A filtered list that comes back empty says so and offers to clear the search and filters. A row with actions of its own (the portal's team) opens them below itself in a `row-detail` row, from a bordered "Manage" button with `aria-expanded`.
 
-**Buttons.** Shared primary actions use highlighter fill, medium rounding and medium-weight text. Destructive actions use the danger pair (`.button-danger`), and the control that asks for one ("Remove", "Close the incident" with notices unsent) is a bordered `dashboard-button` followed by an inline confirmation (`.confirm-row`): the question, the danger action, then "Cancel". Dashboard refresh, retry and clear-search controls use a bordered paper surface, small rounding and a surface-colored hover. Buttons, inputs and selects have a minimum height of (2.75rem). Disabled buttons retain their label with (0.6) opacity and a non-interactive cursor. Primary hover underlines text; keyboard focus uses the shared outline.
+**Buttons.** Shared primary actions use the `primary` pair (charcoal, mint in dark mode), medium rounding and medium-weight text. Destructive actions use the danger pair (`.button-danger`), and the control that asks for one ("Remove", "Close the incident" with notices unsent) is a bordered `dashboard-button` followed by an inline confirmation (`.confirm-row`): the question, the danger action, then "Cancel". Dashboard refresh, retry and clear-search controls use a bordered white surface, small rounding and a surface-colored hover. Buttons, inputs and selects have a minimum height of (2.75rem). Disabled buttons retain their label with (0.6) opacity and a non-interactive cursor. Primary hover underlines text; keyboard focus uses the shared outline.
 
-**Fields.** Search and organization selection use a one-pixel border, paper background and small rounding. Labels remain visible above the field. Search spans its available width; its caret uses the link color. Fields in console forms, selects included, share one style (`.field` in the package; `.routine-form` fields in the console carry the same declarations, kept equal by a test): one-pixel border, paper background, small rounding, link-coloured caret. A select is never left with the browser's default look. Placeholders inside the page use `muted` (7.0:1 on light `bg`, 9.3:1 on dark). Month pickers are selects labelled in the interface language, not `<input type="month">`, which follows the browser's language. Error messages use danger text and a danger border with an alert role.
+**Fields.** Search and organization selection use a one-pixel border, `bg` background and small rounding. Labels remain visible above the field. Search spans its available width; its caret uses the link color. Fields in console forms, selects included, share one style (`.field` in the package; `.routine-form` fields in the console carry the same declarations, kept equal by a test): one-pixel border, `bg` background, small rounding, link-coloured caret. A select is never left with the browser's default look. Placeholders inside the page use `muted` (7.0:1 on light `bg`, 9.3:1 on dark). Month pickers are selects labelled in the interface language, not `<input type="month">`, which follows the browser's language. Error messages use danger text and a danger border with an alert role.
 
 **Places and the queue (#733, `docs/specs/queue.md`).** `AppShell` takes optional `tabs`. The console has three, Queue, Records and Audit, and an auditor has none.
 - **Desktop:** three buttons, icon over label, at the top of an 18rem menu, with the surface behind the one that is on. The highlighter stays for the page or the task a person is on. In the rail they are icons.
@@ -411,7 +411,7 @@ Every pair is checked by `tests/unit/contrast.test.ts`.
 **In the console (#330).** The motif is used sparingly:
 - **Top bar:** the lockup on ink (mark at 1.5rem, wordmark Source Serif 4 600).
 - **Page titles:** the highlighter tab under every page title.
-- **Key figure:** one per page, the home's measures assessed (on the lead framework's line). In light mode it gets the band behind ink. In dark mode it is set in the accent yellow with no band, because light text on yellow fails contrast. In print it is plain.
+- **Key figure:** one per page, the home's measures assessed (on the lead framework's line). In light mode it gets the band behind ink. In dark mode it is set in the accent with no band. In print it is plain.
 
 **Public pages, shared craft.**
 - **Wrapping:** body text never breaks inside a word (`overflow-wrap: break-word`; the console keeps `anywhere` so long names can shrink their cell), and paragraphs use `text-wrap: pretty`.

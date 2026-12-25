@@ -1,7 +1,7 @@
 [project]
 name = "atesta-operator"
 version = "0.0.0"
-description = "Atesta operator API: the staff service, organization metadata only (ADR-017)"
+description = "Grulla operator API: the staff service, organization metadata only (ADR-017)"
 requires-python = ">=3.13"
 dependencies = [
     "atesta-api",  # module api.py functions and the shared platform kernel (ADR-008)
