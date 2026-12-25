@@ -47,6 +47,7 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Whoever steals a session or an API key | Act as that person or tool | Sealed HttpOnly cookies and the origin check; keys have scopes and an end date, are stored hashed and can be revoked |
 | Whoever writes a document, a finding or a supplier's text | Run code in a reader's browser, or steer an AI answer | Text is rendered as text under a strict Content Security Policy; content is data, never instructions (rule 5) |
 | Whoever obtains or guesses a supplier's questionnaire link | Read what the organization holds, or answer in the supplier's name | A 256-bit token that is kept only as a hash and expires; it shows the questionnaire and nothing else, and takes one submission. Whoever holds the link can answer: a person reviews the answers before they count |
+| Whoever forges a message from Slack, Teams or a sign-in provider | Act as a linked person, or sign in as somebody else | Signatures, audience and tenant checked before anything is read; a sign-in without proof of a second factor is refused |
 | Whoever compromises a dependency or a CI action | Ship their code inside Atesta | Locked and cooled-down versions, actions pinned by commit, a reviewed pull request for every change |
 
 ## Controls and what holds them
@@ -58,6 +59,11 @@ service is not deployed. Each row names what stands in the way; the tables below
 | Modules talk only through their `api.py` | rule 8, ADR-008 | import-linter contracts in `pyproject.toml` |
 | Read-only connectors: the scanner app's grants are checked against the connection's allowlist before every scan; anything extra fails closed | rule 1 | `scanner/atesta_scanner/verify_m365.py`, `scanner/tests/test_verify_m365.py`, `apps/api/tests/db/test_connection_verification.py` |
 | A supplier's link reads one questionnaire and adds one response | ADR-012 amendment 15 | `apps/api/tests/db/test_supplier_assessments.py` (`test_the_link_policy_reads_one_row_and_writes_nothing`, `test_the_link_shows_only_the_questionnaire`, `test_the_token_is_stored_as_a_hash_and_never_travels_in_a_query`) |
+| Slack and Teams: only signed requests are read, only the platforms' own hosts are written to, and a linked person can do only what their role allows | ADR-020 | `apps/api/tests/test_chat_apps.py`, `apps/api/tests/db/test_chat.py`, `apps/api/tests/db/test_chat_desk.py` |
+| Webhooks carry ids only, are signed, and never reach an internal address | ADR-018 | `apps/api/tests/test_webhook_send.py`, `apps/api/tests/db/test_webhooks.py` |
+| Sign-in with Microsoft and Google (off by default) needs a verified address and proof of a second factor | ADR-019 | `apps/api/tests/test_company_sign_in.py`, `apps/api/tests/db/test_company_session.py` |
+| A verifiable copy of a dossier is signed, and a private key never appears among the published ones | ADR-021 | `apps/api/tests/test_dossier_copies.py`, `apps/api/tests/db/test_dossier_copies.py` |
+| An auditor writes only questions on a measure and messages to the Atesta team | auditor-questions spec | `apps/api/tests/db/test_audit_questions.py`, `apps/api/tests/db/test_route_sweep.py` |
 | Secrets never reach scanner logs | rule 2 | `scanner/tests/test_scrub.py` |
 | Raw resource dumps never leave the scan container | scanner-connectors spec D10 | `scanner/tests/test_strip.py` |
 | Session tokens live only in AES-GCM sealed, HttpOnly cookies; PKCE, state and nonce checked; tokens never logged | web-shell spec | `apps/api/src/atesta_api/modules/identity/bff.py`, `apps/api/tests/db/test_bff.py` |
@@ -88,6 +94,8 @@ for a control.
 | Sign-in tokens | Trusted after signature, issuer and audience checks against Cognito's JWKS | `identity/cognito.py`, `apps/api/tests/db/test_bff.py` |
 | Evidence statements and their links | Customer content: untrusted, never fetched, rendered as text | `evidence/links.py` refuses a link whose query or fragment carries a credential on every path into evidence: the web form, the ingestion API, policies, training campaigns, and `record_attestation` (#256; `apps/api/tests/db/test_ingestion.py`, `test_routines.py`, `test_routines_b.py`, `test_control_workspace.py`) |
 | Uploaded evidence files | Customer content: untrusted, never executed, rendered or parsed (rule 5) | `evidence/files.py`: the API is the only writer to the store; the type comes from the extension allowlist and the content must match it; size is counted, not declared; the SHA-256 is computed over the bytes received and recomputed before every download, which is refused and audited on a mismatch (#222, #263); a download waits for a clean malware scan of the version it reads (#401); downloads are attachments with `nosniff` and a sandbox policy (`apps/api/tests/db/test_evidence_files.py`, `test_evidence_malware.py`) |
+| Spreadsheets that a person imports, and clients' questionnaires | Customer content: untrusted | Size, rows and expansion are limited, XML entities are refused, and nothing is written before a person confirms it (`apps/api/tests/test_spreadsheet_file.py`, `apps/api/tests/db/test_spreadsheet_import.py`, `apps/api/tests/db/test_client_questionnaires.py`) |
+| Documents read to propose their data | Customer content: untrusted | A separate process with no environment and with limits of time and memory reads them. An audit hook refuses sockets, programs and other files; it is a second barrier, not a sandbox. A person confirms each value (`apps/api/tests/test_document_reader.py`) |
 | GuardDuty malware scan results from the worker's queue | Untrusted until checked | `evidence/malware.py` `parse_scan_result`: the configured bucket and the uploaded-file key shape only; the result is recorded only for that exact key of that organization, under RLS, and the first result is final; an unknown status counts as failed (`apps/api/tests/test_malware_events.py`, `apps/api/tests/db/test_file_scan_job.py`) |
 | API tokens for evidence ingestion | Write-only, stored as a sha256 | `identity/api_tokens.py`; a token in a query string is refused before parsing (`QueryFreeRoute`, `apps/api/tests/db/test_ingestion.py`) |
 | OAuth access tokens at the hosted MCP server (off by default) | Trusted after signature, issuer, expiry, audience, approved client and scope checks; never forwarded | `identity/cognito.py` `verify_agent`, `apps/api/tests/test_agent_oauth.py`; what the agent may do comes from a grant an admin recorded, `apps/api/tests/db/test_agent_grants.py` (ADR-016 amendment 1) |
@@ -124,20 +132,20 @@ for a control.
   the erasure task, which deletes a closed organization's files 30 days after the closure (#690).
   Whoever can change that policy or run a task as that role can still lift the lock; compliance mode would close this and
   would also block GDPR erasure for a year (hosted-environment spec).
-- **Open hardening work:** agents cannot yet be told apart from the owner on GitHub, and review is
-  not enforced on the critical paths (#261). The owner creates the agents' identity first.
-- **Owner decisions pending:** disclosure timing and a safe-harbour statement for researchers
-  (#260).
+- **Reviews on GitHub:** agents cannot be told apart from the owner there, so the ruleset requires no
+  approval (owner decision, 2026-11-23, #261). Giving agents their own identity is #328.
+- **Owner decisions pending:** disclosure timing and a safe-harbour statement for researchers.
 
 ## Data handling
 
-- **Residency:** every data store and all compute in AWS eu-south-2 (Spain). The only exception
-  today is Cognito email through SES in eu-west-3 (Paris). Nothing is processed outside the EU
-  (ADR-007, amendment 1).
+- **Residency:** every data store and all compute in AWS eu-south-2 (Spain), once applied. ADR-007 lists the
+  exceptions: Cognito email through SES in eu-west-3 (Paris), and CloudFront, whose edge locations carry
+  requests in transit and are not all in the EU (amendments 1 and 2).
 - **What is stored:** user identity (Cognito), organizations and members, connector consent
-  metadata, scan results with resource metadata stripped, evidence statements, manual reviews,
-  audit events.
-- **What is never stored:** customer passwords, write-capable credentials, customer document
+  metadata, scan results with resource metadata stripped, evidence statements and files, what each
+  organization records in its registers, its conversations with the Atesta team, billing details,
+  Slack credentials sealed under a key kept outside the database (ADR-020), and audit events. [docs/data-model.md](docs/data-model.md) lists every table.
+- **What is never stored:** customer passwords, credentials that can write to a system Atesta scans, customer document
   contents in logs.
 - **Retention and deletion:** the periods decided so far are in
   [docs/data-model.md](docs/data-model.md#how-long-data-is-kept), and offboarding in
@@ -161,6 +169,7 @@ credentials; locked installs; a 7-day dependency cooldown; the `main` ruleset as
 - Ruleset on `main`: no deletion or force-push; changes only through a pull request, squash
   merge only, conversations resolved; every CI job required. Nobody bypasses it, the owner
   included; in an emergency the owner disables the ruleset, which GitHub records.
+- The branch must be up to date with `main` before it merges.
 - Secret scanning with push protection; Dependabot alerts and security updates.
 - Private vulnerability reporting.
 - Default workflow token read-only, and workflows cannot approve pull requests.

@@ -3,6 +3,7 @@
 import ast
 import datetime
 import logging
+import re
 import sys
 import uuid
 from pathlib import Path
@@ -38,6 +39,14 @@ def test_real_jobs_take_ids_only() -> None:
     assert RETRY_TASK in app.tasks
     assert {SNAPSHOT_TASK, RESCORE_TASK, RUN_TASK, INGEST_TASK, SCHEDULE_TASK} <= set(app.tasks)
     assert non_id_parameters(make_blueprint().tasks.values()) == []
+
+
+def test_the_readme_lists_every_job_and_no_other() -> None:
+    """Issue 787: three jobs had no row in the table that says what each one does."""
+    readme = (Path(__file__).parents[1] / "README.md").read_text()
+    rows = re.findall(r"^\| (`\w+`(?:, `\w+`)*) \|", readme.split("## Jobs")[1], re.M)
+    listed = [name for row in rows for name in re.findall(r"\w+", row)]
+    assert sorted(listed) == sorted(make_blueprint().tasks)
 
 
 def test_every_job_the_api_queues_is_one_the_worker_registers() -> None:

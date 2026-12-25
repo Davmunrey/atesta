@@ -3,35 +3,60 @@
 [![ci](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Davmunrey/atesta/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Davmunrey/atesta/badge)](https://scorecard.dev/viewer/?uri=github.com/Davmunrey/atesta)
 
-Continuous audit readiness across compliance frameworks: one set of evidence, mapped to every
-framework you prepare for.
-Starting with ENS (RD 311/2022) and NIS2 for Spanish SMEs; ISO 27001, GDPR, DORA and SOC 2 follow
-as framework packs.
-
-Connect Microsoft 365 or Google Workspace with read-only access. Atesta scans daily, maps results
-to common controls, scores every selected framework from the same evidence, guides the
-organizational measures and exports an auditor-ready evidence pack.
+Continuous audit readiness across compliance frameworks: one record of controls and evidence, mapped
+to every framework an organization prepares for. It starts with ENS (RD 311/2022) and NIS2 for Spanish
+SMEs.
 
 > Readiness tool. Atesta does not issue certificates.
+
+## What it does
+
+- **Assess:** each framework measure by measure, with its evidence, owner, date and review, and a
+  statement of applicability.
+- **Keep the registers an audit asks for:** suppliers and their questionnaires, risks and MAGERIT
+  analyses, policies, training, access reviews, incidents with their legal deadlines, internal
+  audits, business continuity, privacy, and governance.
+- **Work day to day:** a home for each role, tasks and a plan with dates, notices by email, Slack and
+  Teams, and import from Excel or CSV.
+- **Show it to others:** an auditor dossier and a signed copy that its reader can check, an audit
+  rehearsal, a monthly report, answers to clients' security questionnaires, and the official files of
+  INES and DORA.
+- **Read, never write:** Microsoft 365 and Google Workspace are scanned with read-only access. The
+  results are observations on common controls; a person decides each measure.
+- **Integrate:** API keys, webhooks and an MCP server for AI agents.
+
+## Where it stands
+
+- **Not deployed.** Everything runs on a developer's machine and in CI. The AWS environment is written
+  in `infra/` and has never been applied, and no real customer tenant has been scanned.
+- **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR Articles 32 to 34,
+  LOPDGDD, DORA and seven of its technical standards, ISO/IEC 27001 and SOC 2. Few mappings have a
+  qualified review, so scoring is off.
+- **No generative AI model is called.** Checks and people decide (ADR-005).
+- **In English.** What an organization sends out can also be in Spanish.
+
+The [inventory](docs/status/dashboard-readiness.md) gives the spec, the test and the limit of each
+capability, and the [changelog](CHANGELOG.md) what each release changed.
 
 ## Repository layout
 
 ```text
 apps/
   api/        FastAPI service (modular monolith)
-  worker/     Background jobs: schedule, ingest, report
+  worker/     Background jobs: scans, notices, webhooks, chat messages
   web/        Next.js + TypeScript UI: the console and the public site
   operator/, operator-web/  The Atesta team's portal: API and UI (metadata only)
   mcp/        MCP server for AI agents
 scanner/      Container image: pinned Prowler + Atesta custom checks
 packages/
-  core/       Pure domain logic: scoring, diff
+  core/       Pure domain logic: scoring, applicability, dates, risk, file formats
   ui/         Shared web UI (@atesta/ui): tokens, fonts, shared components, CSP build step
 catalog/      Common controls and framework packs (YAML): ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001, SOC 2
 infra/        OpenTofu (AWS eu-south-2)
 docs/         Start at docs/README.md: requirements, architecture, data model, tests
 docs/adr/     Architecture decision records
 docs/specs/   One spec per feature, written before code
+changes/      What changed since the last release, one file per change
 ```
 
 ## Quick start

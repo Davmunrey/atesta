@@ -92,9 +92,9 @@ State what you ran and what you could not run. A check you could not run is "not
 5. **Pull request.** The template asks for `Fixes #n`, what changes, why, evidence and limits.
    Related issues may share one pull request, with one commit per issue, to save CI runs.
 6. **Review.** The checklist below.
-7. **Merge.** Squash, once every CI job is green; the `main` ruleset enforces both. The owner
-   merges, or an agent the owner told to merge its own pull requests (AGENTS.md, "Owner
-   decisions"). GitHub deletes the branch.
+7. **Merge.** Squash, once every CI job is green; the `main` ruleset enforces both. One
+   coordinator session merges, by the owner's delegation; every other agent reports that its pull
+   request is ready (AGENTS.md, "Owner decisions"). GitHub deletes the branch.
 
 ## Review checklist
 

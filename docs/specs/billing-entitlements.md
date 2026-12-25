@@ -1,7 +1,8 @@
 # Spec: billing entitlements are enforced
 
 - Requirement ids: ADR-009 (and its amendment 1), MF-03, rule 9
-- Status: approved (owner decisions relayed by the coordinator, 2026-11-23: enforce now; `subscriptions` table; default `business`; grants as in `catalog/plans.yaml`)
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved (owner decisions relayed by the coordinator, 2026-11-23: enforce now; `subscriptions` table; default `business`; grants as in `catalog/plans.yaml`)
 
 ## Problem
 

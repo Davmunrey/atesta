@@ -1,7 +1,7 @@
 # apps/worker
 
 Background jobs on Procrastinate 3.12.0 (Postgres-backed queue, ADR-003): scan scheduling, OCSF
-ingest, score snapshots, regression alerts, report builds.
+ingest, score snapshots, malware results, email, webhooks, and Slack and Teams messages.
 
 - Jobs call module `api.py` functions only (import-linter contract, rule 8).
 - Job arguments are ids only (`<name>_id: str`); the worker refuses to start otherwise, because
@@ -28,7 +28,10 @@ ATESTA_DB_SSLMODE=disable uv run atesta-worker
 | `snapshot_scores` | scans | 3, transient database errors only | One score snapshot per scoreable framework, at REPEATABLE READ; deferred by ingest in its own transaction |
 | `poll_file_scans` | files | n/a (every minute) | Drains GuardDuty's malware scan results from `ATESTA_FILE_SCAN_QUEUE_URL` and records each in its organization's context; on malware, queues `notify_event` for owners and admins. Unset: does nothing (evidence-malware-scanning spec) |
 | `notify_event`, `notify_clock`, `notify_assigned` | notifications | 3, transient database errors only | Notices about an event, an incident deadline or a new assignment |
-| `notify_daily`, `retry_daily_mail` | notifications | 3, transient database errors only | At 08:00 in Madrid, the due digest, new amendments to the law, on Monday the weekly summary and at the start of a month the monthly report; later the same day, whatever mail refused. The daily job also deletes key usage older than 90 days |
+| `email_invitation` | notifications | 6, about an hour, while mail or the database is down | Emails one invitation |
+| `email_closure` | notifications | 6, about an hour, while mail or the database is down | Tells the owners that a closure started or was cancelled |
+| `email_support_team` | notifications | 6, about an hour, while mail or the database is down | Tells the Atesta team that a customer waits for an answer, without the text |
+| `notify_daily`, `retry_daily_mail` | notifications | 3, transient database errors only | At 08:00 in Madrid, what the service owes (a closure, the end of a trial), the due digest, new amendments to the law, on Monday the weekly summary and at the start of a month the monthly report; later the same day, whatever mail refused. The daily job also deletes key usage older than 90 days |
 | `deliver_webhook` | webhooks | Each failed attempt queues the next | One webhook notice |
 | `deliver_chat` | notifications | Each failed attempt queues the next | One Slack or Teams message |
 | `send_service_notices` | notifications | n/a (every minute) | Sends the service notice outbox (ADR-012 amendment 12): each pending notice in its organization's context, once per person, then marks it sent. An unsent notice stays for the next run |

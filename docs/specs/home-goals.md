@@ -2,7 +2,8 @@
 
 - Issues: #576 (audit date, pace, weakest areas), #577 (Mi trabajo complete), #578 (frameworks followed).
 - Builds on `readiness-cockpit.md`, `rbac.md`, `console-redesign.md` and `guided-work.md`.
-- Status: approved. The owner chose the next phase with the direction of #570 on 2026-12-24.
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner chose the next phase with the direction of #570 on 2026-12-24.
 - Owner request, 2026-12-24: "Respecto a funcionalidades, Dashboard, mejoras y facilitación, como si fueras un cliente".
 
 ## Problem

@@ -4,7 +4,7 @@
 - Builds on: `chat-notices.md` (the apps, linking, sealed values), `notifications.md` (due items,
   weekly summary).
 - Decision records: ADR-020 amendment 1, ADR-012 amendment 16.
-- Status: draft
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one)
 
 ## Problem
 

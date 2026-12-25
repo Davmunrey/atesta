@@ -2,7 +2,8 @@
 
 - Builds on `requirement-register.md` (statement of applicability, `expected_evidence`, corrective actions),
   `recorded-routines.md`, `work-plan.md` and `claims-honesty.md`.
-- Issue: #688. Status: approved. The owner, 2026-12-25: "Quiero ser híper diferenciador y ser el mejor", and "Dale si" to
+- Issue: #688. Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner, 2026-12-25: "Quiero ser híper diferenciador y ser el mejor", and "Dale si" to
   the proposal that starts with this piece.
 
 ## Problem

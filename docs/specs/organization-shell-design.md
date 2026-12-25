@@ -1,6 +1,7 @@
 # Spec: Organization shell design and navigation
 
-- Status: approved scope from owner request, 2026-11-13 (continue independently, review design
+- Status: built, and replaced by [console-shell](console-shell.md) and
+  [console-redesign](console-redesign.md). Scope from the owner's request, 2026-11-13 (continue independently, review design
   and style, keep the local preview updated).
 - Builds on: web-shell; landing-legal decisions L4 and L5.
 - Independent of: scanner ingestion, connectors and recorded product views.

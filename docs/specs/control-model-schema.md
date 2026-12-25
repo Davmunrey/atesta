@@ -1,7 +1,8 @@
 # Spec: Framework-agnostic control model schema
 
 - Requirement ids: MF-01, MF-02, MF-03, MF-06, FR-05, FR-08, NFR-05
-- Status: approved (2026-11-13). Revised 2026-11-13 (implementation review): the draft flag
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved (2026-11-13). Revised 2026-11-13 (implementation review): the draft flag
   fails closed on `ATESTA_ENV`; corrections form one linear chain per framework, scan and scope
   (migration 0007).
 - ADRs: ADR-005, ADR-008, ADR-009, ADR-011, ADR-012

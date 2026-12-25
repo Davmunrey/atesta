@@ -9,7 +9,7 @@ not on PyPI, it declares no licence, and only pilot customers install it, from A
 
 ## Local (stdio)
 
-An admin creates a key in Integraciones with only the scopes the agent needs. Then, from the
+An admin creates a key in *Integrations* with only the scopes the agent needs. Then, from the
 repository root:
 
 ```bash

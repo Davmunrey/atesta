@@ -9,10 +9,13 @@ and the test behind each row. Read it before describing the product. In short:
 
 - **The working product is the organization's own record.** An organization sets its ENS scope,
   assesses each measure itself, records evidence statements and files, manual reviews, access
-  reviews, policies, training, incidents, suppliers, internal audits,
+  reviews, policies, training, incidents, suppliers and their questionnaires, internal audits,
   business continuity, risks, objectives and management meetings, keeps its record of processing activities,
   impact assessments, rights requests and data breaches, and prints a statement of applicability, an auditor
   dossier and a monthly report. Roles are owner, admin, member and a time-boxed external auditor.
+- **It organizes the work.** A few questions give a new organization its first tasks. People get tasks, dates
+  and a plan; an audit rehearsal asks what an auditor would; clients' security questionnaires are answered from
+  what is recorded; and whoever receives a dossier can check its signed copy.
 - **Automation is partial and says so.** Scans feed technical observations on common controls.
   Every ENS measure keeps a documentary control, so a scan alone never makes a measure pass, and
   a person approves every manual review (ADR-005). No generative AI model is called; the
@@ -23,15 +26,16 @@ and the test behind each row. Read it before describing the product. In short:
   with Atesta's own guides and unreviewed mappings, never the licensed text. No pack is released.
 - **Integrations.** API keys with scopes, an evidence ingestion API and a local MCP server let a
   customer's tools and AI agents record evidence and propose assessments; a person confirms a
-  proposal. Microsoft 365 and Google Workspace can be connected from the web, on the local stack only.
+  proposal. Webhooks tell other systems what changed, and Slack and Teams carry notices and simple tasks
+  (tried against simulators only). Microsoft 365 and Google Workspace can be connected from the web, on the local stack only.
 - **Not there yet.** Nothing is deployed to AWS, so the scan runner, malware scanning, email sending
   and the operator portal are built but have only run locally or in tests. No customer tenant has
   been scanned. There is no payment provider (customers are invoiced), no device agent and no
   hosted MCP server.
 
 Show only implemented actions and recorded data: no invented scores, scans or product states.
-Never say that a customer satisfies a framework: states read Superado / No superado and
-Implantado / No implantado (`docs/specs/claims-honesty.md`). Product views for the public
+Never say that a customer satisfies a framework: states read Passed / Not passed and
+Implemented / Not implemented (`docs/specs/claims-honesty.md`). Product views for the public
 landing must come from a recorded test-tenant run before release.
 
 One product, one look. Every screen uses the tokens, typography and components that DESIGN.md

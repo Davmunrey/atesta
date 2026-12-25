@@ -1,7 +1,8 @@
 # Spec: security.txt
 
 - Requirement ids: none (issue 416; owner decisions on 2026-11-24)
-- Status: approved for build (the owner chose the contacts and the hosts on 2026-11-24)
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved for build (the owner chose the contacts and the hosts on 2026-11-24)
 - Depends on: web-shell (static export, build chain), infra (the web bucket and CloudFront)
 
 ## Problem

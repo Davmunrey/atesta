@@ -1,7 +1,8 @@
 # Spec: the console menu (2026-12-24)
 
 - Issue: #616. Builds on `console-shell.md`, `home-goals.md` and ADR-011.
-- Status: approved. The owner asked for "todo lo que queda para ser GRC tool" and "facilitación, como si fueras un
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner asked for "todo lo que queda para ser GRC tool" and "facilitación, como si fueras un
   cliente" on 2026-12-24, and left the decisions to the project ("tú siempre decides").
 
 ## Problem

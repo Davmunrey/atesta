@@ -190,6 +190,10 @@ confirmation link to that address; click it once, or the scan failure-rate alarm
 
 ## 6. First deploy
 
+**Before any deploy that makes the public site reachable**, run `pnpm check-legal && pnpm check-landing` in
+`apps/web`. The workflow does not run them yet (#788), and it uploads the site with whatever the legal pages
+hold. Do not deploy to prod while either fails.
+
 1. **Actions → deploy → Run workflow → dev**, from `main`. The workflow:
    - builds and pushes the images, and builds the web app with its CSP;
    - creates the cluster, the migration task and the task egress;

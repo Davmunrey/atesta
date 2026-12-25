@@ -2,7 +2,8 @@
 
 - Issues: #618 (home by role), #619 (one measure on its own), #620 (implemented measures without evidence).
 - Builds on `rbac.md`, `readiness-cockpit.md`, `home-goals.md` and `guided-work.md`.
-- Status: approved. The owner asked for improvements "como si fueras un cliente" on 2026-12-24 and left the choices to Claude.
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner asked for improvements "como si fueras un cliente" on 2026-12-24 and left the choices to Claude.
 
 ## Problem
 

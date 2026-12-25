@@ -1,6 +1,7 @@
 # Framework requirements and implementation guidance
 
-Status: implementation, 2026-11-13. Mode: Operate with inline reading guidance.
+Status: built (2026-11-13). [requirement-register](requirement-register.md) and
+[console-redesign](console-redesign.md) changed this page later. Mode: Operate with inline reading guidance.
 Route: `/app/framework?org=<id>&framework=<key>`. Extends the approved dashboard.
 
 ## Purpose and scope

@@ -8,8 +8,8 @@ How decisions about Atesta are made, recorded and enforced.
   packs, changes repository settings, applies infrastructure and speaks for Atesta to customers,
   auditors and anyone outside the project. The closed list is in AGENTS.md, "Owner decisions".
 - **Agents and contributors** propose. They open issues, write specs and ADRs as *proposed*, and
-  open pull requests. An agent merges its own pull requests only when the owner has said so, once
-  CI is green (AGENTS.md, "How a pull request lands").
+  open pull requests. One coordinator session, named by the owner, merges them one at a time once CI
+  is green; no other agent merges (AGENTS.md, "Owner decisions").
 - **Qualified reviewers** sign off framework packs and mappings before release. **Legal
   reviewers** sign off terms, the DPA and employee notices (ROADMAP, "Only a human can do").
 
@@ -17,7 +17,7 @@ How decisions about Atesta are made, recorded and enforced.
 
 | Kind | Where | Changed by |
 | --- | --- | --- |
-| Rules every change follows | `AGENTS.md` (imported by `CLAUDE.md`) | a pull request the owner merges |
+| Rules every change follows | `AGENTS.md` (imported by `CLAUDE.md`) | a pull request the owner agrees to |
 | Architecture | `docs/adr/`, numbered, statuses *proposed* or *accepted* | proposed by anyone; accepted by the owner |
 | Features | `docs/specs/`, written before code (rule 7) | the feature's pull request |
 | Order of work and gates | `ROADMAP.md` | the owner, or a pull request that records progress |
@@ -30,13 +30,15 @@ The rules are enforced by checks, not by memory:
 
 - **CI jobs:**
   - `python`: tests, lint, types and module boundaries;
-  - `web`: types, lint, tests, build and licences;
+  - `web`: types, lint, tests, build and licences, and the ENS journey in Safari's engine;
   - `e2e`: browser tests;
+  - `images`: the service images start with a read-only disk, and the ENS journey in Firefox;
   - `security`: dependency audits and semgrep;
   - `secrets`: gitleaks;
   - `changes`: changelog fragments;
   - `scanner` and `infra`.
-- **The `main` ruleset** requires a pull request, squash merge and every job green, with no bypass.
+- **The `main` ruleset** requires a pull request, squash merge, every job green and a branch up to date with `main`, with no
+  bypass.
 - **Code owners:** `.github/CODEOWNERS` assigns every path to the owner and marks where a review must slow down.
 
 ## Releases

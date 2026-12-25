@@ -181,11 +181,23 @@ Restore drills come with the first applied environment.
 
 - [catalog/README.md](../catalog/README.md): common controls and framework packs.
 - [catalog/PREPARATION.md](../catalog/PREPARATION.md): preparation templates and their limits.
-- Sources behind each official pack:
+- Sources behind each pack:
   - [ENS](../catalog/frameworks/ens_rd311_2022/SOURCES.md)
-  - [NIS2](../catalog/frameworks/nis2/SOURCES.md)
-  - [GDPR, Art. 32 to 34](../catalog/frameworks/gdpr_art32/SOURCES.md)
-  - [DORA](../catalog/frameworks/dora/SOURCES.md)
+  - [NIS2](../catalog/frameworks/nis2/SOURCES.md) and its
+    [Implementing Regulation](../catalog/frameworks/nis2_ir_2024_2690/SOURCES.md)
+  - [GDPR, Art. 32 to 34](../catalog/frameworks/gdpr_art32/SOURCES.md) and
+    [LOPDGDD](../catalog/frameworks/lopdgdd/SOURCES.md)
+  - [DORA](../catalog/frameworks/dora/SOURCES.md) and its technical standards:
+    [2024/1773](../catalog/frameworks/dora_rts_2024_1773/SOURCES.md),
+    [2024/1774](../catalog/frameworks/dora_rts_2024_1774/SOURCES.md),
+    [2024/2956](../catalog/frameworks/dora_its_2024_2956/SOURCES.md),
+    [2025/301](../catalog/frameworks/dora_rts_2025_301/SOURCES.md),
+    [2025/302](../catalog/frameworks/dora_its_2025_302/SOURCES.md),
+    [2025/532](../catalog/frameworks/dora_rts_2025_532/SOURCES.md) and
+    [2025/1190](../catalog/frameworks/dora_rts_2025_1190/SOURCES.md)
+  - [ISO/IEC 27001](../catalog/frameworks/iso27001_2022/SOURCES.md) and
+    [SOC 2](../catalog/frameworks/soc2/SOURCES.md): identifiers only
+  - [Risk method](../catalog/risk_methods/SOURCES.md)
 
   Each pack's `coverage.yaml` lists every unit of its source.
 
@@ -200,4 +212,6 @@ Restore drills come with the first applied environment.
 ## Components
 
 - [apps/web](../apps/web/README.md), [apps/worker](../apps/worker/README.md),
+  [apps/operator](../apps/operator/README.md), [apps/mcp](../apps/mcp/README.md),
+  [local development tools](../apps/api/devtools/README.md),
   [scanner](../scanner/README.md), [infra](../infra/README.md).

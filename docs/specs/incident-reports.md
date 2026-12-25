@@ -1,7 +1,7 @@
 # Spec: incident reports for the authority
 
 - Issue: #571. Builds on `dora-technical-standards.md` (the templates' official text), `recorded-routines.md` part B (the incident register and its deadlines) and `official-forms.md`.
-- Status: implemented (2026-12-24)
+- Status: built (2026-12-24)
 
 ## Problem
 

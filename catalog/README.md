@@ -8,6 +8,10 @@ RAG corpus (ADR-010).
 
 ```text
 catalog/
+  client_questions.yaml     Topics that clients' security questionnaires ask about
+  plans.yaml                What each plan opens
+  start.yaml                The questions of the guided start and what each answer proposes
+  risk_methods/             The risk analysis method (MAGERIT) as content
   law_watch.yaml            Spanish acts Atesta watches and their recorded amendments (facts only)
   controls/                 Common Atesta controls, one YAML per control
   frameworks/<pack>/
@@ -22,7 +26,8 @@ catalog/
     SOURCES.md              Provenance: captures, hashes, normalization and limits
 ```
 
-Pack order: ENS (wedge) -> NIS2 -> ISO 27001 -> RGPD art. 32 -> DORA -> SOC 2 and others on demand.
+All fifteen packs are drafts: ENS, NIS2 and its Implementing Regulation, GDPR Articles 32 to 34, LOPDGDD, DORA with
+seven technical standards, ISO/IEC 27001 and SOC 2. Others come on demand.
 
 ## Rules
 

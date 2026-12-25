@@ -2,7 +2,7 @@
 
 - Issues: #585 (self-assessment), #586 (suppliers), #587 (assets of a risk analysis).
 - Builds on `requirement-register.md`, `supplier-register.md` and `risk-analysis.md`.
-- Status: approved. The owner delegated product decisions on 2026-12-24 ("Adelante con todo, tú siempre decides").
+- Status: built (in `main`, 2026-12-25). The owner delegated product decisions on 2026-12-24 ("Adelante con todo, tú siempre decides").
 
 ## Problem
 
