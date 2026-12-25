@@ -143,7 +143,7 @@ function Decisions({ link }: { link: (chunks: ReactNode) => ReactNode }) {
   return <>{format.list([<span key="plans">{t.rich("decidePlans", { value: 1, link })}</span>, <span key="above">{t.rich("decideAbove", { value: 1, link })}</span>], { type: "conjunction" })}</>;
 }
 
-const VIEWS = { plan: Plan, risks: Risks, suppliers: Suppliers, policies: Policies, audits: Audits, continuity: Continuity, governance: Governance, privacy: Privacy, report: MonthlyReport } as const;
+export const VIEWS = { plan: Plan, risks: Risks, suppliers: Suppliers, policies: Policies, audits: Audits, continuity: Continuity, governance: Governance, privacy: Privacy, report: MonthlyReport } as const;
 export const REGISTERS = Object.keys(VIEWS) as (keyof typeof VIEWS)[];
 
 export function Breadth() {

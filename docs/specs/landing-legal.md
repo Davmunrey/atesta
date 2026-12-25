@@ -494,6 +494,31 @@ modificar todo al ser ahora GRC?", and "Dale dale" to the proposal). A6's look, 
 
 **Copy budget:** the home 1,100 words, product views excluded; `/ens` 800; each framework page 200 of its own; `/consultoras` 300.
 
+Amendment A9: the whole site map (#711, #712, #713, #714). Status: **accepted** (owner, 25/12/2026: "en la landing,
+todas las páginas a poner, sitemap, absolutamente todo lo necesario"; what the pages say follows the specs they name).
+
+- [x] **`/producto` (#711):** every module in `main`, in five chapters, each with its product view and sample data. A
+      register takes its name and its line from the home's (A7). The Producto menu links the main ones.
+- [x] **`/simulacro` (#712):** how the sample is drawn, what is objected to, the answers and what a rehearsal never does,
+      as `audit-rehearsal.md` states them.
+- [x] **`/auditores` (#712):** what the external auditor's role reads, asks and cannot do (`rbac.md`, `auditor-questions.md`).
+- [x] **`/contacto` (#713):** four reasons, each with its mailbox: see Atesta, already a customer, a security flaw, my
+      personal data. It says what the staff console does not show (ADR-017). Customers are
+      told a reply takes 1 working day, Monday to Friday, Spanish time (owner, 25/12/2026); no other reason promises a time.
+      The mailboxes must work before the page is public.
+- [x] **`/ayuda` (#713):** seven topics at stable anchors (`empezar`, `personas`, `medidas`, `evidencias`, `auditor`, `prueba`,
+      `salir`), so the console can link to them. Only what the product does today.
+- [x] **Found and named (#714):** each page has its own title, description and canonical address; the title follows the
+      language chosen. `sitemap.xml` and `robots.txt` are generated from `content/pages.json`. A page opened from a private
+      link is `noindex`, and `robots.txt` does not block it, because a search engine must open it to read that.
+- [ ] **Waiting for the owner:** prices, who is behind Atesta, the data processing agreement with its sub-processors, the
+      service status page and customer cases. None is linked or announced until it exists.
+- **Not planned:** a blog with nobody to write it, comparisons with competitors, and a page per integration before the
+  connectors work.
+- **Limit:** both languages share one address, so a search engine reads the Spanish one.
+
+**Copy budget:** `/producto` 550 words.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

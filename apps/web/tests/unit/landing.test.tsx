@@ -148,7 +148,7 @@ it("says how the trial works and gives no price, which is the owner's to set (L6
 it("closes by saying what happens after writing to us", () => {
   landing();
   const close = screen.getByRole("heading", { level: 2, name: "Trae tu próxima auditoría y la ensayamos contigo" }).closest("section")!;
-  expect(within(close).getByText(/vemos qué normas te exigen/)).toBeTruthy();
+  expect(within(close).getByText(/te enseñamos un simulacro/)).toBeTruthy();
   expect(within(close).getByText(legalEntity.email)).toBeTruthy();
 });
 

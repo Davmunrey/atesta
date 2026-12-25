@@ -69,7 +69,7 @@
     },
     "close": {
       "title": "Trae tu próxima auditoría y la ensayamos contigo",
-      "body": "En una llamada vemos qué normas te exigen y hacemos un simulacro con datos de ejemplo.",
+      "body": "Dinos qué normas te exigen y te enseñamos un simulacro con datos de ejemplo.",
       "diagnosis": "¿Es el ENS? Haz antes el autodiagnóstico"
     },
     "sample": "Datos de ejemplo",
@@ -262,11 +262,11 @@
       },
       "cost": {
         "q": "¿Cuánto cuesta y qué pasa después de la prueba?",
-        "a": "El precio te lo damos en la llamada, según lo que necesites. La prueba dura 14 días con todo el acceso. Si después no contratas, puedes seguir leyendo y exportando lo tuyo, pero no añadir ni cambiar nada."
+        "a": "El precio te lo damos por escrito, según lo que necesites. La prueba dura 14 días con todo el acceso. Si después no contratas, puedes seguir leyendo y exportando lo tuyo, pero no añadir ni cambiar nada."
       },
       "today": {
         "q": "¿Puedo usarlo hoy?",
-        "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos en una llamada, con datos de ejemplo."
+        "a": "Todavía no está abierto al público. Escríbenos y te lo enseñamos con datos de ejemplo."
       }
     },
     "breadth": {
@@ -3399,6 +3399,30 @@
         "mcp": {
           "title": "Guía MCP",
           "desc": "Conecta un agente con permisos de lectura"
+        },
+        "plan": {
+          "title": "Plan",
+          "desc": "Tareas con persona y fecha"
+        },
+        "risks": {
+          "title": "Riesgos",
+          "desc": "Qué pesa más y qué haces con ello"
+        },
+        "suppliers": {
+          "title": "Proveedores",
+          "desc": "Contratos, revisiones y certificados"
+        },
+        "rehearsal": {
+          "title": "Simulacro de auditoría",
+          "desc": "Las preguntas, antes que el auditor"
+        },
+        "auditors": {
+          "title": "Para auditores",
+          "desc": "Leer y preguntar, con fecha de fin"
+        },
+        "help": {
+          "title": "Ayuda",
+          "desc": "Lo que más se pregunta, por temas"
         }
       },
       "feature": "El simulacro te hace las preguntas antes que el auditor.",
@@ -3439,7 +3463,7 @@
   },
   "producto": {
     "title": "Qué puedes hacer con <hl>Atesta</hl>",
-    "sub": "Autoevaluar las medidas del ENS, llevar los registros periódicos, anotar incidentes y preparar el dossier para el auditor. Cada sección muestra su pantalla con datos de ejemplo.",
+    "sub": "Un sitio para lo que te exigen, quién lo lleva y cómo se demuestra. Cada sección muestra su pantalla con datos de ejemplo.",
     "ens": "Qué es el ENS",
     "assess": {
       "title": "Autoevaluación con el texto oficial",
@@ -3483,7 +3507,19 @@
       "p2": "Registro de uso",
       "p3": "MCP local hoy; alojado, próximamente"
     },
-    "close": "Escríbenos y te lo enseñamos en una llamada."
+    "close": "Escríbenos y te lo enseñamos.",
+    "simulacro": {
+      "title": "Un simulacro de auditoría",
+      "body": "Atesta elige una muestra, te dice qué objetaría un auditor a tus registros y convierte lo que falta en tareas.",
+      "link": "Cómo funciona el simulacro"
+    },
+    "chapters": {
+      "assess": "Evaluar cada requisito",
+      "run": "Llevar el día a día",
+      "respond": "Responder a un incidente",
+      "prove": "Demostrarlo ante un auditor",
+      "integrate": "Consultar e integrar"
+    }
   },
   "ens": {
     "title": "El ENS son <hl>{total, plural, one {# medida} other {# medidas}}</hl>. Atesta las pone en orden.",
@@ -3679,7 +3715,7 @@
     "copy": "Copiar la lista para Excel",
     "close": {
       "title": "Ya sabes qué. Vemos juntos cómo",
-      "body": "En una llamada repasamos tu lista y cómo la llevarías en Atesta."
+      "body": "Escríbenos con tu lista y te enseñamos cómo se lleva en Atesta."
     }
   },
   "connections": {
@@ -3885,7 +3921,7 @@
     },
     "report": {
       "title": "¿Has visto un fallo de seguridad?",
-      "body": "Escríbenos a {email} sin detalles técnicos y te indicaremos un canal privado. Por favor, no lo publiques."
+      "body": "Escríbenos a {email} con los pasos para reproducirlo, sin datos de otras personas. No lo publiques hasta que esté corregido."
     }
   },
   "consultoras": {
@@ -5858,5 +5894,310 @@
       "one_person": "Repartir quién declara, quién revisa y quién aporta la evidencia"
     },
     "notChecked": "{count, plural, one {# objeción de la vez anterior no se ha comprobado: su medida ya no se pregunta o ya no está declarada como implantada.} other {# objeciones de la vez anterior no se han comprobado: sus medidas ya no se preguntan o ya no están declaradas como implantadas.}}"
+  },
+  "simulacro": {
+    "title": "Ensaya la auditoría <hl>antes de que llegue</hl>",
+    "sub": "Atesta elige una muestra de tus requisitos y te dice qué podría objetar un auditor a tus registros. Tú respondes qué puedes enseñar.",
+    "home": "Verlo en seis escenas",
+    "draw": {
+      "title": "Cómo se elige la muestra",
+      "p1": {
+        "title": "Tú dices cuántas",
+        "body": "Desde 5 medidas hasta todas. Cuáles, lo decide Atesta."
+      },
+      "p2": {
+        "title": "Primero, las que no han salido",
+        "body": "Si repites con una muestra nueva, acabas recorriendo la norma entera."
+      },
+      "p3": {
+        "title": "Una de cada grupo",
+        "body": "Después, al azar. Cada medida dice por qué está en la muestra."
+      }
+    },
+    "asks": {
+      "title": "Qué mira",
+      "body": "Son reglas fijas sobre lo que hay registrado ese día. Con los mismos datos y la misma muestra salen las mismas preguntas.",
+      "measures": "En tus requisitos",
+      "m1": "Nadie lo ha evaluado",
+      "m2": "Está a medias, sin tarea ni fecha",
+      "m3": "Dice implantado y no hay evidencia",
+      "m4": "La evidencia no se puede abrir o tiene más de un año",
+      "m5": "Una revisión lo contradice o ha caducado",
+      "records": "En tus registros",
+      "r1": "Cuentas que había que retirar",
+      "r2": "Políticas sin aprobar o sin revisar",
+      "r3": "Proveedores sin revisión o con documentos caducados",
+      "r4": "Planes de continuidad sin probar",
+      "r5": "Riesgos sin aceptar, incidentes avisados tarde y auditorías internas sin responder",
+      "year": "El límite de un año lo pone Atesta, no una norma. Lo que pediría ver sale de la guía oficial y hoy existe solo para el ENS."
+    },
+    "answer": {
+      "title": "Tú respondes, y lo que falta se convierte en tarea",
+      "body": "«Lo puedo enseñar» o «Me falta». Atesta apunta lo que dices y no lo da por comprobado. Lo que falta pasa al plan con una persona y una fecha."
+    },
+    "never": {
+      "title": "Lo que no hace",
+      "n1": "No predice el resultado de tu auditoría ni pone nota",
+      "n2": "No usa IA",
+      "n3": "No lee si un documento demuestra lo que dice: eso lo juzga una persona",
+      "n4": "No llama no conformidad a nada: eso es del auditor",
+      "n5": "No enseña los simulacros al auditor externo"
+    }
+  },
+  "auditores": {
+    "title": "Audita con el texto oficial <hl>junto a la evidencia</hl>",
+    "sub": "Tu cliente te invita, lees lo que ha registrado y preguntas en la propia medida. Sin carpetas por correo.",
+    "how": {
+      "title": "Cómo entras",
+      "p1": {
+        "title": "Te invita tu cliente",
+        "body": "Con el rol de auditor externo y una fecha de fin, de un año como máximo. Al terminar ese día pierdes el acceso."
+      },
+      "p2": {
+        "title": "Lees y preguntas",
+        "body": "Cada pregunta queda en su medida, con la respuesta de la organización y las fechas. La cierras tú."
+      },
+      "p3": {
+        "title": "Te llevas el dossier",
+        "body": "Lo imprimes o lo guardas en PDF, y descargas la declaración de aplicabilidad."
+      }
+    },
+    "access": {
+      "title": "Qué puedes y qué no",
+      "can": "Puedes",
+      "c1": "Ver cada requisito con su estado, su justificación y su evidencia",
+      "c2": "Leer los registros de la organización",
+      "c3": "Preguntar por una medida y dar la respuesta por buena",
+      "cannot": "No puedes",
+      "x1": "Cambiar una evaluación ni un registro",
+      "x2": "Ver los miembros, las invitaciones ni la actividad",
+      "x3": "Entrar después de la fecha de fin"
+    },
+    "judge": {
+      "title": "El criterio es tuyo",
+      "body": "Atesta no pone nota, no clasifica hallazgos y no da ninguna medida por buena. Guarda lo que declaró la organización, quién lo revisó y con qué evidencia."
+    },
+    "close": "¿Tu cliente aún no usa Atesta?",
+    "contact": "Escríbenos"
+  },
+  "contacto": {
+    "title": "Habla con <hl>Atesta</hl>",
+    "sub": "Elige el motivo y escribe a la dirección que toca. Te lee una persona.",
+    "reasons": "Motivos para escribir",
+    "demo": {
+      "title": "Quiero ver Atesta",
+      "body": "Dinos qué norma te piden y para cuándo. Te lo enseñamos con datos de ejemplo.",
+      "subject": "Quiero ver Atesta"
+    },
+    "customer": {
+      "title": "Ya soy cliente",
+      "body": "Mira antes la ayuda. Si no basta, escríbenos y di en qué pantalla estás. No mandes contraseñas ni documentos.",
+      "link": "Ir a la ayuda",
+      "subject": "Soy cliente y necesito ayuda",
+      "reply": "Respondemos en 1 día laborable, de lunes a viernes, en horario de España."
+    },
+    "security": {
+      "title": "He encontrado un fallo de seguridad",
+      "body": "Cuéntanos cómo reproducirlo, sin datos de otras personas.",
+      "link": "Ver security.txt",
+      "subject": "Fallo de seguridad"
+    },
+    "privacy": {
+      "title": "Es sobre mis datos personales",
+      "body": "Si trabajas para una empresa que usa Atesta, o eres su proveedor, escribe antes a esa empresa: es quien decide qué se hace con ellos.",
+      "link": "Leer la política de privacidad",
+      "subject": "Mis datos personales"
+    },
+    "staff": {
+      "title": "Qué ve nuestro equipo",
+      "body": "La consola del equipo de Atesta no enseña tus evaluaciones, tus evidencias ni tus documentos. Si necesitas que veamos algo, nos lo cuentas tú."
+    }
+  },
+  "ayuda": {
+    "title": "Ayuda para <hl>usar Atesta</hl>",
+    "sub": "Lo que más se pregunta, por temas. Si no está aquí, escríbenos.",
+    "contact": "Escribir a Atesta",
+    "topics": {
+      "empezar": {
+        "title": "Empezar",
+        "q1": {
+          "q": "¿Qué marco elijo?",
+          "a": "Al crear la organización, Atesta te hace unas preguntas cortas y propone los marcos que pueden afectarte, con el motivo y su fuente. Puedes saltarlas, y cambiar la elección después en Marcos."
+        },
+        "q2": {
+          "q": "¿Qué hago primero?",
+          "a": "Fijar el alcance. En el ENS es la categoría de tu sistema, y de ella depende qué medidas te tocan. Si no la sabes, las preguntas de la guía del CCN te orientan."
+        },
+        "q3": {
+          "q": "¿Puedo traer lo que tengo en Excel?",
+          "a": "Sí, tu autoevaluación y tus proveedores, desde Excel o CSV. Ves qué va a entrar antes de guardarlo."
+        }
+      },
+      "personas": {
+        "title": "Personas y roles",
+        "q1": {
+          "q": "¿Cómo invito a alguien?",
+          "a": "Creas la invitación, copias el enlace y se lo envías tú por un canal de confianza. El enlace se muestra una sola vez y caduca en 7 días."
+        },
+        "q2": {
+          "q": "¿Qué puede hacer cada rol?",
+          "a": "Propietario, todo. Administrador, lo mismo salvo cambiar roles, quitar a propietarios o administradores, exportar los datos, cerrar la organización y sus ajustes. Colaborador, evaluar las medidas que tiene asignadas y aportar evidencias. Auditor externo, leer y preguntar hasta su fecha de fin."
+        },
+        "q3": {
+          "q": "¿Cómo reparto el trabajo?",
+          "a": "Cada medida y cada tarea tienen una persona responsable y una fecha. Cada cual ve lo suyo en Mi trabajo, y el Plan lo enseña todo."
+        }
+      },
+      "medidas": {
+        "title": "Alcance y medidas",
+        "q1": {
+          "q": "¿Quién decide si una medida está implantada?",
+          "a": "Una persona de tu equipo. Atesta propone qué aplica según las tablas oficiales y guarda quién lo decidió y cuándo."
+        },
+        "q2": {
+          "q": "¿Y si una medida no se aplica a mi caso?",
+          "a": "La marcas como «No aplica» y escribes la justificación, que es obligatoria. Sale en la declaración de aplicabilidad."
+        },
+        "q3": {
+          "q": "¿Por qué pone que un marco es un borrador?",
+          "a": "Porque un especialista todavía no ha revisado cómo se relacionan sus requisitos con los controles. Úsalo para trabajar y confírmalo con tu asesor."
+        }
+      },
+      "evidencias": {
+        "title": "Evidencias y conexiones",
+        "q1": {
+          "q": "¿Qué puedo aportar como evidencia?",
+          "a": "Una declaración escrita, un enlace HTTPS a un documento o un archivo. Del enlace, Atesta guarda la dirección y no descarga el documento."
+        },
+        "q2": {
+          "q": "¿Puedo corregir una evidencia?",
+          "a": "El registro se conserva. Para corregirlo, añades otra evidencia que explique el cambio."
+        },
+        "q3": {
+          "q": "¿Atesta puede cambiar algo en mis sistemas?",
+          "a": "No. Las conexiones con Microsoft 365 y Google Workspace llegarán próximamente y solo con permisos de lectura."
+        }
+      },
+      "auditor": {
+        "title": "Dossier y auditor externo",
+        "q1": {
+          "q": "¿Cómo preparo el dossier?",
+          "a": "Se forma con lo que ya has registrado. Lo revisas, lo imprimes o lo guardas en PDF, y tiene sitio para la firma de la dirección."
+        },
+        "q2": {
+          "q": "¿Cómo doy acceso a mi auditor?",
+          "a": "Lo invitas con el rol Auditor externo y una fecha de fin, de un año como máximo. Al terminar ese día pierde el acceso."
+        },
+        "q3": {
+          "q": "¿Qué no ve el auditor externo?",
+          "a": "Los miembros, las invitaciones, la actividad ni los simulacros. Las tareas que salieron de un simulacro sí aparecen en el dossier, como acciones correctoras."
+        }
+      },
+      "prueba": {
+        "title": "Prueba de 14 días",
+        "q1": {
+          "q": "¿Qué incluye la prueba?",
+          "a": "Todo el acceso durante 14 días."
+        },
+        "q2": {
+          "q": "¿Qué pasa cuando termina?",
+          "a": "Si no contratas, la organización queda en modo lectura: no se borra nada y puedes exportarlo todo, pero no añadir ni cambiar."
+        }
+      },
+      "salir": {
+        "title": "Exportar y cerrar",
+        "q1": {
+          "q": "¿Cómo me llevo mis datos?",
+          "a": "La persona propietaria descarga en Ajustes un archivo JSON con lo que ha registrado la organización. Las credenciales nunca se incluyen."
+        },
+        "q2": {
+          "q": "¿Cómo cierro la organización?",
+          "a": "En Ajustes, escribiendo su nombre exacto. Durante 30 días todo sigue funcionando y puedes cancelar el cierre. Después se borran sus registros."
+        },
+        "q3": {
+          "q": "¿Y los archivos que subí?",
+          "a": "Pregúntanos por ellos antes de cerrar y te decimos cómo se tratan."
+        }
+      }
+    },
+    "close": "¿No está aquí?"
+  },
+  "meta": {
+    "home": {
+      "title": "Atesta: llega a la auditoría sabiendo qué te van a preguntar",
+      "description": "Cumplimiento en un sitio para ENS, ISO 27001, NIS2, DORA y RGPD, con un simulacro que te dice qué objetaría un auditor a tus registros."
+    },
+    "producto": {
+      "title": "Producto: del requisito al dossier · Atesta",
+      "description": "Autoevaluación, plan, riesgos, proveedores, políticas, continuidad, incidentes, simulacro y dossier. Cada módulo, con su pantalla."
+    },
+    "simulacro": {
+      "title": "Simulacro de auditoría · Atesta",
+      "description": "Cómo elige Atesta la muestra, qué mira en tus registros y qué no hace un simulacro de auditoría."
+    },
+    "ens": {
+      "title": "ENS: las 73 medidas del RD 311/2022, en orden · Atesta",
+      "description": "Las 73 medidas del Esquema Nacional de Seguridad con su texto oficial, las categorías y cuáles te tocan."
+    },
+    "iso27001": {
+      "title": "ISO 27001: cláusulas y Anexo A con su evidencia · Atesta",
+      "description": "Los controles de ISO 27001 con guías propias, declaración de aplicabilidad, auditoría interna y revisión por la dirección."
+    },
+    "nis2": {
+      "title": "NIS2: gobernanza, riesgos y avisos de incidentes · Atesta",
+      "description": "Los artículos 20, 21 y 23 de la Directiva NIS2 con su texto oficial y lo que tu organización registra en cada uno."
+    },
+    "dora": {
+      "title": "DORA: riesgo TIC y registro de información · Atesta",
+      "description": "Gestión del riesgo TIC, incidentes y proveedores para entidades financieras, artículo por artículo, con el registro de información."
+    },
+    "gdpr": {
+      "title": "RGPD: tratamientos, solicitudes y brechas · Atesta",
+      "description": "Registro de tratamientos, solicitudes de derechos y brechas de datos personales, junto a los requisitos de seguridad del RGPD."
+    },
+    "diagnostico": {
+      "title": "Autodiagnóstico del ENS: qué medidas te tocan · Atesta",
+      "description": "Cinco preguntas de la guía del CCN y la lista de medidas del ENS que te corresponden. Gratis y sin cuenta."
+    },
+    "consultoras": {
+      "title": "Atesta para consultoras y equipos de TI",
+      "description": "Cada cliente en su organización, una cartera con lo que vence y tu nombre y tu logo en el dossier y en el informe mensual."
+    },
+    "auditores": {
+      "title": "Atesta para auditores",
+      "description": "Acceso de solo lectura con fecha de fin, preguntas en la propia medida y un dossier con el texto oficial junto a la evidencia."
+    },
+    "seguridad": {
+      "title": "Seguridad: qué lee Atesta y dónde guarda los datos · Atesta",
+      "description": "Permisos de solo lectura, datos en España y las reglas que sostienen cada promesa de seguridad de Atesta."
+    },
+    "ayuda": {
+      "title": "Ayuda · Atesta",
+      "description": "Empezar, roles, medidas, evidencias, auditor externo, prueba de 14 días y cómo exportar y cerrar."
+    },
+    "contacto": {
+      "title": "Contacto · Atesta",
+      "description": "Cómo escribir a Atesta: ver el producto, pedir ayuda, avisar de un fallo de seguridad o preguntar por tus datos."
+    },
+    "api": {
+      "title": "Referencia de la API · Atesta",
+      "description": "Rutas, permisos y errores de la API de Atesta."
+    },
+    "mcp": {
+      "title": "Guía MCP · Atesta",
+      "description": "Cómo conectar un agente a Atesta por MCP con permisos de lectura."
+    },
+    "aviso": {
+      "title": "Aviso legal · Atesta",
+      "description": "Quién está detrás de Atesta y las condiciones de uso de este sitio."
+    },
+    "privacidad": {
+      "title": "Política de privacidad · Atesta",
+      "description": "Qué datos personales trata Atesta, para qué y qué derechos tienes."
+    },
+    "cookies": {
+      "title": "Cookies y almacenamiento · Atesta",
+      "description": "Las cookies que usa Atesta, para qué sirven y cuánto duran."
+    }
   }
 }

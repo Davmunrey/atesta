@@ -7,7 +7,7 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/producto", "/ens", "/marcos/iso-27001", "/marcos/nis2", "/marcos/dora", "/marcos/rgpd", "/seguridad", "/consultoras", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
+const PAGES = ["/", "/producto", "/ens", "/marcos/iso-27001", "/marcos/nis2", "/marcos/dora", "/marcos/rgpd", "/seguridad", "/consultoras", "/simulacro", "/auditores", "/ayuda", "/contacto", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
 // One test per width and theme, side by side: together they are the longest check of the suite.
 test.describe.configure({ mode: "parallel" });

@@ -314,6 +314,7 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 - **`/marcos/<slug>` (A8, #707):** one component for every framework but the ENS, fed by its pack: what Atesta does, the requirements by group, one shared record, scope and limits. The draft notice stands beside the request.
 - **Other registers (A7, #685):** tabs beside one product view, a column on a desktop and one scrolling row on a phone. The views take their columns, states and sentences from the console's messages. The selected tab has the highlighter and a rule.
 - **`/diagnostico` (A7, #686):** the assistant's five questions beside the scale of harm, then the measures under their official groups.
+- **`/producto`, `/simulacro`, `/auditores`, `/contacto`, `/ayuda` (A9):** the subpage frame, with its index and bands. On `/producto` a register's table always sits on the right, wide enough for its columns. Help answers are the landing's disclosures, one topic per band.
 - **Sample data:** one "Datos de ejemplo" per product view group. Official text is not sample data.
 - **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
 
@@ -411,7 +412,7 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
 - **Footer:** an ink band with the lockup, "Preparación de auditorías. No certifica
-  cumplimiento.", four columns (Producto, Normas, Recursos, Legal). No proof strip (owner, 24/11/2026).
+  cumplimiento.", four columns (Producto, Normas, Recursos, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
   lets cross-document View Transitions morph the lockup and the page title. Reduced motion or no
   support: a normal load.

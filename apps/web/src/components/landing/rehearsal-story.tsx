@@ -70,7 +70,7 @@ function CardHead({ code, title }: { code: string; title: string }) {
 }
 
 /** One measure of the sample: what the records would not stand up to, then what the guide lists. */
-function AsksCard({ catalog, className = "" }: { catalog: HomeCatalog; className?: string }) {
+export function AsksCard({ catalog, className = "" }: { catalog: HomeCatalog; className?: string }) {
   const t = useTranslations("rehearsals");
   const v = useTranslations("landing.view.rehearsal");
   const english = useLocale() === "en";
@@ -89,7 +89,7 @@ function AsksCard({ catalog, className = "" }: { catalog: HomeCatalog; className
 }
 
 /** The answers, and the task the missing one became. */
-function AnswersCard({ className = "" }: { className?: string }) {
+export function AnswersCard({ className = "" }: { className?: string }) {
   const t = useTranslations("rehearsals");
   const c = useTranslations("correctiveActions");
   const v = useTranslations("landing.view.rehearsal");

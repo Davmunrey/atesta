@@ -1,0 +1,78 @@
+[
+  {
+    "path": "/",
+    "key": "home"
+  },
+  {
+    "path": "/producto",
+    "key": "producto"
+  },
+  {
+    "path": "/simulacro",
+    "key": "simulacro"
+  },
+  {
+    "path": "/ens",
+    "key": "ens"
+  },
+  {
+    "path": "/marcos/iso-27001",
+    "key": "iso27001"
+  },
+  {
+    "path": "/marcos/nis2",
+    "key": "nis2"
+  },
+  {
+    "path": "/marcos/dora",
+    "key": "dora"
+  },
+  {
+    "path": "/marcos/rgpd",
+    "key": "gdpr"
+  },
+  {
+    "path": "/diagnostico",
+    "key": "diagnostico"
+  },
+  {
+    "path": "/consultoras",
+    "key": "consultoras"
+  },
+  {
+    "path": "/auditores",
+    "key": "auditores"
+  },
+  {
+    "path": "/seguridad",
+    "key": "seguridad"
+  },
+  {
+    "path": "/ayuda",
+    "key": "ayuda"
+  },
+  {
+    "path": "/contacto",
+    "key": "contacto"
+  },
+  {
+    "path": "/docs/api",
+    "key": "api"
+  },
+  {
+    "path": "/docs/mcp",
+    "key": "mcp"
+  },
+  {
+    "path": "/aviso-legal",
+    "key": "aviso"
+  },
+  {
+    "path": "/privacidad",
+    "key": "privacidad"
+  },
+  {
+    "path": "/cookies",
+    "key": "cookies"
+  }
+]

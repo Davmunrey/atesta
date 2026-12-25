@@ -30,8 +30,8 @@ function words(value: unknown): number {
   return 0;
 }
 
-it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /producto 450 words, /ens 800 (A8)", (_, messages) => {
-  expect(words(messages.producto)).toBeLessThanOrEqual(450);
+it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /producto 550 words (A9), /ens 800 (A8)", (_, messages) => {
+  expect(words(messages.producto)).toBeLessThanOrEqual(550);
   expect(words(messages.ens)).toBeLessThanOrEqual(800);
   expect(words(messages.producto)).toBeGreaterThan(150);
   expect(words(messages.ens)).toBeGreaterThan(120);
@@ -48,7 +48,7 @@ it("turns both pages on in the site map, so menus link to them and never to a 40
 it("/producto has one section per capability at the menu anchors, each with a sample product view", () => {
   renderWithProviders(<Producto />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  for (const id of ["autoevaluacion", "registros", "incidentes", "dossier", "asistente", "api"]) {
+  for (const id of ["autoevaluacion", "plan", "riesgos", "proveedores", "registros", "continuidad", "auditorias", "gobierno", "privacidad", "incidentes", "simulacro", "dossier", "informe", "asistente", "api"]) {
     const section = document.getElementById(id);
     expect(section?.tagName, id).toBe("SECTION");
     expect(within(section as HTMLElement).getByRole("heading", { level: 2 })).toBeTruthy();

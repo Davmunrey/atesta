@@ -21,11 +21,11 @@ export function PublicFooter() {
         <p><a href={`mailto:${legalEntity.email}`} className="public-footer-link">{legalEntity.email}</a></p>
       </div>
       <nav className="public-footer-map" aria-label={legal("label")}>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load lets View Transitions morph the page (A3) */}
-        <div><h2>{t("footer.product")}</h2><ul>{PAGES.producto ? <li><a href="/producto">{t("nav.product")}</a></li> : null}<li><a href="/#como-funciona">{t("footer.how")}</a></li>
-          {LINKS.map((l) => <li key={l.key}><a href={l.href}>{t(`nav.${l.key}`)}</a></li>)}</ul></div>
+        { }
+        <div><h2>{t("footer.product")}</h2><ul>{PAGES.producto ? <li><a href="/producto">{t("nav.product")}</a></li> : null}<li><a href="/simulacro">{t("nav.items.rehearsal.title")}</a></li>
+          {LINKS.map((l) => <li key={l.key}><a href={l.href}>{t(`nav.${l.key}`)}</a></li>)}<li><a href="/auditores">{t("nav.items.auditors.title")}</a></li></ul></div>
         <div><h2>{t("nav.frameworks")}</h2><ul>{FRAMEWORKS.map((f) => <li key={f.key}><a href={f.href}>{t(`nav.names.${f.key}`)}</a></li>)}<li><a href="/diagnostico">{t("nav.diagnosis")}</a></li></ul></div>
-        <div><h2>{t("footer.resources")}</h2><ul>{DOCS.map((d) => <li key={d.key}><a href={d.href}>{t(`nav.items.${d.key}.title`)}</a></li>)}</ul></div>
+        <div><h2>{t("footer.resources")}</h2><ul>{DOCS.map((d) => <li key={d.key}><a href={d.href}>{t(`nav.items.${d.key}.title`)}</a></li>)}<li><a href="/contacto">{t("footer.contact")}</a></li></ul></div>
         <div><h2>{t("footer.legal")}</h2><ul>
           <li><a href="/aviso-legal">{legal("notice")}</a></li><li><a href="/privacidad">{legal("privacy")}</a></li><li><a href="/cookies">{cookies("title")}</a></li></ul></div>
       </nav>

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { BrandMark } from "@atesta/ui/brand-mark";
 import { PageIndex } from "@/components/public/page-index";
-import { legalEntity } from "@/content/legal-entity";
+import { SECURITY_EMAIL } from "@/content/legal-entity";
 
 /** Connectors to come (A3): names as text until each vendor's logo guidelines are read. */
 const CONNECTORS = ["Microsoft 365", "Google Workspace"] as const;
@@ -17,7 +17,7 @@ const RULES = ["readonly", "isolation", "secrets", "audit", "ai"] as const;
 export default function Seguridad() {
   const t = useTranslations("seguridad");
   const landing = useTranslations("landing");
-  const mail = `mailto:${legalEntity.email}`;
+  const mail = `mailto:${SECURITY_EMAIL}`;
   return (
     <main id="content" tabIndex={-1} className="landing security-page">
       <section className="page-hero" aria-labelledby="seguridad-title">
@@ -78,8 +78,8 @@ export default function Seguridad() {
       <section className="landing-close" aria-labelledby="seguridad-close">
         <BrandMark className="landing-close-seal" />
         <h2 id="seguridad-close" className="landing-close-title">{t("report.title")}</h2>
-        <p className="sec-report">{t("report.body", { email: legalEntity.email })}</p>
-        <a href={mail} className="landing-cta landing-cta-ink">{legalEntity.email}</a>
+        <p className="sec-report">{t("report.body", { email: SECURITY_EMAIL })}</p>
+        <a href={mail} className="landing-cta landing-cta-ink">{SECURITY_EMAIL}</a>
       </section>
       <AssistantLauncher surface="landing" />
     </main>

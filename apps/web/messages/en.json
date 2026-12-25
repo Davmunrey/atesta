@@ -69,7 +69,7 @@
     },
     "close": {
       "title": "Bring your next audit and we will rehearse it with you",
-      "body": "On a call we go through the frameworks you are asked for and run a rehearsal with sample data.",
+      "body": "Tell us which frameworks you are asked for and we will show you a rehearsal with sample data.",
       "diagnosis": "Is it the ENS? Do the self-diagnosis first"
     },
     "sample": "Sample data",
@@ -262,11 +262,11 @@
       },
       "cost": {
         "q": "What does it cost, and what happens after the trial?",
-        "a": "We give you the price on the call, according to what you need. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
+        "a": "We give you the price in writing, according to what you need. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
       },
       "today": {
         "q": "Can I use it today?",
-        "a": "It is not open to the public yet. Write to us and we will show it to you on a call, with sample data."
+        "a": "It is not open to the public yet. Write to us and we will show it to you with sample data."
       }
     },
     "breadth": {
@@ -3399,6 +3399,30 @@
         "mcp": {
           "title": "MCP guide",
           "desc": "Connect an agent with read access"
+        },
+        "plan": {
+          "title": "Plan",
+          "desc": "Tasks with a person and a date"
+        },
+        "risks": {
+          "title": "Risks",
+          "desc": "What weighs most and what you do about it"
+        },
+        "suppliers": {
+          "title": "Suppliers",
+          "desc": "Contracts, reviews and certificates"
+        },
+        "rehearsal": {
+          "title": "Audit rehearsal",
+          "desc": "The questions, before the auditor"
+        },
+        "auditors": {
+          "title": "For auditors",
+          "desc": "Read and ask, with an end date"
+        },
+        "help": {
+          "title": "Help",
+          "desc": "What people ask most, by topic"
         }
       },
       "feature": "The rehearsal asks the questions before the auditor does.",
@@ -3439,7 +3463,7 @@
   },
   "producto": {
     "title": "What you can do with <hl>Atesta</hl>",
-    "sub": "Self-assess the ENS measures, keep the periodic records, log incidents and prepare the dossier for the auditor. Each section shows its screen with sample data.",
+    "sub": "One place for what is asked of you, who has it and how it is shown. Each section shows its screen with sample data.",
     "ens": "What the ENS is",
     "assess": {
       "title": "Self-assessment with the official text",
@@ -3483,7 +3507,19 @@
       "p2": "Usage log",
       "p3": "Local MCP today; hosted, coming soon"
     },
-    "close": "Write to us and we will show you on a call."
+    "close": "Write to us and we will show you.",
+    "simulacro": {
+      "title": "An audit rehearsal",
+      "body": "Atesta picks a sample, tells you what an auditor would object to in your records and turns what is missing into tasks.",
+      "link": "How the rehearsal works"
+    },
+    "chapters": {
+      "assess": "Assess each requirement",
+      "run": "Run the day to day",
+      "respond": "Respond to an incident",
+      "prove": "Show it to an auditor",
+      "integrate": "Look things up and integrate"
+    }
   },
   "ens": {
     "title": "The ENS is <hl>{total, plural, one {# measure} other {# measures}}</hl>. Atesta puts them in order.",
@@ -3679,7 +3715,7 @@
     "copy": "Copy the list for Excel",
     "close": {
       "title": "Now you know what. Let's look at how",
-      "body": "On a call we go through your list and how you would keep it in Atesta."
+      "body": "Write to us with your list and we will show you how it is kept in Atesta."
     }
   },
   "connections": {
@@ -3885,7 +3921,7 @@
     },
     "report": {
       "title": "Seen a security flaw?",
-      "body": "Write to {email} without technical details and we will point you to a private channel. Please do not publish it."
+      "body": "Write to {email} with the steps to reproduce it, without other people's data. Do not publish it until it is fixed."
     }
   },
   "consultoras": {
@@ -5858,5 +5894,310 @@
       "one_person": "Share out who declares, who reviews and who provides the evidence"
     },
     "notChecked": "{count, plural, one {# objection from last time was not checked: its measure is no longer asked about or no longer declared as implemented.} other {# objections from last time were not checked: their measures are no longer asked about or no longer declared as implemented.}}"
+  },
+  "simulacro": {
+    "title": "Rehearse the audit <hl>before it comes</hl>",
+    "sub": "Atesta picks a sample of your requirements and tells you what an auditor could object to in your records. You answer what you can show.",
+    "home": "See it in six scenes",
+    "draw": {
+      "title": "How the sample is drawn",
+      "p1": {
+        "title": "You say how many",
+        "body": "From 5 measures to all of them. Atesta decides which."
+      },
+      "p2": {
+        "title": "First, those never picked",
+        "body": "Repeat with a new sample and you end up covering the whole framework."
+      },
+      "p3": {
+        "title": "One of each group",
+        "body": "Then at random. Each measure says why it is in the sample."
+      }
+    },
+    "asks": {
+      "title": "What it looks at",
+      "body": "Fixed rules over what is recorded that day. The same data and the same sample give the same questions.",
+      "measures": "In your requirements",
+      "m1": "Nobody has assessed it",
+      "m2": "It is half done, with no task or date",
+      "m3": "It says implemented and has no evidence",
+      "m4": "The evidence cannot be opened or is over a year old",
+      "m5": "A review contradicts it or has expired",
+      "records": "In your records",
+      "r1": "Accounts that had to be removed",
+      "r2": "Policies not approved or not reviewed",
+      "r3": "Suppliers not reviewed or with expired documents",
+      "r4": "Continuity plans not tested",
+      "r5": "Risks not accepted, incidents notified late and internal audits not answered",
+      "year": "The one-year limit is Atesta's, not a standard's. What it would ask to see comes from the official guide and today exists only for the ENS."
+    },
+    "answer": {
+      "title": "You answer, and what is missing becomes a task",
+      "body": "“I can show it” or “I am missing it”. Atesta notes what you say and does not take it as checked. What is missing goes into the plan with a person and a date."
+    },
+    "never": {
+      "title": "What it does not do",
+      "n1": "It does not predict your audit's result or give a grade",
+      "n2": "It uses no AI",
+      "n3": "It does not read whether a document proves what it says: a person judges that",
+      "n4": "It calls nothing a nonconformity: that is the auditor's",
+      "n5": "It does not show rehearsals to the external auditor"
+    }
+  },
+  "auditores": {
+    "title": "Audit with the official text <hl>beside the evidence</hl>",
+    "sub": "Your client invites you, you read what they recorded and you ask on the measure itself. No folders by email.",
+    "how": {
+      "title": "How you get in",
+      "p1": {
+        "title": "Your client invites you",
+        "body": "With the external auditor role and an end date, one year at most. When that day ends, so does your access."
+      },
+      "p2": {
+        "title": "You read and ask",
+        "body": "Each question stays on its measure, with the organization's answer and the dates. You close it."
+      },
+      "p3": {
+        "title": "You take the dossier",
+        "body": "You print it or save it as a PDF, and download the statement of applicability."
+      }
+    },
+    "access": {
+      "title": "What you can and cannot do",
+      "can": "You can",
+      "c1": "See each requirement with its state, its justification and its evidence",
+      "c2": "Read the organization's records",
+      "c3": "Ask about a measure and accept the answer",
+      "cannot": "You cannot",
+      "x1": "Change an assessment or a record",
+      "x2": "See the members, the invitations or the activity",
+      "x3": "Get in after the end date"
+    },
+    "judge": {
+      "title": "The judgement is yours",
+      "body": "Atesta gives no grade, classifies no findings and approves no measure. It keeps what the organization declared, who reviewed it and with what evidence."
+    },
+    "close": "Does your client not use Atesta yet?",
+    "contact": "Write to us"
+  },
+  "contacto": {
+    "title": "Talk to <hl>Atesta</hl>",
+    "sub": "Choose the reason and write to the address beside it. A person reads it.",
+    "reasons": "Reasons to write",
+    "demo": {
+      "title": "I want to see Atesta",
+      "body": "Tell us which framework you are asked for and by when. We show it to you with sample data.",
+      "subject": "I want to see Atesta"
+    },
+    "customer": {
+      "title": "I am already a customer",
+      "body": "Look at the help first. If that is not enough, write to us and say which screen you are on. Do not send passwords or documents.",
+      "link": "Go to the help",
+      "subject": "I am a customer and need help",
+      "reply": "We reply within 1 working day, Monday to Friday, Spanish time."
+    },
+    "security": {
+      "title": "I found a security flaw",
+      "body": "Tell us how to reproduce it, without other people's data.",
+      "link": "See security.txt",
+      "subject": "Security flaw"
+    },
+    "privacy": {
+      "title": "It is about my personal data",
+      "body": "If you work for a company that uses Atesta, or supply it, write to that company first: it decides what is done with your data.",
+      "link": "Read the privacy policy",
+      "subject": "My personal data"
+    },
+    "staff": {
+      "title": "What our team sees",
+      "body": "The Atesta team's console does not show your assessments, your evidence or your documents. If you need us to see something, you tell us about it."
+    }
+  },
+  "ayuda": {
+    "title": "Help with <hl>using Atesta</hl>",
+    "sub": "What people ask most, by topic. If it is not here, write to us.",
+    "contact": "Write to Atesta",
+    "topics": {
+      "empezar": {
+        "title": "Getting started",
+        "q1": {
+          "q": "Which framework do I choose?",
+          "a": "When you create the organization, Atesta asks a few short questions and proposes the frameworks that may affect you, with the reason and its source. You can skip them, and change your choice later in Frameworks."
+        },
+        "q2": {
+          "q": "What do I do first?",
+          "a": "Set the scope. In the ENS it is your system's category, and it decides which measures apply to you. If you do not know it, the questions of the CCN's guide help you estimate it."
+        },
+        "q3": {
+          "q": "Can I bring what I have in Excel?",
+          "a": "Yes, your self-assessment and your suppliers, from Excel or CSV. You see what will go in before saving it."
+        }
+      },
+      "personas": {
+        "title": "People and roles",
+        "q1": {
+          "q": "How do I invite someone?",
+          "a": "You create the invitation, copy the link and send it yourself over a channel you trust. The link is shown only once and expires in 7 days."
+        },
+        "q2": {
+          "q": "What can each role do?",
+          "a": "Owner, everything. Administrator, the same except changing roles, removing owners or administrators, exporting the data, closing the organization and its settings. Contributor, assess the measures assigned to them and add evidence. External auditor, read and ask until their end date."
+        },
+        "q3": {
+          "q": "How do I share out the work?",
+          "a": "Each measure and each task has a person responsible and a date. Everyone sees their own in My work, and the Plan shows it all."
+        }
+      },
+      "medidas": {
+        "title": "Scope and measures",
+        "q1": {
+          "q": "Who decides whether a measure is implemented?",
+          "a": "A person on your team. Atesta proposes what applies from the official tables and keeps who decided it and when."
+        },
+        "q2": {
+          "q": "What if a measure does not apply to me?",
+          "a": "You mark it “Not applicable” and write the justification, which is required. It appears in the statement of applicability."
+        },
+        "q3": {
+          "q": "Why does it say that a framework is a draft?",
+          "a": "Because a specialist has not yet reviewed how its requirements relate to the controls. Use it to work and confirm it with your adviser."
+        }
+      },
+      "evidencias": {
+        "title": "Evidence and connections",
+        "q1": {
+          "q": "What can I add as evidence?",
+          "a": "A written statement, an HTTPS link to a document or a file. Of the link, Atesta keeps the address and does not download the document."
+        },
+        "q2": {
+          "q": "Can I correct a piece of evidence?",
+          "a": "The record is kept. To correct it, you add another piece of evidence that explains the change."
+        },
+        "q3": {
+          "q": "Can Atesta change anything in my systems?",
+          "a": "No. The Microsoft 365 and Google Workspace connections are coming soon, and only with read permissions."
+        }
+      },
+      "auditor": {
+        "title": "Dossier and external auditor",
+        "q1": {
+          "q": "How do I prepare the dossier?",
+          "a": "It is made of what you have already recorded. You review it, print it or save it as a PDF, and it has room for the management's signature."
+        },
+        "q2": {
+          "q": "How do I give my auditor access?",
+          "a": "You invite them with the External auditor role and an end date, one year at most. When that day ends they lose access."
+        },
+        "q3": {
+          "q": "What does the external auditor not see?",
+          "a": "The members, the invitations, the activity or the rehearsals. Tasks that came out of a rehearsal do appear in the dossier, as corrective actions."
+        }
+      },
+      "prueba": {
+        "title": "14-day trial",
+        "q1": {
+          "q": "What does the trial include?",
+          "a": "Full access for 14 days."
+        },
+        "q2": {
+          "q": "What happens when it ends?",
+          "a": "If you do not subscribe, the organization becomes read only: nothing is deleted and you can export everything, but not add or change anything."
+        }
+      },
+      "salir": {
+        "title": "Exporting and closing",
+        "q1": {
+          "q": "How do I take my data with me?",
+          "a": "The owner downloads, in Settings, a JSON file with what the organization has recorded. Credentials are never included."
+        },
+        "q2": {
+          "q": "How do I close the organization?",
+          "a": "In Settings, by typing its exact name. For 30 days everything keeps working and you can cancel. Then its records are deleted."
+        },
+        "q3": {
+          "q": "And the files I uploaded?",
+          "a": "Ask us about them before closing and we will tell you how they are handled."
+        }
+      }
+    },
+    "close": "Not here?"
+  },
+  "meta": {
+    "home": {
+      "title": "Atesta: walk into the audit knowing what you will be asked",
+      "description": "Compliance in one place for ENS, ISO 27001, NIS2, DORA and GDPR, with a rehearsal that tells you what an auditor would object to in your records."
+    },
+    "producto": {
+      "title": "Product: from the requirement to the dossier · Atesta",
+      "description": "Self-assessment, plan, risks, suppliers, policies, continuity, incidents, rehearsal and dossier. Each module with its screen."
+    },
+    "simulacro": {
+      "title": "Audit rehearsal · Atesta",
+      "description": "How Atesta draws the sample, what it looks at in your records and what an audit rehearsal does not do."
+    },
+    "ens": {
+      "title": "ENS: the 73 measures of RD 311/2022, in order · Atesta",
+      "description": "The 73 measures of the Spanish National Security Framework with their official text, the categories and which apply to you."
+    },
+    "iso27001": {
+      "title": "ISO 27001: clauses and Annex A with their evidence · Atesta",
+      "description": "The ISO 27001 controls with our own guides, statement of applicability, internal audit and management review."
+    },
+    "nis2": {
+      "title": "NIS2: governance, risk and incident reports · Atesta",
+      "description": "Articles 20, 21 and 23 of the NIS2 Directive with their official text and what your organization records in each."
+    },
+    "dora": {
+      "title": "DORA: ICT risk and the register of information · Atesta",
+      "description": "ICT risk management, incidents and providers for financial entities, article by article, with the register of information."
+    },
+    "gdpr": {
+      "title": "GDPR: processing, requests and breaches · Atesta",
+      "description": "Records of processing, data subject requests and personal data breaches, beside the GDPR's security requirements."
+    },
+    "diagnostico": {
+      "title": "ENS self-diagnosis: which measures apply to you · Atesta",
+      "description": "Five questions from the CCN's guide and the list of ENS measures that apply to you. Free and without an account."
+    },
+    "consultoras": {
+      "title": "Atesta for consultancies and IT teams",
+      "description": "Each client in its own organization, a portfolio of what is due, and your name and logo on the dossier and the monthly report."
+    },
+    "auditores": {
+      "title": "Atesta for auditors",
+      "description": "Read-only access with an end date, questions on the measure itself and a dossier with the official text beside the evidence."
+    },
+    "seguridad": {
+      "title": "Security: what Atesta reads and where it keeps the data · Atesta",
+      "description": "Read-only permissions, data in Spain and the rules behind each of Atesta's security promises."
+    },
+    "ayuda": {
+      "title": "Help · Atesta",
+      "description": "Getting started, roles, measures, evidence, the external auditor, the 14-day trial, and how to export and close."
+    },
+    "contacto": {
+      "title": "Contact · Atesta",
+      "description": "How to write to Atesta: see the product, ask for help, report a security flaw or ask about your data."
+    },
+    "api": {
+      "title": "API reference · Atesta",
+      "description": "Routes, permissions and errors of the Atesta API."
+    },
+    "mcp": {
+      "title": "MCP guide · Atesta",
+      "description": "How to connect an agent to Atesta over MCP with read permissions."
+    },
+    "aviso": {
+      "title": "Legal notice · Atesta",
+      "description": "Who is behind Atesta and the terms of use of this site."
+    },
+    "privacidad": {
+      "title": "Privacy policy · Atesta",
+      "description": "Which personal data Atesta processes, what for and what rights you have."
+    },
+    "cookies": {
+      "title": "Cookies and storage · Atesta",
+      "description": "The cookies Atesta uses, what they are for and how long they last."
+    }
   }
 }

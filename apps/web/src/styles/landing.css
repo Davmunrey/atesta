@@ -347,8 +347,8 @@
 /* A register's row on a phone: each label beside its value, so three rows fit a screen. Unlayered,
    like the shared stacking rules it refines (components.css). */
 @container (width < 36rem) {
-  .breadth .table-region td[data-label] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 0.75rem; margin-top: 0.25rem; }
-  .breadth .table-region td[data-label]:not(:first-child)::before { grid-row: 1 / span 2; font-size: 0.875rem; line-height: 1.5; }
-  .breadth .breadth-detail { grid-column: 2; }
-  .breadth .table-region .badge { white-space: normal; }
+  :is(.breadth, .product-register) .table-region td[data-label] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 0.75rem; margin-top: 0.25rem; }
+  :is(.breadth, .product-register) .table-region td[data-label]:not(:first-child)::before { grid-row: 1 / span 2; font-size: 0.875rem; line-height: 1.5; }
+  :is(.breadth, .product-register) .breadth-detail { grid-column: 2; }
+  :is(.breadth, .product-register) .table-region .badge { white-space: normal; }
 }
