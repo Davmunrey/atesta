@@ -460,6 +460,40 @@ honesty rules stay.
 
 **Copy budget:** the landing has at most 900 words, product views excluded; `/diagnostico` has 200.
 
+Amendment A8: a home for the whole product, the ENS story on its own page and a page per framework
+(#706, #707, #708). Status: **accepted** (owner, 25/12/2026: "En la landing vendes ENS, pero quizás toque
+modificar todo al ser ahora GRC?", and "Dale dale" to the proposal). A6's look, motion and honesty rules stay.
+
+**The home (#706)**
+- [x] The story is an audit rehearsal (`audit-rehearsal.md`) in six scenes: hero, sample, question, answer, repeat,
+      frameworks. Eighty sheets carry real requirement codes of five frameworks; ten of them are the sample.
+- [x] The sample is the one that `atesta_core.rehearsal.draw` gives for the fixture's seed over the ENS measures of category MEDIA; a test checks it. The questions and answers use the console's own messages.
+- [x] It says that a rehearsal does not predict the audit's result, uses no AI and gives no grade, and that the
+      requests of an official guide exist only for the ENS.
+- [x] The last scene lights up the requirements mapped to one common control. Those mappings are drafts and the scene
+      says so. This replaces A4's table of signed mappings on the home.
+- [x] Then one row per framework with a link to its page, the registers (A7) with three more (plan, policies, privacy),
+      why Atesta, the questions and the close.
+
+**/ens (#706)**
+- [x] It opens with A6's story, whole: the same seven scenes, texts and still version, and the request keeps carrying the
+      category. The audit cycle (art. 31.1) follows it. A3's categories, questions and list stay.
+
+**A page per framework, `/marcos/<slug>` (#707)**
+- [x] ISO 27001, NIS2, DORA and the GDPR. One component: the slug, the pack and the related packs are content
+      (`content/frameworks.json`), the requirements come from the pack at build time (rules 9 and 10).
+- [x] Each page has: what Atesta does for it (only what is in `main`), the requirements under their groups, what one
+      record shares with the other frameworks, and the pack's own scope and limits.
+- [x] Each says that the framework is a draft, and that its rehearsal raises objections to the records and has no
+      requests from an official guide. The ISO page says that it holds no text of the standard.
+- [x] The header has a "Normas" menu with the five and the self-diagnosis; the footer lists the same.
+
+**/consultoras (#708)**
+- [x] Several clients and any framework, the sample portfolio (A3), and a sample report cover with the consultancy's
+      name and logo beside the Atesta name (`consultancy-brand.md`), with where they appear and who can remove them.
+
+**Copy budget:** the home 1,100 words, product views excluded; `/ens` 800; each framework page 200 of its own; `/consultoras` 300.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

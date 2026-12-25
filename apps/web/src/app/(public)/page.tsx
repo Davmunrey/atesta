@@ -1,7 +1,7 @@
 import { LandingPage } from "@/components/landing/landing-page";
-import { loadLandingCatalog } from "@/lib/catalog/landing";
+import { loadHome } from "@/lib/catalog/frameworks";
 
-/** The landing is rendered at build time: its measure and mappings come from the catalog pack. */
+/** The home is rendered at build time: its requirements come from the catalog packs. */
 export default function Landing() {
-  return <LandingPage catalog={loadLandingCatalog()} />;
+  return <LandingPage catalog={loadHome()} />;
 }

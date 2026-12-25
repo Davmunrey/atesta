@@ -49,19 +49,28 @@
     }
   },
   "landing": {
-    "headline": "The ENS is <hl>{total, plural, one {# measure} other {# measures}}</hl>. Atesta puts them in order.",
-    "sub": "For companies that sell to the Spanish public sector. See which ones apply to you, what is missing and who owns it, through to the dossier for your auditor.",
+    "headline": "Walk into the audit knowing <hl>what you will be asked</hl>.",
+    "sub": "Atesta keeps your compliance in one place, picks a sample as an auditor would and tells you what they would object to in your records.",
     "requestAccess": "Request access",
     "signIn": "Sign in",
     "soon": "Coming soon",
     "frameworks": {
-      "title": "The same evidence, for NIS2, GDPR and DORA too",
-      "body": "It is kept once, on a common control: a check several frameworks ask for. Each additional framework is a separate module."
+      "title": "A page for each framework",
+      "body": "Start with the one you are asked for today. The others open on top of what you already have, each as a separate module.",
+      "count": "{count, plural, one {# requirement} other {# requirements}}",
+      "lines": {
+        "ens_rd311_2022": "With the official text, the CCN's evidence guide and a free self-diagnosis.",
+        "iso27001_2022": "Clauses 4 to 10 and Annex A, with our own guides and your statement of applicability.",
+        "nis2": "Governance, risk management and the deadlines to report an incident.",
+        "dora": "ICT risk, incidents and providers, with the register of information.",
+        "gdpr_art32": "Security and breaches, beside your record of processing."
+      },
+      "note": "All of them are drafts, awaiting qualified review. The catalog also has the LOPDGDD and SOC 2."
     },
     "close": {
-      "title": "Bring the tender and leave with your list of measures",
-      "body": "On a call we go through your category, the measures that apply to you and how you would keep them in Atesta.",
-      "diagnosis": "Do the self-diagnosis first"
+      "title": "Bring your next audit and we will rehearse it with you",
+      "body": "On a call we go through the frameworks you are asked for and run a rehearsal with sample data.",
+      "diagnosis": "Is it the ENS? Do the self-diagnosis first"
     },
     "sample": "Sample data",
     "view": {
@@ -116,12 +125,13 @@
         "caption": "Common control: {control}",
         "framework": "Framework",
         "requirement": "Requirement in the official text",
-        "note": "Mappings reviewed by the Atesta team. Each reference links to its official source.",
+        "note": "Draft relation, awaiting qualified review. Each reference links to its source.",
         "names": {
           "ens_rd311_2022": "ENS",
           "nis2": "NIS2",
           "gdpr_art32": "GDPR",
-          "dora": "DORA"
+          "dora": "DORA",
+          "iso27001_2022": "ISO 27001"
         }
       },
       "breadth": {
@@ -183,96 +193,89 @@
             "indicator": "People who confirmed the training",
             "value": "{value, plural, one {# person} other {# people}}"
           }
+        },
+        "plan": {
+          "accounts": "Show that two accounts were removed",
+          "supplier": "Review Example Payroll",
+          "restore": "Test restoring the ERP",
+          "systems": "Systems team",
+          "buying": "Purchasing",
+          "direction": "Management",
+          "state": "State"
+        },
+        "policies": {
+          "security": "Security policy",
+          "remote": "Remote work and devices",
+          "approver": "Management",
+          "state": "State"
+        },
+        "privacy": {
+          "payroll": "Payroll",
+          "payrollWhy": "Paying the staff",
+          "cameras": "Video surveillance",
+          "camerasWhy": "Office security"
         }
+      },
+      "rehearsal": {
+        "access": "Third quarter",
+        "training": "Annual awareness",
+        "supplier": "Gestoría Ejemplo",
+        "owner": "Systems team",
+        "asked": "And would ask to see",
+        "left": "2 questions remain, and you know what to show."
       }
     },
-    "more": "See which apply to me",
+    "more": "See a rehearsal",
     "mail": {
       "subject": "Access to Atesta",
       "subjectCategory": "Access to Atesta: category {category}"
     },
-    "story": {
-      "tender": {
-        "title": "The ENS arrives with the tender",
-        "source": "Royal Decree 311/2022, article 2.3 (excerpt, in Spanish)",
-        "body": "Tender documents ask contractors to show ENS conformity. If your measures are still spread over a spreadsheet, folders and emails by then, the bid deadline runs all the same."
-      },
-      "order": {
-        "title": "{total, plural, one {The measure, in its place} other {All #, each in its place}}",
-        "body": "{org} organizational, {op} operational and {mp} protection measures. Open one and its official text is in front of you."
-      },
-      "category": {
-        "title": "They may not all apply to you",
-        "legend": "Choose your system's category",
-        "result": "measures at most",
-        "note": "Counts every dimension at the category's level. If one is lower, there will be fewer.",
-        "help": "I don't know my category"
-      },
-      "measure": {
-        "title": "What the law asks, beside what you do",
-        "body": "You note the state, the evidence and the owner next to the official text. A person on your team decides; no AI marks a measure as implemented.",
-        "source": "{code} in the BOE, Spain's official gazette"
-      },
-      "progress": {
-        "title": "What is missing and who owns it",
-        "result": "{total, plural, one {of # measure assessed} other {of # measures assessed}}",
-        "body": "Every measure has a state, an owner and a date. This company has {pending} left to assess, and knows which ones.",
-        "states": {
-          "implemented": "Implemented",
-          "partial": "Partly",
-          "missing": "Not implemented",
-          "na": "Not applicable",
-          "pending": "Not assessed"
-        }
-      },
-      "dossier": {
-        "title": "The auditor gets a single dossier",
-        "body": "Measures, justifications and evidence in one document, with room for management to sign."
-      }
-    },
-    "cycle": {
-      "title": "The audit comes back, at least every two years",
-      "body": "Policies, access reviews, training and incidents are recorded with their dates. When it is time to repeat, you do not start from zero.",
-      "source": "Royal Decree 311/2022, article 31.1"
-    },
     "questions": {
       "title": "What to know before you write to us",
+      "rehearsal": {
+        "q": "Does the rehearsal tell me if I will pass?",
+        "a": "No. It tells you what an auditor would object to in your records and what you still cannot show. It gives no grade and predicts nothing. Nor does it read whether a document proves its point: a person judges that."
+      },
       "certify": {
         "q": "Does Atesta certify me?",
-        "a": "No. Atesta prepares your measures, evidence and dossier. The decision is the auditor's."
+        "a": "No. Atesta prepares your requirements, evidence and dossier. The decision is the auditor's."
       },
-      "category": {
-        "q": "Does it work for categories MEDIA and ALTA?",
-        "a": "Yes, it holds the measures and reinforcements for all three. The plan depends on your category, and we tell you on the call."
+      "several": {
+        "q": "Can I start with one framework and add another?",
+        "a": "Yes. Each framework is a separate module. What you already recorded on a common control shows in the new one too."
       },
       "decide": {
         "q": "Do I need a consultant?",
-        "a": "Atesta gives you the text, a proposal of what applies and an order of work, so your team can run it. If you already work with one, they can join your organization."
+        "a": "Atesta gives you the official text or our own guide, a proposal of what applies and an order of work, so your team can run it. If you already work with one, they can join your organization."
       },
       "connect": {
         "q": "Does it connect to Microsoft 365 or Google Workspace?",
         "a": "Coming soon, with read-only permissions. Today you record the state and the evidence yourself."
       },
+      "excel": {
+        "q": "Can I bring what I already have in Excel?",
+        "a": "Yes. You import your self-assessment and your suppliers from Excel or CSV, and see what will go in before you save it."
+      },
       "review": {
         "q": "Who has reviewed the content?",
-        "a": "The text of the measures is the official gazette's. Most mappings between measures and controls are drafts, awaiting review by an ENS specialist."
+        "a": "Legal texts are the official ones. For ISO 27001 and SOC 2 you see guides written by Atesta, not the text, which is copyrighted. Most relations between frameworks and controls are drafts, awaiting review by a specialist."
       },
       "cost": {
         "q": "What does it cost, and what happens after the trial?",
-        "a": "The price depends on your category and we give it to you on the call. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
+        "a": "We give you the price on the call, according to what you need. The trial lasts 14 days with full access. If you do not sign up afterwards, you can still read and export what is yours, but not add or change anything."
       },
       "today": {
         "q": "Can I use it today?",
         "a": "It is not open to the public yet. Write to us and we will show it to you on a call, with sample data."
-      },
-      "excel": {
-        "q": "Can I bring what I already have in Excel?",
-        "a": "Yes. You import your self-assessment and your suppliers from Excel or CSV, and see what will go in before you save it."
       }
     },
     "breadth": {
-      "title": "Not only the ENS: risks, suppliers, audits and management",
-      "body": "Each has its own register. What you review or approve for suppliers, audits, continuity and governance is kept as evidence.",
+      "title": "The rest of the work, in the same place",
+      "body": "Each subject has its register, and what falls due in any of them shows in the same plan.",
+      "plan": {
+        "title": "Plan",
+        "line": "Who has each task and by when, with what is overdue first."
+      },
       "risks": {
         "title": "Risks",
         "line": "How much each one weighs, what you do about it and which exceeds management's limit."
@@ -280,6 +283,10 @@
       "suppliers": {
         "title": "Suppliers",
         "line": "Who you depend on, what covers it and when to review it."
+      },
+      "policies": {
+        "title": "Policies",
+        "line": "Written from a template, approved with a version, and flagged when a review is due."
       },
       "audits": {
         "title": "Internal audits",
@@ -293,24 +300,27 @@
         "title": "Governance",
         "line": "Objectives with their target, committees and decisions, with each meeting's minutes."
       },
+      "privacy": {
+        "title": "Privacy",
+        "line": "Which personal data you process, who does it for you and what is still missing."
+      },
       "report": {
         "title": "Monthly report",
         "line": "For management: where you stand, what got worse and what needs a decision."
       },
-      "also": "Also policies, training, access, privacy, dated tasks and audit rehearsals.",
-      "frameworks": "The catalog has seven frameworks, all of them drafts: ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001 and SOC 2."
+      "also": "Also training, access reviews, incidents and the dossier for the auditor."
     },
     "why": {
       "title": "Why Atesta, depending on who you are",
       "company": {
-        "who": "You run your company's ENS",
-        "claim": "You work on the official text, not a summary",
-        "body": "Each measure says what the law asks for, which evidence is expected and its page in the CCN guide. Atesta points to the next one."
+        "who": "You run your company's compliance",
+        "claim": "You know what is next without opening five spreadsheets",
+        "body": "Each requirement has a state, an owner and its evidence. Atesta points to the next one, and the rehearsal tells you which do not hold up."
       },
       "consultancy": {
         "who": "You run it for your clients",
-        "claim": "One sign-in for all, and each client kept apart",
-        "body": "The portfolio shows which client has overdue tasks. Each one gets its own dossier, under its own name.",
+        "claim": "All in one portfolio, each kept apart and under your brand",
+        "body": "You see which client has overdue tasks. Their dossier and monthly report carry your name and logo.",
         "link": "Atesta for consultancies"
       },
       "auditor": {
@@ -318,7 +328,34 @@
         "claim": "You come in to read, with no folders by email",
         "body": "Your access changes nobody's assessment and has an end date. You see the official text beside the organization's decision, date and evidence."
       }
-    }
+    },
+    "rehearsal": {
+      "sample": {
+        "title": "The auditor picks the sample. You do not.",
+        "body": "They can ask for any measure, not only the ones you prepared. If one does not hold up, you find out in front of them.",
+        "draw": "In the rehearsal you say how many. A draw decides which, spreading the sample across the framework's groups.",
+        "source": "The tests of an ENS audit may rest on samples that the audit team justifies: CCN-STIC 802, section 3.3."
+      },
+      "question": {
+        "title": "It asks what nobody had checked",
+        "body": "Atesta compares what you declare with what is on record and follows the thread: accounts to remove, suppliers nobody reviewed, plans nobody tested. Fixed rules, no AI and no grade.",
+        "guide": "What they would ask to see comes from the CCN's official guide. That part exists only for the ENS today; for the other frameworks you get the objections to your records."
+      },
+      "answer": {
+        "title": "What you are missing gets a name and a date",
+        "body": "You answer whether you can show it. If you cannot, it goes into the plan as a task, with who has it and by when."
+      },
+      "repeat": {
+        "title": "Repeat the sample and see what you solved",
+        "body": "The same measures, on today's records. It helps you prepare: it does not predict the audit's result."
+      },
+      "frameworks": {
+        "title": "Record it once and it counts in five frameworks",
+        "body": "Reviewing who has access to what appears in the ENS, ISO 27001, NIS2, DORA and the GDPR, each in its own words. In Atesta it is one record.",
+        "note": "The relations between frameworks are a draft, awaiting qualified review."
+      }
+    },
+    "frameworksLine": "ENS, ISO 27001, NIS2, DORA and GDPR."
   },
   "locale": {
     "label": "Language",
@@ -3323,18 +3360,17 @@
       "menu": "Menu",
       "product": "Product",
       "docs": "Docs",
-      "ens": "ENS",
       "security": "Security",
       "consultancies": "Consultancies",
       "groups": {
-        "prepare": "Prepare for the ENS",
+        "prepare": "Prepare",
         "respond": "Respond and prove",
         "integrate": "Integrate"
       },
       "items": {
         "assess": {
           "title": "Self-assessment",
-          "desc": "73 measures with their official text"
+          "desc": "Each requirement, with its state and evidence"
         },
         "routines": {
           "title": "Recurring records",
@@ -3365,8 +3401,24 @@
           "desc": "Connect an agent with read access"
         }
       },
-      "feature": "One piece of evidence serves several frameworks: ENS, NIS2, GDPR.",
-      "diagnosis": "Self-diagnosis"
+      "feature": "The rehearsal asks the questions before the auditor does.",
+      "diagnosis": "Self-diagnosis",
+      "frameworks": "Frameworks",
+      "names": {
+        "ens": "ENS",
+        "iso27001": "ISO 27001",
+        "nis2": "NIS2",
+        "dora": "DORA",
+        "gdpr": "GDPR"
+      },
+      "descriptions": {
+        "ens": "Spain's public sector and its suppliers",
+        "iso27001": "Information security",
+        "nis2": "Essential and important entities",
+        "dora": "Financial entities",
+        "gdpr": "Personal data"
+      },
+      "diagnosisLine": "The ENS measures that apply to you"
     },
     "footer": {
       "tagline": "Audit readiness. It does not certify compliance.",
@@ -3434,8 +3486,8 @@
     "close": "Write to us and we will show you on a call."
   },
   "ens": {
-    "title": "The <hl>ENS</hl>: categories and measures, with the BOE text",
-    "sub": "Spain's National Security Framework (Royal Decree 311/2022) applies to the public sector and to companies that provide it with services or solutions under contract. Here are its categories and its measures, as the BOE publishes them.",
+    "title": "The ENS is <hl>{total, plural, one {# measure} other {# measures}}</hl>. Atesta puts them in order.",
+    "sub": "For companies that sell to the Spanish public sector. See which ones apply to you, what is missing and who owns it, through to the dossier for your auditor.",
     "source": "Official text in the BOE",
     "categories": {
       "title": "Three categories",
@@ -3459,7 +3511,147 @@
       "dimensions": "Dimensions"
     },
     "close": "Prepare the ENS with Atesta.",
-    "product": "See the product"
+    "product": "See the product",
+    "more": "See which apply to me",
+    "story": {
+      "tender": {
+        "title": "The ENS arrives with the tender",
+        "source": "Royal Decree 311/2022, article 2.3 (excerpt, in Spanish)",
+        "body": "Tender documents ask contractors to show ENS conformity. If your measures are still spread over a spreadsheet, folders and emails by then, the bid deadline runs all the same."
+      },
+      "order": {
+        "title": "{total, plural, one {The measure, in its place} other {All #, each in its place}}",
+        "body": "{org} organizational, {op} operational and {mp} protection measures. Open one and its official text is in front of you."
+      },
+      "category": {
+        "title": "They may not all apply to you",
+        "legend": "Choose your system's category",
+        "result": "measures at most",
+        "note": "Counts every dimension at the category's level. If one is lower, there will be fewer.",
+        "help": "I don't know my category"
+      },
+      "measure": {
+        "title": "What the law asks, beside what you do",
+        "body": "You note the state, the evidence and the owner next to the official text. A person on your team decides; no AI marks a measure as implemented.",
+        "source": "{code} in the BOE, Spain's official gazette"
+      },
+      "progress": {
+        "title": "What is missing and who owns it",
+        "result": "{total, plural, one {of # measure assessed} other {of # measures assessed}}",
+        "body": "Every measure has a state, an owner and a date. This company has {pending} left to assess, and knows which ones.",
+        "states": {
+          "implemented": "Implemented",
+          "partial": "Partly",
+          "missing": "Not implemented",
+          "na": "Not applicable",
+          "pending": "Not assessed"
+        }
+      },
+      "dossier": {
+        "title": "The auditor gets a single dossier",
+        "body": "Measures, justifications and evidence in one document, with room for management to sign."
+      }
+    },
+    "cycle": {
+      "title": "The audit comes back, at least every two years",
+      "body": "Policies, access reviews, training and incidents are recorded with their dates. When it is time to repeat, you do not start from zero.",
+      "source": "Royal Decree 311/2022, article 31.1"
+    }
+  },
+  "frameworkPages": {
+    "draft": "Draft framework: its relations with controls await qualified review.",
+    "how": "What you do in Atesta",
+    "list": {
+      "title": "{count, plural, one {# requirement} other {All # requirements}}",
+      "official": "The text is the official one. Here you see the index; inside, each full text sits beside your assessment.",
+      "own": "Titles and guides are written by Atesta. The standard's text is copyrighted, and you read it in your own copy.",
+      "count": "{count, plural, one {# requirement} other {# requirements}}",
+      "related": "Also in the catalog:"
+    },
+    "rehearsal": {
+      "title": "Rehearse it before the audit",
+      "body": "Atesta picks a sample of these requirements and tells you what it would object to in your records. What you are missing goes into the plan as a task.",
+      "limit": "Requests taken from an official guide exist only for the ENS today. Here you get the objections to your records. It does not predict the result.",
+      "link": "See what a rehearsal is like"
+    },
+    "shared": {
+      "title": "What you record counts in others too",
+      "body": "One control answers requirements of several frameworks. This is an example."
+    },
+    "fit": {
+      "title": "Who it applies to and what it leaves out",
+      "scope": "Who it applies to",
+      "limits": "What it leaves out"
+    },
+    "close": "Prepare {name} with Atesta.",
+    "source": "Official source",
+    "subject": "Access to Atesta: {name}",
+    "pages": {
+      "iso27001": {
+        "title": "ISO 27001 with <hl>the evidence beside</hl> each control",
+        "sub": "The management system's clauses and the 93 controls of Annex A, each with its state, its owner and what proves it.",
+        "p1": {
+          "title": "Statement of applicability",
+          "body": "You decide which controls apply and why. The statement exports with what you recorded."
+        },
+        "p2": {
+          "title": "Internal audit and management review",
+          "body": "Findings, corrective actions, objectives and minutes, with a date and an owner."
+        },
+        "p3": {
+          "title": "If you are asked for the ENS next",
+          "body": "You see which ENS measures resemble what you already have, according to the CCN-STIC 825 guide."
+        }
+      },
+      "nis2": {
+        "title": "NIS2: who decides, what is done and <hl>when to report</hl>",
+        "sub": "Articles 20, 21 and 23 of the Directive, with the official text and what your organization records for each.",
+        "p1": {
+          "title": "Reporting deadlines running",
+          "body": "Marking an incident as significant starts the deadlines: a warning in 24 hours, a notification in 72 and a final report in one month."
+        },
+        "p2": {
+          "title": "The supply chain",
+          "body": "You send the supplier a questionnaire by link, with no account to create, and keep their answers and certificates."
+        },
+        "p3": {
+          "title": "National law, in view",
+          "body": "Atesta shows which transposition measures EUR-Lex lists, and the date it was checked."
+        }
+      },
+      "dora": {
+        "title": "DORA: from ICT risk to the <hl>register of information</hl>",
+        "sub": "For financial entities: ICT risk management, incidents, testing and providers, article by article.",
+        "p1": {
+          "title": "Register of information",
+          "body": "You fill in the official templates with the providers and contracts you already have, and download the file. Submitting it is up to you."
+        },
+        "p2": {
+          "title": "Major incidents",
+          "body": "The classification criteria, the deadlines and the report to the authority in its official Excel template."
+        },
+        "p3": {
+          "title": "ICT providers",
+          "body": "Contracts, certificates and reviews, with a notice of what expires."
+        }
+      },
+      "gdpr": {
+        "title": "GDPR: processing, requests and breaches <hl>in one register</hl>",
+        "sub": "The security of processing in Articles 32 to 34, beside the registers kept by whoever looks after personal data.",
+        "p1": {
+          "title": "Record of processing",
+          "body": "Each activity with its basis, periods and processors. Print or download it if the authority asks."
+        },
+        "p2": {
+          "title": "Data subject requests",
+          "body": "Each with its one-month deadline in view. Atesta does not store who the person is."
+        },
+        "p3": {
+          "title": "Breaches",
+          "body": "The 72-hour deadline and the documentation of each one, in the same incident."
+        }
+      }
+    }
   },
   "diagnostico": {
     "title": "Which <hl>ENS</hl> measures apply to you?",
@@ -3697,8 +3889,8 @@
     }
   },
   "consultoras": {
-    "title": "The ENS for several clients, <hl>from one account</hl>",
-    "sub": "For consultancies and IT teams preparing the ENS for several companies: you sign in with one user, each client is a separate organization, and the portfolio shows which client has overdue work.",
+    "title": "Your clients' compliance, <hl>under your name</hl>",
+    "sub": "For consultancies and IT teams: one sign-in, each client in its own organization, and a portfolio that shows who has overdue work. With the ENS, ISO 27001, NIS2, DORA or the GDPR, whichever each one needs.",
     "example": "See a sample portfolio",
     "how": "How work with several clients runs",
     "p1": {
@@ -3710,11 +3902,22 @@
       "body": "You invite the client's people as owners, admins or members, and the external auditor with an end date."
     },
     "p3": {
-      "title": "One dossier per client",
-      "body": "Each organization produces its own dossier, with its name, ready for its management."
+      "title": "A rehearsal before each audit",
+      "body": "You rehearse a sample of measures with the client and leave with the tasks that are missing."
     },
     "view": "Portfolio: your organizations at a glance",
-    "close": "Prepare your clients with Atesta."
+    "close": "Prepare your clients with Atesta.",
+    "brand": {
+      "title": "Your brand on what the client receives",
+      "body": "You set your name, contact and logo once and choose which clients show them.",
+      "p1": "Cover of the dossier and the monthly report",
+      "p2": "Top bar of the console",
+      "p3": "Foot of the emails",
+      "note": "They appear beside the Atesta name, not instead of it. The client sees it in their settings and can remove it. It gives you no access.",
+      "view": "A client's monthly report with its consultancy's brand",
+      "consultancy": "Example Consultancy",
+      "contact": "compliance@consultancy.example"
+    }
   },
   "deadline": {
     "left": "{unit, select, days {{value, plural, one {# day left} other {# days left}}} other {{value} h left}}",

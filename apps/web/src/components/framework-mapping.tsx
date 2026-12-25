@@ -1,12 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import type { FrameworkMapping } from "@/lib/catalog/landing";
+import type { FrameworkMapping } from "@/lib/catalog/frameworks";
 
 /**
- * One common control and the requirement it answers in each framework (DESIGN.md "Mapping table";
- * landing-legal A4), from signed mappings only. A console data table (`table-region`): it stacks
- * by its own width on a phone. Official references and titles stay in the source's language.
+ * One common control and the requirements it answers in each framework (DESIGN.md "Mapping table";
+ * landing-legal A8), as a draft until a qualified person signs the mappings. A console data table
+ * (`table-region`): it stacks by its own width on a phone. Titles stay in the source's language.
  */
 export function FrameworkMappingTable({ mapping }: { mapping: FrameworkMapping }) {
   const t = useTranslations("landing.view.map");
@@ -16,16 +16,13 @@ export function FrameworkMappingTable({ mapping }: { mapping: FrameworkMapping }
     <table>
       <caption>{t("caption", { control })}</caption>
       <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("requirement")}</th></tr></thead>
-      <tbody>{mapping.rows.map((row) => {
-        const title = english && row.title_en ? row.title_en : row.title_es;
-        return <tr key={row.framework}>
-          <th scope="row">{t(`names.${row.framework}` as "names.ens_rd311_2022")}</th>
-          <td data-label={t("requirement")}>
-            <a href={row.source} className="text-link underline" lang="es">{row.reference}</a>
-            <span className="block" lang={title === row.title_es ? "es" : "en"}>{title}</span>
-          </td>
-        </tr>;
-      })}</tbody>
+      <tbody>{mapping.rows.map((row) => <tr key={row.framework}>
+        <th scope="row">{t(`names.${row.framework as "nis2"}`)}</th>
+        <td data-label={t("requirement")}><ul className="mapping-items">{row.items.map((r) => {
+          const title = english && r.title_en ? r.title_en : r.title_es;
+          return <li key={r.id}>{r.source ? <a href={r.source} className="lv-code">{r.label}</a> : <span className="lv-code">{r.label}</span>} <span lang={title === r.title_es ? "es" : "en"}>{title}</span></li>;
+        })}</ul></td>
+      </tr>)}</tbody>
     </table>
     <p className="text-sm text-muted">{t("note")}</p>
   </div>;

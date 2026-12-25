@@ -38,12 +38,31 @@ function PortfolioView() {
   </ViewFrame>;
 }
 
-/** /consultoras (landing-legal amendment A3, issue 381): many clients, one sign-in. No partner or
+/** The cover of a client's monthly report with "Preparado con" (consultancy-brand spec, A8), as the
+ *  product prints it: the consultancy's name and logo beside the Atesta mark. */
+function BrandedReport() {
+  const report = useTranslations("report");
+  const brand = useTranslations("consultancyBrand");
+  const t = useTranslations("consultoras.brand");
+  const format = useFormatter();
+  const month = format.dateTime(new Date("2026-11-01T00:00:00Z"), { month: "long", year: "numeric", timeZone: "UTC" });
+  return <ViewFrame label={t("view")} paper>
+    <div className="lv-body">
+      <p className="lm-label">{report("kicker")}</p>
+      <p className="lm-dossier-title">{fixture.organization}</p>
+      <p className="lv-legend">{month}</p>
+      <div className="brand-cover"><span className="brand-plate"><svg viewBox="0 0 40 40" className="brand-sample" aria-hidden="true"><path d="M20 4 36 20 20 36 4 20zM20 4v32M4 20h32" /></svg></span>
+        <p><span className="text-sm text-muted">{brand("preparedWith")}</span> <strong>{t("consultancy")}</strong><span className="block text-sm text-muted">{t("contact")}</span></p></div>
+    </div>
+  </ViewFrame>;
+}
+
+/** /consultoras (landing-legal amendment A3, issue 381; A8, issue 708): many clients, one sign-in. No partner or
  *  customer claims; the portfolio is sample data. */
 export default function Consultoras() {
   const t = useTranslations("consultoras");
   const landing = useTranslations("landing");
-  const mail = `mailto:${legalEntity.email}`;
+  const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(landing("mail.subject"))}`;
   return (
     <main id="content" tabIndex={-1} className="landing consultancies-page">
       <section className="page-hero page-hero-wide" aria-labelledby="consultoras-title">
@@ -53,6 +72,16 @@ export default function Consultoras() {
           <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href="#cartera" className="landing-signin">{t("example")}</a></div>
         </div>
         <div id="cartera" className="product-view"><PortfolioView /></div>
+      </section>
+
+      <section id="marca" className="page-band framework-split" aria-labelledby="consultoras-brand">
+        <div className="page-band-copy">
+          <h2 id="consultoras-brand" className="landing-h2">{t("brand.title")}</h2>
+          <p className="product-body">{t("brand.body")}</p>
+          <ul className="product-points">{POINTS.map((k) => <li key={k}>{t(`brand.${k}`)}</li>)}</ul>
+          <p className="lv-legend">{t("brand.note")}</p>
+        </div>
+        <div className="product-view"><BrandedReport /></div>
       </section>
 
       <section className="page-band" aria-labelledby="consultoras-how">

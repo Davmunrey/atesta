@@ -7,7 +7,7 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
+const PAGES = ["/", "/producto", "/ens", "/marcos/iso-27001", "/marcos/nis2", "/marcos/dora", "/marcos/rgpd", "/seguridad", "/consultoras", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
 // One test per width and theme, side by side: together they are the longest check of the suite.
 test.describe.configure({ mode: "parallel" });
@@ -92,7 +92,7 @@ test("the header steps aside on scroll down and returns on scroll up, never unde
 test("the self-diagnosis goes from five answers to a list, on a phone and a laptop (A7, #686)", async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    await page.goto("/ens");
     await page.getByRole("link", { name: "Ver cuáles me tocan" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Qué medidas del ENS te tocan?");
     const questions = page.getByRole("radiogroup");
@@ -124,6 +124,17 @@ test("each register of the landing is polished on a phone and a laptop (A7, #685
       await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
       await expectPolished(page, `${await tab.textContent()} ${width}`);
     }
+  }
+});
+
+test("a visitor reaches each framework's page from the menu, by keyboard (A8, #707)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const [name, heading] of [["ENS", /73 medidas/], ["ISO 27001", /ISO.27001/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["RGPD", /RGPD/]] as const) {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Normas" }).focus();
+    await page.keyboard.press("Enter");
+    await page.locator(".public-site-header").getByRole("link", { name: new RegExp(`^${name.replace(" ", ".")}`) }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   }
 });
 

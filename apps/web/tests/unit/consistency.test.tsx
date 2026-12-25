@@ -100,7 +100,7 @@ it("names report months in the interface language", async () => {
   expect((screen.getByRole("combobox", { name: "Month" }) as HTMLSelectElement).selectedOptions[0]!.textContent).toBe("November 2026");
 });
 
-const PUBLIC = new Set(["landing", "public", "producto", "ens", "seguridad", "consultoras", "diagnostico", "cookies", "footer", "legal", "home", "notFound", "brand", "locale"]);
+const PUBLIC = new Set(["landing", "public", "producto", "ens", "frameworkPages", "seguridad", "consultoras", "diagnostico", "cookies", "footer", "legal", "home", "notFound", "brand", "locale"]);
 function leaves(tree: object, prefix = ""): [string, string][] {
   return Object.entries(tree).flatMap(([k, v]) => typeof v === "object" && v !== null ? leaves(v, prefix ? `${prefix}.${k}` : k) : [[prefix ? `${prefix}.${k}` : k, String(v)]]);
 }

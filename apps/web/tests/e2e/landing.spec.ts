@@ -1,6 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectPolished, settled } from "@atesta/ui/e2e-polish";
 
+/** The home's sheets: ENS measures and requirements of the other four frameworks (A8). */
+const HOME_SHEETS = 80;
+
 /**
  * Landing, part 1 (landing-legal spec, #308): no third party and no cookie before the visitor acts,
  * motion that rests on its final state, stops under reduced motion and never loops, and a stable
@@ -10,7 +13,7 @@ test("the landing calls no third party and sets no cookie before the visitor act
   const hosts = new Set<string>();
   page.on("request", (request) => hosts.add(new URL(request.url()).host));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("El ENS son 73 medidas. Atesta las pone en orden.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Llega a la auditoría sabiendo qué te van a preguntar.");
   await page.waitForLoadState("networkidle");
   expect([...hosts]).toEqual(["localhost:3000"]);
   expect(await context.cookies()).toEqual([]);
@@ -72,7 +75,7 @@ test("a check that waits for the page to settle finds the story's tiles at rest"
   // The tiles drop in for 1.1 s, moved by a script: document.getAnimations() does not list them.
   const tiles = () => page.locator(".story-stage .story-tile").evaluateAll((els) => els.map((el) => (el as HTMLElement).style.cssText));
   await page.goto("/", { waitUntil: "commit" }); // before the story has even started
-  await expect(page.locator(".story-stage .story-tile")).toHaveCount(73);
+  await expect(page.locator(".story-stage .story-tile")).toHaveCount(HOME_SHEETS);
   await settled(page);
   const first = await tiles();
   expect(first.filter((style) => !/opacity: 1(;|$)/.test(style)), "tiles still fading in").toEqual([]);
@@ -92,10 +95,51 @@ async function readScene(page: Page, scene: string, extra = 0) {
   })).toBe(true);
 }
 
-test("the tiles follow the story at each scene, on a phone and on a desktop", async ({ page }) => {
-  for (const [width, height] of [[390, 664], [1280, 800]] as const) {
+test("the sample is drawn, questioned and answered at each scene, on a phone and on a desktop (A8, #706)", async ({ page }) => {
+  for (const [width, height] of [[375, 664], [390, 664], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    const stage = page.locator(".story-stage");
+    await expect(stage.locator(".story-tile")).toHaveCount(HOME_SHEETS);
+    const tile = (selector: string) => stage.locator(`.story-tile${selector}`);
+    /** A scene's card is whole: on screen, not cut, and clear of the copy and of the sample's sheets. */
+    const whole = async (scene: string, selector: string) => {
+      const card = stage.locator(selector);
+      await expect(card, `${width}px ${scene}`).toBeVisible();
+      const box = (await card.boundingBox())!;
+      const copy = (await page.locator(`${sceneTop(scene)} .story-copy-inner`).boundingBox())!;
+      expect(await card.evaluate((el) => el.scrollHeight - el.clientHeight), `${width}px ${scene} cut`).toBeLessThanOrEqual(1);
+      expect(box.y >= 0 && box.y + box.height <= height, `${width}px ${scene} on screen`).toBe(true);
+      expect(box.x >= copy.x + copy.width || box.y + box.height <= copy.y, `${width}px ${scene} over the copy`).toBe(true);
+    };
+
+    await readScene(page, "sample");
+    await expect(tile('[data-tone="focus"]')).toHaveCount(10);
+    await readScene(page, "question");
+    await whole("question", ".rehearsal-asks");
+    await readScene(page, "answer");
+    await whole("answer", ".rehearsal-answers");
+    await expect(tile('[data-status="missing"]')).toHaveCount(3);
+    await readScene(page, "repeat");
+    await whole("repeat", ".rehearsal-again");
+    await expect(tile('[data-status="missing"]')).toHaveCount(0);
+    // The last scene lays every sheet out by framework, on screen and clear of the copy.
+    await readScene(page, "frameworks");
+    const copy = (await page.locator(`${sceneTop("frameworks")} .story-copy-inner`).boundingBox())!;
+    const boxes = await tile("").evaluateAll((els) => els.map((el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] as const; }));
+    for (const [left, top, right, bottom] of boxes) {
+      expect(left >= 0 && right <= width && top >= 0 && bottom <= height, `${width}px sheet on screen`).toBe(true);
+      expect(right <= copy.x || left >= copy.x + copy.width || bottom <= copy.y || top >= copy.y + copy.height, `${width}px sheet over the copy`).toBe(true);
+    }
+    await page.locator("#normas").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+    expect(await stage.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the 73 measures follow their story on /ens, on a phone and on a desktop (#706)", async ({ page }) => {
+  for (const [width, height] of [[390, 664], [1280, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/ens");
     const stage = page.locator(".story-stage");
     await expect(stage.locator(".story-tile")).toHaveCount(73);
     const tile = (selector: string) => stage.locator(`.story-tile${selector}`);
@@ -149,29 +193,33 @@ test("the landing shows no proof strip (amendment A5)", async ({ page }) => {
   await expect(page.locator(".proof-strip")).toHaveCount(0);
 });
 
-test("reduced motion, a very short screen and no scripting get the whole story, still", async ({ page, browser }) => {
-  const still = async (target: Page, where: string) => {
+test("reduced motion, a very short screen and no scripting get both stories whole, still", async ({ page, browser }) => {
+  const STORIES = { "/": ["sample", "question", "answer", "repeat", "frameworks"], "/ens": ["order", "category", "measure", "progress", "dossier"] };
+  const still = async (target: Page, path: keyof typeof STORIES, where: string) => {
     await expect(target.locator(".story-stage"), where).toBeHidden();
-    for (const scene of ["order", "category", "measure", "progress", "dossier"]) await expect(target.locator(`${sceneTop(scene)} .story-static`), `${where} ${scene}`).toBeVisible();
+    for (const scene of STORIES[path]) await expect(target.locator(`${sceneTop(scene)} .story-static`).first(), `${where} ${scene}`).toBeVisible();
     expect(await target.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), where).toBe(0);
+    const cut = await target.locator(".story-static .story-tile").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
+    expect(cut, `${where} codes cut`).toEqual([]);
   };
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [375, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    await still(page, `reduced ${width}`);
-    await expect(page.locator("[data-count]")).toHaveText("58");
-    await expectPolished(page, `reduced motion ${width}`);
-  }
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.setViewportSize({ width: 812, height: 375 });
-  await page.goto("/");
-  await still(page, "landscape phone");
   const context = await browser.newContext({ javaScriptEnabled: false, locale: "es-ES" });
   const plain = await context.newPage();
-  await plain.goto("/");
-  await expect(plain.locator(".story-stage")).toBeHidden();
-  await expect(plain.locator(`${sceneTop("order")} .story-static`)).toBeVisible();
+  for (const path of ["/", "/ens"] as const) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await still(page, path, `${path} reduced ${width}`);
+      if (path === "/ens") await expect(page.locator("[data-count]")).toHaveText("58");
+      await expectPolished(page, `${path} reduced motion ${width}`);
+    }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 812, height: 375 });
+    await page.goto(path);
+    await still(page, path, `${path} landscape phone`);
+    await plain.goto(path);
+    await still(plain, path, `${path} without scripting`);
+  }
   await context.close();
 });
 

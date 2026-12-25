@@ -134,6 +134,25 @@
   .ens-table td + td { margin-top: 0; }
 }
 
+/* /marcos/<slug> (A8, issue 707), and the steps that /consultoras shares with it. */
+@layer components {
+  .landing-steps { display: grid; gap: 1.5rem 3rem; }
+  .landing-steps li { display: grid; align-content: start; gap: 0.625rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
+  .landing-step-title { max-width: 24ch; font-family: var(--font-display); font-size: 1.375rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+  .landing-step-body { max-width: 48ch; color: var(--color-muted); }
+  .framework-page .landing-title { max-width: 18ch; font-size: clamp(2.125rem, 1.3rem + 2.9vw, 3.75rem); }
+  .framework-items { padding-bottom: 1rem; }
+  .framework-items li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: baseline; gap: 0 1rem; padding-block: 0.375rem; }
+  .framework-items a, .mapping-items a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.2em; }
+  .framework-related { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--color-border-subtle); font-size: 0.9375rem; }
+  .framework-related > p { font-weight: 500; }
+  .framework-related ul { display: grid; gap: 0.5rem; }
+  .mapping-items { display: grid; gap: 0.25rem; }
+  .brand-sample { display: block; width: 2rem; height: 2rem; fill: none; stroke: var(--color-ink); stroke-width: 3; }
+  @media (min-width: 48rem) { .landing-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .framework-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+}
+
 /* /seguridad and /consultoras (A3, issue 381). */
 @layer components {
   .page-status { max-width: 54ch; margin-top: 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.9375rem; }

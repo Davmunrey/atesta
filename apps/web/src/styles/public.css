@@ -20,6 +20,8 @@
   @keyframes mega-open { from { opacity: 0; transform: translateY(-0.5rem); } }
   .mega-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem 2rem; }
   .mega-group { margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--color-muted); }
+  .mega-group-frameworks { margin-top: 1.5rem; }
+  .mega-groups-rest { margin-top: 1rem; }
   .mega-link { display: grid; gap: 0.1rem; min-height: 2.75rem; padding-block: 0.4rem; font-weight: 500; }
   .mega-link small { font-size: 0.875rem; font-weight: 400; color: var(--color-muted); }
   .mega-link:hover span { text-decoration: underline; text-underline-offset: 0.2em; }

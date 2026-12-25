@@ -5,31 +5,27 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { load } from "js-yaml";
 import { afterEach, expect, it, vi } from "vitest";
 import { LandingPage } from "@/components/landing/landing-page";
-import { layoutStage, SCENES, staggered } from "@/components/landing/story-layout";
-import { sampleStatus } from "@/components/landing/story-parts";
+import { layoutRehearsal, REHEARSAL_SCENES } from "@/components/landing/rehearsal-layout";
 import { IncidentView } from "@/components/landing/moment-views";
 import { PublicHeader } from "@/components/public-header";
 import { legalEntity } from "@/content/legal-entity";
-import article from "@/content/ens-article-2.json";
 import fixture from "@/content/landing-fixture.json";
-import { loadLandingCatalog } from "@/lib/catalog/landing";
+import { loadHome } from "@/lib/catalog/frameworks";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import { legalIssues } from "../../scripts/check-legal";
 import { renderWithProviders } from "./render";
 
-// Landing (landing-legal spec, L6; amendment A6, issue 588: the 73 measures tell it).
+// The home (landing-legal spec, L6; amendment A8, issue 706: an audit rehearsal tells it).
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 afterEach(cleanup);
 
 const WEB = join(import.meta.dirname, "../..");
 const CATALOG = join(WEB, "../../catalog");
-const catalog = loadLandingCatalog(CATALOG);
+const catalog = loadHome(CATALOG);
 const landing = (locale: "es" | "en" = "es") => renderWithProviders(<LandingPage catalog={catalog} />, locale);
-const mappingTable = () => within(document.querySelector<HTMLElement>('[aria-labelledby="frameworks-title"]')!).getByRole("table");
 const yaml = <T,>(path: string) => load(readFileSync(join(CATALOG, path), "utf8")) as T;
 type Requirement = { id: string; title_es: string; source: string; attributes: Record<string, unknown> };
-const requirement = (pack: string, id: string) => yaml<{ requirements: Requirement[] }>(`frameworks/${pack}/requirements.yaml`).requirements.find((r) => r.id === id)!;
 
 function words(value: unknown): number {
   if (typeof value === "string") return value.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
@@ -37,119 +33,100 @@ function words(value: unknown): number {
   return 0;
 }
 
-// Amendment A7: the other registers and the three readers need more words than A6's 630.
-it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 900 words, product views excluded", (_, messages) => {
-  expect(words(messages.landing)).toBeLessThanOrEqual(900);
+// Amendment A8: the rehearsal, a row for each framework and three more registers.
+it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 1100 words, product views excluded", (_, messages) => {
+  expect(words(messages.landing)).toBeLessThanOrEqual(1100);
   expect(words(messages.landing)).toBeGreaterThan(300);
 });
 
-it("tells the story of the 73 measures, then answers and asks", () => {
+it("tells an audit rehearsal, then the frameworks, the registers, the readers and the doubts", () => {
   landing();
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-    "El ENS llega con el pliego", "Las 73, cada una en su sitio", "Quizá no te toquen todas",
-    "Lo que pide la ley, junto a lo que haces tú", "Qué falta y quién lo lleva", "El auditor recibe un solo dossier",
-    "La auditoría vuelve, al menos cada dos años", "No solo el ENS: riesgos, proveedores, auditorías y dirección", "La misma evidencia, también para NIS2, RGPD y DORA",
-    "Por qué Atesta, según quién seas", "Lo que conviene saber antes de escribirnos", "Trae el pliego y sales con tu lista de medidas",
+    "El auditor elige la muestra. Tú no.", "Te pregunta lo que nadie había mirado", "Lo que te falta sale con nombre y fecha",
+    "Repites la muestra y ves qué has resuelto", "Lo registras una vez y cuenta en cinco normas", "Una página para cada norma",
+    "El resto del trabajo, en el mismo sitio", "Por qué Atesta, según quién seas", "Lo que conviene saber antes de escribirnos", "Trae tu próxima auditoría y la ensayamos contigo",
   ]);
-  expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...SCENES]);
+  expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...REHEARSAL_SCENES]);
 });
 
-it("leads with the ENS and asks for access by email", () => {
+it("leads with the audit, names the five frameworks and asks for access by email", () => {
   landing();
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("El ENS son 73 medidas. Atesta las pone en orden.");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Llega a la auditoría sabiendo qué te van a preguntar.");
+  expect(screen.getByText("ENS, ISO 27001, NIS2, DORA y RGPD.")).toBeTruthy();
   const requests = screen.getAllByRole("link", { name: "Solicitar acceso" });
-  expect(requests).toHaveLength(3);
+  expect(requests).toHaveLength(2);
   for (const link of requests) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Acceso%20a%20Atesta`);
+  expect(document.querySelector(screen.getByRole("link", { name: "Ver un simulacro" }).getAttribute("href")!)).toBeTruthy();
 });
 
-it("counts the measures of each category from the official selection tables, and carries the choice to the request", () => {
-  const ens = yaml<{ requirements: Requirement[] }>("frameworks/ens_rd311_2022/requirements.yaml").requirements;
-  const asks = (levels: string[]) => ens.filter((r) => (r.attributes.selection_rules as { level: string; rule: string }[])
-    .some((x) => levels.includes(x.level) && x.rule !== "n.a.")).length;
-  const expected = { "BÁSICA": asks(["BÁSICA", "BAJO"]), MEDIA: asks(["MEDIA", "MEDIO"]), ALTA: asks(["ALTA", "ALTO"]) };
-  expect(expected).toEqual({ "BÁSICA": 52, MEDIA: 68, ALTA: 73 });
-  landing();
-  const scene = document.querySelector<HTMLElement>('[data-scene="category"]')!;
-  expect(within(scene).getByRole("status").textContent).toContain("68");
-  for (const [name, count] of Object.entries(expected)) {
-    fireEvent.click(within(scene).getByRole("radio", { name }));
-    expect(within(scene).getByRole("status").textContent).toContain(`${count} medidas como máximo`);
-    expect(scene.querySelectorAll('.story-tile[data-off="false"]')).toHaveLength(count);
-    expect(screen.getAllByRole("link", { name: "Solicitar acceso" })[0]!.getAttribute("href")).toContain(encodeURIComponent(`categoría ${name}`));
+it("draws the sheets from the packs: five frameworks, the ten of the sample, and the ones a shared control answers", () => {
+  const { sheets, frameworks } = catalog;
+  expect(sheets).toHaveLength(80);
+  expect(new Set(sheets.map((s) => `${s.framework} ${s.code}`)).size).toBe(80);
+  expect(sheets.filter((s) => s.sampled).map((s) => s.code).sort()).toEqual([...fixture.rehearsal.sample].sort());
+  for (const { pack, count } of frameworks) {
+    const ids = yaml<{ requirements: Requirement[] }>(`frameworks/${pack}/requirements.yaml`).requirements.map((r) => r.id);
+    expect(count).toBe(ids.length);
+    for (const s of sheets.filter((x) => x.framework === pack)) expect(ids).toContain(s.code);
+    const answers = yaml<{ mappings: { requirement_id: string; control_id: string }[] }>(`frameworks/${pack}/mappings.yaml`).mappings.filter((m) => m.control_id === fixture.rehearsal.control).map((m) => m.requirement_id);
+    expect(sheets.filter((s) => s.framework === pack && s.shared).map((s) => s.code).sort(), pack).toEqual([...new Set(answers)].sort());
+    expect(answers.length, pack).toBeGreaterThan(0);
   }
 });
 
-it("quotes the law from its sources: article 2.3 in fragments of the stored text, the measure from the catalog", () => {
-  for (const part of article.excerpt_es.flatMap((p) => p.split(/ ?\[…\],? ?/)).filter(Boolean)) expect(article.text_es).toContain(part);
+it("asks in the console's own words, and counts what it shows", () => {
   landing();
-  const tender = document.querySelector<HTMLElement>('[data-scene="tender"]')!;
-  expect(within(tender).getByRole("link", { name: /artículo 2\.3/ }).getAttribute("href")).toBe(article.source);
-  expect(tender.querySelector(".official-text")!.getAttribute("lang")).toBe("es");
-  const measure = requirement("ens_rd311_2022", catalog.measure.code);
-  expect(String(measure.attributes.official_text_es)).toContain(catalog.measure.paragraphs.join("\n\n"));
-  const scene = document.querySelector<HTMLElement>('[data-scene="measure"]')!;
-  expect(scene.querySelector("mark")!.textContent).toBe(catalog.measure.paragraphs.at(-1));
-  expect(within(scene).getByRole("link", { name: /BOE/ }).getAttribute("href")).toBe(measure.source);
+  const scene = (name: string) => document.querySelector<HTMLElement>(`[data-scene="${name}"]`)!;
+  expect(scene("question").textContent).toContain("se decidió retirar 2 cuentas. ¿Qué demuestra que ya no tienen acceso?");
+  const guide = yaml<{ requirements: Requirement[] }>("frameworks/ens_rd311_2022/requirements.yaml").requirements.find((r) => r.id === fixture.rehearsal.focus)!.attributes.expected_evidence as { items: { es: string }[] };
+  expect(scene("question").textContent).toContain(guide.items[0]!.es);
+  expect(scene("answer").querySelectorAll(".rehearsal-answers li")).toHaveLength(4);
+  // Nine of the ten are declared, and each has at least three things in the guide or fewer.
+  expect(scene("answer").textContent).toContain(`10 medidas, 4 objeciones a tus registros y ${catalog.requests} peticiones de la guía`);
+  expect(scene("answer").textContent).toContain(es.rehearsals.answer.missing);
+  expect(scene("repeat").querySelectorAll("s")).toHaveLength(fixture.rehearsal.solved.length);
 });
 
-it("adds up the sample record, labels it, and never counts what the table does not ask for", () => {
-  const states = catalog.story.measures.map(sampleStatus);
-  const having = (state: string) => states.filter((x) => x === state).length;
-  const { partial, missing, pending } = fixture.story;
-  // No code is listed twice or outside the measures the sample's category asks for.
-  expect([having("partial"), having("missing"), having("pending")]).toEqual([partial.length, missing.length, pending.length]);
-  const c = fixture.counts;
-  expect([having("implemented"), having("partial"), having("missing"), having("na")]).toEqual([c.implemented, c.partial, c.not_implemented, c.not_applicable]);
-  expect(states.length - having("pending")).toBe(c.assessed);
+it("promises no result, says where the guide's requests exist, and hides the stage from assistive technology", () => {
   landing();
-  const scene = document.querySelector<HTMLElement>('[data-scene="progress"]')!;
-  expect(scene.textContent).toContain("58 de 73 medidas evaluadas");
-  expect(within(scene).getByText("Datos de ejemplo")).toBeTruthy();
-});
-
-it("says what Atesta is not, and hides the stage from assistive technology", () => {
-  landing();
-  expect(screen.getByText(/^No\. Atesta prepara tus medidas/)).toBeTruthy();
-  expect(screen.getByText(/son un borrador, pendiente de revisión/)).toBeTruthy();
+  expect(screen.getByText(/no predice el resultado de la auditoría/)).toBeTruthy();
+  expect(screen.getByText(/Esa parte existe hoy solo para el ENS/)).toBeTruthy();
+  expect(screen.getByText(/sin IA y sin nota/)).toBeTruthy();
+  expect(screen.getByText(/^No\. Atesta prepara tus requisitos/)).toBeTruthy();
+  expect(screen.getByText(/son un borrador, pendiente de revisión por un especialista/)).toBeTruthy();
   expect(screen.getByText(/^Próximamente, y solo con permisos de lectura/)).toBeTruthy();
   expect(screen.getByText(/^Todavía no está abierto al público/)).toBeTruthy();
   expect(document.querySelector(".story-rail")!.getAttribute("aria-hidden")).toBe("true");
 });
 
-it("places every tile inside the stage's region, off the copy, at any size", () => {
-  const tiles = catalog.story.measures.map((m) => ({ group: m.group, focus: m.code === catalog.measure.code }));
+it("places every sheet inside the stage, off the copy, at any size", () => {
+  const tiles = catalog.sheets.map((s) => ({ group: s.framework, sampled: s.sampled }));
+  const groups = catalog.frameworks.map((f) => f.pack);
   for (const [width, height, heroBottom] of [[360, 640, 480], [390, 664, 470], [768, 1024, 520], [1024, 768, 560], [1440, 900, 620], [1920, 1080, 700]] as const) {
-    const stage = layoutStage(tiles, { width, height, heroBottom });
+    const stage = layoutRehearsal(tiles, groups, { width, height, heroBottom });
     const r = stage.region;
-    for (const p of stage.scenes.order) {
-      expect(p.x, `${width}`).toBeGreaterThanOrEqual(r.x - 1);
-      expect(p.x + stage.tile.width, `${width}`).toBeLessThanOrEqual(r.x + r.width + 1);
-      expect(p.y + stage.tile.height, `${width}`).toBeLessThanOrEqual(r.y + r.height + 1);
+    for (const scene of ["question", "frameworks"] as const) {
+      const seen = stage.scenes[scene].filter((p) => p.opacity > 0);
+      expect(seen).toHaveLength(scene === "question" ? 10 : 80);
+      expect(new Set(seen.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)).size, `${width} ${scene}`).toBe(seen.length);
+      for (const p of seen) {
+        expect(p.x, `${width} ${scene}`).toBeGreaterThanOrEqual(r.x - 1);
+        expect(p.x + stage.tile.width, `${width} ${scene}`).toBeLessThanOrEqual(r.x + r.width + 1);
+        expect(p.y + stage.tile.height, `${width} ${scene}`).toBeLessThanOrEqual(r.y + r.height + 1);
+      }
     }
-    expect(new Set(stage.scenes.order.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`)).size).toBe(73);
     if (!stage.wide) for (const p of stage.scenes.hero) expect(p.y, `${width}`).toBeGreaterThan(heroBottom);
   }
-  expect([staggered(0, 72, 73), staggered(1, 72, 73), staggered(0, 0, 73), staggered(1, 0, 73)]).toEqual([0, 1, 0, 1]);
 });
 
-it("maps one common control to ENS, NIS2, RGPD and DORA from signed mappings only, without the reviewer's name", () => {
-  const packs = ["ens_rd311_2022", "nis2", "gdpr_art32", "dora"];
-  const signed = packs.map((pack) => yaml<{ mappings: { requirement_id: string; control_id: string; reviewed_by: string | null }[] }>(`frameworks/${pack}/mappings.yaml`)
-    .mappings.filter((m) => m.control_id === catalog.mapping.control.id && m.reviewed_by).map((m) => m.requirement_id));
-  expect(catalog.mapping.rows.map((r) => r.framework)).toEqual(packs);
-  catalog.mapping.rows.forEach((row, i) => {
-    expect(signed[i]).toContain(row.id);
-    const source = requirement(row.framework, row.id);
-    expect(row.title_es).toBe(source.title_es);
-    expect(row.source).toBe(source.source);
-  });
+it("links each framework to its page and calls them all drafts", () => {
   landing();
-  const table = mappingTable();
-  expect(within(table).getByText(catalog.mapping.control.title_es, { exact: false })).toBeTruthy();
-  const rows = within(table).getAllByRole("row").slice(1);
-  expect(rows.map((r) => within(r).getByRole("rowheader").textContent)).toEqual(["ENS", "NIS2", "RGPD", "DORA"]);
-  expect(rows[0]!.querySelector("a")!.getAttribute("href")).toBe(catalog.mapping.rows[0]!.source);
-  expect(screen.getByRole("main").textContent).not.toMatch(/Muñoz|según (?:el|tu) plan/i);
+  const section = screen.getByRole("heading", { level: 2, name: "Una página para cada norma" }).closest("section")!;
+  expect(within(section).getAllByRole("link").map((a) => [a.querySelector("strong")!.textContent, a.getAttribute("href")])).toEqual([
+    ["ENS", "/ens"], ["ISO 27001", "/marcos/iso-27001"], ["NIS2", "/marcos/nis2"], ["DORA", "/marcos/dora"], ["RGPD", "/marcos/rgpd"]]);
+  expect(section.textContent).toContain("73 requisitos");
+  expect(es.landing.frameworks.note).toMatch(/^Todas están en borrador/);
+  for (const pack of [...catalog.frameworks.map((f) => f.pack), "lopdgdd", "soc2"]) expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the note`).toBe("draft");
 });
 
 it("shows the ENS incident duty, art. 33.7 of RD 311/2022, with no invented deadline", () => {
@@ -170,16 +147,16 @@ it("says how the trial works and gives no price, which is the owner's to set (L6
 
 it("closes by saying what happens after writing to us", () => {
   landing();
-  const close = screen.getByRole("heading", { level: 2, name: "Trae el pliego y sales con tu lista de medidas" }).closest("section")!;
-  expect(within(close).getByText(/vemos tu categoría, las medidas que te tocan/)).toBeTruthy();
+  const close = screen.getByRole("heading", { level: 2, name: "Trae tu próxima auditoría y la ensayamos contigo" }).closest("section")!;
+  expect(within(close).getByText(/vemos qué normas te exigen/)).toBeTruthy();
   expect(within(close).getByText(legalEntity.email)).toBeTruthy();
 });
 
-it("renders the English landing completely", () => {
+it("renders the English home completely", () => {
   landing("en");
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The ENS is 73 measures. Atesta puts them in order.");
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(12);
-  expect(within(mappingTable()).getAllByRole("rowheader").map((h) => h.textContent)).toEqual(["ENS", "NIS2", "GDPR", "DORA"]);
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Walk into the audit knowing what you will be asked.");
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(10);
+  expect(document.querySelector('[data-scene="question"]')!.textContent).toContain("Periodic reviews of access permissions.");
 });
 
 // The critique's lines (A4): a sober, direct tone has no taglines, puns or plan wording.
@@ -237,11 +214,11 @@ it("shows the other registers with the console's own columns and states, labelle
   const section = document.querySelector<HTMLElement>(".landing-breadth")!;
   expect(within(section).getAllByText("Datos de ejemplo")).toHaveLength(1);
   const tabs = within(section).getAllByRole("tab");
-  expect(tabs.map((x) => x.textContent)).toEqual(["Riesgos", "Proveedores", "Auditorías internas", "Continuidad", "Gobierno", "Informe mensual"]);
+  expect(tabs.map((x) => x.textContent)).toEqual(["Plan", "Riesgos", "Proveedores", "Políticas", "Auditorías internas", "Continuidad", "Gobierno", "Privacidad", "Informe mensual"]);
   // Every view is in the page, the first one showing, so nothing depends on a script but the choice.
   const panels = [...section.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-  expect(panels.map((p) => p.hidden)).toEqual([false, true, true, true, true, true]);
-  const columns = { 0: es.risks.residual, 1: es.routines.suppliers.criticality, 2: es.routines.audits.findings, 3: es.routines.continuity.rto, 4: es.governance.objectives.target, 5: es.report.worse };
+  expect(panels.map((p) => p.hidden)).toEqual([false, ...Array<boolean>(8).fill(true)]);
+  const columns = { 0: es.plan.kinds.corrective_action, 1: es.risks.residual, 2: es.routines.suppliers.criticality, 3: es.routines.policies.unapproved, 4: es.routines.audits.findings, 5: es.routines.continuity.rto, 6: es.governance.objectives.target, 7: es.privacy.impactColumn, 8: es.report.worse };
   for (const [i, column] of Object.entries(columns)) expect(panels[Number(i)]!.textContent).toContain(column);
   // The risk levels are the method's own words.
   const levels = yaml<{ risks: { es: string; en: string }[] }>("risk_methods/magerit_v3.yaml").risks;
@@ -252,7 +229,7 @@ it("moves between the registers with the keyboard, selection following focus", (
   landing();
   const tab = (name: string) => screen.getByRole("tab", { name });
   tab("Riesgos").focus();
-  for (const [key, name] of [["ArrowRight", "Proveedores"], ["ArrowDown", "Auditorías internas"], ["End", "Informe mensual"], ["ArrowDown", "Riesgos"], ["ArrowUp", "Informe mensual"], ["Home", "Riesgos"]] as const) {
+  for (const [key, name] of [["ArrowRight", "Riesgos"], ["ArrowDown", "Proveedores"], ["End", "Informe mensual"], ["ArrowDown", "Plan"], ["ArrowUp", "Informe mensual"], ["Home", "Plan"]] as const) {
     fireEvent.keyDown(document.activeElement!, { key });
     expect(document.activeElement).toBe(tab(name));
     expect(tab(name).getAttribute("aria-selected")).toBe("true");
@@ -261,7 +238,7 @@ it("moves between the registers with the keyboard, selection following focus", (
   }
   fireEvent.keyDown(document.activeElement!, { key: "a" });
   fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft", altKey: true }); // the browser's "back"
-  expect(tab("Riesgos").getAttribute("aria-selected")).toBe("true");
+  expect(tab("Plan").getAttribute("aria-selected")).toBe("true");
   fireEvent.click(tab("Continuidad"));
   expect(screen.getByRole("tabpanel").textContent).toContain("La última prueba tuvo problemas");
 });
@@ -274,14 +251,6 @@ it("keeps the sample report in step with the other views", () => {
   expect(text).toContain("aprobar 1 plan de continuidad y tratar o aceptar 1 riesgo por encima del límite");
 });
 
-it("names every framework of the catalog as a draft, and announces nothing that is not in it", () => {
-  const packs = { ENS: "ens_rd311_2022", NIS2: "nis2", DORA: "dora", RGPD: "gdpr_art32", LOPDGDD: "lopdgdd", "ISO 27001": "iso27001_2022", "SOC 2": "soc2" };
-  for (const [name, pack] of Object.entries(packs)) {
-    expect(es.landing.breadth.frameworks).toContain(name);
-    expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the landing's line`).toBe("draft");
-  }
-});
-
 it("says why Atesta to a company, a consultancy and an auditor", () => {
   landing();
   const section = screen.getByRole("heading", { level: 2, name: "Por qué Atesta, según quién seas" }).closest("section")!;
@@ -289,7 +258,7 @@ it("says why Atesta to a company, a consultancy and an auditor", () => {
   expect(within(section).getByRole("link", { name: "Atesta para consultoras" }).getAttribute("href")).toBe("/consultoras");
 });
 
-it("sends every «which ones apply to me» to the self-diagnosis (issue 686)", () => {
+it("sends whoever has the ENS to the self-diagnosis (issue 686)", () => {
   landing();
-  for (const name of ["Ver cuáles me tocan", "No sé mi categoría", "Hacer antes el autodiagnóstico"]) expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/diagnostico");
+  expect(screen.getByRole("link", { name: "¿Es el ENS? Haz antes el autodiagnóstico" }).getAttribute("href")).toBe("/diagnostico");
 });

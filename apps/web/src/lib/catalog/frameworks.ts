@@ -1,0 +1,112 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { load } from "js-yaml";
+import pages from "@/content/frameworks.json";
+import fixture from "@/content/landing-fixture.json";
+import type { Evidence } from "./ens-story";
+
+/**
+ * What the public site says of each framework (landing-legal amendment A8), read from its pack at build
+ * time (CLAUDE.md rules 9 and 10): which frameworks have a page is content, never a code path.
+ * Build-time only: it reads the file system, so only server components and tests import it.
+ */
+export type Item = { id: string; label: string; title_es: string; title_en: string | null; source: string | null };
+export type Group = { prefix: string; title_es: string; title_en: string | null; items: Item[] };
+export type Related = { pack: string; name: string; count: number };
+type Bilingual = { es: string; en: string };
+export type MappingRow = { framework: string; items: Item[] };
+export type FrameworkMapping = { control: { id: string; title_es: string; title_en: string }; rows: MappingRow[] };
+export type FrameworkPageCatalog = {
+  key: string; pack: string; source: string; count: number; groups: Group[]; related: Related[];
+  scope: Bilingual; limits: Bilingual; /** The pack holds the official text, and not only references to it. */ official: boolean; mapping: FrameworkMapping;
+};
+export type FrameworkRow = { key: string; pack: string; href: string; count: number };
+/** A sheet of the home's story: a real requirement, whether the sample draws it and whether the shared control answers it. */
+export type Sheet = { code: string; label: string; framework: string; sampled: boolean; shared: boolean };
+export type HomeCatalog = {
+  frameworks: FrameworkRow[]; sheets: Sheet[]; sample: { code: string; title: string }[];
+  /** The two first things the official guide lists for the measure in question. */ guide: Evidence[]; /** What the guide lists for the whole sample, three per measure at most. */ requests: number;
+};
+
+type Requirement = { id: string; title_es: string; title_en: string | null; source: string; attributes: { official_text_es?: string; expected_evidence?: { reviewed_by?: string | null; items: Evidence[] } } };
+type Pack = { name: string; status: string; source: string; attributes: { groups_es: { prefix: string; title: string; title_en?: string }[]; scope_es: string; scope_en: string; limitations_es: string; limitations_en: string } };
+type Mapping = { requirement_id: string; control_id: string };
+
+const CATALOG = join(process.cwd(), "../../catalog");
+const REQUESTS = 3; // audit-rehearsal spec: the guide's items per measure
+const read = <T>(catalog: string, path: string) => load(readFileSync(join(catalog, path), "utf8")) as T;
+const packOf = (catalog: string, pack: string) => read<Pack>(catalog, `frameworks/${pack}/pack.yaml`);
+const requirementsOf = (catalog: string, pack: string) => read<{ requirements: Requirement[] }>(catalog, `frameworks/${pack}/requirements.yaml`).requirements;
+const mapped = (catalog: string, pack: string, control: string) =>
+  new Set(read<{ mappings: Mapping[] }>(catalog, `frameworks/${pack}/mappings.yaml`).mappings.filter((m) => m.control_id === control).map((m) => m.requirement_id));
+
+/** "c2.art9" reads "art. 9"; a code that is already a reference stays as it is. */
+export const labelOf = (id: string) => id.replace(/^(?:c\d+\.)?art/, "art. ");
+
+function item(r: Requirement, home: string): Item {
+  // A link that only repeats the framework's own page says nothing about this requirement.
+  return { id: r.id, label: labelOf(r.id), title_es: r.title_es, title_en: r.title_en, source: r.source === home ? null : r.source };
+}
+
+/** The requirements one common control answers in each framework of the public site. */
+function mapping(catalog: string, id: string): FrameworkMapping {
+  const control = read<{ id: string; title_es: string; title_en: string }>(catalog, `controls/${id.replace("ctl.", "")}.yaml`);
+  const rows = pages.map(({ pack }) => {
+    const answers = mapped(catalog, pack, id);
+    const { source } = packOf(catalog, pack);
+    return { framework: pack, items: requirementsOf(catalog, pack).filter((r) => answers.has(r.id)).map((r) => item(r, source)) };
+  });
+  return { control: { id: control.id, title_es: control.title_es, title_en: control.title_en }, rows };
+}
+
+export const slugOf = (href: string) => href.split("/").at(-1)!;
+export const frameworkSlugs = () => pages.filter((p) => p.href.startsWith("/marcos/")).map((p) => slugOf(p.href));
+
+export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPageCatalog {
+  const page = pages.find((p) => p.href === `/marcos/${slug}`);
+  if (!page) throw new Error(`No framework page is called ${slug}`);
+  const pack = packOf(catalog, page.pack);
+  if (pack.status !== "draft") throw new Error(`${page.pack} is no longer a draft: its page says that it is`);
+  const requirements = requirementsOf(catalog, page.pack);
+  const groups = pack.attributes.groups_es;
+  // Each requirement goes under the longest prefix that fits it, once.
+  const groupOf = (id: string) => groups.filter((g) => id === g.prefix || id.startsWith(`${g.prefix}.`)).sort((a, b) => b.prefix.length - a.prefix.length)[0]?.prefix;
+  const orphan = requirements.find((r) => !groupOf(r.id));
+  if (orphan) throw new Error(`${page.pack}: ${orphan.id} has no group`);
+  return {
+    key: page.key, pack: page.pack, source: pack.source, count: requirements.length,
+    groups: groups.map((g) => ({ prefix: /^c\d/.test(g.prefix) ? "" : labelOf(g.prefix), title_es: g.title, title_en: g.title_en ?? null, items: requirements.filter((r) => groupOf(r.id) === g.prefix).map((r) => item(r, pack.source)) })).filter((g) => g.items.length > 0),
+    related: page.related.map((key) => ({ pack: key, name: packOf(catalog, key).name, count: requirementsOf(catalog, key).length })),
+    scope: { es: pack.attributes.scope_es, en: pack.attributes.scope_en }, limits: { es: pack.attributes.limitations_es, en: pack.attributes.limitations_en },
+    official: requirements.every((r) => r.attributes.official_text_es), mapping: mapping(catalog, fixture.rehearsal.control),
+  };
+}
+
+/** `count` requirements of a pack in its own order: the ones the story needs, then an even spread of the rest. */
+function sheetsOf(catalog: string, pack: string, count: number, sampled: readonly string[]): Sheet[] {
+  const shared = mapped(catalog, pack, fixture.rehearsal.control);
+  const all = requirementsOf(catalog, pack);
+  const needed = all.filter((r) => sampled.includes(r.id) || shared.has(r.id));
+  const rest = all.filter((r) => !needed.includes(r));
+  const spare = count - needed.length;
+  const kept = new Set([...needed, ...rest.filter((_, i) => Math.floor((i + 1) * spare / rest.length) > Math.floor(i * spare / rest.length))]);
+  return all.filter((r) => kept.has(r)).map((r) => ({ code: r.id, label: labelOf(r.id), framework: pack, sampled: sampled.includes(r.id), shared: shared.has(r.id) }));
+}
+
+export function loadHome(catalog = CATALOG): HomeCatalog {
+  const { sample, focus } = fixture.rehearsal;
+  const [asked] = pages; // the rehearsal in the story is of the framework whose guide Atesta holds
+  const requirements = new Map(requirementsOf(catalog, asked!.pack).map((r) => [r.id, r]));
+  const evidence = (code: string) => {
+    const expected = requirements.get(code)?.attributes.expected_evidence;
+    if (!expected?.reviewed_by) throw new Error(`${code}: its evidence guide is missing or unreviewed`);
+    return expected.items;
+  };
+  return {
+    frameworks: pages.map(({ key, pack, href }) => ({ key, pack, href, count: requirementsOf(catalog, pack).length })),
+    sheets: pages.flatMap((p) => sheetsOf(catalog, p.pack, p.sheets, p === asked ? sample : [])),
+    sample: sample.map((code) => ({ code, title: requirements.get(code)!.title_es })),
+    guide: evidence(focus).slice(0, 2).map(({ es, en, ref }) => ({ es, en, ref })),
+    requests: sample.filter((code) => !fixture.story.pending.includes(code)).reduce((n, code) => n + Math.min(REQUESTS, evidence(code).length), 0),
+  };
+}

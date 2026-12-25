@@ -7,7 +7,7 @@ import { BrandMark } from "@atesta/ui/brand-mark";
 import { ApiView, AssistantView, DossierView, IncidentView, MeasureView, RecordsView } from "@/components/landing/moment-views";
 import { PageIndex } from "@/components/public/page-index";
 import { legalEntity } from "@/content/legal-entity";
-import type { HeroMeasure } from "@/lib/catalog/landing";
+import type { HeroMeasure } from "@/lib/catalog/ens-story";
 
 /** One section per capability, at the anchors the header menus use (A3, issue 377). */
 const SECTIONS: [id: string, key: string, View: ComponentType<{ measure: HeroMeasure }>][] = [

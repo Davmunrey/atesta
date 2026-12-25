@@ -305,11 +305,13 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 
 **Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Requiere acción", "Nada pendiente" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nada pendiente". A row that is loading or failed says so and claims no state.
 
-**Landing (landing-legal A6, #588).** One story, told by 73 tiles, one per ENS measure, on the public content column. Light only.
-- **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
-- **Code:** the geometry is pure (`components/landing/story-layout.ts`); the engine (`use-story.ts`) follows the page's own scroll and writes only transform and opacity.
+**Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of five frameworks, and `/ens` tells the 73 measures.
+- **Stage:** one sticky stage behind the scenes. The sheets never change identity. The home: loose, ten drawn, asked, answered, repeated, sorted by framework. `/ens`: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
+- **Code:** the geometry is pure (`stage-layout.ts`, with `rehearsal-layout.ts` and `story-layout.ts` for each story); one engine (`use-stage.ts`) runs both from a script of scenes, follows the page's own scroll and writes only transform and opacity.
+- **Cards:** a card over the stage is never cut. On a phone it shows less, never a part of a line.
 - **Still version:** without motion, scripting or 30rem of height, each scene shows its own static figure. The stage is hidden from assistive technology.
-- **Then:** the audit cycle, the other registers, the mapping table, why Atesta for each reader, the questions, and the close on the CTA yellow, the one place the page is all colour.
+- **Then, on the home:** a row per framework, the other registers, why Atesta for each reader, the questions, and the close on the CTA yellow, the one place the page is all colour. On `/ens`: the audit cycle, the categories, the questions and the list.
+- **`/marcos/<slug>` (A8, #707):** one component for every framework but the ENS, fed by its pack: what Atesta does, the requirements by group, one shared record, scope and limits. The draft notice stands beside the request.
 - **Other registers (A7, #685):** tabs beside one product view, a column on a desktop and one scrolling row on a phone. The views take their columns, states and sentences from the console's messages. The selected tab has the highlighter and a rule.
 - **`/diagnostico` (A7, #686):** the assistant's five questions beside the scale of harm, then the measures under their official groups.
 - **Sample data:** one "Datos de ejemplo" per product view group. Official text is not sample data.
@@ -317,12 +319,12 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 
-- *Sample* (no `row`): an open, static `article` for public pages (`/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/landing.ts`), its last paragraph highlighted.
+- *Sample* (no `row`): an open, static `article` for public pages (`/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/ens-story.ts`), its last paragraph highlighted.
 - *Console* (`row`): the register's disclosure row (`details.requirement-row`, `id="req-<code>"`, opened by a `#req-<code>` link). The record holds the inline self-assessment form (owner and due date, an agent's proposal, the form or the recorded fields); the law holds the official selection table, the applicability and the full official text behind a disclosure. The configurations, with the evidence panel and the manual review, sit below both columns as one disclosure; recorded results (meaning and next step) sit with them when the register leads. On the measure's own page (`row.page`) the page's title is the measure's name, its code and state stand below it, and the sheet is an open `article` that cannot close. The selection table is headed by the first line of the official applicability paragraph; the whole paragraph opens with the official text.
 
 Its parts are shared too, so no other component draws them: the state badge (`AssessmentState`), "Tu autoevaluación" with the proposal from the official tables (`AssessmentIntro`), the recorded fields (`AssessmentFields`, also used by an agent's proposal) and the official text (`OfficialText`). The expected evidence (`expected-evidence.tsx`) has three variants: a disclosure in the console, open in the sample, and print in the dossier.
 
-**Mapping table (shared, `components/framework-mapping.tsx`).** One common control and the requirement it answers in each framework, from signed mappings only, the reviewer's name omitted. A `table-region` data table with the `public-table` look (the portfolio sample uses it too): it stacks by its own width on a phone. References link to the official source and stay in the source's language.
+**Mapping table (shared, `components/framework-mapping.tsx`).** One common control and the requirement it answers in each framework, several where the pack maps several. Signed mappings omit the reviewer's name; draft ones say that they are drafts (A8). A `table-region` data table with the `public-table` look (the portfolio sample uses it too): it stacks by its own width on a phone. References link to the official source and stay in the source's language.
 
 **Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown. A framework reads by its name and a measure by its code and its framework. Consecutive rows that read the same are one row with its count. Legal articles read as articles everywhere, never by their catalog code.
 
@@ -402,14 +404,14 @@ The product is the proof. Every public page shows Atesta at work in neutral grou
 highlighter, with one motion language. Honest facts replace logos and testimonials.
 
 **Chrome**
-- **Header:** the lockup, then the menus. Producto and Docs open panels of links with a one-line
-  description each; ENS, Seguridad and Consultoras are plain links once their pages exist. Then
+- **Header:** the lockup, then the menus. Producto, Normas and Docs open panels of links with a one-line
+  description each; Seguridad and Consultoras are plain links. Then
   the language switcher, Entrar and Solicitar acceso.
   - It is sticky on the page ground with a hairline. It hides on scroll down and returns on scroll up,
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
 - **Footer:** an ink band with the lockup, "Preparación de auditorías. No certifica
-  cumplimiento.", four columns (Producto, Recursos, Empresa, Legal). No proof strip (owner, 24/11/2026).
+  cumplimiento.", four columns (Producto, Normas, Recursos, Legal). No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
   lets cross-document View Transitions morph the lockup and the page title. Reduced motion or no
   support: a normal load.
