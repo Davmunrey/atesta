@@ -291,7 +291,16 @@ def test_client_tokens_fit_ecs_limit() -> None:
     assert len(token) <= 64 and all(33 <= ord(c) <= 126 for c in token)
 
 
-def test_an_unknown_provider_is_refused() -> None:
+def test_a_connector_verifies_and_reads_in_one_task_with_its_own_role() -> None:
+    ecs, clock = client("ecs"), Clock()
+    with Stubber(ecs) as stub:
+        started(stub, "scan-connector", "scan")
+        status(stub, "STOPPED", 0)
+        assert runner(ecs, clock).run(ScanJob(ORG, SCAN, 1, "gitlab")) == 0
+        stub.assert_no_pending_responses()
+
+
+def test_a_provider_with_no_definition_is_refused() -> None:
     ecs, clock = client("ecs"), Clock()
     with pytest.raises(ValueError, match="provider"):
         runner(ecs, clock).run(ScanJob(ORG, SCAN, 1, "aws"))

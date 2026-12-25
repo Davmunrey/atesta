@@ -76,7 +76,7 @@ def test_output_prefix_belongs_to_its_own_scan(tx: Session) -> None:
 
 
 REJECTED_SCANS = {
-    "unknown provider": ({"provider": "aws"}, "ck_scans_provider"),
+    "unknown provider": ({"provider": "Not a name"}, "ck_scans_provider"),
     "unknown trigger": ({"trigger": "cron"}, "ck_scans_trigger"),
     "unknown status": ({"status": "done"}, "ck_scans_status"),
     "other org's prefix": ({"prefix": "other-org"}, "ck_scans_output_prefix_in_tenant"),

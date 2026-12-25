@@ -79,6 +79,8 @@ up() {
   set +a
   export ATESTA_DATABASE_URL="postgresql+psycopg://atesta_app:local-only@127.0.0.1:$PG_PORT/atesta_dev"
   export ATESTA_EVIDENCE_STORE=local ATESTA_EVIDENCE_STORE_DIR="$STATE/evidence"
+  # The keys of connected applications: outside the repository, as the store requires.
+  export ATESTA_CREDENTIAL_STORE=local ATESTA_SCAN_CREDENTIALS_DIR="${TMPDIR:-/tmp}/atesta-verify-keys"
   ATESTA_SESSION_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_WEBHOOK_KEY=$(head -c 32 /dev/urandom | base64)
   ATESTA_DOSSIER_KEY=$(head -c 32 /dev/urandom | base64)

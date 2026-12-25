@@ -14,7 +14,7 @@ const TENANT = "11111111-2222-4333-8444-555555555555";
 const conn = (over: object) => ({
   id: "c1", provider: "m365", status: "pending_setup", display_name: "Contoso M365", allowlist_version: "m365-v1",
   created_at: "2026-11-20T10:00:00Z", verified_at: null, consented: false, tenant_id: null,
-  google_subject_set: false, primary_domain: null, ...over,
+  google_subject_set: false, primary_domain: null, provider_name: "Microsoft 365", with_key: false, ...over,
 });
 const LOGIN = "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize?client_id=x";
 
@@ -136,12 +136,13 @@ it("adds a connection of the chosen service, named after it when the name is lef
   expect(await screen.findByText(/No connections yet/)).toBeTruthy();
   expect(screen.queryByText("Coming soon")).toBeNull();
   fireEvent.click(await screen.findByRole("button", { name: "Add a connection" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Microsoft 365/ }));
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("no POST"); });
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ provider: "m365", display_name: "Microsoft 365" });
-  await vi.waitFor(() => expect(screen.queryByRole("combobox", { name: "Service" })).toBeNull()); // closed once saved
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull()); // closed once saved
   fireEvent.click(await screen.findByRole("button", { name: "Add a connection" }));
-  fireEvent.change(screen.getByRole("combobox", { name: "Service" }), { target: { value: "google_workspace" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Google Workspace/ })); // the list again, not the last form
   fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await vi.waitFor(() => { if (requests.filter((r) => r.method === "POST").length < 2) throw new Error("no second POST"); });
   expect(await requests.filter((r) => r.method === "POST")[1]!.clone().json()).toEqual({ provider: "google_workspace", display_name: "Google Workspace" });
@@ -175,7 +176,7 @@ it("reads in English", async () => {
 });
 
 // Google Workspace (web-connections spec, issue 425).
-const google = (over: object) => conn({ id: "g1", provider: "google_workspace", display_name: "Contoso Workspace", allowlist_version: "google-v1", ...over });
+const google = (over: object) => conn({ id: "g1", provider: "google_workspace", provider_name: "Google Workspace", display_name: "Contoso Workspace", allowlist_version: "google-v1", ...over });
 const SCAN_SCOPES = ["https://www.googleapis.com/auth/admin.directory.customer.readonly", "https://www.googleapis.com/auth/admin.directory.user.readonly"];
 const VERIFIER_SCOPES = ["https://www.googleapis.com/auth/admin.reports.audit.readonly"];
 const googleDetail = (over: object, ids = true) => ({

@@ -88,7 +88,8 @@ writes an ordinary statement.
 
 ### connections and scanning
 
-`connections` (a reference to the credential, never the credential), `scans`, `scan_check_results`,
+`connections` (a reference to the credential, never the credential; for an application connected with a
+key, `account` holds what the customer typed to name it, never the key), `scans`, `scan_check_results`,
 `findings` and `control_regressions`.
 
 ### notifications

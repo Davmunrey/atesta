@@ -18,6 +18,7 @@ from botocore.exceptions import (  # type: ignore[import-untyped]  # botocore sh
 )
 
 from atesta_api.modules.scanning.runners import OutputExistsError, ScanJob
+from atesta_api.platform.connectors import definition_of
 
 CONTAINER = "scan"  # the scan task definition's one container (infra/modules/ecs)
 POLL_SECONDS = 15
@@ -30,6 +31,7 @@ KINDS = {
     ("google_workspace", "verify"): "verify-gws",
     ("google_workspace", "scan"): "scan-gws",
 }
+CONNECTOR_KIND = "scan-connector"  # one role per organization reads all its connector keys
 MODES = {"m365": ("scan",), "google_workspace": ("verify", "scan")}
 
 
@@ -126,9 +128,12 @@ class FargateRunner:
         return self._settings
 
     def run(self, job: ScanJob) -> int:
+        # A connector's run verifies and reads in one container: its key only reads (ADR-023).
         modes = MODES.get(job.provider)
         if modes is None:
-            raise ValueError("unknown provider")
+            if definition_of(job.provider) is None:
+                raise ValueError("unknown provider")
+            modes = ("scan",)
         for mode in modes:
             code = self._run(job, mode)
             if code != 0:
@@ -137,7 +142,8 @@ class FargateRunner:
 
     def _run(self, job: ScanJob, mode: str) -> int:
         s = self._settings
-        role = f"{s.role_prefix}{KINDS[(job.provider, mode)]}-{job.organization_id}"
+        kind = KINDS.get((job.provider, mode), CONNECTOR_KIND)
+        role = f"{s.role_prefix}{kind}-{job.organization_id}"
         ids = {
             "ATESTA_ORGANIZATION_ID": str(job.organization_id),
             "ATESTA_SCAN_ID": str(job.scan_id),

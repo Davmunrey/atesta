@@ -17,6 +17,7 @@ from atesta_core.manifest import build_manifest
 from atesta_api.platform.devenv import require_dev
 
 OCSF_FILE = "prowler.ocsf.json"
+CONNECTOR_FILE = "atesta.ocsf.json"  # a connector definition's run
 MANIFEST_FILE = "manifest.json"
 JOB_FILE = "job.json"  # next to out/, written by the worker before the run
 _SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
@@ -34,7 +35,9 @@ class ScanJob:
     scan_id: uuid.UUID
     attempt: int
     provider: str
-    credential_ref: str | None = None  # Google: the connection's; M365 uses the platform's (D5)
+    credential_ref: str | None = (
+        None  # Google or a connector: its own; M365 uses the platform's (D5)
+    )
     verifier_credential_ref: str | None = None  # Google: read by the verify run only (D7)
 
 

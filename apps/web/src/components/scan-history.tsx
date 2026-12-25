@@ -11,10 +11,10 @@ export function ScanHistory({ scans, evidenceCount }: { scans: components["schem
       <h2 id="scans-heading" className="panel-title">{t("scans")}</h2>
       {scans.length === 0 ? <div className="dashboard-empty"><h3>{t("emptyScans")}</h3><p>{t("emptyScansHelp")}</p></div> : <ol className="scan-history">
         {scans.map((scan) => <li key={scan.id}>
-          <div className="scan-heading"><strong>{t(`providers.${scan.provider}`)}</strong><span className="scan-status" data-status={scan.status}>{t(`statuses.${scan.status}`)}</span></div>
+          <div className="scan-heading"><strong>{scan.provider_name}</strong><span className="scan-status" data-status={scan.status}>{t(`statuses.${scan.status}`)}</span></div>
           <time dateTime={scan.queued_at}>{format.dateTime(new Date(scan.queued_at), { dateStyle: "medium", timeStyle: "short" })}</time>
           <p>{scan.expected_checks > 0 ? t("coverage", { evaluated: scan.evaluated_checks, expected: scan.expected_checks }) : t("unknownCoverage")}</p>
-          {scan.evaluated_checks < scan.expected_checks ? <progress max={scan.expected_checks} value={scan.evaluated_checks} aria-label={t("coverageLabel", { provider: t(`providers.${scan.provider}`) })} /> : null}
+          {scan.evaluated_checks < scan.expected_checks ? <progress max={scan.expected_checks} value={scan.evaluated_checks} aria-label={t("coverageLabel", { provider: scan.provider_name })} /> : null}
         </li>)}
       </ol>}
     </section>

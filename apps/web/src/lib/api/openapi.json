@@ -5947,6 +5947,13 @@
       },
       "ConnectionDetail": {
         "properties": {
+          "account": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Account",
+            "type": "object"
+          },
           "allowlist_version": {
             "anyOf": [
               {
@@ -6030,6 +6037,10 @@
             "title": "Provider",
             "type": "string"
           },
+          "provider_name": {
+            "title": "Provider Name",
+            "type": "string"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -6056,11 +6067,17 @@
               }
             ],
             "title": "Verified At"
+          },
+          "with_key": {
+            "title": "With Key",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "provider",
+          "provider_name",
+          "with_key",
           "status",
           "display_name",
           "allowlist_version",
@@ -6073,7 +6090,8 @@
           "google_client_id",
           "google_verifier_client_id",
           "expected_access",
-          "last_verification"
+          "last_verification",
+          "account"
         ],
         "title": "ConnectionDetail",
         "type": "object"
@@ -6152,6 +6170,10 @@
             "title": "Provider",
             "type": "string"
           },
+          "provider_name": {
+            "title": "Provider Name",
+            "type": "string"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -6178,11 +6200,17 @@
               }
             ],
             "title": "Verified At"
+          },
+          "with_key": {
+            "title": "With Key",
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "provider",
+          "provider_name",
+          "with_key",
           "status",
           "display_name",
           "allowlist_version",
@@ -6194,6 +6222,217 @@
           "primary_domain"
         ],
         "title": "ConnectionOut",
+        "type": "object"
+      },
+      "ConnectorCheck": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title_es",
+          "title_en"
+        ],
+        "title": "ConnectorCheck",
+        "type": "object"
+      },
+      "ConnectorDetail": {
+        "properties": {
+          "account": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorField"
+            },
+            "title": "Account",
+            "type": "array"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "checks": {
+            "title": "Checks",
+            "type": "integer"
+          },
+          "credential": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorField"
+            },
+            "title": "Credential",
+            "type": "array"
+          },
+          "documentation": {
+            "title": "Documentation",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limits",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorCheck"
+            },
+            "title": "Reads",
+            "type": "array"
+          },
+          "setup_en": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Setup En",
+            "type": "array"
+          },
+          "setup_es": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Setup Es",
+            "type": "array"
+          },
+          "tested_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested On"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "category",
+          "checks",
+          "tested_on",
+          "setup_es",
+          "setup_en",
+          "documentation",
+          "account",
+          "credential",
+          "reads",
+          "limits"
+        ],
+        "title": "ConnectorDetail",
+        "type": "object"
+      },
+      "ConnectorField": {
+        "properties": {
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label_en": {
+            "title": "Label En",
+            "type": "string"
+          },
+          "label_es": {
+            "title": "Label Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label_es",
+          "label_en",
+          "choices"
+        ],
+        "title": "ConnectorField",
+        "type": "object"
+      },
+      "ConnectorList": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConnectorSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "enabled",
+          "items"
+        ],
+        "title": "ConnectorList",
+        "type": "object"
+      },
+      "ConnectorSummary": {
+        "description": "One application in the list; its steps and form come with its detail.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "checks": {
+            "title": "Checks",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tested_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tested On"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "category",
+          "checks",
+          "tested_on"
+        ],
+        "title": "ConnectorSummary",
         "type": "object"
       },
       "Contact": {
@@ -14079,6 +14318,52 @@
           "expires_at"
         ],
         "title": "InvitationOut",
+        "type": "object"
+      },
+      "KeyConnectionIn": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Values",
+            "default": {}
+          },
+          "credential": {
+            "$ref": "#/components/schemas/SecretValues"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "required": [
+          "credential"
+        ],
+        "title": "KeyConnectionIn",
+        "type": "object"
+      },
+      "KeyIn": {
+        "description": "The key is written to the credential store and never returned, logged or audited.",
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/Values",
+            "default": {}
+          },
+          "credential": {
+            "$ref": "#/components/schemas/SecretValues"
+          }
+        },
+        "required": [
+          "credential"
+        ],
+        "title": "KeyIn",
         "type": "object"
       },
       "KeyOut": {
@@ -24854,11 +25139,11 @@
             "type": "string"
           },
           "provider": {
-            "enum": [
-              "m365",
-              "google_workspace"
-            ],
             "title": "Provider",
+            "type": "string"
+          },
+          "provider_name": {
+            "title": "Provider Name",
             "type": "string"
           },
           "queued_at": {
@@ -24905,6 +25190,7 @@
           "id",
           "connection_id",
           "provider",
+          "provider_name",
           "trigger",
           "status",
           "attempts",
@@ -24977,11 +25263,11 @@
             "type": "string"
           },
           "provider": {
-            "enum": [
-              "m365",
-              "google_workspace"
-            ],
             "title": "Provider",
+            "type": "string"
+          },
+          "provider_name": {
+            "title": "Provider Name",
             "type": "string"
           },
           "queued_at": {
@@ -25006,6 +25292,7 @@
         "required": [
           "id",
           "provider",
+          "provider_name",
           "status",
           "expected_checks",
           "evaluated_checks",
@@ -25433,6 +25720,21 @@
           "title_en"
         ],
         "title": "SearchResult",
+        "type": "object"
+      },
+      "SecretValues": {
+        "additionalProperties": {
+          "format": "password",
+          "maxLength": 4096,
+          "type": "string",
+          "writeOnly": true
+        },
+        "maxProperties": 10,
+        "minProperties": 1,
+        "propertyNames": {
+          "maxLength": 40,
+          "minLength": 1
+        },
         "type": "object"
       },
       "SeenVersion": {
@@ -29362,6 +29664,18 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Values": {
+        "additionalProperties": {
+          "maxLength": 4096,
+          "type": "string"
+        },
+        "maxProperties": 10,
+        "propertyNames": {
+          "maxLength": 40,
+          "minLength": 1
+        },
         "type": "object"
       },
       "WatchedActOut": {
@@ -34834,6 +35148,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/connections/{connection_id}/key": {
+      "put": {
+        "description": "A new key for a connector's connection, which must then be verified again.",
+        "operationId": "replace_connection_key_api_v1_orgs__org_id__connections__connection_id__key_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connection_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Connection Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Replace Connection Key",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/connections/{connection_id}/m365/signin": {
       "post": {
         "operationId": "start_signin_api_v1_orgs__org_id__connections__connection_id__m365_signin_post",
@@ -35006,6 +35389,180 @@
         "summary": "Verify Connection",
         "tags": [
           "scanning"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/connectors": {
+      "get": {
+        "description": "The applications that connect with a read-only key, by name.",
+        "operationId": "list_connectors_api_v1_orgs__org_id__connectors_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Connectors",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/connectors/{connector_key}": {
+      "get": {
+        "operationId": "get_connector_api_v1_orgs__org_id__connectors__connector_key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connector_key",
+            "required": true,
+            "schema": {
+              "title": "Connector Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Connector",
+        "tags": [
+          "connections"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/connectors/{connector_key}/connections": {
+      "post": {
+        "description": "Store the key and create the connection, ready to verify (POST …/verify).",
+        "operationId": "connect_with_key_api_v1_orgs__org_id__connectors__connector_key__connections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "connector_key",
+            "required": true,
+            "schema": {
+              "title": "Connector Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyConnectionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Connect With Key",
+        "tags": [
+          "connections"
         ]
       }
     },

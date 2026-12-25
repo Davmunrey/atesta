@@ -498,6 +498,15 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 .setup-steps > li { max-width: 72ch; } /* stays a list-item, so the step number shows */
 .setup-steps > li > * + * { margin-top: 0.5rem; }
 .setup-steps > li::marker { font-weight: 500; }
+/* Applications (connector-definitions spec): one press per service, a full row each. */
+.service-list { margin: 0.75rem 0 0; padding: 0; list-style: none; border-block-start: 1px solid var(--color-border-subtle); }
+.service-list > li { border-block-end: 1px solid var(--color-border-subtle); }
+.service-list button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem; width: 100%; min-height: 2.75rem; padding: 0.625rem 0.5rem; text-align: start; }
+.service-list button:hover { background: var(--color-surface); }
+.connector-steps { display: grid; gap: 0.75rem; margin-block: 0.75rem 1.25rem; }
+.connector-steps .setup-steps { gap: 0.5rem; }
+.connector-reads { display: grid; gap: 0.5rem; max-width: 72ch; }
+.side-panel .connector-reads { margin-top: 1.5rem; padding-top: 1.25rem; border-block-start: 1px solid var(--color-border-subtle); }
 .delegation-entry { display: grid; gap: 0.25rem; }
 .delegation-entry dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.375rem 1rem; align-items: baseline; margin: 0; }
 .delegation-entry dt { font-size: 0.8125rem; color: var(--color-muted); }

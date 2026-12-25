@@ -3635,11 +3635,11 @@
             "type": "string"
           },
           "provider": {
-            "enum": [
-              "m365",
-              "google_workspace"
-            ],
             "title": "Provider",
+            "type": "string"
+          },
+          "provider_name": {
+            "title": "Provider Name",
             "type": "string"
           },
           "queued_at": {
@@ -3686,6 +3686,7 @@
           "id",
           "connection_id",
           "provider",
+          "provider_name",
           "trigger",
           "status",
           "attempts",

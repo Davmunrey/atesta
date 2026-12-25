@@ -17,7 +17,8 @@ class ScanSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
-    provider: Literal["m365", "google_workspace"]
+    provider: str
+    provider_name: str
     status: Literal["queued", "running", "collected", "succeeded", "partial", "failed", "blocked"]
     expected_checks: int
     evaluated_checks: int

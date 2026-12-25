@@ -4,6 +4,7 @@ from datetime import date, datetime
 
 from atesta_core.dates import MADRID
 
+from atesta_api.platform.connectors import provider_name
 from atesta_api.platform.i18n import Language, words
 
 _MONTHS = (
@@ -20,7 +21,6 @@ _MONTHS = (
     "November",
     "December",
 )
-PROVIDERS = {"m365": "Microsoft 365", "google_workspace": "Google Workspace"}
 
 
 def when(moment: datetime) -> str:
@@ -49,4 +49,4 @@ def text_in(language: Language, key: str, **values: str) -> str:
 
 
 def provider(name: object) -> str:
-    return PROVIDERS.get(str(name), str(name))
+    return provider_name(str(name))

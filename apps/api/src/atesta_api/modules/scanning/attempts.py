@@ -26,9 +26,11 @@ from atesta_api.modules.connections.api import (
     google_propagation_open,
     record_verification,
     scan_target,
+    verification_ended,
 )
 from atesta_api.modules.identity.api import is_stopped, is_suspended
 from atesta_api.modules.notifications.api import queue_event
+from atesta_api.modules.scanning.engines import ATESTA, excluded_checks
 from atesta_api.modules.scanning.error_codes import (
     BLOCKED_CODES,
     CONNECTION_NOT_ACTIVE,
@@ -38,7 +40,6 @@ from atesta_api.modules.scanning.error_codes import (
     TENANT_MISMATCH,
     TRANSIENT_ERRORS,
 )
-from atesta_api.modules.scanning.expected import exclusions
 from atesta_api.modules.scanning.ingest import ScanNotFoundError
 from atesta_api.modules.scanning.lifecycle import (
     SCHEDULE_EVERY_SECONDS,
@@ -55,6 +56,7 @@ from atesta_api.modules.scanning.runners import (
     output_prefix,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.connectors import definition_of
 from atesta_api.platform.queue import defer
 
 INGEST_TASK = "atesta:ingest_scan"  # the worker's namespaced name; a worker test pins it
@@ -107,6 +109,8 @@ def _locked(session: Session, scan_id: uuid.UUID) -> Scan:
 
 def _end(session: Session, scan: Scan, status: str, error_code: str | None) -> Event:
     scan.status, scan.error_code, scan.finished_at = status, error_code, func.now()
+    if scan.trigger == "activation":
+        verification_ended(session, scan.organization_id, scan.connection_id)
     event_id = record(
         session,
         organization_id=scan.organization_id,
@@ -190,10 +194,15 @@ def start_attempt(
     tenant = None if target is None else target.external_tenant_id
     if activating and target is not None and tenant is None:
         tenant = target.ms_tenant_id if target.provider == "m365" else target.primary_domain
+        if scan.engine == ATESTA:
+            tenant = ""  # a connector's first `ok` reads which account the key belongs to
     if target is None or not (target.active or activating) or tenant is None:
         return Started(None, _end(session, scan, "blocked", CONNECTION_NOT_ACTIVE))
-    google = _google_fields(target) if target.provider == "google_workspace" else {}
-    if google is None:
+    if scan.engine == ATESTA:
+        own = _connector_fields(target)
+    else:
+        own = _google_fields(target) if target.provider == "google_workspace" else {}
+    if own is None:
         return Started(None, _end(session, scan, "blocked", CONNECTION_NOT_ACTIVE))
     scan.status, scan.attempts, scan.error_code = "running", attempt, None
     scan.started_at = func.now()
@@ -205,7 +214,7 @@ def start_attempt(
         target.credential_ref,
         target.verifier_credential_ref,
     )
-    excluded = sorted(exclusions(expected_root, scan.provider))
+    excluded = sorted(excluded_checks(expected_root, scan.provider, scan.engine))
     data: dict[str, object] = {
         "organization_id": str(organization_id),
         "scan_id": str(scan.id),
@@ -217,7 +226,7 @@ def start_attempt(
     }
     if activating and target.consented_by_oid is not None:
         data["admin_oid"] = target.consented_by_oid
-    data.update(google)
+    data.update(own)
     refs = (
         {"credential_ref": m365_credential_ref}
         if scan.provider == "m365"
@@ -231,6 +240,15 @@ def start_attempt(
     _write_job_file(store, prefix + JOB_FILE, json.dumps(data, sort_keys=True).encode())
     session.flush()
     return Started(job, None)
+
+
+def _connector_fields(target: ScanTarget) -> dict[str, object] | None:
+    """What a connector's run needs: the account as typed and the version that ships now. None
+    when its definition no longer does, or its key is gone."""
+    definition = definition_of(target.provider)
+    if definition is None or target.credential_ref is None:
+        return None
+    return {"account": dict(target.account), "allowlist_version": definition.version}
 
 
 def _google_fields(target: ScanTarget) -> dict[str, object] | None:

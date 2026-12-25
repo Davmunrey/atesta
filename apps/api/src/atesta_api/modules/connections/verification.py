@@ -18,6 +18,7 @@ from atesta_api.modules.connections.models import Connection
 from atesta_api.modules.connections.service import ConnectionStateError
 from atesta_api.modules.notifications.api import queue_event
 from atesta_api.platform.audit import record
+from atesta_api.platform.connectors import CONSENTED, definition_of
 from atesta_api.platform.devenv import require_dev
 
 VERDICT_STATUS = {
@@ -51,6 +52,25 @@ def _pin(connection: Connection, tenant_id: str | None) -> None:
         connection.external_tenant_id = tenant_id  # immutable from now on (database trigger)
 
 
+def verification_ended(
+    session: Session, organization_id: uuid.UUID, connection_id: uuid.UUID
+) -> None:
+    """The scan that verified a connector ended without an answer that sets its status.
+
+    It goes back to waiting, so its key can be verified again or replaced. A connection verified
+    or refused already has its status, and a consented provider keeps its own retries.
+    """
+    connection = session.scalars(
+        select(Connection)
+        .where(Connection.id == connection_id, Connection.organization_id == organization_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+    if connection.status == "verifying" and connection.provider not in CONSENTED:
+        connection.status = "pending_setup"
+        session.flush()
+
+
 def record_verification(
     session: Session,
     organization_id: uuid.UUID,
@@ -78,6 +98,9 @@ def record_verification(
     if report.verdict == "ok":
         _pin(connection, report.tenant_id)
         connection.verified_at = func.now()
+        definition = definition_of(connection.provider)
+        if definition is not None:  # verified against what ships now, not when it was created
+            connection.allowlist_version = definition.version
     if report.verdict == "revoked":
         connection.revoked_at = func.now()
     connection.status = VERDICT_STATUS[report.verdict]

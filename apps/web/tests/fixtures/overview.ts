@@ -16,8 +16,8 @@ export const overview: components["schemas"]["OverviewOut"] = {
     { key: "synthetic_delta", name: "Synthetic Delta", version: "1", status: "released", requirements: 0, snapshot: null },
   ],
   scans: [
-    { id: snapshot.scan_id, provider: "m365", status: "partial", evaluated_checks: 7, expected_checks: 10, queued_at: "2026-11-13T09:45:00Z", finished_at: "2026-11-13T10:00:00Z" },
-    { id: "33333333-3333-4333-8333-333333333333", provider: "google_workspace", status: "blocked", evaluated_checks: 0, expected_checks: 0, queued_at: "2026-11-12T09:45:00Z", finished_at: null },
+    { id: snapshot.scan_id, provider: "m365", provider_name: "Microsoft 365", status: "partial", evaluated_checks: 7, expected_checks: 10, queued_at: "2026-11-13T09:45:00Z", finished_at: "2026-11-13T10:00:00Z" },
+    { id: "33333333-3333-4333-8333-333333333333", provider: "google_workspace", provider_name: "Google Workspace", status: "blocked", evaluated_checks: 0, expected_checks: 0, queued_at: "2026-11-12T09:45:00Z", finished_at: null },
   ],
 };
 
