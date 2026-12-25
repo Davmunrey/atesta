@@ -431,7 +431,8 @@ honesty rules stay.
       over sample data. The section says "Datos de ejemplo" once.
 - [ ] They are tabs: one row that scrolls on a phone, a column on a desktop. Selection follows focus
       with the arrow keys, Home and End. Without scripting the first view and every title are there.
-- [ ] The section names the other registers in one line, and the seven frameworks as drafts.
+- [ ] The section names the other registers, the plan of tasks and the audit rehearsal in a line, and
+      the seven frameworks as drafts.
 - [ ] A piece that is not in `main` is not shown or announced.
 
 **Why Atesta (#685)**
