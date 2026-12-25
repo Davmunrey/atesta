@@ -298,6 +298,28 @@ def test_pull_request_only_work_stays_off_other_runs() -> None:
     assert "github.event.workflow_run.event == 'pull_request'" in guide["if"]
 
 
+def test_the_browser_run_by_hand_repeats_no_check_and_stands_in_for_none() -> None:
+    """Issue 782. A second run of a required name on the same commit could hide a red one."""
+    text = (WORKFLOWS / "browsers.yml").read_text()
+    workflow = yaml.safe_load(text)
+    assert set(workflow[True]) == {"workflow_dispatch"}
+    required = set(yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"])
+    assert set(workflow["jobs"]) == {"every-test"}
+    assert not required & set(workflow["jobs"])
+    job = workflow["jobs"]["every-test"]
+    assert job["strategy"]["matrix"]["browser"] == ["webkit", "firefox"]
+    (tests,) = [s for s in job["steps"] if "playwright test" in s.get("run", "")]
+    assert tests["env"]["E2E_ALL"] == "1"
+
+
+def test_jobs_of_seconds_run_on_the_smallest_machine() -> None:
+    jobs = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]
+    guide = yaml.safe_load((WORKFLOWS / "pr-guide.yml").read_text())["jobs"]["guide"]
+    small = [jobs["changes"], jobs["secrets"], guide]
+    assert [job["runs-on"] for job in small] == ["ubuntu-slim"] * 3
+    assert all(job["timeout-minutes"] <= 15 for job in small)  # that machine's own limit
+
+
 def test_the_secret_scan_is_pinned_verified_and_redacted() -> None:
     job = yaml.safe_load((WORKFLOWS / "ci.yml").read_text())["jobs"]["secrets"]
     assert re.fullmatch(r"\d+\.\d+\.\d+", job["env"]["GITLEAKS_VERSION"])

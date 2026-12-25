@@ -31,6 +31,7 @@ from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
 
 RUN_TASK = "atesta:run_scan"  # the worker's namespaced name; a worker test pins it
+RUN_QUEUE = "scan-runs"  # its own: a run waits for its container (worker, lanes.py)
 ACTIVE_SCAN_INDEX = "uq_scans_one_active_per_connection"
 GOOGLE_POLICY_API_LOCK = "gws-policy-api"  # 1 QPS per GCP project, shared by every Google scan
 SCHEDULE_TASK = "atesta:schedule_scan"
@@ -148,7 +149,7 @@ def queue_scan(
     defer(  # commits with the scan row
         session,
         RUN_TASK,
-        queue="scans",
+        queue=RUN_QUEUE,
         lock=scan_lock(scan.provider, connection_id),
         schedule_in_seconds=delay_seconds,
         organization_id=str(organization_id),

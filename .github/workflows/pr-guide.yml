@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   guide:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 3
     permissions:
       contents: read

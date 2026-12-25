@@ -95,6 +95,30 @@ async function readScene(page: Page, scene: string, extra = 0) {
   })).toBe(true);
 }
 
+test("the story follows the next scroll after the browser drops a frame (#800)", async ({ page }) => {
+  // One animation frame that never comes, as Safari's engine did once in CI.
+  await page.addInitScript(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    const drop = { next: false, dropped: 0 };
+    Object.assign(window, { frames: drop });
+    window.requestAnimationFrame = (callback) => {
+      if (!drop.next) return request(callback);
+      drop.next = false;
+      drop.dropped += 1;
+      return request(() => undefined);
+    };
+  });
+  await page.goto("/");
+  const stage = page.locator(".story-stage");
+  await readScene(page, "question");
+  await expect(stage.locator(".rehearsal-asks")).toBeVisible();
+  await page.evaluate(() => { (window as unknown as { frames: { next: boolean } }).frames.next = true; });
+  await page.evaluate(() => window.scrollBy(0, 1));
+  await expect.poll(() => page.evaluate(() => (window as unknown as { frames: { dropped: number } }).frames.dropped)).toBe(1);
+  await readScene(page, "answer");
+  await expect(stage.locator(".rehearsal-answers")).toBeVisible();
+});
+
 test("the sample is drawn, questioned and answered at each scene, on a phone and on a desktop (A8, #706)", async ({ page }) => {
   for (const [width, height] of [[375, 664], [390, 664], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });

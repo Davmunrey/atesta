@@ -28,6 +28,7 @@ from atesta_api.modules.scanning.ingest import (
 )
 from atesta_api.modules.scanning.lifecycle import (
     MANUAL_SCANS_PER_DAY,
+    RUN_QUEUE,
     RUN_TASK,
     SCHEDULE_TASK,
     AlreadyQueuedError,
@@ -79,6 +80,7 @@ __all__ = [
     "MANIFEST_FILE",
     "OCSF_FILE",
     "RESCORE_TASK",
+    "RUN_QUEUE",
     "RUN_TASK",
     "SCAN_ERROR_CODES",
     "SCHEDULE_TASK",

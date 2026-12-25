@@ -156,9 +156,12 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
       if (shown !== goal || intro < 1) frame = requestAnimationFrame(tick);
       else { frame = 0; last = 0; stageEl.dataset.moving = "false"; }
     };
+    // Every wake asks for its own frame. A browser that drops one would otherwise leave the stage still
+    // for good, waiting for it (issue 800); a frame asked for while scrolling still runs in the same update.
     const wake = () => {
-      if (!stage || frame) return;
+      if (!stage) return;
       stageEl.dataset.moving = "true";
+      cancelAnimationFrame(frame);
       frame = requestAnimationFrame(tick);
     };
     const resize = () => { if (query.matches) { measure(); wake(); } };

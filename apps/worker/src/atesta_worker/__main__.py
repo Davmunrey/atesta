@@ -14,13 +14,14 @@ from atesta_api.modules.notifications.api import (
 from atesta_api.platform.db import make_engine
 from atesta_api.platform.guard import assert_safe_runtime_role
 
-from atesta_worker import context, file_scans
+from atesta_worker import context, file_scans, lanes
 from atesta_worker.app import build_app
 from atesta_worker.logs import configure_logging
 from atesta_worker.scans import config_from_env, configure_scans
 
 
 def main() -> None:
+    scans = lanes.scans_at_once(os.environ)  # a wrong value stops the start, not a job
     configure_logging()  # INFO events such as scan.finished reach stdout (issue 452)
     url = os.environ["ATESTA_DATABASE_URL"]
     sslmode = os.environ.get("ATESTA_DB_SSLMODE", "verify-full")
@@ -33,7 +34,7 @@ def main() -> None:
     file_scans.configure(file_scans.config_from_env(os.environ))  # none: the poll does nothing
     with httpx.Client() as client:
         configure_chat(chat_config_from_env(client))  # no key: nothing goes to Slack or Teams
-        build_app(url, sslmode).run_worker()
+        lanes.run(build_app(url, sslmode), scans)
 
 
 if __name__ == "__main__":

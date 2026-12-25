@@ -10,6 +10,7 @@ from atesta_api.modules.connections.api import create_connection, scan_target
 from atesta_api.modules.scanning.api import (
     ENGINE_VERSION,
     MANUAL_SCANS_PER_DAY,
+    RUN_QUEUE,
     RUN_TASK,
     AlreadyQueuedError,
     ConnectionNotActiveError,
@@ -115,7 +116,7 @@ def test_queueing_inserts_the_scan_and_defers_its_run_in_the_same_transaction(
     assert (scan.attempts, scan.requested_by) == (0, USER)
     assert (scan.engine, scan.engine_version) == ("prowler", ENGINE_VERSION)
     args = {"organization_id": str(ORG_A), "scan_id": str(scan.id)}
-    assert jobs(db_rollback) == [(RUN_TASK, "scans", f"conn:{connection_id}", args)]
+    assert jobs(db_rollback) == [(RUN_TASK, RUN_QUEUE, f"conn:{connection_id}", args)]
     assert requested(db_rollback) == [(str(scan.id), USER, {"provider": "m365", "trigger": "user"})]
 
 
