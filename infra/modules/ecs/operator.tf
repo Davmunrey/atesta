@@ -184,7 +184,7 @@ resource "aws_ecs_service" "operator" {
   name            = "${var.name}-operator"
   cluster         = aws_ecs_cluster.this.id
   task_definition = aws_ecs_task_definition.operator.arn
-  desired_count   = 1
+  desired_count   = var.awake ? 1 : 0
   launch_type     = "FARGATE"
   network_configuration {
     subnets          = var.private_subnet_ids

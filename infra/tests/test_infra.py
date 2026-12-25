@@ -5,11 +5,14 @@ exists (username attributes, case sensitivity), so a drift must fail before any 
 """
 
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
 import hcl2
+import pytest
 import yaml
 from atesta_api.main import create_app
 
@@ -275,7 +278,9 @@ def test_only_the_erasure_task_may_bypass_the_evidence_lock() -> None:
 def test_private_subnets_take_no_public_addresses_and_flow_logs_are_on() -> None:
     for kind in ("public", "private"):
         assert NETWORK[f"aws_subnet.{kind}"]["map_public_ip_on_launch"] is False
-    private_routes = NETWORK["aws_route_table.private"]["route"][0]
+    table = NETWORK["aws_route_table.private"]
+    assert "route" not in table  # only the one below, through NAT
+    private_routes = table["dynamic"][0]["route"]["content"][0]
     assert "nat_gateway_id" in private_routes and "gateway_id" not in private_routes
     assert NETWORK["aws_flow_log.this"]["traffic_type"] == "ALL"
     assert "kms_key_id" in NETWORK["aws_cloudwatch_log_group.flow"]
@@ -1173,7 +1178,7 @@ def test_the_proxy_runs_privately_with_no_task_role_behind_a_private_dns_name() 
     assert task["execution_role_arn"] == "${aws_iam_role.scan_execution.arn}"  # pull, logs
     assert (task["cpu"], task["memory"]) == ("256", "512")
     service = ECS["aws_ecs_service.egress"]
-    assert service["desired_count"] == "${var.egress_count}"
+    assert service["desired_count"] == "${var.awake ? var.egress_count : 0}"
     network = service["network_configuration"][0]
     assert network["assign_public_ip"] is False
     assert network["subnets"] == "${var.private_subnet_ids}"
@@ -1207,7 +1212,8 @@ def test_the_scan_task_goes_through_the_proxy_except_to_aws() -> None:
 def test_interface_endpoints_carry_image_pulls_logs_and_secrets() -> None:
     """AWS, "Amazon ECR interface VPC endpoints": Fargate 1.4.0+ pulls through the task's ENI."""
     endpoint = NETWORK["aws_vpc_endpoint.interface"]
-    assert endpoint["for_each"] == '${toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"])}'
+    services = 'toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"])'
+    assert endpoint["for_each"] == f"${{var.ways_out ? {services} : toset([])}}"
     assert endpoint["vpc_endpoint_type"] == "Interface"
     assert endpoint["private_dns_enabled"] is True
     assert endpoint["subnet_ids"] == "${local.endpoint_subnets}"
@@ -1900,3 +1906,102 @@ def test_the_apply_role_manages_dns_names_and_topics_no_wider_than_needed() -> N
     assert not any("Endpoint" in a or "ResolverRule" in a for a in dns)
     linked = statements["ServiceLinkedRoles"]["condition"][0]["values"]
     assert "route53resolver.amazonaws.com" in linked  # query logging
+
+
+# --- nothing is paid for before it is used (issue 781) ------------------------------------------
+
+
+def test_the_ways_out_exist_only_while_the_services_do() -> None:
+    platform = {k: v for m in PLATFORM_FILE["module"] for k, v in m.items()}
+    assert platform["network"]["ways_out"] == (
+        "${var.awake && var.images != null && var.edge != null}"
+    )
+    (count,) = [b["nat_count"] for b in load("modules/network/main.tf")["locals"] if "zones" in b]
+    assert count == "${!var.ways_out ? 0 : var.nat_per_az ? 2 : 1}"
+    for name in ("aws_eip.nat", "aws_nat_gateway.this"):
+        assert NETWORK[name]["count"] == "${local.nat_count}"
+    # The migration pulls its image through the endpoints, so they come before it.
+    deploy = (WORKFLOWS / "deploy.yml").read_text()
+    network = deploy.index("-target=module.platform.module.network")
+    assert network < deploy.index("aws ecs run-task")
+
+
+def test_only_dev_sleeps_and_asleep_it_runs_no_task() -> None:
+    assert _modules("dev")["platform"]["awake"] == "${var.awake}"
+    assert "awake" not in _modules("prod")["platform"]
+    assert "awake" not in {k for b in load("envs/prod/main.tf")["variable"] for k in b}
+    for services in (ECS, EDGE, OPERATOR):
+        for name, service in services.items():
+            if name.startswith("aws_ecs_service."):
+                assert service["desired_count"].startswith("${var.awake ? "), name
+                assert service["desired_count"].endswith(" : 0}"), name
+    assert RUNNER["aws_scheduler_schedule.erasure"]["state"] == (
+        '${var.awake ? "ENABLED" : "DISABLED"}'
+    )
+    alarms = {k: v for r in (ECS, RUNNER) for k, v in r.items() if "metric_alarm" in k}
+    assert len(alarms) == 3
+    assert all(alarm["actions_enabled"] == "${var.awake}" for alarm in alarms.values())
+
+
+def test_flow_logs_cost_less_and_lose_neither_traffic_key_nor_retention() -> None:
+    group = NETWORK["aws_cloudwatch_log_group.flow"]
+    assert group["log_group_class"] == "INFREQUENT_ACCESS"
+    assert group["kms_key_id"] == "${var.logs_key_arn}"
+    assert group["retention_in_days"] == "${var.log_retention_days}"
+    assert NETWORK["aws_flow_log.this"]["traffic_type"] == "ALL"
+
+
+def test_only_replaced_site_files_expire() -> None:
+    (rule,) = WEB["aws_s3_bucket_lifecycle_configuration.site"]["rule"]
+    assert rule["noncurrent_version_expiration"] == [{"noncurrent_days": 90}]
+    assert rule["expiration"] == [{"expired_object_delete_marker": True}]  # never the site itself
+
+
+def test_the_worker_has_the_memory_an_ingest_needs() -> None:
+    task = ECS["aws_ecs_task_definition.this"]
+    assert task["cpu"] == "256"
+    assert task["memory"] == '${each.key == "worker" ? "1024" : "512"}'
+
+
+def test_a_deploy_that_puts_dev_to_sleep_skips_only_what_needs_it_awake() -> None:
+    (job,) = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"].values()
+    awake = "steps.settings.outputs.awake == 'true'"
+    assert [s["name"] for s in job["steps"] if s.get("if") == awake] == ["Run migrations", "Smoke"]
+
+
+@pytest.mark.parametrize(
+    ("env", "awake", "accepted"),
+    [
+        ("dev", "", True),
+        ("dev", '"awake": false,', True),
+        ("dev", '"awake": true,', True),
+        ("dev", '"awake": "true",', False),
+        ("dev", '"awake": null,', False),
+        ("prod", "", True),
+        ("prod", '"awake": false,', False),
+    ],
+)
+def test_a_deploy_refuses_awake_where_it_could_skip_the_migrations(
+    tmp_path: Path, env: str, awake: str, accepted: bool
+) -> None:
+    (job,) = yaml.safe_load((WORKFLOWS / "deploy.yml").read_text())["jobs"].values()
+    (step,) = [s for s in job["steps"] if s.get("id") == "settings"]
+    edge = '"edge": {"aliases": ["a"], "admin_aliases": ["b"], "api_origin_domain": "c"}'
+    out = tmp_path / "out"
+    done = subprocess.run(  # noqa: S603  the step of our own workflow
+        ["/bin/bash", "-eo", "pipefail", "-c", step["run"]],
+        cwd=tmp_path,
+        env={
+            "PATH": os.environ["PATH"],
+            "TOFU": "echo",
+            "DEPLOY_ENV": env,
+            "TFVARS_JSON": "{" + awake + edge + "}",
+            "GITHUB_OUTPUT": str(out),
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert (done.returncode == 0) is accepted, done.stdout + done.stderr
+    if accepted:
+        assert out.read_text() == f"awake={'false' if 'false' in awake else 'true'}\n"

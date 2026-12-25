@@ -26,6 +26,11 @@ variable "nat_per_az" {
   default     = false
 }
 
+variable "ways_out" {
+  description = "Create the NAT gateways and the interface endpoints. They are billed by the hour and only containers use them, so they exist only while the services do (issue 781)."
+  type        = bool
+}
+
 variable "logs_key_arn" {
   type = string
 }
@@ -40,7 +45,8 @@ data "aws_availability_zones" "available" {
 }
 
 locals {
-  zones = slice(data.aws_availability_zones.available.names, 0, 2)
+  zones     = slice(data.aws_availability_zones.available.names, 0, 2)
+  nat_count = !var.ways_out ? 0 : var.nat_per_az ? 2 : 1
 }
 
 resource "aws_vpc" "this" {
@@ -87,12 +93,12 @@ resource "aws_route_table_association" "public" {
 }
 
 resource "aws_eip" "nat" {
-  count  = var.nat_per_az ? 2 : 1
+  count  = local.nat_count
   domain = "vpc"
 }
 
 resource "aws_nat_gateway" "this" {
-  count         = var.nat_per_az ? 2 : 1
+  count         = local.nat_count
   allocation_id = aws_eip.nat[count.index].id
   subnet_id     = aws_subnet.public[count.index].id
   depends_on    = [aws_internet_gateway.this]
@@ -101,9 +107,13 @@ resource "aws_nat_gateway" "this" {
 resource "aws_route_table" "private" {
   count  = 2
   vpc_id = aws_vpc.this.id
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.this[var.nat_per_az ? count.index : 0].id
+  # Never a route to the internet gateway: without NAT there is no way out at all.
+  dynamic "route" {
+    for_each = var.ways_out ? [aws_nat_gateway.this[var.nat_per_az ? count.index : 0].id] : []
+    content {
+      cidr_block     = "0.0.0.0/0"
+      nat_gateway_id = route.value
+    }
   }
 }
 
@@ -148,7 +158,7 @@ resource "aws_vpc_security_group_ingress_rule" "endpoints_https" {
 }
 
 resource "aws_vpc_endpoint" "interface" {
-  for_each            = toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"])
+  for_each            = var.ways_out ? toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"]) : toset([])
   vpc_id              = aws_vpc.this.id
   service_name        = "com.amazonaws.${data.aws_region.current.region}.${each.key}"
   vpc_endpoint_type   = "Interface"
@@ -157,8 +167,12 @@ resource "aws_vpc_endpoint" "interface" {
   private_dns_enabled = true
 }
 
+# Read only by hand, after an incident, with Logs Insights: the infrequent access class costs half
+# to write and keeps the same key and retention. It cannot feed metric filters or subscriptions,
+# and the class of a group never changes (AWS, "Log classes", read 2026-12-25).
 resource "aws_cloudwatch_log_group" "flow" {
   name              = "/${var.name}/vpc-flow"
+  log_group_class   = "INFREQUENT_ACCESS"
   retention_in_days = var.log_retention_days
   kms_key_id        = var.logs_key_arn
 }

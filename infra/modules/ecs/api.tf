@@ -165,7 +165,7 @@ resource "aws_ecs_service" "api" {
   name            = "${var.name}-api"
   cluster         = aws_ecs_cluster.this.id
   task_definition = aws_ecs_task_definition.this["api"].arn
-  desired_count   = var.api_count
+  desired_count   = var.awake ? var.api_count : 0
   launch_type     = "FARGATE"
   network_configuration {
     subnets          = var.private_subnet_ids

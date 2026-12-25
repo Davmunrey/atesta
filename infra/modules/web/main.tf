@@ -100,6 +100,24 @@ resource "aws_s3_bucket_versioning" "site" {
   }
 }
 
+# Every deploy replaces the pages. A replaced version serves a rollback by hand (deploy runbook, 8)
+# and nothing else, so it goes after 90 days; the current site never expires.
+resource "aws_s3_bucket_lifecycle_configuration" "site" {
+  bucket = aws_s3_bucket.site.id
+  rule {
+    id     = "expire-replaced"
+    status = "Enabled"
+    filter {}
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+    expiration {
+      expired_object_delete_marker = true
+    }
+  }
+  depends_on = [aws_s3_bucket_versioning.site]
+}
+
 data "aws_iam_policy_document" "site" {
   statement {
     sid       = "CloudFrontReads"

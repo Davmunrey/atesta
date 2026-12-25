@@ -128,6 +128,7 @@ resource "aws_scheduler_schedule" "erasure" {
   name                = "${var.name}-erasure"
   description         = "Erasure runner: approved erasure requests whose closure date has passed"
   schedule_expression = "rate(6 hours)"
+  state               = var.awake ? "ENABLED" : "DISABLED"
   flexible_time_window {
     mode = "OFF"
   }
@@ -176,6 +177,7 @@ resource "aws_cloudwatch_metric_alarm" "erasure_runner" {
   evaluation_periods  = 1
   treat_missing_data  = "breaching"
   alarm_actions       = [var.alert_topic_arn]
+  actions_enabled     = var.awake
   metric_query {
     id          = "problem"
     expression  = "IF(FILL(failed, 0) > 0 OR FILL(finished, 0) < 1, 1, 0)"
@@ -212,6 +214,7 @@ resource "aws_cloudwatch_metric_alarm" "operator" {
   evaluation_periods  = 1
   treat_missing_data  = "breaching"
   alarm_actions       = [var.alert_topic_arn]
+  actions_enabled     = var.awake
   metric_query {
     id          = "problem"
     expression  = "IF(FILL(errors, 0) > 0 OR FILL(healthy, 0) < 1, 1, 0)"

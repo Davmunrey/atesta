@@ -41,6 +41,12 @@ variable "worker_count" {
   type = number
 }
 
+variable "awake" {
+  description = "False puts the environment to sleep: no containers, no NAT gateways and no interface endpoints; the data, the keys and the load balancer stay. Dev only (issue 781)."
+  type        = bool
+  default     = true
+}
+
 variable "alert_email" {
   description = "Address the alerts topic emails; the env passes its budget address."
   type        = string
@@ -63,6 +69,7 @@ module "network" {
   name         = var.name
   logs_key_arn = module.kms.logs_key_arn
   nat_per_az   = var.nat_per_az
+  ways_out     = var.awake && var.images != null && var.edge != null
 
   dns_firewall_action = var.dns_firewall_action
 }
@@ -307,6 +314,7 @@ module "ecs" {
     from                  = local.mail_from
   }
   alert_topic_arn = aws_sns_topic.alerts.arn
+  awake           = var.awake
   egress_count    = var.nat_per_az ? 2 : 1
   certificate_arn = var.edge.api_certificate_arn
   images          = var.images

@@ -38,7 +38,8 @@ tofu apply -var state_bucket=<state bucket> -var budget_email=<alerts address>
 - the registries, Cognito (the customer pool and the operator portal's staff pool), the GitHub
   roles and the budget alerts.
 
-It creates no ECS service and no CloudFront yet: `images` and `edge` are still unset. Note the
+It creates no ECS service, no NAT gateway, no interface endpoint and no CloudFront yet: `images` and
+`edge` are still unset. Note the
 outputs `deploy.repositories` and `github_oidc` (the plan and apply role ARNs).
 
 In prod, also pass these. The Cognito email identity is created in eu-west-3, and
@@ -196,7 +197,7 @@ runs neither, so it can carry drafts: run them by hand if you open dev to the pu
 
 1. **Actions → deploy → Run workflow → dev**, from `main`. The workflow:
    - builds and pushes the images, and builds the web app with its CSP;
-   - creates the cluster, the migration task and the task egress;
+   - creates the cluster, the migration task, the network's ways out and the task egress;
    - runs the migrations and stops if their exit code is not 0;
    - applies everything else;
    - uploads the site;
@@ -345,6 +346,18 @@ For each name:
 Then set `dns_firewall_action = "BLOCK"` in `infra/envs/<env>/main.tf`, dev first, through a pull
 request and the deploy workflow. To go back, set `ALERT` and deploy again.
 
+## 7c. Put dev to sleep, and wake it
+
+Dev is billed by the hour, used or not. While nobody uses it, add `"awake": false` to the dev
+environment's `TFVARS_JSON` and run the deploy workflow. That stops every container and removes the
+NAT gateway and the interface endpoints. The database, its backups, the evidence, the keys and the
+load balancer stay. Asleep, the workflow skips the migrations and the smoke check; the deploy that
+wakes dev runs both. The erasure schedule stops too, so never leave dev asleep with an approved
+erasure waiting. To wake it, remove `awake` and deploy again.
+
+The NAT gateway gets a new public address each time. If a provider was told dev's address, tell it
+again. Prod has no such setting, and the workflow refuses it there.
+
 ## 8. Rollback
 
 | What broke | Do |
@@ -352,7 +365,7 @@ request and the deploy workflow. To go back, set `ALERT` and deploy again.
 | New tasks unhealthy | Nothing: the circuit breaker rolls back. Check the service events in the ECS console |
 | A bad release that is healthy | Revert the commit on `main`, then run the deploy |
 | A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, follow [restore](restore.md): RDS keeps 14 days in dev and 35 in prod |
-| The web app only | Revert and deploy. The site bucket is versioned, so an older object can also be restored by hand |
+| The web app only | Revert and deploy. The site bucket keeps replaced files for 90 days, so an older object can also be restored by hand |
 
 ## 8b. When an alarm arrives
 
@@ -377,13 +390,14 @@ subscription too. It still depends on AWS: a failure of AWS itself may silence i
 ## 9. Cost estimate (monthly, USD, on-demand)
 
 **Prices:** AWS Price List bulk files for eu-south-2 (CloudFront: global file), publication
-`20261111234623`, read on 2026-11-23. The hours assume 730 a month. Usage is a small pilot: a
+`20261111234623`, read on 2026-11-23. The Fargate, NAT, endpoint, IPv4, load balancer, RDS
+instance, logs, KMS, secret and registry prices were read again on 2026-12-25 and had not changed. The hours assume 730 a month. Usage is a small pilot: a
 handful of organizations, one scan a day each. Taxes are not included.
 
 | Item | Unit price | Dev | Prod |
 |---|---|---|---|
 | Fargate API, 0.25 vCPU and 0.5 GB per task | $0.046552 per vCPU-hour, $0.005112 per GB-hour | 1 task: 10.36 | 2 tasks: 20.72 |
-| Fargate worker, 0.5 vCPU and 1 GB | same | 20.72 | 20.72 |
+| Fargate worker, 0.25 vCPU and 1 GB (issue 781) | same | 12.23 | 12.23 |
 | Fargate scans, 2 vCPU and 4 GB ($0.1136 per hour) | same | 75 h: 8.52 | 150 h: 17.03 |
 | Fargate egress proxy, 0.25 vCPU and 0.5 GB per task (issue 454) | same | 1 task: 10.36 | 2 tasks: 20.72 |
 | Fargate operator service, 0.25 vCPU and 0.5 GB (ADR-017) | same | 1 task: 10.36 | 1 task: 10.36 |
@@ -403,17 +417,17 @@ handful of organizations, one scan a day each. Taxes are not included.
 | Alarms: customer API, database storage, dead letters (#773), slow answers (#784); 4 alarms on 5 AWS metrics | $0.10 per alarm metric-month (same file) | 0.50 | 0.50 |
 | Alarm: a page that broke (#772); 1 custom metric, 1 alarm | same | 0.40 | 0.40 |
 | Check from outside (#784): one Route 53 health check with HTTPS, one alarm, a few emails; the dashboard | HTTPS is an optional feature: $1 a month on an AWS endpoint, $2 on another; the check itself is free up to 50 on AWS endpoints, else $0.75 (Route 53 pricing page, read 2026-12-25). Whether AWS counts a CloudFront host as its endpoint is a candidate, so this is the higher figure. The dashboard is a candidate for CloudWatch's free tier | 0 | up to 2.85 |
-| CloudWatch Logs, custom and vended (flow logs, DNS queries, Postgres) | $0.57 per GB ingested, $0.03 per GB-month stored | about 5 GB: 3.30 | about 20 GB: 12.00 |
+| CloudWatch Logs, custom and vended (flow logs, DNS queries, Postgres) | $0.57 per GB ingested, $0.03 per GB-month stored; flow logs $0.285 per GB ingested (infrequent access class, #781) | about 5 GB, half of it flow logs: 2.60 | about 20 GB, half of it flow logs: 9.15 |
 | Container Insights metrics | $0.07 per metric-month | about 3.50 | about 4.00 |
 | S3, ECR, SES | $0.023 and $0.10 per GB-month; SES per message | about 2.00 | about 3.00 |
 | CloudFront | always-free tier: 1 TB and 10 M requests a month | 0 | 0 |
 | Malware scanning of the evidence bucket (below) | free tier: 1,000 objects and 1 GB a month | 0 | 0 |
-| **Total** | | **about 196** | **about 329** |
+| **Total** | | **about 187** | **about 318** |
 
 **Against the budget alerts.**
-- **Dev** alerts at 150, 250 and 400. Its estimate (about 196) now passes the first one.
-- **Prod** alerts at 250, 350 and 450 (owner decision, #286). Its estimate (about 329, or about
-  355 with db.t4g.small Multi-AZ) passes the first one, and the larger database the second.
+- **Dev** alerts at 150, 250 and 400. Its estimate (about 187) passes the first one while it is awake all month.
+- **Prod** alerts at 250, 350 and 450 (owner decision, #286). Its estimate (about 318, or about
+  344 with db.t4g.small Multi-AZ) passes the first one, and the larger database the second.
 - **The operator portal** (#499 to #502) adds about 13 a month to each: its service, three
   secrets, the runner and the alarms. Its distribution shares CloudFront's free tier.
 - **What raised them:** the scan egress filter (issue 454) adds about 43 in dev and 86 in prod,
@@ -427,8 +441,10 @@ handful of organizations, one scan a day each. Taxes are not included.
   endpoints are the minimum; KMS and STS need none, because S3, Secrets Manager and the
   credentials endpoint call them.
 - **The database class.** micro is the code's default; measure before production.
-- **Flow log volume.** It is billed at $0.57 per GB. If it grows, keep ALL traffic, but send it
-  to S3 instead of CloudWatch.
+- **Flow log volume.** It is billed at $0.285 per GB, in the infrequent access class. Keep ALL
+  traffic whatever it grows to.
+- **Hours nobody uses.** Before the services exist there is no NAT gateway and no interface
+  endpoint, so the base layer alone is about 25 in dev. Asleep (7c), dev is about 55 a month.
 
 **Malware scanning** (evidence-malware-scanning spec). Prices from the eu-south-2 Price List
 files for GuardDuty (publication 2026-10-30), S3 (2026-11-21), SQS (2026-11-11) and EventBridge

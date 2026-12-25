@@ -141,6 +141,12 @@ variable "scan_organizations" {
   default     = {}
 }
 
+variable "awake" {
+  description = "False while nobody uses dev: stops the containers and removes what is billed by the hour around them (deploy runbook, 7c). Prod has no such switch."
+  type        = bool
+  default     = true
+}
+
 module "platform" {
   source                = "../../modules/platform"
   name                  = "atesta-dev"
@@ -148,6 +154,7 @@ module "platform" {
   backup_retention_days = 14
   nat_per_az            = false
   dns_firewall_action   = "ALERT"
+  awake                 = var.awake
   api_count             = 1
   worker_count          = 1
   images                = var.images
