@@ -633,7 +633,9 @@
       "chat_not_found": "That channel or account is no longer connected. Reload the page.",
       "chat_pending": "A test is already pending. Wait for it to finish.",
       "chat_signature": "The request does not come from Slack or Microsoft.",
-      "chat_too_large": "The request is too large."
+      "chat_too_large": "The request is too large.",
+      "support_not_found": "This conversation does not exist or is not yours.",
+      "support_limit": "Your organization has written many messages today. Try again tomorrow or email us."
     },
     "import": {
       "file_empty": "The file is empty.",
@@ -1474,7 +1476,10 @@
       "audit_rehearsal_started": "Started an audit rehearsal",
       "audit_rehearsal_answered": "Answered a question of an audit rehearsal",
       "audit_rehearsal_actioned": "Created a task from an audit rehearsal",
-      "risk_assets_imported": "Imported assets into a risk analysis from a file"
+      "risk_assets_imported": "Imported assets into a risk analysis from a file",
+      "operator_support_answered": "Answered a message",
+      "support_asked": "Wrote to the Atesta team",
+      "support_solved": "Marked a conversation with Atesta as solved"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -3267,7 +3272,37 @@
         "title": "What does Atesta cover?"
       }
     },
-    "transpositionCaveat": "A notified measure does not mean transposition is complete. This is not legal advice and does not decide whether your entity is essential or important."
+    "transpositionCaveat": "A notified measure does not mean transposition is complete. This is not legal advice and does not decide whether your entity is essential or important.",
+    "help": "Help",
+    "team": {
+      "title": "Write to the Atesta team",
+      "promise": "We answer within one working day, Monday to Friday, in Spain's hours.",
+      "write": "Write a message",
+      "yours": "Your conversations",
+      "message": "Your message",
+      "noSecrets": "Do not include passwords or other people's personal data.",
+      "receives": "This is what the team receives",
+      "asWritten": "Exactly as you write it",
+      "page": "The page you are on",
+      "error": "The last error you saw",
+      "neverSees": "Also your organization's name. It never sees your measures, evidence or documents. Your organization's owners and administrators can read the conversation.",
+      "answerBy": "We answer by {day} at the latest.",
+      "send": "Send",
+      "conversation": "Conversation with Atesta",
+      "status": {
+        "waiting": "Waiting for an answer",
+        "answered": "Answered",
+        "solved": "Solved"
+      },
+      "byTeam": "The Atesta team",
+      "byYou": "You",
+      "byColleague": "Someone in your organization",
+      "wasSolved": "Solved",
+      "add": "Write something else",
+      "reopen": "Writing again reopens it",
+      "solve": "It is solved",
+      "unread": "{count, plural, one {# unread answer} other {# unread answers}}"
+    }
   },
   "apiDocs": {
     "title": "API reference",

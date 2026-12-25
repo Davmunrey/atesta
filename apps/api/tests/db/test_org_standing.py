@@ -38,7 +38,15 @@ from .test_scan_queue import connection
 __all__ = ["mailer"]  # the fixture
 
 CLOSURE = "/api/v1/orgs/{org_id}/closure"
+SUPPORT = "/api/v1/orgs/{org_id}/support"
+SUPPORT_WRITES = {
+    ("POST", SUPPORT),
+    ("POST", f"{SUPPORT}/{{thread_id}}/messages"),
+    ("POST", f"{SUPPORT}/{{thread_id}}/solution"),
+}
 OWNER_WHILE_SUSPENDED = {
+    ("GET", SUPPORT),
+    *SUPPORT_WRITES,
     ("GET", "/api/v1/orgs/{org_id}/export"),
     ("GET", "/api/v1/orgs/{org_id}/export/files"),
     ("POST", CLOSURE),
@@ -46,6 +54,7 @@ OWNER_WHILE_SUSPENDED = {
     ("GET", "/api/v1/orgs/{org_id}/billing-profile"),
 }
 WRITES_AFTER_TRIAL = {
+    *SUPPORT_WRITES,
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
     ("PUT", "/api/v1/orgs/{org_id}/notifications/preferences"),

@@ -287,6 +287,60 @@ export interface paths {
         patch: operations["change_api_v1_staff__staff_id__patch"];
         trace?: never;
     };
+    "/api/v1/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Support */
+        get: operations["list_support_api_v1_support_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Support */
+        get: operations["read_support_api_v1_support__thread_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/{thread_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Answer
+         * @description The answer, and in the same transaction the notice to whoever asked.
+         */
+        post: operations["post_answer_api_v1_support__thread_id__answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/callback": {
         parameters: {
             query?: never;
@@ -368,6 +422,11 @@ export interface components {
             addon: string;
             /** Frameworks */
             frameworks: components["schemas"]["FrameworkOut"][];
+        };
+        /** AnswerIn */
+        AnswerIn: {
+            /** Body */
+            body: string;
         };
         /** ApprovedOut */
         ApprovedOut: {
@@ -787,6 +846,8 @@ export interface components {
         StaffRole: "admin" | "billing" | "support";
         /** @enum {string} */
         State: "active" | "suspended" | "closing";
+        /** @enum {string} */
+        Status: "waiting" | "answered" | "solved";
         /** SubscriptionIn */
         SubscriptionIn: {
             /**
@@ -810,6 +871,73 @@ export interface components {
             addons: string[];
             plan: components["schemas"]["Plan"];
             previous_plan: components["schemas"]["Plan"] | null;
+        };
+        /** SupportDetail */
+        SupportDetail: {
+            /** Answer By */
+            answer_by: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /** Messages */
+            messages: components["schemas"]["SupportTurnOut"][];
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Page */
+            page: string | null;
+            status: components["schemas"]["Status"];
+        };
+        /** SupportRow */
+        SupportRow: {
+            /** Answer By */
+            answer_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            status: components["schemas"]["Status"];
+        };
+        /** SupportTurnOut */
+        SupportTurnOut: {
+            /** Body */
+            body: string;
+            /**
+             * Turn
+             * @enum {string}
+             */
+            turn: "question" | "answer" | "solved";
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
         };
         /** SuspendIn */
         SuspendIn: {
@@ -1463,6 +1591,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_support_api_v1_support_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportRow"][];
+                };
+            };
+        };
+    };
+    read_support_api_v1_support__thread_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_answer_api_v1_support__thread_id__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportDetail"];
                 };
             };
             /** @description Validation Error */

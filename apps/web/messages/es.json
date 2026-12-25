@@ -633,7 +633,9 @@
       "chat_not_found": "Ese canal o esa cuenta ya no está conectado. Recarga la página.",
       "chat_pending": "Ya hay una prueba pendiente. Espera a que termine.",
       "chat_signature": "La petición no viene de Slack ni de Microsoft.",
-      "chat_too_large": "La petición es demasiado grande."
+      "chat_too_large": "La petición es demasiado grande.",
+      "support_not_found": "Esta conversación no existe o no es tuya.",
+      "support_limit": "Tu organización ha escrito muchos mensajes hoy. Vuelve a intentarlo mañana o escríbenos por correo."
     },
     "import": {
       "file_empty": "El fichero está vacío.",
@@ -1474,7 +1476,10 @@
       "audit_rehearsal_started": "Empezó un simulacro de auditoría",
       "audit_rehearsal_answered": "Respondió a una pregunta de un simulacro de auditoría",
       "audit_rehearsal_actioned": "Creó una tarea desde un simulacro de auditoría",
-      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero"
+      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero",
+      "operator_support_answered": "Respondió a un mensaje",
+      "support_asked": "Escribió al equipo de Atesta",
+      "support_solved": "Dio por resuelta una conversación con Atesta"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -3267,7 +3272,37 @@
         "title": "¿Qué cubre Atesta?"
       }
     },
-    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante."
+    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante.",
+    "help": "Ayuda",
+    "team": {
+      "title": "Escribir al equipo de Atesta",
+      "promise": "Te respondemos en un día laborable, de lunes a viernes, en horario de España.",
+      "write": "Escribir un mensaje",
+      "yours": "Tus conversaciones",
+      "message": "Tu mensaje",
+      "noSecrets": "No pongas contraseñas ni datos personales de otras personas.",
+      "receives": "Esto es lo que recibe el equipo",
+      "asWritten": "Tal como lo escribas",
+      "page": "Página en la que estás",
+      "error": "Último error que has visto",
+      "neverSees": "También el nombre de tu organización. Nunca ve tus medidas, evidencias ni documentos. Las personas propietarias y administradoras de tu organización pueden leer la conversación.",
+      "answerBy": "Te respondemos como muy tarde el {day}.",
+      "send": "Enviar",
+      "conversation": "Conversación con Atesta",
+      "status": {
+        "waiting": "Espera respuesta",
+        "answered": "Respondida",
+        "solved": "Resuelta"
+      },
+      "byTeam": "Equipo de Atesta",
+      "byYou": "Tú",
+      "byColleague": "Alguien de tu organización",
+      "wasSolved": "Resuelta",
+      "add": "Escribir algo más",
+      "reopen": "Escribir de nuevo la abre otra vez",
+      "solve": "Está resuelto",
+      "unread": "{count, plural, one {# respuesta sin leer} other {# respuestas sin leer}}"
+    }
   },
   "apiDocs": {
     "title": "Referencia de la API",

@@ -4249,6 +4249,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Support
+         * @description The reader's conversations with Atesta; an owner or an administrator reads all of them.
+         */
+        get: operations["read_support_api_v1_orgs__org_id__support_get"];
+        put?: never;
+        /** Open Support */
+        post: operations["open_support_api_v1_orgs__org_id__support_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/support/{thread_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply Support
+         * @description Write again; a solved conversation opens once more.
+         */
+        post: operations["reply_support_api_v1_orgs__org_id__support__thread_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/support/{thread_id}/solution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solve Support */
+        post: operations["solve_support_api_v1_orgs__org_id__support__thread_id__solution_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/tasks": {
         parameters: {
             query?: never;
@@ -9996,7 +10054,7 @@ export interface components {
         MessageOut: {
             /** Body */
             body: string;
-            turn: components["schemas"]["Turn"];
+            turn: components["schemas"]["atesta_api__modules__compliance__audit_questions__Turn"];
             /**
              * Written At
              * Format: date-time
@@ -13576,6 +13634,70 @@ export interface components {
             /** Subcontractors */
             subcontractors: string;
         };
+        /** SupportMessageIn */
+        SupportMessageIn: {
+            /** Body */
+            body: string;
+            /** Error Code */
+            error_code?: string | null;
+            /** Page */
+            page?: string | null;
+        };
+        /** SupportMessageOut */
+        SupportMessageOut: {
+            /** Body */
+            body: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            turn: components["schemas"]["atesta_api__modules__notifications__support__Turn"];
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Written By */
+            written_by: string | null;
+        };
+        /** SupportOut */
+        SupportOut: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /** Threads */
+            threads: components["schemas"]["SupportThreadOut"][];
+        };
+        /** SupportReplyIn */
+        SupportReplyIn: {
+            /** Body */
+            body: string;
+        };
+        /** SupportThreadOut */
+        SupportThreadOut: {
+            /** Answer By */
+            answer_by: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Messages */
+            messages: components["schemas"]["SupportMessageOut"][];
+            /**
+             * Opened By
+             * Format: uuid
+             */
+            opened_by: string;
+            /** Page */
+            page: string | null;
+            status: components["schemas"]["ThreadStatus"];
+        };
         /** Table */
         Table: {
             /**
@@ -13740,6 +13862,8 @@ export interface components {
             /** Written By */
             written_by: string | null;
         };
+        /** @enum {string} */
+        ThreadStatus: "waiting" | "answered" | "solved";
         /** Threat */
         Threat: {
             /** Asset Types */
@@ -13955,8 +14079,6 @@ export interface components {
             /** Ends At */
             ends_at: string | null;
         };
-        /** @enum {string} */
-        Turn: "question" | "answer" | "accepted";
         /** UnknownValue */
         UnknownValue: {
             /** Count */
@@ -14108,6 +14230,8 @@ export interface components {
             messages_read: number;
         };
         /** @enum {string} */
+        atesta_api__modules__compliance__audit_questions__Turn: "question" | "answer" | "accepted";
+        /** @enum {string} */
         atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
         /** @enum {string} */
         atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
@@ -14116,6 +14240,8 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** @enum {string} */
+        atesta_api__modules__notifications__support__Turn: "question" | "answer" | "solved";
     };
     responses: never;
     parameters: never;
@@ -23420,6 +23546,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_support_api_v1_orgs__org_id__support_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_support_api_v1_orgs__org_id__support_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_support_api_v1_orgs__org_id__support__thread_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    solve_support_api_v1_orgs__org_id__support__thread_id__solution_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
                 };
             };
             /** @description Validation Error */

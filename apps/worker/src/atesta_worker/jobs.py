@@ -29,6 +29,7 @@ from atesta_api.modules.notifications.api import (
     defer_daily,
     due_for,
     due_notice,
+    email_support_team,
     finish_chat,
     finish_delivery,
     handle_event,
@@ -192,6 +193,12 @@ def email_invitation(organization_id: str, invitation_id: str) -> None:
         send_invitation(
             session, uuid.UUID(organization_id), uuid.UUID(invitation_id), now=datetime.now(UTC)
         )
+
+
+def notify_support_team(organization_id: str, message_id: str) -> None:
+    """Tell the team that a customer waits for an answer (customer-experience spec)."""
+    with org_session(organization_id) as session:
+        email_support_team(session, uuid.UUID(organization_id), uuid.UUID(message_id))
 
 
 def notify_clock(organization_id: str, incident_id: str) -> None:
@@ -394,6 +401,9 @@ def make_blueprint() -> Blueprint:
         max_attempts=6, exponential_wait=5, retry_exceptions={MailSendError, OperationalError}
     )
     blueprint.task(name="email_invitation", queue="notifications", retry=mail)(email_invitation)
+    blueprint.task(name="email_support_team", queue="notifications", retry=mail)(
+        notify_support_team
+    )
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
     blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)

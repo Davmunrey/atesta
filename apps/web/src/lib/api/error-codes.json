@@ -253,6 +253,8 @@
   "notifications.link_invalid",
   "notifications.not_available",
   "notifications.not_optional",
+  "notifications.support_limit",
+  "notifications.support_not_found",
   "notifications.unavailable",
   "notifications.webhook_limit",
   "notifications.webhook_not_found",

@@ -13,7 +13,8 @@
       "organizations": "Organizations",
       "erased": "Erased organizations",
       "team": "Team",
-      "log": "Operations log"
+      "log": "Operations log",
+      "messages": "Messages"
     },
     "role": {
       "label": "Role",
@@ -340,7 +341,10 @@
       "staff_role_changed": "Changed a team member's role",
       "staff_disabled": "Disabled a team member",
       "staff_enabled": "Re-enabled a team member",
-      "erasure_executed": "The erasure ran"
+      "erasure_executed": "The erasure ran",
+      "support_listed": "Viewed the list of messages",
+      "support_read": "Read a customer's conversation",
+      "operator_support_answered": "Answered a customer"
     }
   },
   "erased": {
@@ -407,5 +411,33 @@
     "server": {
       "error": "Something went wrong on our side. Try again, and tell the team channel if it keeps happening."
     }
+  },
+  "messages": {
+    "title": "Messages",
+    "description": "What customers write to the team from the app. What waits for an answer comes first.",
+    "empty": "No customer has written yet.",
+    "list": "Conversations",
+    "organization": "Organization",
+    "state": "Status",
+    "answerBy": "Answer by the end of",
+    "last": "Last message",
+    "states": {
+      "waiting": "Waiting for an answer",
+      "answered": "Answered",
+      "solved": "Solved"
+    },
+    "turns": {
+      "question": "Customer",
+      "answer": "The Atesta team",
+      "solved": "The customer marked it as solved"
+    },
+    "conversation": "Conversation",
+    "answer": "Your answer",
+    "answerHint": "Whoever asked reads it, and the owners and administrators. It is signed by the Atesta team, and an email tells them, without the text.",
+    "send": "Send the answer",
+    "context": "Context",
+    "page": "Page",
+    "error": "Last error they saw",
+    "openOrganization": "Open the record"
   }
 }

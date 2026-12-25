@@ -101,6 +101,18 @@ from atesta_api.modules.notifications.service import (
     queue_service_notice,
     send_service_notice,
 )
+from atesta_api.modules.notifications.support import (
+    MAX_BODY as SUPPORT_MAX_BODY,
+)
+from atesta_api.modules.notifications.support import (
+    SUPPORT_TASK,
+    SupportConversation,
+    answer_support,
+    email_support_team,
+    support_conversation,
+    support_inbox,
+)
+from atesta_api.modules.notifications.support import router as support_router
 from atesta_api.modules.notifications.tokens import TokenError, Unsubscribe, UnsubscribeTokens
 from atesta_api.modules.notifications.webhook_routes import router as webhook_router
 from atesta_api.modules.notifications.webhook_send import (
@@ -123,6 +135,7 @@ def install_notifications(app: FastAPI) -> None:
     app.include_router(router)
     app.include_router(public_router)
     app.include_router(chat_router)
+    app.include_router(support_router)
     app.include_router(chat_link_router)
     app.include_router(chat_inbound_router)
     configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
@@ -130,6 +143,13 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "SUPPORT_MAX_BODY",
+    "SUPPORT_TASK",
+    "SupportConversation",
+    "answer_support",
+    "email_support_team",
+    "support_conversation",
+    "support_inbox",
     "INVITATION_TASK",
     "send_invitation",
     "AssignedMeasure",

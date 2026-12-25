@@ -83,6 +83,11 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # a person's conversation with the Atesta team (#718)
+    ("GET", f"{ORG}/support"),
+    ("POST", f"{ORG}/support"),
+    ("POST", f"{ORG}/support/{{thread_id}}/messages"),
+    ("POST", f"{ORG}/support/{{thread_id}}/solution"),
     # who works here and what each has in their name (#715)
     ("GET", f"{ORG}/members/{{user_id}}/work"),
     ("POST", f"{ORG}/members/{{user_id}}/departure"),
@@ -373,12 +378,16 @@ PUBLIC = {
     ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
 }
-# What an auditor may write: the questions about a measure (auditor-questions spec). Adding one is a
+# What an auditor may write: the questions about a measure (auditor-questions spec) and to the
+# Atesta team (customer-experience spec). Adding one is a
 # reviewed change to this list.
 DIALOGUE = {
     ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
+    ("POST", "/api/v1/orgs/{org_id}/support"),
+    ("POST", "/api/v1/orgs/{org_id}/support/{thread_id}/messages"),
+    ("POST", "/api/v1/orgs/{org_id}/support/{thread_id}/solution"),
 }
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 

@@ -107,6 +107,8 @@ TENANT = frozenset(
         "chat_destinations",  # ADR-012 amendment 14
         "chat_deliveries",  # ADR-012 amendment 14
         "chat_acknowledgements",  # ADR-012 amendment 14
+        "support_threads",
+        "support_messages",
         "subscriptions",  # billing: read-only for atesta_app, set by the operator
         "billing_profiles",  # billing: read-only for atesta_app, set by the operator
     }
@@ -115,6 +117,8 @@ APPEND_ONLY = frozenset(
     {
         "audit_events",
         "chat_acknowledgements",
+        "support_threads",
+        "support_messages",
         "score_snapshots",
         "evidence",
         "evidence_controls",
@@ -223,6 +227,9 @@ OPERATOR_READ: dict[str, frozenset[str]] = {
         "api_token_usage": "organization_id at",
         "audit_events": "organization_id action occurred_at",
         "erasure_receipts": "id organization_id closure_requested_at erased_at row_counts",
+        # ADR-017 amendment 1: what customers write to the team, and never who wrote it.
+        "support_threads": "id organization_id page error_code opened_at",
+        "support_messages": "id organization_id thread_id turn body written_at",
     }.items()
 }
 # ADR-012 amendment 12: the service notice outbox. No RLS, ids and a kind only: atesta_operator

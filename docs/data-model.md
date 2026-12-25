@@ -86,6 +86,7 @@ the evidence store under the organization's prefix; the row keeps their SHA-256.
 ### notifications
 
 `notification_preferences`, `notification_deliveries`, `service_notices`, `webhook_endpoints`,
+`support_threads`, `support_messages` (what a customer writes to the team, readable by the operator service),
 `webhook_deliveries`, `chat_destinations`, `chat_deliveries` and `chat_acknowledgements`.
 
 ### billing

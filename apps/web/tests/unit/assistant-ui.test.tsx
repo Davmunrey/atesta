@@ -15,7 +15,8 @@ const index = buildIndex(join(import.meta.dirname, "../../../../catalog"), faq);
 let fetchMock: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
-  fetchMock = vi.fn(async () => new Response(JSON.stringify(index), { headers: { "content-type": "application/json" } }));
+  // Only the catalog answers; the team's conversations (issue 718) have their own test.
+  fetchMock = vi.fn(async (request: Request | string) => typeof request !== "string" ? new Response("{}", { status: 404 }) : new Response(JSON.stringify(index), { headers: { "content-type": "application/json" } }));
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

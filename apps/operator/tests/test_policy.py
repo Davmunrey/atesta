@@ -35,6 +35,9 @@ SPEC: dict[tuple[str, str], tuple[frozenset[str], bool]] = {
     ("POST", "/api/v1/erasure-requests/{erasure_id}/approval"): (frozenset({A}), True),
     ("DELETE", "/api/v1/erasure-requests/{erasure_id}"): (frozenset({A}), False),
     ("GET", "/api/v1/erasure-receipts"): (frozenset({A}), False),
+    ("GET", "/api/v1/support"): (frozenset({A, S}), False),
+    ("GET", "/api/v1/support/{thread_id}"): (frozenset({A, S}), False),
+    ("POST", "/api/v1/support/{thread_id}/answers"): (frozenset({A, S}), False),
     ("GET", "/api/v1/staff"): (frozenset({A}), False),
     ("PATCH", "/api/v1/staff/{staff_id}"): (frozenset({A}), False),
     ("GET", "/api/v1/operator-events"): (frozenset({A}), False),
@@ -53,7 +56,9 @@ def routes() -> list[tuple[str, str]]:
 
 
 def url(path: str) -> str:
-    return path.format(org_id=uuid.uuid4(), erasure_id=uuid.uuid4(), staff_id=uuid.uuid4())
+    return path.format(
+        org_id=uuid.uuid4(), erasure_id=uuid.uuid4(), staff_id=uuid.uuid4(), thread_id=uuid.uuid4()
+    )
 
 
 def test_the_policy_is_the_spec_table() -> None:

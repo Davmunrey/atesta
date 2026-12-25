@@ -13,6 +13,19 @@ export class ApiError extends Error {
   }
 }
 
+// The last error a person saw, for the message they may write about it: a code, never what they were doing.
+const RECENT = 10 * 60_000;
+let shown: { code: string; at: number } | null = null;
+
+export function rememberShown(error: unknown): void {
+  if (error instanceof ApiError) shown = { code: error.code ?? `http_${error.status}`, at: Date.now() };
+}
+
+/** The code of the last error shown on this page in the last ten minutes. */
+export function shownErrorCode(): string | null {
+  return shown && Date.now() - shown.at < RECENT && /^[a-z0-9_.]{1,100}$/.test(shown.code) ? shown.code : null;
+}
+
 /** The API's error code from a response body (`{"detail": {"code": ...}}`), if it has one. */
 export function errorCode(body: unknown): string | null {
   if (typeof body !== "object" || body === null) return null;

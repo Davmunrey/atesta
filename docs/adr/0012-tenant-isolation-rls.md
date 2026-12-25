@@ -413,3 +413,13 @@ Status: proposed. The owner approved the screens this serves ("Adelante implemen
 - **Email to someone without an account:** the worker emails the invitation in the organization's
   context. The email holds no token. An organization emails at most 20 invitations in 24 hours, and
   a name that a mail program would turn into a link is left out.
+
+**Conversations with the team (#718)**
+
+- **New tenant tables:** `support_threads` and `support_messages`, append-only for `atesta_app`, with the standard policy.
+- **`atesta_operator` reads them** through column grants (amendment 8's closed list grows by two tables) and the named policy
+  `operator_support_read`. `opened_by` and `written_by` are not granted.
+- **Who can write what:** `operator_support_answer` lets the operator's role insert an answer, the restrictive
+  `operator_only_answers` nothing else, and the restrictive `customer_never_answers` keeps `atesta_app` from writing one.
+- **Outbox:** `service_notices` gains the kind `support_answered`, whose id is the answer's own, so the row still holds ids and
+  a kind only.

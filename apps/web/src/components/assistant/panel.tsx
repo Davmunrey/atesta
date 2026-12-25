@@ -3,16 +3,16 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import synonyms from "@/content/assistant-synonyms.json";
-import { legalEntity } from "@/content/legal-entity";
 import { loadIndex } from "@/lib/assistant/flows";
 import { synonymTable } from "@/lib/assistant/normalize";
 import { type Hit, createEngine, search } from "@/lib/assistant/search";
 import type { Index } from "@/lib/assistant/types";
 import { AnswerCard } from "./card";
 import { FLOWS, Flow, type FlowKey } from "./flows";
+import { ByEmail, TeamHelp, type TeamView } from "./support";
 
 export type Surface = "landing" | "app";
-type Props = { surface: Surface; orgId?: string | null; focusTick: number };
+type Props = { surface: Surface; orgId?: string | null; focusTick: number; startWith?: TeamView };
 type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; index: Index };
 
 /**
@@ -20,11 +20,12 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; index: I
  * cited answer cards, a plain "no answer" with the contact address, and the guided flows.
  * One status region announces results; the cards themselves are not live.
  */
-export default function AssistantPanel({ surface, orgId, focusTick }: Props) {
+export default function AssistantPanel({ surface, orgId, focusTick, startWith = "home" }: Props) {
   const t = useTranslations("assistant");
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<FlowKey | null>(null);
+  const [team, setTeam] = useState<TeamView>(startWith);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [status, setStatus] = useState("");
@@ -51,6 +52,10 @@ export default function AssistantPanel({ surface, orgId, focusTick }: Props) {
   const open = (flow: FlowKey | null) => { setView(flow); setStatus(""); };
   const org = surface === "app" ? orgId : null;
 
+  const teamHelp = org ? <TeamHelp orgId={org} view={team} setView={setTeam} /> : null;
+  // Writing and reading take the whole panel; the catalog stays where it was for the way back.
+  if (org && team !== "home") return <div className="assistant-body">{teamHelp}</div>;
+
   return (
     <div className="assistant-body">
       <p className="text-muted">{t("intro")}</p>
@@ -72,7 +77,7 @@ export default function AssistantPanel({ surface, orgId, focusTick }: Props) {
       {state.kind === "ready" && view === null ? (
         <>
           {hits && hits.length > 0 ? <div className="assistant-cards">{hits.map((hit, n) => <AnswerCard key={hit.doc.id} doc={hit.doc} orgId={org} open={n === 0} />)}</div> : null}
-          {hits && hits.length === 0 ? <p>{t.rich("contact", { email: legalEntity.email, link: (chunks) => <a href={`mailto:${legalEntity.email}`} className="text-link underline">{chunks}</a> })}</p> : null}
+          {hits && hits.length === 0 && !org ? <ByEmail /> : null}
           <nav aria-labelledby={`${field}-flows`} className="assistant-flows">
             <h3 id={`${field}-flows`} className="assistant-subtitle">{t("flowsTitle")}</h3>
             <ul>{FLOWS.map((flow) => <li key={flow}><button type="button" className="assistant-flow" onClick={() => open(flow)}>{t(`flows.${flow}.title`)}</button></li>)}</ul>
@@ -86,6 +91,7 @@ export default function AssistantPanel({ surface, orgId, focusTick }: Props) {
           <Flow flow={view} index={state.index} orgId={org} announce={announce} />
         </section>
       ) : null}
+      {view === null ? teamHelp : null}
     </div>
   );
 }

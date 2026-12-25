@@ -28,19 +28,19 @@ it("names itself the operations portal, in both languages", async () => {
   expect(await screen.findByText("Operations portal")).toBeTruthy();
 });
 
-it("shows an admin every section and support only the organizations", async () => {
+it("shows each role its sections", async () => {
   stubApi(me("admin"));
   renderWithProviders(<PortalShell><Email /></PortalShell>);
   const nav = await screen.findByRole("navigation", { name: "Secciones del portal" });
   expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(
-    ["Organizaciones", "Organizaciones borradas", "Equipo", "Registro de operaciones"]);
+    ["Organizaciones", "Mensajes", "Organizaciones borradas", "Equipo", "Registro de operaciones"]);
   expect(within(nav).getByRole("link", { name: "Organizaciones" }).getAttribute("aria-current")).toBe("page");
   cleanup();
-  for (const role of ["billing", "support"]) {
+  for (const [role, sections] of [["billing", ["Organizaciones"]], ["support", ["Organizaciones", "Mensajes"]]] as const) {
     stubApi(me(role));
     renderWithProviders(<PortalShell><Email /></PortalShell>);
     const limited = await screen.findByRole("navigation", { name: "Secciones del portal" });
-    expect(within(limited).getAllByRole("link").map((a) => a.textContent), role).toEqual(["Organizaciones"]);
+    expect(within(limited).getAllByRole("link").map((a) => a.textContent), role).toEqual(sections);
     cleanup();
   }
 });

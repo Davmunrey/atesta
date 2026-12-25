@@ -97,7 +97,7 @@
       "why": "Atesta sends you this notice because of your role in the organization. It holds only titles, dates and links; the details are in the app.",
       "optional": "To stop this type of notice: {url}",
       "critical": "This is a security notice for owners and admins; it cannot be turned off.",
-      "service": "This notice is about your Atesta service, for owners and admins; it cannot be turned off."
+      "service": "This notice is about your Atesta service; it cannot be turned off."
     },
     "open": "Open it in Atesta: {url}",
     "connection_alert": {
@@ -197,6 +197,10 @@
       "closure_started_by_operator": {
         "subject": "Atesta: the closure of {org} has started",
         "body": "Atesta has started the closure of {org}. The data and files will be erased from {date}; until then you can download them in Settings. If you did not expect this closure, write to {email}."
+      },
+      "support_answered": {
+        "subject": "Atesta: we have answered you",
+        "body": "{org}: the Atesta team has answered your message. The answer is under \"Help\"."
       }
     },
     "control_worsened": {
@@ -318,6 +322,11 @@
       "why": "You get this email because somebody typed your address when inviting you. If you did not expect it, do nothing: it expires on its own.",
       "some_organization": "an organization",
       "somebody": "Somebody"
+    },
+    "support_team": {
+      "subject": "A customer waits for an answer by the end of {date}",
+      "body": "A customer wrote from the app and waits for an answer by the end of {date}. The message is in the operations portal, under \"Messages\".",
+      "why": "This notice holds neither the text nor the customer's name."
     }
   },
   "standing": {

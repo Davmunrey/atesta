@@ -62,6 +62,7 @@ system").
 1. **Sign-in:** the staff Cognito managed login, then the operator shell. The shell header reads
    "Portal de operaciones" or "Operations portal". The navigation has:
    - Organizaciones;
+   - Mensajes (admin, support);
    - Organizaciones borradas (admin);
    - Equipo (admin);
    - Registro de operaciones (admin).
@@ -110,6 +111,12 @@ system").
 11. **Operations log** (admin): the operator trail, filterable by organization id, staff member
     and action.
 
+12. **Messages** (admin, support; customer-experience spec, #718): what customers write to the team from the app.
+    - **List:** organization, state, the day by which it is answered and the last message, never its text. What waits
+      comes first, the most urgent on top.
+    - **Conversation:** the messages, the page's path, the last error code, and a field to answer. It never says who in
+      the organization wrote.
+
 ## Metadata fields and their sources
 
 These are all the fields the portal can show. Each source is a column in ADR-012 amendment 8's
@@ -147,6 +154,8 @@ The portal never shows:
 - scan results;
 - any framework, measure, evidence, policy, incident, training or access-review data.
 
+The one content staff read is what a customer writes to them (ADR-017 amendment 1).
+
 ## API
 
 ### Operator service (`atesta_operator`, admin host, prefix `/api/v1`)
@@ -175,6 +184,9 @@ The portal never shows:
 | `POST /erasure-requests/{id}/approval` `{confirm_name}` | admin | Approve. 409 `operator.same_approver` when the approver requested it; 409 `operator.erasure_expired` after 7 days; recent sign-in required |
 | `DELETE /erasure-requests/{id}` `{reason}` | admin | Cancel before it runs. 409 `operator.erasure_executed` afterwards |
 | `GET /erasure-receipts` | admin | Receipts list |
+| `GET /support` | admin, support | Conversations without their text, those waiting first; writes `support.listed` to the operator trail |
+| `GET /support/{thread_id}` | admin, support | One conversation; writes `support.read` with its organization |
+| `POST /support/{thread_id}/answers` `{body}` | admin, support | Adds the team's answer and queues the notice to whoever asked. It takes no `reason`: the answer is the reason |
 | `GET /staff` | admin | Staff list |
 | `PATCH /staff/{staff_id}` `{role?, disabled?, reason}` | admin | Change role or disable. 409 `operator.last_admin`; 409 `operator.self_change` for one's own row |
 | `GET /operator-events?org_id=&staff_id=&action=&page=` | admin | Operator trail |
@@ -562,6 +574,7 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit:
 | Start or cancel an operator closure | yes | no | no |
 | Request, approve, cancel erasure (never approve one's own) | yes | no | no |
 | View erased-organization receipts | yes | no | no |
+| Read and answer customers' messages | yes | no | yes |
 | View the operator trail | yes | no | no |
 | Manage staff (never one's own row) | yes | no | no |
 
@@ -587,6 +600,8 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit:
 | `operator.erasure_requested` | yes | none | yes |
 | `operator.erasure_approved` | yes | `not_before` (date) | yes |
 | `operator.erasure_cancelled` | yes | none | yes |
+| `operator.support_answered` | yes | none | yes, with the conversation's id |
+| `support.listed`, `support.read` | no | none | yes |
 | `organization.viewed` | no | none | yes |
 | `organizations.searched` | no | none (the search text is not stored) | yes |
 | `staff.role_changed`, `staff.disabled` | no | none | yes |

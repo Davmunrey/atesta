@@ -97,7 +97,7 @@
       "why": "Atesta te envía este aviso por tu papel en la organización. Solo incluye títulos, fechas y enlaces; los detalles están en la aplicación.",
       "optional": "Para dejar de recibir este tipo de aviso: {url}",
       "critical": "Es un aviso de seguridad para propietarios y administradores; no se puede desactivar.",
-      "service": "Es un aviso sobre tu servicio de Atesta para las personas propietarias y administradoras; no se puede desactivar."
+      "service": "Es un aviso sobre tu servicio de Atesta; no se puede desactivar."
     },
     "open": "Ábrelo en Atesta: {url}",
     "connection_alert": {
@@ -197,6 +197,10 @@
       "closure_started_by_operator": {
         "subject": "Atesta: se ha iniciado el cierre de {org}",
         "body": "Atesta ha iniciado el cierre de {org}. Los datos y los archivos se borrarán a partir del {date}; hasta entonces puedes descargarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
+      },
+      "support_answered": {
+        "subject": "Atesta: te hemos respondido",
+        "body": "{org}: el equipo de Atesta ha respondido a tu mensaje. La respuesta está en «Ayuda»."
       }
     },
     "control_worsened": {
@@ -318,6 +322,11 @@
       "why": "Recibes este correo porque alguien escribió tu dirección al invitarte. Si no esperabas la invitación, no hagas nada: caduca sola.",
       "some_organization": "una organización",
       "somebody": "Alguien"
+    },
+    "support_team": {
+      "subject": "Un cliente espera respuesta antes del final del {date}",
+      "body": "Un cliente ha escrito desde la aplicación y espera respuesta antes del final del {date}. El mensaje está en el portal de operaciones, en «Mensajes».",
+      "why": "Este aviso no lleva el texto ni el nombre del cliente."
     }
   },
   "standing": {
