@@ -378,9 +378,11 @@ coordinator relayed that answer to the session that built it.
 - **Why not a user context:** a supplier's staff are not Atesta users, and an account would give
   them more than one page.
 
-## Amendment 16 (proposed 2026-12-24, ADR-020 amendment 1, chat-desk spec, issue 670)
+## Amendment 16 (accepted by the owner 2026-12-25, ADR-020 amendment 1, chat-desk spec, issue 670)
 
-Status: proposed. Accepting it is the owner's decision.
+Status: accepted. On 2026-12-25 the owner was asked "¿Aceptas que Atesta identifique la cuenta de
+Slack o Teams que le escribe?" and chose "Aceptar", described there as: "La base de datos permite
+leer solo el enlace de esa cuenta, en modo lectura, para saber de qué empresa es."
 
 - **New named policy `chat_account_read`** on `chat_destinations`, FOR SELECT only, with the setting
   `app.chat_account`. A signed request from Slack or Teams names an account and no organization. The
