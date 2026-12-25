@@ -184,7 +184,8 @@ def list_questionnaires(
     """The ones in use first, by title."""
     org = member.organization_id
     counts = _count(session, org)
-    rows = [_out(v, counts[v.questionnaire_id]) for v in current_versions(session, org)]
+    # Counted first, as below; a questionnaire made in between has its first version.
+    rows = [_out(v, counts.get(v.questionnaire_id, 1)) for v in current_versions(session, org)]
     return sorted(rows, key=lambda q: (q.retired, q.title.casefold(), q.id))
 
 
@@ -195,8 +196,10 @@ def read_questionnaire(
     session: DbSession,
 ) -> QuestionnaireOut:
     org = member.organization_id
-    version = current_version(session, org, questionnaire_id)
-    return _out(version, _count(session, org)[questionnaire_id])
+    # Counted before the text is read: a save in between then makes this one's count too low, which
+    # refuses the next save, and never too high, which would let it undo that change.
+    count = _count(session, org).get(questionnaire_id, 0)
+    return _out(current_version(session, org, questionnaire_id), count)
 
 
 @router.post("", status_code=201)
