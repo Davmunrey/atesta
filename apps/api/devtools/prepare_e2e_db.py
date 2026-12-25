@@ -3,6 +3,8 @@
 Drops and recreates `atesta_e2e`, applies roles and migrations, and gives atesta_app a login.
 With --operator, for the operator portal's suite (#487), it also gives atesta_operator a login and
 seeds staff for the fake staff pool (fake_cognito.py --staff) and organizations.
+With --plan ORG it only takes that organization from its trial to the business plan, which in the
+product the operator does.
 Usage: uv run python apps/api/devtools/prepare_e2e_db.py postgresql+psycopg://postgres@host/postgres
 """
 
@@ -36,6 +38,18 @@ def prepare(admin_url: str) -> None:
     config.set_main_option("sqlalchemy.url", url.render_as_string(hide_password=False))
     config.attributes["role"] = "atesta_owner"
     command.upgrade(config, "head")
+
+
+def give_plan(admin_url: str, organization: str) -> None:
+    url = make_url(admin_url).set(database=NAME)
+    with make_engine(url, sslmode="disable", null_pool=True).begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO subscriptions (organization_id, plan, addons, note)"
+                " VALUES (:o, 'business', '{}', 'e2e')"
+            ),
+            {"o": uuid.UUID(organization)},
+        )
 
 
 OPERATOR_PASSWORD = "e2e-only"  # noqa: S105 - throwaway local/CI database
@@ -121,6 +135,9 @@ def seed_operator(admin_url: str) -> None:
 
 
 if __name__ == "__main__":
+    if "--plan" in sys.argv[2:]:
+        give_plan(sys.argv[1], sys.argv[sys.argv.index("--plan") + 1])
+        sys.exit()
     prepare(sys.argv[1])
     if "--operator" in sys.argv[2:]:
         seed_operator(sys.argv[1])

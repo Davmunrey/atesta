@@ -1074,6 +1074,8 @@
               "incident_breach",
               "supplier_assessment",
               "supplier_evaluation",
+              "evidence_answer",
+              "evidence_unanswered",
               "supplier_followup",
               "client_questionnaire"
             ],

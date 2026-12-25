@@ -6,7 +6,7 @@ import { renderWithProviders, stubApi } from "./render";
 
 const list = "GET /api/v1/orgs/primary/controls/ctl.paper/evidence";
 const files = "POST /api/v1/orgs/primary/controls/ctl.paper/evidence/files";
-const members = { "GET /api/v1/orgs/primary/members": [200, []] as [number, unknown] };
+const members = { "GET /api/v1/orgs/primary/members": [200, []] as [number, unknown], "GET /api/v1/orgs/primary/evidence-requests": [200, []] as [number, unknown] };
 const uploads = { enabled: true, max_bytes: 25 * 1024 * 1024, extensions: ["csv", "docx", "jpeg", "jpg", "pdf", "png", "txt", "xlsx"] };
 const page = (items: unknown[] = [], enabled = true) => ({ total: items.length, items, file_uploads: { ...uploads, enabled } });
 const stored = {

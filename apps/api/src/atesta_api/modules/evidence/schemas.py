@@ -11,7 +11,7 @@ from atesta_api.modules.evidence.links import carries_credential
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Statement = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10000)]
-_CONTROLS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
 
 class StatementIn(BaseModel):
@@ -24,7 +24,7 @@ class StatementIn(BaseModel):
     @field_validator("title", "statement")
     @classmethod
     def safe_text(cls, value: str) -> str:
-        if _CONTROLS.search(value):
+        if CONTROL_CHARACTERS.search(value):
             raise ValueError("control characters are not allowed")
         return value
 

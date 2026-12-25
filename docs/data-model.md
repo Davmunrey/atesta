@@ -60,6 +60,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Incidents | `incidents`, `incident_updates` |
 | Suppliers | `suppliers`, `supplier_versions`, `supplier_documents`, `supplier_reviews` |
 | Supplier assessments | `supplier_questionnaires`, `supplier_questionnaire_versions`, `supplier_assessments` (the link's token only as its SHA-256), `supplier_responses`, `supplier_evaluations`, `supplier_followups`, `supplier_followup_updates` |
+| Public trust page | `trust_pages` (one row per organization: what was picked, and its public address) |
 | Official forms and reports | `form_rows`, `form_row_versions`, `authority_reports`, `authority_report_versions` |
 | Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
@@ -80,6 +81,10 @@ weekly summary and the chat notices. A new kind of date goes in both.
 `evidence` with `evidence_controls` (which controls it supports), `evidence_statements`,
 `evidence_file_scans` (malware result) and `api_ingestions` (makes retries safe). File contents live in
 the evidence store under the organization's prefix; the row keeps their SHA-256.
+
+`evidence_requests` holds what was asked through a link (its token only as its SHA-256) and
+`evidence_request_answers` what came back. An answer is not evidence until a member accepts it, which
+writes an ordinary statement.
 
 ### connections and scanning
 

@@ -60,7 +60,7 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
       `/app/incidents?${q}`, `/app/incident?${q}&id=${incident}`, `/app/members?${q}`, `/app/invitations?${q}`,
       `/app/suppliers?${q}`, `/app/supplier?${q}&id=${supplier}`, `/app/supplier-questionnaires?${q}`, `/app/supplier-questionnaire?${q}`, `/app/supplier-questionnaire?${q}&id=${questionnaire}`,
       `/app/supplier-assessment?${q}&id=${answered}`, `/app/supplier-assessment?${q}&id=${waiting}`,
-      `/app/activity?${q}`, `/app/integrations?${q}`, `/app/settings?${q}`,
+      `/app/activity?${q}`, `/app/integrations?${q}`, `/app/settings?${q}`, `/app/evidence-requests?${q}`, `/app/trust?${q}`,
     ];
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width, height: 900 });

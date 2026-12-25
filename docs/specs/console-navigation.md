@@ -38,6 +38,7 @@ Three loose entries and five sections. A piece adds one entry at most, in the se
 | Auditoría | Preguntas del auditor (for the rest, once there is a question) | | built |
 | Auditoría | Actividad | | built |
 | Organización | Conexiones, Integraciones, Ajustes | | built |
+| Organización | Trust page (for contributors, `trust-page.md`) | | built |
 
 To add an entry: one line in `useSections` (`console-shell.tsx`), one in `RECORDS` (`compliance/records.py`) when it
 keeps records, and this table.

@@ -99,6 +99,10 @@ export const orgQuestionnaire = (orgId: string, id?: string): string =>
   `/app/supplier-questionnaire?org=${encodeURIComponent(orgId)}${id ? `&id=${encodeURIComponent(id)}` : ""}`;
 export const orgSupplierAssessment = (orgId: string, id: string): string =>
   `/app/supplier-assessment?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Evidence asked for by link that is still open (evidence-requests spec). */
+export const orgEvidenceRequests = (orgId: string): string => `/app/evidence-requests?org=${encodeURIComponent(orgId)}`;
+/** The public trust page: what it shows and whether it is published (trust-page spec). */
+export const orgTrust = (orgId: string): string => `/app/trust?org=${encodeURIComponent(orgId)}`;
 export const orgIncidents = (orgId: string): string => `/app/incidents?org=${encodeURIComponent(orgId)}`;
 export const orgIncident = (orgId: string, id: string): string =>
   `/app/incident?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

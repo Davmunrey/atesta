@@ -48,6 +48,7 @@ EXCLUDED = {
     "api_tokens": {"token_sha256"},
     "training_campaigns": {"token_sha256"},
     "supplier_assessments": {"token_sha256"},
+    "evidence_requests": {"token_sha256"},
     "chat_destinations": {"credential"},
     "connections": {"credential_ref", "verifier_credential_ref"},
 }

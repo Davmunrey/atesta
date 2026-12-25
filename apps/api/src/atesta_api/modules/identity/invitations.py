@@ -64,6 +64,30 @@ class QueryFreeRoute(APIRoute):
         return refuse_query
 
 
+def bounded_route(
+    max_bytes: int, *, missing: dict[str, str], too_large: dict[str, str]
+) -> type[QueryFreeRoute]:
+    """For a public link: also refuses a body with no declared length (411, `missing`) or a larger
+    one (413, `too_large`) before reading it. The server never passes on more bytes than the length
+    declared."""
+
+    class BoundedRoute(QueryFreeRoute):
+        def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+            handler = super().get_route_handler()
+
+            async def bounded(request: Request) -> Response:
+                declared = request.headers.get("content-length", "")
+                if not declared.isdigit():
+                    raise HTTPException(411, detail=missing)
+                if int(declared) > max_bytes:
+                    raise HTTPException(413, detail=too_large)
+                return await handler(request)
+
+            return bounded
+
+    return BoundedRoute
+
+
 router = APIRouter()  # mounted under /v1 by routes.py
 accept_router = APIRouter(route_class=QueryFreeRoute)
 

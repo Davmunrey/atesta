@@ -579,6 +579,7 @@ def test_the_distribution_routes_api_and_private_pages_and_forces_https() -> Non
         "/training*",
         "/unsubscribe*",
         "/supplier-questionnaire*",
+        "/evidence*",
     ]
     assert "origin_header_name" not in console  # the console never reaches the operator
     assert dist["viewer_certificate"][0]["minimum_protocol_version"] == "TLSv1.2_2021"

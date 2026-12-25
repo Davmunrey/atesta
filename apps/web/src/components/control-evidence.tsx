@@ -7,7 +7,9 @@ import { useMembers } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
 import { CatalogReference } from "./catalog-reference";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { useCreatePanel } from "./create-panel";
 import { EvidenceFileForm, EvidenceFileLine } from "./evidence-file";
+import { AskEvidence, ControlRequests } from "./evidence-requests";
 import { Empty, LoadError, Loading } from "@atesta/ui/page-frame";
 
 type Context = { orgId: string; controlKey: string };
@@ -53,6 +55,7 @@ function EvidenceWorkspace({ orgId, controlKey, active, canRecord }: Context & R
   const [offset, setOffset] = useState(0);
   const [editing, setEditing] = useState<"statement" | "file" | null>(null);
   const [saved, setSaved] = useState<"statement" | "file" | null>(null);
+  const asking = useCreatePanel();
   const recordButton = useRef<HTMLButtonElement>(null);
   const uploadButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef<"statement" | "file" | null>(null);
@@ -100,7 +103,11 @@ function EvidenceWorkspace({ orgId, controlKey, active, canRecord }: Context & R
       : canRecord ? <div className="evidence-actions">
         <button ref={recordButton} type="button" className="dashboard-button" onClick={() => { setEditing("statement"); setSaved(null); }}>{t("record")}</button>
         {uploads?.enabled ? <button ref={uploadButton} type="button" className="dashboard-button" onClick={() => { setEditing("file"); setSaved(null); }}>{t("upload")}</button> : null}
+        <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={asking.show}>{t("askByLink")}</button>
       </div> : null}
+    {canRecord ? <AskEvidence orgId={orgId} controlKey={controlKey} panel={asking} /> : null}
+    {/* Last: what was asked arrives on its own, and must not move the buttons above (issue 700). */}
+    {canRecord && query.data ? <ControlRequests orgId={orgId} controlKey={controlKey} active={active} /> : null}
   </div>;
 }
 

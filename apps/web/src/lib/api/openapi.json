@@ -7150,6 +7150,29 @@
         "title": "ContinuityVersionOut",
         "type": "object"
       },
+      "ControlChoice": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title_es",
+          "title_en",
+          "key"
+        ],
+        "title": "ControlChoice",
+        "type": "object"
+      },
       "ControlDetail": {
         "properties": {
           "checks": {
@@ -7742,6 +7765,79 @@
           "link"
         ],
         "title": "CreatedCampaign",
+        "type": "object"
+      },
+      "CreatedEvidenceRequest": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceAnswerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "control_key": {
+            "title": "Control Key",
+            "type": "string"
+          },
+          "control_title_en": {
+            "title": "Control Title En",
+            "type": "string"
+          },
+          "control_title_es": {
+            "title": "Control Title Es",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "control_key",
+          "control_title_es",
+          "control_title_en",
+          "title",
+          "detail",
+          "expires_on",
+          "created_by",
+          "created_at",
+          "answer",
+          "link"
+        ],
+        "title": "CreatedEvidenceRequest",
         "type": "object"
       },
       "CreatedInvitation": {
@@ -9328,6 +9424,8 @@
               "incident_breach",
               "supplier_assessment",
               "supplier_evaluation",
+              "evidence_answer",
+              "evidence_unanswered",
               "supplier_followup",
               "client_questionnaire"
             ],
@@ -9669,6 +9767,113 @@
         ],
         "type": "string"
       },
+      "EvidenceAnswerIn": {
+        "properties": {
+          "email": {
+            "maxLength": 320,
+            "minLength": 3,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Full Name",
+            "type": "string"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://[^\\s\\\\@/?#:%<>^|\\[\\]]+(:\\d{1,5})?([/?#]\\S*)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          },
+          "statement": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "full_name",
+          "email",
+          "statement"
+        ],
+        "title": "EvidenceAnswerIn",
+        "type": "object"
+      },
+      "EvidenceAnswerOut": {
+        "description": "What the person wrote, as text: nobody has checked it.",
+        "properties": {
+          "answered_at": {
+            "format": "date-time",
+            "title": "Answered At",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "reference_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Url"
+          },
+          "statement": {
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "full_name",
+          "email",
+          "statement",
+          "reference_url",
+          "answered_at"
+        ],
+        "title": "EvidenceAnswerOut",
+        "type": "object"
+      },
+      "EvidenceDiscardIn": {
+        "properties": {
+          "answered": {
+            "description": "Whether the person has seen an answer and discards it",
+            "title": "Answered",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answered"
+        ],
+        "title": "EvidenceDiscardIn",
+        "type": "object"
+      },
       "EvidenceItem": {
         "description": "A written statement, or an uploaded document with its file name and hash.",
         "properties": {
@@ -9761,6 +9966,20 @@
           "scan_status"
         ],
         "title": "EvidenceItem",
+        "type": "object"
+      },
+      "EvidenceLinkDateIn": {
+        "properties": {
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires_on"
+        ],
+        "title": "EvidenceLinkDateIn",
         "type": "object"
       },
       "EvidenceList": {
@@ -9895,6 +10114,116 @@
           "file_uploads"
         ],
         "title": "EvidencePage",
+        "type": "object"
+      },
+      "EvidenceRequestIn": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Detail",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires_on",
+          "title"
+        ],
+        "title": "EvidenceRequestIn",
+        "type": "object"
+      },
+      "EvidenceRequestLinkIn": {
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "EvidenceRequestLinkIn",
+        "type": "object"
+      },
+      "EvidenceRequestOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvidenceAnswerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "control_key": {
+            "title": "Control Key",
+            "type": "string"
+          },
+          "control_title_en": {
+            "title": "Control Title En",
+            "type": "string"
+          },
+          "control_title_es": {
+            "title": "Control Title Es",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "control_key",
+          "control_title_es",
+          "control_title_en",
+          "title",
+          "detail",
+          "expires_on",
+          "created_by",
+          "created_at",
+          "answer"
+        ],
+        "title": "EvidenceRequestOut",
         "type": "object"
       },
       "ExceedingRisk": {
@@ -10989,6 +11318,24 @@
           "title_en"
         ],
         "title": "FormTitle",
+        "type": "object"
+      },
+      "FrameworkChoice": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "FrameworkChoice",
         "type": "object"
       },
       "FrameworkDetail": {
@@ -18230,6 +18577,31 @@
         ],
         "type": "string"
       },
+      "PolicyChoice": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "approved_on",
+          "id"
+        ],
+        "title": "PolicyChoice",
+        "type": "object"
+      },
       "PolicyDetail": {
         "properties": {
           "approvals": {
@@ -19963,6 +20335,72 @@
         "title": "PublicCampaign",
         "type": "object"
       },
+      "PublicControl": {
+        "properties": {
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title_es",
+          "title_en"
+        ],
+        "title": "PublicControl",
+        "type": "object"
+      },
+      "PublicEvidenceRequest": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "title": "Expires On",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_name",
+          "title",
+          "detail",
+          "expires_on"
+        ],
+        "title": "PublicEvidenceRequest",
+        "type": "object"
+      },
+      "PublicPolicy": {
+        "properties": {
+          "approved_on": {
+            "format": "date",
+            "title": "Approved On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "approved_on"
+        ],
+        "title": "PublicPolicy",
+        "type": "object"
+      },
       "PublicQuestion": {
         "description": "No weight: a supplier is not told which answers cost more.",
         "properties": {
@@ -19994,6 +20432,68 @@
           "topic"
         ],
         "title": "PublicQuestion",
+        "type": "object"
+      },
+      "PublicTrustPage": {
+        "description": "What anybody with the address reads.",
+        "properties": {
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/TrustCertificate"
+            },
+            "title": "Certificates",
+            "type": "array"
+          },
+          "contact_email": {
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/PublicControl"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "intro": {
+            "title": "Intro",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPolicy"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "updated_on": {
+            "format": "date-time",
+            "title": "Updated On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_name",
+          "intro",
+          "contact_email",
+          "updated_on",
+          "frameworks",
+          "certificates",
+          "policies",
+          "controls"
+        ],
+        "title": "PublicTrustPage",
         "type": "object"
       },
       "Question": {
@@ -24935,6 +25435,20 @@
         "title": "SearchResult",
         "type": "object"
       },
+      "SeenVersion": {
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "SeenVersion",
+        "type": "object"
+      },
       "SelectionRule": {
         "additionalProperties": false,
         "properties": {
@@ -28294,6 +28808,284 @@
         "title": "TrialOut",
         "type": "object"
       },
+      "TrustCertificate": {
+        "properties": {
+          "issuer": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 9,
+                "pattern": "^https://[^\\s\\\\@/?#:%<>^|\\[\\]]+(:\\d{1,5})?([/?#]\\S*)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "issuer",
+          "valid_until"
+        ],
+        "title": "TrustCertificate",
+        "type": "object"
+      },
+      "TrustItemKind": {
+        "enum": [
+          "framework",
+          "certificate",
+          "policy",
+          "control"
+        ],
+        "type": "string"
+      },
+      "TrustLeftOut": {
+        "description": "Something picked that the page does not show today, and why.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TrustItemKind"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/TrustLeftOutReason"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "reason",
+          "title_es",
+          "title_en"
+        ],
+        "title": "TrustLeftOut",
+        "type": "object"
+      },
+      "TrustLeftOutReason": {
+        "enum": [
+          "not_supported",
+          "expired",
+          "retired",
+          "not_followed"
+        ],
+        "type": "string"
+      },
+      "TrustPageIn": {
+        "properties": {
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/TrustCertificate"
+            },
+            "maxItems": 20,
+            "title": "Certificates",
+            "type": "array"
+          },
+          "contact_email": {
+            "default": "",
+            "maxLength": 320,
+            "pattern": "^([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?$",
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Controls",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "policies": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Policies",
+            "type": "array"
+          },
+          "version": {
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "TrustPageIn",
+        "type": "object"
+      },
+      "TrustPageOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "can_publish": {
+            "title": "Can Publish",
+            "type": "boolean"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlChoice"
+            },
+            "title": "Controls",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkChoice"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "left_out": {
+            "items": {
+              "$ref": "#/components/schemas/TrustLeftOut"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "picked": {
+            "$ref": "#/components/schemas/TrustPicked"
+          },
+          "policies": {
+            "items": {
+              "$ref": "#/components/schemas/PolicyChoice"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "preview": {
+            "$ref": "#/components/schemas/PublicTrustPage"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "published",
+          "can_publish",
+          "address",
+          "picked",
+          "frameworks",
+          "policies",
+          "controls",
+          "left_out",
+          "preview"
+        ],
+        "title": "TrustPageOut",
+        "type": "object"
+      },
+      "TrustPicked": {
+        "description": "What the admin wrote and picked, whether or not it holds today.",
+        "properties": {
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/TrustCertificate"
+            },
+            "maxItems": 20,
+            "title": "Certificates",
+            "type": "array"
+          },
+          "contact_email": {
+            "default": "",
+            "maxLength": 320,
+            "pattern": "^([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?$",
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "title": "Controls",
+            "type": "array"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "policies": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Policies",
+            "type": "array"
+          }
+        },
+        "title": "TrustPicked",
+        "type": "object"
+      },
       "UnfollowedFramework": {
         "properties": {
           "key": {
@@ -29401,6 +30193,82 @@
           "api-keys"
         ],
         "x-grulla-scope": "compliance:read"
+      }
+    },
+    "/api/v1/evidence-request/answer": {
+      "post": {
+        "description": "Writes once; the answer is never shown again to whoever has the link.",
+        "operationId": "answer_evidence_request_api_v1_evidence_request_answer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Evidence Request",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/evidence-request/link": {
+      "post": {
+        "operationId": "read_evidence_request_link_api_v1_evidence_request_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceRequestLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicEvidenceRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Evidence Request Link",
+        "tags": [
+          "evidence"
+        ]
       }
     },
     "/api/v1/frameworks": {
@@ -34656,6 +35524,73 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/controls/{control_key}/evidence-requests": {
+      "post": {
+        "operationId": "create_evidence_request_api_v1_orgs__org_id__controls__control_key__evidence_requests_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "control_key",
+            "required": true,
+            "schema": {
+              "title": "Control Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedEvidenceRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Evidence Request",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/controls/{control_key}/evidence/files": {
       "post": {
         "description": "Authentication first, then the declared length, and only then the body.",
@@ -34943,6 +35878,258 @@
         "summary": "Read",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-requests": {
+      "get": {
+        "description": "The open ones: answered first, the one that has waited longest before, then those nobody has\nanswered, soonest date first. An accepted answer is evidence and is read there.",
+        "operationId": "list_evidence_requests_api_v1_orgs__org_id__evidence_requests_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "control_key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Control Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceRequestOut"
+                  },
+                  "title": "Response List Evidence Requests Api V1 Orgs  Org Id  Evidence Requests Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Evidence Requests",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/accept": {
+      "post": {
+        "description": "The answer becomes a statement on the control, signed by who accepts it.",
+        "operationId": "accept_evidence_answer_api_v1_orgs__org_id__evidence_requests__request_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Evidence Answer",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/discard": {
+      "post": {
+        "description": "Cancels a request nobody has answered, or leaves out an answer that does not serve.",
+        "operationId": "discard_evidence_request_api_v1_orgs__org_id__evidence_requests__request_id__discard_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceDiscardIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard Evidence Request",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/evidence-requests/{request_id}/link": {
+      "post": {
+        "description": "A new link with a new date; the earlier one stops working at once.",
+        "operationId": "replace_evidence_request_link_api_v1_orgs__org_id__evidence_requests__request_id__link_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Request Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceLinkDateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedEvidenceRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Replace Evidence Request Link",
+        "tags": [
+          "evidence"
         ]
       }
     },
@@ -48092,6 +49279,266 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/trust-page": {
+      "get": {
+        "operationId": "read_trust_page_api_v1_orgs__org_id__trust_page_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Trust Page",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "operationId": "save_trust_page_api_v1_orgs__org_id__trust_page_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrustPageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Trust Page",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/trust-page/address": {
+      "post": {
+        "description": "The earlier address stops working at once.",
+        "operationId": "change_trust_address_api_v1_orgs__org_id__trust_page_address_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Trust Address",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/trust-page/publish": {
+      "post": {
+        "description": "The version the person has seen, and no other.",
+        "operationId": "publish_trust_page_api_v1_orgs__org_id__trust_page_publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenVersion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Trust Page",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/trust-page/withdraw": {
+      "post": {
+        "operationId": "withdraw_trust_page_api_v1_orgs__org_id__trust_page_withdraw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustPageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Withdraw Trust Page",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/webhooks": {
       "get": {
         "operationId": "list_webhooks_api_v1_orgs__org_id__webhooks_get",
@@ -49056,6 +50503,48 @@
           }
         },
         "summary": "Read Link",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/trust/{address}": {
+      "get": {
+        "operationId": "read_public_trust_page_api_v1_trust__address__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "address",
+            "required": true,
+            "schema": {
+              "title": "Address",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTrustPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Public Trust Page",
         "tags": [
           "compliance"
         ]

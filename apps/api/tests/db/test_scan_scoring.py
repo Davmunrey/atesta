@@ -18,6 +18,7 @@ from atesta_api.modules.scanning.api import (
     FixtureRunner,
     LocalScanStore,
     ScanJob,
+    current_check_results,
     ingest_scan,
     latest_check_results,
     output_prefix,
@@ -253,6 +254,18 @@ def test_latest_results_are_one_scan_per_connection(tx: Session, store: LocalSca
     results = latest_check_results(tx, later)
     assert len(results) == len(LISTED["m365"])
     assert (P, "entra_admin_users_mfa_enabled", "fail") in results
+
+
+def test_current_results_need_every_connections_latest_scan_to_be_recent(
+    tx: Session, store: LocalScanStore
+) -> None:
+    """What the trust page leans on: an old failure is not forgotten by leaving its scan out."""
+    ingested(tx, store, "google_workspace", GOOGLE_CONNECTION, T0)
+    ingested(tx, store, "m365", M365_CONNECTION, T0 + timedelta(days=5), mfa_failing())
+    assert current_check_results(tx, ORG_A, T0 + timedelta(days=1)) == []
+    both = current_check_results(tx, ORG_A, T0)
+    assert len(both) == len(LISTED["m365"]) + len(LISTED["google_workspace"])
+    assert (P, "entra_admin_users_mfa_enabled", "fail") in both
 
 
 def test_an_unfinished_or_rejected_scan_is_not_scored(tx: Session) -> None:

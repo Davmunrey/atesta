@@ -17,7 +17,7 @@ export function useControlEvidence(orgId: string, controlKey: string, offset: nu
 }
 
 /** The control's list, the home, and each measure that no longer lacks evidence. */
-function evidenceAdded(client: QueryClient, orgId: string, controlKey: string) {
+export function evidenceAdded(client: QueryClient, orgId: string, controlKey: string) {
   return Promise.all([["evidence", orgId, controlKey], ["overview", orgId], ["register", orgId], ["readiness", orgId]].map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 

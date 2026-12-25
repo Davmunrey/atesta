@@ -10,7 +10,7 @@ Atesta contacts nobody and decides nothing: the level is arithmetic over checked
 
 import secrets
 import uuid
-from collections.abc import Callable, Coroutine, Iterable
+from collections.abc import Iterable
 from datetime import UTC, date, datetime
 from typing import Annotated, Any, Literal, cast
 
@@ -23,7 +23,7 @@ from atesta_core.supplier_risk import (
     SupplierRiskLevel,
     assess,
 )
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -51,8 +51,8 @@ from atesta_api.modules.evidence.api import refuse_credential_link
 from atesta_api.modules.identity.api import (
     ContextReason,
     Member,
-    QueryFreeRoute,
     Role,
+    bounded_route,
     enter_assessment_link_context,
     enter_org_context,
     is_stopped,
@@ -79,27 +79,15 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-class BoundedRoute(QueryFreeRoute):
-    """Refuses a body with no declared length (411) or a large one (413) before reading it.
-    The server never passes on more bytes than the length declared."""
-
-    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
-        handler = super().get_route_handler()
-
-        async def bounded(request: Request) -> Response:
-            declared = request.headers.get("content-length", "")
-            if not declared.isdigit():
-                raise _error(411, "compliance.assessment_length_required")
-            if int(declared) > MAX_BODY_BYTES:
-                raise _error(413, "compliance.assessment_too_large")
-            return await handler(request)
-
-        return bounded
-
-
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 public_router = APIRouter(
-    prefix="/api/v1/supplier-assessment", tags=["compliance"], route_class=BoundedRoute
+    prefix="/api/v1/supplier-assessment",
+    tags=["compliance"],
+    route_class=bounded_route(
+        MAX_BODY_BYTES,
+        missing={"code": "compliance.assessment_length_required"},
+        too_large={"code": "compliance.assessment_too_large"},
+    ),
 )
 
 

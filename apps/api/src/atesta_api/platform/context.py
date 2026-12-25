@@ -13,6 +13,8 @@ SETTING_NAMES = (
     ("api_token_sha256", "app.api_token_sha256"),
     ("assessment_token_sha256", "app.assessment_token_sha256"),
     ("chat_account", "app.chat_account"),
+    ("evidence_request_token_sha256", "app.evidence_request_token_sha256"),
+    ("trust_address", "app.trust_address"),
 )
 
 
@@ -26,3 +28,5 @@ class TenantContext:
     api_token_sha256: str | None = None
     assessment_token_sha256: str | None = None
     chat_account: str | None = None
+    evidence_request_token_sha256: str | None = None
+    trust_address: str | None = None

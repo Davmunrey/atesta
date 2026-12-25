@@ -6,7 +6,7 @@ import uuid
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import cast
 
 from fastapi import FastAPI
@@ -29,7 +29,13 @@ from atesta_api.modules.evidence.malware import (
     parse_scan_result,
     record_file_scan,
 )
-from atesta_api.modules.evidence.models import Evidence, EvidenceControl, EvidenceFileScan
+from atesta_api.modules.evidence.models import (
+    Evidence,
+    EvidenceControl,
+    EvidenceFileScan,
+    EvidenceRequest,
+    EvidenceRequestAnswer,
+)
 from atesta_api.modules.evidence.schemas import ScanStatus
 from atesta_api.modules.evidence.store import (
     EvidenceStore,
@@ -49,6 +55,8 @@ def install_evidence(app: FastAPI) -> None:
     from atesta_api.modules.evidence.files import router as files_router
     from atesta_api.modules.evidence.files_export import router as files_export_router
     from atesta_api.modules.evidence.ingest import router as ingest_router
+    from atesta_api.modules.evidence.requests import public_router as request_link_router
+    from atesta_api.modules.evidence.requests import router as requests_router
     from atesta_api.modules.evidence.routes import router
     from atesta_api.modules.evidence.token_routes import token_router
 
@@ -57,6 +65,8 @@ def install_evidence(app: FastAPI) -> None:
     app.include_router(files_export_router)
     app.include_router(ingest_router)
     app.include_router(token_router)
+    app.include_router(requests_router)
+    app.include_router(request_link_router)
 
 
 def wire_evidence(app: FastAPI) -> None:
@@ -289,6 +299,39 @@ def cited_evidence(
         row.id: CitedEvidence(row.id, row.title, row.kind, row.collected_at)
         for row in session.scalars(query)
     }
+
+
+@dataclass(frozen=True, slots=True)
+class WaitingRequest:
+    """Evidence asked for through a link that somebody has to look at (evidence-requests spec)."""
+
+    id: uuid.UUID
+    title: str
+    unanswered_since: date | None  # its date passed with no answer; None: an answer to decide on
+    asked_by: uuid.UUID
+
+
+def waiting_requests(
+    session: Session, organization_id: uuid.UUID, today: date
+) -> list[WaitingRequest]:
+    rows = session.execute(
+        select(EvidenceRequest, EvidenceRequestAnswer.id)
+        .outerjoin(
+            EvidenceRequestAnswer,
+            (EvidenceRequestAnswer.organization_id == EvidenceRequest.organization_id)
+            & (EvidenceRequestAnswer.request_id == EvidenceRequest.id),
+        )
+        .where(
+            EvidenceRequest.organization_id == organization_id,
+            EvidenceRequest.outcome.is_(None),
+            or_(EvidenceRequestAnswer.id.is_not(None), EvidenceRequest.expires_on < today),
+        )
+        .order_by(EvidenceRequest.expires_on, EvidenceRequest.id)
+    )
+    return [
+        WaitingRequest(r.id, r.title, None if answer else r.expires_on, r.created_by)
+        for r, answer in rows
+    ]
 
 
 def evidence_count(session: Session, organization_id: uuid.UUID) -> int:

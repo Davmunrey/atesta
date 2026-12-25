@@ -57,7 +57,10 @@ def _as_of(session: Session, scan: Scan) -> list[tuple[str, str, str]]:
         .ext(distinct_on(Scan.connection_id))
         .order_by(Scan.connection_id, Scan.ingested_at.desc(), Scan.id.desc())
     )
-    scans = [scan.id, *session.execute(others).scalars()]
+    return _results(session, [scan.id, *session.execute(others).scalars()])
+
+
+def _results(session: Session, scans: list[uuid.UUID]) -> list[tuple[str, str, str]]:
     rows = session.execute(
         select(ScanCheckResult.engine, ScanCheckResult.check_id, ScanCheckResult.status)
         .where(ScanCheckResult.scan_id.in_(scans))
@@ -70,6 +73,28 @@ def latest_check_results(session: Session, scan_id: uuid.UUID) -> list[tuple[str
     """(engine, check_id, status) of the latest ingested scan per connection, as of this scan."""
     scan = _ingested(session, scan_id)
     return [] if scan is None else _as_of(session, scan)
+
+
+def current_check_results(
+    session: Session, organization_id: uuid.UUID, since: datetime
+) -> list[tuple[str, str, str]]:
+    """(engine, check_id, status) of the latest scan of every connection that has not ended. None
+    at all when one of those scans is older than `since`: an old pass is not leaned on, and an old
+    failure is not forgotten."""
+    ended = ended_connection_ids(session, organization_id)
+    scans = session.execute(
+        select(Scan.id, Scan.ingested_at)
+        .where(
+            Scan.organization_id == organization_id,
+            Scan.connection_id.not_in(ended),
+            Scan.ingested_at.is_not(None),
+        )
+        .ext(distinct_on(Scan.connection_id))
+        .order_by(Scan.connection_id, Scan.ingested_at.desc(), Scan.id.desc())
+    ).all()
+    if any(at is None or at < since for _, at in scans):
+        return []
+    return _results(session, [scan_id for scan_id, _ in scans])
 
 
 def snapshot_scores(session: Session, scan_id: uuid.UUID) -> dict[str, uuid.UUID]:

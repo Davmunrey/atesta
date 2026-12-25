@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog import read_catalog
 from atesta_api.modules.compliance.catalog_preview import import_preview
-from atesta_api.modules.compliance.control_access import control_is_visible
+from atesta_api.modules.compliance.control_access import control_is_visible, control_titles
 from atesta_api.modules.compliance.copy_keys import CopyKeys, configure_copies
 from atesta_api.modules.compliance.fixtures import load_catalog_fixture
 from atesta_api.modules.compliance.scoring import (
@@ -152,6 +152,8 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
     from atesta_api.modules.compliance.training import router as training_router
+    from atesta_api.modules.compliance.trust_page import public_router as trust_address_router
+    from atesta_api.modules.compliance.trust_page import router as trust_page_router
 
     set_chat_desk(ComplianceDesk())
     app.include_router(router)
@@ -216,6 +218,8 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(token_router)
     app.include_router(proposals_router)
     app.include_router(proposals_token_router)
+    app.include_router(trust_page_router)
+    app.include_router(trust_address_router)
 
 
 __all__ = [
@@ -227,6 +231,7 @@ __all__ = [
     "active_frameworks",
     "control_is_active",
     "control_is_visible",
+    "control_titles",
     "include_drafts",
     "assigned_measures",
     "due_items",

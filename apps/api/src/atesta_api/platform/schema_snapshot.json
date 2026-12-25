@@ -460,6 +460,33 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "evidence_request_answers",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "evidence_requests",
+   "evidence_request_token_read",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "((token_sha256)::text = app_setting_text('app.evidence_request_token_sha256'::text))",
+   ""
+  ],
+  [
+   "evidence_requests",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "evidence_statements",
    "tenant_isolation",
    "ALL",
@@ -1279,6 +1306,24 @@
    ""
   ],
   [
+   "trust_pages",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "trust_pages",
+   "trust_page_read",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "(published AND (address = app_setting_text('app.trust_address'::text)))",
+   ""
+  ],
+  [
    "users",
    "self_insert",
    "INSERT",
@@ -1576,6 +1621,18 @@
    "",
    "atesta_app",
    "INSERT,SELECT"
+  ],
+  [
+   "evidence_request_answers",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "evidence_requests",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
   ],
   [
    "evidence_statements",
@@ -2137,6 +2194,12 @@
   ],
   [
    "training_campaigns",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "trust_pages",
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"

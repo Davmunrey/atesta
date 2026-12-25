@@ -33,7 +33,7 @@ it("lists every page a search engine may show, and no page opened from a private
   const listed = SITE.map((p) => p.path);
   const open = PAGES.filter((p) => !p.source.includes("robots: { index: false }")).flatMap((p) => p.route.includes("[slug]") ? frameworkSlugs().map((slug) => p.route.replace("[slug]", slug)) : [p.route]);
   expect(listed.toSorted()).toEqual(open.toSorted());
-  for (const route of ["/invite", "/training", "/unsubscribe", "/signin", "/supplier-questionnaire"]) expect(listed).not.toContain(route);
+  for (const route of ["/invite", "/training", "/unsubscribe", "/signin", "/supplier-questionnaire", "/evidence", "/trust"]) expect(listed).not.toContain(route);
   expect(sitemap().map((e) => e.url)).toEqual(listed.map((p) => `${ORIGIN}${p}`));
 });
 
