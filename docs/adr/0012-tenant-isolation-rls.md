@@ -394,10 +394,14 @@ leer solo el enlace de esa cuenta, en modo lectura, para saber de qué empresa e
 - **This replaces "no table from workspace to organization" of amendment 14** for people's own links
   only: a command carries no sealed value, so there is no other way to know who is asking.
 
-## Amendment 17 (proposed 2026-12-25, customer-experience spec, issues 716, 718, 719 and 721)
+## Amendment 17 (accepted in part by the owner 2026-12-25, customer-experience spec, issues 716, 718, 719 and 721)
 
-Status: proposed. The owner approved the screens this serves ("Adelante implementa todo, me gusta",
-2026-12-25); accepting the amendment itself is still his.
+Status: accepted for the conversations with the team (#718) and for the table `erasure_certificates` (#719); the rest is
+proposed. On 2026-12-25 the owner was asked on a card
+"¿Aceptas las reglas de datos que necesita la experiencia del cliente?" and chose "Aceptar las dos": "Tu equipo lee solo los
+mensajes que un cliente le envía, y Atesta guarda el correo de los propietarios hasta mandarles el certificado de borrado."
+The card named nothing else, so the rest waits for his answer. He approved the screens all of it serves ("Adelante implementa
+todo, me gusta", 2026-12-25).
 
 **Invited people (#716)**
 

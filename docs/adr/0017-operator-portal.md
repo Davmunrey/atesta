@@ -330,10 +330,11 @@ trail are the controls against password spraying.
   organization metadata, never content, and that operator actions appear in the customer's
   activity. That is a follow-up for the legal pages, not part of this ADR.
 
-## Amendment 1 (proposed 2026-12-25, customer-experience spec, #718)
+## Amendment 1 (accepted by the owner 2026-12-25, customer-experience spec, #718)
 
-Status: proposed. The owner approved the screens this serves ("Adelante implementa todo, me gusta", 2026-12-25);
-accepting the amendment itself is still his.
+Status: accepted. On 2026-12-25 the owner was asked on a card
+"¿Aceptas las reglas de datos que necesita la experiencia del cliente?" and chose "Aceptar las dos": "Tu equipo lee solo los
+mensajes que un cliente le envía, y Atesta guarda el correo de los propietarios hasta mandarles el certificado de borrado."
 
 - **What changes:** owner decision 1 above says staff see metadata only. A customer can now write to the team from the app, and
   staff with the role `admin` or `support` read those messages and answer them in the portal. Nothing else of the
