@@ -100,10 +100,10 @@ root_packages = ["atesta_api", "atesta_operator", "atesta_worker"]
 name = "Modules talk only through their public api.py"
 type = "independence"
 modules = ["atesta_api.modules.*"]  # every module, including ones added later
-ignore_imports = [
+ignored_imports = [
     "atesta_api.modules.** -> atesta_api.modules.*.api",
 ]
-unmatched_ignore_imports_alerting = "none"
+unmatched_ignored_imports_alerting = "none"
 
 [[tool.importlinter.contracts]]
 name = "Jobs call modules only through their api.py (rule 8)"
@@ -111,8 +111,8 @@ type = "forbidden"
 source_modules = ["atesta_worker"]
 forbidden_modules = ["atesta_api.modules", "atesta_api.main"]
 allow_indirect_imports = "True"
-ignore_imports = ["atesta_worker.** -> atesta_api.modules.*.api"]
-unmatched_ignore_imports_alerting = "none"
+ignored_imports = ["atesta_worker.** -> atesta_api.modules.*.api"]
+unmatched_ignored_imports_alerting = "none"
 
 [[tool.importlinter.contracts]]
 name = "Shared kernel imports no module (ADR-008)"
@@ -144,8 +144,8 @@ forbidden_modules = [
     "atesta_api.platform.queue",
 ]
 allow_indirect_imports = "True"
-ignore_imports = ["atesta_operator.** -> atesta_api.modules.*.api"]
-unmatched_ignore_imports_alerting = "none"
+ignored_imports = ["atesta_operator.** -> atesta_api.modules.*.api"]
+unmatched_ignored_imports_alerting = "none"
 
 [[tool.importlinter.contracts]]
 name = "The customer API and the worker never import the operator service (ADR-017)"

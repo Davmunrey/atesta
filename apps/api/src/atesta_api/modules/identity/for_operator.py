@@ -161,7 +161,9 @@ def organization_rows(
         .offset((max(page, 1) - 1) * PAGE_SIZE)
     ).all()
     total = session.scalar(select(func.count()).select_from(Organization).where(*where)) or 0
-    return OrganizationPage([OrganizationMetadata(*r) for r in rows], int(total))
+    return OrganizationPage(
+        [OrganizationMetadata(*r[:9], last_activity=r[9]) for r in rows], int(total)
+    )
 
 
 def member_counts(

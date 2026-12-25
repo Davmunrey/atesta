@@ -123,11 +123,11 @@ def test_selectable_columns_are_exactly_the_closed_list(superuser: Engine) -> No
 def test_no_table_level_privilege_on_listed_tables(superuser: Engine) -> None:
     """Column grants only: a column added later is not readable by default."""
     with superuser.connect() as conn:
-        for table in OPERATOR_READ:
+        for name in OPERATOR_READ:
             assert not conn.scalar(
                 text("SELECT has_table_privilege(:r, :t, 'SELECT, DELETE, TRUNCATE')"),
-                {"r": OP, "t": table},
-            ), table
+                {"r": OP, "t": name},
+            ), name
 
 
 @pytest.mark.parametrize("table", NOT_LISTED)

@@ -3,11 +3,13 @@ import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AuthorityReportView } from "@/components/authority-report-view";
 import { AuthorityReportsPanel } from "@/components/authority-reports-panel";
+import { goTo } from "@/lib/navigation";
 import { offer, report, set } from "../fixtures/authority-report";
 import { renderWithProviders, stubApi } from "./render";
 
 // Reports for an authority (incident-reports spec), on a small invented report.
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
+vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null });
 const base = "/api/v1/orgs/primary/frameworks/synthetic/reports";
@@ -114,6 +116,17 @@ it("starts the report of an incident once and then opens it", async () => {
   expect((await screen.findByRole("link", { name: "Abrir el informe" })).getAttribute("href")).toBe("/app/authority-report?org=primary&framework=synthetic&id=rep1");
   expect(screen.queryByRole("button")).toBeNull();
   expect(screen.getByText("Falta 1 dato")).toBeTruthy();
+});
+
+it("opens the report it started without waiting for the list behind it", async () => {
+  vi.mocked(goTo).mockClear();
+  stubApi({ [`GET ${list}`]: [[200, { offers: [offer], records: [] }], [200, { offers: [offer], records: [report] }]], [`POST ${base}/records`]: [201, report] });
+  const stubbed = globalThis.fetch;
+  let lists = 0;
+  vi.stubGlobal("fetch", vi.fn((request: Request) => request.method === "GET" && ++lists > 1 ? new Promise<Response>(() => {}) : stubbed(request)));
+  panel("member", "inc1");
+  fireEvent.click(await screen.findByRole("button", { name: "Preparar el informe" }));
+  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/authority-report?org=primary&framework=synthetic&id=rep1"));
 });
 
 it("shows nothing where no framework asks for a report, and no button to whoever only reads", async () => {

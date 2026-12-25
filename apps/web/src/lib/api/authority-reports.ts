@@ -46,7 +46,8 @@ export function useStartReport(orgId: string) {
   return useMutation({
     mutationFn: ({ framework_key, report, incident_id }: { framework_key: string; report: string; incident_id: string | null }) =>
       unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/reports/records", { params: { path: path(orgId, framework_key) }, body: { report, incident_id } })),
-    onSettled: () => client.invalidateQueries({ queryKey: ["authority-reports", orgId] }),
+    // Not awaited: whoever started it goes to the report, and must not wait for the list or lose the way if it fails.
+    onSettled: () => { void client.invalidateQueries({ queryKey: ["authority-reports", orgId] }); },
   });
 }
 
