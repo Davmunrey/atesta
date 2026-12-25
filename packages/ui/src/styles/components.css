@@ -303,10 +303,11 @@ tr.row-detail > td { padding-top: 0; }
 
 /* Links that stand alone as actions (not inside running text) are full-height targets. */
 .action-link { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* One size for the text of every button in the signed-in apps, at any width (issue 757). */
+.console-page :is(.button-primary, .button-danger) { font-size: 0.875rem; }
 /* Density (console-redesign spec): with a mouse, console controls are 2.375rem tall; touch keeps 44px. */
 @media (min-width: 40.01rem) and (pointer: fine) {
   .console-page :is(button, select, input:not([type="checkbox"], [type="radio"]), .button-primary, .dashboard-button, .button-danger, .action-link) { min-height: 2.375rem; }
-  .console-page :is(.button-primary, .button-danger) { font-size: 0.875rem; }
   .console-page .panel-header .action-link { min-height: 1.5rem; }
 }
 
