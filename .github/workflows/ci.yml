@@ -68,7 +68,7 @@ jobs:
   changes:
     # Changelog fragments (changes/README.md). Pull requests only; stdlib, no project install.
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim # seconds of work: the smallest machine (#782)
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,7 +92,7 @@ jobs:
     # gitleaks (MIT) from its release, checksum-verified; no gitleaks-action (it needs a licence
     # key). Pull requests scan the commits they add; push and schedule scan the whole history.
     # Reviewed non-secrets are listed by fingerprint in .gitleaksignore.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     env:
       GITLEAKS_VERSION: 8.30.1

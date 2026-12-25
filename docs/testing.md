@@ -29,7 +29,8 @@ What each kind of test proves, where a new one goes and what none of them covers
 | Container images | `ci.yml` | API, worker and operator start with a read-only disk and no privileges | `images` |
 | Product in use | [`verify` skill](../.claude/skills/verify/SKILL.md) | A person's path with nothing simulated between web, API and database | By hand, before calling a change done |
 
-WebKit and Firefox run only the ENS journey on a pull request.
+WebKit and Firefox run only the ENS journey on a pull request. The `browsers` workflow, started by
+hand on a branch, runs every test in both and repeats nothing else.
 
 ## Where does my test go?
 
