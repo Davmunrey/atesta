@@ -160,5 +160,5 @@ def test_the_application_cannot_rewrite_the_history(app_engine: Engine) -> None:
     with app_engine.connect() as conn:
         for verb in ("UPDATE", "DELETE"):
             assert not conn.scalar(
-                text(f"SELECT has_table_privilege('organization_brands', '{verb}')")
+                text("SELECT has_table_privilege('organization_brands', :verb)"), {"verb": verb}
             )
