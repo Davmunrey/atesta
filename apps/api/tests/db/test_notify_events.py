@@ -8,9 +8,11 @@ titles, dates and links.
 
 import uuid
 from collections.abc import Iterator
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.modules.compliance.api import incident_clocks
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
 from atesta_api.modules.notifications.api import (
     ClockTiming,
@@ -32,7 +34,7 @@ from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from .conftest import auth
-from .test_members import events, org_with
+from .test_members import events, org_with, uid
 from .test_routines_b import clock_pack  # noqa: F401 - fixture
 
 PREFS = "/api/v1/orgs/{org}/notifications/preferences"
@@ -349,6 +351,47 @@ def test_a_running_clock_is_announced_then_warned_six_hours_before(
     assert "Ransomware en el servidor de ficheros" in body and "Alerta temprana" in body
     assert "NIS2" in body and "25 nov 2026, 13:00" in body  # Madrid time
     assert "List-Unsubscribe" not in mailer.sent[0].headers
+
+
+def test_who_is_in_charge_of_the_incident_is_told_of_its_clock(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    org, subs = org_with(client, superuser, ana="member", leo="member")
+    incident = client.post(
+        f"/api/v1/orgs/{org}/incidents",
+        json={
+            "title": "Portátil",
+            "aware_at": datetime.now(UTC).isoformat(),
+            "significant": False,
+            "personal_data": False,
+        },
+        headers=auth(subs["owner"]),
+    ).json()["id"]
+    ana = uid(client, subs["ana"])
+    charge = {"kind": "incident", "record_id": incident, "owner_user_id": ana}
+    url = f"/api/v1/orgs/{org}/record-owners"
+
+    def jobs() -> int:
+        with superuser.connect() as conn:
+            return conn.execute(
+                text(
+                    "SELECT count(*) FROM procrastinate_jobs WHERE args->>'incident_id' = :i"
+                    " AND task_name = 'atesta:notify_clock'"
+                ),
+                {"i": incident},
+            ).scalar_one()
+
+    before = jobs()
+    assert client.post(url, json=charge, headers=auth(subs["owner"])).status_code == 201
+    assert jobs() > before  # a clock already running is not left until its next milestone
+    due = datetime(2026, 11, 25, 12, 0, tzinfo=UTC)
+    with in_org(db_commit, org) as session:
+        read = incident_clocks(session, uuid.UUID(org), uuid.UUID(incident))
+        assert read is not None and read.owner_user_id == uuid.UUID(ana)
+        view = replace(clocks(due, "running"), owner_user_id=read.owner_user_id)
+        send_clock_notices(session, uuid.UUID(org), view, now=due - timedelta(hours=20))
+        session.commit()
+    assert len({m.to for m in mailer.sent}) == 2  # the owner and Ana; Leo has nothing
 
 
 def test_a_closed_incident_or_a_met_clock_sends_nothing(

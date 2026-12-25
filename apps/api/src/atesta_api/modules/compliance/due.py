@@ -7,8 +7,9 @@ Customer titles are returned as typed; catalog titles come in both languages.
 """
 
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
+from typing import cast
 from urllib.parse import quote
 
 from atesta_core.dates import add_months
@@ -37,9 +38,12 @@ from atesta_api.modules.compliance.policies import active_policies, latest_appro
 from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.readiness import awaiting_confirmation
+from atesta_api.modules.compliance.record_owners import RecordRef, record_owners
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.suppliers import supplier_dues
+from atesta_api.modules.compliance.training import open_campaigns
+from atesta_api.modules.identity.api import contributors
 from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
 SOON_DAYS = 7
@@ -97,6 +101,7 @@ def _policies(session: Session, org: uuid.UUID) -> list[DueItem]:
                     due_on=add_months(approval.approved_on, policy.review_months),
                     owner_user_id=None,
                     path=f"/app/policy?org={org}&id={policy.id}",
+                    record=("policy", policy.id),
                 )
             )
     return items
@@ -118,9 +123,25 @@ def _access_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=r.due_on,
             owner_user_id=None,
             path=f"/app/access-review?org={org}&id={r.id}",
+            record=("access_review", r.id),
         )
         for r in rows
         if r.due_on is not None
+    ]
+
+
+def _trainings(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="training_open",
+            title_es=c.title,
+            title_en=None,
+            due_on=c.closes_on,
+            owner_user_id=None,
+            path=f"/app/training-campaign?org={org}&id={c.id}",
+            record=("training", c.id),
+        )
+        for c in open_campaigns(session, org)
     ]
 
 
@@ -133,6 +154,7 @@ def _risk_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=review_on,
             owner_user_id=None,
             path=f"/app/risk-analysis?org={org}&id={analysis.id}",
+            record=("risk_analysis", analysis.id),
         )
         for analysis, review_on in current_reviews(session, org)
     ]
@@ -147,6 +169,7 @@ def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=d.due_on,
             owner_user_id=d.owner_user_id,
             path=f"/app/risk?org={org}&id={d.risk_id}",
+            owned_in=("risk", d.risk_id),
         )
         for d in risk_dues(session, org)
         if d.due_on is not None
@@ -243,7 +266,7 @@ def assigned_measures(
 def _corrective_actions(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         DueItem(
-            kind="corrective_action",
+            kind="corrective_action" if action.framework_key or action.risk_id else "task",
             title_es=action.title,
             title_en=None,
             due_on=state.due_on,
@@ -264,6 +287,9 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=d.due_on,
             owner_user_id=d.owner_user_id,
             path=f"/app/supplier?org={org}&id={d.supplier_id}",
+            # A follow-up has its own person and date.
+            record=None if d.kind == "supplier_followup" else ("supplier", d.supplier_id),
+            owned_in=("followup", d.supplier_id) if d.kind == "supplier_followup" else None,
         )
         for d in supplier_dues(session, org)
         if d.kind != "supplier_unreviewed"
@@ -289,6 +315,7 @@ def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=a.due_on,
             owner_user_id=None,
             path=f"/app/audit?org={org}&id={a.audit_id}",
+            record=("internal_audit", a.audit_id),
         )
         for a in audit_dues(session, org)
         if a.due_on is not None
@@ -304,6 +331,7 @@ def _continuity(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=c.due_on,
             owner_user_id=None,
             path=f"/app/continuity-service?org={org}&id={c.service_id}",
+            record=("continuity", c.service_id),
         )
         for c in continuity_dues(session, org)
         if c.kind in ("continuity_review", "continuity_test") and c.due_on is not None
@@ -319,6 +347,7 @@ def _governance(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=o.due_on,
             owner_user_id=o.owner_user_id,
             path=f"/app/objective?org={org}&id={o.objective_id}",
+            owned_in=("objective", o.objective_id),
         )
         for o in objective_dues(session, org)
     ] + [
@@ -329,6 +358,7 @@ def _governance(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=m.due_on,
             owner_user_id=None,
             path=f"/app/meeting?org={org}&id={m.meeting_id}",
+            record=("meeting", m.meeting_id),
         )
         for m in meeting_dues(session, org)
     ]
@@ -343,6 +373,7 @@ def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
             due_on=r.due_on,
             owner_user_id=None,
             path=f"/app/privacy-request?org={org}&id={r.request_id}",
+            record=("privacy_request", r.request_id),
         )
         for r in request_dues(session, org)
     ]
@@ -356,26 +387,44 @@ def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
             path=f"/app/processing-activity?org={org}&id={p.id}"
             if p.kind == "impact_review"
             else f"/app/privacy?org={org}",
+            record=("processing_activity", p.id) if p.kind == "impact_review" else None,
         )
         for p in privacy_dues(session, org)
         if p.kind != "impact_assessment" and p.due_on is not None
     ]
 
 
-def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
-    return [
+def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
+    """What falls due in the records, each with the person in charge of it, if any."""
+    items = [
         *_control_reviews(session, org),
         *_policies(session, org),
         *_access_reviews(session, org),
+        *_trainings(session, org),
         *_risk_reviews(session, org),
         *_register_reviews(session, org),
-        *_assignments(session, org),
-        *_corrective_actions(session, org),
         *_suppliers(session, org),
         *_internal_audits(session, org),
         *_continuity(session, org),
         *_governance(session, org),
         *_privacy(session, org),
+    ]
+    owners = record_owners(session, org)
+    here = contributors(session, org, {i.owner_user_id for i in items if i.owner_user_id})
+    return [
+        replace(i, owner_user_id=owners.get(cast(RecordRef, i.record)))
+        if i.record
+        # Whoever left, or only reads now, cannot do it: it is everybody's again.
+        else replace(i, owner_user_id=i.owner_user_id if i.owner_user_id in here else None)
+        for i in items
+    ]
+
+
+def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        *record_dues(session, org),
+        *_assignments(session, org),
+        *_corrective_actions(session, org),
     ]
 
 

@@ -171,6 +171,7 @@ def test_a_finding_becomes_a_corrective_action_even_after_the_conclusion(
         "framework_key": pack,
         "requirement_code": "m.cat",
         "owner_user_id": ana,
+        "starts_on": day(2),
         "due_on": day(5),
     }
     out = api.ok(me, path + "/action", body)
@@ -179,7 +180,7 @@ def test_a_finding_becomes_a_corrective_action_even_after_the_conclusion(
     assert (action["owner_user_id"], action["due_on"], out["without_action"]) == (ana, day(5), 0)
     [listed] = client.get(base(org, pack) + "/corrective-actions", headers=auth(me)).json()
     assert (listed["id"], listed["title"]) == (action["id"], FINDING["title"])
-    assert listed["requirement_code"] == "m.cat"
+    assert (listed["requirement_code"], listed["starts_on"]) == ("m.cat", day(2))
     # What happens to the action shows in the audit.
     closed = client.post(
         base(org, pack) + f"/corrective-actions/{action['id']}/close",

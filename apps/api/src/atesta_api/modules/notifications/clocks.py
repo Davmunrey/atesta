@@ -30,6 +30,7 @@ SHORT_HOURS = 72
 GRACE = timedelta(hours=3)  # a job that runs late still warns, within this window
 LONGEST_WAIT = timedelta(hours=1)  # in a mail outage: well inside GRACE, so no milestone is missed
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
+EVERYONE = OWNERS_AND_ADMINS | {Role.MEMBER}
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +55,7 @@ class IncidentClocks:
     incident_id: uuid.UUID
     title: str
     closed: bool
+    owner_user_id: uuid.UUID | None = None  # who is in charge of it (work-plan spec)
     clocks: Sequence[Clock] = field(default_factory=tuple)
 
 
@@ -118,7 +120,11 @@ def send_clock_notices(
     url = (config.web_base_url if config else "") + (
         f"/app/incident?org={organization_id}&id={incident.incident_id}"
     )
-    people = recipients(session, organization_id, OWNERS_AND_ADMINS)
+    people = [
+        p
+        for p in recipients(session, organization_id, EVERYONE)
+        if p.role in OWNERS_AND_ADMINS or p.user_id == incident.owner_user_id
+    ]
     keys: set[str] = set()
     for clock in incident.clocks:
         for notice in notices_due(clock.timing, state=clock.state, now=now):
