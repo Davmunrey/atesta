@@ -25,9 +25,14 @@ router = APIRouter(prefix="/orgs/{org_id}")  # mounted under /v1 by routes.py
 
 GRACE = timedelta(days=30)
 FORMAT = "atesta-organization-export/1"
-# Columns that only reference secrets, or hash them: never leave the database (CLAUDE.md rule 2).
+# Columns that only reference secrets, seal them or hash them. They never leave the database
+# (CLAUDE.md rule 2).
 EXCLUDED = {
     "invitations": {"token_sha256"},
+    "api_tokens": {"token_sha256"},
+    "training_campaigns": {"token_sha256"},
+    "supplier_assessments": {"token_sha256"},
+    "chat_destinations": {"credential"},
     "connections": {"credential_ref", "verifier_credential_ref"},
 }
 

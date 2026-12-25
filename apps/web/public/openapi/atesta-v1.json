@@ -1069,7 +1069,10 @@
               "privacy_register_review",
               "impact_assessment",
               "impact_review",
-              "incident_breach"
+              "incident_breach",
+              "supplier_assessment",
+              "supplier_evaluation",
+              "supplier_followup"
             ],
             "title": "Kind",
             "type": "string"

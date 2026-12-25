@@ -13,7 +13,9 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_schema import (
     Coverage,
+    FormTitle,
     PackContext,
+    ReportTitles,
     RequirementContext,
     Transposition,
 )
@@ -188,6 +190,8 @@ def framework_detail(
         catalog_context=context,
         coverage=_ledger(Coverage, framework.attributes.get("coverage")),
         transposition=_ledger(Transposition, framework.attributes.get("transposition")),
+        form=_ledger(FormTitle, framework.attributes.get("form")),
+        reports=_ledger(ReportTitles, framework.attributes.get("reports")),
         preparation_controls=preparation_controls(session, context),
     )
 

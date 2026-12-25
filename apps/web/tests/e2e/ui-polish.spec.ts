@@ -33,7 +33,16 @@ async function seed(page: Page) {
   const incident = await call(`${o}/incidents`, { title: "Correo de phishing con enlace pulsado", aware_at: new Date(Date.now() - 3_600_000).toISOString(), significant: false, personal_data: true });
   await call(`${o}/incidents/${incident.id}/updates`, { kind: "note", note: "Contraseña cambiada y sesiones revocadas." });
   await call(`${o}/api-tokens`, { name: "Copias nocturnas", expires_in_days: 90, scopes: ["evidence:write"] });
-  return { org, review: review.id as string, incident: incident.id as string };
+  const supplier = await call(`${o}/suppliers`, { name: "Proveedor de nube con un nombre bastante largo", service: "Correo y archivos", criticality: "critical", cloud: true, personal_data: true, review_months: 12 });
+  const questionnaire = await call(`${o}/supplier-questionnaires`, { title: "Seguridad del servicio", questions: [
+    { kind: "control", text: "¿El acceso exige un segundo factor de autenticación?", topic: "Accesos", weight: 3, help: "Incluye el acceso remoto." }, { kind: "open", text: "¿En qué países están los datos?" }] });
+  const send = () => call(`${o}/suppliers/${supplier.id}/assessments`, { questionnaire_id: questionnaire.id, answer_by: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) });
+  const answered = await send();
+  await call("/api/v1/supplier-assessment/answers", { token: new URL(answered.link).hash.replace("#token=", ""), full_name: "Luis Gil", email: "luis@example.test", answers: [
+    { question: 1, value: "no", comment: "Previsto para marzo.", document_url: "https://proveedor.example.test/plan.pdf" }, { question: 2, comment: "España" }] });
+  await call(`${o}/suppliers/${supplier.id}/followups`, { title: "Activar el segundo factor", assessment_id: answered.id, question: 1 });
+  const waiting = await send();
+  return { org, review: review.id as string, incident: incident.id as string, supplier: supplier.id as string, questionnaire: questionnaire.id as string, answered: answered.id as string, waiting: waiting.id as string };
 }
 
 // One test per width and theme, side by side: together they are one of the suite's longest checks.
@@ -43,12 +52,14 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
     test.setTimeout(120_000);
     const csp: string[] = [];
     page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
-    const { org, review, incident } = await seed(page);
+    const { org, review, incident, supplier, questionnaire, answered, waiting } = await seed(page);
     const q = `org=${org}`;
     const pages = [
       "/app", `/app/org?${q}`, `/app/my-work?${q}`, `/app/frameworks?${q}`, `/app/report?${q}`,
       `/app/access-reviews?${q}`, `/app/access-review?${q}&id=${review}`, `/app/policies?${q}`, `/app/training-campaigns?${q}`,
       `/app/incidents?${q}`, `/app/incident?${q}&id=${incident}`, `/app/members?${q}`, `/app/invitations?${q}`,
+      `/app/suppliers?${q}`, `/app/supplier?${q}&id=${supplier}`, `/app/supplier-questionnaires?${q}`, `/app/supplier-questionnaire?${q}`, `/app/supplier-questionnaire?${q}&id=${questionnaire}`,
+      `/app/supplier-assessment?${q}&id=${answered}`, `/app/supplier-assessment?${q}&id=${waiting}`,
       `/app/activity?${q}`, `/app/integrations?${q}`, `/app/settings?${q}`,
     ];
     await page.emulateMedia({ colorScheme });

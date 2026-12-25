@@ -6,6 +6,8 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest";
 import NotFound from "@/app/not-found";
 import InvitePage from "@/app/(public)/invite/page";
+import SupplierQuestionnairePage from "@/app/(guest)/supplier-questionnaire/page";
+import GuestLayout from "@/app/(guest)/layout";
 import TrainingPage from "@/app/(public)/training/page";
 import UnsubscribePage from "@/app/(public)/unsubscribe/page";
 import { McpGuide } from "@/components/mcp-guide";
@@ -15,7 +17,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/x", useSearchParams: ()
 vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
-it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", UnsubscribePage]])("%s shows its message in a centred card with the seal", (_, Page) => {
+it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", UnsubscribePage], ["/supplier-questionnaire", SupplierQuestionnairePage]])("%s shows its message in a centred card with the seal", (_, Page) => {
   renderWithProviders(<Page />);
   const card = document.querySelector("main#content .public-card");
   expect(card).toBeTruthy();
@@ -61,4 +63,11 @@ it("draws the page index as a compact list, never as underlined utility links", 
     const nav = source.slice(source.indexOf("policy-index"), source.indexOf("</nav>", source.indexOf("policy-index")));
     expect(nav, file).not.toMatch(/className="underline"/);
   }
+});
+
+it("gives a supplier the logo, the language and the legal links, and nothing to buy", () => {
+  renderWithProviders(<GuestLayout><p>Preguntas</p></GuestLayout>);
+  expect(screen.queryByText("Solicitar acceso")).toBeNull();
+  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/aviso-legal", "/privacidad", "/cookies"]);
+  expect(screen.getByRole("button", { name: /EN|English/ })).toBeTruthy();
 });

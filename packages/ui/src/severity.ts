@@ -27,6 +27,11 @@ export const STATE_SEVERITY = {
   impactNotScreened: "missing", impactNotNeeded: "done", impactUndecided: "missing", impactDecided: "done", impactConsult: "missing", impactStop: "overdue",
   requestOpen: "pending", requestOverdue: "overdue", requestAnswered: "done", requestAnsweredLate: "overdue",
   processorCovered: "done", processorUncovered: "missing", breachDocumented: "done", breachUndocumented: "missing",
+  // Official forms (official-forms spec): a table or a row; what blocks stops the file.
+  formBlocked: "overdue", formIncomplete: "missing", formComplete: "done", formEmpty: "pending",
+  // Supplier assessments (supplier-assessment spec): a questionnaire sent, and the risk evaluated from it.
+  assessmentWaiting: "pending", assessmentLate: "overdue", assessmentAnswered: "missing", assessmentEvaluated: "done", assessmentCancelled: "pending",
+  riskLow: "done", riskMedium: "pending", riskHigh: "missing", riskVeryHigh: "overdue",
   clockRunning: "clock", clockOverdue: "overdue", clockMet: "done", clockMetLate: "overdue",
   // Risk analysis (risk-analysis spec): open, accepted until its review, overdue, or replaced.
   riskOpen: "pending", riskAccepted: "done", riskReviewOverdue: "overdue", riskReplaced: "pending", riskUnfinished: "missing",

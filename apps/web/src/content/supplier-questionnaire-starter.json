@@ -1,0 +1,239 @@
+{
+  "_note": "A starter questionnaire in our own words (supplier-assessment spec). It names no framework and quotes no official text; it is a draft for the organization to edit.",
+  "es": {
+    "title": "Seguridad del servicio",
+    "intro": "Queremos conocer cómo proteges el servicio que nos prestas. Responde lo que ocurre hoy: si algo está a medias, elige «En parte» y cuéntalo.",
+    "questions": [
+      {
+        "kind": "control",
+        "text": "¿Hay una persona responsable de la seguridad de la información?",
+        "help": "",
+        "topic": "Organización y personas",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Las personas que trabajan en este servicio reciben formación en seguridad al menos una vez al año?",
+        "help": "",
+        "topic": "Organización y personas",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "¿El acceso a los sistemas que prestan el servicio exige un segundo factor de autenticación?",
+        "help": "Incluye el acceso remoto y las cuentas de administración.",
+        "topic": "Accesos",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "¿Cada persona usa su propia cuenta y se retira el acceso cuando deja de necesitarlo?",
+        "help": "",
+        "topic": "Accesos",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Los datos que te confiamos van cifrados cuando se transmiten y cuando se almacenan?",
+        "help": "",
+        "topic": "Datos",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "¿Nuestros datos están separados de los de otros clientes?",
+        "help": "",
+        "topic": "Datos",
+        "weight": 2
+      },
+      {
+        "kind": "open",
+        "text": "¿En qué países se almacenan y se tratan nuestros datos?",
+        "help": "Incluye las copias de seguridad y los subcontratistas.",
+        "topic": "Datos",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "¿Se aplican las actualizaciones de seguridad en un plazo definido según su gravedad?",
+        "help": "",
+        "topic": "Protección y vigilancia",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Se registra y se revisa la actividad de los sistemas que prestan el servicio?",
+        "help": "",
+        "topic": "Protección y vigilancia",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Una parte independiente ha revisado la seguridad del servicio en los últimos 12 meses?",
+        "help": "Si hay un certificado o un informe, enlázalo.",
+        "topic": "Protección y vigilancia",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "¿Nos avisarás, en un plazo definido, de un incidente que afecte a nuestros datos o al servicio?",
+        "help": "Indica el plazo y el canal en el comentario.",
+        "topic": "Incidentes y continuidad",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "¿Se hacen copias de seguridad de lo necesario para el servicio y se prueba que se pueden restaurar?",
+        "help": "",
+        "topic": "Incidentes y continuidad",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "¿Hay un plan de continuidad probado en los últimos 12 meses?",
+        "help": "",
+        "topic": "Incidentes y continuidad",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Exiges a tus subcontratistas las mismas condiciones de seguridad?",
+        "help": "Si no hay subcontratistas, responde «No aplica».",
+        "topic": "Subcontratación y salida",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "¿Nos devolverás los datos y los borrarás cuando termine la relación?",
+        "help": "",
+        "topic": "Subcontratación y salida",
+        "weight": 2
+      },
+      {
+        "kind": "open",
+        "text": "¿A quién contactamos por un asunto de seguridad, y cómo?",
+        "help": "",
+        "topic": "Subcontratación y salida",
+        "weight": 1
+      }
+    ]
+  },
+  "en": {
+    "title": "Security of the service",
+    "intro": "We want to know how you protect the service you provide us. Answer what happens today: if something is half done, choose “Partly” and explain it.",
+    "questions": [
+      {
+        "kind": "control",
+        "text": "Is someone responsible for information security?",
+        "help": "",
+        "topic": "Organization and people",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Do the people who work on this service receive security training at least once a year?",
+        "help": "",
+        "topic": "Organization and people",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "Does access to the systems that provide the service require a second authentication factor?",
+        "help": "Include remote access and administrator accounts.",
+        "topic": "Access",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "Does each person use their own account, and is access removed when it is no longer needed?",
+        "help": "",
+        "topic": "Access",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Is the data we entrust to you encrypted in transit and at rest?",
+        "help": "",
+        "topic": "Data",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "Is our data kept separate from other customers’ data?",
+        "help": "",
+        "topic": "Data",
+        "weight": 2
+      },
+      {
+        "kind": "open",
+        "text": "In which countries is our data stored and processed?",
+        "help": "Include backups and subcontractors.",
+        "topic": "Data",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "Do you apply security updates within a set time that depends on their severity?",
+        "help": "",
+        "topic": "Protection and monitoring",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Do you log and review activity on the systems that provide the service?",
+        "help": "",
+        "topic": "Protection and monitoring",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Has an independent party reviewed the security of the service in the last 12 months?",
+        "help": "If there is a certificate or a report, link it.",
+        "topic": "Protection and monitoring",
+        "weight": 1
+      },
+      {
+        "kind": "control",
+        "text": "Will you notify us, within a set time, of an incident that affects our data or the service?",
+        "help": "State the time and the channel in the comment.",
+        "topic": "Incidents and continuity",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "Do you back up what the service needs and test that it can be restored?",
+        "help": "",
+        "topic": "Incidents and continuity",
+        "weight": 3
+      },
+      {
+        "kind": "control",
+        "text": "Do you have a continuity plan tested in the last 12 months?",
+        "help": "",
+        "topic": "Incidents and continuity",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Do you hold your subcontractors to the same security conditions?",
+        "help": "If there are no subcontractors, answer “Not applicable”.",
+        "topic": "Subcontracting and exit",
+        "weight": 2
+      },
+      {
+        "kind": "control",
+        "text": "Will you return our data and erase it when the relationship ends?",
+        "help": "",
+        "topic": "Subcontracting and exit",
+        "weight": 2
+      },
+      {
+        "kind": "open",
+        "text": "Whom do we contact about a security matter, and how?",
+        "help": "",
+        "topic": "Subcontracting and exit",
+        "weight": 1
+      }
+    ]
+  }
+}

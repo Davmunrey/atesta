@@ -31,7 +31,7 @@ const appetite = { limits: { financial: "B" }, statement: "", approver_name: "Co
 const analysis = { id: "a1", title: "ERP 2026", method_name: "Método sintético", residual_level: "A", residual: { A: 1, B: 3 }, above_appetite: 1, needs_decision: false, review_on: "2999-01-01", review_overdue: false };
 
 function list(risks: RiskSummary[], over: object = {}, role: "owner" | "auditor" = "owner", locale?: "en") {
-  const requests = stubApi({ [`GET ${api}/risks`]: [200, { risks, analyses: [], appetite: null, ...over }], [`GET ${api}/risk-method`]: [200, method], [`GET ${api}/members`]: [200, members],
+  const requests = stubApi({ [`GET ${api}/risks`]: [200, { risks, analyses: [], supplier_candidates: [], appetite: null, ...over }], [`GET ${api}/risk-method`]: [200, method], [`GET ${api}/members`]: [200, members],
     [`GET ${api}/suppliers`]: [200, []], [`POST ${api}/risk-appetite`]: [201, appetite], [`POST ${api}/risks`]: [422, { detail: { code: "compliance.risk_invalid" } }] });
   renderWithProviders(<RisksView org={{ ...org, role }} />, locale);
   return requests;
@@ -54,6 +54,26 @@ it("leads with what needs action and says each risk's state in words", async () 
   expect(rows.map((r) => r.querySelector(".badge")?.textContent)).toEqual(["Sin valorar", "Supera el límite", "Aceptado por encima del límite", "Dentro del límite"]);
   expect(rows.map((r) => r.querySelector(".badge")?.getAttribute("data-severity"))).toEqual(["missing", "overdue", "missing", "done"]);
   expect(await within(rows[0]!).findByText("Financiero · Ana")).toBeTruthy();
+});
+
+it("offers a high-risk supplier and fills in only its name and supplier", async () => {
+  const supplier_candidates = [{ supplier_id: "s1", name: "Nube Ejemplo", service: "Correo", level: "very_high", assessment_id: "a1" }];
+  const requests = list([], { supplier_candidates });
+  expect((await screen.findByRole("link", { name: "Nube Ejemplo" })).getAttribute("href")).toBe("/app/supplier-assessment?org=primary&id=a1");
+  expect(screen.getByText("Muy alto")).toBeTruthy();
+  press("Registrar riesgo de Nube Ejemplo");
+  const title = screen.getByLabelText<HTMLInputElement>("Nombre del riesgo");
+  expect(document.activeElement).toBe(title);
+  expect(title.value).toBe("Riesgo del proveedor Nube Ejemplo");
+  expect(screen.getByLabelText<HTMLSelectElement>("Categoría").value).toBe(""); // a person chooses it
+  expect(requests.some((r) => r.method === "POST")).toBe(false);
+  fill("Categoría", "operational");
+  press("Registrar riesgo");
+  expect(await (await sent(requests)).json()).toMatchObject({ title: "Riesgo del proveedor Nube Ejemplo", supplier_id: "s1", category: "operational" });
+  cleanup();
+  list([], { supplier_candidates }, "auditor");
+  expect(await screen.findByRole("link", { name: "Nube Ejemplo" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Registrar riesgo/ })).toBeNull();
 });
 
 it("starts a new register with the first risk alone", async () => {

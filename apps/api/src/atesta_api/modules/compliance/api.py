@@ -85,7 +85,11 @@ def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts
 
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
+    from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
+    from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.audits import router as audits_router
+    from atesta_api.modules.compliance.authority_reports import org_router as org_reports_router
+    from atesta_api.modules.compliance.authority_reports import router as reports_for_authority
     from atesta_api.modules.compliance.breaches import router as breaches_router
     from atesta_api.modules.compliance.continuity import router as continuity_router
     from atesta_api.modules.compliance.corrective import my_router as my_actions_router
@@ -94,6 +98,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.detail import router as detail_router
     from atesta_api.modules.compliance.document_readings import router as documents_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
+    from atesta_api.modules.compliance.forms import router as forms_router
     from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
     from atesta_api.modules.compliance.law_changes import router as law_changes_router
@@ -110,6 +115,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.processors import router as processors_router
     from atesta_api.modules.compliance.proposals import router as proposals_router
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
+    from atesta_api.modules.compliance.questionnaires import router as questionnaires_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
     from atesta_api.modules.compliance.register import router as register_router
     from atesta_api.modules.compliance.register_import import router as register_import_router
@@ -119,6 +125,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.risk_register import router as risk_register_router
     from atesta_api.modules.compliance.routines import router as routines_router
     from atesta_api.modules.compliance.search import router as search_router
+    from atesta_api.modules.compliance.supplier_followups import router as followups_router
     from atesta_api.modules.compliance.supplier_import import router as supplier_import_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
     from atesta_api.modules.compliance.token_routes import router as token_router
@@ -156,9 +163,16 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(privacy_router)
     app.include_router(impact_router)
     app.include_router(requests_router)
+    app.include_router(questionnaires_router)
+    app.include_router(assessments_router)
+    app.include_router(assessment_link_router)
+    app.include_router(followups_router)
     app.include_router(maturity_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
+    app.include_router(forms_router)
+    app.include_router(reports_for_authority)
+    app.include_router(org_reports_router)
     app.include_router(dossier_router)
     app.include_router(report_router)
     app.include_router(token_router)

@@ -357,3 +357,23 @@ it, and answered "Adelante" (project chat, 2026-12-24).
   What arrives from a platform carries its organization sealed, or is not acted on.
 - **No new named policy or setting.** The worker sends in the organization's context, with the
   reason `job`, and its job arguments are ids.
+
+## Amendment 15 (accepted by the owner 2026-12-24, supplier-assessment spec, issue 601)
+
+Status: accepted. The coordinator asked the owner whether to accept four security rules, one of
+them the questionnaire answered through a link, and the owner answered "Si" on 2026-12-24. The
+coordinator relayed that answer to the session that built it.
+
+- **New named read policy:** `supplier_assessments` gets `assessment_token_read`, `FOR SELECT` on
+  `token_sha256 = app_setting_text('app.assessment_token_sha256')`. It works like
+  `training_token_read` (amendment 4): someone with a secret link reads that one row, and only to
+  learn its organization.
+- **New setting:** `app.assessment_token_sha256`, set only by
+  `identity.api.enter_assessment_link_context()`. The token travels in the URL fragment and in
+  request bodies, and the database keeps only its SHA-256.
+- **New reason to enter an organization's context:** `assessment_link`, after an assessment was
+  read through that policy. Under it the API reads the questionnaire and the organization's name,
+  and inserts one response and its audit event.
+- **The response is append-only** for `atesta_app`, so what a supplier declared cannot be changed.
+- **Why not a user context:** a supplier's staff are not Atesta users, and an account would give
+  them more than one page.

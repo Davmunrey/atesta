@@ -348,6 +348,12 @@ def incident_state(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> 
     )
 
 
+def classified_at(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> datetime | None:
+    """When the organization classified the incident as significant, if it recorded it."""
+    found = _classification(_updates(session, org, [incident_id]))
+    return found.classified_at if found else None
+
+
 def open_incidents(
     session: Session, org: uuid.UUID, defs: list[ClockDef] | None = None
 ) -> list[IncidentOut]:

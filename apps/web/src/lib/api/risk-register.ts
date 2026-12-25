@@ -7,6 +7,7 @@ import { unwrap } from "@atesta/ui/api-error";
 type Schemas = components["schemas"];
 export type RiskRegister = Schemas["RegisterOut"];
 export type RiskSummary = Schemas["RiskSummary"];
+export type SupplierCandidate = Schemas["SupplierCandidate"];
 export type RiskDetail = Schemas["RiskDetail"];
 export type RiskEvaluation = Schemas["EvaluationOut"];
 export type RiskAppetite = Schemas["AppetiteOut"];

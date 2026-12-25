@@ -81,7 +81,7 @@ export default defineConfig({
       url: "https://localhost:3000/",
       reuseExistingServer: false,
       ignoreHTTPSErrors: true,
-      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe" },
+      env: { TLS: "1", NO_REFERRER: "/invite,/training,/unsubscribe,/supplier-questionnaire" },
     },
   ],
 });

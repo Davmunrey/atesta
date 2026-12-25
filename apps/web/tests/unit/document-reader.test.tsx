@@ -19,7 +19,7 @@ const reading = (kind: DocumentReading["kind"], fields: Partial<DocumentReading[
 });
 const supplier = (id: string, name: string): SupplierSummary => ({
   id, name, service: "Correo", criticality: "critical", cloud: true, personal_data: false, data_location: "", subcontractors: "", security_contact: "",
-  review_months: 12, ended_on: null, created_at: "2026-01-01T00:00:00Z", last_review: null, next_review_on: null, contracts: 0, certificates: 0, expired: 0, next_expiry_on: null,
+  review_months: 12, ended_on: null, created_at: "2026-01-01T00:00:00Z", last_review: null, next_review_on: null, contracts: 0, certificates: 0, expired: 0, next_expiry_on: null, risk: null, risk_outdated: false,
 });
 const certificate = reading("certificate", { title: is("ISO/IEC 27001:2022"), party: is("Nube Ejemplo"), issuer: is("Certifica Ejemplo", 2), starts_on: is("2026-03-01"), expires_on: is("2029-02-28", 2, { basis: "calculated" }) },
   { supplier: { id: "s1", name: "Nube Ejemplo" }, control: { key: "ctl.x", title_es: "Seguridad de los proveedores", title_en: "Supplier security" } });

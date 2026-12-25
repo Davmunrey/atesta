@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -46,7 +46,7 @@ export function orderTasks(items: Attention[]): Attention[] {
 const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
 
 /** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
@@ -96,6 +96,8 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
     law_change: () => orgLawChanges(id),
+    supplier_assessment: (d: string, item: string) => orgSupplierAssessment(id, item), supplier_evaluation: (d: string, item: string) => orgSupplierAssessment(id, item),
+    supplier_followup: (d: string) => `${orgSupplier(id, d)}#followups`,
     internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
     continuity_unapproved: (d: string) => orgContinuityService(id, d), continuity_review: (d: string) => orgContinuityService(id, d),
     continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
@@ -114,7 +116,7 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
       continue;
     }
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
-    const href = hrefs[d.kind](d.id);
+    const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
       const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
       items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, severity: d.overdue ? "overdue" : "clock", group: 0,

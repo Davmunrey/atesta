@@ -48,6 +48,8 @@ type DueKind = Literal[
     "privacy_request",
     "privacy_register_review",
     "impact_review",
+    "supplier_assessment",
+    "supplier_followup",
     "corrective_action",
     "risk_review",
     "register_risk_review",

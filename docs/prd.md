@@ -98,7 +98,8 @@ The owner widened the scope in December 2026 to a full governance, risk and comp
 have no requirement id; each has a spec and a row in
 [the inventory](status/dashboard-readiness.md):
 
-- **Registers:** [suppliers](specs/supplier-register.md), [risks](specs/risk-register.md),
+- **Registers:** [suppliers](specs/supplier-register.md) with
+  [their questionnaires](specs/supplier-assessment.md), [risks](specs/risk-register.md),
   [risk analysis with MAGERIT](specs/risk-analysis.md), [internal audits](specs/internal-audits.md),
   [business continuity](specs/business-continuity.md),
   [governance](specs/governance.md) (objectives, committees, management review),
@@ -111,7 +112,9 @@ have no requirement id; each has a spec and a row in
   [an MCP server for AI agents](specs/mcp-server.md) and
   [Slack and Teams notices](specs/chat-notices.md).
 - **Watching the law:** [amendments to the texts behind each framework](specs/law-watch.md).
-- **Official exchange:** [the INES status report](specs/status-report-exchange.md).
+- **Official exchange:** [the INES status report](specs/status-report-exchange.md),
+  [the register of information of DORA](specs/official-forms.md) and
+  [its incident reports](specs/incident-reports.md). Atesta sends nothing to an authority.
 
 New work gets an issue and a spec, not a new id here, unless the owner adds a requirement.
 

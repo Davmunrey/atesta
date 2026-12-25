@@ -46,6 +46,12 @@ together.
   title, highest residual level, threats per level, threats above the technology limit and next
   review. Nothing is copied. Its detail opens the analysis.
 
+**Suppliers**
+- [x] The register lists the active suppliers whose latest evaluation (`supplier-assessment.md`) gave
+  a high or very high risk and that no risk answers to: none open, and none closed after that
+  evaluation. A contributor records one from there, with the supplier already chosen; the title can
+  be changed, and category, impact and likelihood are never proposed. Nothing is copied by itself.
+
 **Seeing it together**
 - [ ] The register lists open risks by residual level, with filters by category and state, and a
   matrix of residual impact by likelihood.
@@ -60,8 +66,7 @@ together.
 
 - Amounts of money, simulations and automatic levels.
 - More categories, or categories that each organization defines.
-- Importing risks (#587) and candidates from supplier assessments: a person records the risk and
-  names the supplier.
+- Importing risks (#587).
 - Writing through API keys or the MCP server.
 
 ## Design notes

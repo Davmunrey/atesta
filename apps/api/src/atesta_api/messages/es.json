@@ -77,119 +77,14 @@
       "acceptable": "aceptable",
       "with_measures": "aceptable con medidas",
       "not_acceptable": "no aceptable"
+    },
+    "risk": "Cuestionario «{questionnaire}». Riesgo {level}: {score} de 16, exposición {exposure} de 4 por carencia {gap_level} de 4 ({gap} % sin cubrir). Respuestas corregidas en la revisión: {corrections}.",
+    "risk_level": {
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto",
+      "very_high": "muy alto"
     }
-  },
-  "privacy": {
-    "confirmed_title": "Registro de actividades de tratamiento confirmado",
-    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {email}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
-    "notes": "Notas: {text}",
-    "reasons": "Motivos: {text}",
-    "impact_title": "Evaluación de impacto: {name}",
-    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {email}.",
-    "impact_risks": "Riesgos evaluados: {total}; con un riesgo alto tras las medidas: {high}.",
-    "impact_outcome": {
-      "proceed": "seguir adelante",
-      "consult": "consultar antes a la autoridad de control",
-      "stop": "no seguir adelante"
-    },
-    "request_title": "Solicitud de derechos: {reference}",
-    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {email}.",
-    "on_time": "dentro de plazo",
-    "late": "fuera de plazo",
-    "request_outcome": {
-      "granted": "atendida",
-      "partial": "atendida en parte",
-      "refused": "denegada con motivos",
-      "no_data": "no se tratan datos de la persona",
-      "forwarded": "trasladada al responsable del tratamiento"
-    },
-    "breach": {
-      "closed": "Brecha de datos personales. Papel de la organización: {role}. Afecta a: {nature}. Riesgo para las personas: {risk}. {told}",
-      "role": {
-        "controller": "responsable del tratamiento",
-        "processor": "encargado del tratamiento"
-      },
-      "nature": {
-        "confidentiality": "confidencialidad",
-        "integrity": "integridad",
-        "availability": "disponibilidad"
-      },
-      "risk": {
-        "unlikely": "improbable",
-        "likely": "probable",
-        "high": "alto",
-        "not_assessed": "sin evaluar"
-      },
-      "people_told": "Comunicada a las personas afectadas el {date}.",
-      "controller_told": "Comunicada al responsable del tratamiento el {date}.",
-      "excepted": "No se avisó a las personas: {title} ({cite}).",
-      "nobody_told": "Sin comunicación registrada a las personas ni al responsable."
-    },
-    "csv": {
-      "controller": "Organización",
-      "contact": "Contacto",
-      "representative": "Representante",
-      "officer": "Delegado de protección de datos",
-      "officer_contact": "Contacto del delegado",
-      "yes": "sí",
-      "no": "no",
-      "role": {
-        "controller": "responsable",
-        "joint": "corresponsable",
-        "processor": "encargado"
-      },
-      "columns": {
-        "name": "Actividad",
-        "role": "Papel",
-        "others": "Corresponsables o responsables por cuya cuenta actúa",
-        "purpose": "Fines",
-        "people": "Categorías de interesados",
-        "data": "Categorías de datos",
-        "special_data": "Categorías especiales",
-        "criminal_data": "Condenas e infracciones penales",
-        "legal_basis": "Base jurídica",
-        "basis_detail": "Detalle de la base jurídica",
-        "special_basis": "Condición para categorías especiales",
-        "recipients": "Destinatarios",
-        "processors": "Encargados del tratamiento",
-        "transfers": "Transferencias internacionales",
-        "safeguard": "Garantía de la transferencia",
-        "retention": "Plazos de supresión",
-        "security": "Medidas de seguridad",
-        "updated_at": "Actualizada el",
-        "ended_on": "Terminó el"
-      }
-    }
-  },
-  "law_changes": {
-    "action": "Cambio normativo: {title}"
-  },
-  "internal_audits": {
-    "title": "Auditoría interna: {title}",
-    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
-    "scope": "Alcance: {text}",
-    "criteria": "Criterios: {text}",
-    "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
-    "findings": "No conformidades mayores: {major}; no conformidades menores: {minor}; observaciones: {observations}.",
-    "conclusion": "Conclusión: {text}"
-  },
-  "continuity": {
-    "approval_title": "Continuidad: análisis y plan de {name}",
-    "test_title": "Continuidad: prueba de {name}",
-    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {email}.",
-    "objectives": "Interrupción máxima tolerada: {tolerated}. Tiempo de recuperación objetivo: {rto}. Pérdida de datos máxima: {rpo}.",
-    "leader": "Dirige el plan: {text}",
-    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {email}. Tipo: {kind}. Resultado: {outcome}.",
-    "scenario": "Qué se probó: {text}",
-    "recovery": "Tiempo de recuperación medido: {real} (objetivo: {goal}).",
-    "data_loss": "Pérdida de datos medida: {real} (objetivo: {goal}).",
-    "improvements": "Qué hay que mejorar: {text}",
-    "restore": "restauración de una copia",
-    "switch": "paso a medios alternativos",
-    "desk": "ejercicio de mesa",
-    "worked": "funcionó",
-    "with_problems": "funcionó con problemas",
-    "failed": "no funcionó"
   },
   "api_token": {
     "invalid": "La clave de API no es válida, se ha revocado o ha caducado.",
@@ -226,13 +121,6 @@
       "subject": "Atesta: archivo bloqueado por posible malware",
       "body": "{org}: el análisis antimalware ha encontrado una posible amenaza en un archivo de evidencia subido a Atesta. Atesta lo ha bloqueado y nadie puede descargarlo. Averigua quién lo subió y de dónde salió, revisa ese equipo y, si la evidencia sigue haciendo falta, sube una copia limpia. El archivo no se borra: queda bloqueado durante su periodo de retención."
     },
-    "control_worsened": {
-      "subject": "Atesta: hay controles que han empeorado",
-      "body": {
-        "one": "{org}: en el último escaneo de {provider}, 1 control que pasaba la comprobación ha dejado de pasarla. En «Ahora» está cuál es y qué medida depende de él.",
-        "many": "{org}: en el último escaneo de {provider}, {count} controles que pasaban la comprobación han dejado de pasarla. En «Ahora» están cuáles son y qué medidas dependen de ellos."
-      }
-    },
     "scan_problem": {
       "subject": "Atesta: un escaneo no ha terminado",
       "body": "{org}: un escaneo de {provider} no ha terminado tras sus reintentos. Las evidencias automáticas de esa conexión no se actualizan hasta que se resuelva."
@@ -247,12 +135,6 @@
       "before_1d": "Queda 1 día.",
       "due": "El plazo ha vencido y no consta como cumplido en Atesta."
     },
-    "law_change": {
-      "subject": "Atesta: ha cambiado una norma de tus marcos",
-      "body": "{org}: se ha modificado una norma que está detrás de alguno de tus marcos: {act}.",
-      "amended_by": "La modifica: {title}. Publicada el {date}.",
-      "limits": "En Atesta puedes ver qué preceptos cambian y qué medidas pueden verse afectadas. Este aviso informa del cambio: no lo interpreta y no cambia ninguna evaluación."
-    },
     "due_digest": {
       "subject": "Atesta: {count} vencimientos próximos",
       "intro": "{org}: esto vence en los próximos días.",
@@ -263,14 +145,16 @@
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
-      "privacy_request": "Solicitud de derechos «{title}»: plazo hasta el {date}",
-      "privacy_register_review": "Registro de actividades de tratamiento: confirmarlo antes del {date}",
-      "impact_review": "Evaluación de impacto de «{title}»: revisión el {date}",
+      "supplier_assessment": "Cuestionario de proveedor «{title}»: responde hasta el {date}",
+      "supplier_followup": "Pendiente de proveedor «{title}»: plazo el {date}",
       "risk_review": "Análisis de riesgos «{title}»: revisión el {date}",
       "register_risk_review": "Riesgo «{title}»: revisión el {date}",
       "internal_audit": "Auditoría interna «{title}»: prevista para el {date}",
       "continuity_review": "Continuidad de «{title}»: revisión el {date}",
       "continuity_test": "Continuidad de «{title}»: prueba el {date}",
+      "privacy_request": "Solicitud de derechos «{title}»: plazo hasta el {date}",
+      "privacy_register_review": "Registro de actividades de tratamiento: confirmarlo antes del {date}",
+      "impact_review": "Evaluación de impacto de «{title}»: revisión el {date}",
       "objective": "Objetivo «{title}»: su plazo termina el {date}",
       "objective_check": "Objetivo «{title}»: toca registrar un valor el {date}",
       "meeting": "Reunión «{title}»: prevista para el {date}"
@@ -303,6 +187,19 @@
         "subject": "Atesta: se ha iniciado el cierre de {org}",
         "body": "Atesta ha iniciado el cierre de {org}. Los datos se borrarán a partir del {date}; hasta entonces puedes exportarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
       }
+    },
+    "control_worsened": {
+      "subject": "Atesta: hay controles que han empeorado",
+      "body": {
+        "one": "{org}: en el último escaneo de {provider}, 1 control que pasaba la comprobación ha dejado de pasarla. En «Ahora» está cuál es y qué medida depende de él.",
+        "many": "{org}: en el último escaneo de {provider}, {count} controles que pasaban la comprobación han dejado de pasarla. En «Ahora» están cuáles son y qué medidas dependen de ellos."
+      }
+    },
+    "law_change": {
+      "subject": "Atesta: ha cambiado una norma de tus marcos",
+      "body": "{org}: se ha modificado una norma que está detrás de alguno de tus marcos: {act}.",
+      "amended_by": "La modifica: {title}. Publicada el {date}.",
+      "limits": "En Atesta puedes ver qué preceptos cambian y qué medidas pueden verse afectadas. Este aviso informa del cambio: no lo interpreta y no cambia ninguna evaluación."
     },
     "chat": {
       "due": "{org}: vencimientos próximos ({count})",
@@ -348,6 +245,33 @@
   "standing": {
     "organization_suspended": "Esta organización está suspendida.",
     "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan."
+  },
+  "internal_audits": {
+    "title": "Auditoría interna: {title}",
+    "concluded": "Auditoría interna «{title}», terminada el {date}; registrada por {email}.",
+    "scope": "Alcance: {text}",
+    "criteria": "Criterios: {text}",
+    "auditor": "Auditoría realizada por {name}. Independencia: {independence}",
+    "findings": "No conformidades mayores: {major}; no conformidades menores: {minor}; observaciones: {observations}.",
+    "conclusion": "Conclusión: {text}"
+  },
+  "continuity": {
+    "approval_title": "Continuidad: análisis y plan de {name}",
+    "test_title": "Continuidad: prueba de {name}",
+    "approved": "Análisis de impacto y plan de continuidad de «{name}», aprobados por {approver} el {date}; registrado por {email}.",
+    "objectives": "Interrupción máxima tolerada: {tolerated}. Tiempo de recuperación objetivo: {rto}. Pérdida de datos máxima: {rpo}.",
+    "leader": "Dirige el plan: {text}",
+    "tested": "Prueba del plan de continuidad de «{name}» el {date}; registrada por {email}. Tipo: {kind}. Resultado: {outcome}.",
+    "scenario": "Qué se probó: {text}",
+    "recovery": "Tiempo de recuperación medido: {real} (objetivo: {goal}).",
+    "data_loss": "Pérdida de datos medida: {real} (objetivo: {goal}).",
+    "improvements": "Qué hay que mejorar: {text}",
+    "restore": "restauración de una copia",
+    "switch": "paso a medios alternativos",
+    "desk": "ejercicio de mesa",
+    "worked": "funcionó",
+    "with_problems": "funcionó con problemas",
+    "failed": "no funcionó"
   },
   "risk": {
     "title": "Análisis de riesgos: {title}",
@@ -528,6 +452,91 @@
       "register_file": "autoevaluacion",
       "supplier_file": "proveedores"
     }
+  },
+  "privacy": {
+    "confirmed_title": "Registro de actividades de tratamiento confirmado",
+    "confirmed": "Registro de actividades de tratamiento confirmado como vigente el {date} por {email}. Actividades vigentes: {activities}; con datos por completar: {incomplete}.",
+    "notes": "Notas: {text}",
+    "reasons": "Motivos: {text}",
+    "impact_title": "Evaluación de impacto: {name}",
+    "impact_decided": "Evaluación de impacto de la actividad «{name}». Decisión: {outcome}. Decidido el {date}; registrado por {email}.",
+    "impact_risks": "Riesgos evaluados: {total}; con un riesgo alto tras las medidas: {high}.",
+    "impact_outcome": {
+      "proceed": "seguir adelante",
+      "consult": "consultar antes a la autoridad de control",
+      "stop": "no seguir adelante"
+    },
+    "request_title": "Solicitud de derechos: {reference}",
+    "request_answered": "Solicitud «{reference}», derecho: {right}. Recibida el {received}; plazo hasta el {due}; respondida el {answered}, {timing}. Resultado: {outcome}. Registrado por {email}.",
+    "on_time": "dentro de plazo",
+    "late": "fuera de plazo",
+    "request_outcome": {
+      "granted": "atendida",
+      "partial": "atendida en parte",
+      "refused": "denegada con motivos",
+      "no_data": "no se tratan datos de la persona",
+      "forwarded": "trasladada al responsable del tratamiento"
+    },
+    "breach": {
+      "closed": "Brecha de datos personales. Papel de la organización: {role}. Afecta a: {nature}. Riesgo para las personas: {risk}. {told}",
+      "role": {
+        "controller": "responsable del tratamiento",
+        "processor": "encargado del tratamiento"
+      },
+      "nature": {
+        "confidentiality": "confidencialidad",
+        "integrity": "integridad",
+        "availability": "disponibilidad"
+      },
+      "risk": {
+        "unlikely": "improbable",
+        "likely": "probable",
+        "high": "alto",
+        "not_assessed": "sin evaluar"
+      },
+      "people_told": "Comunicada a las personas afectadas el {date}.",
+      "controller_told": "Comunicada al responsable del tratamiento el {date}.",
+      "excepted": "No se avisó a las personas: {title} ({cite}).",
+      "nobody_told": "Sin comunicación registrada a las personas ni al responsable."
+    },
+    "csv": {
+      "controller": "Organización",
+      "contact": "Contacto",
+      "representative": "Representante",
+      "officer": "Delegado de protección de datos",
+      "officer_contact": "Contacto del delegado",
+      "yes": "sí",
+      "no": "no",
+      "role": {
+        "controller": "responsable",
+        "joint": "corresponsable",
+        "processor": "encargado"
+      },
+      "columns": {
+        "name": "Actividad",
+        "role": "Papel",
+        "others": "Corresponsables o responsables por cuya cuenta actúa",
+        "purpose": "Fines",
+        "people": "Categorías de interesados",
+        "data": "Categorías de datos",
+        "special_data": "Categorías especiales",
+        "criminal_data": "Condenas e infracciones penales",
+        "legal_basis": "Base jurídica",
+        "basis_detail": "Detalle de la base jurídica",
+        "special_basis": "Condición para categorías especiales",
+        "recipients": "Destinatarios",
+        "processors": "Encargados del tratamiento",
+        "transfers": "Transferencias internacionales",
+        "safeguard": "Garantía de la transferencia",
+        "retention": "Plazos de supresión",
+        "security": "Medidas de seguridad",
+        "updated_at": "Actualizada el",
+        "ended_on": "Terminó el"
+      }
+    }
+  },
+  "law_changes": {
+    "action": "Cambio normativo: {title}"
   },
   "objectives": {
     "title": "Objetivo: {title}",

@@ -9,6 +9,7 @@ import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { LinkOnce } from "./link-once";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 const utcDay = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -53,9 +54,8 @@ export function CampaignState({ campaign }: { campaign: TrainingCampaign }) {
 function CreateCampaign({ orgId }: { orgId: string }) {
   const t = useTranslations("routines.training");
   const create = useCreateTraining(orgId);
-  const ids = { title: useId(), url: useId(), closes: useId(), link: useId() };
+  const ids = { title: useId(), url: useId(), closes: useId() };
   const [link, setLink] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -63,15 +63,7 @@ function CreateCampaign({ orgId }: { orgId: string }) {
     create.mutate({
       title: String(data.get("title") ?? ""), material_url: String(data.get("material_url") ?? ""),
       closes_on: String(data.get("closes_on") ?? ""),
-    }, { onSuccess: (created) => { form.reset(); setCopied(false); setLink(created.link); } });
-  }
-  async function copy(value: string) {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-    } catch {
-      setCopied(false); // the field stays selectable for a manual copy
-    }
+    }, { onSuccess: (created) => { form.reset(); setLink(created.link); } });
   }
   return <Panel title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
@@ -81,13 +73,6 @@ function CreateCampaign({ orgId }: { orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-    {link ? <div className="notice link-once" role="status">
-      <p><strong>{t("linkTitle")}</strong> · {t("linkHelp")}</p>
-      <span className="link-once-row">
-        <label htmlFor={ids.link} className="sr-only">{t("linkLabel")}</label>
-        <input id={ids.link} readOnly value={link} onFocus={(e) => e.currentTarget.select()} />
-        <button type="button" className="dashboard-button" onClick={() => void copy(link)}>{copied ? t("copied") : t("copy")}</button>
-      </span>
-    </div> : null}
+    {link ? <LinkOnce key={link} link={link} title={t("linkTitle")} help={t("linkHelp")} label={t("linkLabel")} copy={t("copy")} copied={t("copied")} /> : null}
   </Panel>;
 }

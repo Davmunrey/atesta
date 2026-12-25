@@ -22,9 +22,11 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/framework": "/app/frameworks",
   "/app/dossier": "/app/frameworks",
   "/app/law-changes": "/app/frameworks",
+  "/app/form": "/app/frameworks",
   "/app/access-review": "/app/access-reviews",
   "/app/training-campaign": "/app/training-campaigns",
   "/app/incident": "/app/incidents",
+  "/app/authority-report": "/app/incidents",
   "/app/supplier": "/app/suppliers",
   "/app/read-document": "/app/suppliers",
   "/app/policy": "/app/policies",
@@ -33,13 +35,16 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/risk": "/app/risks",
   "/app/risk-analyses": "/app/risks",
   "/app/risk-analysis": "/app/risks",
+  "/app/supplier-questionnaires": "/app/suppliers",
+  "/app/supplier-questionnaire": "/app/suppliers",
+  "/app/supplier-assessment": "/app/suppliers",
   "/app/objective": "/app/governance",
   "/app/meeting": "/app/governance",
   "/app/processing-activity": "/app/privacy",
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");

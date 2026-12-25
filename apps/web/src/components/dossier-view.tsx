@@ -71,6 +71,7 @@ function Summary({ d }: { d: Dossier }) {
     ["registerRisksDue", r.register_risks_due], ["registerRisksUnevaluated", r.register_risks_unevaluated],
     ["privacyRequestsOverdue", r.privacy_requests_overdue], ["privacyRegisterDue", r.privacy_register_due],
     ["impactAssessmentsUndecided", r.impact_assessments_undecided], ["breachesUndocumented", r.breaches_undocumented],
+    ["supplierAssessmentsPending", r.supplier_assessments_pending], ["supplierFollowupsDue", r.supplier_followups_due],
   ] as const;
   return <section className="dossier-section" aria-labelledby="dossier-summary">
     <h2 id="dossier-summary">{t("summary")}</h2>

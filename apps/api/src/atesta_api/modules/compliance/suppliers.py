@@ -8,13 +8,14 @@ contacts one.
 
 import uuid
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal, cast
 from zoneinfo import ZoneInfo
 
 from atesta_core.dates import add_months
+from atesta_core.supplier_risk import SupplierRiskLevel, exposure
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select, update
@@ -25,8 +26,14 @@ from atesta_api.modules.compliance.models import (
     CONTRACT_TERMS,
     Supplier,
     SupplierDocument,
+    SupplierEvaluation,
     SupplierReview,
     SupplierVersion,
+)
+from atesta_api.modules.compliance.supplier_state import (
+    assessment_states,
+    current_evaluations,
+    open_followups,
 )
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
@@ -184,6 +191,8 @@ class SupplierSummary(SupplierProfile):
     certificates: int  # in force today
     expired: int  # past their end date and not withdrawn
     next_expiry_on: date | None  # the soonest end date still ahead
+    risk: SupplierRiskLevel | None  # the latest evaluation's; None until one is recorded
+    risk_outdated: bool  # the record changed so that its exposure is another one
 
 
 class SupplierOut(SupplierSummary):
@@ -201,6 +210,11 @@ class _Row:
     profile: SupplierVersion
     review: SupplierReview | None
     documents: list[SupplierDocument]
+    evaluation: SupplierEvaluation | None
+
+    @property
+    def exposure(self) -> int:
+        return exposure(self.profile.criticality, personal_data=self.profile.personal_data)
 
     @property
     def next_review_on(self) -> date | None:
@@ -264,10 +278,62 @@ def _rows(session: Session, org: uuid.UUID, only: uuid.UUID | None = None) -> li
     held: dict[uuid.UUID, list[SupplierDocument]] = defaultdict(list)
     for document in session.scalars(documents):
         held[document.supplier_id].append(document)
+    evaluated = current_evaluations(assessment_states(session, org, only))
     rows = [
-        _Row(s, profile[s.id], review.get(s.id), held[s.id]) for s in session.scalars(suppliers)
+        _Row(s, profile[s.id], review.get(s.id), held[s.id], evaluated.get(s.id))
+        for s in session.scalars(suppliers)
     ]
     return sorted(rows, key=lambda r: (r.profile.name.casefold(), r.supplier.id))
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentSupplier:
+    """A supplier that has not ended, with its contracts in force, for official forms."""
+
+    id: uuid.UUID
+    name: str
+    contracts: list[SupplierDocument]
+
+
+def current_suppliers(session: Session, org: uuid.UUID) -> list[CurrentSupplier]:
+    today = _today()
+    return [
+        CurrentSupplier(
+            row.supplier.id,
+            row.profile.name,
+            [d for d in reversed(row.documents) if d.kind == "contract" and _in_force(d, today)],
+        )
+        for row in _rows(session, org)
+        if row.profile.ended_on is None
+    ]
+
+
+def origin_names(
+    session: Session, org: uuid.UUID, ids: Iterable[uuid.UUID | None]
+) -> dict[uuid.UUID | None, str]:
+    """The current names of these suppliers, and these documents' titles with their supplier's."""
+    wanted = {i for i in ids if i is not None}
+    if not wanted:
+        return {}
+    documents = session.scalars(
+        select(SupplierDocument).where(
+            SupplierDocument.organization_id == org, SupplierDocument.id.in_(wanted)
+        )
+    )
+    of = {d.id: d for d in documents}
+    suppliers = wanted - of.keys() | {d.supplier_id for d in of.values()}
+    latest = (
+        select(SupplierVersion)
+        .where(SupplierVersion.organization_id == org, SupplierVersion.supplier_id.in_(suppliers))
+        .ext(distinct_on(SupplierVersion.supplier_id))
+        .order_by(
+            SupplierVersion.supplier_id,
+            SupplierVersion.recorded_at.desc(),
+            SupplierVersion.id.desc(),
+        )
+    )
+    names: dict[uuid.UUID | None, str] = {v.supplier_id: v.name for v in session.scalars(latest)}
+    return names | {i: f"{d.title} ({names[d.supplier_id]})" for i, d in of.items()}
 
 
 def _row(session: Session, org: uuid.UUID, supplier_id: uuid.UUID) -> _Row:
@@ -305,6 +371,8 @@ def _summary(row: _Row, today: date) -> SupplierSummary:
         certificates=sum(d.kind == "certificate" for d in live),
         expired=sum(_expired(d, today) for d in row.documents),
         next_expiry_on=min(ahead, default=None),
+        risk=cast(SupplierRiskLevel, row.evaluation.level) if row.evaluation else None,
+        risk_outdated=row.evaluation is not None and row.evaluation.exposure != row.exposure,
     )
 
 
@@ -339,11 +407,19 @@ def _out(session: Session, org: uuid.UUID, supplier_id: uuid.UUID) -> SupplierOu
 
 @dataclass(frozen=True, slots=True)
 class SupplierDue:
-    kind: Literal["supplier_unreviewed", "supplier_review", "supplier_document"]
+    kind: Literal[
+        "supplier_unreviewed",
+        "supplier_review",
+        "supplier_document",
+        "supplier_assessment",
+        "supplier_evaluation",
+        "supplier_followup",
+    ]
     supplier_id: uuid.UUID
     title: str
-    due_on: date | None  # None only for a supplier never reviewed
-    document_id: uuid.UUID | None = None
+    due_on: date | None  # None for a supplier never reviewed and for answers to evaluate
+    item_id: uuid.UUID | None = None  # the document, assessment or follow-up
+    owner_user_id: uuid.UUID | None = None
 
 
 def supplier_dues(session: Session, org: uuid.UUID) -> list[SupplierDue]:
@@ -401,9 +477,11 @@ def supplier_dues(session: Session, org: uuid.UUID) -> list[SupplierDue]:
     ):
         held[supplier_id].append((document_id, title, expires_on))
     out: list[SupplierDue] = []
+    names: dict[uuid.UUID, str] = {}
     for supplier_id, name, months, reviewed_on in sorted(
         current, key=lambda row: (row.name.casefold(), row.supplier_id)
     ):
+        names[supplier_id] = name
         if reviewed_on is None:
             out.append(SupplierDue("supplier_unreviewed", supplier_id, name, None))
         else:
@@ -413,7 +491,65 @@ def supplier_dues(session: Session, org: uuid.UUID) -> list[SupplierDue]:
             SupplierDue("supplier_document", supplier_id, f"{title} ({name})", expires_on, held_id)
             for held_id, title, expires_on in held[supplier_id]
         ]
+    for state in assessment_states(session, org):
+        a = state.assessment
+        if a.supplier_id not in names:
+            continue
+        title = f"{state.version.title} ({names[a.supplier_id]})"
+        if state.unanswered:
+            out.append(SupplierDue("supplier_assessment", a.supplier_id, title, a.answer_by, a.id))
+        elif state.response is not None and state.evaluation is None:
+            out.append(SupplierDue("supplier_evaluation", a.supplier_id, title, None, a.id))
+    out += [
+        SupplierDue(
+            "supplier_followup",
+            f.supplier_id,
+            f"{f.title} ({names[f.supplier_id]})",
+            now.due_on,
+            f.id,
+            now.owner_user_id,
+        )
+        for f, now in open_followups(session, org)
+        if f.supplier_id in names and now.due_on is not None
+    ]
     return out
+
+
+@dataclass(frozen=True, slots=True)
+class SupplierRiskView:
+    """An active supplier's latest evaluated risk, for a risk register to offer to a person."""
+
+    supplier_id: uuid.UUID
+    name: str
+    service: str
+    level: SupplierRiskLevel
+    score: int
+    exposure: int
+    gap_level: int
+    gap_percent: float
+    outdated: bool
+    assessment_id: uuid.UUID
+    evaluated_at: datetime
+
+
+def supplier_risks(session: Session, org: uuid.UUID) -> list[SupplierRiskView]:
+    return [
+        SupplierRiskView(
+            supplier_id=row.supplier.id,
+            name=row.profile.name,
+            service=row.profile.service,
+            level=cast(SupplierRiskLevel, found.level),
+            score=found.score,
+            exposure=found.exposure,
+            gap_level=found.gap_level,
+            gap_percent=found.gap_percent,
+            outdated=found.exposure != row.exposure,
+            assessment_id=found.assessment_id,
+            evaluated_at=found.recorded_at,
+        )
+        for row in _rows(session, org)
+        if row.profile.ended_on is None and (found := row.evaluation) is not None
+    ]
 
 
 # --- routes --------------------------------------------------------------------------------
@@ -614,6 +750,46 @@ def _statement(lang: Locale, summary: SupplierSummary, body: SupplierReviewIn, e
     return " ".join(parts)
 
 
+def record_review(
+    session: Session, member: Member, row: _Row, body: SupplierReviewIn, risk: str = ""
+) -> SupplierReview:
+    """The review and its evidence statement, with the risk evaluated when there is one."""
+    org = member.organization_id
+    review = SupplierReview(
+        organization_id=org,
+        supplier_id=row.supplier.id,
+        recorded_by=member.user_id,
+        **{k: getattr(body, k) for k in SupplierReviewIn.model_fields},
+    )
+    session.add(review)
+    session.flush()
+    email, lang = author(session, member)
+    statement = _statement(lang, _summary(row, _today()), body, email)
+    record_attestation(
+        session,
+        organization_id=org,
+        author=member.user_id,
+        control_key=SUPPLIER_CONTROL,
+        title=message(lang, "suppliers.title").format(name=row.profile.name),
+        statement=f"{statement} {risk}".strip(),
+    )
+    record(
+        session,
+        organization_id=org,
+        action="supplier.reviewed",
+        target_type="supplier",
+        target_id=str(row.supplier.id),
+        actor_user_id=member.user_id,
+        metadata={"outcome": body.outcome},
+    )
+    return review
+
+
+def author(session: Session, member: Member) -> tuple[str, Locale]:
+    email, locale = person(session, member.user_id)
+    return email, "en" if locale == "en" else "es"
+
+
 @router.post("/{supplier_id}/reviews", status_code=201)
 def review_supplier(
     supplier_id: uuid.UUID,
@@ -622,33 +798,5 @@ def review_supplier(
     session: DbSession,
 ) -> SupplierOut:
     org = member.organization_id
-    row = _active_row(session, org, supplier_id)
-    session.add(
-        SupplierReview(
-            organization_id=org,
-            supplier_id=supplier_id,
-            recorded_by=member.user_id,
-            **body.model_dump(),
-        )
-    )
-    session.flush()
-    email, locale = person(session, member.user_id)
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
-    record_attestation(
-        session,
-        organization_id=org,
-        author=member.user_id,
-        control_key=SUPPLIER_CONTROL,
-        title=message(lang, "suppliers.title").format(name=row.profile.name),
-        statement=_statement(lang, _summary(row, _today()), body, email),
-    )
-    record(
-        session,
-        organization_id=org,
-        action="supplier.reviewed",
-        target_type="supplier",
-        target_id=str(supplier_id),
-        actor_user_id=member.user_id,
-        metadata={"outcome": body.outcome},
-    )
+    record_review(session, member, _active_row(session, org, supplier_id), body)
     return _out(session, org, supplier_id)

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type SupplierSummary, useCreateSupplier, useSuppliers } from "@/lib/api/suppliers";
 import { goTo } from "@/lib/navigation";
-import { type Membership, orgHome, orgImport, orgReadDocument, orgSupplier } from "@/lib/org";
+import { type Membership, orgHome, orgImport, orgQuestionnaires, orgReadDocument, orgSupplier } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { ReadDocumentLink } from "./document-reader";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { RiskBadge } from "./supplier-risk";
 import { SupplierForm, isoToday } from "./supplier-form";
 
 /** Supplier register (supplier-register spec): who you depend on, what covers it, and when a person reviews it. */
@@ -20,21 +21,23 @@ export function SuppliersView({ org }: { org: Membership }) {
   const states = useRecordStates();
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
-      actions={isContributor(org.role) ? <>
-        <ReadDocumentLink href={orgReadDocument(org.organization_id)}>{t("readDocument")}</ReadDocumentLink>
-        <Link className="dashboard-button" href={orgImport(org.organization_id)}>{t("import")}</Link></> : null} />
+      actions={<><Link href={orgQuestionnaires(org.organization_id)} className="dashboard-button action-link">{t("questionnaires")}</Link>
+        {isContributor(org.role) ? <>
+          <ReadDocumentLink href={orgReadDocument(org.organization_id)}>{t("readDocument")}</ReadDocumentLink>
+          <Link className="dashboard-button" href={orgImport(org.organization_id)}>{t("import")}</Link></> : null}</>} />
     {list.data?.length ? <RecordSummary state={states.suppliers(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
         : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
         : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
-          <thead><tr><th scope="col">{t("supplier")}</th><th scope="col">{t("criticality")}</th><th scope="col">{t("documents")}</th><th scope="col">{t("review")}</th></tr></thead>
+          <thead><tr><th scope="col">{t("supplier")}</th><th scope="col">{t("criticality")}</th><th scope="col">{t("documents")}</th><th scope="col">{t("review")}</th><th scope="col">{t("risk")}</th></tr></thead>
           <tbody>{list.data.map((s) => <tr key={s.id}>
             <td data-label={t("supplier")}><Link href={orgSupplier(org.organization_id, s.id)} className="text-link underline">{s.name}</Link><span className="block text-sm text-muted">{s.service}</span></td>
             <td data-label={t("criticality")}>{t(`criticalities.${s.criticality}`)}</td>
             <td data-label={t("documents")}>{t("inForce", { contracts: s.contracts, certificates: s.certificates })}
               {s.expired > 0 ? <span className="block"><Badge state="supplierDocumentExpired">{t("expiredCount", { count: s.expired })}</Badge></span> : null}</td>
             <td data-label={t("review")}><SupplierStatus supplier={s} /></td>
+            <td data-label={t("risk")}>{s.risk ? <><RiskBadge level={s.risk} />{s.risk_outdated ? <span className="block text-sm text-muted">{t("riskOutdated")}</span> : null}</> : <span className="text-muted">{t("riskNone")}</span>}</td>
           </tr>)}</tbody>
         </table></div>}
     </Panel>

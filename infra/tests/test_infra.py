@@ -568,7 +568,12 @@ def test_the_distribution_routes_api_and_private_pages_and_forces_https() -> Non
     assert policy == "${aws_cloudfront_response_headers_policy.no_referrer.id}"
     platform = {k: v for m in load("modules/platform/main.tf")["module"] for k, v in m.items()}
     console = platform["web"]
-    assert console["no_referrer_paths"] == ["/invite*", "/training*", "/unsubscribe*"]
+    assert console["no_referrer_paths"] == [
+        "/invite*",
+        "/training*",
+        "/unsubscribe*",
+        "/supplier-questionnaire*",
+    ]
     assert "origin_header_name" not in console  # the console never reaches the operator
     assert dist["viewer_certificate"][0]["minimum_protocol_version"] == "TLSv1.2_2021"
     assert dist["viewer_certificate"][0]["ssl_support_method"] == "sni-only"

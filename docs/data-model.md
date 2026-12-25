@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0052`.
+Tables as of migration `0056`.
 
 ## Kinds of table
 
@@ -53,6 +53,8 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | Training | `training_campaigns`, `training_acknowledgements` |
 | Incidents | `incidents`, `incident_updates` |
 | Suppliers | `suppliers`, `supplier_versions`, `supplier_documents`, `supplier_reviews` |
+| Supplier assessments | `supplier_questionnaires`, `supplier_questionnaire_versions`, `supplier_assessments` (the link's token only as its SHA-256), `supplier_responses`, `supplier_evaluations`, `supplier_followups`, `supplier_followup_updates` |
+| Official forms and reports | `form_rows`, `form_row_versions`, `authority_reports`, `authority_report_versions` |
 | Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |

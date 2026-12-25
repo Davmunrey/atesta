@@ -17,6 +17,7 @@ from typing import Annotated, Literal, cast
 from zoneinfo import ZoneInfo
 
 from atesta_core.dates import add_months
+from atesta_core.supplier_risk import SupplierRiskLevel
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, select, text
@@ -56,6 +57,7 @@ from atesta_api.modules.compliance.risk_method import (
     keys,
     methods,
 )
+from atesta_api.modules.compliance.suppliers import supplier_risks
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.identity.api import (
     Member,
@@ -283,9 +285,20 @@ class AppetiteOut(BaseModel):
     recorded_at: datetime
 
 
+class SupplierCandidate(BaseModel):
+    """A supplier a person evaluated as high or very high, with no risk that answers to it."""
+
+    supplier_id: uuid.UUID
+    name: str
+    service: str
+    level: SupplierRiskLevel
+    assessment_id: uuid.UUID
+
+
 class RegisterOut(BaseModel):
     risks: list[RiskSummary]
     analyses: list[AnalysisLine]
+    supplier_candidates: list[SupplierCandidate]  # highest first; recording one is a person's call
     appetite: AppetiteOut | None
 
 
@@ -534,6 +547,28 @@ def risks(session: Session, org: uuid.UUID) -> list[RiskSummary]:
     return [_summary(r, appetites, today, suppliers, tasks) for r in rows]
 
 
+def supplier_candidates(session: Session, org: uuid.UUID) -> list[SupplierCandidate]:
+    """What the supplier evaluations suggest, read live and never copied. A risk of the supplier
+    answers to it while it is open, or once closed after the evaluation: a person already decided.
+    """
+    now = [(r.risk.supplier_id, r.versions[0]) for r in _rows(session, org) if r.risk.supplier_id]
+    return [
+        SupplierCandidate(
+            supplier_id=s.supplier_id,
+            name=s.name,
+            service=s.service,
+            level=s.level,
+            assessment_id=s.assessment_id,
+        )
+        for s in sorted(supplier_risks(session, org), key=lambda s: (-s.score, s.name.casefold()))
+        if s.level in ("high", "very_high")
+        and not any(
+            supplier == s.supplier_id and (v.status == "open" or v.recorded_at > s.evaluated_at)
+            for supplier, v in now
+        )
+    ]
+
+
 def _in_force(found: list[AnalysisSummary], before: datetime | None) -> list[AnalysisSummary]:
     """Accepted analyses that no accepted copy replaces, as recorded before a moment. An accepted
     analysis never changes, so today's content is what it held then."""
@@ -685,6 +720,7 @@ def list_risks(member: Reader, session: DbSession) -> RegisterOut:
     return RegisterOut(
         risks=risks(session, org),
         analyses=[_line(a, appetites, _today()) for a in _in_force(analyses(session, org), None)],
+        supplier_candidates=supplier_candidates(session, org),
         appetite=_appetite_out(_newest(appetites)),
     )
 

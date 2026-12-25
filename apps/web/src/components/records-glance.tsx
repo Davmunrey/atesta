@@ -51,7 +51,7 @@ export function RecordsGlance({ org }: { org: Membership }) {
     { name: r("suppliers.title"), href: orgSuppliers(id), query: suppliers, none: !suppliers.data?.length, empty: r("suppliers.empty"), read: () => states.suppliers(suppliers.data ?? []) },
     { name: r("audits.title"), href: orgAudits(id), query: audits, none: !audits.data?.length, empty: r("audits.empty"), read: () => states.audits(audits.data ?? []) },
     { name: r("continuity.title"), href: orgContinuity(id), query: continuity, none: !continuity.data?.length, empty: r("continuity.empty"), read: () => states.continuity(continuity.data ?? []) },
-    { name: k("title"), href: orgRisks(id), query: risks, none: !risks.data || risks.data.risks.length + risks.data.analyses.length === 0, empty: k("empty"), read: () => states.register(risks.data ?? { risks: [], analyses: [], appetite: null }) },
+    { name: k("title"), href: orgRisks(id), query: risks, none: !risks.data || risks.data.risks.length + risks.data.analyses.length === 0, empty: k("empty"), read: () => states.register(risks.data ?? { risks: [], analyses: [], supplier_candidates: [], appetite: null }) },
     { name: p("title"), href: orgPrivacy(id), query: privacy, none: !register.data?.activities.length && !requests.data?.length, empty: p("empty"), read: () => states.privacy(register.data!, requests.data ?? []) },
     // Optional: it joins the table once an objective or a meeting is recorded (governance spec).
     ...(objectives.isSuccess && meetings.isSuccess && governance.length > 0 ? [{ name: g("title"), href: orgGovernance(id), query: objectives, none: false, empty: "",

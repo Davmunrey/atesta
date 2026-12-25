@@ -83,6 +83,8 @@ class RoutineState(BaseModel):
     privacy_register_due: int
     impact_assessments_undecided: int
     breaches_undocumented: int
+    supplier_assessments_pending: int  # unanswered past the date, or not evaluated
+    supplier_followups_due: int
 
 
 class DossierSummary(BaseModel):
@@ -182,6 +184,9 @@ def dossier(
     )
     clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
     requests_overdue = sum(1 for i in due_items if i.kind == "privacy_request" and i.overdue)
+    assessments_pending = due["supplier_evaluation"] + sum(
+        1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
+    )
     keys = {c.key for r in detail.requirements for c in r.controls}
     evidence = statements_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
@@ -253,6 +258,8 @@ def dossier(
                 privacy_register_due=due["privacy_register_review"],
                 impact_assessments_undecided=due["impact_assessment"],
                 breaches_undocumented=due["incident_breach"],
+                supplier_assessments_pending=assessments_pending,
+                supplier_followups_due=due["supplier_followup"],
             ),
         ),
         applicability=statement.rows,

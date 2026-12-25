@@ -108,7 +108,7 @@ await flow("another organization reads nothing", async () => {
   const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Otra organización" }, headers: { Origin: base } });
   assert.equal(created.status(), 201);
   const o = `${base}/api/v1/orgs/${org}`;
-  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/internal-audits`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/report`, `${o}/export`, `${f}/register`, `${f}/dossier`, `${f}/applicability.csv`];
+  const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/report`, `${o}/export`, `${f}/register`, `${f}/dossier`, `${f}/applicability.csv`];
   for (const path of paths) {
     // The owner's answer first: a path that fails for everyone would prove nothing.
     assert.equal((await owner.request.get(path)).status(), 200, `owner on ${path}`);

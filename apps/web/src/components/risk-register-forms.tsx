@@ -18,8 +18,8 @@ export function riskLevel(method: RiskMethod, impact: string, likelihood: string
 }
 
 /** One form records a risk and edits it; the supplier is chosen only when it is recorded. */
-export function RiskForm({ orgId, method, risk, pending, error, submitLabel, onSubmit, cancel }: {
-  orgId: string; method: RiskMethod; risk?: RiskSummary; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: RiskInput) => void; cancel?: ReactNode;
+export function RiskForm({ orgId, method, risk, initial, pending, error, submitLabel, onSubmit, cancel }: {
+  orgId: string; method: RiskMethod; risk?: RiskSummary; initial?: { title: string; supplier_id: string }; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: RiskInput) => void; cancel?: ReactNode;
 }) {
   const t = useTranslations("risks");
   const english = useLocale() === "en";
@@ -34,10 +34,10 @@ export function RiskForm({ orgId, method, risk, pending, error, submitLabel, onS
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
     onSubmit({ title: text("title"), description: text("description"), category: text("category") as RiskCategory,
-      owner_user_id: text("owner") || null, supplier_id: text("supplier") || null, control_keys: controls });
+      owner_user_id: text("owner") || null, supplier_id: data.has("supplier") ? text("supplier") || null : initial?.supplier_id ?? null, control_keys: controls });
   }
   return <form onSubmit={submit} className="form-grid" aria-label={submitLabel}>
-    <FormField id={`${id}-title`} label={t("name")} hint={t("nameHelp")} wide><input id={`${id}-title`} name="title" className="field" required maxLength={200} defaultValue={risk?.title} aria-describedby={`${id}-title-hint`} /></FormField>
+    <FormField id={`${id}-title`} label={t("name")} hint={t("nameHelp")} wide><input id={`${id}-title`} name="title" className="field" required maxLength={200} defaultValue={risk?.title ?? initial?.title} aria-describedby={`${id}-title-hint`} /></FormField>
     <FormField id={`${id}-description`} label={t("description")} hint={t("descriptionHelp")} wide><textarea id={`${id}-description`} name="description" className="field" maxLength={2000} defaultValue={risk?.description} aria-describedby={`${id}-description-hint`} /></FormField>
     <FormField id={`${id}-category`} label={t("category")}><select id={`${id}-category`} name="category" className="field" required defaultValue={risk?.category ?? ""}>
       <option value="" disabled>{t("choose")}</option>{CATEGORIES.map((c) => <option key={c} value={c}>{t(`categories.${c}`)}</option>)}</select></FormField>
@@ -45,7 +45,7 @@ export function RiskForm({ orgId, method, risk, pending, error, submitLabel, onS
       <option value="">{t("noOwner")}</option>
       {owner && !people.some((m) => m.user_id === owner) ? <option value={owner}>{t(members.isSuccess ? "formerMember" : "assigned")}</option> : null}
       {people.filter((m) => isContributor(m.role) || m.user_id === owner).map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name ?? m.email}</option>)}</select></FormField>
-    {!risk && suppliers.data?.length ? <FormField id={`${id}-supplier`} label={t("supplierOptional")} hint={t("supplierHelp")}><select id={`${id}-supplier`} name="supplier" className="field" defaultValue="" aria-describedby={`${id}-supplier-hint`}>
+    {!risk && suppliers.data?.length ? <FormField id={`${id}-supplier`} label={t("supplierOptional")} hint={t("supplierHelp")}><select id={`${id}-supplier`} name="supplier" className="field" defaultValue={initial?.supplier_id ?? ""} aria-describedby={`${id}-supplier-hint`}>
       <option value="">{t("noSupplier")}</option>{suppliers.data.filter((s) => !s.ended_on).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></FormField> : null}
     {method.controls.length > 0 ? <details className="form-wide"><summary>{t("controlsChosen", { count: controls.length })}</summary>
       <div className="risk-choices">{method.controls.map((c) => <label key={c.key} className="checkbox-row"><input type="checkbox" checked={controls.includes(c.key)}

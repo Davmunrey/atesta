@@ -54,6 +54,7 @@ from atesta_api.modules.identity.company_sign_in import company_sign_ins
 from atesta_api.modules.identity.context import (
     ContextReason,
     ensure_dev_organization,
+    enter_assessment_link_context,
     enter_invitation_context,
     enter_org_context,
     enter_training_link_context,
@@ -273,6 +274,7 @@ __all__ = [
     "ensure_dev_organization",
     "enter_invitation_context",
     "enter_org_context",
+    "enter_assessment_link_context",
     "enter_training_link_context",
     "enter_user_context",
     "expire_key_usage",

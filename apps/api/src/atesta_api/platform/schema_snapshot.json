@@ -145,6 +145,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "authority_report_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "authority_reports",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "billing_profiles",
    "operator_insert",
    "INSERT",
@@ -353,6 +371,24 @@
   ],
   [
    "findings",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "form_row_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "form_rows",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -883,6 +919,24 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "supplier_assessments",
+   "assessment_token_read",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "((token_sha256)::text = app_setting_text('app.assessment_token_sha256'::text))",
+   ""
+  ],
+  [
+   "supplier_assessments",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "supplier_documents",
    "tenant_isolation",
    "ALL",
@@ -892,7 +946,61 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "supplier_evaluations",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_followup_updates",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_followups",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "supplier_processing",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_questionnaire_versions",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_questionnaires",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "supplier_responses",
    "tenant_isolation",
    "ALL",
    "PERMISSIVE",
@@ -1056,6 +1164,18 @@
    "INSERT,SELECT"
   ],
   [
+   "authority_report_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "authority_reports",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "billing_profiles",
    "",
    "atesta_app",
@@ -1189,6 +1309,18 @@
   ],
   [
    "findings",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "form_row_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "form_rows",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -1584,13 +1716,55 @@
    "SELECT"
   ],
   [
+   "supplier_assessments",
+   "",
+   "atesta_app",
+   "INSERT,SELECT,UPDATE"
+  ],
+  [
    "supplier_documents",
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
   ],
   [
+   "supplier_evaluations",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_followup_updates",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_followups",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
    "supplier_processing",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_questionnaire_versions",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_questionnaires",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "supplier_responses",
    "",
    "atesta_app",
    "INSERT,SELECT"

@@ -18,6 +18,7 @@ class ContextReason(StrEnum):
     ORG_CREATION = "org_creation"
     JOB = "job"
     TRAINING_LINK = "training_link"  # ADR-012 amendment 4: a valid training link, no account
+    ASSESSMENT_LINK = "assessment_link"  # ADR-012 amendment 15: a supplier's valid link
     API_TOKEN = "api_token"  # noqa: S105 - a context reason, not a secret (ADR-012 amendment 5)
     UNSUBSCRIBE_LINK = "unsubscribe_link"  # ADR-012 amendment 7: one-click unsubscribe, no session
     CHAT_ACTION = "chat_action"  # ADR-012 amendment 14: a signed Slack or Teams press
@@ -35,6 +36,12 @@ def enter_training_link_context(session: Session, token_sha256: str) -> None:
     """Read one training campaign by its token's SHA-256 (policy training_token_read), before
     the organization is known. Writes still need enter_org_context(TRAINING_LINK)."""
     set_tenant_context(session, TenantContext(training_token_sha256=token_sha256))
+
+
+def enter_assessment_link_context(session: Session, token_sha256: str) -> None:
+    """Read one supplier assessment by its token's SHA-256 (policy assessment_token_read), before
+    the organization is known. Writes still need enter_org_context(ASSESSMENT_LINK)."""
+    set_tenant_context(session, TenantContext(assessment_token_sha256=token_sha256))
 
 
 def enter_api_token_context(session: Session, token_sha256: str) -> None:
