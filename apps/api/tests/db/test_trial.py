@@ -94,8 +94,9 @@ def test_owners_and_admins_are_told_3_days_before_and_once_it_ended(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
 ) -> None:
     org, _ = org_with(client, superuser, adm="admin", mem="member")
-    ends_in(superuser, org, 10.01)
-    now = datetime.now(UTC)
+    real = datetime.now(UTC)
+    now = real.replace(hour=7, minute=0)  # when the job runs; near midnight the end is a day later
+    ends_in(superuser, org, 10.01 + (now - real) / timedelta(days=1))
     told = []
     for day in range(30):
         before = len(mailer.sent)

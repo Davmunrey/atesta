@@ -310,7 +310,8 @@ test("an admin sets the audit date, reads where most is left, and stops followin
   });
   await page.reload();
   await page.getByRole("button", { name: "Set the audit date" }).click();
-  await page.getByLabel("Audit date", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
+  // Near midnight in Spain the UTC day is one less: 21 and 22 days ask for the same pace.
+  await page.getByLabel("Audit date", { exact: true }).fill(new Date(Date.now() + 22 * 86_400_000).toISOString().slice(0, 10));
   await page.getByRole("button", { name: "Save date" }).click();
   await expect(page.getByText("6 measures still open: at 2 a week you will finish on time.")).toBeVisible();
   await expect(page.getByRole("region", { name: "Where most of the work is left" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);

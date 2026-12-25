@@ -7,6 +7,7 @@ import { FrameworkChoice } from "@/components/framework-choice";
 import { FrameworkLines, leadOf } from "@/components/framework-lines";
 import { MyWorkView } from "@/components/my-work-view";
 import type { MyWorkItem, Readiness } from "@/lib/api/register-hooks";
+import { addDays, isoToday } from "@/lib/today";
 import { overview } from "../fixtures/overview";
 import { renderWithProviders, stubApi } from "./render";
 
@@ -17,7 +18,7 @@ const r = (over: Partial<Readiness> = {}): Readiness => ({
   not_applicable: 1, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
   last_assessed_at: null, followed: true, audit_on: null, groups: [], ...over,
 });
-const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+const inDays = (n: number) => addDays(isoToday(), n);
 
 it.each([
   [5, "2026-12-01", "2026-11-24", { days: 7, perWeek: 5 }],
