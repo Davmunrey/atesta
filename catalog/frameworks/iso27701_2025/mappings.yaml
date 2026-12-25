@@ -1,0 +1,1223 @@
+mappings:
+- requirement_id: '4.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.1'
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 4.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.1'
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 4.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.2'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.2'
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.3'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.3'
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of 4.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '4.4'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '5.3'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '5.3'
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.1
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 6.1.1.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 6.1.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.2
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 6.1.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 6.1.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.3
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 6.1.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 6.1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 6.1.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 6.1.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '6.2'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 6.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '6.3'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 6.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '6.3'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 6.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '7.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 7.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '7.2'
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of 7.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '7.3'
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of 7.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '7.4'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 7.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '7.4'
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of 7.4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 7.5.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 7.5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 7.5.2
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 7.5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 7.5.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 7.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 7.5.3
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of 7.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '8.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '8.1'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '8.1'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 8.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '8.2'
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 8.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '8.3'
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 8.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '9.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 9.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '9.1'
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '9.1'
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of 9.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.2.1
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.2.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.2.2
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.1
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.1
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 9.3.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.2
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.2
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 9.3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.3
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 9.3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: 9.3.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 9.3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '10.1'
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 10.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '10.2'
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 10.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: '10.2'
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of 10.2.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.5
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.6
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of A.1.2.6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.7
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.1.2.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.8
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.8
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.1.2.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.9
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.2.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.2.9
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of A.1.2.9.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.7
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.8
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.8
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.1.3.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.9
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.9
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.3.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.10
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.11
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.3.11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.3.11
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of A.1.3.11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.2
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.3
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of A.1.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.3
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate: the technical control "External sharing and guests in Microsoft 365" observes
+    part of the subject of A.1.4.3. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.3
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate: the technical control "External sharing review in Google Drive" observes part
+    of the subject of A.1.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.4
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of A.1.4.4. A
+    qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.5
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.6
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.6
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.1.4.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.7
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.8
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.4.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.8
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.9
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.1.4.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.9
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.10
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of A.1.4.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.10
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.1.4.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.4.10
+  control_id: ctl.email_protection
+  rationale: 'Candidate: the technical control "Email protection" observes part of the subject of A.1.4.10.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.1.5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.1.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.5.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.1.5.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.1.5.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.2.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.5
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.2.2.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.6
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of A.2.2.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.2.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.2.7
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of A.2.2.7.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.3.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.3.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.2
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.2.4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.4.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.3
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.2.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.3
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.2.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.4.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.4
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of A.2.4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.4.4
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.2.4.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.2
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.2
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.3
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.5.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.5
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of A.2.5.5.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.6
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.6
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.2.5.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.7
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.5.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.7
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.8
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.5.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.8
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.9
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.2.5.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.2.5.9
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.2.5.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.3
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.3
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.4
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.4
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.5
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.5
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.6
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.6
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.3.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.7
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.7
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of A.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.7
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate: the technical control "External sharing and guests in Microsoft 365" observes
+    part of the subject of A.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.7
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate: the technical control "External sharing review in Google Drive" observes part
+    of the subject of A.3.7. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.7
+  control_id: ctl.email_protection
+  rationale: 'Candidate: the technical control "Email protection" observes part of the subject of A.3.7.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.8
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of A.3.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.8
+  control_id: ctl.directory_governance
+  rationale: 'Candidate: the technical control "Directory governance in Microsoft Entra" observes part
+    of the subject of A.3.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.8
+  control_id: ctl.hybrid_identity
+  rationale: 'Candidate: the technical control "Hybrid identity with Active Directory" observes part of
+    the subject of A.3.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.9
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of A.3.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.9
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate: the technical control "Privileged accounts in Microsoft 365 and Google Workspace"
+    observes part of the subject of A.3.9. A qualified reviewer must check it against the source text
+    and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.10
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.3.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.10
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.11
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of A.3.11.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.11
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.12
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of A.3.12.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.12
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.12. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.13
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.3.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.13
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.14
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.14
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    A.3.14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.15
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of A.3.15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.16
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of A.3.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.16
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of A.3.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.17
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of A.3.17.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.18
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of A.3.18.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.18
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.3.18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.19
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of A.3.19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.19
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of A.3.19.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.20
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.3.20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.20
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of A.3.20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.21
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of A.3.21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.21
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of A.3.21.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.22
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of A.3.22. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.22
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of A.3.22.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of A.3.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.user_authentication
+  rationale: 'Candidate: the technical control "User authentication: MFA and secure methods" observes
+    part of the subject of A.3.23. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.admin_mfa
+  rationale: 'Candidate: the technical control "Administrator MFA in Microsoft Entra" observes part of
+    the subject of A.3.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.workspace_mfa
+  rationale: 'Candidate: the technical control "Two-step verification in Google Workspace" observes part
+    of the subject of A.3.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.legacy_authentication
+  rationale: 'Candidate: the technical control "Legacy authentication blocking in Microsoft Entra" observes
+    part of the subject of A.3.23. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.23
+  control_id: ctl.password_and_recovery
+  rationale: 'Candidate: the technical control "Passwords, lockout and account recovery" observes part
+    of the subject of A.3.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.24
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    A.3.24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.24
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.25
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of A.3.25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.25
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of A.3.25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.25
+  control_id: ctl.mailbox_audit_bypass
+  rationale: 'Candidate: the technical control "Mailbox auditing bypass exclusions" observes part of the
+    subject of A.3.25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.26
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of A.3.26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.27
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of A.3.27. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.27
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of A.3.27. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.28
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of A.3.28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.28
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of A.3.28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.29
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of A.3.29. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.29
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of A.3.29. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.30
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of A.3.30. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.30
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of A.3.30. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.31
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of A.3.31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null
+- requirement_id: A.3.31
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of A.3.31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27701
+  reviewed_by: null

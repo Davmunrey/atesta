@@ -1,0 +1,1751 @@
+# Identifiers of the standard with titles and guides written by Grulla (reference-packs spec).
+# This is not the text of the standard, which is copyrighted and never stored here.
+requirements:
+- id: '4.1'
+  title_es: Qué rodea y condiciona al SGPI
+  title_en: What surrounds and shapes the PIMS
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Anota los factores internos y externos que afectan a la privacidad: negocio, tecnología,
+      leyes, clientes. Aclara también tu papel: responsable, encargado o ambos.
+
+
+      Evidencia: análisis de contexto con fecha y papel de la organización en cada servicio.'
+    guidance_en: 'Note the internal and external factors that affect privacy: business, technology, law,
+      customers. Settle your role too: controller, processor or both.
+
+
+      Evidence: dated context analysis and the organization''s role in each service.'
+    section: '4.1'
+- id: '4.2'
+  title_es: A quién le importa y qué espera
+  title_en: Who cares about it and what they expect
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Enumera a las personas cuyos datos tratas, clientes, autoridades y proveedores y apunta
+      qué pide cada uno y si el SGPI lo asume.
+
+
+      Evidencia: registro de partes con sus exigencias y la decisión tomada.'
+    guidance_en: 'List the people whose data you process, customers, authorities and suppliers and note
+      what each one asks for and whether the PIMS takes it on.
+
+
+      Evidence: register of parties with their demands and the decision made.'
+    section: '4.2'
+- id: '4.3'
+  title_es: Hasta dónde llega el SGPI
+  title_en: Where the PIMS starts and stops
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Decide qué servicios, equipos y sistemas entran y explica las fronteras con terceros.
+      Lo que el cliente compra debería estar dentro.
+
+
+      Evidencia: alcance aprobado, con interfaces y exclusiones razonadas.'
+    guidance_en: 'Decide which services, teams and systems are in, and explain the borders with third
+      parties. What the customer buys should be inside.
+
+
+      Evidence: approved scope, with interfaces and reasoned exclusions.'
+    section: '4.3'
+- id: '4.4'
+  title_es: El SGPI en marcha todo el año
+  title_en: The PIMS running all year round
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Describe los procesos del SGPI, cómo se conectan y quién responde de cada uno. Si ya
+      tienes un sistema de seguridad, comparte con él lo que sea común.
+
+
+      Evidencia: mapa de procesos con responsables y registros de su funcionamiento.'
+    guidance_en: 'Describe the processes of the PIMS, how they connect and who answers for each. If you
+      already have a security system, share with it what is common.
+
+
+      Evidence: process map with owners and records of the processes in operation.'
+    section: '4.4'
+- id: '5.1'
+  title_es: La dirección se implica y se nota
+  title_en: Management is involved, and it shows
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'La dirección fija objetivos, pone medios y pide resultados sobre la privacidad. Puede
+      delegar tareas, no la responsabilidad.
+
+
+      Evidencia: actas con decisiones y recursos aprobados.'
+    guidance_en: 'Management sets objectives, provides means and asks for results on privacy. It can delegate
+      tasks, not accountability.
+
+
+      Evidence: minutes with decisions and approved resources.'
+    section: '5.1'
+- id: '5.2'
+  title_es: Política de privacidad aprobada y conocida
+  title_en: An approved and known privacy policy
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Escribe una política breve y propia que marque el rumbo y el compromiso de cumplir y
+      mejorar. Compártela dentro y con quien la necesite fuera.
+
+
+      Evidencia: política firmada, con versión, y prueba de su difusión.'
+    guidance_en: 'Write a short policy of your own that sets the direction and the commitment to comply
+      and improve. Share it inside and with outsiders who need it.
+
+
+      Evidence: signed, versioned policy and proof that it was shared.'
+    section: '5.2'
+- id: '5.3'
+  title_es: Quién responde de cada parte del SGPI
+  title_en: Who answers for each part of the PIMS
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Nombra a quien vigila que el SGPI cumple la norma y a quien informa a la dirección.
+      En una pyme puede ser la misma persona.
+
+
+      Evidencia: nombramientos aceptados y matriz de responsabilidades.'
+    guidance_en: 'Name who watches that the PIMS meets the standard and who reports to management. In
+      a small company it can be the same person.
+
+
+      Evidence: accepted appointments and responsibility matrix.'
+    section: '5.3'
+- id: 6.1.1
+  title_es: Qué puede salir mal o bien en el SGPI
+  title_en: What could go wrong or right in the PIMS
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'A partir del contexto, identifica qué podría hacer fallar el sistema de gestión y qué
+      podría mejorarlo. Planifica acciones y mira después si sirvieron.
+
+
+      Evidencia: registro de riesgos y oportunidades del SGPI, con acciones y resultado.'
+    guidance_en: 'Starting from the context, identify what could make the management system fail and what
+      could improve it. Plan actions, then see whether they worked.
+
+
+      Evidence: register of risks and opportunities of the PIMS, with actions and outcome.'
+    section: 6.1.1
+- id: 6.1.2
+  title_es: Un método para valorar los riesgos para la privacidad
+  title_en: A method for judging privacy risks
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Antes de empezar, define cómo puntúas y qué nivel aceptas. Mira el daño para las personas,
+      no solo para la empresa, y da un dueño a cada riesgo.
+
+
+      Evidencia: metodología, criterios de aceptación y valoración con fecha.'
+    guidance_en: 'Before you start, define how you score and the level you accept. Look at the harm to
+      people, not only to the company, and give each risk an owner.
+
+
+      Evidence: methodology, acceptance criteria and dated assessment.'
+    section: 6.1.2
+- id: 6.1.3
+  title_es: Qué se hace con cada riesgo y con qué controles
+  title_en: What is done with each risk, and with which controls
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Elige la respuesta a cada riesgo y los controles que necesitas. Compáralos con el anexo
+      A para no olvidar ninguno y justifica en la declaración de aplicabilidad los que incluyes y los
+      que no.
+
+
+      Evidencia: plan de tratamiento aprobado y declaración de aplicabilidad vigente.'
+    guidance_en: 'Choose the response to each risk and the controls you need. Compare them with Annex
+      A so none is forgotten, and justify in the statement of applicability those you include and those
+      you do not.
+
+
+      Evidence: approved treatment plan and current statement of applicability.'
+    section: 6.1.3
+- id: '6.2'
+  title_es: Objetivos de privacidad que se pueden medir
+  title_en: Objectives for privacy that can be measured
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Fija pocos objetivos, con medida, plazo, responsable y medios.
+
+
+      Evidencia: tabla de objetivos con medida, meta y seguimiento.'
+    guidance_en: 'Set a few objectives, each with a measure, deadline, owner and means.
+
+
+      Evidence: table of objectives with measure, target and follow-up.'
+    section: '6.2'
+- id: '6.3'
+  title_es: Cambiar el SGPI con un plan
+  title_en: Changing the PIMS to a plan
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Cuando cambie el sistema de gestión, decide antes qué se hará, quién y con qué efectos.
+
+
+      Evidencia: registro de cambios con análisis previo y aprobación.'
+    guidance_en: 'When the management system changes, decide beforehand what will be done, by whom and
+      with what effects.
+
+
+      Evidence: log of changes with prior analysis and approval.'
+    section: '6.3'
+- id: '7.1'
+  title_es: Medios suficientes para sostener el SGPI
+  title_en: Enough means to keep the PIMS going
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Calcula cuánta gente, tiempo y dinero cuesta mantenerlo, y asegúralo.
+
+
+      Evidencia: presupuesto aprobado y dedicación asignada.'
+    guidance_en: 'Work out how many people, how much time and money it takes, and secure it.
+
+
+      Evidence: approved budget and assigned time.'
+    section: '7.1'
+- id: '7.2'
+  title_es: Saber demostrable de quien hace el trabajo
+  title_en: Provable knowledge of those doing the work
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define qué debe saber cada puesto sobre la privacidad, compáralo con lo que sabe la
+      persona y cubre la diferencia.
+
+
+      Evidencia: perfiles, formación recibida y comprobación de su eficacia.'
+    guidance_en: 'Define what each role must know about privacy, compare it with what the person knows,
+      and close the gap.
+
+
+      Evidence: role profiles, training received and a check that it worked.'
+    section: '7.2'
+- id: '7.3'
+  title_es: Cada persona sabe qué le toca y por qué
+  title_en: Everyone knows their part and why
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Quien trabaja para ti conoce la política, cómo contribuye y qué pasa si no la sigue.
+      El auditor lo comprobará preguntando.
+
+
+      Evidencia: campañas, acuses de lectura y resultados de cuestionarios.'
+    guidance_en: 'Anyone working for you knows the policy, how they contribute and what happens if they
+      do not follow it. The auditor will check by asking.
+
+
+      Evidence: campaigns, acknowledgments and quiz results.'
+    section: '7.3'
+- id: '7.4'
+  title_es: Qué se cuenta, a quién y por qué canal
+  title_en: What is told, to whom and through which channel
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Decide de antemano qué se comunica sobre la privacidad, dentro y fuera, y quién lo hace.
+
+
+      Evidencia: plan de comunicación y ejemplos recientes.'
+    guidance_en: 'Decide in advance what is communicated about privacy, inside and outside, and who does
+      it.
+
+
+      Evidence: communication plan and recent examples.'
+    section: '7.4'
+- id: 7.5.1
+  title_es: Los documentos que el SGPI necesita
+  title_en: The documents the PIMS needs
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Reúne los que pide la norma y los que te hacen falta para trabajar. Mejor pocas páginas
+      al día que un manual que nadie lee.
+
+
+      Evidencia: índice de documentos y registros del SGPI.'
+    guidance_en: 'Gather those the standard demands and those you need to work. Fewer, current pages beat
+      a manual nobody reads.
+
+
+      Evidence: index of documents and records of the PIMS.'
+    section: 7.5.1
+- id: 7.5.2
+  title_es: Documentos con autor, versión y visto bueno
+  title_en: Documents with an author, a version and a sign-off
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Cada documento lleva título, fecha y versión, y lo aprueba alguien con autoridad antes
+      de usarse.
+
+
+      Evidencia: documentos con historial de versiones y aprobación.'
+    guidance_en: 'Each document carries a title, date and version, and someone with authority approves
+      it before use.
+
+
+      Evidence: documents with version history and approval.'
+    section: 7.5.2
+- id: 7.5.3
+  title_es: La versión buena, a mano y protegida
+  title_en: The right version, at hand and protected
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'La versión vigente está donde se usa y las antiguas no se confunden con ella. Controla
+      quién lee, quién edita y cuánto se conserva.
+
+
+      Evidencia: permisos del repositorio, plazos de conservación y retirada de versiones.'
+    guidance_en: 'The current version is where people use it and old ones are not mistaken for it. Control
+      who reads, who edits and how long it is kept.
+
+
+      Evidence: repository permissions, retention periods and withdrawal of versions.'
+    section: 7.5.3
+- id: '8.1'
+  title_es: El trabajo diario, bajo criterios claros
+  title_en: Daily work under clear criteria
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Pon en práctica los planes, guarda prueba de ello y revisa los cambios no previstos.
+      Incluye lo que hacen los proveedores por ti.
+
+
+      Evidencia: registros de operación, cambios revisados y control de lo externalizado.'
+    guidance_en: 'Put the plans into practice, keep proof of it and review unplanned changes. Include
+      what suppliers do for you.
+
+
+      Evidence: operating records, reviewed changes and control of outsourced work.'
+    section: '8.1'
+- id: '8.2'
+  title_es: Volver a valorar los riesgos cuando toca
+  title_en: Judging the risks again when it is due
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Repite la valoración con la frecuencia que fijaste y ante cambios importantes: un producto
+      nuevo, otro proveedor, datos más sensibles.
+
+
+      Evidencia: valoraciones sucesivas, con fecha y motivo.'
+    guidance_en: 'Repeat the assessment as often as you decided and on important changes: a new product,
+      another supplier, more sensitive data.
+
+
+      Evidence: successive assessments, with date and trigger.'
+    section: '8.2'
+- id: '8.3'
+  title_es: Hacer lo que dice el plan de tratamiento
+  title_en: Doing what the treatment plan says
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Ejecuta las acciones y anota el resultado. Las que se retrasan necesitan nueva fecha
+      y una explicación aceptada por el dueño del riesgo.
+
+
+      Evidencia: estado de cada acción y riesgo que queda.'
+    guidance_en: 'Carry out the actions and record the result. Late ones need a new date and an explanation
+      the risk owner accepts.
+
+
+      Evidence: status of each action and remaining risk.'
+    section: '8.3'
+- id: '9.1'
+  title_es: Medir si el SGPI funciona
+  title_en: Measuring whether the PIMS works
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Elige qué mides, cómo, cada cuánto y quién lo analiza. Por ejemplo: solicitudes atendidas
+      en plazo o datos borrados a tiempo.
+
+
+      Evidencia: indicadores con historial y decisiones que provocaron.'
+    guidance_en: 'Choose what you measure, how, how often and who analyzes it. For example: requests answered
+      on time or data deleted when due.
+
+
+      Evidence: indicators with history and the decisions they led to.'
+    section: '9.1'
+- id: 9.2.1
+  title_es: Auditarse por dentro de forma periódica
+  title_en: Auditing yourself at regular intervals
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Comprueba cada cierto tiempo que el SGPI cumple la norma y tus propias reglas, y que
+      se aplica de verdad.
+
+
+      Evidencia: informes de auditoría interna y muestras examinadas.'
+    guidance_en: 'Check at intervals that the PIMS meets the standard and your own rules, and that it
+      is really applied.
+
+
+      Evidence: internal audit reports and samples examined.'
+    section: 9.2.1
+- id: 9.2.2
+  title_es: Un calendario de auditorías con auditores imparciales
+  title_en: An audit calendar with impartial auditors
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Planifica qué se audita y cuándo según su importancia. Nadie audita su propio trabajo.
+
+
+      Evidencia: programa anual, criterios, independencia del auditor e informe entregado.'
+    guidance_en: 'Plan what is audited and when by its importance. Nobody audits their own work.
+
+
+      Evidence: annual programme, criteria, auditor independence and delivered report.'
+    section: 9.2.2
+- id: 9.3.1
+  title_es: La dirección se sienta a revisar el SGPI
+  title_en: Management sits down to review the PIMS
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'La dirección decide a intervalos fijados si el sistema sigue siendo adecuado y suficiente.
+      Una vez al año es lo habitual.
+
+
+      Evidencia: calendario y convocatoria con asistencia de la dirección.'
+    guidance_en: 'At set intervals management decides whether the system is still suitable and sufficient.
+      Once a year is common.
+
+
+      Evidence: calendar and invitation with management attendees.'
+    section: 9.3.1
+- id: 9.3.2
+  title_es: Lo que se lleva a la revisión
+  title_en: What is brought to the review
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Prepara los datos: acciones abiertas, cambios, indicadores, auditorías, incidentes,
+      opiniones de clientes, riesgos y mejoras posibles.
+
+
+      Evidencia: informe previo que cubra cada punto.'
+    guidance_en: 'Prepare the inputs: open actions, changes, indicators, audits, incidents, customer views,
+      risks and possible improvements.
+
+
+      Evidence: pre-read that covers each item.'
+    section: 9.3.2
+- id: 9.3.3
+  title_es: Lo que se decide en la revisión
+  title_en: What the review decides
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'La reunión acaba con decisiones sobre mejoras y cambios, cada una con responsable y
+      fecha.
+
+
+      Evidencia: acta firmada y seguimiento de lo acordado.'
+    guidance_en: 'The meeting ends with decisions on improvements and changes, each with an owner and
+      a date.
+
+
+      Evidence: signed minutes and follow-up of what was agreed.'
+    section: 9.3.3
+- id: '10.1'
+  title_es: Mejorar poco a poco y dejar constancia
+  title_en: Improving bit by bit, and showing it
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Usa indicadores, auditorías e incidentes para ajustar el SGPI. Lleva un único registro
+      de mejoras.
+
+
+      Evidencia: registro de mejoras con estado y efecto.'
+    guidance_en: 'Use indicators, audits and incidents to adjust the PIMS. Keep a single log of improvements.
+
+
+      Evidence: improvement log with status and effect.'
+    section: '10.1'
+- id: '10.2'
+  title_es: Arreglar el fallo y lo que lo provocó
+  title_en: Fixing the failure and what caused it
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Cuando algo no cumple, contén el problema, busca por qué pasó y si puede repetirse en
+      otro sitio. Actúa sobre la causa y comprueba que no vuelve.
+
+
+      Evidencia: no conformidades con causa, acción y comprobación.'
+    guidance_en: 'When something falls short, contain the problem, find why it happened and whether it
+      can recur elsewhere. Act on the cause and check it does not return.
+
+
+      Evidence: nonconformities with cause, action and check.'
+    section: '10.2'
+- id: A.1.2.2
+  title_es: Para qué quieres cada dato
+  title_en: What you want each piece of data for
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Escribe la finalidad concreta de cada tratamiento antes de recoger datos. «Mejorar el
+      servicio» no basta.
+
+
+      Evidencia: registro de tratamientos con su finalidad.'
+    guidance_en: 'Write down the specific purpose of each processing activity before collecting data.
+      "Improving the service" is not enough.
+
+
+      Evidence: record of processing with its purpose.'
+    section: A.1.2.2
+- id: A.1.2.3
+  title_es: La base legal de cada tratamiento
+  title_en: The legal ground for each activity
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Asigna a cada finalidad la base que la permite y guarda el razonamiento, sobre todo
+      si alegas interés legítimo.
+
+
+      Evidencia: base legal por tratamiento y análisis que la sostiene.'
+    guidance_en: 'Give each purpose the ground that allows it and keep the reasoning, above all if you
+      rely on legitimate interest.
+
+
+      Evidence: legal ground per activity and the analysis behind it.'
+    section: A.1.2.3
+- id: A.1.2.4
+  title_es: Cuándo hace falta el consentimiento y cómo se pide
+  title_en: When consent is needed and how it is asked for
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Decide en qué casos dependes del consentimiento y diseña cómo se pide: separado, claro
+      y sin casillas marcadas.
+
+
+      Evidencia: criterio escrito y capturas del formulario.'
+    guidance_en: 'Decide in which cases you depend on consent and design how it is asked for: separate,
+      clear and with no pre-ticked boxes.
+
+
+      Evidence: written criterion and screenshots of the form.'
+    section: A.1.2.4
+- id: A.1.2.5
+  title_es: Prueba de cada consentimiento
+  title_en: Proof of each consent
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Guarda quién aceptó, cuándo, qué texto vio y cómo lo hizo.
+
+
+      Evidencia: registros de consentimiento con versión del texto.'
+    guidance_en: 'Keep who agreed, when, which text they saw and how they did it.
+
+
+      Evidence: consent records with the version of the text.'
+    section: A.1.2.5
+- id: A.1.2.6
+  title_es: Estudiar el impacto antes de tratar datos
+  title_en: Studying the impact before processing
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Ante un tratamiento nuevo o que cambia, decide si necesita una evaluación de impacto
+      y escribe por qué. Si la necesita, hazla antes de empezar.
+
+
+      Evidencia: criterio de decisión y evaluaciones con fecha.'
+    guidance_en: 'For a new or changing activity, decide whether it needs an impact assessment and write
+      down why. If it does, do it before starting.
+
+
+      Evidence: decision criterion and dated assessments.'
+    section: A.1.2.6
+- id: A.1.2.7
+  title_es: Contrato con quien trata datos por ti
+  title_en: A contract with whoever processes data for you
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Firma con cada encargado un contrato que diga qué puede hacer, con qué medidas y qué
+      controles de este anexo asume.
+
+
+      Evidencia: contratos de encargo vigentes por proveedor.'
+    guidance_en: 'Sign a contract with each processor that says what it may do, with which measures and
+      which controls of this annex it takes on.
+
+
+      Evidence: current processing agreements per supplier.'
+    section: A.1.2.7
+- id: A.1.2.8
+  title_es: Reparto de papeles entre corresponsables
+  title_en: Sharing roles with a joint controller
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Si decides fines y medios junto a otra organización, acordad quién informa, quién atiende
+      derechos y quién avisa de una brecha.
+
+
+      Evidencia: acuerdo de corresponsabilidad y su resumen para las personas.'
+    guidance_en: 'If you decide purposes and means together with another organization, agree who informs,
+      who handles rights and who reports a breach.
+
+
+      Evidence: joint controller arrangement and its summary for people.'
+    section: A.1.2.8
+- id: A.1.2.9
+  title_es: El registro de lo que haces con los datos
+  title_en: The record of what you do with data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Mantén al día la lista de tratamientos con datos, personas, destinatarios, plazos y
+      medidas.
+
+
+      Evidencia: registro con fecha de la última revisión.'
+    guidance_en: 'Keep the list of activities current, with data, people, recipients, periods and measures.
+
+
+      Evidence: record with the date of its latest review.'
+    section: A.1.2.9
+- id: A.1.3.2
+  title_es: Qué debes a las personas y cómo lo cumples
+  title_en: What you owe people and how you deliver it
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Reúne las obligaciones que tienes con las personas según las leyes que te afectan y
+      asigna quién cumple cada una.
+
+
+      Evidencia: lista de obligaciones con responsable y canal.'
+    guidance_en: 'Gather the obligations you have to people under the laws that apply and assign who meets
+      each one.
+
+
+      Evidence: list of obligations with owner and channel.'
+    section: A.1.3.2
+- id: A.1.3.3
+  title_es: Decidir qué hay que contar a las personas
+  title_en: Deciding what people must be told
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define qué información das, en qué momento y con qué detalle para cada tratamiento.
+
+
+      Evidencia: tabla de avisos por tratamiento.'
+    guidance_en: 'Define what information you give, when and in how much detail for each activity.
+
+
+      Evidence: table of notices per activity.'
+    section: A.1.3.3
+- id: A.1.3.4
+  title_es: Avisos claros y fáciles de encontrar
+  title_en: Clear notices that are easy to find
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Explica quién eres y qué haces con los datos en lenguaje sencillo, donde la persona
+      los entrega.
+
+
+      Evidencia: avisos publicados, con versión y fecha.'
+    guidance_en: 'Explain who you are and what you do with the data in plain language, where the person
+      gives it.
+
+
+      Evidence: published notices, with version and date.'
+    section: A.1.3.4
+- id: A.1.3.5
+  title_es: Retirar el consentimiento cuesta lo mismo que darlo
+  title_en: Taking consent back is as easy as giving it
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Ofrece una vía sencilla para cambiar o retirar el consentimiento y haz que llegue a
+      todos los sistemas.
+
+
+      Evidencia: procedimiento y prueba con un caso real.'
+    guidance_en: 'Offer a simple way to change or take back consent and make it reach every system.
+
+
+      Evidence: procedure and a test with a real case.'
+    section: A.1.3.5
+- id: A.1.3.6
+  title_es: Una vía para decir que no
+  title_en: A way to say no
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Permite oponerse al tratamiento cuando la ley lo reconoce, y dilo en el aviso.
+
+
+      Evidencia: canal de oposición y solicitudes atendidas.'
+    guidance_en: 'Let people object to the processing where the law allows it, and say so in the notice.
+
+
+      Evidence: objection channel and handled requests.'
+    section: A.1.3.6
+- id: A.1.3.7
+  title_es: Ver, corregir y borrar los datos propios
+  title_en: Seeing, fixing and deleting one's own data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Ten un procedimiento para encontrar los datos de una persona en todos los sistemas y
+      corregirlos o borrarlos en plazo.
+
+
+      Evidencia: registro de solicitudes con fechas y resultado.'
+    guidance_en: 'Have a procedure to find a person''s data across every system and correct or delete
+      it on time.
+
+
+      Evidence: request log with dates and outcome.'
+    section: A.1.3.7
+- id: A.1.3.8
+  title_es: Avisar a quien recibió los datos
+  title_en: Telling those who received the data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Cuando alguien corrige, borra o retira su consentimiento, comunícalo a los terceros
+      con quienes compartiste sus datos.
+
+
+      Evidencia: lista de destinatarios y avisos enviados.'
+    guidance_en: 'When someone corrects, deletes or takes back consent, tell the third parties you shared
+      their data with.
+
+
+      Evidence: list of recipients and notices sent.'
+    section: A.1.3.8
+- id: A.1.3.9
+  title_es: Entregar una copia de los datos
+  title_en: Handing over a copy of the data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Prepara una copia completa y legible de los datos de quien la pide, sin exponer los
+      de otras personas.
+
+
+      Evidencia: copia de ejemplo y tiempos de entrega.'
+    guidance_en: 'Prepare a complete, readable copy of the data of whoever asks, without exposing other
+      people''s.
+
+
+      Evidence: sample copy and delivery times.'
+    section: A.1.3.9
+- id: A.1.3.10
+  title_es: Un circuito para atender solicitudes
+  title_en: A route for handling requests
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define quién recibe cada petición, cómo comprueba la identidad y en qué plazo responde.
+      Mide los retrasos.
+
+
+      Evidencia: procedimiento y registro de solicitudes.'
+    guidance_en: 'Define who receives each request, how identity is checked and by when it is answered.
+      Measure delays.
+
+
+      Evidence: procedure and request log.'
+    section: A.1.3.10
+- id: A.1.3.11
+  title_es: Decisiones que toma una máquina sobre alguien
+  title_en: Decisions a machine makes about someone
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Identifica las decisiones automáticas con efectos importantes y ofrece explicación y
+      revisión humana.
+
+
+      Evidencia: inventario de decisiones automáticas y revisiones hechas.'
+    guidance_en: 'Identify automated decisions with important effects and offer an explanation and human
+      review.
+
+
+      Evidence: inventory of automated decisions and reviews carried out.'
+    section: A.1.3.11
+- id: A.1.4.2
+  title_es: Recoger solo lo necesario
+  title_en: Collecting only what is needed
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Revisa cada campo que pides y quita los que no sirven a la finalidad.
+
+
+      Evidencia: revisión de formularios con campos eliminados.'
+    guidance_en: 'Review each field you ask for and drop those that do not serve the purpose.
+
+
+      Evidence: review of forms with the fields removed.'
+    section: A.1.4.2
+- id: A.1.4.3
+  title_es: Usar los datos solo para lo previsto
+  title_en: Using data only for what was planned
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Limita por defecto quién ve los datos, para qué y durante cuánto tiempo.
+
+
+      Evidencia: ajustes por defecto y permisos por finalidad.'
+    guidance_en: 'Limit by default who sees the data, for what and for how long.
+
+
+      Evidence: default settings and permissions by purpose.'
+    section: A.1.4.3
+- id: A.1.4.4
+  title_es: Datos correctos y al día
+  title_en: Data that is right and current
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Comprueba la calidad de los datos al recogerlos y cada cierto tiempo, y corrige lo que
+      esté mal.
+
+
+      Evidencia: controles de calidad y correcciones hechas.'
+    guidance_en: 'Check the quality of the data when you collect it and at intervals, and fix what is
+      wrong.
+
+
+      Evidence: quality checks and corrections made.'
+    section: A.1.4.4
+- id: A.1.4.5
+  title_es: Metas para reducir los datos que guardas
+  title_en: Goals for keeping less data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Fija hasta dónde vas a reducir los datos y con qué técnica: menos campos, seudónimos
+      o agregados.
+
+
+      Evidencia: objetivos de reducción y técnica elegida.'
+    guidance_en: 'Set how far you will cut the data down and by which technique: fewer fields, pseudonyms
+      or aggregates.
+
+
+      Evidence: reduction goals and the technique chosen.'
+    section: A.1.4.5
+- id: A.1.4.6
+  title_es: Anonimizar o borrar cuando ya no hace falta
+  title_en: Anonymizing or deleting once it is no longer needed
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Al acabar la finalidad, borra los datos o quítales lo que identifica a la persona. Comprueba
+      que no se puede deshacer.
+
+
+      Evidencia: registros de borrado y prueba de anonimización.'
+    guidance_en: 'When the purpose ends, delete the data or strip what identifies the person. Check that
+      it cannot be undone.
+
+
+      Evidence: deletion records and anonymization test.'
+    section: A.1.4.6
+- id: A.1.4.7
+  title_es: Copias y archivos de paso
+  title_en: Working copies and leftovers
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Localiza los archivos temporales con datos personales (exportaciones, registros, cachés)
+      y bórralos en un plazo fijado.
+
+
+      Evidencia: lista de ubicaciones y tarea de limpieza con resultado.'
+    guidance_en: 'Find the temporary files that hold personal data (exports, logs, caches) and delete
+      them within a set period.
+
+
+      Evidence: list of locations and clean-up job with its result.'
+    section: A.1.4.7
+- id: A.1.4.8
+  title_es: Cuánto tiempo se guarda cada dato
+  title_en: How long each piece of data is kept
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Pon plazo a cada tipo de dato, con su motivo, y aplícalo de forma automática cuando
+      puedas.
+
+
+      Evidencia: tabla de plazos y prueba de que se cumplen.'
+    guidance_en: 'Set a period for each type of data, with its reason, and apply it automatically where
+      you can.
+
+
+      Evidence: table of periods and proof that they are met.'
+    section: A.1.4.8
+- id: A.1.4.9
+  title_es: Eliminar los datos de verdad
+  title_en: Getting rid of data for good
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Escribe cómo se eliminan los datos en cada sistema, copias de seguridad y papel incluidos.
+
+
+      Evidencia: procedimiento por sistema y certificados de destrucción.'
+    guidance_en: 'Write how data is removed in each system, backups and paper included.
+
+
+      Evidence: procedure per system and destruction certificates.'
+    section: A.1.4.9
+- id: A.1.4.10
+  title_es: Datos que llegan a su destino y solo a él
+  title_en: Data that reaches its destination and nowhere else
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Protege los envíos de datos personales con cifrado y comprueba al destinatario.
+
+
+      Evidencia: canales permitidos y configuración de cifrado.'
+    guidance_en: 'Protect transfers of personal data with encryption and check the recipient.
+
+
+      Evidence: allowed channels and encryption settings.'
+    section: A.1.4.10
+- id: A.1.5.2
+  title_es: Con qué base salen los datos del país
+  title_en: On what basis data leaves the country
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Antes de enviar datos a otra jurisdicción, identifica y guarda la garantía que lo permite.
+
+
+      Evidencia: lista de transferencias con su garantía.'
+    guidance_en: 'Before sending data to another jurisdiction, identify and keep the safeguard that allows
+      it.
+
+
+      Evidence: list of transfers with their safeguard.'
+    section: A.1.5.2
+- id: A.1.5.3
+  title_es: A qué países pueden ir los datos
+  title_en: Which countries data may go to
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Mantén la lista de países y organizaciones internacionales a los que pueden llegar los
+      datos, también por medio de subcontratistas.
+
+
+      Evidencia: lista vigente y dónde se publica.'
+    guidance_en: 'Keep the list of countries and international organizations data may reach, subcontractors
+      included.
+
+
+      Evidence: current list and where it is published.'
+    section: A.1.5.3
+- id: A.1.5.4
+  title_es: Constancia de cada transferencia
+  title_en: A trace of each transfer
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Anota qué datos se transfirieron, a quién, cuándo y con qué garantía.
+
+
+      Evidencia: registro de transferencias.'
+    guidance_en: 'Record which data was transferred, to whom, when and under which safeguard.
+
+
+      Evidence: transfer log.'
+    section: A.1.5.4
+- id: A.1.5.5
+  title_es: Constancia de cada cesión a terceros
+  title_en: A trace of each disclosure to others
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Apunta a quién entregas datos personales, por qué y con qué autorización, también a
+      las autoridades.
+
+
+      Evidencia: registro de cesiones.'
+    guidance_en: 'Note who you hand personal data to, why and on whose authority, public bodies included.
+
+
+      Evidence: disclosure log.'
+    section: A.1.5.5
+- id: A.2.2.2
+  title_es: Un contrato que ayude al cliente a cumplir
+  title_en: A contract that helps the customer comply
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Acuerda con cada cliente qué haces con sus datos y cómo le ayudas con derechos, seguridad
+      y brechas.
+
+
+      Evidencia: contrato de encargo tipo y firmados.'
+    guidance_en: 'Agree with each customer what you do with their data and how you help with rights, security
+      and breaches.
+
+
+      Evidence: standard and signed processing agreements.'
+    section: A.2.2.2
+- id: A.2.2.3
+  title_es: Tratar los datos solo como dice el cliente
+  title_en: Processing only as the customer says
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Usa los datos del cliente únicamente para lo que indican sus instrucciones por escrito.
+
+
+      Evidencia: instrucciones documentadas y usos comprobados.'
+    guidance_en: 'Use the customer''s data only for what their written instructions say.
+
+
+      Evidence: documented instructions and checked uses.'
+    section: A.2.2.3
+- id: A.2.2.4
+  title_es: Nada de publicidad con datos del cliente
+  title_en: No advertising with the customer's data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'No uses los datos para marketing sin el permiso previo de las personas, ni lo pongas
+      como condición del servicio.
+
+
+      Evidencia: cláusula del contrato y revisión de campañas.'
+    guidance_en: 'Do not use the data for marketing without people''s prior permission, nor make it a
+      condition of the service.
+
+
+      Evidence: contract clause and review of campaigns.'
+    section: A.2.2.4
+- id: A.2.2.5
+  title_es: Decir al cliente que su instrucción no es legal
+  title_en: Telling the customer their instruction is unlawful
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Si crees que una instrucción incumple la ley, avísale y deja constancia.
+
+
+      Evidencia: procedimiento y avisos hechos.'
+    guidance_en: 'If you think an instruction breaks the law, warn them and keep a trace.
+
+
+      Evidence: procedure and warnings given.'
+    section: A.2.2.5
+- id: A.2.2.6
+  title_es: Dar al cliente lo que necesita para demostrar que cumple
+  title_en: Giving customers what they need to show compliance
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Pon a su disposición informes, registros o auditorías que le sirvan de prueba.
+
+
+      Evidencia: documentación entregada a clientes.'
+    guidance_en: 'Make available reports, records or audits they can use as proof.
+
+
+      Evidence: documentation given to customers.'
+    section: A.2.2.6
+- id: A.2.2.7
+  title_es: El registro de lo que tratas por encargo
+  title_en: The record of what you process for others
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Lleva la lista de tratamientos que haces para cada cliente, con categorías, transferencias
+      y medidas.
+
+
+      Evidencia: registro del encargado al día.'
+    guidance_en: 'Keep the list of activities you carry out for each customer, with categories, transfers
+      and measures.
+
+
+      Evidence: current processor record.'
+    section: A.2.2.7
+- id: A.2.3.2
+  title_es: Ayudar al cliente con los derechos de las personas
+  title_en: Helping the customer with people's rights
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Da al cliente medios para acceder, corregir, exportar y borrar los datos de una persona.
+
+
+      Evidencia: funciones disponibles y tiempos de respuesta.'
+    guidance_en: 'Give the customer the means to access, correct, export and delete a person''s data.
+
+
+      Evidence: available functions and response times.'
+    section: A.2.3.2
+- id: A.2.4.2
+  title_es: Limpiar los restos del tratamiento por encargo
+  title_en: Cleaning up after processing for others
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Borra en un plazo conocido los archivos temporales que genera el servicio con datos
+      del cliente.
+
+
+      Evidencia: plazo definido y resultado de la limpieza.'
+    guidance_en: 'Within a known period, delete the temporary files the service creates with customer
+      data.
+
+
+      Evidence: defined period and clean-up result.'
+    section: A.2.4.2
+- id: A.2.4.3
+  title_es: Qué pasa con los datos cuando acaba el contrato
+  title_en: What happens to the data when the contract ends
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define cómo devuelves, traspasas o eliminas los datos al terminar, y comparte esas reglas
+      con el cliente.
+
+
+      Evidencia: política de salida y certificados de borrado.'
+    guidance_en: 'Define how you give back, hand over or remove the data at the end, and share those rules
+      with the customer.
+
+
+      Evidence: exit policy and deletion certificates.'
+    section: A.2.4.3
+- id: A.2.4.4
+  title_es: Envíos protegidos de los datos del cliente
+  title_en: Protected transfers of customer data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Cifra los datos del cliente en tránsito y comprueba que llegan a donde deben.
+
+
+      Evidencia: configuración de cifrado y pruebas.'
+    guidance_en: 'Encrypt customer data in transit and check that it reaches the right place.
+
+
+      Evidence: encryption settings and tests.'
+    section: A.2.4.4
+- id: A.2.5.2
+  title_es: Avisar al cliente antes de llevar datos a otro país
+  title_en: Warning the customer before data goes abroad
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Informa a tiempo de la base de cada transferencia y de sus cambios, para que pueda oponerse
+      o irse.
+
+
+      Evidencia: avisos a clientes y plazos.'
+    guidance_en: 'Report the basis of each transfer and any change in good time, so they can object or
+      leave.
+
+
+      Evidence: customer notices and periods.'
+    section: A.2.5.2
+- id: A.2.5.3
+  title_es: Lista de países para los datos del cliente
+  title_en: List of countries for customer data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Publica a qué países y organizaciones internacionales pueden llegar los datos.
+
+
+      Evidencia: lista publicada con fecha.'
+    guidance_en: 'Publish which countries and international organizations the data may reach.
+
+
+      Evidence: published, dated list.'
+    section: A.2.5.3
+- id: A.2.5.4
+  title_es: Constancia de a quién entregaste datos
+  title_en: A trace of who you gave data to
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Registra cada entrega de datos del cliente a terceros: qué, a quién y cuándo.
+
+
+      Evidencia: registro de cesiones por cliente.'
+    guidance_en: 'Record each handover of customer data to third parties: what, to whom and when.
+
+
+      Evidence: disclosure log per customer.'
+    section: A.2.5.4
+- id: A.2.5.5
+  title_es: Contar al cliente que alguien pide sus datos
+  title_en: Telling the customer someone wants their data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Si una autoridad exige datos, avisa al cliente antes de entregarlos, salvo que la ley
+      lo prohíba.
+
+
+      Evidencia: procedimiento y avisos hechos.'
+    guidance_en: 'If an authority demands data, warn the customer before handing it over, unless the law
+      forbids it.
+
+
+      Evidence: procedure and warnings given.'
+    section: A.2.5.5
+- id: A.2.5.6
+  title_es: Rechazar las peticiones que no obligan
+  title_en: Turning down requests that do not bind you
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Entrega datos solo ante una orden con fuerza legal; en lo demás, consulta al cliente.
+
+
+      Evidencia: criterio de decisión y solicitudes valoradas.'
+    guidance_en: 'Hand over data only on a legally binding order; for the rest, ask the customer.
+
+
+      Evidence: decision criterion and assessed requests.'
+    section: A.2.5.6
+- id: A.2.5.7
+  title_es: Decir qué subcontratistas tocan los datos
+  title_en: Saying which subcontractors touch the data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Informa al cliente de los subcontratistas antes de usarlos.
+
+
+      Evidencia: lista de subencargados publicada.'
+    guidance_en: 'Tell the customer about subcontractors before using them.
+
+
+      Evidence: published list of subprocessors.'
+    section: A.2.5.7
+- id: A.2.5.8
+  title_es: Contratar subencargados solo como permite el contrato
+  title_en: Hiring subprocessors only as the contract allows
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Contrata a otros solo con la autorización del cliente y pásales las mismas obligaciones.
+
+
+      Evidencia: autorizaciones y contratos con subencargados.'
+    guidance_en: 'Engage others only with the customer''s authorization and pass on the same obligations.
+
+
+      Evidence: authorizations and contracts with subprocessors.'
+    section: A.2.5.8
+- id: A.2.5.9
+  title_es: Avisar cuando cambia un subcontratista
+  title_en: Giving notice when a subcontractor changes
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Comunica altas y cambios con tiempo para que el cliente pueda oponerse.
+
+
+      Evidencia: avisos enviados y objeciones recibidas.'
+    guidance_en: 'Announce additions and changes in time for the customer to object.
+
+
+      Evidence: notices sent and objections received.'
+    section: A.2.5.9
+- id: A.3.3
+  title_es: Reglas de seguridad que cubren los datos personales
+  title_en: Security rules that cover personal data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Incluye los datos personales en tus políticas y normas internas, y revísalas cuando
+      algo cambie.
+
+
+      Evidencia: índice de políticas con aprobación y fecha.'
+    guidance_en: 'Include personal data in your policies and internal rules, and revisit them when something
+      changes.
+
+
+      Evidence: policy index with approval and date.'
+    section: A.3.3
+- id: A.3.4
+  title_es: Quién se ocupa de proteger los datos
+  title_en: Who looks after protecting the data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Asigna las tareas de seguridad y privacidad a personas concretas, con un contacto para
+      clientes.
+
+
+      Evidencia: matriz de responsabilidades.'
+    guidance_en: 'Assign security and privacy tasks to named people, with a contact for customers.
+
+
+      Evidence: responsibility matrix.'
+    section: A.3.4
+- id: A.3.5
+  title_es: Los datos personales, dentro de tu clasificación
+  title_en: Personal data inside your classification
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Haz que el esquema de clasificación distinga los datos personales y los especialmente
+      sensibles.
+
+
+      Evidencia: esquema de clasificación y ejemplos.'
+    guidance_en: 'Make the classification scheme tell personal data apart, and the especially sensitive
+      kind.
+
+
+      Evidence: classification scheme and examples.'
+    section: A.3.5
+- id: A.3.6
+  title_es: Marcar lo que contiene datos personales
+  title_en: Marking what holds personal data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Etiqueta documentos y sistemas para que cualquiera sepa que hay datos personales.
+
+
+      Evidencia: etiquetas en uso.'
+    guidance_en: 'Label documents and systems so anyone knows personal data is there.
+
+
+      Evidence: labels in use.'
+    section: A.3.6
+- id: A.3.7
+  title_es: Reglas para mover datos personales
+  title_en: Rules for moving personal data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define por qué canales pueden salir datos personales y con qué protección.
+
+
+      Evidencia: norma de envío y configuración de los canales.'
+    guidance_en: 'Define through which channels personal data may leave and with what protection.
+
+
+      Evidence: transfer rule and channel settings.'
+    section: A.3.7
+- id: A.3.8
+  title_es: Una identidad por persona que accede
+  title_en: One identity per person with access
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Da a cada usuario su propia cuenta y retírala cuando se va, también en los sistemas
+      del cliente.
+
+
+      Evidencia: altas y bajas recientes.'
+    guidance_en: 'Give each user their own account and withdraw it when they leave, in customer systems
+      too.
+
+
+      Evidence: recent joiners and leavers.'
+    section: A.3.8
+- id: A.3.9
+  title_es: Permisos sobre datos personales, revisados
+  title_en: Permissions over personal data, reviewed
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Concede acceso solo a quien lo necesita y repásalo cada cierto tiempo.
+
+
+      Evidencia: revisión de accesos con cambios hechos.'
+    guidance_en: 'Grant access only to those who need it and go over it at intervals.
+
+
+      Evidence: access review with the changes made.'
+    section: A.3.9
+- id: A.3.10
+  title_es: Privacidad dentro del contrato con proveedores
+  title_en: Privacy inside the supplier contract
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Escribe en cada contrato qué datos trata el proveedor y qué medidas mínimas aplica.
+
+
+      Evidencia: cláusulas por proveedor.'
+    guidance_en: 'Write into each contract which data the supplier processes and the minimum measures
+      it applies.
+
+
+      Evidence: clauses per supplier.'
+    section: A.3.10
+- id: A.3.11
+  title_es: Preparados para una brecha de datos
+  title_en: Ready for a data breach
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Ten asignado quién decide, quién investiga y quién avisa cuando hay datos personales
+      afectados.
+
+
+      Evidencia: plan de brechas y último ensayo.'
+    guidance_en: 'Have it settled who decides, who investigates and who gives notice when personal data
+      is affected.
+
+
+      Evidence: breach plan and latest exercise.'
+    section: A.3.11
+- id: A.3.12
+  title_es: Actuar ante una brecha y avisar a tiempo
+  title_en: Acting on a breach and giving notice in time
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Valora si hay que notificar a la autoridad, al cliente o a las personas, y guarda la
+      decisión.
+
+
+      Evidencia: registro de brechas con plazos y decisiones.'
+    guidance_en: 'Judge whether the authority, the customer or people must be told, and keep the decision.
+
+
+      Evidence: breach log with deadlines and decisions.'
+    section: A.3.12
+- id: A.3.13
+  title_es: Leyes y contratos que te obligan
+  title_en: Laws and contracts that bind you
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Mantén la lista de normas de privacidad y cláusulas que te afectan, con su responsable.
+
+
+      Evidencia: registro de obligaciones con última revisión.'
+    guidance_en: 'Keep the list of privacy rules and clauses that affect you, with an owner.
+
+
+      Evidence: register of obligations with its latest review.'
+    section: A.3.13
+- id: A.3.14
+  title_es: Registros que nadie altera ni pierde
+  title_en: Records nobody alters or loses
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Protege las pruebas de cumplimiento, como políticas antiguas y consentimientos, durante
+      el plazo debido.
+
+
+      Evidencia: plazos y permisos de los registros.'
+    guidance_en: 'Protect proof of compliance, such as old policies and consents, for as long as required.
+
+
+      Evidence: record periods and permissions.'
+    section: A.3.14
+- id: A.3.15
+  title_es: Una mirada externa a tu seguridad
+  title_en: An outside look at your security
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Haz que alguien ajeno revise cómo proteges los datos y comparte el resultado con los
+      clientes que lo piden.
+
+
+      Evidencia: informe independiente y acciones.'
+    guidance_en: 'Have someone unconnected review how you protect data and share the result with customers
+      who ask.
+
+
+      Evidence: independent report and actions.'
+    section: A.3.15
+- id: A.3.16
+  title_es: Comprobar que las normas se siguen
+  title_en: Checking that the rules are followed
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Revisa en cada área si se cumplen las políticas y corrige las desviaciones.
+
+
+      Evidencia: revisiones por área y correcciones.'
+    guidance_en: 'Review in each area whether policies are followed and correct deviations.
+
+
+      Evidence: reviews per area and corrections.'
+    section: A.3.16
+- id: A.3.17
+  title_es: Formación sobre datos personales
+  title_en: Training about personal data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Explica al personal cómo tratar los datos, qué es una brecha y qué consecuencias tiene.
+
+
+      Evidencia: asistencia y resultados.'
+    guidance_en: 'Explain to staff how to handle data, what a breach is and what follows from one.
+
+
+      Evidence: attendance and results.'
+    section: A.3.17
+- id: A.3.18
+  title_es: Compromiso de confidencialidad firmado
+  title_en: A signed promise of confidentiality
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Haz que firme quien accede a datos personales, con una duración que siga tras su salida.
+
+
+      Evidencia: compromisos firmados y vigencia.'
+    guidance_en: 'Have everyone with access to personal data sign, for a term that outlasts their stay.
+
+
+      Evidence: signed commitments and their term.'
+    section: A.3.18
+- id: A.3.19
+  title_es: Ni papeles ni pantallas a la vista
+  title_en: No papers or screens in sight
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Evita que queden datos personales en mesas, impresoras o pantallas sin bloquear.
+
+
+      Evidencia: norma y resultado de rondas.'
+    guidance_en: 'Keep personal data off desks, printers and unlocked screens.
+
+
+      Evidence: rule and result of walk-rounds.'
+    section: A.3.19
+- id: A.3.20
+  title_es: Soportes con datos, controlados
+  title_en: Media with data, under control
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Limita el uso de memorias y discos externos, cífralos y anota cuándo salen.
+
+
+      Evidencia: registro de soportes y cifrado.'
+    guidance_en: 'Limit the use of memory sticks and external disks, encrypt them and note when they leave.
+
+
+      Evidence: media log and encryption.'
+    section: A.3.20
+- id: A.3.21
+  title_es: Equipos sin datos antes de cambiar de manos
+  title_en: Devices free of data before changing hands
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Borra de forma segura cualquier equipo o espacio de almacenamiento antes de reutilizarlo
+      o retirarlo.
+
+
+      Evidencia: actas de borrado.'
+    guidance_en: 'Securely wipe any device or storage space before reusing or retiring it.
+
+
+      Evidence: wiping records.'
+    section: A.3.21
+- id: A.3.22
+  title_es: Portátiles y móviles que acceden a datos
+  title_en: Laptops and phones that reach the data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Exige cifrado, bloqueo y borrado a distancia en los dispositivos con datos personales.
+
+
+      Evidencia: estado de los dispositivos gestionados.'
+    guidance_en: 'Require encryption, locking and remote wipe on devices with personal data.
+
+
+      Evidence: status of managed devices.'
+    section: A.3.22
+- id: A.3.23
+  title_es: Entrar con algo más que una contraseña
+  title_en: Signing in with more than a password
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Protege con un segundo factor el acceso a los datos personales y ofrece esa opción a
+      tus clientes.
+
+
+      Evidencia: configuración de acceso y excepciones.'
+    guidance_en: 'Protect access to personal data with a second factor and offer that option to your customers.
+
+
+      Evidence: sign-in settings and exceptions.'
+    section: A.3.23
+- id: A.3.24
+  title_es: Copias que se restauran y se borran a tiempo
+  title_en: Backups that restore and expire on time
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Define cómo recuperas datos personales, quién lo autoriza y cuándo caducan las copias.
+
+
+      Evidencia: pruebas de restauración y plazos.'
+    guidance_en: 'Define how you recover personal data, who authorizes it and when backups expire.
+
+
+      Evidence: restore tests and periods.'
+    section: A.3.24
+- id: A.3.25
+  title_es: Saber quién vio o cambió cada dato
+  title_en: Knowing who saw or changed each item
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Registra accesos y cambios sobre datos personales, revisa los registros y limita su
+      contenido y duración.
+
+
+      Evidencia: muestra de registros y revisiones.'
+    guidance_en: 'Log access to and changes in personal data, review the logs and limit what they hold
+      and for how long.
+
+
+      Evidence: log sample and reviews.'
+    section: A.3.25
+- id: A.3.26
+  title_es: Qué datos se cifran y cómo se explica
+  title_en: Which data is encrypted and how you explain it
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Decide cuándo cifras los datos personales y cuenta al cliente qué protección ofreces.
+
+
+      Evidencia: norma de cifrado e información al cliente.'
+    guidance_en: 'Decide when you encrypt personal data and tell the customer what protection you offer.
+
+
+      Evidence: encryption rule and customer information.'
+    section: A.3.26
+- id: A.3.27
+  title_es: La privacidad entra en el desarrollo desde el principio
+  title_en: Privacy enters development from the start
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Añade preguntas de privacidad al diseño, la revisión y la entrega de cada versión.
+
+
+      Evidencia: lista de comprobación aplicada a una versión.'
+    guidance_en: 'Add privacy questions to the design, review and release of each version.
+
+
+      Evidence: checklist applied to one release.'
+    section: A.3.27
+- id: A.3.28
+  title_es: Lo que una aplicación debe proteger
+  title_en: What an application must protect
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Escribe los requisitos de protección de datos personales antes de construir o comprar
+      una aplicación.
+
+
+      Evidencia: requisitos y su comprobación.'
+    guidance_en: 'Write the requirements for protecting personal data before building or buying an application.
+
+
+      Evidence: requirements and how they were checked.'
+    section: A.3.28
+- id: A.3.29
+  title_es: Sistemas pensados para exponer pocos datos
+  title_en: Systems designed to expose little data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Diseña los sistemas para separar, minimizar y proteger los datos personales.
+
+
+      Evidencia: decisiones de arquitectura.'
+    guidance_en: 'Design systems to separate, minimize and protect personal data.
+
+
+      Evidence: architecture decisions.'
+    section: A.3.29
+- id: A.3.30
+  title_es: Vigilar a quien desarrolla para ti
+  title_en: Watching those who develop for you
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Exige a los desarrolladores externos las mismas reglas de privacidad y compruébalo.
+
+
+      Evidencia: contratos y revisiones de entregas.'
+    guidance_en: 'Hold outside developers to the same privacy rules and check it.
+
+
+      Evidence: contracts and reviews of deliveries.'
+    section: A.3.30
+- id: A.3.31
+  title_es: Pruebas sin datos reales
+  title_en: Testing without real data
+  applies_to: []
+  source: https://www.iso.org/standard/27701
+  attributes:
+    guidance_es: 'Usa datos inventados en las pruebas; si necesitas datos reales, protégelos como en producción.
+
+
+      Evidencia: origen de los datos de prueba.'
+    guidance_en: 'Use made-up data in tests; if you need real data, protect it as in production.
+
+
+      Evidence: origin of the test data.'
+    section: A.3.31

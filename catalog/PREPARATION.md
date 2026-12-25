@@ -10,11 +10,11 @@ version and what it lacks; a test keeps its counts equal to the catalog.
 | ENS | 73 Annex II measures, official Spanish | 106 (9) | 42 |
 | NIS2 | 23 requirements from Art. 20, 21(1)-(4) and 23(1)-(4), official Spanish and English; the national measures notified by the 27 Member States as context (none for Spain on 2026-11-24, unsigned). The Implementing Regulation (EU) 2024/2690 has its own pack | 51 (3) | 32 |
 | ISO/IEC 27001:2022 | Reference pack: 123 identifiers (30 of clauses 4 to 10, 93 of Annex A) with Grulla guides; no ISO text | 220 (0) | 44 |
-| GDPR Articles 32 to 34 | 14 requirements, official Spanish and English (Art. 32 except para. 3, 33, 34(1)-(3)). The LOPDGDD has its own pack | 39 (3) | 30 |
+| GDPR | 50 requirements, official Spanish and English: the articles that bind controllers and processors. The LOPDGDD has its own pack | 109 (3) | 35 |
 | DORA | 22 requirements, one per article (Art. 5-14, 16-19, 23-30), official Spanish and English; seven technical standards in their own packs (`docs/specs/dora-technical-standards.md`) | 66 (4) | 37 |
 | SOC 2 | Reference pack: 61 criterion identifiers with Grulla guides; no AICPA text | 133 (0) | 43 |
 
-No pack has assessments enabled for scoring. The 47 common controls, 24 documentary and 23 technical, are
+No pack has assessments enabled for scoring. The 49 common controls, 26 documentary and 23 technical, are
 shared, not multiplied by framework. A preparation reference is not a normative mapping. Each pack's
 scope, applicability, limitations and sources are in its `pack.yaml`, and the coverage of its source in
 `coverage.yaml`.

@@ -10,7 +10,9 @@ JSON: number, heading, title and paragraphs, with lettered points kept as "a) te
 subpoint in its own paragraph. With `--annex`, it prints the first annex instead: its numbered
 headings, and each numbered point ("1.1.1") with its paragraphs; a subsection without numbered
 points becomes one point. With `--annexes`, it prints every annex by section, for acts whose
-annexes are templates: each table row is one paragraph, its cells named by their column. The only
+annexes are templates: each table row is one paragraph, its cells named by their column. With
+`--consolidated`, it reads the articles of a consolidated act, captured with its own CELEX number
+(02024R1689-20260727) and `Accept: application/xhtml+xml`. The only
 normalization of the text is whitespace (no-break spaces and runs of spaces become one space);
 wording, spelling and punctuation are the Journal's. Pack SOURCES.md files record the capture
 hashes.
@@ -79,6 +81,54 @@ def articles(document: bytes) -> list[Article]:
 
     walk(root)
     return found
+
+
+# Marks a consolidated text adds: which act changed what follows, and its editorial arrows.
+_EDITORIAL = {"modref", "arrow", "disclaimer", "reference"}
+_ARROWS = re.compile(r"►[A-Z]\d*\s*|\s*◄")
+
+
+def consolidated_articles(document: bytes) -> list[Article]:
+    """Every article of a consolidated act (CELEX "0…"), whose markup is not the Journal's. The
+    Publications Office publishes it for reference: the acts it merges are the authentic texts."""
+    root = ET.fromstring(document)  # noqa: S314 - official capture, no external entities
+    found = []
+    for element in root.iter():
+        own = [c for c in element if "title-article-norm" in _classes(c)]
+        if not own:
+            continue
+        heading = _text_of(_text(own[0]))
+        title = next((e for e in element.iter() if "stitle-article-norm" in _classes(e)), None)
+        body = [c for c in element if c is not own[0] and "eli-title" not in _classes(c)]
+        article = Article(
+            heading.split(" ", 1)[-1], heading, "" if title is None else _text_of(_text(title))
+        )
+        article.paragraphs = [p for c in body if c is not title for p in _consolidated(c)]
+        found.append(article)
+    return found
+
+
+def _consolidated(element: ET.Element) -> list[str]:
+    """Paragraphs of one block: a numbered paragraph opens with its number, a point with its
+    letter, and each nested point is its own paragraph, as `articles` gives them."""
+    if _EDITORIAL & _classes(element):
+        return []
+    children = list(element)
+    marks = {"no-parag", "grid-list-column-1"}
+    if children and marks & _classes(children[0]):
+        first, *rest = [p for c in children[1:] for p in _consolidated(c)] or [""]
+        return [f"{_text_of(_text(children[0]))} {first}".strip(), *rest]
+    blocks = {"p", "div"}
+    if any(c.tag.removeprefix(_XHTML) in blocks for c in children):
+        out = [_text_of(element.text)]
+        for child in children:
+            out += [*_consolidated(child), _text_of(child.tail)]
+        return [p for p in out if p]
+    return [text] if (text := _text_of(_text(element))) else []
+
+
+def _text_of(value: str | None) -> str:
+    return _SPACE.sub(" ", _ARROWS.sub("", value or "").replace("\xa0", " ")).strip()
 
 
 @dataclass
@@ -171,13 +221,28 @@ def _points(table: ET.Element) -> list[str]:
     return out
 
 
+_COVERED = "covered"  # set by _covered: a column filled by the cell to its left
+
+
+def _covered(cell: ET.Element) -> ET.Element:
+    """The same cell in the next column it spans, down as many rows and no further right. It is
+    marked, so each row it reaches reads it once."""
+    kept = {k: v for k, v in cell.attrib.items() if k != "colspan"}
+    copy = ET.Element(cell.tag, {**kept, _COVERED: "1"})
+    copy.text = cell.text
+    copy.extend(cell)
+    return copy
+
+
 def _data_rows(table: ET.Element) -> list[tuple[bool, str]]:
     """Each row after the header, with whether it is a heading (one cell across the table). The
     first cell opens the paragraph and each other cell follows on its own line, after the name
-    of its column. A cell that spans rows is repeated in each. An empty cell is left out, unless
+    of its column. A cell that spans rows is repeated in each; one that spans columns names all of
+    them in the header and is read once in a row. An empty cell is left out, unless
     the whole column is empty: then its name is what the reader has to fill in."""
     header: list[str] = []
     out: list[tuple[bool, list[str]]] = []
+    covered: set[int] = set()  # columns that some row fills with a cell that spans them
     spans: dict[int, tuple[int, ET.Element]] = {}  # column -> rows left, cell
     for row in _rows(table):
         own = _cells(row)
@@ -191,9 +256,12 @@ def _data_rows(table: ET.Element) -> list[tuple[bool, str]]:
             if cell is None:
                 cell = own.pop(0)
                 left = int(cell.get("rowspan") or 1)
+                wide = int(cell.get("colspan") or 1)
+                own[:0] = [_covered(cell)] * (wide - 1)
             if left > 1:
                 spans[column] = (left - 1, cell)
             cells.append(cell)
+        repeats = {i for i, cell in enumerate(cells) if cell.get(_COVERED)}
         if any("oj-tbl-hdr" in _classes(p) for p in row.iter()):
             names = header or [""] * len(cells)
             texts = [_text(c) for c in cells]
@@ -201,8 +269,12 @@ def _data_rows(table: ET.Element) -> list[tuple[bool, str]]:
                 n if n == t else f"{n} {t}".strip() for n, t in zip(names, texts, strict=True)
             ]
             continue
-        out.append((False, ["\n".join(_flow(cell, expand=_points)) for cell in cells]))
-    filled = {i for heading, row in out if not heading for i, value in enumerate(row) if value}
+        texts = ["\n".join(_flow(cell, expand=_points)) for cell in cells]
+        out.append((False, ["" if i in repeats else t for i, t in enumerate(texts)]))
+        covered |= repeats
+    filled = covered | {
+        i for heading, row in out if not heading for i, value in enumerate(row) if value
+    }
 
     def paragraph(row: list[str]) -> str:
         named = [(i, name, value) for i, (name, value) in enumerate(zip(header, row, strict=True))]
@@ -326,6 +398,7 @@ def main() -> None:
     parser.add_argument("numbers", nargs="*", help="article numbers; all when omitted")
     parser.add_argument("--annex", action="store_true", help="read the first annex instead")
     parser.add_argument("--annexes", action="store_true", help="read every annex by section")
+    parser.add_argument("--consolidated", action="store_true", help="read a consolidated act")
     args = parser.parse_args()
     raw = args.path.read_bytes()
     if args.annexes:
@@ -350,9 +423,10 @@ def main() -> None:
         )
         return
     wanted = set(args.numbers)
+    read = consolidated_articles if args.consolidated else articles
     out = {
         "sha256": hashlib.sha256(raw).hexdigest(),
-        "articles": [asdict(a) for a in articles(raw) if not wanted or a.number in wanted],
+        "articles": [asdict(a) for a in read(raw) if not wanted or a.number in wanted],
     }
     json.dump(out, sys.stdout, ensure_ascii=False, indent=2)
 

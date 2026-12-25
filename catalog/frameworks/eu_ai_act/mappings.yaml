@@ -1,0 +1,469 @@
+mappings:
+- requirement_id: c1.art4
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of c1.art4.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_4
+  reviewed_by: null
+- requirement_id: c1.art4
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c1.art4. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_4
+  reviewed_by: null
+- requirement_id: c1.art4a
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c1.art4a. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_4a
+  reviewed_by: null
+- requirement_id: c1.art4a
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c1.art4a. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_4a
+  reviewed_by: null
+- requirement_id: c1.art4a
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c1.art4a. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_4a
+  reviewed_by: null
+- requirement_id: c2.art5
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c2.art5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_5
+  reviewed_by: null
+- requirement_id: c2.art5
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c2.art5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_5
+  reviewed_by: null
+- requirement_id: c3s1.art6
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s1.art6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_6
+  reviewed_by: null
+- requirement_id: c3s1.art6
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c3s1.art6.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_6
+  reviewed_by: null
+- requirement_id: c3s2.art8
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_8
+  reviewed_by: null
+- requirement_id: c3s2.art8
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s2.art8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_8
+  reviewed_by: null
+- requirement_id: c3s2.art9
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c3s2.art9.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_9
+  reviewed_by: null
+- requirement_id: c3s2.art9
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_9
+  reviewed_by: null
+- requirement_id: c3s2.art10
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_10
+  reviewed_by: null
+- requirement_id: c3s2.art10
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3s2.art10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_10
+  reviewed_by: null
+- requirement_id: c3s2.art10
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of c3s2.art10.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_10
+  reviewed_by: null
+- requirement_id: c3s2.art11
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s2.art11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_11
+  reviewed_by: null
+- requirement_id: c3s2.art11
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_11
+  reviewed_by: null
+- requirement_id: c3s2.art12
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of c3s2.art12. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_12
+  reviewed_by: null
+- requirement_id: c3s2.art12
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art12. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_12
+  reviewed_by: null
+- requirement_id: c3s2.art13
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_13
+  reviewed_by: null
+- requirement_id: c3s2.art13
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s2.art13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_13
+  reviewed_by: null
+- requirement_id: c3s2.art14
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_14
+  reviewed_by: null
+- requirement_id: c3s2.art14
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of c3s2.art14.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_14
+  reviewed_by: null
+- requirement_id: c3s2.art15
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s2.art15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_15
+  reviewed_by: null
+- requirement_id: c3s2.art15
+  control_id: ctl.processing_integrity
+  rationale: 'Candidate: the documentary guide "Processing integrity" covers the subject of c3s2.art15.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_15
+  reviewed_by: null
+- requirement_id: c3s2.art15
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    c3s2.art15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_15
+  reviewed_by: null
+- requirement_id: c3s2.art15
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    c3s2.art15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_15
+  reviewed_by: null
+- requirement_id: c3s3.art16
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_16
+  reviewed_by: null
+- requirement_id: c3s3.art16
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_16
+  reviewed_by: null
+- requirement_id: c3s3.art17
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c3s3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_17
+  reviewed_by: null
+- requirement_id: c3s3.art17
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_17
+  reviewed_by: null
+- requirement_id: c3s3.art17
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of c3s3.art17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_17
+  reviewed_by: null
+- requirement_id: c3s3.art18
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_18
+  reviewed_by: null
+- requirement_id: c3s3.art18
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of c3s3.art18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_18
+  reviewed_by: null
+- requirement_id: c3s3.art19
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of c3s3.art19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_19
+  reviewed_by: null
+- requirement_id: c3s3.art19
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_19
+  reviewed_by: null
+- requirement_id: c3s3.art20
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of c3s3.art20.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_20
+  reviewed_by: null
+- requirement_id: c3s3.art20
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_20
+  reviewed_by: null
+- requirement_id: c3s3.art20
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_20
+  reviewed_by: null
+- requirement_id: c3s3.art21
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_21
+  reviewed_by: null
+- requirement_id: c3s3.art21
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of c3s3.art21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_21
+  reviewed_by: null
+- requirement_id: c3s3.art22
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art22. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_22
+  reviewed_by: null
+- requirement_id: c3s3.art23
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_23
+  reviewed_by: null
+- requirement_id: c3s3.art23
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c3s3.art23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_23
+  reviewed_by: null
+- requirement_id: c3s3.art24
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_24
+  reviewed_by: null
+- requirement_id: c3s3.art25
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_25
+  reviewed_by: null
+- requirement_id: c3s3.art25
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of c3s3.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_25
+  reviewed_by: null
+- requirement_id: c3s3.art25
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s3.art25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_25
+  reviewed_by: null
+- requirement_id: c3s3.art26
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_26
+  reviewed_by: null
+- requirement_id: c3s3.art26
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of c3s3.art26. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_26
+  reviewed_by: null
+- requirement_id: c3s3.art26
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of c3s3.art26.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_26
+  reviewed_by: null
+- requirement_id: c3s3.art27
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s3.art27. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_27
+  reviewed_by: null
+- requirement_id: c3s3.art27
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c3s3.art27.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_27
+  reviewed_by: null
+- requirement_id: c3s3.art27
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c3s3.art27. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_27
+  reviewed_by: null
+- requirement_id: c3s5.art43
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s5.art43. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_43
+  reviewed_by: null
+- requirement_id: c3s5.art43
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    c3s5.art43. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_43
+  reviewed_by: null
+- requirement_id: c3s5.art47
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s5.art47. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_47
+  reviewed_by: null
+- requirement_id: c3s5.art48
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s5.art48. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_48
+  reviewed_by: null
+- requirement_id: c3s5.art49
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c3s5.art49. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_49
+  reviewed_by: null
+- requirement_id: c3s5.art49
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c3s5.art49. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_49
+  reviewed_by: null
+- requirement_id: c4.art50
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c4.art50. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_50
+  reviewed_by: null
+- requirement_id: c4.art50
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c4.art50. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_50
+  reviewed_by: null
+- requirement_id: c5s1.art52
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c5s1.art52. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_52
+  reviewed_by: null
+- requirement_id: c5s2.art53
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c5s2.art53. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_53
+  reviewed_by: null
+- requirement_id: c5s2.art53
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c5s2.art53. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_53
+  reviewed_by: null
+- requirement_id: c5s2.art54
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c5s2.art54. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_54
+  reviewed_by: null
+- requirement_id: c5s2.art54
+  control_id: ctl.product_conformity
+  rationale: 'Candidate: the documentary guide "Product conformity, documentation and support" covers
+    the subject of c5s2.art54. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_54
+  reviewed_by: null
+- requirement_id: c5s3.art55
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c5s3.art55. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_55
+  reviewed_by: null
+- requirement_id: c5s3.art55
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    c5s3.art55. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_55
+  reviewed_by: null
+- requirement_id: c5s3.art55
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of c5s3.art55.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_55
+  reviewed_by: null
+- requirement_id: c5s3.art55
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of c5s3.art55.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_55
+  reviewed_by: null
+- requirement_id: c9s1.art72
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c9s1.art72. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_72
+  reviewed_by: null
+- requirement_id: c9s1.art72
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of c9s1.art72. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_72
+  reviewed_by: null
+- requirement_id: c9s2.art73
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of c9s2.art73.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_73
+  reviewed_by: null
+- requirement_id: c9s2.art73
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c9s2.art73. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_73
+  reviewed_by: null
+- requirement_id: c9s4.art86
+  control_id: ctl.ai_governance
+  rationale: 'Candidate: the documentary guide "Responsible AI: inventory, impact and oversight" covers
+    the subject of c9s4.art86. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_86
+  reviewed_by: null
+- requirement_id: c9s4.art86
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of c9s4.art86. A qualified reviewer must check it against the source text and the scope.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02024R1689-20260727#art_86
+  reviewed_by: null

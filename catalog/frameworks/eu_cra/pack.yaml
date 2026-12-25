@@ -1,0 +1,90 @@
+id: eu_cra
+name: Cyber Resilience Act
+version: 2024-2847.draft1
+jurisdiction: EU
+source: https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+license_notes: Official Journal text (ES and EN) reproduced from the EU Publications Office; reuse of
+  EU documents is authorised under Commission Decision 2011/833/EU, © European Union. The essential requirements
+  of Annex I and the articles that bind manufacturers, importers, distributors and open-source software
+  stewards are imported; coverage.yaml accounts for the rest.
+status: draft
+attributes:
+  content_state: partial
+  assessment_enabled: false
+  summary_es: '36 requisitos oficiales del Reglamento de Ciberresiliencia para productos con elementos
+    digitales, también programas informáticos: propiedades de seguridad, gestión de vulnerabilidades,
+    notificación, documentación y conformidad, en español e inglés. Mapeos candidatos pendientes de revisión
+    cualificada.'
+  summary_en: '36 official requirements of the Cyber Resilience Act for products with digital elements,
+    software included: security properties, vulnerability handling, reporting, documentation and conformity,
+    in Spanish and English. Candidate mappings await qualified review.'
+  scope_es: 'Enumera los productos con elementos digitales que comercializas en la Unión, sus versiones
+    y tu papel en cada uno: fabricante, representante, importador, distribuidor o administrador de programas
+    de código abierto.'
+  scope_en: 'List the products with digital elements you make available in the Union, their versions and
+    your role in each: manufacturer, authorised representative, importer, distributor or open-source software
+    steward.'
+  applicability_es: 'El artículo 2 fija el ámbito y sus exclusiones, y el artículo 3 define producto y
+    tratamiento de datos a distancia: un servicio en la nube que no forma parte de un producto puede quedar
+    fuera, y conviene consultarlo. Según el artículo 71, el Reglamento se aplica desde el 11 de diciembre
+    de 2027 y el artículo 14, sobre notificación, desde el 11 de septiembre de 2026.'
+  applicability_en: 'Article 2 sets the scope and its exclusions, and Article 3 defines product and remote
+    data processing: a cloud service that is not part of a product may fall outside, and it is worth taking
+    advice. Under Article 71 the Regulation applies from 11 December 2027 and Article 14, on reporting,
+    from 11 September 2026.'
+  limitations_es: No clasifica tus productos en las listas de los anexos III y IV ni sustituye la evaluación
+    de la conformidad. Grulla no calcula todavía los plazos de notificación del artículo 14 ni envía avisos
+    a la plataforma única. Faltan los actos de ejecución, las normas armonizadas y la revisión cualificada.
+  limitations_en: It does not classify your products under the lists of Annexes III and IV and does not
+    replace the conformity assessment. Grulla does not yet compute the reporting time limits of Article
+    14 or send notifications to the single platform. Implementing acts, harmonised standards and qualified
+    review are missing.
+  preparation_controls:
+  - ctl.risk_analysis
+  - ctl.change_vulnerability_review
+  - ctl.security_architecture
+  - ctl.security_testing
+  - ctl.secure_configuration
+  - ctl.access_review
+  - ctl.authentication_review
+  - ctl.activity_logging_review
+  - ctl.cryptography_review
+  - ctl.information_handling
+  - ctl.processing_integrity
+  - ctl.privacy_management
+  - ctl.capacity_resilience
+  - ctl.continuity_restore
+  - ctl.threat_monitoring
+  - ctl.media_handling
+  - ctl.asset_inventory
+  - ctl.supplier_cloud_review
+  - ctl.incident_response
+  - ctl.product_conformity
+  source_refs:
+  - https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32024R2847
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R2847
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: anx1p1
+    title: Parte I Requisitos de ciberseguridad relativos a las propiedades de los productos con elementos
+      digitales
+    title_en: Part I Cybersecurity requirements relating to the properties of products with digital elements
+  - prefix: anx1p2
+    title: Parte II Requisitos de gestión de las vulnerabilidades
+    title_en: Part II Vulnerability handling requirements
+  - prefix: c2
+    title: Obligaciones de los operadores económicos y disposiciones relativas a los programas informáticos
+      libres y de código abierto
+    title_en: Obligations of economic operators and provisions in relation to free and open-source software
+  - prefix: c3
+    title: Conformidad del producto con elementos digitales
+    title_en: Conformity of the product with digital elements
+  - prefix: anx2
+    title: Información e instrucciones para el usuario
+    title_en: Information and instructions to the user
+  - prefix: anx5
+    title: Declaración UE de conformidad
+    title_en: EU declaration of conformity
+  - prefix: anx7
+    title: Contenido de la documentación técnica
+    title_en: Content of the technical documentation

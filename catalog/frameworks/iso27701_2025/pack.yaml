@@ -1,0 +1,133 @@
+id: iso27701_2025
+name: ISO/IEC 27701:2025
+version: 2025.draft1
+jurisdiction: international; voluntary
+source: https://www.iso.org/standard/27701
+license_notes: ISO/IEC standards are copyrighted. The pack stores identifiers only, with titles and guides
+  written by Grulla. No clause, control text or control title is reproduced.
+status: draft
+attributes:
+  content_state: reference
+  assessment_enabled: false
+  summary_es: 'Las 108 referencias de la norma de gestión de la privacidad: 30 apartados del 4 al 10 y
+    los 78 controles del anexo A, cada una con una guía escrita por Grulla y las evidencias que conviene
+    reunir. No contiene el texto de la norma. Mapeos candidatos pendientes de revisión cualificada.'
+  summary_en: 'The 108 references of the privacy management standard: 30 clauses from 4 to 10 and the
+    78 controls of Annex A, each with a guide written by Grulla and the evidence worth gathering. It does
+    not contain the text of the standard. Candidate mappings await qualified review.'
+  scope_es: 'Enumera los servicios en los que tratas datos personales y tu papel en cada uno: responsable,
+    encargado o ambos.'
+  scope_en: 'List the services in which you process personal data and your role in each: controller, processor
+    or both.'
+  applicability_es: 'La edición de 2025 se puede certificar por sí sola, sin una ISO/IEC 27001 previa.
+    Los controles A.1 son para responsables, los A.2 para encargados y los A.3 para ambos: marca como
+    no aplicables los que no te correspondan y justifícalo en la declaración de aplicabilidad.'
+  applicability_en: 'The 2025 edition can be certified on its own, without a prior ISO/IEC 27001. Controls
+    A.1 are for controllers, A.2 for processors and A.3 for both: mark as not applicable those that do
+    not concern you and justify it in the statement of applicability.'
+  limitations_es: No equivale a cumplir el RGPD, que tiene su propio marco. Faltan la revisión cualificada
+    de guías y mapeos y el texto de la norma, que debes consultar en una copia con licencia. El certificado
+    solo lo emite una entidad independiente.
+  limitations_en: It does not amount to complying with the GDPR, which has its own framework. Qualified
+    review of guides and mappings is missing, as is the text of the standard, which you must read in a
+    licensed copy. Only an independent body issues the certificate.
+  preparation_controls:
+  - ctl.security_governance
+  - ctl.risk_analysis
+  - ctl.privacy_management
+  - ctl.asset_inventory
+  - ctl.change_vulnerability_review
+  - ctl.people_awareness
+  - ctl.incident_response
+  - ctl.information_handling
+  - ctl.supplier_cloud_review
+  - ctl.internal_audit_review
+  - ctl.ai_governance
+  - ctl.access_review
+  - ctl.m365_external_sharing
+  - ctl.workspace_sharing
+  - ctl.processing_integrity
+  - ctl.media_handling
+  - ctl.cryptography_review
+  - ctl.email_protection
+  - ctl.directory_governance
+  - ctl.hybrid_identity
+  - ctl.privileged_accounts
+  - ctl.continuity_restore
+  - ctl.secure_configuration
+  - ctl.device_management
+  - ctl.authentication_review
+  - ctl.user_authentication
+  - ctl.admin_mfa
+  - ctl.workspace_mfa
+  - ctl.legacy_authentication
+  - ctl.password_and_recovery
+  - ctl.activity_logging_review
+  - ctl.m365_audit_logging
+  - ctl.mailbox_audit_bypass
+  - ctl.secure_procurement
+  - ctl.security_architecture
+  source_refs:
+  - https://www.iso.org/standard/27701
+  verified_on: '2026-12-25'
+  groups_es:
+  - prefix: '4'
+    title: 4 · Contexto y alcance
+    title_en: 4 · Context and scope
+  - prefix: '5'
+    title: 5 · Dirección
+    title_en: 5 · Leadership
+  - prefix: '6'
+    title: 6 · Planificación
+    title_en: 6 · Planning
+  - prefix: '6.1'
+    title: 6.1 · Riesgos
+    title_en: 6.1 · Risks
+  - prefix: '7'
+    title: 7 · Medios y personas
+    title_en: 7 · Means and people
+  - prefix: '7.5'
+    title: 7.5 · Documentos
+    title_en: 7.5 · Documents
+  - prefix: '8'
+    title: 8 · Funcionamiento
+    title_en: 8 · Operation
+  - prefix: '9'
+    title: 9 · Seguimiento
+    title_en: 9 · Follow-up
+  - prefix: '9.2'
+    title: 9.2 · Auditoría interna
+    title_en: 9.2 · Internal audit
+  - prefix: '9.3'
+    title: 9.3 · Revisión de la dirección
+    title_en: 9.3 · Management review
+  - prefix: '10'
+    title: 10 · Mejora
+    title_en: 10 · Improvement
+  - prefix: A.1.2
+    title: 'A.1.2 · Responsable: base y registro'
+    title_en: 'A.1.2 · Controller: grounds and record'
+  - prefix: A.1.3
+    title: 'A.1.3 · Responsable: derechos de las personas'
+    title_en: 'A.1.3 · Controller: people''s rights'
+  - prefix: A.1.4
+    title: 'A.1.4 · Responsable: menos datos y por menos tiempo'
+    title_en: 'A.1.4 · Controller: less data for less time'
+  - prefix: A.1.5
+    title: 'A.1.5 · Responsable: cesiones y transferencias'
+    title_en: 'A.1.5 · Controller: disclosures and transfers'
+  - prefix: A.2.2
+    title: 'A.2.2 · Encargado: instrucciones y registro'
+    title_en: 'A.2.2 · Processor: instructions and record'
+  - prefix: A.2.3
+    title: 'A.2.3 · Encargado: derechos de las personas'
+    title_en: 'A.2.3 · Processor: people''s rights'
+  - prefix: A.2.4
+    title: 'A.2.4 · Encargado: ciclo de los datos'
+    title_en: 'A.2.4 · Processor: life of the data'
+  - prefix: A.2.5
+    title: 'A.2.5 · Encargado: cesiones y subcontratistas'
+    title_en: 'A.2.5 · Processor: disclosures and subcontractors'
+  - prefix: A.3
+    title: A.3 · Seguridad de los datos personales
+    title_en: A.3 · Security of personal data

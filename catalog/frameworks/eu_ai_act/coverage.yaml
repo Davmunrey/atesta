@@ -1,0 +1,258 @@
+source: Regulation (EU) 2024/1689, consolidated text of 27.7.2026 (CELEX 02024R1689-20260727)
+entries:
+- units:
+  - art1
+  - art2
+  - art3
+  status: excluded
+  reason_es: 'Objeto, ámbito y definiciones: delimitan a qué sistemas y a quién se aplica.'
+  reason_en: 'Subject matter, scope and definitions: they define which systems and who is covered.'
+- units:
+  - art4
+  - art4a
+  - art5
+  - art6
+  status: covered
+  requirements:
+  - c1.art4
+  - c1.art4a
+  - c2.art5
+  - c3s1.art6
+- units:
+  - art7
+  status: excluded
+  reason_es: Facultad de la Comisión para modificar el anexo III.
+  reason_en: Power of the Commission to amend Annex III.
+- units:
+  - art8
+  - art9
+  - art10
+  - art11
+  - art12
+  - art13
+  - art14
+  - art15
+  - art16
+  - art17
+  - art18
+  - art19
+  - art20
+  - art21
+  - art22
+  - art23
+  - art24
+  - art25
+  - art26
+  - art27
+  status: covered
+  requirements:
+  - c3s2.art8
+  - c3s2.art9
+  - c3s2.art10
+  - c3s2.art11
+  - c3s2.art12
+  - c3s2.art13
+  - c3s2.art14
+  - c3s2.art15
+  - c3s3.art16
+  - c3s3.art17
+  - c3s3.art18
+  - c3s3.art19
+  - c3s3.art20
+  - c3s3.art21
+  - c3s3.art22
+  - c3s3.art23
+  - c3s3.art24
+  - c3s3.art25
+  - c3s3.art26
+  - c3s3.art27
+- units:
+  - art28
+  - art29
+  - art30
+  - art31
+  - art32
+  - art33
+  - art34
+  - art35
+  - art36
+  - art37
+  - art38
+  - art39
+  status: excluded
+  reason_es: Autoridades notificantes y organismos notificados.
+  reason_en: Notifying authorities and notified bodies.
+- units:
+  - art40
+  - art41
+  - art42
+  status: excluded
+  reason_es: Normas armonizadas, especificaciones comunes y presunción de conformidad.
+  reason_en: Harmonised standards, common specifications and presumption of conformity.
+- units:
+  - art43
+  status: covered
+  requirements:
+  - c3s5.art43
+- units:
+  - art44
+  - art45
+  - art46
+  status: excluded
+  reason_es: Certificados e información de los organismos notificados y excepciones que concede la autoridad.
+  reason_en: Certificates and information from notified bodies, and derogations granted by the authority.
+- units:
+  - art47
+  - art48
+  - art49
+  - art50
+  status: covered
+  requirements:
+  - c3s5.art47
+  - c3s5.art48
+  - c3s5.art49
+  - c4.art50
+- units:
+  - art51
+  status: excluded
+  reason_es: 'Criterios para clasificar un modelo como de riesgo sistémico: el artículo 52 recoge lo que
+    hace el proveedor.'
+  reason_en: 'Criteria to classify a model as one with systemic risk: Article 52 holds what the provider
+    does.'
+- units:
+  - art52
+  - art53
+  - art54
+  - art55
+  status: covered
+  requirements:
+  - c5s1.art52
+  - c5s2.art53
+  - c5s2.art54
+  - c5s3.art55
+- units:
+  - art56
+  status: excluded
+  reason_es: Códigos de buenas prácticas que impulsa la Oficina de IA.
+  reason_en: Codes of practice encouraged by the AI Office.
+- units:
+  - art57
+  - art58
+  - art59
+  - art60
+  - art60a
+  - art61
+  - art62
+  - art63
+  status: excluded
+  reason_es: 'Espacios controlados de pruebas, ensayos en condiciones reales y apoyo a las pymes: solo
+    afectan a quien participa en ellos.'
+  reason_en: 'Regulatory sandboxes, real-world testing and support for small companies: they concern only
+    those who take part.'
+- units:
+  - art64
+  - art65
+  - art66
+  - art67
+  - art68
+  - art69
+  - art70
+  - art71
+  status: excluded
+  reason_es: Gobernanza, autoridades y base de datos de la UE. El registro que hace el proveedor está
+    en el artículo 49.
+  reason_en: Governance, authorities and the EU database. The registration made by the provider is in
+    Article 49.
+- units:
+  - art72
+  - art73
+  status: covered
+  requirements:
+  - c9s1.art72
+  - c9s2.art73
+- units:
+  - art74
+  - art75
+  - art75a
+  - art75b
+  - art75c
+  - art75d
+  - art76
+  - art77
+  - art78
+  - art79
+  - art80
+  - art81
+  - art82
+  - art83
+  - art84
+  - art85
+  status: excluded
+  reason_es: Vigilancia del mercado y facultades de las autoridades, y derecho a reclamar.
+  reason_en: Market surveillance and powers of the authorities, and the right to complain.
+- units:
+  - art86
+  status: covered
+  requirements:
+  - c9s4.art86
+- units:
+  - art87
+  - art88
+  - art89
+  - art90
+  - art91
+  - art92
+  - art93
+  - art94
+  status: excluded
+  reason_es: Protección de quien denuncia, por remisión a la Directiva (UE) 2019/1937, y supervisión de
+    los modelos de uso general por la Comisión.
+  reason_en: Protection of reporting persons, by reference to Directive (EU) 2019/1937, and supervision
+    of general-purpose models by the Commission.
+- units:
+  - art95
+  - art96
+  status: excluded
+  reason_es: Códigos de conducta voluntarios y directrices de la Comisión.
+  reason_en: Voluntary codes of conduct and guidelines from the Commission.
+- units:
+  - art97
+  - art98
+  - art99
+  - art100
+  - art101
+  - art102
+  - art103
+  - art104
+  - art105
+  - art106
+  - art107
+  - art108
+  - art109
+  - art110
+  - art111
+  - art112
+  - art113
+  status: excluded
+  reason_es: Actos delegados, sanciones, modificaciones de otros actos, régimen transitorio y entrada
+    en aplicación.
+  reason_en: Delegated acts, penalties, amendments to other acts, transitional provisions and application.
+- units:
+  - annex1
+  - annex2
+  - annex3
+  - annex4
+  - annex5
+  - annex6
+  - annex7
+  - annex8
+  - annex9
+  - annex10
+  - annex11
+  - annex12
+  - annex13
+  - annex14
+  status: excluded
+  reason_es: 'Listas, modelos y contenidos a los que remiten los artículos: se consultan en la fuente
+    oficial.'
+  reason_en: 'Lists, templates and contents the articles refer to: read them in the official source.'

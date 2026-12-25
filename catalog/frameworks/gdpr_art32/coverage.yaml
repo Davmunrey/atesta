@@ -1,4 +1,4 @@
-source: Regulation (EU) 2016/679, OJ L 119, 4.5.2016, p. 1 (CELEX 32016R0679)
+source: Regulation (EU) 2016/679, OJ L 119, 4.5.2016, p. 1 (CELEX 32016R0679); consolidated text 02016R0679-20160504
 entries:
 - units:
   - art1
@@ -18,12 +18,15 @@ entries:
   - art9
   - art10
   - art11
-  status: excluded
-  reason_es: 'Principios y licitud del tratamiento: fuera del alcance de esta guía de seguridad del tratamiento.
-    El principio de integridad y confidencialidad del artículo 5, apartado 1, letra f), se desarrolla
-    en el artículo 32.'
-  reason_en: 'Principles and lawfulness of processing: outside this security-of-processing guide. The
-    integrity and confidentiality principle in Article 5(1)(f) is developed in Article 32.'
+  status: covered
+  requirements:
+  - c2.art5
+  - c2.art6
+  - c2.art7
+  - c2.art8
+  - c2.art9
+  - c2.art10
+  - c2.art11
 - units:
   - art12
   - art13
@@ -36,10 +39,25 @@ entries:
   - art20
   - art21
   - art22
+  status: covered
+  requirements:
+  - c3.art12
+  - c3.art13
+  - c3.art14
+  - c3.art15
+  - c3.art16
+  - c3.art17
+  - c3.art18
+  - c3.art19
+  - c3.art20
+  - c3.art21
+  - c3.art22
+- units:
   - art23
   status: excluded
-  reason_es: 'Derechos del interesado: fuera del alcance de esta guía de seguridad del tratamiento.'
-  reason_en: 'Rights of the data subject: outside this security-of-processing guide.'
+  reason_es: 'Limitaciones que puede establecer el Derecho de la Unión o de los Estados miembros: se dirige
+    al legislador.'
+  reason_en: 'Restrictions that Union or Member State law may set: addressed to the legislator.'
 - units:
   - art24
   - art25
@@ -49,12 +67,16 @@ entries:
   - art29
   - art30
   - art31
-  status: excluded
-  reason_es: 'Obligaciones generales del responsable y del encargado (responsabilidad, protección de datos
-    desde el diseño, encargados, registro de actividades, cooperación): fuera de esta guía; candidatas
-    a una versión posterior.'
-  reason_en: 'General obligations of controllers and processors (responsibility, data protection by design,
-    processors, records of processing, cooperation): outside this guide; candidates for a later version.'
+  status: covered
+  requirements:
+  - c4s1.art24
+  - c4s1.art25
+  - c4s1.art26
+  - c4s1.art27
+  - c4s1.art28
+  - c4s1.art29
+  - c4s1.art30
+  - c4s1.art31
 - units:
   - art32.1-2
   - art32.4
@@ -97,17 +119,19 @@ entries:
 - units:
   - art35
   - art36
-  status: excluded
-  reason_es: 'Evaluación de impacto y consulta previa: fuera de esta guía; candidatas a una versión posterior.'
-  reason_en: 'Data protection impact assessment and prior consultation: outside this guide; candidates
-    for a later version.'
+  status: covered
+  requirements:
+  - c4s3.art35
+  - c4s3.art36
 - units:
   - art37
   - art38
   - art39
-  status: excluded
-  reason_es: 'Delegado de protección de datos: fuera de esta guía de seguridad del tratamiento.'
-  reason_en: 'Data protection officer: outside this security-of-processing guide.'
+  status: covered
+  requirements:
+  - c4s4.art37
+  - c4s4.art38
+  - c4s4.art39
 - units:
   - art40
   - art41
@@ -120,13 +144,30 @@ entries:
   - art44
   - art45
   - art46
+  status: covered
+  requirements:
+  - c5.art44
+  - c5.art45
+  - c5.art46
+- units:
   - art47
+  status: excluded
+  reason_es: 'Normas corporativas vinculantes: las aprueba la autoridad de control para grupos que las
+    solicitan. El artículo 46 las cita como garantía.'
+  reason_en: 'Binding corporate rules: the supervisory authority approves them for groups that apply.
+    Article 46 names them as a safeguard.'
+- units:
   - art48
   - art49
+  status: covered
+  requirements:
+  - c5.art48
+  - c5.art49
+- units:
   - art50
   status: excluded
-  reason_es: 'Transferencias internacionales: fuera de esta guía de seguridad del tratamiento.'
-  reason_en: 'International transfers: outside this security-of-processing guide.'
+  reason_es: Cooperación internacional entre autoridades.
+  reason_en: International cooperation between authorities.
 - units:
   - art51
   - art52

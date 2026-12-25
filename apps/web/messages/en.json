@@ -74,9 +74,9 @@
         "iso27001_2022": "Clauses 4 to 10 and Annex A, with our own guides and your statement of applicability.",
         "nis2": "Governance, risk management and the deadlines to report an incident.",
         "dora": "ICT risk, incidents and providers, with the register of information.",
-        "gdpr_art32": "Security and breaches, alongside your record of processing."
+        "gdpr_art32": "Principles, rights, security and breaches, alongside your record of processing."
       },
-      "note": "All of them are drafts, awaiting qualified review. The catalog also has the LOPDGDD and SOC 2."
+      "note": "All of them are drafts, awaiting qualified review. The catalog also has SOC 2, the LOPDGDD, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0 and ISO 27017, 27018, 27701 and 42001."
     },
     "close": {
       "title": "Bring your next audit and we will rehearse it with you",
@@ -4018,7 +4018,7 @@
       },
       "gdpr": {
         "title": "GDPR: processing, requests and breaches <hl>in one register</hl>",
-        "sub": "The security of processing in Articles 32 to 34, next to the registers kept by whoever looks after personal data.",
+        "sub": "The articles that bind controllers and processors, next to the registers kept by whoever looks after personal data.",
         "p1": {
           "title": "Record of processing",
           "body": "Each activity with its basis, periods and processors. Print or download it if the authority asks."

@@ -1,0 +1,215 @@
+source: Regulation (EU) 2024/2847, OJ L, 2024/2847, 20.11.2024 (CELEX 32024R2847)
+entries:
+- units:
+  - art1
+  - art2
+  - art3
+  - art4
+  status: excluded
+  reason_es: 'Objeto, ámbito, definiciones y libre circulación: delimitan a qué productos se aplica.'
+  reason_en: 'Subject matter, scope, definitions and free movement: they define which products are covered.'
+- units:
+  - art5
+  status: excluded
+  reason_es: Contratación y uso por los Estados miembros.
+  reason_en: Procurement and use by Member States.
+- units:
+  - art6
+  status: excluded
+  reason_es: 'Condición general de comercialización: se desarrolla en el anexo I, que sí está importado.'
+  reason_en: 'General condition for making products available: developed in Annex I, which is imported.'
+- units:
+  - art7
+  - art8
+  - annex3
+  - annex4
+  status: excluded
+  reason_es: 'Listas de productos importantes y críticos: clasifican el producto y no son medidas.'
+  reason_en: 'Lists of important and critical products: they classify the product and are not measures.'
+- units:
+  - art9
+  - art10
+  - art11
+  - art12
+  status: excluded
+  reason_es: Consultas, capacidades y relación con otras normas de la Unión.
+  reason_en: Consultation, skills and relationship with other Union acts.
+- units:
+  - art13
+  - art14
+  status: covered
+  requirements:
+  - c2.art13
+  - c2.art14
+- units:
+  - art15
+  status: excluded
+  reason_es: Notificación voluntaria.
+  reason_en: Voluntary reporting.
+- units:
+  - art16
+  - art17
+  status: excluded
+  reason_es: Plataforma única de notificación y tareas de ENISA y los CSIRT.
+  reason_en: Single reporting platform and tasks of ENISA and the CSIRTs.
+- units:
+  - art18
+  - art19
+  - art20
+  status: covered
+  requirements:
+  - c2.art18
+  - c2.art19
+  - c2.art20
+- units:
+  - art21
+  - art22
+  status: excluded
+  reason_es: 'Casos en los que otra empresa se considera fabricante: asignan el papel y remiten al artículo
+    13.'
+  reason_en: 'Cases in which another company counts as the manufacturer: they assign the role and refer
+    to Article 13.'
+- units:
+  - art23
+  - art24
+  status: covered
+  requirements:
+  - c2.art23
+  - c2.art24
+- units:
+  - art25
+  - art26
+  status: excluded
+  reason_es: Programas de certificación voluntarios y orientaciones de la Comisión.
+  reason_en: Voluntary attestation programmes and guidance from the Commission.
+- units:
+  - art27
+  status: excluded
+  reason_es: Presunción de conformidad por normas armonizadas, especificaciones comunes o certificación.
+  reason_en: Presumption of conformity through harmonised standards, common specifications or certification.
+- units:
+  - art28
+  status: covered
+  requirements:
+  - c3.art28
+- units:
+  - art29
+  status: excluded
+  reason_es: Remisión a los principios generales del marcado CE del Reglamento (CE) n.º 765/2008.
+  reason_en: Reference to the general principles of the CE marking in Regulation (EC) No 765/2008.
+- units:
+  - art30
+  - art31
+  - art32
+  status: covered
+  requirements:
+  - c3.art30
+  - c3.art31
+  - c3.art32
+- units:
+  - art33
+  - art34
+  status: excluded
+  reason_es: Apoyo a las pymes y acuerdos de reconocimiento mutuo.
+  reason_en: Support for small companies and mutual recognition agreements.
+- units:
+  - art35
+  - art36
+  - art37
+  - art38
+  - art39
+  - art40
+  - art41
+  - art42
+  - art43
+  - art44
+  - art45
+  - art46
+  - art47
+  - art48
+  - art49
+  - art50
+  - art51
+  status: excluded
+  reason_es: Autoridades notificantes y organismos notificados.
+  reason_en: Notifying authorities and notified bodies.
+- units:
+  - art52
+  - art53
+  - art54
+  - art55
+  - art56
+  - art57
+  - art58
+  - art59
+  - art60
+  status: excluded
+  reason_es: 'Vigilancia del mercado: actuaciones de las autoridades.'
+  reason_en: 'Market surveillance: actions of the authorities.'
+- units:
+  - art61
+  - art62
+  - art63
+  - art64
+  - art65
+  - art66
+  - art67
+  - art68
+  - art69
+  - art70
+  - art71
+  status: excluded
+  reason_es: Actos delegados, confidencialidad, sanciones, modificaciones, régimen transitorio y entrada
+    en aplicación.
+  reason_en: Delegated acts, confidentiality, penalties, amendments, transitional provisions and application.
+- units:
+  - annex1
+  status: covered
+  requirements:
+  - anx1p1.1
+  - anx1p1.2a
+  - anx1p1.2b
+  - anx1p1.2c
+  - anx1p1.2d
+  - anx1p1.2e
+  - anx1p1.2f
+  - anx1p1.2g
+  - anx1p1.2h
+  - anx1p1.2i
+  - anx1p1.2j
+  - anx1p1.2k
+  - anx1p1.2l
+  - anx1p1.2m
+  - anx1p2.1
+  - anx1p2.2
+  - anx1p2.3
+  - anx1p2.4
+  - anx1p2.5
+  - anx1p2.6
+  - anx1p2.7
+  - anx1p2.8
+- units:
+  - annex2
+  status: covered
+  requirements:
+  - anx2.1
+- units:
+  - annex5
+  status: covered
+  requirements:
+  - anx5.1
+- units:
+  - annex6
+  status: excluded
+  reason_es: 'Modelo de declaración simplificada: remite a la declaración completa del anexo V.'
+  reason_en: 'Template of the simplified declaration: it refers to the full declaration in Annex V.'
+- units:
+  - annex7
+  status: covered
+  requirements:
+  - anx7.1
+- units:
+  - annex8
+  status: excluded
+  reason_es: 'Procedimientos de evaluación de la conformidad por módulos: el artículo 32 dice cuál corresponde.'
+  reason_en: 'Conformity assessment procedures by module: Article 32 says which one applies.'

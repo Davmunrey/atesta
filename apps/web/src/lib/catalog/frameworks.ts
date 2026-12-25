@@ -39,8 +39,8 @@ const requirementsOf = (catalog: string, pack: string) => read<{ requirements: R
 const mapped = (catalog: string, pack: string, control: string) =>
   new Set(read<{ mappings: Mapping[] }>(catalog, `frameworks/${pack}/mappings.yaml`).mappings.filter((m) => m.control_id === control).map((m) => m.requirement_id));
 
-/** "c2.art9" reads "art. 9"; a code that is already a reference stays as it is. */
-export const labelOf = (id: string) => id.replace(/^(?:c\d+\.)?art/, "art. ");
+/** "c2.art9" and "c4s1.art24" read "art. 9" and "art. 24"; a code that is already a reference stays as it is. */
+export const labelOf = (id: string) => id.replace(/^(?:c\d+(?:s\d+)?\.)?art/, "art. ");
 
 function item(r: Requirement, home: string): Item {
   // A link that only repeats the framework's own page says nothing about this requirement.

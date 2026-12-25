@@ -22,7 +22,31 @@ CRITERIA_PER_GROUP = {
     **{"P1": 1, "P2": 1, "P3": 2, "P4": 3, "P5": 2, "P6": 7, "P7": 1, "P8": 1},
 }
 CRITERIA = [f"{g}.{n}" for g, last in CRITERIA_PER_GROUP.items() for n in range(1, last + 1)]
-REFERENCE = [("iso27001_2022", CLAUSES + ANNEX_A, 123), ("soc2", CRITERIA, 61)]
+PRIVACY_PER_GROUP = {
+    **{"A.1.2": 9, "A.1.3": 11, "A.1.4": 10, "A.1.5": 5},
+    **{"A.2.2": 7, "A.2.3": 2, "A.2.4": 4, "A.2.5": 9},
+}
+# Annex A.1 and A.2 number their controls from 2; A.3 has one level less.
+PRIVACY = [f"{g}.{n}" for g, last in PRIVACY_PER_GROUP.items() for n in range(2, last + 1)] + [
+    f"A.3.{n}" for n in range(3, 32)
+]
+AI_PER_GROUP = {"A.2": 4, "A.3": 3, "A.4": 6, "A.5": 5, "A.6.1": 3, "A.6.2": 8}
+AI_PER_GROUP |= {"A.7": 6, "A.8": 5, "A.9": 4, "A.10": 4}
+AI = [f"{g}.{n}" for g, last in AI_PER_GROUP.items() for n in range(2, last + 1)]
+AI_CLAUSES = [*CLAUSES, "6.1.4", "8.4"]
+CLOUD_PRIVACY_PER_GROUP = {"A.2": 1, "A.3": 2, "A.5": 1, "A.6": 2, "A.8": 1, "A.10": 3, "A.11": 13}
+CLOUD_PRIVACY = [
+    f"{g}.{n}"
+    for g, last in {**CLOUD_PRIVACY_PER_GROUP, "A.12": 2}.items()
+    for n in range(1, last + 1)
+]
+REFERENCE = [
+    ("iso27001_2022", CLAUSES + ANNEX_A, 123),
+    ("soc2", CRITERIA, 61),
+    ("iso27701_2025", CLAUSES + PRIVACY, 108),
+    ("iso42001_2023", AI_CLAUSES + AI, 70),
+    ("iso27018_2025", CLOUD_PRIVACY, 25),
+]
 
 
 @pytest.mark.parametrize(("key", "ids", "count"), REFERENCE)
@@ -31,7 +55,8 @@ def test_a_reference_pack_lists_every_identifier_with_its_own_guide(
 ) -> None:
     found = pack(key)
     assert len(ids) == count
-    assert [r.id for r in found.requirements] == ids
+    assert len(found.requirements) == count
+    assert {r.id for r in found.requirements} == set(ids)
     assert found.metadata.attributes.content_state == "reference"
     assert found.metadata.attributes.assessment_enabled is False
     for r in found.requirements:
@@ -40,12 +65,31 @@ def test_a_reference_pack_lists_every_identifier_with_its_own_guide(
         assert "\n\nEvidencia: " in (r.attributes.guidance_es or "")
         assert "\n\nEvidence: " in (r.attributes.guidance_en or "")
     guides = catalog().used_controls(found)
-    assert any(c.manual for c in guides) and any(not c.manual for c in guides)
+    assert any(c.manual for c in guides)
+    # Nothing the scanner observes speaks about how an organization manages its AI.
+    assert any(not c.manual for c in guides) is (key != "iso42001_2023")
     assert all(c.description_es and c.description_en and c.remediation_refs for c in guides)
 
 
+def test_the_cloud_pack_says_which_controls_it_leaves_to_another() -> None:
+    """ISO/IEC 27017:2026 numbers 5.1 to 5.39, 6.1 to 6.8, 7.1 to 7.14 and 8.1 to 8.36."""
+    found = pack("iso27017_2026")
+    ids = {r.id for r in found.requirements}
+    controls = {
+        f"{t}.{n}" for t, last in ((5, 39), (6, 8), (7, 14), (8, 36)) for n in range(1, last + 1)
+    }
+    assert len(ids) == 37 and ids <= controls
+    assert {"5.38", "5.39", "8.35", "8.36"} <= ids  # the ones this edition adds
+    assert found.metadata.attributes.content_state == "reference"
+    assert found.coverage is not None
+    left = {u for e in found.coverage.entries if e.status == "excluded" for u in e.units}
+    assert controls - ids <= left and not ids & left
+
+
 @pytest.mark.parametrize(
-    "key", ["iso27001_2022", "soc2", "nis2_ir_2024_2690", "dora_rts_2024_1774"]
+    "key",
+    ["iso27001_2022", "soc2", "nis2_ir_2024_2690", "dora_rts_2024_1774"]
+    + ["iso27701_2025", "iso42001_2023", "iso27017_2026", "iso27018_2025"],
 )
 def test_every_reference_keeps_an_unreviewed_documentary_control(key: str) -> None:
     found = pack(key)

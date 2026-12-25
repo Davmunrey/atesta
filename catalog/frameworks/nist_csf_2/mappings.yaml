@@ -1,0 +1,1214 @@
+mappings:
+- requirement_id: GV.OC-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OC-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-01
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.OC-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-02
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OC-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-03
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OC-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-03
+  control_id: ctl.privacy_management
+  rationale: 'Candidate: the documentary guide "Privacy: notice, rights and disclosures" covers the subject
+    of GV.OC-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-04
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OC-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-04
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    GV.OC-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-05
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.OC-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-05
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    GV.OC-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OC-05
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of GV.OC-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-01
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of GV.OV-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OV-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-02
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of GV.OV-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-02
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.OV-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-03
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of GV.OV-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.OV-03
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.OV-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.PO-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.PO-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.PO-02
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.PO-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.PO-02
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of GV.PO-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-01
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RM-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-02
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-02
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RM-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-03
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-04
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-05
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RM-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-05
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-05
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.RM-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-06
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-06.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RM-07
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.RM-07.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RR-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RR-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RR-02
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RR-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RR-02
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of GV.RR-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RR-03
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.RR-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.RR-04
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of GV.RR-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-01
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-01
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of GV.SC-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-02
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-03
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-03
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.SC-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-04
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-05
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-05
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of GV.SC-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-06
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-06
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of GV.SC-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-07
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-07
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of GV.SC-07.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-08
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-08. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-08
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of GV.SC-08.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-09
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-09. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-09
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of GV.SC-09. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: GV.SC-10
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of GV.SC-10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-01
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-01
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of ID.AM-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-02
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-02
+  control_id: ctl.app_governance
+  rationale: 'Candidate: the technical control "App and integration governance" observes part of the subject
+    of ID.AM-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-03
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of ID.AM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-03
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-04
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-04
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of ID.AM-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-05
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-05
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of ID.AM-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-05
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.AM-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-07
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of ID.AM-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-07
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-07.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-08
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of ID.AM-08.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-08
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of ID.AM-08. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.AM-08
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of ID.AM-08. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-01
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of ID.IM-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-02
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    ID.IM-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-02
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of ID.IM-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-03
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of ID.IM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-04
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of ID.IM-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.IM-04
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    ID.IM-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-01
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of ID.RA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-01
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-02
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of ID.RA-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-03
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-03
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of ID.RA-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-04
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-05
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-06
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-06.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-07
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of ID.RA-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-07
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of ID.RA-07.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-08
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of ID.RA-08. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-09
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of ID.RA-09. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-10
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of ID.RA-10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: ID.RA-10
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of ID.RA-10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-01
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of PR.AA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-01
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of PR.AA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-01
+  control_id: ctl.directory_governance
+  rationale: 'Candidate: the technical control "Directory governance in Microsoft Entra" observes part
+    of the subject of PR.AA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-01
+  control_id: ctl.hybrid_identity
+  rationale: 'Candidate: the technical control "Hybrid identity with Active Directory" observes part of
+    the subject of PR.AA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-01
+  control_id: ctl.app_governance
+  rationale: 'Candidate: the technical control "App and integration governance" observes part of the subject
+    of PR.AA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-02
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of PR.AA-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of PR.AA-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.user_authentication
+  rationale: 'Candidate: the technical control "User authentication: MFA and secure methods" observes
+    part of the subject of PR.AA-03. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.admin_mfa
+  rationale: 'Candidate: the technical control "Administrator MFA in Microsoft Entra" observes part of
+    the subject of PR.AA-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.workspace_mfa
+  rationale: 'Candidate: the technical control "Two-step verification in Google Workspace" observes part
+    of the subject of PR.AA-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.legacy_authentication
+  rationale: 'Candidate: the technical control "Legacy authentication blocking in Microsoft Entra" observes
+    part of the subject of PR.AA-03. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.password_and_recovery
+  rationale: 'Candidate: the technical control "Passwords, lockout and account recovery" observes part
+    of the subject of PR.AA-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-03
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate: the technical control "Conditional Access coverage in Microsoft Entra" observes
+    part of the subject of PR.AA-03. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-04
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of PR.AA-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-04
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of PR.AA-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-04
+  control_id: ctl.sign_in_controls
+  rationale: 'Candidate: the technical control "Sign-in risk and session duration" observes part of the
+    subject of PR.AA-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of PR.AA-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate: the technical control "Privileged accounts in Microsoft 365 and Google Workspace"
+    observes part of the subject of PR.AA-05. A qualified reviewer must check it against the source text
+    and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate: the technical control "External sharing and guests in Microsoft 365" observes
+    part of the subject of PR.AA-05. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate: the technical control "External sharing review in Google Drive" observes part
+    of the subject of PR.AA-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.app_governance
+  rationale: 'Candidate: the technical control "App and integration governance" observes part of the subject
+    of PR.AA-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-05
+  control_id: ctl.exchange_access_hardening
+  rationale: 'Candidate: the technical control "Exchange Online access" observes part of the subject of
+    PR.AA-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AA-06
+  control_id: ctl.physical_security
+  rationale: 'Candidate: the documentary guide "Facilities and environmental protection" covers the subject
+    of PR.AA-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AT-01
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of PR.AT-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.AT-02
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of PR.AT-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-01
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of PR.DS-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-01
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of PR.DS-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-02
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of PR.DS-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-02
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of PR.DS-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-02
+  control_id: ctl.email_protection
+  rationale: 'Candidate: the technical control "Email protection" observes part of the subject of PR.DS-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-10
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of PR.DS-10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-10
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of PR.DS-10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.DS-11
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    PR.DS-11. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-01
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of PR.IR-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-01
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of PR.IR-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-01
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate: the technical control "Conditional Access coverage in Microsoft Entra" observes
+    part of the subject of PR.IR-01. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-02
+  control_id: ctl.physical_security
+  rationale: 'Candidate: the documentary guide "Facilities and environmental protection" covers the subject
+    of PR.IR-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-03
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    PR.IR-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-03
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    PR.IR-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.IR-04
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    PR.IR-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-01
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of PR.PS-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-01
+  control_id: ctl.exchange_access_hardening
+  rationale: 'Candidate: the technical control "Exchange Online access" observes part of the subject of
+    PR.PS-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-01
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of PR.PS-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-02
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of PR.PS-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-03
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of PR.PS-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-03
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of PR.PS-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-03
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of PR.PS-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-04
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of PR.PS-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-04
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of PR.PS-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-04
+  control_id: ctl.mailbox_audit_bypass
+  rationale: 'Candidate: the technical control "Mailbox auditing bypass exclusions" observes part of the
+    subject of PR.PS-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-05
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of PR.PS-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-05
+  control_id: ctl.app_governance
+  rationale: 'Candidate: the technical control "App and integration governance" observes part of the subject
+    of PR.PS-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-05
+  control_id: ctl.device_management
+  rationale: 'Candidate: the technical control "Device management" observes part of the subject of PR.PS-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-06
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of PR.PS-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: PR.PS-06
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    PR.PS-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-02
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.AE-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-02
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of DE.AE-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-03
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.AE-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-03
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of DE.AE-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-04
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of DE.AE-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-04
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.AE-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-06
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.AE-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-06
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of DE.AE-06.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-06
+  control_id: ctl.workspace_security_alerts
+  rationale: 'Candidate: the technical control "Security alerts in Google Workspace" observes part of
+    the subject of DE.AE-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-07
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.AE-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.AE-08
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of DE.AE-08.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-01
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.CM-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-01
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of DE.CM-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-02
+  control_id: ctl.physical_security
+  rationale: 'Candidate: the documentary guide "Facilities and environmental protection" covers the subject
+    of DE.CM-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-03
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of DE.CM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-03
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.CM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-03
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of DE.CM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-03
+  control_id: ctl.sign_in_controls
+  rationale: 'Candidate: the technical control "Sign-in risk and session duration" observes part of the
+    subject of DE.CM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-03
+  control_id: ctl.workspace_security_alerts
+  rationale: 'Candidate: the technical control "Security alerts in Google Workspace" observes part of
+    the subject of DE.CM-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-06
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of DE.CM-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-06
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.CM-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-09
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of DE.CM-09. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-09
+  control_id: ctl.m365_mail_threat_policies
+  rationale: 'Candidate: the technical control "Mail threat policies in Microsoft 365" observes part of
+    the subject of DE.CM-09. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-09
+  control_id: ctl.teams_external_access
+  rationale: 'Candidate: the technical control "External access and meetings in Microsoft Teams" observes
+    part of the subject of DE.CM-09. A qualified reviewer must check it against the source text and the
+    scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: DE.CM-09
+  control_id: ctl.email_protection
+  rationale: 'Candidate: the technical control "Email protection" observes part of the subject of DE.CM-09.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-03
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.AN-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-06
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.AN-06.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-06
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of RS.AN-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-07
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.AN-07.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-07
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of RS.AN-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-07
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of RS.AN-07. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.AN-08
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.AN-08.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.CO-02
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.CO-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.CO-03
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.CO-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-01
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MA-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-01
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of RS.MA-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-02
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MA-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-03
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MA-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-04
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MA-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-05
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MA-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MA-05
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RS.MA-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MI-01
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MI-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MI-02
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RS.MI-02.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RS.MI-02
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of RS.MI-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.CO-03
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.CO-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.CO-03
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RC.CO-03.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.CO-04
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RC.CO-04.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.CO-04
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.CO-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-01
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-01. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-01
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RC.RP-01.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-02
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-02. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-03
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-03. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-04
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-04
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of RC.RP-04. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-05
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-05. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-05
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RC.RP-05.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-06
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    RC.RP-06. A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null
+- requirement_id: RC.RP-06
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of RC.RP-06.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  reviewed_by: null

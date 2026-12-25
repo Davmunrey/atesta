@@ -1,0 +1,90 @@
+source: ISO/IEC 27018:2025, Annex A by identifier; the text is not stored
+entries:
+- units:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  status: excluded
+  reason_es: 'Objeto, referencias y definiciones: no son exigencias.'
+  reason_en: 'Scope, references and definitions: they are not demands.'
+- units:
+  - '5'
+  - '6'
+  - '7'
+  - '8'
+  status: excluded
+  reason_es: 'Orientación sobre los controles de ISO/IEC 27002: se trabajan en el marco ISO/IEC 27001.'
+  reason_en: 'Guidance on the ISO/IEC 27002 controls: they are worked on in the ISO/IEC 27001 framework.'
+- units:
+  - A.2
+  status: covered
+  requirements:
+  - A.2.1
+- units:
+  - A.3
+  status: covered
+  requirements:
+  - A.3.1
+  - A.3.2
+- units:
+  - A.5
+  status: covered
+  requirements:
+  - A.5.1
+- units:
+  - A.6
+  status: covered
+  requirements:
+  - A.6.1
+  - A.6.2
+- units:
+  - A.8
+  status: covered
+  requirements:
+  - A.8.1
+- units:
+  - A.10
+  status: covered
+  requirements:
+  - A.10.1
+  - A.10.2
+  - A.10.3
+- units:
+  - A.11
+  status: covered
+  requirements:
+  - A.11.1
+  - A.11.2
+  - A.11.3
+  - A.11.4
+  - A.11.5
+  - A.11.6
+  - A.11.7
+  - A.11.8
+  - A.11.9
+  - A.11.10
+  - A.11.11
+  - A.11.12
+  - A.11.13
+- units:
+  - A.12
+  status: covered
+  requirements:
+  - A.12.1
+  - A.12.2
+- units:
+  - A.1
+  - A.4
+  - A.7
+  - A.9
+  status: excluded
+  reason_es: Introducción y principios para los que el índice de la norma no nombra ningún control propio.
+  reason_en: Introduction and principles for which the standard's contents name no control of their own.
+- units:
+  - Annex B
+  status: excluded
+  reason_es: 'Orientación para aplicar los controles y anexos informativos: tienen derechos de autor y
+    no son exigencias por sí mismos.'
+  reason_en: 'Guidance to apply the controls and informative annexes: they are copyrighted and are not
+    demands of their own.'

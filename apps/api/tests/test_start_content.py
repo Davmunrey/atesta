@@ -7,6 +7,7 @@ from typing import Any
 import pytest
 import yaml
 from atesta_api.modules.compliance.start_content import parse_start, start_content
+from atesta_core.start import Rule, propose
 
 RAW = Path(__file__).resolve().parents[3] / "catalog" / "start.yaml"
 
@@ -21,6 +22,24 @@ def test_the_copy_points_and_never_rules_on_the_law() -> None:
     words = " ".join(f"{r.reason_es} {r.reason_en}".lower() for r in start_content().rules)
     for claim in ("se te aplica", "te obliga", "estás obligad", "cumpl", "applies to you", "must "):
         assert claim not in words
+
+
+@pytest.mark.parametrize(
+    ("question", "option", "frameworks"),
+    [
+        ("sector", "digital_products", ["eu_cra"]),
+        ("sector", "ai", ["eu_ai_act"]),
+        ("asked_for", "iso27701", ["iso27701_2025"]),
+        ("asked_for", "iso_cloud", ["iso27017_2026", "iso27018_2025"]),
+        ("asked_for", "iso42001", ["iso42001_2023"]),
+        ("asked_for", "nist_csf", ["nist_csf_2"]),
+    ],
+)
+def test_an_answer_proposes_the_european_frameworks(
+    question: str, option: str, frameworks: list[str]
+) -> None:
+    rules = [Rule(r.question, r.option, r.framework) for r in start_content().rules]
+    assert [p.framework for p in propose(rules, {question: [option]})] == frameworks
 
 
 def _change(raw: dict[str, Any], what: str) -> None:

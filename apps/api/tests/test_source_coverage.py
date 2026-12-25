@@ -38,6 +38,13 @@ def _articles(units: set[str]) -> set[str]:
         ("nis2", {f"art{n}" for n in range(1, 47)} | {"annex1", "annex2", "annex3"}),
         ("gdpr_art32", {f"art{n}" for n in range(1, 100)}),
         ("dora", {f"art{n}" for n in range(1, 65)}),
+        ("eu_cra", {f"art{n}" for n in range(1, 72)} | {f"annex{n}" for n in range(1, 9)}),
+        (
+            "eu_ai_act",
+            {f"art{n}" for n in range(1, 114)}
+            | {"art4a", "art60a", "art75a", "art75b", "art75c", "art75d"}
+            | {f"annex{n}" for n in range(1, 15)},
+        ),
         ("nis2_ir_2024_2690", {f"art{n}" for n in range(1, 17)} | {"annex"}),
         ("dora_rts_2024_1774", {f"art{n}" for n in range(1, 43)}),
         ("dora_rts_2024_1773", {f"art{n}" for n in range(1, 12)}),
@@ -115,10 +122,18 @@ def test_group_headings_have_the_official_english_heading_when_one_exists() -> N
     assert groups["art23"].title_en == "Reporting obligations"
 
 
-def test_gdpr_keeps_the_official_text_of_articles_32_to_34() -> None:
+def test_gdpr_keeps_the_official_text() -> None:
     gdpr = pack("gdpr_art32")
     requirements = {r.id: r for r in gdpr.requirements}
-    assert len(requirements) == 14
+    assert len(requirements) == 50
+    assert {r.split(".art")[1] for r in requirements if ".art" in r} == {
+        str(n) for n in (*range(5, 23), *range(24, 32), *range(35, 40), 44, 45, 46, 48, 49)
+    }
+    # The consolidated text, with its Spanish corrigenda (SOURCES.md).
+    records = requirements["c4s1.art30"].attributes
+    assert (records.official_text_en or "").startswith(
+        "1. Each controller and, where applicable, the controller's representative, shall maintain"
+    )
     assert "art32.3" not in requirements  # a means to demonstrate compliance, not a duty
     assert (
         requirements["art32.1a"].title_es == "La seudonimización y el cifrado de datos personales"
@@ -141,6 +156,52 @@ def test_gdpr_keeps_the_official_text_of_articles_32_to_34() -> None:
     for requirement in gdpr.requirements:
         controls = {m.control_id for m in gdpr.mappings if m.requirement_id == requirement.id}
         assert controls & manual, requirement.id
+
+
+def test_the_cyber_resilience_act_keeps_the_official_text() -> None:
+    """Quotes from the captured Journal texts (eu_cra SOURCES.md), Spanish and English."""
+    requirements = {r.id: r for r in pack("eu_cra").requirements}
+    assert len(requirements) == 36
+    assert {f"anx1p1.2{letter}" for letter in "abcdefghijklm"} <= requirements.keys()
+    assert {f"anx1p2.{n}" for n in range(1, 9)} <= requirements.keys()
+    known = requirements["anx1p1.2a"].attributes
+    assert "sin vulnerabilidades aprovechables conocidas" in known.official_text_es
+    assert "without known exploitable vulnerabilities" in (known.official_text_en or "")
+    assert "within 24 hours of the manufacturer becoming aware of it" in (
+        requirements["c2.art14"].attributes.official_text_en or ""
+    )
+
+
+def test_the_ai_act_is_the_consolidated_text_without_editorial_marks() -> None:
+    """Amended by Regulation (EU) 2026/1744 (eu_ai_act SOURCES.md)."""
+    act = pack("eu_ai_act")
+    requirements = {r.id: r for r in act.requirements}
+    assert len(requirements) == 36
+    assert {"c1.art4", "c1.art4a", "c2.art5", "c4.art50", "c9s2.art73"} <= requirements.keys()
+    for r in act.requirements:
+        for body in (r.attributes.official_text_es, r.attributes.official_text_en):
+            assert body and not set("►◄▼") & set(body), r.id
+
+
+def test_the_nist_framework_keeps_every_subcategory_in_both_languages() -> None:
+    csf = pack("nist_csf_2")
+    functions = [r.id.split(".")[0] for r in csf.requirements]
+    assert {f: functions.count(f) for f in functions} == {
+        **{"GV": 31, "ID": 21, "PR": 22, "DE": 11, "RS": 13, "RC": 8},
+    }
+    assert all(
+        r.attributes.official_text_es and r.attributes.official_text_en for r in csf.requirements
+    )
+
+
+@pytest.mark.parametrize("key", ["eu_cra", "eu_ai_act", "nist_csf_2"])
+def test_a_new_official_pack_waits_for_review(key: str) -> None:
+    found = pack(key)
+    assert found.metadata.attributes.assessment_enabled is False
+    assert all(m.reviewed_by is None for m in found.mappings)
+    manual = {c.id for c in catalog().controls.values() if c.manual}
+    for r in found.requirements:
+        assert {m.control_id for m in found.mappings if m.requirement_id == r.id} & manual, r.id
 
 
 def test_dora_imports_whole_articles_verbatim_in_both_languages() -> None:

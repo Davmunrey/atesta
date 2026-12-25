@@ -1,0 +1,1318 @@
+requirements:
+- id: GV.OC-01
+  title_es: Se comprende la misión de la organización y se informa sobre la gestión de riesgos de seguridad
+    cibernética
+  title_en: The organizational mission is understood and informs cybersecurity risk management
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se comprende la misión de la organización y se informa sobre la gestión de riesgos
+      de seguridad cibernética.
+    official_text_en: The organizational mission is understood and informs cybersecurity risk management
+    section: GV.OC-01
+    source_sha256: fddf0e24c12b1bbac001753ada91c966c00d00a270e0146298d35c3c609f5727
+- id: GV.OC-02
+  title_es: Las partes interesadas internas y externas son comprendidas, y sus necesidades y expectativas
+    con respecto a la gestión de riesgos de seguridad cibernética son comprendidas y consideradas
+  title_en: Internal and external stakeholders are understood, and their needs and expectations regarding
+    cybersecurity risk management are understood and considered
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las partes interesadas internas y externas son comprendidas, y sus necesidades y
+      expectativas con respecto a la gestión de riesgos de seguridad cibernética son comprendidas y consideradas.
+    official_text_en: Internal and external stakeholders are understood, and their needs and expectations
+      regarding cybersecurity risk management are understood and considered
+    section: GV.OC-02
+    source_sha256: 82aee2db5f52e02f3e1ade9bcbba9d40eed89c6c1bbfb7d96133b7b140489c3c
+- id: GV.OC-03
+  title_es: Se comprenden y gestionan los requisitos legales, normativos y contractuales relativos a la
+    seguridad cibernética, incluidas las obligaciones en materia de privacidad y libertades civiles
+  title_en: Legal, regulatory, and contractual requirements regarding cybersecurity - including privacy
+    and civil liberties obligations - are understood and managed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se comprenden y gestionan los requisitos legales, normativos y contractuales relativos
+      a la seguridad cibernética, incluidas las obligaciones en materia de privacidad y libertades civiles.
+    official_text_en: Legal, regulatory, and contractual requirements regarding cybersecurity - including
+      privacy and civil liberties obligations - are understood and managed
+    section: GV.OC-03
+    source_sha256: 16105cdb32dc11a8ed8848018cc25418df3446b360a8b9ee0133a42238c6f996
+- id: GV.OC-04
+  title_es: Se comprenden y comunican los objetivos, las capacidades y los servicios críticos de los que
+    dependen las partes interesadas externas o que esperan de la organización
+  title_en: Critical objectives, capabilities, and services that external stakeholders depend on or expect
+    from the organization are understood and communicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se comprenden y comunican los objetivos, las capacidades y los servicios críticos
+      de los que dependen las partes interesadas externas o que esperan de la organización
+    official_text_en: Critical objectives, capabilities, and services that external stakeholders depend
+      on or expect from the organization are understood and communicated
+    section: GV.OC-04
+    source_sha256: 9b0af05b205b74258851b54fd8eb1fec369503b5ce38b071226a75969b93a020
+- id: GV.OC-05
+  title_es: Se comprenden y comunican los resultados, capacidades y servicios de los que depende la organización
+  title_en: Outcomes, capabilities, and services that the organization depends on are understood and communicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se comprenden y comunican los resultados, capacidades y servicios de los que depende
+      la organización
+    official_text_en: Outcomes, capabilities, and services that the organization depends on are understood
+      and communicated
+    section: GV.OC-05
+    source_sha256: 6020e82ea0c301ff4d246d0289e58670406c2637d0411504b5a4b0bb84c472d1
+- id: GV.OV-01
+  title_es: Los resultados de la estrategia de gestión de riesgos de seguridad cibernética se revisan
+    para informar y ajustar la estrategia y la dirección
+  title_en: Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy
+    and direction
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los resultados de la estrategia de gestión de riesgos de seguridad cibernética se
+      revisan para informar y ajustar la estrategia y la dirección
+    official_text_en: Cybersecurity risk management strategy outcomes are reviewed to inform and adjust
+      strategy and direction
+    section: GV.OV-01
+    source_sha256: fdc7f6f194c9a4ee327110c80c24b0853f5dd7e511a61598020a9e5f943b0390
+- id: GV.OV-02
+  title_es: La estrategia de gestión de riesgos de seguridad cibernética se revisa y ajusta para garantizar
+    la cobertura de los requisitos y riesgos de la organización
+  title_en: The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of
+    organizational requirements and risks
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La estrategia de gestión de riesgos de seguridad cibernética se revisa y ajusta
+      para garantizar la cobertura de los requisitos y riesgos de la organización
+    official_text_en: The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage
+      of organizational requirements and risks
+    section: GV.OV-02
+    source_sha256: bb5eb22b133fc318edd47b93e2e7f6086ecf6df3fa1957b0e7e6458c961363f8
+- id: GV.OV-03
+  title_es: El rendimiento de la gestión de riesgos de seguridad cibernética de la organización se evalúa
+    y revisa para realizar los ajustes necesarios
+  title_en: Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments
+    needed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: El rendimiento de la gestión de riesgos de seguridad cibernética de la organización
+      se evalúa y revisa para realizar los ajustes necesarios
+    official_text_en: Organizational cybersecurity risk management performance is evaluated and reviewed
+      for adjustments needed
+    section: GV.OV-03
+    source_sha256: f0f98a49aebefb6bcda85738fc431914b76667802ffac9676438da2edd7c1cbf
+- id: GV.PO-01
+  title_es: La política de gestión de riesgos de seguridad cibernética se establece en base al contexto
+    organizativo, la estrategia de seguridad cibernética y las prioridades, y es comunicada y aplicada
+  title_en: Policy for managing cybersecurity risks is established based on organizational context, cybersecurity
+    strategy, and priorities and is communicated and enforced
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La política de gestión de riesgos de seguridad cibernética se establece en base
+      al contexto organizativo, la estrategia de seguridad cibernética y las prioridades, y es comunicada
+      y aplicada
+    official_text_en: Policy for managing cybersecurity risks is established based on organizational context,
+      cybersecurity strategy, and priorities and is communicated and enforced
+    section: GV.PO-01
+    source_sha256: b093497802f2eb69fdf389ba2e6d4a7fcfe48d51f2736424894baa2afd00199d
+- id: GV.PO-02
+  title_es: La política de gestión de riesgos de seguridad cibernética se revisa, actualiza, comunica
+    y aplica para reflejar los cambios en los requisitos, las amenazas, la tecnología y la misión de la
+    organización
+  title_en: Policy for managing cybersecurity risks is reviewed, updated, communicated, and enforced to
+    reflect changes in requirements, threats, technology, and organizational mission
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La política de gestión de riesgos de seguridad cibernética se revisa, actualiza,
+      comunica y aplica para reflejar los cambios en los requisitos, las amenazas, la tecnología y la
+      misión de la organización
+    official_text_en: Policy for managing cybersecurity risks is reviewed, updated, communicated, and
+      enforced to reflect changes in requirements, threats, technology, and organizational mission
+    section: GV.PO-02
+    source_sha256: 272f44599de0776292c22c84972a234d36069b2c3cc954b3c7f8a38fc3cc6de9
+- id: GV.RM-01
+  title_es: Los objetivos de la gestión de riesgos son establecidos y acordados por las partes interesadas
+    de la organización
+  title_en: Risk management objectives are established and agreed to by organizational stakeholders
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los objetivos de la gestión de riesgos son establecidos y acordados por las partes
+      interesadas de la organización
+    official_text_en: Risk management objectives are established and agreed to by organizational stakeholders
+    section: GV.RM-01
+    source_sha256: 12d042dda780a7cfdb05585a22b45c31534867ed3b1e6716a240f6c1f1097b93
+- id: GV.RM-02
+  title_es: Se establecen, se comunican y se mantienen las declaraciones sobre el apetito de riesgo y
+    la tolerancia al riesgo
+  title_en: Risk appetite and risk tolerance statements are established, communicated, and maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen, se comunican y se mantienen las declaraciones sobre el apetito de
+      riesgo y la tolerancia al riesgo
+    official_text_en: Risk appetite and risk tolerance statements are established, communicated, and maintained
+    section: GV.RM-02
+    source_sha256: a9a566ea54c907f12520632521c2299a8518c06b12a8dac8289997a961a53475
+- id: GV.RM-03
+  title_es: Las actividades y los resultados de la gestión de riesgos de seguridad cibernética se incluyen
+    en los procesos de gestión de riesgos de la empresa
+  title_en: Cybersecurity risk management activities and outcomes are included in enterprise risk management
+    processes
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las actividades y los resultados de la gestión de riesgos de seguridad cibernética
+      se incluyen en los procesos de gestión de riesgos de la empresa
+    official_text_en: Cybersecurity risk management activities and outcomes are included in enterprise
+      risk management processes
+    section: GV.RM-03
+    source_sha256: 3aa5f6059dc1103861cf90e178411ce0d6783c41cd7b5e46e2598e04f4ce0b0b
+- id: GV.RM-04
+  title_es: Se establece y comunica una dirección estratégica que describa las opciones adecuadas de respuesta
+    al riesgo
+  title_en: Strategic direction that describes appropriate risk response options is established and communicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establece y comunica una dirección estratégica que describa las opciones adecuadas
+      de respuesta al riesgo.
+    official_text_en: Strategic direction that describes appropriate risk response options is established
+      and communicated
+    section: GV.RM-04
+    source_sha256: ea1fd38d6e125a9cc20c8db668dc3bb3a57bf5d963919ed0fa9af05e6e3dedf5
+- id: GV.RM-05
+  title_es: Se establecen líneas de comunicación en toda la organización para los riesgos de seguridad
+    cibernética, lo que incluye a los riesgos de proveedores y otros terceros
+  title_en: Lines of communication across the organization are established for cybersecurity risks, including
+    risks from suppliers and other third parties
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen líneas de comunicación en toda la organización para los riesgos de
+      seguridad cibernética, lo que incluye a los riesgos de proveedores y otros terceros.
+    official_text_en: Lines of communication across the organization are established for cybersecurity
+      risks, including risks from suppliers and other third parties
+    section: GV.RM-05
+    source_sha256: 7a9117b46d4edd8a7313b7c6935fef4278d36f3853ca03216c50b82293d62269
+- id: GV.RM-06
+  title_es: Se establece y comunica un método estandarizado para calcular, documentar, categorizar y priorizar
+    los riesgos de seguridad cibernética
+  title_en: A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity
+    risks is established and communicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establece y comunica un método estandarizado para calcular, documentar, categorizar
+      y priorizar los riesgos de seguridad cibernética.
+    official_text_en: A standardized method for calculating, documenting, categorizing, and prioritizing
+      cybersecurity risks is established and communicated
+    section: GV.RM-06
+    source_sha256: 8ccf6815f926a635ba9a55a8e2014800b8a72c9888a6dc85f24c2901c309fccc
+- id: GV.RM-07
+  title_es: Se caracterizan las oportunidades estratégicas (es decir, los riesgos positivos) y se incluyen
+    en las discusiones sobre riesgos de seguridad cibernética de la organización
+  title_en: Strategic opportunities (i.e., positive risks) are characterized and are included in organizational
+    cybersecurity risk discussions
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se caracterizan las oportunidades estratégicas (es decir, los riesgos positivos)
+      y se incluyen en las discusiones sobre riesgos de seguridad cibernética de la organización.
+    official_text_en: Strategic opportunities (i.e., positive risks) are characterized and are included
+      in organizational cybersecurity risk discussions
+    section: GV.RM-07
+    source_sha256: a5af3704c5aeb407c3ded52a0a4146f167b78e7491f1e13ec04c17d1781665ee
+- id: GV.RR-01
+  title_es: El liderazgo organizativo es responsable de los riesgos de seguridad cibernética y fomenta
+    una cultura consciente de los riesgos, ética y de mejora continua
+  title_en: Organizational leadership is responsible and accountable for cybersecurity risk and fosters
+    a culture that is risk-aware, ethical, and continually improving
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: El liderazgo organizativo es responsable de los riesgos de seguridad cibernética
+      y fomenta una cultura consciente de los riesgos, ética y de mejora continua.
+    official_text_en: Organizational leadership is responsible and accountable for cybersecurity risk
+      and fosters a culture that is risk-aware, ethical, and continually improving
+    section: GV.RR-01
+    source_sha256: ec57377946b8623a07143f44a6a8dbe863b05e8c8de79e488c0d6c60fe79ea64
+- id: GV.RR-02
+  title_es: Se establecen, comunican, comprenden y aplican las funciones, responsabilidades y autoridades
+    relacionadas con la gestión de riesgos de seguridad cibernética
+  title_en: Roles, responsibilities, and authorities related to cybersecurity risk management are established,
+    communicated, understood, and enforced
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen, comunican, comprenden y aplican las funciones, responsabilidades
+      y autoridades relacionadas con la gestión de riesgos de seguridad cibernética.
+    official_text_en: Roles, responsibilities, and authorities related to cybersecurity risk management
+      are established, communicated, understood, and enforced
+    section: GV.RR-02
+    source_sha256: 5508067dfadc08bea447156d96c4729853abafe0d9b25a74c9fc32d19164c6a4
+- id: GV.RR-03
+  title_es: Se asignan recursos adecuados de acuerdo con la estrategia de riesgos de seguridad cibernética,
+    las funciones, las responsabilidades y las políticas
+  title_en: Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles,
+    responsibilities, and policies
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se asignan recursos adecuados de acuerdo con la estrategia de riesgos de seguridad
+      cibernética, las funciones, las responsabilidades y las políticas.
+    official_text_en: Adequate resources are allocated commensurate with the cybersecurity risk strategy,
+      roles, responsibilities, and policies
+    section: GV.RR-03
+    source_sha256: dfdad99f0d0dd1133fa21c1ded3dfe75ea5230b4bab02109c13f8cabc85e71a8
+- id: GV.RR-04
+  title_es: La seguridad cibernética se incluye en las prácticas de recursos humanos
+  title_en: Cybersecurity is included in human resources practices
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La seguridad cibernética se incluye en las prácticas de recursos humanos
+    official_text_en: Cybersecurity is included in human resources practices
+    section: GV.RR-04
+    source_sha256: 72dbc145384fd344e1c83a69612a4bab9ed1f60ebba80fc775611c51c980ce27
+- id: GV.SC-01
+  title_es: Las partes interesadas de la organización establecen y acuerdan un programa, estrategia, objetivos,
+    políticas y procesos de gestión de riesgos de seguridad cibernética en la cadena de suministro
+  title_en: A cybersecurity supply chain risk management program, strategy, objectives, policies, and
+    processes are established and agreed to by organizational stakeholders
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las partes interesadas de la organización establecen y acuerdan un programa, estrategia,
+      objetivos, políticas y procesos de gestión de riesgos de seguridad cibernética en la cadena de suministro
+    official_text_en: A cybersecurity supply chain risk management program, strategy, objectives, policies,
+      and processes are established and agreed to by organizational stakeholders
+    section: GV.SC-01
+    source_sha256: 81d3724e4878fd352a7e8e3541cf737893821f313f01a30e13e8edd6a3ac6656
+- id: GV.SC-02
+  title_es: Se establecen, comunican y coordinan interna y externamente las funciones y responsabilidades
+    de seguridad cibernética para proveedores, clientes y colaboradores
+  title_en: Cybersecurity roles and responsibilities for suppliers, customers, and partners are established,
+    communicated, and coordinated internally and externally
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen, comunican y coordinan interna y externamente las funciones y responsabilidades
+      de seguridad cibernética para proveedores, clientes y colaboradores
+    official_text_en: Cybersecurity roles and responsibilities for suppliers, customers, and partners
+      are established, communicated, and coordinated internally and externally
+    section: GV.SC-02
+    source_sha256: c1eb3d2e3312a3964840c7e941ba01fa2ca2c1655765378fe69fe37d3c0c80a4
+- id: GV.SC-03
+  title_es: La gestión de riesgos de la cadena de suministro de seguridad cibernética está integrada en
+    la seguridad cibernética y la gestión de riesgos empresariales, la evaluación de riesgos y los procesos
+    de mejora
+  title_en: Cybersecurity supply chain risk management is integrated into cybersecurity and enterprise
+    risk management, risk assessment, and improvement processes
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La gestión de riesgos de la cadena de suministro de seguridad cibernética está integrada
+      en la seguridad cibernética y la gestión de riesgos empresariales, la evaluación de riesgos y los
+      procesos de mejora
+    official_text_en: Cybersecurity supply chain risk management is integrated into cybersecurity and
+      enterprise risk management, risk assessment, and improvement processes
+    section: GV.SC-03
+    source_sha256: 7d3d10a7644e5093dd93d89f3f31b34fd1daac5f2435fda6ee74e6236872efba
+- id: GV.SC-04
+  title_es: Los proveedores son conocidos y priorizados por criticidad
+  title_en: Suppliers are known and prioritized by criticality
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los proveedores son conocidos y priorizados por criticidad
+    official_text_en: Suppliers are known and prioritized by criticality
+    section: GV.SC-04
+    source_sha256: 87f1bff8eb82d2e8d9d09cfdfae3e9819b87a1bd6240db59b136e32bd8c428bc
+- id: GV.SC-05
+  title_es: Los requisitos para abordar los riesgos de seguridad cibernética en las cadenas de suministro
+    se establecen, priorizan e integran en contratos y otros tipos de acuerdos con proveedores y otras
+    terceras partes pertinentes
+  title_en: Requirements to address cybersecurity risks in supply chains are established, prioritized,
+    and integrated into contracts and other types of agreements with suppliers and other relevant third
+    parties
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los requisitos para abordar los riesgos de seguridad cibernética en las cadenas
+      de suministro se establecen, priorizan e integran en contratos y otros tipos de acuerdos con proveedores
+      y otras terceras partes pertinentes
+    official_text_en: Requirements to address cybersecurity risks in supply chains are established, prioritized,
+      and integrated into contracts and other types of agreements with suppliers and other relevant third
+      parties
+    section: GV.SC-05
+    source_sha256: d0987adaa0206d209f713a3edd58b9ce79aa5bc0c840a6b6848d1462101c08e4
+- id: GV.SC-06
+  title_es: Se llevan a cabo la planificación y la diligencia debida para reducir los riesgos antes de
+    entablar relaciones formales con proveedores u otros terceros
+  title_en: Planning and due diligence are performed to reduce risks before entering into formal supplier
+    or other third-party relationships
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se llevan a cabo la planificación y la diligencia debida para reducir los riesgos
+      antes de entablar relaciones formales con proveedores u otros terceros
+    official_text_en: Planning and due diligence are performed to reduce risks before entering into formal
+      supplier or other third-party relationships
+    section: GV.SC-06
+    source_sha256: 7127a5e18524adbefb14ed1193e2653c1a5974c51bf1a7e2e5e4ff5ae226c587
+- id: GV.SC-07
+  title_es: Los riesgos planteados por un proveedor, sus productos y servicios y otros terceros se comprenden,
+    registran, priorizan, evalúan, responden y monitorean a lo largo de la relación
+  title_en: The risks posed by a supplier, their products and services, and other third parties are understood,
+    recorded, prioritized, assessed, responded to, and monitored over the course of the relationship
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los riesgos planteados por un proveedor, sus productos y servicios y otros terceros
+      se comprenden, registran, priorizan, evalúan, responden y monitorean a lo largo de la relación
+    official_text_en: The risks posed by a supplier, their products and services, and other third parties
+      are understood, recorded, prioritized, assessed, responded to, and monitored over the course of
+      the relationship
+    section: GV.SC-07
+    source_sha256: cdda0322a66572f412829407fe6860812f39b1c40b086ecd1cea829799775196
+- id: GV.SC-08
+  title_es: Los proveedores pertinentes y otros terceros se incluyen en las actividades de planificación,
+    respuesta y recuperación de incidentes
+  title_en: Relevant suppliers and other third parties are included in incident planning, response, and
+    recovery activities
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los proveedores pertinentes y otros terceros se incluyen en las actividades de planificación,
+      respuesta y recuperación de incidentes
+    official_text_en: Relevant suppliers and other third parties are included in incident planning, response,
+      and recovery activities
+    section: GV.SC-08
+    source_sha256: 80ba2a601fd5e91db9a03551f56e021c71f2e1788348f36265f33a3df4e85e9d
+- id: GV.SC-09
+  title_es: Las prácticas de seguridad de la cadena de suministro se integran en los programas de seguridad
+    cibernética y de gestión de riesgos empresariales, y su rendimiento se monitorea a lo largo del ciclo
+    de vida de los productos y servicios tecnológicos
+  title_en: Supply chain security practices are integrated into cybersecurity and enterprise risk management
+    programs, and their performance is monitored throughout the technology product and service life cycle
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las prácticas de seguridad de la cadena de suministro se integran en los programas
+      de seguridad cibernética y de gestión de riesgos empresariales, y su rendimiento se monitorea a
+      lo largo del ciclo de vida de los productos y servicios tecnológicos
+    official_text_en: Supply chain security practices are integrated into cybersecurity and enterprise
+      risk management programs, and their performance is monitored throughout the technology product and
+      service life cycle
+    section: GV.SC-09
+    source_sha256: b404f2c82ad09f84994aed15c593d5af28666764dee800ee8b2dc18d5bc74c9b
+- id: GV.SC-10
+  title_es: Los planes de gestión de riesgos de la cadena de suministro de seguridad cibernética incluyen
+    disposiciones para las actividades que ocurren después de la conclusión de un acuerdo de colaboración
+    o servicio
+  title_en: Cybersecurity supply chain risk management plans include provisions for activities that occur
+    after the conclusion of a partnership or service agreement
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los planes de gestión de riesgos de la cadena de suministro de seguridad cibernética
+      incluyen disposiciones para las actividades que ocurren después de la conclusión de un acuerdo de
+      colaboración o servicio
+    official_text_en: Cybersecurity supply chain risk management plans include provisions for activities
+      that occur after the conclusion of a partnership or service agreement
+    section: GV.SC-10
+    source_sha256: d5c3fb85ba83577234a9e0c4c23f30a671f0d5dd8d2826a47b243a3e256a2212
+- id: ID.AM-01
+  title_es: Se mantienen inventarios del hardware gestionado por la organización
+  title_en: Inventories of hardware managed by the organization are maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantienen inventarios del hardware gestionado por la organización
+    official_text_en: Inventories of hardware managed by the organization are maintained
+    section: ID.AM-01
+    source_sha256: 2db389f502b019048889df2ea761fd3a372f99124a26efc62b6411d701efbda8
+- id: ID.AM-02
+  title_es: Se mantienen inventarios de software, servicios y sistemas gestionados por la organización
+  title_en: Inventories of software, services, and systems managed by the organization are maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantienen inventarios de software, servicios y sistemas gestionados por la organización
+    official_text_en: Inventories of software, services, and systems managed by the organization are maintained
+    section: ID.AM-02
+    source_sha256: 7d75af003c4e4ffc6b20606bfc320f8a4a229fcf02a4418bbd4cde9e2af2a399
+- id: ID.AM-03
+  title_es: Se mantienen representaciones de la comunicación de red autorizada de la organización y de
+    los flujos de datos de red internos y externos
+  title_en: Representations of the organization's authorized network communication and internal and external
+    network data flows are maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantienen representaciones de la comunicación de red autorizada de la organización
+      y de los flujos de datos de red internos y externos
+    official_text_en: Representations of the organization's authorized network communication and internal
+      and external network data flows are maintained
+    section: ID.AM-03
+    source_sha256: a185881d948be07cd0203bb5aa6a5578e50c814ec3618a3ad36b4184a270792f
+- id: ID.AM-04
+  title_es: Se mantienen inventarios de los servicios prestados por los proveedores
+  title_en: Inventories of services provided by suppliers are maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantienen inventarios de los servicios prestados por los proveedores
+    official_text_en: Inventories of services provided by suppliers are maintained
+    section: ID.AM-04
+    source_sha256: 99616efa8b576dadf6f928eea145289517c2383b8b38be3bd8290049c8985985
+- id: ID.AM-05
+  title_es: Se priorizan los activos en función de su clasificación, criticidad, recursos e impacto en
+    la misión
+  title_en: Assets are prioritized based on classification, criticality, resources, and impact on the
+    mission
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se priorizan los activos en función de su clasificación, criticidad, recursos e
+      impacto en la misión
+    official_text_en: Assets are prioritized based on classification, criticality, resources, and impact
+      on the mission
+    section: ID.AM-05
+    source_sha256: f4b64920361a9fca650e0ba7435b33485af5e1f3e380f76ad30c1486fcecc7bc
+- id: ID.AM-07
+  title_es: Se mantienen inventarios de datos y los metadatos correspondientes para los tipos de datos
+    designados
+  title_en: Inventories of data and corresponding metadata for designated data types are maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantienen inventarios de datos y los metadatos correspondientes para los tipos
+      de datos designados
+    official_text_en: Inventories of data and corresponding metadata for designated data types are maintained
+    section: ID.AM-07
+    source_sha256: 1399e82b01061c668c64efb529d06b0d950ea5e2d72d3725c1915691d8f39a0d
+- id: ID.AM-08
+  title_es: Los sistemas, el hardware, el software, los servicios y los datos se gestionan durante todo
+    su ciclo de vida
+  title_en: Systems, hardware, software, services, and data are managed throughout their life cycles
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los sistemas, el hardware, el software, los servicios y los datos se gestionan durante
+      todo su ciclo de vida
+    official_text_en: Systems, hardware, software, services, and data are managed throughout their life
+      cycles
+    section: ID.AM-08
+    source_sha256: 476370c85013c4e5b7bb355f9ec060f3bd823c43a02e9d07e6676e9ff4605ba7
+- id: ID.IM-01
+  title_es: Las mejoras se identifican a partir de evaluaciones
+  title_en: Improvements are identified from evaluations
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las mejoras se identifican a partir de evaluaciones
+    official_text_en: Improvements are identified from evaluations
+    section: ID.IM-01
+    source_sha256: 3c23a7c7972a623cdf120eefabd4807ac9dee7cac423cf8e615f6c79cc2c744c
+- id: ID.IM-02
+  title_es: Las mejoras se identifican a partir de pruebas y ejercicios de seguridad, lo que incluye a
+    los realizados en coordinación con proveedores y terceros pertinentes
+  title_en: Improvements are identified from security tests and exercises, including those done in coordination
+    with suppliers and relevant third parties
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las mejoras se identifican a partir de pruebas y ejercicios de seguridad, lo que
+      incluye a los realizados en coordinación con proveedores y terceros pertinentes
+    official_text_en: Improvements are identified from security tests and exercises, including those done
+      in coordination with suppliers and relevant third parties
+    section: ID.IM-02
+    source_sha256: 6aeb90d58f6b8edfca6dca72dfc28d4ed6390f06cafb20d64e60ad1270441aa3
+- id: ID.IM-03
+  title_es: Las mejoras se identifican a partir de la ejecución de procesos, procedimientos y actividades
+    operativos
+  title_en: Improvements are identified from execution of operational processes, procedures, and activities
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las mejoras se identifican a partir de la ejecución de procesos, procedimientos
+      y actividades operativos
+    official_text_en: Improvements are identified from execution of operational processes, procedures,
+      and activities
+    section: ID.IM-03
+    source_sha256: 3d95a13aaed47409e679439dd1df4c9bca71f09b5e3b87aef38a50c9ebffc195
+- id: ID.IM-04
+  title_es: Se establecen, comunican, mantienen y mejoran los planes de respuesta a incidentes y otros
+    planes de seguridad cibernética que afectan a las operaciones
+  title_en: Incident response plans and other cybersecurity plans that affect operations are established,
+    communicated, maintained, and improved
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen, comunican, mantienen y mejoran los planes de respuesta a incidentes
+      y otros planes de seguridad cibernética que afectan a las operaciones.
+    official_text_en: Incident response plans and other cybersecurity plans that affect operations are
+      established, communicated, maintained, and improved
+    section: ID.IM-04
+    source_sha256: 29ffc79bccd357106b119f1c865305fefbeb0ccb6e827808b812d3198ab56993
+- id: ID.RA-01
+  title_es: Se identifican, validan y registran las vulnerabilidades de los activos
+  title_en: Vulnerabilities in assets are identified, validated, and recorded
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se identifican, validan y registran las vulnerabilidades de los activos
+    official_text_en: Vulnerabilities in assets are identified, validated, and recorded
+    section: ID.RA-01
+    source_sha256: 736c7ca5d5deee8b4fe1f4abb992fa0b850fff4778d171e38e281f5204740774
+- id: ID.RA-02
+  title_es: Se recibe información sobre amenazas cibernéticas de foros y fuentes de intercambio de información
+  title_en: Cyber threat intelligence is received from information sharing forums and sources
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se recibe información sobre amenazas cibernéticas de foros y fuentes de intercambio
+      de información
+    official_text_en: Cyber threat intelligence is received from information sharing forums and sources
+    section: ID.RA-02
+    source_sha256: 329cc54479c0632961acc621c4d3b3a2e75d737509fa985ceff96f1d1b5b6770
+- id: ID.RA-03
+  title_es: Se identifican y registran las amenazas internas y externas a la organización
+  title_en: Internal and external threats to the organization are identified and recorded
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se identifican y registran las amenazas internas y externas a la organización
+    official_text_en: Internal and external threats to the organization are identified and recorded
+    section: ID.RA-03
+    source_sha256: cd189fb77da0017d2240fa90cea5b8a2d0905aef1d11e5ddd2eba6b6c6c267d8
+- id: ID.RA-04
+  title_es: Se identifican y registran los impactos potenciales y las probabilidades de que las amenazas
+    exploten las vulnerabilidades
+  title_en: Potential impacts and likelihoods of threats exploiting vulnerabilities are identified and
+    recorded
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se identifican y registran los impactos potenciales y las probabilidades de que
+      las amenazas exploten las vulnerabilidades
+    official_text_en: Potential impacts and likelihoods of threats exploiting vulnerabilities are identified
+      and recorded
+    section: ID.RA-04
+    source_sha256: b94697e8246292919ba570d20a44c8500212f669c9c2a5bfaf11cf810abb0f0c
+- id: ID.RA-05
+  title_es: Las amenazas, las vulnerabilidades, las probabilidades y los impactos se utilizan para comprender
+    el riesgo inherente e informar sobre la priorización de la respuesta al riesgo
+  title_en: Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and
+    inform risk response prioritization
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las amenazas, las vulnerabilidades, las probabilidades y los impactos se utilizan
+      para comprender el riesgo inherente e informar sobre la priorización de la respuesta al riesgo
+    official_text_en: Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent
+      risk and inform risk response prioritization
+    section: ID.RA-05
+    source_sha256: 9a2b9046737b002c383a4bdfb8d552b152d3ab7a4ca39962fc7dde2c51ce26f8
+- id: ID.RA-06
+  title_es: Se eligen, priorizan, planifican, controlan y comunican las respuestas al riesgo
+  title_en: Risk responses are chosen, prioritized, planned, tracked, and communicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se eligen, priorizan, planifican, controlan y comunican las respuestas al riesgo
+    official_text_en: Risk responses are chosen, prioritized, planned, tracked, and communicated
+    section: ID.RA-06
+    source_sha256: 217a7410301475cda3e249379406e2d3d871c21f89afec6b618ae877aeab9dae
+- id: ID.RA-07
+  title_es: Se gestionan los cambios y las excepciones, se evalúa su impacto en el riesgo, se registran
+    y se realiza su seguimiento
+  title_en: Changes and exceptions are managed, assessed for risk impact, recorded, and tracked
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se gestionan los cambios y las excepciones, se evalúa su impacto en el riesgo, se
+      registran y se realiza su seguimiento
+    official_text_en: Changes and exceptions are managed, assessed for risk impact, recorded, and tracked
+    section: ID.RA-07
+    source_sha256: e61edfed2f5e7040830244f055923f68bb7e2d4488fdbc706db15f7874c96e5a
+- id: ID.RA-08
+  title_es: Se establecen procesos para recibir, analizar y responder a las divulgaciones de vulnerabilidades
+  title_en: Processes for receiving, analyzing, and responding to vulnerability disclosures are established
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen procesos para recibir, analizar y responder a las divulgaciones de
+      vulnerabilidades
+    official_text_en: Processes for receiving, analyzing, and responding to vulnerability disclosures
+      are established
+    section: ID.RA-08
+    source_sha256: fa3b521cd980401daf2e75ae1186c2bbfc4892a718df5cdecf2f52cefc4ba974
+- id: ID.RA-09
+  title_es: Se evalúa la autenticidad e integridad del hardware y software antes de su adquisición y uso
+  title_en: The authenticity and integrity of hardware and software are assessed prior to acquisition
+    and use
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se evalúa la autenticidad e integridad del hardware y software antes de su adquisición
+      y uso
+    official_text_en: The authenticity and integrity of hardware and software are assessed prior to acquisition
+      and use
+    section: ID.RA-09
+    source_sha256: 7373656c4fae9d1dbdcb8e831e2318054d4db8c5d72035ae5576fba790a4bf26
+- id: ID.RA-10
+  title_es: Se evalúan los proveedores críticos antes de su adquisición
+  title_en: Critical suppliers are assessed prior to acquisition
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se evalúan los proveedores críticos antes de su adquisición
+    official_text_en: Critical suppliers are assessed prior to acquisition
+    section: ID.RA-10
+    source_sha256: 52b3e2c71f66c3b5865e3f5bce1822c157ac6d6c77f07510ace7466ea0bbb428
+- id: PR.AA-01
+  title_es: La organización gestiona las identidades y credenciales de los usuarios, servicios y equipos
+    autorizados
+  title_en: Identities and credentials for authorized users, services, and hardware are managed by the
+    organization
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La organización gestiona las identidades y credenciales de los usuarios, servicios
+      y equipos autorizados
+    official_text_en: Identities and credentials for authorized users, services, and hardware are managed
+      by the organization
+    section: PR.AA-01
+    source_sha256: c99c351fe4c4cd0aa8394305e357171524195fff8d67e8064c27d42a5ef5819f
+- id: PR.AA-02
+  title_es: Las identidades están comprobadas y vinculadas a credenciales basadas en el contexto de las
+    interacciones
+  title_en: Identities are proofed and bound to credentials based on the context of interactions
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las identidades están comprobadas y vinculadas a credenciales basadas en el contexto
+      de las interacciones
+    official_text_en: Identities are proofed and bound to credentials based on the context of interactions
+    section: PR.AA-02
+    source_sha256: 6973f56fac1ec9c01c5f4b37a730b201ca210177517ad8755a901859d88f80fa
+- id: PR.AA-03
+  title_es: Los usuarios, servicios y hardware están autenticados
+  title_en: Users, services, and hardware are authenticated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los usuarios, servicios y hardware están autenticados
+    official_text_en: Users, services, and hardware are authenticated
+    section: PR.AA-03
+    source_sha256: 848b1b4f94944d7fdb9626347f735e582341f8670e66ebe4eb791db9b55a92eb
+- id: PR.AA-04
+  title_es: Las afirmaciones de identidad se protegen, transmiten y verifican
+  title_en: Identity assertions are protected, conveyed, and verified
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las afirmaciones de identidad se protegen, transmiten y verifican
+    official_text_en: Identity assertions are protected, conveyed, and verified
+    section: PR.AA-04
+    source_sha256: 5d58f1fcf448a42ef78ed28b0dc4966781f3f4503f1d5e47f1b85bc1326cd886
+- id: PR.AA-05
+  title_es: Los permisos de acceso, los derechos y las autorizaciones se definen en una política, se gestionan,
+    se aplican y se revisan, e incorporan los principios de privilegio mínimo y separación de funciones
+  title_en: Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced,
+    and reviewed, and incorporate the principles of least privilege and separation of duties
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los permisos de acceso, los derechos y las autorizaciones se definen en una política,
+      se gestionan, se aplican y se revisan, e incorporan los principios de privilegio mínimo y separación
+      de funciones
+    official_text_en: Access permissions, entitlements, and authorizations are defined in a policy, managed,
+      enforced, and reviewed, and incorporate the principles of least privilege and separation of duties
+    section: PR.AA-05
+    source_sha256: c63322250e794c47c7fb45cadeb6540c980cead3e1b7cdf67b7f2b818d12df4b
+- id: PR.AA-06
+  title_es: El acceso físico a los activos se gestiona, supervisa y aplica de forma proporcional al riesgo
+  title_en: Physical access to assets is managed, monitored, and enforced commensurate with risk
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: El acceso físico a los activos se gestiona, supervisa y aplica de forma proporcional
+      al riesgo
+    official_text_en: Physical access to assets is managed, monitored, and enforced commensurate with
+      risk
+    section: PR.AA-06
+    source_sha256: 85eba6ccb5cc79d1ecc02ec320ddcc5e0b88092e0b7a14c7dc02e0b35cab744b
+- id: PR.AT-01
+  title_es: Se sensibiliza y capacita al personal para que disponga de los conocimientos y habilidades
+    necesarios para realizar tareas generales teniendo en cuenta los riesgos de seguridad cibernética
+  title_en: Personnel are provided with awareness and training so that they possess the knowledge and
+    skills to perform general tasks with cybersecurity risks in mind
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se sensibiliza y capacita al personal para que disponga de los conocimientos y habilidades
+      necesarios para realizar tareas generales teniendo en cuenta los riesgos de seguridad cibernética
+    official_text_en: Personnel are provided with awareness and training so that they possess the knowledge
+      and skills to perform general tasks with cybersecurity risks in mind
+    section: PR.AT-01
+    source_sha256: 96482e6dcbeae344b395473073f9e5b7b7d1f319ceed2b32348ba57ed592f56d
+- id: PR.AT-02
+  title_es: Se sensibiliza y capacita a las personas que desempeñan funciones especializadas para que
+    posean los conocimientos y aptitudes necesarios para realizar las tareas pertinentes teniendo en cuenta
+    los riesgos de seguridad cibernética
+  title_en: Individuals in specialized roles are provided with awareness and training so that they possess
+    the knowledge and skills to perform relevant tasks with cybersecurity risks in mind
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se sensibiliza y capacita a las personas que desempeñan funciones especializadas
+      para que posean los conocimientos y aptitudes necesarios para realizar las tareas pertinentes teniendo
+      en cuenta los riesgos de seguridad cibernética
+    official_text_en: Individuals in specialized roles are provided with awareness and training so that
+      they possess the knowledge and skills to perform relevant tasks with cybersecurity risks in mind
+    section: PR.AT-02
+    source_sha256: 81cd688fe9676aee4348ac1e3a79df74c756e54be3ed4d1ce0c049398717e55a
+- id: PR.DS-01
+  title_es: La confidencialidad, la integridad y la disponibilidad de los datos en reposo están protegidas
+  title_en: The confidentiality, integrity, and availability of data-at-rest are protected
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La confidencialidad, la integridad y la disponibilidad de los datos en reposo están
+      protegidas
+    official_text_en: The confidentiality, integrity, and availability of data-at-rest are protected
+    section: PR.DS-01
+    source_sha256: 6e1b846ca805c1049639e3caa037ea7d9846c03d10569e6484078757a29ba4be
+- id: PR.DS-02
+  title_es: La confidencialidad, la integridad y la disponibilidad de los datos en tránsito están protegidas
+  title_en: The confidentiality, integrity, and availability of data-in-transit are protected
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La confidencialidad, la integridad y la disponibilidad de los datos en tránsito
+      están protegidas
+    official_text_en: The confidentiality, integrity, and availability of data-in-transit are protected
+    section: PR.DS-02
+    source_sha256: f775028713720edb046ce6596cbe3fe5ab7aa22cf493d40fa28e45d85da17826
+- id: PR.DS-10
+  title_es: La confidencialidad, la integridad y la disponibilidad de los datos en uso están protegidas
+  title_en: The confidentiality, integrity, and availability of data-in-use are protected
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La confidencialidad, la integridad y la disponibilidad de los datos en uso están
+      protegidas
+    official_text_en: The confidentiality, integrity, and availability of data-in-use are protected
+    section: PR.DS-10
+    source_sha256: 52d24fb40618b364236fc47bd13659888770ce1d1f371a1fb28a1e3754568b69
+- id: PR.DS-11
+  title_es: Se crean, protegen, mantienen y comprueban copias de seguridad de los datos
+  title_en: Backups of data are created, protected, maintained, and tested
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se crean, protegen, mantienen y comprueban copias de seguridad de los datos
+    official_text_en: Backups of data are created, protected, maintained, and tested
+    section: PR.DS-11
+    source_sha256: 0660b3b4e09fcb191310889e1cd4c4251e7fca943f2c5c22b5f6472cf4d24057
+- id: PR.IR-01
+  title_es: Las redes y los entornos están protegidos contra el acceso lógico y el uso no autorizados
+  title_en: Networks and environments are protected from unauthorized logical access and usage
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las redes y los entornos están protegidos contra el acceso lógico y el uso no autorizados
+    official_text_en: Networks and environments are protected from unauthorized logical access and usage
+    section: PR.IR-01
+    source_sha256: 19c1e489f1986d0c198e73ebc37d23e9fea88cb5920b027f33e833b7bcb8e475
+- id: PR.IR-02
+  title_es: Los activos tecnológicos de la organización están protegidos de las amenazas del entorno
+  title_en: The organization's technology assets are protected from environmental threats
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los activos tecnológicos de la organización están protegidos de las amenazas del
+      entorno
+    official_text_en: The organization's technology assets are protected from environmental threats
+    section: PR.IR-02
+    source_sha256: a16f8dc08140b8a64af9792db66e37fdf64b7cbf12022228a77f69e48f2589ef
+- id: PR.IR-03
+  title_es: Se implementan mecanismos para lograr los requisitos de resiliencia en situaciones normales
+    y adversas
+  title_en: Mechanisms are implemented to achieve resilience requirements in normal and adverse situations
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se implementan mecanismos para lograr los requisitos de resiliencia en situaciones
+      normales y adversas
+    official_text_en: Mechanisms are implemented to achieve resilience requirements in normal and adverse
+      situations
+    section: PR.IR-03
+    source_sha256: 95cb96f919548ee88950eda7130149b55f5b44004d0fbe6dd929e58034d76f0b
+- id: PR.IR-04
+  title_es: Se mantiene una capacidad de recursos adecuada para garantizar la disponibilidad
+  title_en: Adequate resource capacity to ensure availability is maintained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantiene una capacidad de recursos adecuada para garantizar la disponibilidad
+    official_text_en: Adequate resource capacity to ensure availability is maintained
+    section: PR.IR-04
+    source_sha256: 44d197d94f16cd458151905ef08a4812953de1cc5ab81bcb3ed9e255ead32f80
+- id: PR.PS-01
+  title_es: Se establecen y aplican prácticas de gestión de la configuración
+  title_en: Configuration management practices are established and applied
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se establecen y aplican prácticas de gestión de la configuración
+    official_text_en: Configuration management practices are established and applied
+    section: PR.PS-01
+    source_sha256: 4d85d3bfc19e019ff51c5e338e28635c72b69897036f1e1aa651c895f1e2ebd2
+- id: PR.PS-02
+  title_es: Se mantiene, sustituye y elimina el software en función del riesgo
+  title_en: Software is maintained, replaced, and removed commensurate with risk
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantiene, sustituye y elimina el software en función del riesgo
+    official_text_en: Software is maintained, replaced, and removed commensurate with risk
+    section: PR.PS-02
+    source_sha256: b0af314fd2078e9ed4fc8f8bd3af4eede2e103a59bb8d1e290ce216154606098
+- id: PR.PS-03
+  title_es: Se mantiene, sustituye y elimina el hardware en función del riesgo
+  title_en: Hardware is maintained, replaced, and removed commensurate with risk
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se mantiene, sustituye y elimina el hardware en función del riesgo
+    official_text_en: Hardware is maintained, replaced, and removed commensurate with risk
+    section: PR.PS-03
+    source_sha256: e823280d0c155f5ac66b396aac7823fd7020782f8e5cfae9396c8fa6d48a742d
+- id: PR.PS-04
+  title_es: Se generen registros y se pongan a disposición para una supervisión continua
+  title_en: Log records are generated and made available for continuous monitoring
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se generen registros y se pongan a disposición para una supervisión continua
+    official_text_en: Log records are generated and made available for continuous monitoring
+    section: PR.PS-04
+    source_sha256: 6335e4485f160991c2a215683833e4574161d67c4e18bd733eada664b944f993
+- id: PR.PS-05
+  title_es: Se impide la instalación y la ejecución de software no autorizado
+  title_en: Installation and execution of unauthorized software are prevented
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se impide la instalación y la ejecución de software no autorizado
+    official_text_en: Installation and execution of unauthorized software are prevented
+    section: PR.PS-05
+    source_sha256: 90e619f7bd9eecbeb67acb96e8c460af52ba58b811df9c8356d8f1891d754aba
+- id: PR.PS-06
+  title_es: Se integran prácticas seguras de desarrollo de software y se supervisa su rendimiento durante
+    todo el ciclo de vida de desarrollo del software
+  title_en: Secure software development practices are integrated, and their performance is monitored throughout
+    the software development life cycle
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se integran prácticas seguras de desarrollo de software y se supervisa su rendimiento
+      durante todo el ciclo de vida de desarrollo del software
+    official_text_en: Secure software development practices are integrated, and their performance is monitored
+      throughout the software development life cycle
+    section: PR.PS-06
+    source_sha256: d437ea9842150337823ffb79323e43d1a6335e2d463ee4fcdd47175b8ef60c94
+- id: DE.AE-02
+  title_es: Los acontecimientos potencialmente adversos se analizan para comprender mejor las actividades
+    asociadas
+  title_en: Potentially adverse events are analyzed to better understand associated activities
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Los acontecimientos potencialmente adversos se analizan para comprender mejor las
+      actividades asociadas
+    official_text_en: Potentially adverse events are analyzed to better understand associated activities
+    section: DE.AE-02
+    source_sha256: 4cb4a5f9cc923cd611f618cb8019899c570fcbc6090d0e1ef39366cbb3c31ffc
+- id: DE.AE-03
+  title_es: Se correlaciona la información procedente de diversas fuentes
+  title_en: Information is correlated from multiple sources
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se correlaciona la información procedente de diversas fuentes
+    official_text_en: Information is correlated from multiple sources
+    section: DE.AE-03
+    source_sha256: 197256342ee68b532073ce244557d072b3769435aa7dfc4c8a134ae26fbd5d10
+- id: DE.AE-04
+  title_es: Se comprende el impacto estimado y el alcance de los acontecimientos adversos
+  title_en: The estimated impact and scope of adverse events are understood
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se comprende el impacto estimado y el alcance de los acontecimientos adversos
+    official_text_en: The estimated impact and scope of adverse events are understood
+    section: DE.AE-04
+    source_sha256: 0d5583ba5945e03308f42942f84384bc06ef9656e0f2e4879517228480ad285a
+- id: DE.AE-06
+  title_es: La información sobre acontecimientos adversos se proporciona al personal y a las herramientas
+    autorizadas
+  title_en: Information on adverse events is provided to authorized staff and tools
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La información sobre acontecimientos adversos se proporciona al personal y a las
+      herramientas autorizadas
+    official_text_en: Information on adverse events is provided to authorized staff and tools
+    section: DE.AE-06
+    source_sha256: 91f7029518ed9ac898300f96489fa0ca5dc9ca2ac3118f85963e10fd7708d4da
+- id: DE.AE-07
+  title_es: La inteligencia sobre amenazas cibernéticas y otra información contextual se integran en el
+    análisis
+  title_en: Cyber threat intelligence and other contextual information are integrated into the analysis
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La inteligencia sobre amenazas cibernéticas y otra información contextual se integran
+      en el análisis
+    official_text_en: Cyber threat intelligence and other contextual information are integrated into the
+      analysis
+    section: DE.AE-07
+    source_sha256: 02a75413821b3a289b8f92184c2b28c2fbaf0307b0c8e7fcca4c5b27cda31958
+- id: DE.AE-08
+  title_es: Se declaran incidentes cuando los acontecimientos adversos cumplen con los criterios de incidente
+    definidos
+  title_en: Incidents are declared when adverse events meet the defined incident criteria
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se declaran incidentes cuando los acontecimientos adversos cumplen con los criterios
+      de incidente definidos
+    official_text_en: Incidents are declared when adverse events meet the defined incident criteria
+    section: DE.AE-08
+    source_sha256: 8455fdcd23d104766299b3debabc3bb88ccdc895b239fafb549c7a43e663cf21
+- id: DE.CM-01
+  title_es: Las redes y los servicios de red se monitorean para detectar acontecimientos potencialmente
+    adversos
+  title_en: Networks and network services are monitored to find potentially adverse events
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las redes y los servicios de red se monitorean para detectar acontecimientos potencialmente
+      adversos
+    official_text_en: Networks and network services are monitored to find potentially adverse events
+    section: DE.CM-01
+    source_sha256: 6744052dcee2e224caa0f3339468e90073963e6bb6db6f1331d07e515627c742
+- id: DE.CM-02
+  title_es: Se monitorea el entorno físico para detectar posibles acontecimientos adversos
+  title_en: The physical environment is monitored to find potentially adverse events
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se monitorea el entorno físico para detectar posibles acontecimientos adversos
+    official_text_en: The physical environment is monitored to find potentially adverse events
+    section: DE.CM-02
+    source_sha256: 68899f7f5f3e64cb7792e9b7a73cefd8e4b7cbe57d17b326a2d7a5d6aa6a8b89
+- id: DE.CM-03
+  title_es: Se monitorea la actividad del personal y el uso de la tecnología para detectar posibles acontecimientos
+    adversos
+  title_en: Personnel activity and technology usage are monitored to find potentially adverse events
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se monitorea la actividad del personal y el uso de la tecnología para detectar posibles
+      acontecimientos adversos
+    official_text_en: Personnel activity and technology usage are monitored to find potentially adverse
+      events
+    section: DE.CM-03
+    source_sha256: 543a4ee4ac2b90399d2a62b8f59a808343fcf51213cd6a757cbed2950193e278
+- id: DE.CM-06
+  title_es: Se monitorean las actividades y los servicios de los proveedores de servicios externos para
+    detectar acontecimientos potencialmente adversos
+  title_en: External service provider activities and services are monitored to find potentially adverse
+    events
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se monitorean las actividades y los servicios de los proveedores de servicios externos
+      para detectar acontecimientos potencialmente adversos.
+    official_text_en: External service provider activities and services are monitored to find potentially
+      adverse events
+    section: DE.CM-06
+    source_sha256: 4ad4cec286e51caeaa909d13e7e307f2082bb80668500db1d55b1125696800e2
+- id: DE.CM-09
+  title_es: Se monitorean el hardware y el software informáticos, los entornos de ejecución y sus datos
+    para detectar posibles acontecimientos adversos
+  title_en: Computing hardware and software, runtime environments, and their data are monitored to find
+    potentially adverse events
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se monitorean el hardware y el software informáticos, los entornos de ejecución
+      y sus datos para detectar posibles acontecimientos adversos
+    official_text_en: Computing hardware and software, runtime environments, and their data are monitored
+      to find potentially adverse events
+    section: DE.CM-09
+    source_sha256: 16f0a26f7883782ddb87282d40ce03c67a39bb457dfdb90cf71236860e805a01
+- id: RS.AN-03
+  title_es: Se realizan análisis para determinar lo que ocurrió durante un incidente y la causa raíz del
+    mismo
+  title_en: Analysis is performed to establish what has taken place during an incident and the root cause
+    of the incident
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se realizan análisis para determinar lo que ocurrió durante un incidente y la causa
+      raíz del mismo
+    official_text_en: Analysis is performed to establish what has taken place during an incident and the
+      root cause of the incident
+    section: RS.AN-03
+    source_sha256: dbcd4de80dde1728eb85834402b819a1e9c396d6c7840da20b4124e83da19849
+- id: RS.AN-06
+  title_es: Se registran las acciones realizadas durante una investigación y se preservan la integridad
+    y la procedencia de los registros
+  title_en: Actions performed during an investigation are recorded, and the records' integrity and provenance
+    are preserved
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se registran las acciones realizadas durante una investigación y se preservan la
+      integridad y la procedencia de los registros
+    official_text_en: Actions performed during an investigation are recorded, and the records' integrity
+      and provenance are preserved
+    section: RS.AN-06
+    source_sha256: 58734e3af5f7f068d59e8d0c3df78c4df22142beaad9c608840de43f8d3ec6a7
+- id: RS.AN-07
+  title_es: Se recopilan los datos y metadatos del incidente y se preservan su integridad y su procedencia
+  title_en: Incident data and metadata are collected, and their integrity and provenance are preserved
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se recopilan los datos y metadatos del incidente y se preservan su integridad y
+      su procedencia
+    official_text_en: Incident data and metadata are collected, and their integrity and provenance are
+      preserved
+    section: RS.AN-07
+    source_sha256: de9c940623b857dc3a662be37b235eec52377ac40d0efd54c6adc9db3a4afff2
+- id: RS.AN-08
+  title_es: Se estima y valida la magnitud de un incidente
+  title_en: An incident's magnitude is estimated and validated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se estima y valida la magnitud de un incidente.
+    official_text_en: An incident's magnitude is estimated and validated
+    section: RS.AN-08
+    source_sha256: efae43756f969aada10a9b848423d5d7e8bf21cd9feb16d0968b477842c2bf67
+- id: RS.CO-02
+  title_es: Se notifican los incidentes a las partes interesadas internas y externas
+  title_en: Internal and external stakeholders are notified of incidents
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se notifican los incidentes a las partes interesadas internas y externas
+    official_text_en: Internal and external stakeholders are notified of incidents
+    section: RS.CO-02
+    source_sha256: 4f7cd05d0db6e5871a0c057e52047cc5c61513753d98c8ce41f86edd1c9c1c5e
+- id: RS.CO-03
+  title_es: La información se comparte con las partes interesadas internas y externas designadas
+  title_en: Information is shared with designated internal and external stakeholders
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La información se comparte con las partes interesadas internas y externas designadas
+    official_text_en: Information is shared with designated internal and external stakeholders
+    section: RS.CO-03
+    source_sha256: 6d523e7d0f4aff1184c29031b7d68e16bdaefbbaaa599fb3564121bb812d06e9
+- id: RS.MA-01
+  title_es: Se ejecuta el plan de respuesta a incidentes en coordinación con los terceros pertinentes
+    una vez que se declara un incidente
+  title_en: The incident response plan is executed in coordination with relevant third parties once an
+    incident is declared
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se ejecuta el plan de respuesta a incidentes en coordinación con los terceros pertinentes
+      una vez que se declara un incidente
+    official_text_en: The incident response plan is executed in coordination with relevant third parties
+      once an incident is declared
+    section: RS.MA-01
+    source_sha256: fc80db2954f21627f9f165fc42c4d31ea84010adc2e0d48ec0b93c44af82b40f
+- id: RS.MA-02
+  title_es: Se clasifican y validan los informes de incidentes
+  title_en: Incident reports are triaged and validated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se clasifican y validan los informes de incidentes
+    official_text_en: Incident reports are triaged and validated
+    section: RS.MA-02
+    source_sha256: 19309709c3bc4aca4b956f1cfc9a9f4cf0ec4113dc9c01234102d575e52ec693
+- id: RS.MA-03
+  title_es: Se clasifican y priorizan los incidentes
+  title_en: Incidents are categorized and prioritized
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se clasifican y priorizan los incidentes
+    official_text_en: Incidents are categorized and prioritized
+    section: RS.MA-03
+    source_sha256: 4580c02dbcaba7cdc2c225d952229f3e2946dcb4148e334c3947c755f77535d9
+- id: RS.MA-04
+  title_es: Se escalan o elevan los incidentes según sea necesario
+  title_en: Incidents are escalated or elevated as needed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se escalan o elevan los incidentes según sea necesario
+    official_text_en: Incidents are escalated or elevated as needed
+    section: RS.MA-04
+    source_sha256: ae62a5e39fa82f951d9f8aa36ed8ef2f1ef81fdf8d53ea89491baa5ef80933f4
+- id: RS.MA-05
+  title_es: Se aplican los criterios para iniciar la recuperación de incidentes
+  title_en: The criteria for initiating incident recovery are applied
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se aplican los criterios para iniciar la recuperación de incidentes
+    official_text_en: The criteria for initiating incident recovery are applied
+    section: RS.MA-05
+    source_sha256: 19883ed7cbdd26535cf65f172e3b947e226118dd7ada00d11d2e6803912c9ce9
+- id: RS.MI-01
+  title_es: Se contienen los incidentes
+  title_en: Incidents are contained
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se contienen los incidentes
+    official_text_en: Incidents are contained
+    section: RS.MI-01
+    source_sha256: 819d7721792f2f55c960d0dc8ef15a61382268a345e21b6703aa3e4a598ae531
+- id: RS.MI-02
+  title_es: Se erradican los incidentes
+  title_en: Incidents are eradicated
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se erradican los incidentes
+    official_text_en: Incidents are eradicated
+    section: RS.MI-02
+    source_sha256: 86dedfaf0c64fbd142f77579433454ff4a9a2a31502a072c9dc2daaa3adf4a02
+- id: RC.CO-03
+  title_es: Las actividades de recuperación y los progresos en el restablecimiento de las capacidades
+    operativas se comunican a las partes interesadas internas y externas designadas
+  title_en: Recovery activities and progress in restoring operational capabilities are communicated to
+    designated internal and external stakeholders
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las actividades de recuperación y los progresos en el restablecimiento de las capacidades
+      operativas se comunican a las partes interesadas internas y externas designadas
+    official_text_en: Recovery activities and progress in restoring operational capabilities are communicated
+      to designated internal and external stakeholders
+    section: RC.CO-03
+    source_sha256: f8a04e048deead109b279710235b26302084f5f8427acb689ef5a4d7216dbf94
+- id: RC.CO-04
+  title_es: Las actualizaciones públicas sobre la recuperación del incidente se comparten mediante el
+    uso de métodos y mensajes aprobados
+  title_en: Public updates on incident recovery are shared using approved methods and messaging
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Las actualizaciones públicas sobre la recuperación del incidente se comparten mediante
+      el uso de métodos y mensajes aprobados
+    official_text_en: Public updates on incident recovery are shared using approved methods and messaging
+    section: RC.CO-04
+    source_sha256: 1320b805488cfb4dcad6359d956f31a9423a9bb6d43045d88d672a329500322f
+- id: RC.RP-01
+  title_es: La parte de recuperación del plan de respuesta a incidentes se ejecuta una vez que se inicia
+    desde el proceso de respuesta a incidentes
+  title_en: The recovery portion of the incident response plan is executed once initiated from the incident
+    response process
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: La parte de recuperación del plan de respuesta a incidentes se ejecuta una vez que
+      se inicia desde el proceso de respuesta a incidentes
+    official_text_en: The recovery portion of the incident response plan is executed once initiated from
+      the incident response process
+    section: RC.RP-01
+    source_sha256: 074d13073772a2a09e882abe7a17c8ff7182fd29b041d0463e895cefe50de94a
+- id: RC.RP-02
+  title_es: Se seleccionan, delimitan, priorizan y llevan a cabo las acciones de recuperación
+  title_en: Recovery actions are selected, scoped, prioritized, and performed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se seleccionan, delimitan, priorizan y llevan a cabo las acciones de recuperación
+    official_text_en: Recovery actions are selected, scoped, prioritized, and performed
+    section: RC.RP-02
+    source_sha256: c5a052a9f888ff3bfbb4773aed25743cddedf5280c9446fa7344f41e764ce900
+- id: RC.RP-03
+  title_es: Se verifica la integridad de las copias de seguridad y otros activos de restauración antes
+    de usarlos para la restauración
+  title_en: The integrity of backups and other restoration assets is verified before using them for restoration
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se verifica la integridad de las copias de seguridad y otros activos de restauración
+      antes de usarlos para la restauración
+    official_text_en: The integrity of backups and other restoration assets is verified before using them
+      for restoration
+    section: RC.RP-03
+    source_sha256: e9b6d562770a4e399869477114994bf5e213e0f7171f8a1d69a1edd73051a539
+- id: RC.RP-04
+  title_es: Se tienen en cuenta las funciones críticas de la misión y la gestión de riesgos de seguridad
+    cibernética para establecer normas operativas posteriores al incidente
+  title_en: Critical mission functions and cybersecurity risk management are considered to establish post-incident
+    operational norms
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se tienen en cuenta las funciones críticas de la misión y la gestión de riesgos
+      de seguridad cibernética para establecer normas operativas posteriores al incidente
+    official_text_en: Critical mission functions and cybersecurity risk management are considered to establish
+      post-incident operational norms
+    section: RC.RP-04
+    source_sha256: 19598ea7387768251b519b684bd71210a84c24d9a37b8d5f536187bf56c00d4a
+- id: RC.RP-05
+  title_es: Se verifica la integridad de los activos restaurados, se restauran los sistemas y servicios
+    y se confirma el estado operativo normal
+  title_en: The integrity of restored assets is verified, systems and services are restored, and normal
+    operating status is confirmed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se verifica la integridad de los activos restaurados, se restauran los sistemas
+      y servicios y se confirma el estado operativo normal
+    official_text_en: The integrity of restored assets is verified, systems and services are restored,
+      and normal operating status is confirmed
+    section: RC.RP-05
+    source_sha256: 6b4dc42a5bbfef596f16ba9d3320067a210ae6dffdbd91b91dbd8db59e3af39b
+- id: RC.RP-06
+  title_es: Se declara el fin de la recuperación del incidente sobre la base de criterios y se completa
+    la documentación relacionada con el incidente
+  title_en: The end of incident recovery is declared based on criteria, and incident-related documentation
+    is completed
+  applies_to: []
+  source: https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/CSF_2_0_0/home
+  attributes:
+    official_text_es: Se declara el fin de la recuperación del incidente sobre la base de criterios y
+      se completa la documentación relacionada con el incidente
+    official_text_en: The end of incident recovery is declared based on criteria, and incident-related
+      documentation is completed
+    section: RC.RP-06
+    source_sha256: d948867e9fce535c7dd5677c9c332eca3b6a156f64bdbdda6776e28eef9dbf07

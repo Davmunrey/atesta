@@ -26,8 +26,9 @@ catalog/
     SOURCES.md              Provenance: captures, hashes, normalization and limits
 ```
 
-All fifteen packs are drafts: ENS, NIS2 and its Implementing Regulation, GDPR Articles 32 to 34, LOPDGDD, DORA with
-seven technical standards, ISO/IEC 27001 and SOC 2. Others come on demand.
+All twenty-two packs are drafts: ENS, NIS2 and its Implementing Regulation, GDPR, LOPDGDD, DORA with
+seven technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001, 27017, 27018,
+27701 and 42001, and SOC 2. Others come on demand.
 
 ## Rules
 
@@ -37,7 +38,8 @@ seven technical standards, ISO/IEC 27001 and SOC 2. Others come on demand.
 - Every mapping records `source` and `reviewed_by` (MF-06).
 - Every `prowler_checks` id must exist in the pinned Prowler version (validated in CI).
 - `manual: true` controls are organizational: evidence comes from documents, not scans.
-- A new pack ships only with 3+ customers/deals asking and >= 60% mapping to existing controls.
+- A new pack ships only with 3+ customers/deals asking and >= 60% mapping to existing controls. The owner can ask
+  for one without the customers, as with the seven of 2026-12-25 (`docs/specs/european-frameworks.md`).
 
 ## Qualified review
 
@@ -52,9 +54,12 @@ See [the preparation inventory](PREPARATION.md) for the six planned frameworks.
 `iso27001_2022` (123 references) and `soc2` (61 criteria) are reference packs: identifiers with
 titles and guides written by Grulla, and candidate mappings. The text of both standards is
 copyrighted and never stored (`docs/specs/reference-packs.md`).
+`iso27017_2026`, `iso27018_2025`, `iso27701_2025` and `iso42001_2023` are reference packs too.
+`eu_cra`, `eu_ai_act` and `nist_csf_2` hold official text in Spanish and English
+(`docs/specs/european-frameworks.md`).
 `nis2` contains 23 requirements from Articles 20, 21 and 23 of Directive (EU) 2022/2555 in
-Spanish and English (read its `SOURCES.md`). `gdpr_art32` contains 14 requirements from
-Articles 32 to 34 of Regulation (EU) 2016/679, and `dora` 22 articles of Regulation (EU)
+Spanish and English (read its `SOURCES.md`). `gdpr_art32` contains 50 requirements from
+the articles of Regulation (EU) 2016/679 that bind controllers and processors, and `dora` 22 articles of Regulation (EU)
 2022/2554, both in Spanish and English. The DORA technical standards that bind a financial entity
 have one pack each (`docs/specs/dora-technical-standards.md`). Official EU text is captured with
 `apps/api/devtools/eu_act.py`.

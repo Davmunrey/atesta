@@ -33,8 +33,9 @@ variables and cloud resources keep `atesta` ([brand-grulla](docs/specs/brand-gru
 
 - **Not deployed.** Everything runs on a developer's machine and in CI. The AWS environment is written
   in `infra/` and has never been applied, and no real customer tenant has been scanned.
-- **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR Articles 32 to 34,
-  LOPDGDD, DORA and seven of its technical standards, ISO/IEC 27001 and SOC 2. Few mappings have a
+- **Every framework pack is a draft:** ENS, NIS2 and its Implementing Regulation, GDPR, LOPDGDD,
+  DORA and seven of its technical standards, the Cyber Resilience Act, the EU AI Act, NIST CSF 2.0, ISO/IEC 27001,
+  27017, 27018, 27701 and 42001, and SOC 2. Few mappings have a
   qualified review, so scoring is off.
 - **No generative AI model is called.** Checks and people decide (ADR-005).
 - **In English.** What an organization sends out can also be in Spanish.

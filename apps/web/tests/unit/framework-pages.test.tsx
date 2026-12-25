@@ -54,6 +54,13 @@ it.each(["iso-27001", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requi
   expect(main.textContent).not.toMatch(/Muñoz/);
 });
 
+it("names an article by its number, never by the chapter and section of its code", () => {
+  for (const slug of ["dora", "gdpr"]) {
+    const labels = loadFrameworkPage(slug, CATALOG).groups.flatMap((g) => g.items.map((i) => i.label));
+    expect(labels.filter((label) => !/^art\. \d/.test(label)), slug).toEqual([]);
+  }
+});
+
 it("says whose words the titles are: the law's, or Grulla's where the standard is copyrighted", () => {
   expect(loadFrameworkPage("iso-27001", CATALOG).official).toBe(false);
   for (const slug of ["nis2", "dora", "gdpr"]) expect(loadFrameworkPage(slug, CATALOG).official, slug).toBe(true);

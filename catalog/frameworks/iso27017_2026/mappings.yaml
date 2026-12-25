@@ -1,0 +1,440 @@
+mappings:
+- requirement_id: '5.1'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.1'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.1. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.2'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.9'
+  control_id: ctl.asset_inventory
+  rationale: 'Candidate: the documentary guide "Asset inventory and movement" covers the subject of 5.9.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.13'
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of 5.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.16'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 5.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.16'
+  control_id: ctl.directory_governance
+  rationale: 'Candidate: the technical control "Directory governance in Microsoft Entra" observes part
+    of the subject of 5.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.16'
+  control_id: ctl.hybrid_identity
+  rationale: 'Candidate: the technical control "Hybrid identity with Active Directory" observes part of
+    the subject of 5.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.19'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.19. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.19'
+  control_id: ctl.risk_analysis
+  rationale: 'Candidate: the documentary guide "Risk assessment and treatment" covers the subject of 5.19.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.20'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.20. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.21'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.21'
+  control_id: ctl.secure_procurement
+  rationale: 'Candidate: the documentary guide "Component procurement and assurance" covers the subject
+    of 5.21. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.23'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.23'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 5.23. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.24'
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of 5.24.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.24'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.28'
+  control_id: ctl.incident_response
+  rationale: 'Candidate: the documentary guide "Incident response and records" covers the subject of 5.28.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.28'
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of 5.28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.28'
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of 5.28. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.30'
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    5.30. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.30'
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    5.30. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.31'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.31'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.31. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.33'
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of 5.33. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.33'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.33. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.35'
+  control_id: ctl.internal_audit_review
+  rationale: 'Candidate: the documentary guide "Internal audit, review and improvement" covers the subject
+    of 5.35. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.35'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.35. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.38'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.38. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.38'
+  control_id: ctl.security_governance
+  rationale: 'Candidate: the documentary guide "Security governance and documentation" covers the subject
+    of 5.38. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.39'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 5.39. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '5.39'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 5.39. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '6.3'
+  control_id: ctl.people_awareness
+  rationale: 'Candidate: the documentary guide "Roles, duties and training" covers the subject of 6.3.
+    A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '7.14'
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of 7.14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '7.14'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 7.14. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.2'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 8.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.2'
+  control_id: ctl.privileged_accounts
+  rationale: 'Candidate: the technical control "Privileged accounts in Microsoft 365 and Google Workspace"
+    observes part of the subject of 8.2. A qualified reviewer must check it against the source text and
+    the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.2'
+  control_id: ctl.admin_mfa
+  rationale: 'Candidate: the technical control "Administrator MFA in Microsoft Entra" observes part of
+    the subject of 8.2. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.3'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 8.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.3'
+  control_id: ctl.m365_external_sharing
+  rationale: 'Candidate: the technical control "External sharing and guests in Microsoft 365" observes
+    part of the subject of 8.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.3'
+  control_id: ctl.workspace_sharing
+  rationale: 'Candidate: the technical control "External sharing review in Google Drive" observes part
+    of the subject of 8.3. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.5'
+  control_id: ctl.authentication_review
+  rationale: 'Candidate: the documentary guide "Authentication and credential lifecycle" covers the subject
+    of 8.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.5'
+  control_id: ctl.user_authentication
+  rationale: 'Candidate: the technical control "User authentication: MFA and secure methods" observes
+    part of the subject of 8.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.5'
+  control_id: ctl.workspace_mfa
+  rationale: 'Candidate: the technical control "Two-step verification in Google Workspace" observes part
+    of the subject of 8.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.5'
+  control_id: ctl.legacy_authentication
+  rationale: 'Candidate: the technical control "Legacy authentication blocking in Microsoft Entra" observes
+    part of the subject of 8.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.5'
+  control_id: ctl.conditional_access_coverage
+  rationale: 'Candidate: the technical control "Conditional Access coverage in Microsoft Entra" observes
+    part of the subject of 8.5. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.6'
+  control_id: ctl.capacity_resilience
+  rationale: 'Candidate: the documentary guide "Capacity and overload resilience" covers the subject of
+    8.6. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.8'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 8.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.8'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 8.8. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.9'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 8.9. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.10'
+  control_id: ctl.information_handling
+  rationale: 'Candidate: the documentary guide "Classification, personal data and publication" covers
+    the subject of 8.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.10'
+  control_id: ctl.media_handling
+  rationale: 'Candidate: the documentary guide "Media labeling, custody, transport and erasure" covers
+    the subject of 8.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.10'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 8.10. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.13'
+  control_id: ctl.continuity_restore
+  rationale: 'Candidate: the documentary guide "Continuity and backup recovery" covers the subject of
+    8.13. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.15'
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of 8.15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.15'
+  control_id: ctl.m365_audit_logging
+  rationale: 'Candidate: the technical control "Audit logging in Microsoft 365" observes part of the subject
+    of 8.15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.15'
+  control_id: ctl.mailbox_audit_bypass
+  rationale: 'Candidate: the technical control "Mailbox auditing bypass exclusions" observes part of the
+    subject of 8.15. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.16'
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of 8.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.16'
+  control_id: ctl.workspace_security_alerts
+  rationale: 'Candidate: the technical control "Security alerts in Google Workspace" observes part of
+    the subject of 8.16. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.17'
+  control_id: ctl.activity_logging_review
+  rationale: 'Candidate: the documentary guide "Activity logging, protection and review" covers the subject
+    of 8.17. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.18'
+  control_id: ctl.access_review
+  rationale: 'Candidate: the documentary guide "Identities, permissions and separation of duties" covers
+    the subject of 8.18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.18'
+  control_id: ctl.secure_configuration
+  rationale: 'Candidate: the documentary guide "Secure configuration and endpoint protection" covers the
+    subject of 8.18. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.22'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 8.22. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.24'
+  control_id: ctl.cryptography_review
+  rationale: 'Candidate: the documentary guide "Cryptography, keys and trust services" covers the subject
+    of 8.24. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.25'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 8.25. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.32'
+  control_id: ctl.change_vulnerability_review
+  rationale: 'Candidate: the documentary guide "Updates, changes and secure development" covers the subject
+    of 8.32. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.32'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 8.32. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.35'
+  control_id: ctl.security_architecture
+  rationale: 'Candidate: the documentary guide "Architecture, boundaries and network separation" covers
+    the subject of 8.35. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.35'
+  control_id: ctl.security_testing
+  rationale: 'Candidate: the documentary guide "Security and penetration testing" covers the subject of
+    8.35. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.36'
+  control_id: ctl.threat_monitoring
+  rationale: 'Candidate: the documentary guide "Service protection and threat monitoring" covers the subject
+    of 8.36. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.36'
+  control_id: ctl.app_governance
+  rationale: 'Candidate: the technical control "App and integration governance" observes part of the subject
+    of 8.36. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null
+- requirement_id: '8.36'
+  control_id: ctl.supplier_cloud_review
+  rationale: 'Candidate: the documentary guide "Suppliers, supply chain and cloud" covers the subject
+    of 8.36. A qualified reviewer must check it against the source text and the scope.'
+  source: https://www.iso.org/standard/27017
+  reviewed_by: null

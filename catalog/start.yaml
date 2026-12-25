@@ -30,6 +30,8 @@ questions:
   - {id: industry, label_es: 'Alimentación, química, productos sanitarios, electrónica, maquinaria o vehículos', label_en: 'Food, chemicals, medical devices, electronics, machinery or vehicles'}
   - {id: finance, label_es: 'Banca, seguros, pagos, inversión o criptoactivos', label_en: 'Banking, insurance, payments, investment or crypto-assets'}
   - {id: finance_ict, label_es: Tecnología para bancos o aseguradoras, label_en: Technology for banks or insurers}
+  - {id: digital_products, label_es: 'Programas, aplicaciones o aparatos conectados', label_en: 'Software, apps or connected devices'}
+  - {id: ai, label_es: Productos o servicios con inteligencia artificial, label_en: Products or services with artificial intelligence}
   - {id: other, label_es: Otra cosa, label_en: Something else}
 - id: personal_data
   title_es: ¿Guardáis datos de personas?
@@ -50,6 +52,10 @@ questions:
   - {id: ens, label_es: 'ENS (Esquema Nacional de Seguridad)', label_en: "ENS (Spain's National Security Framework)"}
   - {id: iso27001, label_es: ISO 27001, label_en: ISO 27001}
   - {id: soc2, label_es: SOC 2, label_en: SOC 2}
+  - {id: iso27701, label_es: ISO 27701 (privacidad), label_en: ISO 27701 (privacy)}
+  - {id: iso_cloud, label_es: ISO 27017 o ISO 27018 (nube), label_en: ISO 27017 or ISO 27018 (cloud)}
+  - {id: iso42001, label_es: ISO 42001 (inteligencia artificial), label_en: ISO 42001 (artificial intelligence)}
+  - {id: nist_csf, label_es: Marco de Ciberseguridad del NIST, label_en: NIST Cybersecurity Framework}
   - {id: none, label_es: Ninguno, label_en: None, alone: true}
 rules:
 - question: public_sector
@@ -180,3 +186,59 @@ rules:
   source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
   locator_es: AICPA, criterios de los servicios de confianza de 2017, revisados en 2022
   locator_en: AICPA, 2017 Trust Services Criteria, revised in 2022
+- question: sector
+  option: digital_products
+  framework: eu_cra
+  reason_es: El Reglamento de Ciberresiliencia trata de programas y aparatos conectados que se venden en la Unión Europea. Hay exclusiones, y un servicio en la nube puede quedar fuera.
+  reason_en: The Cyber Resilience Act deals with software and connected devices sold in the European Union. There are exclusions, and a cloud service may fall outside.
+  source: https://eur-lex.europa.eu/eli/reg/2024/2847/oj
+  locator_es: Reglamento (UE) 2024/2847, artículo 2 y artículo 3, puntos 1 y 2
+  locator_en: Regulation (EU) 2024/2847, Article 2 and Article 3, points (1) and (2)
+- question: sector
+  option: ai
+  framework: eu_ai_act
+  reason_es: El Reglamento de IA nombra a quien ofrece sistemas de inteligencia artificial y a quien los usa en su trabajo. Lo que pide depende del uso.
+  reason_en: The AI Act names those who provide artificial intelligence systems and those who use them at work. What it asks depends on the use.
+  source: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+  locator_es: Reglamento (UE) 2024/1689, artículo 2, apartado 1
+  locator_en: Regulation (EU) 2024/1689, Article 2(1)
+- question: asked_for
+  option: iso27701
+  framework: iso27701_2025
+  reason_es: Te lo ha pedido un cliente. Es una norma internacional voluntaria sobre gestión de la privacidad.
+  reason_en: A customer has asked you for it. It is a voluntary international standard on managing privacy.
+  source: https://www.iso.org/standard/27701
+  locator_es: ISO, página oficial de la norma ISO/IEC 27701:2025
+  locator_en: ISO, official page of the ISO/IEC 27701:2025 standard
+- question: asked_for
+  option: iso_cloud
+  framework: iso27017_2026
+  reason_es: Te lo ha pedido un cliente. Es una norma internacional voluntaria sobre seguridad de los servicios en la nube.
+  reason_en: A customer has asked you for it. It is a voluntary international standard on the security of cloud services.
+  source: https://www.iso.org/standard/27017
+  locator_es: ISO, página oficial de la norma ISO/IEC 27017:2026
+  locator_en: ISO, official page of the ISO/IEC 27017:2026 standard
+- question: asked_for
+  option: iso_cloud
+  framework: iso27018_2025
+  reason_es: Te lo ha pedido un cliente. Es una norma internacional voluntaria sobre datos personales en la nube pública.
+  reason_en: A customer has asked you for it. It is a voluntary international standard on personal data in the public cloud.
+  source: https://www.iso.org/standard/27018
+  locator_es: ISO, página oficial de la norma ISO/IEC 27018:2025
+  locator_en: ISO, official page of the ISO/IEC 27018:2025 standard
+- question: asked_for
+  option: iso42001
+  framework: iso42001_2023
+  reason_es: Te lo ha pedido un cliente. Es una norma internacional voluntaria sobre gestión de la inteligencia artificial.
+  reason_en: A customer has asked you for it. It is a voluntary international standard on managing artificial intelligence.
+  source: https://www.iso.org/standard/42001
+  locator_es: ISO, página oficial de la norma ISO/IEC 42001:2023
+  locator_en: ISO, official page of the ISO/IEC 42001:2023 standard
+- question: asked_for
+  option: nist_csf
+  framework: nist_csf_2
+  reason_es: Te lo ha pedido un cliente. Es un marco voluntario del instituto de normas de Estados Unidos.
+  reason_en: A customer has asked you for it. It is a voluntary framework from the standards institute of the United States.
+  source: https://doi.org/10.6028/NIST.CSWP.29
+  locator_es: NIST CSWP 29, Marco de Ciberseguridad 2.0
+  locator_en: NIST CSWP 29, Cybersecurity Framework 2.0
