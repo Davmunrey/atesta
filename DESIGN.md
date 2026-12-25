@@ -132,10 +132,10 @@ components:
 > - **Links:** a row's name is ink at weight 500, underlined on hover; links inside sentences stay underlined.
 > - **Shape and density:** panels use the large radius (0.75rem), still with a border and no shadow. With a mouse,
 >   controls are 2.375rem tall; on touch they stay at 44px. The page is at most 82rem wide.
-> - **Home:** "Ahora" first, and beside it from 75rem "Marcos": the lead framework's measures assessed, a segmented bar
+> - **Home:** "Now" first, and beside it from 75rem "Frameworks": the lead framework's measures assessed, a segmented bar
 >   whose segments are all written in the legend, and the next step as a button. Frameworks nobody has started are one
->   line. "Registros" follows. On a phone, one column in that order.
-> - **One start:** a new organization sees the checklist or, for a role without it, "Primeros pasos"; never both, and
+>   line. "Records" follows. On a phone, one column in that order.
+> - **One start:** a new organization sees the checklist or, for a role without it, "First steps"; never both, and
 >   both lead with the same framework.
 > - **Framework page:** the steps, then the register, then the figures and sources. A closed measure is one line on a
 >   desktop: code, title, state.
@@ -215,21 +215,21 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 ## Components
 
-**One shared set (ADR-017, `docs/specs/ui-package.md`).** Every Atesta web app (the console in `apps/web`, the operator portal in `apps/operator-web`) takes the design system from one package, `@atesta/ui` in `packages/ui`: the tokens, the self-hosted fonts and the base styles, the page frame (`PageHeader`, `Panel`, `Breadcrumbs`, `Loading`, `LoadError`, `Empty`), `Facts`, the list controls (`FilterBar`, `Pagination`), `FormField`, the app shell (`AppShell`, `AccountMenu`, `Notice`, `BrandMark`; #486), `Badge` and `ClockBadge` with the severity mapping, the icon set, `ErrorMessage` with the API error envelope, the locale switcher and its provider, the number formats and the CSP build step. A component a second app needs moves into the package and is documented here in the same pull request; it is never copied into an app (tests in `apps/web/tests/unit/ui-package.test.ts`). The component styles live with the components, in `packages/ui/src/styles/components.css` (#441): buttons (`dashboard-button`, `button-primary`, `button-danger`), the field (`field`), the inline confirmation (`confirm-row`) and form actions (`form-actions`), the page header and breadcrumbs, panels and panel grids, badges, data tables (`table-region`, the stacked phone layout, `row-detail` and the returned-to row), the compact locale switcher, the loading, error and empty states, and the phone and touch sizes of controls. Each app imports that file before its own stylesheets, so an app rule of the same specificity wins over it. An app's stylesheets hold only rules for its own screens; they may adjust a shared component in their own context (`.record-summary .badge`, `.panel.danger-zone`), but never define one, and a new shared component's styles go into the package with it (tested in `ui-package.test.ts`).
+**One shared set (ADR-017, `docs/specs/ui-package.md`).** Every Atesta web app (the console in `apps/web`, the operator portal in `apps/operator-web`) takes the design system from one package, `@atesta/ui` in `packages/ui`: the tokens, the self-hosted fonts and the base styles, the page frame (`PageHeader`, `Panel`, `Breadcrumbs`, `Loading`, `LoadError`, `Empty`), `Facts`, the list controls (`FilterBar`, `Pagination`), `FormField`, the app shell (`AppShell`, `AccountMenu`, `Notice`, `BrandMark`; #486), `Badge` and `ClockBadge` with the severity mapping, the icon set, `ErrorMessage` with the API error envelope, the provider of the texts, the number formats and the CSP build step. A component a second app needs moves into the package and is documented here in the same pull request; it is never copied into an app (tests in `apps/web/tests/unit/ui-package.test.ts`). The component styles live with the components, in `packages/ui/src/styles/components.css` (#441): buttons (`dashboard-button`, `button-primary`, `button-danger`), the field (`field`), the inline confirmation (`confirm-row`) and form actions (`form-actions`), the page header and breadcrumbs, panels and panel grids, badges, data tables (`table-region`, the stacked phone layout, `row-detail` and the returned-to row), the loading, error and empty states, and the phone and touch sizes of controls. Each app imports that file before its own stylesheets, so an app rule of the same specificity wins over it. An app's stylesheets hold only rules for its own screens; they may adjust a shared component in their own context (`.record-summary .badge`, `.panel.danger-zone`), but never define one, and a new shared component's styles go into the package with it (tested in `ui-package.test.ts`).
 
-**App shell (`AppShell`, #486).** Every signed-in app has one frame: the ink top bar (a menu button when there is navigation, the lockup linking home, the app's own top-bar content, then the locale switcher and the account menu), the grouped side navigation (a 15rem rail on desktop that collapses to 4rem and remembers it, a drawer below 64rem closed by Esc or the scrim), the notices row and the page (at most 90rem). The console puts its organization switcher and search in the bar. Another app names itself beside the lockup (`label`, its short form on phones): the operator portal reads "Portal de operaciones" ("Operaciones" on a phone), so staff never mistake it for the console (ADR-017). `AccountMenu` is the quiet initial with the signed-in email, the app's own links and "Cerrar sesión". `Notice` is the one-line notice row: icon plus text, `overdue` in the danger pair for what blocks.
+**App shell (`AppShell`, #486).** Every signed-in app has one frame: the ink top bar (a menu button when there is navigation, the lockup linking home, the app's own top-bar content, then the account menu), the grouped side navigation (a 15rem rail on desktop that collapses to 4rem and remembers it, a drawer below 64rem closed by Esc or the scrim), the notices row and the page (at most 90rem). The console puts its organization switcher and search in the bar. Another app names itself beside the lockup (`label`, its short form on phones): the operator portal reads "Operations portal" ("Operations" on a phone), so staff never mistake it for the console (ADR-017). `AccountMenu` is the quiet initial with the signed-in email, the app's own links and "Sign out". `Notice` is the one-line notice row: icon plus text, `overdue` in the danger pair for what blocks.
 
 **What is in view and what is one click away (`HelpTip`, `SidePanel`; `docs/specs/less-text.md`).** State, figures, the next action, legal notices, warnings and errors are always in view. What a page or a panel is for goes in `help`, behind the 18px question mark beside its title: a popover of at most 22rem beside the button, from the bottom on a phone. `description` is kept for what a person must read and for a record's own facts. The detail behind a figure and any form that creates or destroys something open in the side panel: a modal at the right, 36rem wide, over a dimmed page, and from the bottom on a phone. It has one title, one close button and one primary action, and asks before it drops what someone typed. A secondary section of the page folds in place. A panel never opens another panel.
 
 **Facts (`Facts`, `Fact`).** Recorded fields read as label and value rows: the label muted at 14px in a 8–12rem column, the value beside it, one column below 28rem of the panel's own width. The owner's billing details in the console and every metadata group in the operator portal use it; no screen draws its own definition list.
 
-**Written documents (`PolicyDocument`, `.policy-columns`).** A document written in Atesta is read in a panel at most 72 characters wide, with its approval and its versions in a narrower column beside it from 75rem and below it on smaller screens. A missing detail is marked with the highlighter, and a form above the text asks for each one once. A change is named in words ("Añadido", "Quitado"), never by colour alone. On paper only the text prints, with its version and SHA-256.
+**Written documents (`PolicyDocument`, `.policy-columns`).** A document written in Atesta is read in a panel at most 72 characters wide, with its approval and its versions in a narrower column beside it from 75rem and below it on smaller screens. A missing detail is marked with the highlighter, and a form above the text asks for each one once. A change is named in words ("Added", "Removed"), never by colour alone. On paper only the text prints, with its version and SHA-256.
 
-**Forms (`FormField`, `.form-grid`).** A form that records something sits in a panel as a grid of labelled fields, two columns from 48rem, long fields and checkbox groups across both. The label is above the field (`.field`), the hint below it in muted 13px text; a field the API refuses (`{"detail": {"code", "field"}}`, read by `ApiError.field`) gets a danger border, its error text in place of the hint, and focus, while the general message shows above the actions. A required reason that only the operations log keeps says so in its hint. Checkboxes are 18px (24px on touch) with the link colour, beside their label in a `.checkbox-row`. The primary action ends the form and stays disabled until the required fields are filled. A destructive action that names an organization asks for its exact name (`TypedName`: "Escribe «…» para confirmar"), and its danger button stays disabled until the name matches; the API checks it again. Panels that hold destructive actions carry the danger border (`.panel.danger-zone`), and each action opens in place from a bordered button, with "Cancelar" beside the action.
+**Forms (`FormField`, `.form-grid`).** A form that records something sits in a panel as a grid of labelled fields, two columns from 48rem, long fields and checkbox groups across both. The label is above the field (`.field`), the hint below it in muted 13px text; a field the API refuses (`{"detail": {"code", "field"}}`, read by `ApiError.field`) gets a danger border, its error text in place of the hint, and focus, while the general message shows above the actions. A required reason that only the operations log keeps says so in its hint. Checkboxes are 18px (24px on touch) with the link colour, beside their label in a `.checkbox-row`. The primary action ends the form and stays disabled until the required fields are filled. A destructive action that names an organization asks for its exact name (`TypedName`: "Type “…” to confirm"), and its danger button stays disabled until the name matches; the API checks it again. Panels that hold destructive actions carry the danger border (`.panel.danger-zone`), and each action opens in place from a bordered button, with "Cancel" beside the action.
 
-**Lists (`FilterBar`, `Pagination`).** A long list's filters sit above it in one wrapping row inside its panel: labelled fields (`.field`), a search submitted with its own button, and toggles as bordered buttons that show the highlighter pair when pressed (`aria-pressed`). Below the list, `Pagination` states the range ("1–50 de 53") and offers Anterior and Siguiente; it is absent when everything fits on one page. A filtered list that comes back empty says so and offers to clear the search and filters. A row with actions of its own (the portal's team) opens them below itself in a `row-detail` row, from a bordered "Gestionar" button with `aria-expanded`.
+**Lists (`FilterBar`, `Pagination`).** A long list's filters sit above it in one wrapping row inside its panel: labelled fields (`.field`), a search submitted with its own button, and toggles as bordered buttons that show the highlighter pair when pressed (`aria-pressed`). Below the list, `Pagination` states the range ("1–50 of 53") and offers Previous and Next; it is absent when everything fits on one page. A filtered list that comes back empty says so and offers to clear the search and filters. A row with actions of its own (the portal's team) opens them below itself in a `row-detail` row, from a bordered "Manage" button with `aria-expanded`.
 
-**Buttons.** Shared primary actions use highlighter fill, medium rounding and medium-weight text. Destructive actions use the danger pair (`.button-danger`), and the control that asks for one ("Quitar", "Cerrar el incidente" with notices unsent) is a bordered `dashboard-button` followed by an inline confirmation (`.confirm-row`): the question, the danger action, then "Cancelar". Dashboard refresh, retry and clear-search controls use a bordered paper surface, small rounding and a surface-colored hover. Buttons, inputs and selects have a minimum height of (2.75rem). Disabled buttons retain their label with (0.6) opacity and a non-interactive cursor. Primary hover underlines text; keyboard focus uses the shared outline.
+**Buttons.** Shared primary actions use highlighter fill, medium rounding and medium-weight text. Destructive actions use the danger pair (`.button-danger`), and the control that asks for one ("Remove", "Close the incident" with notices unsent) is a bordered `dashboard-button` followed by an inline confirmation (`.confirm-row`): the question, the danger action, then "Cancel". Dashboard refresh, retry and clear-search controls use a bordered paper surface, small rounding and a surface-colored hover. Buttons, inputs and selects have a minimum height of (2.75rem). Disabled buttons retain their label with (0.6) opacity and a non-interactive cursor. Primary hover underlines text; keyboard focus uses the shared outline.
 
 **Fields.** Search and organization selection use a one-pixel border, paper background and small rounding. Labels remain visible above the field. Search spans its available width; its caret uses the link color. Fields in console forms, selects included, share one style (`.field` in the package; `.routine-form` fields in the console carry the same declarations, kept equal by a test): one-pixel border, paper background, small rounding, link-coloured caret. A select is never left with the browser's default look. Placeholders inside the page use `muted` (7.0:1 on light `bg`, 9.3:1 on dark). Month pickers are selects labelled in the interface language, not `<input type="month">`, which follows the browser's language. Error messages use danger text and a danger border with an alert role.
 
@@ -256,15 +256,15 @@ Otherwise a muted sentence or the table stands in for it.
 
 | Severity | Icon | Colour | Label | Used for |
 |---|---|---|---|---|
-| `clock` | clock | danger, semibold | the countdown: "Quedan 32 h", "Quedan 3 días" | a running regulatory clock (incident notifications) |
-| `overdue` | circle with a bar | danger | "Vencido", or "Vencido hace 5 h" for a clock | anything past its date |
-| `missing` | triangle | warning | "Falta" or the state, such as "Sin aprobar" | something never recorded that should be |
-| `pending` | clock | muted | "Pendiente", a date, or the state | housekeeping, not late |
-| `done` | circle check | success | "Hecho", "Nada pendiente" or the state | recorded and current |
+| `clock` | clock | danger, semibold | the countdown: "32 h left", "3 days left" | a running regulatory clock (incident notifications) |
+| `overdue` | circle with a bar | danger | "Overdue", or "Vencido hace 5 h" for a clock | anything past its date |
+| `missing` | triangle | warning | "Missing" or the state, such as "Not approved" | something never recorded that should be |
+| `pending` | clock | muted | "Pending", a date, or the state | housekeeping, not late |
+| `done` | circle check | success | "Done", "Nothing pending" or the state | recorded and current |
 
 An official form's tables and rows (official-forms spec) use it too: `overdue` when something stops the file, `missing` when a mandatory datum is empty or odd, `done` when complete, `pending` with no rows. A report to an authority (incident-reports spec) uses `missing` while its stage lacks a mandatory answer and `done` when it lacks none.
 
-A running clock is never `pending`, and nothing that has a running clock reads "Nada pendiente". Countdowns
+A running clock is never `pending`, and nothing that has a running clock reads "Nothing pending". Countdowns
 read the deadline the API computed; hours below 72 h, days from there.
 
 The operator portal uses the same table (operator-portal spec): an organization that is active is `done`, suspended `overdue`, closing `missing`; its connections' health is `done` when healthy, `missing` when one needs attention, `pending` while being set up or when there is none; complete billing details are `done`, incomplete `missing`.
@@ -272,38 +272,38 @@ The operator portal uses the same table (operator-portal spec): an organization 
 Supplier assessments use the same table (supplier-assessment spec). A questionnaire sent is `pending` while it waits, `overdue` past its date, `missing` once answered and not evaluated, and `done` when evaluated. A risk level is `done` when low, `pending` medium, `missing` high and `overdue` very high. A level never stands alone: its page shows both factors and each answer behind it.
 
 An uploaded evidence file's malware scan uses the same table (evidence-malware-scanning spec):
-- being scanned: `pending` ("En análisis");
+- being scanned: `pending` ("Being scanned");
 - blocked as possible malware: `overdue`;
 - could not be scanned: `missing`;
 - no threats found: `done`.
-Only `done` and the development store's "Sin analizar" offer "Descargar".
+Only `done` and the development store's "Not scanned" offer "Download".
 
 A webhook uses the same table (api-integrators spec): an address that works is `done`, one failing `missing`, one paused `overdue`; a notice delivered is `done`, one waiting or cancelled `pending`, one that ran out of attempts `overdue`. A Slack or Teams channel or account (chat-notices spec) uses it too: one that works is `done`, one paused `overdue`.
 
 **Records-page pattern (console-unification spec, replaces the record summary of #240).** Policies, access reviews, training, incidents, suppliers, internal audits, continuity, privacy, governance and integrations share one pattern, drawn by `RecordSummary` (`components/record-summary.tsx`) and nothing else:
-- **Sentence:** one line, led by the register's state badge ("Requiere acción", a clock's countdown, or "Nada pendiente"). It names only the figures that need action, inline: "1 política con la revisión vencida y 1 política sin aprobar."
+- **Sentence:** one line, led by the register's state badge ("Needs action", a clock's countdown, or "Nothing pending"). It names only the figures that need action, inline: "1 policy with an overdue review and 1 policy not approved."
 - **Nothing to do:** the sentence says why, with no figure.
 - **No tiles:** no figure tiles, zeros or totals.
 - **Order:** the register panel follows the sentence and is the page; creation forms come last. No sentence while the list loads, fails or is empty.
 
-The home's "Registros" reads each register with the same function (`useRecordStates`), so its badge and sentence match the page's.
+The home's "Records" reads each register with the same function (`useRecordStates`), so its badge and sentence match the page's.
 
-**Risk register (risk-register spec, #603).** One "Riesgos" entry holds the register and the system analyses. Its page is a records page: the sentence, the register, the analyses, the limit, then the form.
+**Risk register (risk-register spec, #603).** One "Risks" entry holds the register and the system analyses. Its page is a records page: the sentence, the register, the analyses, the limit, then the form.
 - **Map:** residual impact by likelihood, a table whose every cell writes its level. The top level takes the danger ground and the next one the warning ground, so the tint only repeats the word. A cell with risks holds a button that filters the list. A phone shows only the cells that hold a risk.
 - **State:** `missing` without an evaluation or when accepted above the limit, `overdue` above the limit or past its review, `done` within the limit, `pending` when its category has no limit. "No limit" is never shown as acceptable.
 
-**Long records and official text (privacy-register spec).** A record with many written fields (`.record-facts`) is a list of label and value rows, one per line, with "Sin registrar" for what is empty. Its form groups the fields under short headings (`.form-group`) and never asks for what the chosen role does not need. An official text sits one disclosure away from the option it explains (`OfficialText`), with its citation, and is marked `lang="es"` when it is published only in Spanish. A page that explains the law carries `LegalNotice`, which says whether a qualified person has reviewed the explanation.
+**Long records and official text (privacy-register spec).** A record with many written fields (`.record-facts`) is a list of label and value rows, one per line, with "Not recorded" for what is empty. Its form groups the fields under short headings (`.form-group`) and never asks for what the chosen role does not need. An official text sits one disclosure away from the option it explains (`OfficialText`), with its citation, and is marked `lang="es"` when it is published only in Spanish. A page that explains the law carries `LegalNotice`, which says whether a qualified person has reviewed the explanation.
 
 **Home (console-unification spec, owner decision 2026-11-24: "Lista de tareas").** The organization's home answers "what do I do now":
 1. the page header, with the organization name and the refresh action, and no summary sentence;
-2. "Ahora", the one task list and the first full-width region. Legal clocks come first, then overdue items, then my measures due this week, then the rest; within each group, soonest first;
-3. getting started: the full checklist below 5 of 7 steps, one line ("6 de 7 · Invita a tu equipo →") from 5, nothing at 7;
-4. "Marcos": one ruled line per framework, its name as a link and its state. The lead framework's measures assessed is the key figure;
-5. "Registros".
+2. "Now", the one task list and the first full-width region. Legal clocks come first, then overdue items, then my measures due this week, then the rest; within each group, soonest first;
+3. getting started: the full checklist below 5 of 7 steps, one line ("6 of 7 · Invite your team →") from 5, nothing at 7;
+4. "Frameworks": one ruled line per framework, its name as a link and its state. The lead framework's measures assessed is the key figure;
+5. "Records".
 
 No KPI strip, team chart, activity feed or scan list: their pages are in the navigation. A figure appears once per screen.
 
-**Records at a glance.** When work is underway, the overview has a "Registros" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Requiere acción", "Nada pendiente" or "Sin registros") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nada pendiente". A row that is loading or failed says so and claims no state.
+**Records at a glance.** When work is underway, the overview has a "Records" table, in the fixed order policies, access reviews, training, incidents, suppliers, internal audits, continuity, risks, privacy, and governance once an objective or a meeting is recorded. Each row links to its page, writes its state as a badge ("Needs action", "Nothing pending" or "No records") and repeats the lead sentence of that page's record summary. While an incident's notification clock runs, the incidents row shows the `clock` severity with its countdown, never "Nothing pending". A row that is loading or failed says so and claims no state.
 
 **Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of five frameworks, and `/ens` tells the 73 measures.
 - **Stage:** one sticky stage behind the scenes. The sheets never change identity. The home: loose, ten drawn, asked, answered, repeated, sorted by framework. `/ens`: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
@@ -311,25 +311,25 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 - **Cards:** a card over the stage is never cut. On a phone, and on any screen short of room, it drops its details in steps (`data-tight`), never a part of a line.
 - **Still version:** without motion, scripting or 30rem of height, each scene shows its own static figure. The stage is hidden from assistive technology.
 - **Then, on the home:** a row per framework, the other registers, why Atesta for each reader, the questions, and the close on the CTA yellow, the one place the page is all colour. On `/ens`: the audit cycle, the categories, the questions and the list.
-- **`/marcos/<slug>` (A8, #707):** one component for every framework but the ENS, fed by its pack: what Atesta does, the requirements by group, one shared record, scope and limits. The draft notice stands beside the request.
+- **`/frameworks/<slug>` (A8, #707):** one component for every framework but the ENS, fed by its pack: what Atesta does, the requirements by group, one shared record, scope and limits. The draft notice stands beside the request.
 - **Other registers (A7, #685):** tabs beside one product view, a column on a desktop and one scrolling row on a phone. The views take their columns, states and sentences from the console's messages. The selected tab has the highlighter and a rule.
-- **`/diagnostico` (A7, #686):** the assistant's five questions beside the scale of harm, then the measures under their official groups.
-- **`/producto`, `/simulacro`, `/auditores`, `/contacto`, `/ayuda` (A9):** the subpage frame, with its index and bands. On `/producto` a register's table always sits on the right, wide enough for its columns. Help answers are the landing's disclosures, one topic per band.
-- **Sample data:** one "Datos de ejemplo" per product view group. Official text is not sample data.
+- **`/ens-check` (A7, #686):** the assistant's five questions beside the scale of harm, then the measures under their official groups.
+- **`/product`, `/audit-rehearsal`, `/auditors`, `/contact`, `/help` (A9):** the subpage frame, with its index and bands. On `/product` a register's table always sits on the right, wide enough for its columns. Help answers are the landing's disclosures, one topic per band.
+- **Sample data:** one "Sample data" per product view group. Official text is not sample data.
 - **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
 
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 
-- *Sample* (no `row`): an open, static `article` for public pages (`/producto`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/ens-story.ts`), its last paragraph highlighted.
+- *Sample* (no `row`): an open, static `article` for public pages (`/product`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/ens-story.ts`), its last paragraph highlighted.
 - *Console* (`row`): the register's disclosure row (`details.requirement-row`, `id="req-<code>"`, opened by a `#req-<code>` link). The record holds the inline self-assessment form (owner and due date, an agent's proposal, the form or the recorded fields); the law holds the official selection table, the applicability and the full official text behind a disclosure. The configurations, with the evidence panel and the manual review, sit below both columns as one disclosure; recorded results (meaning and next step) sit with them when the register leads. On the measure's own page (`row.page`) the page's title is the measure's name, its code and state stand below it, and the sheet is an open `article` that cannot close. The selection table is headed by the first line of the official applicability paragraph; the whole paragraph opens with the official text.
 
-Its parts are shared too, so no other component draws them: the state badge (`AssessmentState`), "Tu autoevaluación" with the proposal from the official tables (`AssessmentIntro`), the recorded fields (`AssessmentFields`, also used by an agent's proposal) and the official text (`OfficialText`). The expected evidence (`expected-evidence.tsx`) has three variants: a disclosure in the console, open in the sample, and print in the dossier.
+Its parts are shared too, so no other component draws them: the state badge (`AssessmentState`), "Your self-assessment" with the proposal from the official tables (`AssessmentIntro`), the recorded fields (`AssessmentFields`, also used by an agent's proposal) and the official text (`OfficialText`). The expected evidence (`expected-evidence.tsx`) has three variants: a disclosure in the console, open in the sample, and print in the dossier.
 
 **Mapping table (shared, `components/framework-mapping.tsx`).** One common control and the requirement it answers in each framework, several where the pack maps several. Signed mappings omit the reviewer's name; draft ones say that they are drafts (A8). A `table-region` data table with the `public-table` look (the portfolio sample uses it too): it stacks by its own width on a phone. References link to the official source and stay in the source's language.
 
-**Activity.** Audit actions read as sentences in ES and EN; an action without a label reads "Otra acción", database ids are never shown. A framework reads by its name and a measure by its code and its framework. Consecutive rows that read the same are one row with its count. Legal articles read as articles everywhere, never by their catalog code.
+**Activity.** Audit actions read as sentences; an action without a label reads "Other action", database ids are never shown. A framework reads by its name and a measure by its code and its framework. Consecutive rows that read the same are one row with its count. Legal articles read as articles everywhere, never by their catalog code.
 
-**Loading, empty and error states.** Every page load and records list uses the shared `Loading`, `LoadError` and `Empty` components. Loading is muted status text, never an empty status region; the overview alone adds static surface-coloured placeholders. A failed load shows the error and "Reintentar", which refetches. The page header and breadcrumbs stay in place while a page loads or fails. A 4xx answer is not retried, and a server or network failure is retried once, so errors show within seconds. Empty states explain the absence; search can be cleared. Refresh temporarily disables its control and changes its label. Development data stays visibly labeled and synthetic framework results are not presented as ENS/NIS2 assessments.
+**Loading, empty and error states.** Every page load and records list uses the shared `Loading`, `LoadError` and `Empty` components. Loading is muted status text, never an empty status region; the overview alone adds static surface-coloured placeholders. A failed load shows the error and "Try again", which refetches. The page header and breadcrumbs stay in place while a page loads or fails. A 4xx answer is not retried, and a server or network failure is retried once, so errors show within seconds. Empty states explain the absence; search can be cleared. Refresh temporarily disables its control and changes its label. Development data stays visibly labeled and synthetic framework results are not presented as ENS/NIS2 assessments.
 
 ## Brand system
 
@@ -397,7 +397,7 @@ Every pair is checked by `tests/unit/contrast.test.ts`.
 - **Free corner:** the bottom-right corner stays free for the assistant launcher. On phones it is the seal alone, and on the landing it stays faded (still focusable, shown on focus) until the story has scrolled away, where scroll timelines and motion are available.
 
 **Product frames.** Every product view on public pages sits in a frame: an ink bar carrying the mark,
-the context and a "Datos de ejemplo" label while the fixture is illustrative.
+the context and a "Sample data" label while the fixture is illustrative.
 
 ## Public site (#371, landing-legal amendment A3, accepted 2026-11-23)
 
@@ -411,8 +411,7 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
   - It is sticky on the page ground with a hairline. It hides on scroll down and returns on scroll up,
     never under reduced motion.
   - Panels are disclosure buttons with `aria-expanded`; Esc and an outside click close them.
-- **Footer:** an ink band with the lockup, "Preparación de auditorías. No certifica
-  cumplimiento.", four columns (Producto, Normas, Recursos, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
+- **Footer:** an ink band with the lockup, "Audit readiness. It does not certify compliance.", four columns (Product, Standards, Resources, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
   lets cross-document View Transitions morph the lockup and the page title, and nothing else: the rest
   of the page takes a press from the start. The console runs none (issue 709). Reduced motion or no
@@ -421,7 +420,7 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
 **Honest proof**
 - **No proof strip:** the owner removed it on 24/11/2026 (landing-legal amendment A5). Facts
   stay where they belong: the BOE text on the landing and /ens, read-only access, hosting and the
-  AI rule on /seguridad. No person's name appears on a public page; the reviewer is "el equipo de
+  AI rule on /security. No person's name appears on a public page; the reviewer is "el equipo de
   Atesta".
 - **Customer logos:** a data file (`content/customers.json`) whose entries need a written-permission
   reference. The section does not render while the file is empty.
@@ -433,7 +432,7 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
 
 ## Voice
 
-Console and public copy address the reader as "tú", never "vosotros" or "usted" (owner decision 2026-11-24). Plain statements over slogans and triads. "Responsable de medidas" names whoever owns a measure; "encargado" stays reserved for the GDPR processor. Policies, access reviews, training and incidents are "registros periódicos" (EN "recurring records"), never "rutinas" or "routines" (#423); API identifiers such as `routines:write` keep their names.
+Console and public copy address the reader as "you". The Spanish of what leaves Atesta says "tú", never "vosotros" or "usted" (owner decision 2026-11-24). Plain statements over slogans and triads. "Owner" names whoever is in charge of a measure; "processor" stays reserved for the GDPR processor. Policies, access reviews, training and incidents are "recurring records" (in Spanish "registros periódicos"), never "routines" or "rutinas" (#423); API identifiers such as `routines:write` keep their names.
 
 ## Do's and Don'ts
 

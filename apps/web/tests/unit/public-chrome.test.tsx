@@ -13,12 +13,12 @@ afterEach(cleanup);
 
 it("opens the product and docs menus as disclosures, and closes them on Escape", () => {
   renderWithProviders(<PublicHeader />);
-  const producto = screen.getByRole("button", { name: "Producto" });
+  const producto = screen.getByRole("button", { name: "Product" });
   expect(producto.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(producto);
   expect(producto.getAttribute("aria-expanded")).toBe("true");
   const panel = document.getElementById(producto.getAttribute("aria-controls")!)!;
-  expect(within(panel).getByRole("link", { name: /API y MCP/ }).getAttribute("href")).toBe("/producto#api");
+  expect(within(panel).getByRole("link", { name: /API and MCP/ }).getAttribute("href")).toBe("/product#api");
   fireEvent.keyDown(document, { key: "Escape" });
   expect(producto.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Docs" }));
@@ -27,7 +27,7 @@ it("opens the product and docs menus as disclosures, and closes them on Escape",
 
 it("links only to public pages that exist", () => {
   renderWithProviders(<PublicHeader />);
-  const pages = { "/producto": PAGES.producto, "/ens": PAGES.ens, "/seguridad": PAGES.seguridad, "/consultoras": PAGES.consultoras, "/diagnostico": PAGES.diagnostico };
+  const pages = { "/product": PAGES.product, "/ens": PAGES.ens, "/security": PAGES.security, "/consultancies": PAGES.consultancies, "/ens-check": PAGES.ensCheck };
   const linked = (href: string) => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href")?.split("#")[0] === href);
   for (const [href, live] of Object.entries(pages)) expect(linked(href), href).toBe(live);
 });
@@ -35,15 +35,15 @@ it("links only to public pages that exist", () => {
 it("maps the public site in the footer, with the honest proof and no person's name", () => {
   renderWithProviders(<PublicFooter />);
   const footer = screen.getByRole("contentinfo");
-  for (const href of ["/aviso-legal", "/privacidad", "/cookies", "/docs/api", "/docs/mcp"]) expect(footer.querySelector(`a[href="${href}"]`)).toBeTruthy();
-  expect(within(footer).getByText("No certifica cumplimiento.", { exact: false })).toBeTruthy();
+  for (const href of ["/legal-notice", "/privacy", "/cookies", "/docs/api", "/docs/mcp"]) expect(footer.querySelector(`a[href="${href}"]`)).toBeTruthy();
+  expect(within(footer).getByText("It does not certify compliance.", { exact: false })).toBeTruthy();
   expect(footer.textContent).not.toMatch(/Muñoz/);
 });
 
 it("shows no proof strip in the footer (owner, 24/11/2026, amendment A5)", () => {
   const { container } = renderWithProviders(<PublicFooter />);
   expect(container.querySelector(".proof-strip")).toBeNull();
-  expect(container.textContent).not.toMatch(/Guías de evidencia revisadas/);
+  expect(container.textContent).not.toMatch(/Reviewed evidence guides/);
 });
 
 it("renders no customer section while there is no written permission", () => {

@@ -17,9 +17,9 @@ if (paths.length === 0) throw new Error("give at least one path");
 mkdirSync(shots, { recursive: true });
 
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
-const page = await (await browser.newContext({ locale: "es-ES" })).newPage();
+const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
 await page.goto(`${base}/auth/login?via=email&return_to=/app`);
-await page.locator("input[name=email]").fill(process.env.EMAIL ?? "demo.responsable@example.test");
+await page.locator("input[name=email]").fill(process.env.EMAIL ?? "demo.owner@example.test");
 await page.locator("input[name=code]").fill("123456");
 await page.getByRole("button").click();
 await page.waitForURL(`${base}/app**`);

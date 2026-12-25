@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import { usePlan } from "@/lib/api/plan";
@@ -151,13 +151,12 @@ export function useDates() {
 /** What a line is called and what sort of work it is. */
 export function useLineText() {
   const t = useTranslations("plan");
-  const english = useLocale() === "en";
   return ({ items }: PlanLine): { title: ReactNode; kind: string } => {
     const [first] = items;
     const i = first!;
     if (items.length > 1) return { title: t("measures", { count: items.length, framework: i.framework_name ?? "" }), kind: t("kinds.measure") };
-    const { text, lang } = titleOf(i, english);
-    const kind = [i.clock ? `${english ? i.clock.en : i.clock.es} (${i.clock.framework})` : t.has(`kinds.${i.kind}`) ? t(`kinds.${i.kind}` as "kinds.task") : null, i.framework_name ?? i.risk_title].filter(Boolean).join(" · ");
+    const { text, lang } = titleOf(i);
+    const kind = [i.clock ? `${i.clock.en} (${i.clock.framework})` : t.has(`kinds.${i.kind}`) ? t(`kinds.${i.kind}` as "kinds.task") : null, i.framework_name ?? i.risk_title].filter(Boolean).join(" · ");
     if (!text) return { title: kind, kind: "" }; // the record of processing is one of a kind: it has no title
     return { title: <>{i.kind === "measure" ? <><span className="requirement-code">{i.code}</span>{" "}</> : null}<span lang={lang}>{text}</span></>, kind };
   };

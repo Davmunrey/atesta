@@ -1,9 +1,8 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { categoryFor, pick } from "@/lib/assistant/flows";
-import type { Locale } from "@atesta/ui/i18n/locale";
 import type { Doc, FlowData, Index, Text } from "@/lib/assistant/types";
 import { AnswerCard, Cites, Quote } from "./card";
 
@@ -24,23 +23,22 @@ function Choice({ legend, options, value, onChange }: { legend: ReactNode; optio
   );
 }
 
-const shown = (text: Text, locale: Locale) => { const p = pick(text, locale); return p ? <span lang={p.lang}>{p.value}</span> : null; };
+const shown = (text: Text) => { const p = pick(text); return p ? <span lang={p.lang}>{p.value}</span> : null; };
 
 /** `initial` preselects the levels, `onAnswers` hears each choice and `after` follows the category: the self-diagnosis builds on both (A7). */
 export function CategoryFlow({ index, announce, initial, onAnswers, after }: Props & { initial?: Record<string, string> | null; onAnswers?: (answers: { picked: Record<string, string>; category: string | null; flow: NonNullable<FlowData["valuation"]> }) => void; after?: ReactNode }) {
   const t = useTranslations("assistant.flows.category");
-  const locale = useLocale() as Locale;
   const [picked, setPicked] = useState<Record<string, string>>(initial ?? {});
   const flow = index.flows.valuation;
   if (!flow) return null;
   const category = categoryFor(flow, picked);
-  const label = (term: string) => (flow.labels[term] ? shown(flow.labels[term], locale) : term);
+  const label = (term: string) => (flow.labels[term] ? shown(flow.labels[term]) : term);
   const choose = (key: string, level: string) => {
     const next = { ...picked, [key]: level };
     setPicked(next);
     const result = categoryFor(flow, next);
     onAnswers?.({ picked: next, category: result, flow });
-    if (result) announce(t("result", { category: pick(flow.labels[result] ?? { es: result, en: null }, locale)?.value ?? result }));
+    if (result) announce(t("result", { category: pick(flow.labels[result] ?? { es: result, en: null })?.value ?? result }));
   };
   return (
     <>
@@ -50,7 +48,7 @@ export function CategoryFlow({ index, announce, initial, onAnswers, after }: Pro
         options={Object.keys(flow.categoryByLevel).map((level) => ({ value: level, label: label(level) }))} />)}
       {category ? (
         <section className="assistant-result" aria-label={t("title")}>
-          <p className="assistant-result-title">{t("result", { category: pick(flow.labels[category] ?? { es: category, en: null }, locale)?.value ?? category })}</p>
+          <p className="assistant-result-title">{t("result", { category: pick(flow.labels[category] ?? { es: category, en: null })?.value ?? category })}</p>
           <p className="text-muted">{t("basis")}</p>
           {after}
           <ul className="assistant-notes">{flow.notes.map((note, n) => <li key={n}><Quote text={note.text} as="span" /><Cites cites={[note.cite]} /></li>)}</ul>
@@ -62,7 +60,6 @@ export function CategoryFlow({ index, announce, initial, onAnswers, after }: Pro
 
 function EvidenceFlow({ index, orgId }: Props) {
   const t = useTranslations("assistant.flows.evidence");
-  const locale = useLocale() as Locale;
   const [code, setCode] = useState("");
   const id = useId();
   const doc = index.docs.find((d) => d.kind === "evidence" && d.code === code);
@@ -71,7 +68,7 @@ function EvidenceFlow({ index, orgId }: Props) {
       <label htmlFor={id} className="assistant-label">{t("pick")}</label>
       <select id={id} className="assistant-field" value={code} onChange={(event) => setCode(event.target.value)}>
         <option value="">{t("choose")}</option>
-        {index.flows.measures.map((m) => <option key={m.code} value={m.code}>{m.code} · {pick(m.title, locale)?.value}</option>)}
+        {index.flows.measures.map((m) => <option key={m.code} value={m.code}>{m.code} · {pick(m.title)?.value}</option>)}
       </select>
       {doc ? <AnswerCard doc={doc} orgId={orgId} /> : null}
     </>
@@ -114,7 +111,6 @@ function ProfileFlow({ index, orgId }: Props) {
 
 function ClocksFlow({ index, orgId }: Props) {
   const t = useTranslations("assistant.flows.clocks");
-  const locale = useLocale() as Locale;
   const [chosen, setChosen] = useState<string>();
   const sets = index.flows.clocks;
   const set = sets.find((s) => `${s.framework}:${s.needs}` === chosen);
@@ -130,7 +126,7 @@ function ClocksFlow({ index, orgId }: Props) {
             const card = doc(`${set.framework}:clock:${clock.key}`);
             return <li key={clock.key}>
               <p className="assistant-clock-time">{clock.hours !== null ? t("hours", { count: clock.hours }) : t("months", { count: clock.months ?? 0 })}</p>
-              {after ? <p className="text-muted">{t("after", { step: pick(after.title, locale)?.value ?? after.key })}</p> : null}
+              {after ? <p className="text-muted">{t("after", { step: pick(after.title)?.value ?? after.key })}</p> : null}
               {card ? <AnswerCard doc={card} orgId={orgId} /> : null}
             </li>;
           })}</ol>

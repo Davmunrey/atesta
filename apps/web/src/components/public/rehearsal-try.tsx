@@ -11,7 +11,7 @@ type Answer = "shown" | "missing";
  *  the console's own words. What is missing becomes a task, as in the product. The answers live in this
  *  component only: nothing is stored or sent, and there is no score. */
 export function RehearsalTry() {
-  const t = useTranslations("simulacro.try");
+  const t = useTranslations("rehearsal.try");
   const r = useTranslations("rehearsals");
   const { text, tasks } = useQuestions();
   const [answers, setAnswers] = useState<Partial<Record<Asked, Answer>>>({});

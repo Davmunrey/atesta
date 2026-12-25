@@ -115,7 +115,6 @@ def send_clock_notices(
     if incident.closed:
         return
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
     config = mail_config()
     url = (config.web_base_url if config else "") + (
         f"/app/incident?org={organization_id}&id={incident.incident_id}"
@@ -130,20 +129,19 @@ def send_clock_notices(
         for notice in notices_due(clock.timing, state=clock.state, now=now):
             key = f"{incident.incident_id}:{clock.timing.ref}:{notice}"
             keys.add(key)
-            title = clock.title_en if locale == "en" and clock.title_en else clock.title_es
+            title = clock.title_en or clock.title_es
             due = clock.timing.due_at
             lines = [
-                text(locale, "incident_clock.incident", org=profile.name, title=incident.title),
+                text("incident_clock.incident", org=profile.name, title=incident.title),
                 text(
-                    locale,
                     "incident_clock.clock",
                     clock=title,
                     framework=clock.framework_name,
-                    due=when(due, locale) if due else "",
+                    due=when(due) if due else "",
                 ),
-                text(locale, f"incident_clock.{notice}"),
+                text(f"incident_clock.{notice}"),
                 "",
-                text(locale, "open", url=url),
+                text("open", url=url),
             ]
             for person in people:
                 deliver(
@@ -153,7 +151,7 @@ def send_clock_notices(
                     Kind.INCIDENT_CLOCK,
                     key,
                     profile=profile,
-                    subject=text(locale, "incident_clock.subject"),
+                    subject=text("incident_clock.subject"),
                     lines=lines,
                     today=local_day(now),
                 )

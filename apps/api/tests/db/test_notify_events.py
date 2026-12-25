@@ -88,12 +88,12 @@ def test_only_the_owner_sets_the_organization_language_and_members_see_it(
             m["organization_locale"] for m in me["memberships"] if m["organization_id"] == org
         )
 
-    assert locale_seen(subs["adm"]) == "es"  # the default
-    denied = client.put(url, json={"locale": "en"}, headers=auth(subs["adm"]))
+    assert locale_seen(subs["adm"]) == "en"  # the default
+    denied = client.put(url, json={"locale": "es"}, headers=auth(subs["adm"]))
     assert (denied.status_code, denied.json()["detail"]["code"]) == (403, "identity.forbidden")
-    done = client.put(url, json={"locale": "en"}, headers=auth(subs["owner"]))
+    done = client.put(url, json={"locale": "es"}, headers=auth(subs["owner"]))
     assert done.status_code == 200, done.text
-    assert locale_seen(subs["adm"]) == "en"
+    assert locale_seen(subs["adm"]) == "es"
     assert client.put(url, json={"locale": "fr"}, headers=auth(subs["owner"])).status_code == 422
     assert events(superuser, org, "organization.locale_changed") == 1
 
@@ -118,7 +118,7 @@ def test_a_revoked_connection_alerts_owners_and_admins_once_in_the_org_language(
     assert "List-Unsubscribe" not in message.headers  # critical: no way out
     assert f"https://app.example.com/app/connections?org={org}" in message.body
     assert message.subject.startswith("Atesta:") and "Microsoft 365" in message.body
-    assert "acceso" in message.body  # Spanish, the organization's default
+    assert "no longer has access" in message.body
 
 
 def test_the_alert_uses_english_when_the_organization_chose_it(
@@ -195,9 +195,9 @@ def test_controls_that_got_worse_send_a_count_and_never_a_name(
                 handle_event(session, uuid.UUID(org), ev, now=datetime.now(UTC))
         session.commit()
     one, three = mailer.sent  # the owner only, once per scan
-    assert one.subject.endswith("hay controles que han empeorado")
-    assert "1 control que pasaba la comprobación ha dejado de pasarla" in one.body
-    assert "3 controles que pasaban la comprobación han dejado de pasarla" in three.body
+    assert one.subject.endswith("some controls have got worse")
+    assert "1 control that passed its check no longer does" in one.body
+    assert "3 controls that passed their checks no longer do" in three.body
     assert f"https://app.example.com/app/org?org={org}" in one.body
 
 
@@ -348,8 +348,8 @@ def test_a_running_clock_is_announced_then_warned_six_hours_before(
         session.commit()
     assert len(mailer.sent) == 4  # start and 6-hour warning, each to the owner and the admin
     body = mailer.sent[0].body
-    assert "Ransomware en el servidor de ficheros" in body and "Alerta temprana" in body
-    assert "NIS2" in body and "25 nov 2026, 13:00" in body  # Madrid time
+    assert "Ransomware en el servidor de ficheros" in body and "Early warning" in body
+    assert "NIS2" in body and "25 November 2026, 13:00" in body  # Madrid time
     assert "List-Unsubscribe" not in mailer.sent[0].headers
 
 

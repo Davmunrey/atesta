@@ -143,7 +143,7 @@ def test_closing_an_objective_leaves_evidence_and_fixes_it(
         statement = conn.scalar(
             text("SELECT statement FROM evidence_statements WHERE organization_id = :o"), {"o": org}
         )
-    assert "alcanzado" in statement and "7,25 horas" in statement and "Bien {sí}" in statement
+    assert "as achieved" in statement and "7.25 horas" in statement and "Bien {sí}" in statement
     assert api.ok("POST", one + "/reopen")["outcome"] is None
     assert api.refused("POST", one + "/reopen") == (409, "compliance.objective_open")
     api.ok("POST", one + "/close", {"outcome": "dropped", "note": "Ya no aplica"})
@@ -254,7 +254,7 @@ def test_objective_input_and_roles(
 def test_a_committee_keeps_who_sat_on_it(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser, ana="member")
     api = Api(client, org, subs["owner"])
-    body = {"name": "Comité", "purpose": "Decidir", "members": "Marta\n\nLuis"}
+    body = {"name": "Committee", "purpose": "Decidir", "members": "Marta\n\nLuis"}
     made = api.ok("POST", "/committees", body)
     one = f"/committees/{made['id']}"
     assert made["members"] == "Marta\n\nLuis" and made["active"] is True
@@ -270,7 +270,7 @@ def test_a_committee_keeps_who_sat_on_it(client: TestClient, superuser: Engine) 
 def test_a_change_never_undoes_another(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser)
     api = Api(client, org, subs["owner"])
-    body = {"name": "Comité", "members": "Marta"}
+    body = {"name": "Committee", "members": "Marta"}
     for kind, first, key, code in (
         ("objectives", OBJECTIVE, "title", "objective_changed"),
         ("committees", body, "name", "committee_changed"),
@@ -316,7 +316,7 @@ def test_minutes_are_written_together_without_losing_text(
     org, subs = org_with(client, superuser, ana="member")
     api, ana = Api(client, org, subs["owner"]), Api(client, org, subs["ana"])
     assert ana.send("POST", "/meetings", MEETING)[0] == 403
-    made = api.ok("POST", "/meetings", {"title": "Comité", "held_on": day(0)})
+    made = api.ok("POST", "/meetings", {"title": "Committee", "held_on": day(0)})
     one = f"/meetings/{made['id']}"
     first = ana.ok("PUT", one, saved(made, minutes="Punto 1\nPunto 2"))
     assert first["minutes"] == "Punto 1\nPunto 2"

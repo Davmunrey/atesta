@@ -1,16 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { ErrorMessage } from "@atesta/ui/error-message";
 import { PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
-import { useId, useState } from "react";
-import { useSetOrganizationLocale } from "@/lib/api/hooks";
 import type { Membership } from "@/lib/org";
-import { ErrorMessage } from "@atesta/ui/error-message";
-import type { Locale } from "@atesta/ui/i18n/locale";
+import { useSetOrganizationLocale } from "@/lib/api/hooks";
 import { BrandPanel } from "./brand";
 import { BillingDetails } from "./billing-details";
 import { LeaveAtesta, TakeAway } from "./leaving";
+import { LanguageSelect, type OutgoingLanguage } from "./outgoing";
 
 /** Owner settings (organization-closure spec): take the data, pause or close the organization. */
 export function SettingsView({ org }: { org: Membership }) {
@@ -31,25 +31,18 @@ export function SettingsView({ org }: { org: Membership }) {
   </div>;
 }
 
-const LANGUAGES: Record<Locale, string> = { es: "Español", en: "English" };
-
-/** The organization's email language (notifications spec PR 2): owner only, like the rest. */
+/** The language of what leaves Atesta (english-only spec): owner only, like the rest. */
 function LanguagePanel({ org }: { org: Membership }) {
   const t = useTranslations("settings");
-  const id = useId();
+  const o = useTranslations("outgoing.names");
   const save = useSetOrganizationLocale(org.organization_id);
-  const [locale, setLocale] = useState<Locale>(org.organization_locale ?? "es");
+  const [language, setLanguage] = useState<OutgoingLanguage>(org.organization_locale ?? "en");
   return <Panel title={t("languageTitle")} help={t("languageHelp")} className="panel-flow">
-    <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(locale); }}>
-      <span className="flex flex-col gap-1">
-        <label htmlFor={`${id}-locale`}>{t("languageLabel")}</label>
-        <select id={`${id}-locale`} value={locale} onChange={(e) => setLocale(e.target.value as Locale)} className="rounded-md border border-border bg-bg px-3 py-2">
-          {(Object.keys(LANGUAGES) as Locale[]).map((l) => <option key={l} value={l} lang={l}>{LANGUAGES[l]}</option>)}
-        </select>
-      </span>
+    <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(language); }}>
+      <LanguageSelect label={t("languageLabel")} value={language} onChange={setLanguage} />
       <button type="submit" className="dashboard-button" disabled={save.isPending}>{t("languageSave")}</button>
     </form>
-    {save.isSuccess ? <p role="status">{t("languageSaved", { language: LANGUAGES[save.data.locale] })}</p> : null}
+    {save.isSuccess ? <p role="status">{t("languageSaved", { language: o(save.data.locale) })}</p> : null}
     {save.isError ? <ErrorMessage error={save.error} /> : null}
   </Panel>;
 }

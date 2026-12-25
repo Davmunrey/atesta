@@ -17,18 +17,18 @@ it("offers a retry when a list fails to load, and the retry refetches", async ()
   const requests = stubApi({ "GET /api/v1/orgs/primary/policy-templates": [200, []], "GET /api/v1/orgs/primary/policies": [[500, { error: { code: "internal" } }], [200, []]] });
   renderWithProviders(<PoliciesView org={owner} />);
   expect(await screen.findByRole("alert")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-  expect(await screen.findByText("Aún no hay políticas registradas.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("No policies registered yet.")).toBeTruthy();
   expect(requests.filter((r) => r.url.endsWith("/policies"))).toHaveLength(2);
 });
 
 it("keeps the page header while a page loads, with visible status text", async () => {
   vi.stubGlobal("fetch", vi.fn(async (request: Request) => new URL(request.url).pathname === "/api/v1/me"
-    ? new Response(JSON.stringify({ id: "u", email: "a@example.com", email_verified: true, locale: "es", memberships: [owner] }), { status: 200, headers: { "content-type": "application/json" } })
+    ? new Response(JSON.stringify({ id: "u", email: "a@example.com", email_verified: true, memberships: [owner] }), { status: 200, headers: { "content-type": "application/json" } })
     : new Promise<Response>(() => {})));
   renderWithProviders(<AuthGate><MembersView org={owner} /></AuthGate>);
-  expect(await screen.findByRole("heading", { level: 1, name: "Miembros" })).toBeTruthy();
-  expect(screen.getByRole("status").textContent).toBe("Cargando…");
+  expect(await screen.findByRole("heading", { level: 1, name: "Members" })).toBeTruthy();
+  expect(screen.getByRole("status").textContent).toBe("Loading…");
 });
 
 it("never retries a 4xx answer and retries a server or network failure once", () => {

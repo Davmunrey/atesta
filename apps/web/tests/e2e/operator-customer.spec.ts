@@ -13,8 +13,8 @@ async function signUp(page: Page): Promise<string> {
   await page.locator("input[name=email]").fill(`operator-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización suspendida S.L.");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización suspendida S.L.");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización suspendida S.L.");
   return new URL(page.url()).searchParams.get("org")!;
 }
@@ -48,22 +48,22 @@ test("a suspended organization shows one page: the owner keeps export, closure a
   await patchMe(page, { ...suspended, suspension_reason: "non_payment" });
   await page.route("**/api/v1/orgs/*/billing-profile", (route) => route.fulfill({ json: billing }));
   await page.goto(`/app/frameworks?org=${org}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Organización suspendida" })).toBeVisible();
-  await expect(page.getByText("Motivo: pago pendiente. Para reactivarla, escribe a hello@atesta.cloud.")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Secciones de la organización" })).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Datos de facturación" }).getByText("Calle Mayor 1")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Organization suspended" })).toBeVisible();
+  await expect(page.getByText("Reason: payment pending. To reactivate it, write to hello@atesta.cloud.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Organization sections" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Billing details" }).getByText("Calle Mayor 1")).toBeVisible();
   await everyView(page, "suspended owner");
-  await page.getByRole("link", { name: "Cerrar la organización" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Ajustes/ })).toBeVisible();
-  await expect(page.getByLabel("Idioma de los avisos por email")).toHaveCount(0);
+  await page.getByRole("link", { name: "Close the organization" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: /Settings/ })).toBeVisible();
+  await expect(page.getByLabel("Language of what you send out")).toHaveCount(0);
 });
 
 test("a suspended organization's member reads the generic text", async ({ page }) => {
   const org = await signUp(page);
   await patchMe(page, { ...suspended, role: "member", suspension_reason: null });
   await page.goto(`/app/org?org=${org}`);
-  await expect(page.getByText("Para saber más, habla con la persona propietaria de la organización.")).toBeVisible();
-  await expect(page.getByText(/Motivo/)).toHaveCount(0);
+  await expect(page.getByText("To find out more, talk to one of your organization's owners.")).toBeVisible();
+  await expect(page.getByText(/Reason/)).toHaveCount(0);
   await everyView(page, "suspended member");
 });
 
@@ -76,8 +76,8 @@ test("after the trial the console says it is read-only, and Activity names the A
     await route.fulfill({ json: body });
   });
   await page.goto(`/app/activity?org=${org}`);
-  await expect(page.getByText(/La organización es de solo lectura/)).toBeVisible();
-  const row = page.getByRole("row", { name: /Cambió el plan/ });
-  await expect(row.getByText("Equipo de Atesta")).toBeVisible();
+  await expect(page.getByText(/The organization is read-only/)).toBeVisible();
+  const row = page.getByRole("row", { name: /Changed the plan/ });
+  await expect(row.getByText("Atesta team")).toBeVisible();
   await everyView(page, "trial ended, activity");
 });

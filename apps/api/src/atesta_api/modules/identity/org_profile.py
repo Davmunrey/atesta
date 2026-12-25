@@ -1,4 +1,4 @@
-"""The organization's email language and the people notices go to (notifications spec PR 2),
+"""The language of what leaves Atesta and the people notices go to (notifications spec PR 2),
 its trial and the owners' read-only billing details (operator-portal spec).
 
 Other modules read these through identity.api; only the owner changes the language.
@@ -7,7 +7,7 @@ Other modules read these through identity.api; only the owner changes the langua
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
@@ -20,25 +20,24 @@ from atesta_api.modules.identity.deps import Member, error, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.i18n import Language
 from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["identity"])
 
-type Locale = Literal["es", "en"]
-
 
 class LocaleIn(BaseModel):
-    locale: Locale
+    locale: Language
 
 
 class LocaleOut(BaseModel):
-    locale: Locale
+    locale: Language
 
 
 @dataclass(frozen=True, slots=True)
 class OrganizationProfile:
     name: str
-    locale: Locale
+    locale: Language
     prepared_with: str = ""  # who prepares its work, with their contact; empty for nobody
 
 
@@ -49,15 +48,22 @@ class Recipient:
     role: Role
 
 
+def outgoing_language(session: Session, organization_id: uuid.UUID) -> Language:
+    """What its employees, auditors and clients read, unless a document says otherwise."""
+    locale = session.scalar(select(Organization.locale).where(Organization.id == organization_id))
+    return "es" if locale == "es" else "en"
+
+
 def organization_profile(session: Session, organization_id: uuid.UUID) -> OrganizationProfile:
-    """Name and email language, read in the organization's own context."""
+    """Its name, the language of what it shows outside and who prepares its compliance, read in
+    the organization's own context."""
     row = session.execute(
         select(Organization.name, Organization.locale).where(Organization.id == organization_id)
     ).one()
     brand = current_brand(session, organization_id)
     prepared = " · ".join(p for p in (brand.name, brand.contact) if p) if brand else ""
     return OrganizationProfile(
-        name=row.name, locale="en" if row.locale == "en" else "es", prepared_with=prepared
+        name=row.name, locale="es" if row.locale == "es" else "en", prepared_with=prepared
     )
 
 

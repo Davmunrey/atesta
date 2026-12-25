@@ -21,14 +21,14 @@ const all = [
 it("lists each type, locks security notices on, and says email has not started yet", async () => {
   stubApi({ [`GET ${base}`]: [200, all] });
   renderWithProviders(<NotificationsView org={membership("owner")} />);
-  const clock = await screen.findByRole("checkbox", { name: /Plazos de notificación de incidentes/ });
+  const clock = await screen.findByRole("checkbox", { name: /Incident reporting deadlines/ });
   expect((clock as HTMLInputElement).checked && (clock as HTMLInputElement).disabled).toBe(true);
-  const alert = screen.getByRole("checkbox", { name: /Conexión revocada o con permisos de más/ }) as HTMLInputElement;
+  const alert = screen.getByRole("checkbox", { name: /Connection revoked or with too many permissions/ }) as HTMLInputElement;
   expect(alert.checked && alert.disabled).toBe(true);
-  expect(screen.getAllByText("Siempre activo: es un aviso de seguridad.")).toHaveLength(2);
-  const weekly = screen.getByRole("checkbox", { name: /Resumen semanal/ }) as HTMLInputElement;
+  expect(screen.getAllByText("Always on: this is a security notification.")).toHaveLength(2);
+  const weekly = screen.getByRole("checkbox", { name: /Weekly summary/ }) as HTMLInputElement;
   expect(weekly.checked && !weekly.disabled).toBe(true);
-  expect(screen.getByText(/Atesta aún no envía estos avisos/)).toBeTruthy();
+  expect(screen.getByText(/Atesta does not send these notifications yet/)).toBeTruthy();
 });
 
 it("turns a type off with a PUT and shows the saved state", async () => {
@@ -37,27 +37,27 @@ it("turns a type off with a PUT and shows the saved state", async () => {
     [`PUT ${base}`]: [200, all.map((p) => (p.kind === "weekly_summary" ? { ...p, enabled: false } : p))],
   });
   renderWithProviders(<NotificationsView org={membership("admin")} />);
-  fireEvent.click(await screen.findByRole("checkbox", { name: /Resumen semanal/ }));
+  fireEvent.click(await screen.findByRole("checkbox", { name: /Weekly summary/ }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "PUT")) throw new Error("no PUT"); });
   const put = requests.find((r) => r.method === "PUT")!;
   expect(await put.clone().json()).toEqual({ kind: "weekly_summary", enabled: false });
   await vi.waitFor(() => {
-    expect((screen.getByRole("checkbox", { name: /Resumen semanal/ }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole("checkbox", { name: /Weekly summary/ }) as HTMLInputElement).checked).toBe(false);
   });
 });
 
 it("shows a member only the due digest of their own measures", async () => {
   stubApi({ [`GET ${base}`]: [200, [{ kind: "due_digest", enabled: true, can_disable: true }]] });
   renderWithProviders(<NotificationsView org={membership("member")} />);
-  expect(await screen.findByRole("checkbox", { name: /Vencimientos próximos/ })).toBeTruthy();
+  expect(await screen.findByRole("checkbox", { name: /Upcoming due dates/ })).toBeTruthy();
   expect(screen.getAllByRole("checkbox")).toHaveLength(1);
 });
 
 it("reads in English", async () => {
   stubApi({ [`GET ${base}`]: [200, all] });
-  renderWithProviders(<NotificationsView org={membership("owner")} />, "en");
+  renderWithProviders(<NotificationsView org={membership("owner")} />);
   expect(await screen.findByRole("checkbox", { name: /Weekly summary/ })).toBeTruthy();
-  expect(screen.getAllByText("Always on: this is a security notice.")).toHaveLength(2);
+  expect(screen.getAllByText("Always on: this is a security notification.")).toHaveLength(2);
 });
 
 describe("the unsubscribe page", () => {
@@ -66,11 +66,11 @@ describe("the unsubscribe page", () => {
   it("never acts on opening; one click POSTs the token and names what stopped", async () => {
     const requests = stubApi({ ["POST /api/v1/unsubscribe"]: [200, { kind: "weekly_summary" }] });
     renderWithProviders(<UnsubscribeConfirm />);
-    const confirm = await screen.findByRole("button", { name: "Confirmar la baja" });
+    const confirm = await screen.findByRole("button", { name: "Confirm" });
     expect(requests).toHaveLength(0); // opening the link changes nothing
     expect(window.location.hash).toBe(""); // the token leaves the address bar at once
     fireEvent.click(confirm);
-    expect(await screen.findByText("Hecho: ya no recibirás «Resumen semanal».")).toBeTruthy();
+    expect(await screen.findByText("Done: you will no longer receive “Weekly summary”.")).toBeTruthy();
     const post = requests[0]!;
     expect(post.method).toBe("POST");
     expect(new URL(post.url).searchParams.get("token")).toBe("sealed-token");
@@ -79,15 +79,15 @@ describe("the unsubscribe page", () => {
   it("explains an invalid or expired link", async () => {
     stubApi({ ["POST /api/v1/unsubscribe"]: [400, { detail: { code: "notifications.link_invalid" } }] });
     renderWithProviders(<UnsubscribeConfirm />);
-    fireEvent.click(await screen.findByRole("button", { name: "Confirmar la baja" }));
-    expect((await screen.findByRole("alert")).textContent).toMatch(/caducado/);
+    fireEvent.click(await screen.findByRole("button", { name: "Confirm" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/expired/);
   });
 
   it("says so when the link carries no token", async () => {
     window.history.replaceState(null, "", "/unsubscribe");
     stubApi({});
     renderWithProviders(<UnsubscribeConfirm />);
-    expect(await screen.findByText(/El enlace no está completo/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Confirmar la baja" })).toBeNull();
+    expect(await screen.findByText(/The link is incomplete/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
   });
 });

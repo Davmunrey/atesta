@@ -450,7 +450,7 @@ Status: accepted, in two answers on cards of 2026-12-25.
 **The state of the service (#721)**
 
 - **New global tables `service_incidents` and `service_incident_updates`:** which part of Atesta has a problem and what the team
-  wrote about it, in both languages. They hold nothing about a customer, so they have no `organization_id` and no RLS.
+  wrote about it. They hold nothing about a customer, so they have no `organization_id` and no RLS.
 - **Append-only:** `atesta_app` may only read them, `atesta_operator` may read and add, through column grants, and the moment of
   each row is the database's. The startup guard refuses a customer service that could write them.
 - **`GET /api/v1/status` needs no session** and returns the same to everybody.

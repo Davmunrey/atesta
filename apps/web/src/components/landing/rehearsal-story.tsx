@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useRef } from "react";
 import { Badge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -79,7 +79,6 @@ function CardHead({ code, title }: { code: string; title: string }) {
 export function AsksCard({ catalog, className = "" }: { catalog: HomeCatalog; className?: string }) {
   const t = useTranslations("rehearsals");
   const v = useTranslations("landing.view.rehearsal");
-  const english = useLocale() === "en";
   const cite = useGuideReference();
   const { text } = useQuestions();
   return <div className={`story-card rehearsal-asks ${className}`} aria-hidden="true">
@@ -88,7 +87,7 @@ export function AsksCard({ catalog, className = "" }: { catalog: HomeCatalog; cl
     <p className="rehearsal-objection">{text[focus as Asked]}</p>
     <div className="story-card-record">
       <p className="story-card-label">{v("asked")}</p>
-      <ul className="rehearsal-wants">{catalog.guide.map((x) => <li key={x.es}>{english ? x.en : x.es}</li>)}</ul>
+      <ul className="rehearsal-wants">{catalog.guide.map((x) => <li key={x.es}>{x.en}</li>)}</ul>
       <p className="story-note">{cite(catalog.guide[0]!.ref)}</p>
     </div>
   </div>;
@@ -175,10 +174,10 @@ export function RehearsalStory({ catalog, mail }: { catalog: HomeCatalog; mail: 
         <div className="story-hero-copy">
           <h1 id="landing-title" className="landing-title">{t.rich("headline", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{t("sub")} <span className="story-names">{t("frameworksLine")}</span></p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="#como-funciona" className="landing-signin">{t("more")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="#how-it-works" className="landing-signin">{t("more")}</a></div>
         </div>
       </section>
-      <section className="story-tender" id="como-funciona" data-scene="sample" aria-labelledby="sample-title">
+      <section className="story-tender" id="how-it-works" data-scene="sample" aria-labelledby="sample-title">
         <div className="story-tender-copy">
           <div>
             <h2 id="sample-title" className="landing-h2">{s("sample.title")}</h2>

@@ -16,7 +16,7 @@ const ONLY_TEXT = "text";
 export type Draft = { value: string | null; text: string };
 type Props = {
   org: Membership; questionnaire: ClientQuestionnaire; question: Question; number: number; records: Map<string, TopicRecords>;
-  english: boolean; editable: boolean; open: boolean; drafts: Map<string, Draft>; onToggle: (open: boolean) => void; onAnswered: () => void;
+  editable: boolean; open: boolean; drafts: Map<string, Draft>; onToggle: (open: boolean) => void; onAnswered: () => void;
 };
 
 /** One question of a client: closed, where it stands; open, the answer and where Atesta takes it from. */
@@ -41,7 +41,7 @@ export function ClientQuestion(props: Props) {
   </MeasureRow>;
 }
 
-function Body({ org, questionnaire, question: q, records, english, editable, drafts, onAnswered }: Props) {
+function Body({ org, questionnaire, question: q, records, editable, drafts, onAnswered }: Props) {
   const t = useTranslations("clientQuestionnaires");
   const day = useDay();
   const format = useFormatter();
@@ -60,8 +60,8 @@ function Body({ org, questionnaire, question: q, records, english, editable, dra
       {said?.contradicted ? <p className="client-against"><Icon name="missing" size={18} />{t(q.answer ? "against" : "againstProposal")}</p> : null}
       {editable && !q.answer && q.reasons.length > 0 && !q.proposal?.value ? <div className="text-sm"><p>{t("noValue")}</p>
         <ul className="client-reasons">{q.reasons.map((r) => <li key={r}>{t(`reasons.${r}`, { details: format.list(q.details, { type: "conjunction" }) })}</li>)}</ul></div> : null}
-      <Records orgId={orgId} topics={topics} english={english} day={day} open={said?.contradicted === true} />
-      {editable ? <Topic orgId={orgId} questionnaire={questionnaire} question={q} english={english} /> : null}
+      <Records orgId={orgId} topics={topics} day={day} open={said?.contradicted === true} />
+      {editable ? <Topic orgId={orgId} questionnaire={questionnaire} question={q} /> : null}
     </div>
   </div>;
 }
@@ -105,18 +105,18 @@ function Answer({ orgId, questionnaire, question: q, drafts, onAnswered }: { org
 }
 
 /** What each topic has on record. Folded, unless it says otherwise than the answer. */
-function Records({ orgId, topics, english, day, open }: { orgId: string; topics: TopicRecords[]; english: boolean; day: (iso: string) => string; open: boolean }) {
+function Records({ orgId, topics, day, open }: { orgId: string; topics: TopicRecords[]; day: (iso: string) => string; open: boolean }) {
   const t = useTranslations("clientQuestionnaires");
   const unproved = topics.flatMap((r) => r.measures).filter((m) => m.implementation === "implemented" && m.doubts.length > 0).length;
   if (topics.length === 0) return null;
   return <>
     {unproved > 0 ? <p className="text-sm">{t("mayAsk", { count: unproved })}</p> : null}
     <details className="client-records" open={open}><summary>{t("records")}</summary>
-      {topics.map((r) => <section key={r.key}><h4>{english ? r.title_en : r.title_es}</h4>
+      {topics.map((r) => <section key={r.key}><h4>{r.title_en}</h4>
         {r.measures.length + r.policies.length === 0 ? <p className="text-sm text-muted">{t("noRecords")}</p> : null}
         <ul>
           {r.measures.map((m) => <li key={`${m.framework_key}:${m.code}`}>
-            <Link href={orgMeasure(orgId, m.framework_key, m.code)} className="text-link underline"><span className="requirement-code">{m.code}</span> <span lang={english && !m.title_en ? "es" : undefined}>{(english ? m.title_en : null) ?? m.title_es}</span></Link>
+            <Link href={orgMeasure(orgId, m.framework_key, m.code)} className="text-link underline"><span className="requirement-code">{m.code}</span> <span lang={!m.title_en ? "es" : undefined}>{m.title_en ?? m.title_es}</span></Link>
             <span className="text-sm text-muted">{[m.framework_name, t(`states_measure.${m.implementation ?? "none"}`), ...[...m.against, ...m.doubts].map((f) => t(`flags.${f}`))].join(" · ")}</span></li>)}
           {r.policies.map((p) => <li key={p.id}><Link href={orgPolicy(orgId, p.id)} className="text-link underline">{t("policy", { title: p.title, version: p.version, date: day(p.approved_on) })}</Link></li>)}
         </ul>
@@ -129,11 +129,11 @@ function Records({ orgId, topics, english, day, open }: { orgId: string; topics:
 const AUTO = "auto";
 const NONE = "none";
 
-function Topic({ orgId, questionnaire, question: q, english }: { orgId: string; questionnaire: ClientQuestionnaire; question: Question; english: boolean }) {
+function Topic({ orgId, questionnaire, question: q }: { orgId: string; questionnaire: ClientQuestionnaire; question: Question }) {
   const t = useTranslations("clientQuestionnaires");
   const id = useId();
   const choose = useChooseTopic(orgId, questionnaire.id, q.id);
-  const nameOf = (x: ClientQuestionnaire["topics"][number]) => english ? x.title_en : x.title_es;
+  const nameOf = (x: ClientQuestionnaire["topics"][number]) => x.title_en;
   const found = questionnaire.topics.filter((x) => q.topics.includes(x.key)).map(nameOf).join(", ");
   return <div className="client-topic"><label htmlFor={id}>{t("topic")}</label>
     <select id={id} className="field" disabled={choose.isPending} value={!q.topic_chosen ? AUTO : q.topics[0] ?? NONE} aria-describedby={`${id}-help`}

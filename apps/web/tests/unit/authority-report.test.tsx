@@ -15,56 +15,56 @@ const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "prima
 const base = "/api/v1/orgs/primary/frameworks/synthetic/reports";
 const record = `${base}/records/rep1`;
 const routes = (held = report) => ({ [`GET ${base}`]: [200, set] as [number, unknown], [`GET ${record}`]: [200, held] as [number, unknown] });
-const view = (role: "owner" | "member" | "auditor" = "member", locale: "es" | "en" = "es") =>
-  renderWithProviders(<AuthorityReportView org={org(role)} frameworkKey="synthetic" reportId="rep1" />, locale);
+const view = (role: "owner" | "member" | "auditor" = "member") =>
+  renderWithProviders(<AuthorityReportView org={org(role)} frameworkKey="synthetic" reportId="rep1" />);
 const group = (name: string) => screen.getByRole("region", { name });
 
 it("opens what the stage asks for and says what is missing beside the field", async () => {
   stubApi(routes());
   view();
-  expect((await screen.findAllByText(/Falta 1 dato/))[0]!.closest(".record-summary")).toBeTruthy();
-  expect(group("Entidad").querySelector("details")!.open).toBe(true);
-  expect(group("Causas").querySelector("details")!.open).toBe(false);
-  expect(screen.getByLabelText("1.2 Nombre").getAttribute("aria-describedby")).toBeTruthy();
-  expect(within(group("Entidad")).getByText("Falta para esta fase.")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("1.1 Tipo de informe"), { target: { value: "last" } });
-  expect(group("Causas").querySelector("details")!.open).toBe(true);
-  expect(within(group("Causas")).getByText("Obligatorio si hay otros.")).toBeTruthy();
+  expect((await screen.findAllByText(/1 answer missing/))[0]!.closest(".record-summary")).toBeTruthy();
+  expect(group("Entity").querySelector("details")!.open).toBe(true);
+  expect(group("Causes").querySelector("details")!.open).toBe(false);
+  expect(screen.getByLabelText("1.2 Name").getAttribute("aria-describedby")).toBeTruthy();
+  expect(within(group("Entity")).getByText("Missing for this stage.")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("1.1 Type of report"), { target: { value: "last" } });
+  expect(group("Causes").querySelector("details")!.open).toBe(true);
+  expect(within(group("Causes")).getByText("Mandatory if there are others.")).toBeTruthy();
 });
 
 it("saves every answer over the version it read, and keeps the seconds nobody changed", async () => {
   const saved = { ...report, version: 4, missing: 0, missing_fields: [] };
   const requests = stubApi({ ...routes(), [`PUT ${record}`]: [200, saved] });
   view();
-  fireEvent.change(await screen.findByLabelText("1.2 Nombre"), { target: { value: " Banco " } });
-  fireEvent.click(screen.getByLabelText("Otros"));
-  fireEvent.change(screen.getByLabelText("2.2 Cuáles"), { target: { value: "Fuego" } });
-  fireEvent.change(screen.getByLabelText("Horas"), { target: { value: "5" } });
-  expect((screen.getByRole("button", { name: "Rellenar y descargar" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getAllByRole("button", { name: /^Guardar/ })[0]!);
-  expect((await screen.findAllByText("Guardado.")).length).toBe(2);
+  fireEvent.change(await screen.findByLabelText("1.2 Name"), { target: { value: " Banco " } });
+  fireEvent.click(screen.getByLabelText("Other"));
+  fireEvent.change(screen.getByLabelText("2.2 Which"), { target: { value: "Fuego" } });
+  fireEvent.change(screen.getByLabelText("Hours"), { target: { value: "5" } });
+  expect((screen.getByRole("button", { name: "Fill in and download" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getAllByRole("button", { name: /^Save/ })[0]!);
+  expect((await screen.findAllByText("Saved.")).length).toBe(2);
   expect(await requests.at(-1)!.json()).toEqual({ version: 3, answers: {
     "1.1": "first", "1.2": "Banco", "1.5": "2026-12-24T08:30:17Z", "2.1": ["other"], "2.2": "Fuego", "2.3": "000:05:00" } });
-  expect((screen.getByRole("button", { name: "Rellenar y descargar" }) as HTMLButtonElement).disabled).toBe(false);
-  expect(screen.getByText(/^No falta ningún dato obligatorio/)).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Fill in and download" }) as HTMLButtonElement).disabled).toBe(false);
+  expect(screen.getByText(/^Nothing mandatory in this stage is missing, among what Atesta checks/)).toBeTruthy();
 });
 
 it("keeps what was typed when somebody else saved first", async () => {
   stubApi({ ...routes(), [`PUT ${record}`]: [409, { detail: { code: "compliance.report_changed" } }] });
   view();
-  fireEvent.change(await screen.findByLabelText("1.2 Nombre"), { target: { value: "Banco" } });
-  fireEvent.click(screen.getAllByRole("button", { name: /^Guardar/ })[0]!);
-  expect((await screen.findAllByText(/^Otra persona ha guardado este informe/)).length).toBeGreaterThan(0);
-  expect((screen.getByLabelText("1.2 Nombre") as HTMLInputElement).value).toBe("Banco");
-  expect(screen.getAllByText("Hay cambios sin guardar.").length).toBe(2);
+  fireEvent.change(await screen.findByLabelText("1.2 Name"), { target: { value: "Banco" } });
+  fireEvent.click(screen.getAllByRole("button", { name: /^Save/ })[0]!);
+  expect((await screen.findAllByText(/^Someone else saved this report after you opened it/)).length).toBeGreaterThan(0);
+  expect((screen.getByLabelText("1.2 Name") as HTMLInputElement).value).toBe("Banco");
+  expect(screen.getAllByText("There are unsaved changes.").length).toBe(2);
 });
 
 it("opens the closed group that holds an answer the browser refuses, and sends nothing", async () => {
   const requests = stubApi(routes());
   view();
-  fireEvent.change(await screen.findByLabelText("2.5 Clientes afectados"), { target: { value: "101" } });
-  fireEvent.click(screen.getAllByRole("button", { name: /^Guardar/ })[0]!);
-  expect(group("Causas").querySelector("details")!.open).toBe(true);
+  fireEvent.change(await screen.findByLabelText("2.5 Clients affected"), { target: { value: "101" } });
+  fireEvent.click(screen.getAllByRole("button", { name: /^Save/ })[0]!);
+  expect(group("Causes").querySelector("details")!.open).toBe(true);
   expect(requests.every((r) => r.method === "GET")).toBe(true);
 });
 
@@ -81,16 +81,16 @@ it("returns the authority's workbook filled in", async () => {
   vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { saved.push(this.download); });
   view("owner");
   const file = new File(["blank"], "Plantilla.xlsx");
-  fireEvent.change(await screen.findByLabelText("Plantilla sin rellenar"), { target: { files: [file] } });
-  fireEvent.submit(screen.getByLabelText("Plantilla sin rellenar").closest("form")!);
-  expect(await screen.findByText(/^Excel descargado\./)).toBeTruthy();
+  fireEvent.change(await screen.findByLabelText("Blank template"), { target: { files: [file] } });
+  fireEvent.submit(screen.getByLabelText("Blank template").closest("form")!);
+  expect(await screen.findByText(/^Excel file downloaded\./)).toBeTruthy();
   expect(saved).toEqual(["Plantilla_first.xlsx"]);
   expect(requests.at(-1)!.headers.get("content-type")).toBe("application/octet-stream");
 });
 
-it("shows an auditor the answers and nothing to change, in English too", async () => {
+it("shows an auditor the answers and nothing to change", async () => {
   stubApi(routes({ ...report, answers: { ...report.answers, "1.4": "EUR", "2.1": ["attack", "other"], "2.3": "001:02:03", "2.5": "2.4" } }));
-  view("auditor", "en");
+  view("auditor");
   expect(await screen.findByText("Attack and Other")).toBeTruthy();
   expect(screen.getByText("1 day, 2 hours, 3 minutes")).toBeTruthy();
   expect(screen.getByText("Euro (EUR)")).toBeTruthy();
@@ -104,18 +104,18 @@ const panel = (role: "member" | "auditor", incidentId: string | null) => renderW
 it("starts the report of an incident once and then opens it", async () => {
   const requests = stubApi({ [`GET ${list}`]: [200, { offers: [offer], records: [] }], [`POST ${base}/records`]: [409, { detail: { code: "compliance.report_exists" } }] });
   panel("member", "inc1");
-  const button = await screen.findByRole("button", { name: "Preparar el informe" });
+  const button = await screen.findByRole("button", { name: "Prepare the report" });
   fireEvent.click(button);
   fireEvent.click(button);
-  expect(await screen.findByText(/^Este incidente ya tiene su informe/)).toBeTruthy();
+  expect(await screen.findByText(/^This incident already has its report/)).toBeTruthy();
   expect(requests.filter((r) => r.method === "POST").length).toBe(1);
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ report: "synthetic", incident_id: "inc1" });
   cleanup();
   stubApi({ [`GET ${list}`]: [200, { offers: [offer], records: [report] }] });
   panel("member", "inc1");
-  expect((await screen.findByRole("link", { name: "Abrir el informe" })).getAttribute("href")).toBe("/app/authority-report?org=primary&framework=synthetic&id=rep1");
+  expect((await screen.findByRole("link", { name: "Open the report" })).getAttribute("href")).toBe("/app/authority-report?org=primary&framework=synthetic&id=rep1");
   expect(screen.queryByRole("button")).toBeNull();
-  expect(screen.getByText("Falta 1 dato")).toBeTruthy();
+  expect(screen.getByText("1 answer missing")).toBeTruthy();
 });
 
 it("opens the report it started without waiting for the list behind it", async () => {
@@ -125,7 +125,7 @@ it("opens the report it started without waiting for the list behind it", async (
   let lists = 0;
   vi.stubGlobal("fetch", vi.fn((request: Request) => request.method === "GET" && ++lists > 1 ? new Promise<Response>(() => {}) : stubbed(request)));
   panel("member", "inc1");
-  fireEvent.click(await screen.findByRole("button", { name: "Preparar el informe" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Prepare the report" }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/authority-report?org=primary&framework=synthetic&id=rep1"));
 });
 
@@ -137,6 +137,6 @@ it("shows nothing where no framework asks for a report, and no button to whoever
   cleanup();
   stubApi({ [`GET ${list}`]: [200, { offers: [offer], records: [] }] });
   panel("auditor", "inc1");
-  expect(await screen.findByText("Nadie ha empezado este informe.")).toBeTruthy();
+  expect(await screen.findByText("Nobody has started this report.")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
 });

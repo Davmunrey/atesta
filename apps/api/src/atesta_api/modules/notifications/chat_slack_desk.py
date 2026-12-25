@@ -1,5 +1,5 @@
 """A linked person in Slack (chat-desk spec, issue 670): `/atesta`, the Home tab, the forms and
-"Registrar un incidente" on a message.
+"Report an incident" on a message.
 
 Slack sends what a person typed after the command, or the one message they chose, and nothing else.
 Its text becomes a title to correct and is not kept unless they send the form.
@@ -45,18 +45,16 @@ from atesta_api.modules.notifications.chat_links import ChatLink, seal_link, tid
 from atesta_api.modules.notifications.chat_text import slack_private
 from atesta_api.modules.notifications.models import ChatDestination
 from atesta_api.modules.notifications.texts import text
-from atesta_api.platform.i18n import Locale
 
 logger = logging.getLogger(__name__)
 
 FORGET_WAITS = (0, 2, 10)  # seconds before each try to empty a Home tab
-INCIDENT_WORDS = ("incidente", "incident")
+INCIDENT_WORDS = ("incident", "incidente")
 
 
 def slack_link_button(
     config: ChatConfig,
     payload: Mapping[str, Any],
-    locale: Locale,
     *,
     now: datetime,
     organization_id: str | None = None,
@@ -73,7 +71,7 @@ def slack_link_button(
         external_user_id=account,
         organization_id=organization_id,
     )
-    return text(locale, "chat.link_button"), seal_link(config, link, now=now)
+    return text("chat.link_button"), seal_link(config, link, now=now)
 
 
 def _run(
@@ -93,8 +91,8 @@ def _message(
     if isinstance(reply, Refused):
         return slack_private(reply.line)
     org = reply.organization_id if isinstance(reply, Unlinked) else None
-    button = slack_link_button(config, payload, "es", now=now, organization_id=org)
-    return slack_private(text("es", "desk.link_first"), button)
+    button = slack_link_button(config, payload, now=now, organization_id=org)
+    return slack_private(text("desk.link_first"), button)
 
 
 def _show(
@@ -224,11 +222,11 @@ def _open(  # noqa: PLR0913 - one press: what it asks and what answers it
 
 
 def _line(reply: Reply) -> str:
-    return reply.line if isinstance(reply, Refused) else text("es", "desk.no_access")
+    return reply.line if isinstance(reply, Refused) else text("desk.no_access")
 
 
 def _said(reply: Reply) -> dict[str, Any]:
-    return slack_said(reply.locale if isinstance(reply, Refused) else "es", _line(reply))
+    return slack_said(_line(reply))
 
 
 def slack_forget(
@@ -273,6 +271,6 @@ def _submitted(
         return {"response_action": "errors", "errors": slack_errors(reply)}
     if isinstance(reply, Panel) and link is not None:
         _publish(session, config, link, reply, tasks)
-        said = slack_said(reply.locale, reply.done or "")
+        said = slack_said(reply.done or "")
         return {"response_action": "update", "view": said}
     return {"response_action": "update", "view": _said(reply)}

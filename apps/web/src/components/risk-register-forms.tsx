@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import type { RiskMethod } from "@/lib/api/risk";
@@ -22,7 +22,6 @@ export function RiskForm({ orgId, method, risk, initial, pending, error, submitL
   orgId: string; method: RiskMethod; risk?: RiskSummary; initial?: { title: string; supplier_id: string }; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: RiskInput) => void; cancel?: ReactNode;
 }) {
   const t = useTranslations("risks");
-  const english = useLocale() === "en";
   const members = useMembers(orgId);
   const suppliers = useSuppliers(orgId);
   const id = useId();
@@ -49,7 +48,7 @@ export function RiskForm({ orgId, method, risk, initial, pending, error, submitL
       <option value="">{t("noSupplier")}</option>{suppliers.data.filter((s) => !s.ended_on).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></FormField> : null}
     {method.controls.length > 0 ? <details className="form-wide"><summary>{t("controlsChosen", { count: controls.length })}</summary>
       <div className="risk-choices">{method.controls.map((c) => <label key={c.key} className="checkbox-row"><input type="checkbox" checked={controls.includes(c.key)}
-        onChange={(e) => setControls(e.target.checked ? [...controls, c.key] : controls.filter((k) => k !== c.key))} />{english ? c.title_en : c.title_es}</label>)}</div></details> : null}
+        onChange={(e) => setControls(e.target.checked ? [...controls, c.key] : controls.filter((k) => k !== c.key))} />{c.title_en}</label>)}</div></details> : null}
     <div className="form-actions"><button type="submit" className="button-primary" disabled={pending}>{submitLabel}</button>{cancel}</div>
     {error ? <ErrorMessage error={error} /> : null}
   </form>;

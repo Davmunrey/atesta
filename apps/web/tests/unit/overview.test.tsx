@@ -19,56 +19,56 @@ it("links to the requirement register with organization and framework context", 
   cleanup();
   // The Marcos page keeps the full ledger (console-unification spec moved it off the home).
   renderWithProviders(<FrameworkLedger frameworks={overview.frameworks} orgId="primary" headless />);
-  expect(screen.getAllByRole("link", { name: "Ver requisitos y configuración" })[0]!.getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
+  expect(screen.getAllByRole("link", { name: "View requirements and configuration" })[0]!.getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });
 
 it("explains an empty organization without inventing a score or scan action", async () => {
   stubApi({ [path]: [200, emptyOverview] });
   renderWithProviders(<OverviewDashboard orgId="primary" />);
-  expect(await screen.findByText("Todavía no hay marcos publicados")).toBeTruthy();
+  expect(await screen.findByText("No published frameworks yet")).toBeTruthy();
   // An empty collection panel teaches nothing; it appears once a scan or evidence exists.
-  expect(screen.queryByText("Aún no hay análisis registrados")).toBeNull();
+  expect(screen.queryByText("No recorded scans yet")).toBeNull();
   expect(screen.queryByText(/%/)).toBeNull();
-  expect(screen.queryByRole("button", { name: /Iniciar análisis|Exportar/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Start scan|Export/ })).toBeNull();
 });
 
 it("distinguishes zero, unscored and missing snapshots, retaining recorded provenance", async () => {
   renderWithProviders(<><FrameworkLedger frameworks={overview.frameworks} orgId="primary" headless />
     <ScanHistory scans={overview.scans} evidenceCount={overview.evidence_count} /></>);
   const alpha = (await screen.findByText("Synthetic Alpha")).closest("details")!;
-  expect(screen.getByText("0 %")).toBeTruthy();
-  expect(screen.getByText("Sin puntuación")).toBeTruthy();
-  expect(screen.getByText("1 marco en preparación, aún sin requisitos")).toBeTruthy();
+  expect(screen.getByText("0%")).toBeTruthy();
+  expect(screen.getByText("No score")).toBeTruthy();
+  expect(screen.getByText("1 framework in preparation, no requirements yet")).toBeTruthy();
   fireEvent.click(within(alpha).getByText("Synthetic Alpha"));
   expect(within(alpha).getByText("synthetic-1")).toBeTruthy();
-  expect(within(alpha).getByText("Organización completa")).toBeTruthy();
-  expect(screen.getByText("7 de 10 comprobaciones evaluadas")).toBeTruthy();
-  expect(screen.getByText("Bloqueado")).toBeTruthy();
+  expect(within(alpha).getByText("Whole organization")).toBeTruthy();
+  expect(screen.getByText("7 of 10 checks evaluated")).toBeTruthy();
+  expect(screen.getByText("Blocked")).toBeTruthy();
   cleanup();
   stubApi({ [path]: [200, overview] });
   renderWithProviders(<OverviewDashboard orgId="primary" />);
-  expect(await screen.findByText("Entorno de desarrollo")).toBeTruthy();
-  expect(screen.getByText(/^Último análisis: 66,7/)).toBeTruthy();
-  expect(screen.getByText("Último análisis sin puntuación")).toBeTruthy();
+  expect(await screen.findByText("Development environment")).toBeTruthy();
+  expect(screen.getByText(/^Latest scan: 66\.7/)).toBeTruthy();
+  expect(screen.getByText("Latest scan without a score")).toBeTruthy();
 });
 
 it("offers search only once there are more frameworks than a glance covers", async () => {
   stubApi({ [path]: [200, overview] });
   renderWithProviders(<OverviewDashboard orgId="primary" />);
   await screen.findByText("Synthetic Alpha");
-  expect(screen.queryByRole("searchbox", { name: "Buscar marco" })).toBeNull();
+  expect(screen.queryByRole("searchbox", { name: "Search frameworks" })).toBeNull();
 });
 
 it("filters frameworks and clears an empty result", async () => {
   const extra = Array.from({ length: 5 }, (_, i) => ({ ...overview.frameworks[3]!, key: `synthetic_extra_${i}`, name: `Synthetic Extra ${i}` }));
   renderWithProviders(<FrameworkLedger frameworks={[...overview.frameworks, ...extra]} orgId="primary" headless />);
-  const input = await screen.findByRole("searchbox", { name: "Buscar marco" });
+  const input = await screen.findByRole("searchbox", { name: "Search frameworks" });
   fireEvent.change(input, { target: { value: " ALPHA " } });
   expect(screen.queryByText("Synthetic Beta")).toBeNull();
   expect(screen.getByText("Synthetic Alpha")).toBeTruthy();
   fireEvent.change(input, { target: { value: "absent" } });
-  expect(screen.getByText("Ningún marco coincide con la búsqueda")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Limpiar búsqueda" }));
+  expect(screen.getByText("No framework matches your search")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
   expect(screen.getByText("Synthetic Beta")).toBeTruthy();
 });
 
@@ -76,16 +76,16 @@ it("lets the user retry a failed read", async () => {
   stubApi({ [path]: [[503, { detail: { code: "auth.provider_unavailable" } }], [200, emptyOverview]] });
   renderWithProviders(<OverviewDashboard orgId="primary" />);
   expect(await screen.findByRole("alert")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-  expect(await screen.findByText("Todavía no hay marcos publicados")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByText("No published frameworks yet")).toBeTruthy();
 });
 
 it("refreshes the current organization through the API", async () => {
   const requests = stubApi({ [path]: [[200, overview], [200, emptyOverview]] });
   renderWithProviders(<OverviewDashboard orgId="primary" />);
   await screen.findByText("Synthetic Alpha");
-  fireEvent.click(screen.getByRole("button", { name: "Actualizar resultados" }));
-  expect(await screen.findByText("Todavía no hay marcos publicados")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Refresh results" }));
+  expect(await screen.findByText("No published frameworks yet")).toBeTruthy();
   // First steps reads the register separately; count only the overview requests.
   expect(requests.filter((r) => new URL(r.url).pathname.endsWith("/overview"))).toHaveLength(2);
 });
@@ -100,6 +100,6 @@ it("shows a loading state instead of another organization's results", async () =
   await screen.findByText("Synthetic Alpha");
   vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   fireEvent.click(screen.getByRole("button", { name: "Switch organization" }));
-  expect(screen.getByRole("status").textContent).toContain("Cargando resultados");
+  expect(screen.getByRole("status").textContent).toContain("Loading results");
   expect(screen.queryByText("Synthetic Alpha")).toBeNull();
 });

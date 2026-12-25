@@ -1,4 +1,4 @@
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { ObjectiveSummary, RegisterFacts, RiskFact } from "@/lib/api/governance";
 import { useAmounts } from "@/components/management-facts";
 import { isoToday } from "@/lib/today";
@@ -24,7 +24,6 @@ export function useManagementText() {
   const k = useTranslations("risks");
   const g = useTranslations("governance.objectives");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const { amount, target } = useAmounts();
   const state = useObjectiveState();
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
@@ -37,10 +36,10 @@ export function useManagementText() {
       c.review_overdue > 0 && t("late", { count: c.review_overdue }),
     ].filter(Boolean).join(" · ")]),
     /** Those above management's limit. */
-    above: (r: RegisterFacts): Entry[] => r.above.map((x) => [x.title, t("aboveLine", { category: k(`categories.${x.category}`), level: english ? x.en : x.es, treatment: k(`evaluation.treatments.${x.treatment}`) })]),
+    above: (r: RegisterFacts): Entry[] => r.above.map((x) => [x.title, t("aboveLine", { category: k(`categories.${x.category}`), level: x.en, treatment: k(`evaluation.treatments.${x.treatment}`) })]),
     /** Each analysis with its residual risk by the levels of its own method. */
     analyses: (risks: RiskFact[]): Entry[] => risks.map((r) => [`${r.title} (${r.method_name})`, [
-      `${r.levels.length > 0 ? format.list(r.levels.map((l) => t("level", { level: english ? l.en : l.es, threats: l.threats })), { type: "conjunction" }) : t("noLevels")}.`,
+      `${r.levels.length > 0 ? format.list(r.levels.map((l) => t("level", { level: l.en, threats: l.threats })), { type: "conjunction" }) : t("noLevels")}.`,
       r.accepted_on && r.review_on ? t(r.overdue ? "reviewOverdue" : "accepted", { accepted: day(r.accepted_on), review: day(r.review_on) }) : t("notAccepted"),
       r.incomplete > 0 && t("incomplete", { count: r.incomplete }),
     ].filter(Boolean).join(" ")]),

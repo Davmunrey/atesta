@@ -27,11 +27,11 @@ it.each([["/invite", InvitePage], ["/training", TrainingPage], ["/unsubscribe", 
 it("the 404 explains, links home, to Producto and to ENS, and opens the assistant from the card", () => {
   renderWithProviders(<NotFound />);
   const card = document.querySelector("main#content .public-card") as HTMLElement;
-  expect(within(card).getByRole("heading", { level: 1, name: "Esta página no existe." })).toBeTruthy();
+  expect(within(card).getByRole("heading", { level: 1, name: "This page does not exist." })).toBeTruthy();
   expect(within(card).getAllByRole("paragraph").length).toBeGreaterThan(0);
   const hrefs = within(card).getAllByRole("link").map((a) => a.getAttribute("href"));
-  expect(hrefs).toEqual(expect.arrayContaining(["/", "/producto", "/ens"]));
-  const ask = within(card).getByRole("button", { name: "Pregunta al asistente" });
+  expect(hrefs).toEqual(expect.arrayContaining(["/", "/product", "/ens"]));
+  const ask = within(card).getByRole("button", { name: "Ask the assistant" });
   const dialog = document.getElementById(ask.getAttribute("popovertarget") ?? "");
   expect(dialog?.tagName).toBe("DIALOG");
 });
@@ -40,21 +40,21 @@ it("the MCP configuration has a visible copy button that announces success and n
   const writeText = vi.fn(async () => {});
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
   renderWithProviders(<McpGuide />);
-  const button = screen.getByRole("button", { name: "Copiar configuración" });
+  const button = screen.getByRole("button", { name: "Copy configuration" });
   const config = (document.querySelector("textarea.code-example") as HTMLTextAreaElement).value;
   await act(async () => { fireEvent.click(button); });
   expect(writeText).toHaveBeenCalledWith(config);
   const status = document.querySelector(".copy-status");
   expect(status?.getAttribute("role")).toBe("status");
-  expect(status?.textContent).toBe("Copiado");
+  expect(status?.textContent).toBe("Copied");
   expect(button.hasAttribute("disabled")).toBe(false);
 });
 
 it("says when the copy fails", async () => {
   vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: vi.fn(async () => { throw new Error("denied"); }) } });
   renderWithProviders(<McpGuide />);
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copiar configuración" })); });
-  expect(document.querySelector(".copy-status")?.textContent).toBe("No se pudo copiar");
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copy configuration" })); });
+  expect(document.querySelector(".copy-status")?.textContent).toBe("Could not copy");
 });
 
 it("draws the page index as a compact list, never as underlined utility links", () => {
@@ -65,9 +65,8 @@ it("draws the page index as a compact list, never as underlined utility links", 
   }
 });
 
-it("gives a supplier the logo, the language and the legal links, and nothing to buy", () => {
+it("gives a supplier the logo and the legal links, and nothing to buy", () => {
   renderWithProviders(<GuestLayout><p>Preguntas</p></GuestLayout>);
-  expect(screen.queryByText("Solicitar acceso")).toBeNull();
-  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/aviso-legal", "/privacidad", "/cookies"]);
-  expect(screen.getByRole("button", { name: /EN|English/ })).toBeTruthy();
+  expect(screen.queryByText("Request access")).toBeNull();
+  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["#content", "/", "/legal-notice", "/privacy", "/cookies"]);
 });

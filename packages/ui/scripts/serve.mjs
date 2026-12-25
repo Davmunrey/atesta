@@ -58,7 +58,8 @@ function selfSigned() {
 function serve(req, res) {
   const { pathname } = new URL(req.url, "http://localhost");
   if (pathname.startsWith("/api/") || pathname.startsWith("/auth/")) {
-    const upstream = forward({ host: API.hostname, port: API.port, method: req.method, path: req.url, headers: req.headers }, (answer) => {
+    // A new connection each time: the API ends an idle one after 5 seconds, and a request sent on it just then is lost.
+    const upstream = forward({ host: API.hostname, port: API.port, method: req.method, path: req.url, headers: req.headers, agent: false }, (answer) => {
       res.writeHead(answer.statusCode ?? 502, answer.headers);
       answer.pipe(res);
     });
@@ -72,4 +73,6 @@ function serve(req, res) {
   res.end(file?.body ?? "");
 }
 
-(TLS ? createHttpsServer(selfSigned(), serve) : createHttpServer(serve)).listen(Number(process.env.PORT ?? 3000));
+const server = TLS ? createHttpsServer(selfSigned(), serve) : createHttpServer(serve);
+server.keepAliveTimeout = 120_000; // the same between the browser and here: no test is idle that long
+server.listen(Number(process.env.PORT ?? 3000));

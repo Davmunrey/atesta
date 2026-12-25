@@ -17,7 +17,6 @@ from atesta_api.modules.notifications.digest import app_url, report_key
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import month_name, text
-from atesta_api.platform.i18n import Locale
 
 SEND_DAYS = 3  # a job that could not run on the first, or a mail outage, is made up for until then
 
@@ -50,24 +49,24 @@ def is_report_day(today: date) -> bool:
     return today.day <= SEND_DAYS
 
 
-def _change(change: int, locale: Locale) -> str:
+def _change(change: int) -> str:
     key = "same" if change == 0 else "more" if change > 0 else "fewer"
-    return text(locale, f"monthly.{key}", count=str(abs(change)))
+    return text(f"monthly.{key}", count=str(abs(change)))
 
 
-def _lines(facts: MonthlyFacts, organization_id: uuid.UUID, name: str, locale: Locale) -> list[str]:
+def _lines(facts: MonthlyFacts, organization_id: uuid.UUID, name: str) -> list[str]:
     def say(key: str, **values: int | str) -> str:
-        return text(locale, f"monthly.{key}", **{k: str(v) for k, v in values.items()})
+        return text(f"monthly.{key}", **{k: str(v) for k, v in values.items()})
 
     month = f"{facts.month:%Y-%m}"
-    lines = [say("intro", org=name, month=month_name(facts.month, locale)), ""]
+    lines = [say("intro", org=name, month=month_name(facts.month)), ""]
     lines += [
         say(
             "framework",
             name=f.name,
             implemented=f.implemented,
             total=f.total,
-            change=_change(f.change, locale),
+            change=_change(f.change),
             assessed=f.assessed,
         )
         for f in facts.frameworks
@@ -92,8 +91,7 @@ def send_monthly_report(
 ) -> None:
     """Owners and administrators, once per month reported."""
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
-    lines = _lines(facts, organization_id, profile.name, locale)
+    lines = _lines(facts, organization_id, profile.name)
     for person in recipients(session, organization_id, frozenset({Role.OWNER, Role.ADMIN})):
         deliver(
             session,
@@ -102,7 +100,7 @@ def send_monthly_report(
             Kind.MONTHLY_REPORT,
             report_key(f"{facts.month:%Y-%m}"),
             profile=profile,
-            subject=text(locale, "monthly.subject", month=month_name(facts.month, locale)),
+            subject=text("monthly.subject", month=month_name(facts.month)),
             lines=lines,
             today=local_day(now),
         )

@@ -26,7 +26,7 @@ from atesta_api.modules.compliance.record_owners import record_owners
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.text import filled
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.modules.notifications.api import (
     ClockTiming,
     IncidentClocks,
@@ -34,7 +34,7 @@ from atesta_api.modules.notifications.api import (
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -625,9 +625,9 @@ def read_incident(
     return incident_state(session, member.organization_id, incident_id)
 
 
-def _breach_sentence(lang: Locale, breach: IncidentBreach) -> str:
+def _breach_sentence(lang: Language, breach: IncidentBreach) -> str:
     def say(key: str, **values: object) -> str:
-        return message(lang, f"privacy.breach.{key}").format(**values)
+        return words(lang, f"privacy.breach.{key}").format(**values)
 
     excepted = find(privacy_rules().breach_exceptions, breach.not_told_reason)
     told = (
@@ -653,7 +653,7 @@ def _breach_sentence(lang: Locale, breach: IncidentBreach) -> str:
 
 
 def _closing_statement(
-    lang: Locale,
+    lang: Language,
     incident: Incident,
     clocks: list[ClockOut],
     at: datetime,
@@ -661,7 +661,7 @@ def _closing_statement(
     breach: IncidentBreach | None,
 ) -> str:
     parts = [
-        message(lang, "routines.incident_closed").format(
+        words(lang, "routines.incident_closed").format(
             title=incident.title,
             aware=incident.aware_at.isoformat(timespec="minutes"),
             date=at.isoformat(timespec="minutes"),
@@ -672,16 +672,16 @@ def _closing_statement(
         title = clock.title_en if lang == "en" else clock.title_es
         if clock.met_at is None:
             parts.append(
-                message(lang, "routines.incident_clock_open").format(
+                words(lang, "routines.incident_clock_open").format(
                     clock=title, framework=clock.framework_name
                 )
             )
             continue
-        timing = message(
+        timing = words(
             lang, "routines.incident_late" if clock.late else "routines.incident_on_time"
         )
         parts.append(
-            message(lang, "routines.incident_clock_met").format(
+            words(lang, "routines.incident_clock_met").format(
                 clock=title,
                 framework=clock.framework_name,
                 at=clock.met_at.isoformat(timespec="minutes"),
@@ -744,14 +744,13 @@ def add_incident_update(
         session.refresh(update)
     after = _out(incident, _updates(session, org, [incident_id]), defs, breach)
     if body.kind == "closed":
-        email, locale = person(session, author)
-        lang: Locale = "en" if locale == "en" else "es"
+        email, lang = signer(session, org, author)
         record_attestation(
             session,
             organization_id=org,
             author=author,
             control_key=INCIDENT_CONTROL,
-            title=message(lang, "routines.incident_title").format(title=incident.title),
+            title=words(lang, "routines.incident_title").format(title=incident.title),
             statement=_closing_statement(
                 lang, incident, after.clocks, update.recorded_at, email, breach
             ),

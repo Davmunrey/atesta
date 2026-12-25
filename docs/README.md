@@ -11,7 +11,7 @@ Start with the question you have.
   what is missing per framework.
 - [ROADMAP.md](../ROADMAP.md): the engineering order of work and its gates.
 - [prd.md](prd.md): product requirements: who it is for, every requirement id and its state.
-- [glossary.md](glossary.md): the terms used here, with the Spanish a user sees.
+- [glossary.md](glossary.md): the terms used here, with their Spanish.
 
 ## How it is built
 
@@ -50,7 +50,7 @@ Start with the question you have.
 | [ADR-018: Webhooks carry ids only, to addresses the customer chooses](adr/0018-webhooks.md) | accepted (2026-12-24) |
 | [ADR-019: Members sign in with Microsoft or Google through Atesta's own OpenID Connect](adr/0019-company-sign-in.md) | proposed (2026-12-24) |
 | [ADR-020: The Slack and Teams apps write their own messages and read nothing](adr/0020-chat-apps.md) | accepted (2026-12-24) |
-| [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | proposed (2026-12-25) |
+| [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | accepted (2026-12-25) |
 
 ## Feature specs
 
@@ -85,6 +85,7 @@ Start with the question you have.
 - [document-downloads](specs/document-downloads.md)
 - [document-reading](specs/document-reading.md)
 - [dora-technical-standards](specs/dora-technical-standards.md)
+- [english-only](specs/english-only.md)
 - [evidence-file-uploads](specs/evidence-file-uploads.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
 - [evidence-malware-scanning](specs/evidence-malware-scanning.md)

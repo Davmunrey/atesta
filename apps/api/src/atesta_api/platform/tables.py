@@ -220,7 +220,7 @@ OPERATOR_APPEND_ONLY = frozenset({"erasure_receipts", "operator_audit_events"})
 OPERATOR_READ: dict[str, frozenset[str]] = {
     name: frozenset(columns.split())
     for name, columns in {
-        "organizations": "id name locale created_at trial_ends_at trial_extended_at"
+        "organizations": "id name created_at trial_ends_at trial_extended_at"
         " closure_requested_at"
         " closure_origin suspended_at suspension_reason",
         "subscriptions": "organization_id plan addons note updated_at",
@@ -238,7 +238,7 @@ OPERATOR_READ: dict[str, frozenset[str]] = {
         "support_threads": "id organization_id page error_code opened_at",
         "support_messages": "id organization_id thread_id turn body written_at",
         "service_incidents": "id part severity started_at",
-        "service_incident_updates": "id incident_id state body_es body_en written_at",
+        "service_incident_updates": "id incident_id state body written_at",
     }.items()
 }
 # ADR-012 amendment 12: the service notice outbox. No RLS, ids and a kind only: atesta_operator

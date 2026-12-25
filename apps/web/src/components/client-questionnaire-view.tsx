@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useMemo, useState } from "react";
 import { type ClientQuestion as Question, type ClientQuestionnaire, useClientQuestionnaire, useFillClientFile, useQuestionnaireStatus, useRenameClientQuestionnaire, useReuseAnswers } from "@/lib/api/client-questionnaires";
 import { useMembers } from "@/lib/api/hooks";
@@ -173,7 +173,6 @@ const ONLY: Record<Only, (q: Question) => boolean> = {
 
 function Questions({ org, questionnaire: q }: { org: Membership; questionnaire: ClientQuestionnaire }) {
   const t = useTranslations("clientQuestionnaires");
-  const english = useLocale() === "en";
   // What a filter found when it was pressed: a question answered since stays where it was.
   const [only, setOnly] = useState<{ key: Only; ids: Set<string> } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -201,7 +200,7 @@ function Questions({ org, questionnaire: q }: { org: Membership; questionnaire: 
     <p className="sr-only" role="status">{t("shown", { count: shown.length })}</p>
     {sections.map((s, i) => <section key={`${i}:${s.name}`} className="client-section">
       {s.name ? <h3>{s.name}</h3> : null}
-      {s.asked.map((a) => <ClientQuestion key={a.id} org={org} questionnaire={q} question={a} number={place.get(a.id)!} records={records} english={english} editable={editable}
+      {s.asked.map((a) => <ClientQuestion key={a.id} org={org} questionnaire={q} question={a} number={place.get(a.id)!} records={records} editable={editable}
         open={open === a.id} drafts={drafts} onToggle={(on) => setOpen((now) => on ? a.id : now === a.id ? null : now)} onAnswered={() => next(a.id)} />)}
     </section>)}
   </Panel>;

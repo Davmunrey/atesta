@@ -47,30 +47,30 @@ it("renders the console's measure as the shared sheet: the record beside the law
   expect(row.id).toBe("req-R1");
   const record = row.querySelector<HTMLElement>(".measure-sheet-body > .measure-sheet-record")!;
   const law = row.querySelector<HTMLElement>(".measure-sheet-body > .measure-sheet-law")!;
-  expect(within(record).getByRole("heading", { name: "Tu autoevaluación" })).toBeTruthy();
-  expect(within(record).getByText(/Evidencias que propone la guía/)).toBeTruthy();
+  expect(within(record).getByRole("heading", { name: "Your self-assessment" })).toBeTruthy();
+  expect(within(record).getByText(/Evidence the guide proposes/)).toBeTruthy();
   expect(within(law).getByRole("table")).toBeTruthy();
   const quote = law.querySelector("blockquote.official-text")!;
   expect(quote.getAttribute("lang")).toBe("es");
   expect([...quote.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["Primer párrafo.", "Segundo párrafo."]);
   expect(within(law).getByRole("link", { name: "example.test · requirement" })).toBeTruthy();
   // The guide and the official text are the law column now, never a second disclosure.
-  expect(screen.queryByText("Guía y texto oficial")).toBeNull();
+  expect(screen.queryByText("Guide and official text")).toBeNull();
   const below = row.querySelector(".requirement-body > .measure-sheet-body ~ details.row-section > summary");
-  expect(below?.textContent).toMatch(/Configuración y revisión/);
+  expect(below?.textContent).toMatch(/Configuration and review/);
 });
 
 it("shows the same state badge, proposal and recorded fields in the public sample and the console", async () => {
   const row = await consoleRow("admin", assessed);
   const consoleBadge = row.querySelector("summary .requirement-state")!.outerHTML;
-  const consoleProposal = within(row).getByText(/Propuesta según las tablas oficiales/).className;
+  const consoleProposal = within(row).getByText(/Proposed from the official tables/).className;
   const consoleFields = [...row.querySelectorAll(".assessment-summary > div")].map((d) => d.outerHTML);
   cleanup();
   renderWithProviders(<MeasureView measure={catalog.measure} />);
   const sample = screen.getByRole("article", { name: /op\.acc\.6/ });
   expect(sample.classList.contains("measure-sheet")).toBe(true);
   expect(sample.querySelector(".measure-sheet-head .requirement-state")!.outerHTML).toBe(consoleBadge);
-  expect(within(sample).getByText(/Propuesta según las tablas oficiales/).className).toBe(consoleProposal);
+  expect(within(sample).getByText(/Proposed from the official tables/).className).toBe(consoleProposal);
   const sampleFields = [...sample.querySelectorAll(".assessment-summary > div")].map((d) => d.outerHTML);
   // Same component, same markup: the console's applicability and implementation rows appear verbatim.
   expect(sampleFields).toEqual(expect.arrayContaining(consoleFields.slice(0, 2)));
@@ -78,9 +78,9 @@ it("shows the same state badge, proposal and recorded fields in the public sampl
 
 it.each(["member", "auditor"] as const)("keeps the sheet read-only for a %s who does not own the measure", async (role) => {
   const row = await consoleRow(role);
-  expect(within(row).queryByRole("button", { name: "Evaluar esta medida" })).toBeNull();
-  expect(within(row).queryByRole("button", { name: "Cambiar" })).toBeNull();
-  expect(within(row).getByText(/Una persona administradora puede registrar/)).toBeTruthy();
+  expect(within(row).queryByRole("button", { name: "Assess this measure" })).toBeNull();
+  expect(within(row).queryByRole("button", { name: "Change" })).toBeNull();
+  expect(within(row).getByText(/An administrator can record the self-assessment/)).toBeTruthy();
 });
 
 it("opens the measure a link points to (#req-<code>)", async () => {
@@ -97,7 +97,7 @@ it("offers the expected evidence open on public pages, naming the Atesta team, a
   </>);
   const [sample, print] = [...document.querySelectorAll(".expected-evidence")];
   expect(sample!.tagName).toBe("DIV");
-  expect(sample!.textContent).toContain("revisada por el equipo de Atesta");
+  expect(sample!.textContent).toContain("reviewed by the Atesta team");
   expect(sample!.textContent).not.toContain("Revisor");
   expect(print!.tagName).toBe("DETAILS");
   expect(print!.classList.contains("catalog-disclosure")).toBe(true);

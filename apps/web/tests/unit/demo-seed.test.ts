@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import contract from "@/lib/api/openapi.json";
 import starter from "@/content/supplier-questionnaire-starter.json";
-import demo from "../../scripts/demo/es.json";
+import demo from "../../scripts/demo/data.json";
 
 // The demo seed (docs/runbooks/demo.md) talks to the real API; a required field added to a
 // request body must fail here, not in a live demo (#342: scopes became required).
@@ -34,7 +34,7 @@ it("sends supplier bodies the contract accepts", () => {
     }
     const a = s.assessment;
     if (a.answers) {
-      expect(a.answers.map((x) => x.question)).toEqual(starter.es.questions.map((_, i) => i + 1)); // one answer per question of the template it sends
+      expect(a.answers.map((x) => x.question)).toEqual(starter.questions.map((_, i) => i + 1)); // one answer per question of the template it sends
       conforms({ token: "", ...a.respondent, answers: a.answers }, "SubmitIn");
       conforms({ ...a.evaluation, reviewed_on: "2026-01-01" }, "SupplierEvaluationIn");
     }

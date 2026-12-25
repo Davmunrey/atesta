@@ -288,7 +288,7 @@ def test_approval_leaves_evidence_and_no_event_carries_text(
             {"o": org},
         ).all()
     digest = hashlib.sha256(b"Contenido reservado\n").hexdigest()
-    assert statement and digest in statement and "número 1" in statement
+    assert statement and digest in statement and "number 1" in statement
     assert [e[0] for e in events] == [
         "policy.created",
         "policy.text_saved",

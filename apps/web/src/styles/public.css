@@ -22,7 +22,7 @@
   .mega-feature { align-self: start; padding: 1.25rem; border-radius: var(--radius-md); background: var(--color-ink); color: var(--color-on-ink); font-family: var(--font-display); font-size: 1.3rem; line-height: 1.25; }
   .public-menu-end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
   @media (max-width: 75rem) {
-    .public-nav, .public-header-end > .public-header-actions, .public-header-end > .public-locale { display: none; }
+    .public-nav, .public-header-end > .public-header-actions { display: none; }
     .public-menu-trigger { display: inline-flex; }
     .mega-panel { max-height: calc(100dvh - 5rem); overflow-y: auto; }
   }

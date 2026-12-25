@@ -3,8 +3,9 @@
 import { useFormatter, useMessages, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { ApiError, messageKey } from "@atesta/ui/api-error";
-import { useAcknowledge, useTrainingLink } from "@/lib/api/routines";
+import { type TrainingLink, useAcknowledge, useTrainingLink } from "@/lib/api/routines";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { InLanguage } from "./outgoing";
 import { LinkProblem } from "./public-header";
 import { Icon } from "@atesta/ui/icons";
 
@@ -46,14 +47,11 @@ export function TrainingConfirm() {
   const t = useTranslations("trainingLink");
   const errors = useTranslations();
   const messages = useMessages();
-  const format = useFormatter();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   // Browser-only state (the fragment), read once after hydration.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setToken(captureTrainingToken()), []);
   const link = useTrainingLink(token ?? null);
-  const acknowledge = useAcknowledge();
-  const ids = { name: useId(), email: useId(), read: useId() };
   if (token === null) return <LinkProblem title={t("unavailable")}>{t("missing")}</LinkProblem>;
   if (token === undefined || link.isPending) return <p role="status">{t("loading")}</p>;
   if (link.isError) {
@@ -62,11 +60,20 @@ export function TrainingConfirm() {
     if (!(error instanceof ApiError) || error.status >= 500) return <ErrorMessage error={error} />;
     return <LinkProblem title={t("unavailable")}>{errors(messageKey(error.status === 422 ? "compliance.training_link_invalid" : error.code, messages))}</LinkProblem>;
   }
-  const campaign = link.data;
+  const language = link.data.lang;
+  return <InLanguage language={language}><div lang={language}><Confirm token={token} campaign={link.data} /></div></InLanguage>;
+}
+
+/** What the employee reads, in the language their organization chose for it (english-only spec). */
+function Confirm({ token, campaign }: { token: string; campaign: TrainingLink }) {
+  const t = useTranslations("trainingLink");
+  const format = useFormatter();
+  const acknowledge = useAcknowledge();
+  const ids = { name: useId(), email: useId(), read: useId() };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    acknowledge.mutate({ token: token ?? "", full_name: String(data.get("full_name") ?? ""), email: String(data.get("email") ?? "") });
+    acknowledge.mutate({ token, full_name: String(data.get("full_name") ?? ""), email: String(data.get("email") ?? "") });
   }
   return <section className="flex flex-col gap-4">
     <h1 className="page-title">{campaign.title}</h1>

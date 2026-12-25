@@ -22,30 +22,27 @@ afterEach(cleanup);
 const CATALOG = join(import.meta.dirname, "../../../../catalog");
 const catalog = loadEnsStory(CATALOG);
 const list = loadEnsCatalog(CATALOG);
-const page = (locale: "es" | "en" = "es") => renderWithProviders(<EnsPage catalog={list} story={catalog} />, locale);
+const page = () => renderWithProviders(<EnsPage catalog={list} story={catalog} />);
 type Requirement = { id: string; title_es: string; source: string; attributes: Record<string, unknown> };
 const requirements = (load(readFileSync(join(CATALOG, "frameworks/ens_rd311_2022/requirements.yaml"), "utf8")) as { requirements: Requirement[] }).requirements;
 
 it("tells the story of the 73 measures whole, then the cycle, the categories, the questions and the list", () => {
   page();
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-    "El ENS llega con el pliego", "Las 73, cada una en su sitio", "Quizá no te toquen todas",
-    "Lo que pide la ley, junto a lo que haces tú", "Qué falta y quién lo lleva", "El auditor recibe un solo dossier",
-    "La auditoría vuelve, al menos cada dos años", "Tres categorías", "¿Qué categoría tengo?", "Las 73 medidas", "Prepara el ENS con Atesta.",
+    "The ENS arrives with the tender", "All 73, each in its place", "They may not all apply to you",
+    "What the law asks, next to what you do", "What is missing and who owns it", "The auditor gets a single dossier",
+    "The audit comes back, at least every two years", "Three categories", "Which category am I in?", "The 73 measures", "Prepare the ENS with Atesta.",
   ]);
   expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...SCENES]);
   const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
   expect(new Set(ids).size, "every id once").toBe(ids.length);
 });
 
-it("leads with the 73 measures and asks for access by email, in both languages", () => {
+it("leads with the 73 measures and asks for access by email", () => {
   page();
-  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("El ENS son 73 medidas. Atesta las pone en orden.");
-  for (const link of screen.getAllByRole("link", { name: "Solicitar acceso" })) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Acceso%20a%20Atesta`);
-  for (const name of ["Ver cuáles me tocan", "No sé mi categoría"]) expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/diagnostico");
-  cleanup();
-  page("en");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The ENS is 73 measures. Atesta puts them in order.");
+  for (const link of screen.getAllByRole("link", { name: "Request access" })) expect(link.getAttribute("href")).toBe(`mailto:${legalEntity.email}?subject=Access%20to%20Atesta`);
+  for (const name of ["See which ones apply to me", "I don't know my category"]) expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/ens-check");
 });
 
 it("counts the measures of each category from the official selection tables, and carries the choice to the request", () => {
@@ -58,9 +55,9 @@ it("counts the measures of each category from the official selection tables, and
   expect(within(scene).getByRole("status").textContent).toContain("68");
   for (const [name, count] of Object.entries(expected)) {
     fireEvent.click(within(scene).getByRole("radio", { name }));
-    expect(within(scene).getByRole("status").textContent).toContain(`${count} medidas como máximo`);
+    expect(within(scene).getByRole("status").textContent).toContain(`${count} measures at most`);
     expect(scene.querySelectorAll('.story-tile[data-off="false"]')).toHaveLength(count);
-    expect(screen.getAllByRole("link", { name: "Solicitar acceso" })[0]!.getAttribute("href")).toContain(encodeURIComponent(`categoría ${name}`));
+    expect(screen.getAllByRole("link", { name: "Request access" })[0]!.getAttribute("href")).toContain(encodeURIComponent(`category ${name}`));
   }
 });
 
@@ -68,7 +65,7 @@ it("quotes the law from its sources: article 2.3 in fragments of the stored text
   for (const part of article.excerpt_es.flatMap((p) => p.split(/ ?\[…\],? ?/)).filter(Boolean)) expect(article.text_es).toContain(part);
   page();
   const tender = document.querySelector<HTMLElement>('[data-scene="tender"]')!;
-  expect(within(tender).getByRole("link", { name: /artículo 2\.3/ }).getAttribute("href")).toBe(article.source);
+  expect(within(tender).getByRole("link", { name: /article 2\.3/i }).getAttribute("href")).toBe(article.source);
   expect(tender.querySelector(".official-text")!.getAttribute("lang")).toBe("es");
   const measure = requirements.find((r) => r.id === catalog.measure.code)!;
   expect(String(measure.attributes.official_text_es)).toContain(catalog.measure.paragraphs.join("\n\n"));
@@ -88,8 +85,8 @@ it("adds up the sample record, labels it, and never counts what the table does n
   expect(states.length - having("pending")).toBe(c.assessed);
   page();
   const scene = document.querySelector<HTMLElement>('[data-scene="progress"]')!;
-  expect(scene.textContent).toContain("58 de 73 medidas evaluadas");
-  expect(within(scene).getByText("Datos de ejemplo")).toBeTruthy();
+  expect(scene.textContent).toContain("58 of 73 measures assessed");
+  expect(within(scene).getByText("Sample data")).toBeTruthy();
 });
 
 it("places every tile inside the stage's region, off the copy, at any size", () => {

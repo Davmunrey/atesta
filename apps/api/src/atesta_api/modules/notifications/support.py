@@ -262,14 +262,14 @@ def email_support_team(session: Session, organization_id: uuid.UUID, message_id:
     )
     if later is not None:
         return False
-    date_ = day(answer_by(message.written_at), "es")
+    date_ = day(answer_by(message.written_at))
     config.mailer.send(
         compose_to_outsider(
             to=SUPPORT_ADDRESS,
             sender=str(Address(display_name="Atesta", addr_spec=config.sender_address)),
-            subject=words("es", "support_team.subject", date=date_),
-            lines=[words("es", "support_team.body", date=date_)],
-            why=words("es", "support_team.why"),
+            subject=words("support_team.subject", date=date_),
+            lines=[words("support_team.body", date=date_)],
+            why=words("support_team.why"),
         )
     )
     return True

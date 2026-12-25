@@ -31,7 +31,7 @@ export default defineConfig({
   reporter: "list",
   use: {
     ignoreHTTPSErrors: true, // the certificate serve.mjs makes at start
-    locale: "es-ES", // a Spanish browser: the default market; English detection has its own test
+    locale: "en-GB",
     baseURL: "https://localhost:3000",
     trace: "off",
     screenshot: "only-on-failure", // CI keeps it, so a failure seen once can be explained (#652)
@@ -41,8 +41,8 @@ export default defineConfig({
       name: "chromium",
       use: { launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {} },
     },
-    { name: "webkit", ...others, use: { ...devices["Desktop Safari"], locale: "es-ES" } },
-    { name: "firefox", ...others, use: { ...devices["Desktop Firefox"], locale: "es-ES" } },
+    { name: "webkit", ...others, use: { ...devices["Desktop Safari"], locale: "en-GB" } },
+    { name: "firefox", ...others, use: { ...devices["Desktop Firefox"], locale: "en-GB" } },
   ],
   webServer: [
     {
@@ -74,7 +74,7 @@ export default defineConfig({
         // Sign-in for agents (mcp-oauth spec), with one synthetic approved client.
         ATESTA_MCP_REMOTE: "1",
         ATESTA_MCP_RESOURCE_URL: "https://mcp.example.test/mcp",
-        ATESTA_MCP_OAUTH_CLIENTS: "e2e-agent=Agente de prueba",
+        ATESTA_MCP_OAUTH_CLIENTS: "e2e-agent=Test agent",
       },
     },
     {

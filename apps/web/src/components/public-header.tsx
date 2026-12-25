@@ -1,10 +1,9 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { legalEntity } from "@/content/legal-entity";
 import { BrandMark } from "@atesta/ui/brand-mark";
-import { LocaleSwitcher } from "@atesta/ui/locale-switcher";
 import { DOCS, FRAMEWORKS, LINKS, type MenuItem, PRODUCT } from "./public/site-map";
 
 type Panel = "product" | "frameworks" | "docs" | "menu" | null;
@@ -18,7 +17,7 @@ function Item({ item }: { item: MenuItem }) {
  * The header every public page shares (ui-polish issue 301; landing-legal A3, issue 371): skip link,
  * lockup, the product, frameworks and docs menus as disclosures (Esc and an outside click close them), the
  * language switcher and the two actions. It hides on scroll down and returns on scroll up, never
- * under reduced motion or while a menu is open. Up to 75rem everything sits in one "Menú" panel.
+ * under reduced motion or while a menu is open. Up to 75rem everything sits in one "Menu" panel.
  * Each public main element carries id="content".
  */
 export function PublicHeader() {
@@ -27,7 +26,6 @@ export function PublicHeader() {
   const brand = useTranslations("brand");
   const app = useTranslations("app");
   const landing = useTranslations("landing");
-  const locale = useLocale();
   const id = useId();
   const [open, setOpen] = useState<Panel>(null);
   const [hidden, setHidden] = useState(false);
@@ -57,9 +55,9 @@ export function PublicHeader() {
   const productPanel = <div className="mega-groups">{PRODUCT.map((g) => <div key={g.group}><p className="mega-group">{t(`groups.${g.group}`)}</p>{g.items.map((i) => <Item key={i.key} item={i} />)}</div>)}
     <p className="mega-feature">{t("feature")}</p></div>;
   const frameworksPanel = <div className="mega-groups">{FRAMEWORKS.map((f) => <a key={f.key} href={f.href} className="mega-link"><span>{t(`names.${f.key}`)}</span><small>{t(`descriptions.${f.key}`)}</small></a>)}
-    <a href="/diagnostico" className="mega-link"><span>{t("diagnosis")}</span><small>{t("diagnosisLine")}</small></a></div>;
+    <a href="/ens-check" className="mega-link"><span>{t("diagnosis")}</span><small>{t("diagnosisLine")}</small></a></div>;
   const actions = <div className="public-header-actions">
-    <a href={`/auth/login?lang=${locale}`} className="landing-signin">{landing("signIn")}</a>
+    <a href="/auth/login" className="landing-signin">{landing("signIn")}</a>
     <a href={`mailto:${legalEntity.email}`} className="landing-cta">{landing("requestAccess")}</a>
   </div>;
   return <header ref={header} className="document-header public-site-header" data-hidden={hidden && open === null}>
@@ -75,7 +73,6 @@ export function PublicHeader() {
       </ul>
     </nav>
     <div className="public-header-end">
-      <span className="public-locale"><LocaleSwitcher /></span>
       {actions}
       {disclosure("menu", t("menu"), " public-menu-trigger")}
     </div>
@@ -87,7 +84,7 @@ export function PublicHeader() {
       <p className="mega-group mega-group-frameworks">{t("frameworks")}</p>
       {frameworksPanel}
       <div className="mega-groups mega-groups-rest">{DOCS.map((d) => <Item key={d.key} item={d} />)}{LINKS.map((l) => <a key={l.key} href={l.href} className="mega-link"><span>{t(l.key)}</span></a>)}</div>
-      <div className="public-menu-end"><LocaleSwitcher />{actions}</div>
+      <div className="public-menu-end">{actions}</div>
     </div>
   </header>;
 }

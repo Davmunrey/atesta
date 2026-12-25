@@ -1,5 +1,5 @@
 import pages from "@/content/pages.json";
-import type messages from "../../messages/es.json";
+import type messages from "../../messages/en.json";
 
 /** The public site's own address: canonical links and the site map use it (security.txt names it too). */
 export const ORIGIN = "https://atesta.cloud";

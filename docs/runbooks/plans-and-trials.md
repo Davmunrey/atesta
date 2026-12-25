@@ -15,26 +15,26 @@ is in the portal, in the organization's detail.
 
 ## After a contract is signed and invoiced
 
-1. **Find the organization:** *Organizaciones*, search by name. Check the name and the creation
+1. **Find the organization:** *Organizations*, search by name. Check the name and the creation
    date with the customer's contact, so you do not change the wrong one. The search is recorded
    in the operator trail.
-2. **Billing details:** *Datos de facturación → Datos para las facturas*: legal name, NIF, address,
+2. **Billing details:** *Billing details → Details for invoices*: legal name, NIF, address,
    province or region, country (two letters, for example `ES`) and billing email. Copy them from
    the signed order form, never from an email alone. The internal reason names the contract or
    ticket. The customer sees in its Activity that the billing details changed (field names only).
-3. **Plan:** *Plan → Cambiar el plan*. Choose the plan and the add-ons in the contract. *Qué cambia*
+3. **Plan:** *Plan → Change the plan*. Choose the plan and the add-ons in the contract. *What changes*
    shows the connection limit and the features gained or lost. The optional plan note is the
    customer's own row: put nothing internal there. The internal reason names the contract.
-4. **Check:** the detail shows the plan with *Fijado el* (today) and no trial notice. The
-   customer's Activity shows "Equipo de Atesta" changed the plan.
+4. **Check:** the detail shows the plan with *Set on* (today) and no trial notice. The
+   customer's Activity shows "The Atesta team" changed the plan.
 5. **Invoice** from the invoicing system, with the details from step 2.
 
 Setting a plan ends the read-only state of an ended trial at once: no deploy, no other step.
 
 ## Trials
 
-- **Following up:** filter *Plan: Por defecto (sin plan fijado)* to see organizations still on the
-  trial or past it, and *Sin datos de facturación* for those missing billing details.
+- **Following up:** filter *Plan: Default (no plan set)* to see organizations still on the
+  trial or past it, and *No billing details* for those missing billing details.
 - **A trial that ended:** the organization is read-only, and nothing is deleted. Contact the owner.
   If they sign, follow the section above. If they do not, leave it read-only, or start the
   offboarding (`offboarding.md`) when the owner asks for it.
@@ -47,17 +47,17 @@ Setting a plan ends the read-only state of an ended trial at once: no deploy, no
   `trial_ends_at` (spec, "Database layer"), and the portal cannot remove a plan once set. If the
   owner of Atesta agrees to more time, set the plan the customer is testing, with the reason
   "trial extension until <date>, <ticket>". If they do not sign by that date, suspend the
-  organization with *Contrato finalizado* (below) instead of leaving the plan on.
+  organization with *Contract ended* (below) instead of leaving the plan on.
 
 ## Non-payment
 
 1. Confirm the unpaid invoice in the invoicing system, and that the customer was reminded.
-2. An admin suspends the organization: *Suspensión → Suspender la organización*, with the reason
-   *Pago pendiente*, the typed name and the internal reason. Suspending needs a sign-in in the
-   last 15 minutes. If the portal asks, choose *Volver a iniciar sesión*.
+2. An admin suspends the organization: *Suspension → Suspend the organization*, with the reason
+   *Payment pending*, the typed name and the internal reason. Suspending needs a sign-in in the
+   last 15 minutes. If the portal asks, choose *Sign in again*.
 3. Members then see the suspension page. Owners can still export, close the organization and
    read the billing details. Owners and admins receive a service notice. Nothing is deleted.
-4. When it is settled: *Reactivar la organización*. Every row is as it was.
+4. When it is settled: *Reactivate the organization*. Every row is as it was.
 
 ## When the portal is not available
 

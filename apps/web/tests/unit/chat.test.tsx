@@ -38,7 +38,7 @@ it("goes to Slack to choose the channel and remembers for which organization", a
   const url = "https://slack.com/oauth/v2/authorize?state=s";
   stubApi({ [`GET ${base}`]: chat(), [`POST ${base}/slack/authorize`]: [200, { url }] });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Añadir a Slack" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add to Slack" }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith(url));
   window.history.replaceState(null, "", "/app/chat?code=c&state=s");
   expect(readChatReturn()).toEqual({ from: "slack", orgId: "primary", code: "c", state: "s" });
@@ -46,12 +46,12 @@ it("goes to Slack to choose the channel and remembers for which organization", a
 
 it("offers only the platform that is available, and none at the limit", async () => {
   stubApi({ [`GET ${base}`]: chat({ slack: false, teams_install_url: "https://teams.example/app" }) });
-  renderWithProviders(<ChatChannels orgId="primary" />, "en");
+  renderWithProviders(<ChatChannels orgId="primary" />);
   expect((await screen.findByRole("link", { name: "add the Atesta app" })).getAttribute("href")).toBe("https://teams.example/app");
   expect(screen.queryByRole("button", { name: "Add to Slack" })).toBeNull();
   cleanup();
   stubApi({ [`GET ${base}`]: chat({ limit: 1, channels: [channel()] }) });
-  renderWithProviders(<ChatChannels orgId="primary" />, "en");
+  renderWithProviders(<ChatChannels orgId="primary" />);
   expect(await screen.findByText(/already has 1 channel, the maximum/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Add to Slack" })).toBeNull();
 });
@@ -59,9 +59,9 @@ it("offers only the platform that is available, and none at the limit", async ()
 it("changes what a channel is told, one choice at a time", async () => {
   const requests = stubApi({ [`GET ${base}`]: chat({ channels: [channel()] }), [`PUT ${base}/c1`]: [200, channel({ kinds: ["due_digest"] })] });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  const kinds = within(await screen.findByRole("group", { name: "Avisos para #cumplimiento" }));
+  const kinds = within(await screen.findByRole("group", { name: "Notifications for #cumplimiento" }));
   expect(kinds.getAllByRole("checkbox")).toHaveLength(3); // assignments never go to a channel
-  fireEvent.click(kinds.getByRole("checkbox", { name: "Plazos de incidentes" }));
+  fireEvent.click(kinds.getByRole("checkbox", { name: "Incident deadlines" }));
   expect(await (await sent(requests, "PUT", "/c1")).clone().json()).toEqual({ kinds: ["due_digest"] });
 });
 
@@ -75,22 +75,22 @@ it("sends a test and shows who has seen each message", async () => {
     ]],
   });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Enviar una prueba a #cumplimiento" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Send a test to #cumplimiento" }));
   const items = (await screen.findAllByRole("listitem")).map((i) => i.textContent);
-  expect(items[0]).toMatch(/^EnviadoMensaje de prueba/);
-  expect(items[0]).not.toContain("Nadie");
-  expect(items[1]).toContain("Enterado: ana@x.es y luis@x.es");
-  expect(items[2]).toContain("Nadie ha marcado «Enterado».");
+  expect(items[0]).toMatch(/^SentTest message/);
+  expect(items[0]).not.toContain("Nobody");
+  expect(items[1]).toContain("Seen by: ana@x.es and luis@x.es");
+  expect(items[2]).toContain("Nobody has selected “Got it”.");
 });
 
 it("says that a channel is paused, and removes it only after confirming", async () => {
   const requests = stubApi({ [`GET ${base}`]: chat({ channels: [channel({ paused_at: "2026-12-03T10:00:00Z" })] }), [`DELETE ${base}/c1`]: [204, null] });
   renderWithProviders(<ChatChannels orgId="primary" />);
-  expect(await screen.findByText(/^Desde el 3 dic 2026, Atesta no puede escribir ahí/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Quitar #cumplimiento" }));
-  expect(screen.getByText(/desinstálala en Slack o Teams/)).toBeTruthy();
+  expect(await screen.findByText(/^Since 3 Dec 2026, Atesta has not been able to post there/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Remove #cumplimiento" }));
+  expect(screen.getByText(/To take the app away, uninstall it in Slack or Teams/)).toBeTruthy();
   expect(requests.some((r) => r.method === "DELETE")).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Sí, quitar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Yes, remove" }));
   await sent(requests, "DELETE", "/c1");
 });
 
@@ -99,15 +99,15 @@ it("says that a channel is paused, and removes it only after confirming", async 
 it("explains how to link an account, and what «Enterado» is not", async () => {
   stubApi({ [`GET ${base}`]: chat({ channels: [channel()] }) });
   renderWithProviders(<ChatMine org={member("member")} />);
-  expect(await screen.findByText(/No tienes ninguna cuenta vinculada/)).toBeTruthy();
-  expect(screen.getByText(/Evaluar, aprobar y firmar se hace en Atesta/)).toBeTruthy();
+  expect(await screen.findByText(/You have no linked account/)).toBeTruthy();
+  expect(screen.getByText(/Assessing, approving and signing are done in Atesta/)).toBeTruthy();
 });
 
 it("offers incident clocks only to those who receive them", async () => {
   const mine = channel({ id: "p1", scope: "person", label: "Ana Pérez", kinds: ["due_digest", "assignment"] });
   stubApi({ [`GET ${base}`]: chat({ mine: [mine] }) });
   renderWithProviders(<ChatMine org={member("member")} />);
-  expect((await screen.findAllByRole("checkbox")).map((b) => (b as HTMLInputElement).labels![0]!.textContent)).toEqual(["Vencimientos próximos", "Medidas que te asignan"]);
+  expect((await screen.findAllByRole("checkbox")).map((b) => (b as HTMLInputElement).labels![0]!.textContent)).toEqual(["Coming due", "Measures assigned to you"]);
   cleanup();
   renderWithProviders(<ChatMine org={member("admin")} />);
   expect(await screen.findAllByRole("checkbox")).toHaveLength(3);
@@ -127,16 +127,16 @@ it("keeps a link through sign-in and out of the address bar", () => {
 it("connects a channel only after confirming, to an organization the person manages", async () => {
   window.history.replaceState(null, "", "/app/chat#link=sealed");
   const requests = stubApi({
-    "POST /api/v1/chat/link": [200, { platform: "teams", scope: "channel", workspace_name: "Dirección", label: "Cumplimiento", organization_id: null }],
-    [`POST /api/v1/orgs/second/chat/links`]: [201, channel({ platform: "teams", label: "Cumplimiento", workspace_name: "Dirección" })],
+    "POST /api/v1/chat/link": [200, { platform: "teams", scope: "channel", workspace_name: "Example team", label: "Compliance", organization_id: null }],
+    [`POST /api/v1/orgs/second/chat/links`]: [201, channel({ platform: "teams", label: "Compliance", workspace_name: "Example team" })],
   });
   renderWithProviders(<ChatConnect memberships={[member("owner"), member("admin", "second", "Segunda"), member("member", "third", "Tercera")]} />);
-  const org = await screen.findByLabelText("Organización");
-  expect(within(org).getAllByRole("option").map((o) => o.textContent)).toEqual(["Elige una", "Primaria", "Segunda"]);
+  const org = await screen.findByLabelText("Organization");
+  expect(within(org).getAllByRole("option").map((o) => o.textContent)).toEqual(["Choose one", "Primaria", "Segunda"]);
   expect(requests).toHaveLength(1);
   fireEvent.change(org, { target: { value: "second" } });
-  fireEvent.click(screen.getByRole("button", { name: "Conectar el canal" }));
-  expect(await screen.findByText(/Atesta ya puede escribir en Cumplimiento/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Connect the channel" }));
+  expect(await screen.findByText(/Atesta can now post in Compliance/)).toBeTruthy();
   expect(await requests[1]!.clone().json()).toEqual({ link: "sealed" });
   expect(readChatReturn()).toEqual({ from: "nowhere" });
 });
@@ -145,11 +145,11 @@ it("links an account to the organization of the message it came from", async () 
   window.history.replaceState(null, "", "/app/chat#link=sealed");
   stubApi({ "POST /api/v1/chat/link": [200, { platform: "slack", scope: "person", workspace_name: "empresa", label: "ana", organization_id: "second" }] });
   renderWithProviders(<ChatConnect memberships={[member("owner"), member("member", "second", "Segunda")]} />);
-  expect(await screen.findByText("Organización: Segunda")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Vincular mi cuenta" })).toBeTruthy();
+  expect(await screen.findByText("Organization: Segunda")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Link my account" })).toBeTruthy();
   cleanup();
   renderWithProviders(<ChatConnect memberships={[member("owner"), member("auditor", "second", "Segunda")]} />);
-  expect(await screen.findByText(/no recibe avisos de esa organización/)).toBeTruthy();
+  expect(await screen.findByText(/does not receive notifications from that organization/)).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
 });
 
@@ -158,17 +158,17 @@ it("finishes adding Slack once and says so, or why it could not", async () => {
   window.history.replaceState(null, "", "/app/chat?code=c&state=s");
   const requests = stubApi({ [`POST ${base}/slack`]: [201, channel()] });
   renderWithProviders(<ChatConnect memberships={[member("owner")]} />);
-  expect(await screen.findByText(/Atesta ya puede escribir en #cumplimiento/)).toBeTruthy();
+  expect(await screen.findByText(/Atesta can now post in #cumplimiento/)).toBeTruthy();
   expect(requests).toHaveLength(1);
   expect(window.location.search).toBe("");
   cleanup();
   rememberSlackOrg("primary");
   window.history.replaceState(null, "", "/app/chat?error=access_denied&state=s");
   renderWithProviders(<ChatConnect memberships={[member("owner")]} />);
-  expect(await screen.findByText(/Has cancelado en Slack/)).toBeTruthy();
+  expect(await screen.findByText(/You cancelled in Slack and nothing has changed/)).toBeTruthy();
   cleanup();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/app/chat");
-  renderWithProviders(<ChatConnect memberships={[member("owner")]} />, "en");
+  renderWithProviders(<ChatConnect memberships={[member("owner")]} />);
   expect(await screen.findByText("There is nothing to connect")).toBeTruthy();
 });

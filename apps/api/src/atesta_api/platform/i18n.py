@@ -1,7 +1,8 @@
-"""User-facing API strings in Spanish and English (i18n-complete spec, rule 11).
+"""User-facing API strings (english-only spec, rule 11).
 
-Code stays in English; the words a person reads come from `atesta_api/messages/{es,en}.json`,
-the API's counterpart of the web message files. Spanish is the default language.
+The words a person reads come from `atesta_api/messages/en.json`, the API's counterpart of the web
+message file. Atesta speaks English. `messages/spanish.json` is for what leaves it: what an
+employee, an auditor or a client reads can be in Spanish, and so can the spreadsheets Atesta reads.
 """
 
 import json
@@ -9,20 +10,19 @@ from functools import cache
 from pathlib import Path
 from typing import Literal
 
-type Locale = Literal["es", "en"]
-LOCALES: tuple[Locale, ...] = ("es", "en")
+type Language = Literal["es", "en"]  # of what an employee, an auditor or a client reads
+
 _DIR = Path(__file__).resolve().parent.parent / "messages"
 
 
 @cache
-def _catalog(locale: Locale) -> dict[str, object]:
-    loaded: dict[str, object] = json.loads((_DIR / f"{locale}.json").read_text(encoding="utf-8"))
+def _catalog(name: str) -> dict[str, object]:
+    loaded: dict[str, object] = json.loads((_DIR / f"{name}.json").read_text(encoding="utf-8"))
     return loaded
 
 
-def message(locale: Locale, key: str) -> str:
-    """The message at a dotted key; a missing key is a bug, so it raises."""
-    node: object = _catalog(locale)
+def _at(name: str, key: str) -> str:
+    node: object = _catalog(name)
     for part in key.split("."):
         if not isinstance(node, dict):
             raise KeyError(key)
@@ -32,20 +32,16 @@ def message(locale: Locale, key: str) -> str:
     return node
 
 
-def accepted_locale(header: str | None) -> Locale:
-    """The caller's preferred locale from an Accept-Language header; Spanish when none fits."""
-    ranked: list[tuple[float, int, Locale]] = []
-    for position, part in enumerate((header or "").split(",")):
-        tag, _, params = part.strip().partition(";")
-        primary = tag.strip().lower().split("-")[0]
-        if primary not in LOCALES:
-            continue
-        weight = 1.0
-        if params.strip().startswith("q="):
-            try:
-                weight = float(params.strip()[2:])
-            except ValueError:
-                continue
-        if weight > 0:
-            ranked.append((-weight, position, "en" if primary == "en" else "es"))
-    return min(ranked)[2] if ranked else "es"
+def message(key: str) -> str:
+    """The message at a dotted key; a missing key is a bug, so it raises."""
+    return _at("en", key)
+
+
+def spanish(key: str) -> str:
+    """The Spanish words at a dotted key, as someone outside Atesta writes or reads them."""
+    return _at("spanish", key)
+
+
+def words(language: Language, key: str) -> str:
+    """What someone outside Atesta reads, in the language chosen for them."""
+    return spanish(key) if language == "es" else message(key)

@@ -12,14 +12,14 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; }
 
 const done: RegisterItem["assessment"] = { applicability: "applies", implementation: "implemented", regularly_reviewed: false, justification: "", performed_by: "", performed_on: null,
   evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-21T10:00:00Z" };
-const item = (code: string, more: Partial<RegisterItem> = {}): RegisterItem => ({ code, title_es: `Medida sintética ${code}`, title_en: null, has_evidence: false, selection_basis: null,
+const item = (code: string, more: Partial<RegisterItem> = {}): RegisterItem => ({ code, title_es: `Measure sintética ${code}`, title_en: null, has_evidence: false, selection_basis: null,
   proposal: { decision: "applies", rule: "aplica", level: "MID" }, assessment: null, assignment: null, ...more });
 const register = (items: RegisterItem[]): Register => ({ framework_key: "synthetic_alpha", framework_version: "2", catalog_version: "synthetic-2", axes: {}, scope: null, review: null,
   groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null, items });
 const detail = { ...framework, snapshot: null };
 const open = register([item("R1"), item("R2"), item("R3"), item("R4", { assessment: done })]);
 const saved = register([item("R1", { assessment: done }), item("R2"), item("R3"), item("R4", { assessment: done })]);
-const NEXT = "Guardar y seguir con la siguiente";
+const NEXT = "Save and go to the next";
 
 const row = (code: string) => document.getElementById(`req-${code}`) as HTMLDetailsElement;
 const render = (props: Partial<Parameters<typeof FrameworkDetailView>[0]> = {}) =>
@@ -27,8 +27,8 @@ const render = (props: Partial<Parameters<typeof FrameworkDetailView>[0]> = {}) 
 async function start(code: string) {
   await waitFor(() => expect(row(code)).toBeTruthy());
   row(code).open = true;
-  fireEvent.click(within(row(code)).getByRole("button", { name: "Evaluar esta medida" }));
-  const level = within(row(code)).getByLabelText("Implantación") as HTMLSelectElement;
+  fireEvent.click(within(row(code)).getByRole("button", { name: "Assess this measure" }));
+  const level = within(row(code)).getByLabelText("Implementation") as HTMLSelectElement;
   expect(level.checkValidity()).toBe(false); // nobody has chosen a level yet
   fireEvent.change(level, { target: { value: "implemented" } });
 }
@@ -46,7 +46,7 @@ it("saves and opens the next pending measure with its form ready and its title f
 
 it("moves on under the pending filter, where the saved row leaves the list (#573)", async () => {
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [[200, open], [200, saved]], [`POST ${base}/register/R1`]: [201, done] }); render();
-  fireEvent.click(await screen.findByRole("button", { name: /^Pendientes/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /^Pending/ }));
   await start("R1");
   fireEvent.click(within(row("R1")).getByRole("button", { name: NEXT }));
   await waitFor(() => expect(row("R2").open).toBe(true));
@@ -57,8 +57,8 @@ it("saves and stays with Guardar, and offers no next when nothing else is pendin
   const last = register([item("R1"), item("R4", { assessment: done })]);
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [[200, open], [200, saved]], [`POST ${base}/register/R1`]: [201, done] }); render();
   await start("R1");
-  fireEvent.click(within(row("R1")).getByRole("button", { name: "Guardar" }));
-  await within(row("R1")).findByRole("button", { name: "Actualizar" });
+  fireEvent.click(within(row("R1")).getByRole("button", { name: "Save" }));
+  await within(row("R1")).findByRole("button", { name: "Update" });
   expect(row("R2").open).toBe(false);
   cleanup();
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, last] }); render();
@@ -76,10 +76,10 @@ it("goes back to the first still pending after the last one (#573)", async () =>
 it("stays on the measure with what was typed when the save fails (#573)", async () => {
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, open], [`POST ${base}/register/R1`]: [500, {}] }); render();
   await start("R1");
-  fireEvent.change(within(row("R1")).getByLabelText("Notas"), { target: { value: "Nota de prueba" } });
+  fireEvent.change(within(row("R1")).getByLabelText("Notes"), { target: { value: "Nota de prueba" } });
   fireEvent.click(within(row("R1")).getByRole("button", { name: NEXT }));
   await within(row("R1")).findByRole("alert");
-  expect((within(row("R1")).getByLabelText("Notas") as HTMLTextAreaElement).value).toBe("Nota de prueba");
+  expect((within(row("R1")).getByLabelText("Notes") as HTMLTextAreaElement).value).toBe("Nota de prueba");
   expect(row("R2").open).toBe(false);
 });
 
@@ -106,35 +106,35 @@ const mixed = register([item("R1"), item("R2", owned), item("R3"), item("R4", { 
 
 it("assigns the open measures without an owner in one request, and says how many change (#574)", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, mixed], "GET /api/v1/orgs/primary/members": [200, members], [`POST ${base}/assignments`]: [201, { assigned: 2 }] }); render();
-  fireEvent.click(await screen.findByRole("button", { name: "Asignar varias medidas" }));
-  const form = screen.getByRole("form", { name: "Asignar varias medidas" });
+  fireEvent.click(await screen.findByRole("button", { name: "Assign several measures" }));
+  const form = screen.getByRole("form", { name: "Assign several measures" });
   await within(form).findByRole("option", { name: "Ana" });
   expect(within(form).queryByRole("option", { name: "Auditora" })).toBeNull(); // auditors own nothing
-  expect(within(form).getByText(/^Cambian 2 medidas\./)).toBeTruthy();
-  fireEvent.change(within(form).getByLabelText("Responsable"), { target: { value: "ana" } });
-  fireEvent.change(within(form).getByLabelText("Fecha límite (opcional)"), { target: { value: "2027-01-31" } });
-  fireEvent.click(within(form).getByRole("button", { name: "Asignar 2 medidas" }));
-  expect(await screen.findByText("2 medidas asignadas.")).toBeTruthy();
+  expect(within(form).getByText(/^2 measures change\./)).toBeTruthy();
+  fireEvent.change(within(form).getByLabelText("Owner"), { target: { value: "ana" } });
+  fireEvent.change(within(form).getByLabelText("Due date (optional)"), { target: { value: "2027-01-31" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Assign 2 measures" }));
+  expect(await screen.findByText("2 measures assigned.")).toBeTruthy();
   const post = requests.find((r) => r.method === "POST")!;
   expect(await post.json()).toEqual({ requirement_codes: ["R1", "R3"], owner_user_id: "ana", due_on: "2027-01-31" });
 });
 
 it("changes measures that already have an owner only when asked, never the finished ones (#574)", async () => {
   stubApi({ [`GET ${base}`]: [200, detail], [`GET ${base}/register`]: [200, mixed], "GET /api/v1/orgs/primary/members": [200, members] }); render();
-  fireEvent.click(await screen.findByRole("button", { name: "Asignar varias medidas" }));
-  fireEvent.click(screen.getByLabelText("Cambiar también la que ya tiene responsable"));
-  expect(screen.getByRole("button", { name: "Asignar 3 medidas" })).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Assign several measures" }));
+  fireEvent.click(screen.getByLabelText("Also change the one that already has an owner"));
+  expect(screen.getByRole("button", { name: "Assign 3 measures" })).toBeTruthy();
 });
 
 it("opens the form from the home's task, and only for whoever can assign (#574)", async () => {
   window.location.hash = "#assign";
   const routes = { [`GET ${base}`]: [200, detail] as [number, unknown], [`GET ${base}/register`]: [200, mixed] as [number, unknown] };
   stubApi(routes); render();
-  expect(await screen.findByRole("form", { name: "Asignar varias medidas" })).toBeTruthy();
+  expect(await screen.findByRole("form", { name: "Assign several measures" })).toBeTruthy();
   cleanup();
   stubApi(routes); render({ role: "member" });
   await waitFor(() => expect(row("R1")).toBeTruthy());
-  expect(screen.queryByText("Asignar varias medidas")).toBeNull();
+  expect(screen.queryByText("Assign several measures")).toBeNull();
 });
 
 it("shows a measure's evidence and its actions once it is open, without the technical section (#575)", async () => {
@@ -144,9 +144,9 @@ it("shows a measure's evidence and its actions once it is open, without the tech
   expect(requests.some((r) => new URL(r.url).pathname === url)).toBe(false); // nothing is asked for a closed measure
   row("R1").open = true;
   fireEvent(row("R1"), new Event("toggle"));
-  const evidence = within(row("R1")).getByRole("region", { name: "Evidencias de esta medida" });
-  expect(await within(evidence).findByText("0 evidencias registradas")).toBeTruthy();
+  const evidence = within(row("R1")).getByRole("region", { name: "Evidence for this measure" });
+  expect(await within(evidence).findByText("0 evidence records")).toBeTruthy();
   expect(evidence.closest("details")).toBe(row("R1"));
-  fireEvent.click(within(evidence).getByRole("button", { name: "Registrar evidencia" }));
-  expect(within(evidence).getByLabelText("Nombre de la evidencia")).toBeTruthy();
+  fireEvent.click(within(evidence).getByRole("button", { name: "Record evidence" }));
+  expect(within(evidence).getByLabelText("Evidence name")).toBeTruthy();
 });

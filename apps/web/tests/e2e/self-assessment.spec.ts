@@ -22,8 +22,8 @@ async function createOrganization(page: Page) {
   await page.locator("input[name=email]").fill(`register-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización de ejemplo");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización de ejemplo");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización de ejemplo");
   return new URL(page.url()).searchParams.get("org")!;
 }
@@ -72,47 +72,47 @@ test("an admin scopes, assesses and exports the self-assessment", async ({ page 
   const csp = cspFaults(page);
   const org = await createOrganization(page);
   // One organization: its name, no switcher; the account sits behind one button.
-  await expect(page.getByLabel("Organización", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Organization", { exact: true })).toHaveCount(0);
   await expect(page.getByText(/@example\.test/)).toBeHidden();
-  await page.getByRole("button", { name: "Cuenta" }).click();
+  await page.getByRole("button", { name: "Account" }).click();
   await expect(page.getByText(/@example\.test/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByText(/@example\.test/)).toBeHidden();
 
   await openWorkspace(page, org, { ...register });
-  await expect(page.getByRole("heading", { name: "Autoevaluación de tu organización" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /Medidas implantadas a lo largo del tiempo/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your organization's self-assessment" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Measures implemented over time/ })).toBeVisible();
   await expect(page.getByRole("group", { name: "Requisitos sintéticos" })).toBeVisible();
   await expectAccessible(page, "workspace before scope");
 
   await page.getByLabel("tier").selectOption("HIGH");
   for (const level of await page.locator(".scope-dimensions select").all()) await level.selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Guardar alcance" }).click();
+  await page.getByRole("button", { name: "Save scope" }).click();
   // The scope folds into its figure, and its detail opens at the side (less-text spec).
-  const scope = page.getByRole("button", { name: /^Alcance/ });
+  const scope = page.getByRole("button", { name: /^Scope/ });
   await scope.click();
-  const panel = page.getByRole("dialog", { name: "Define el alcance" });
-  await expect(panel.getByText(/Alcance registrado/)).toBeVisible();
-  await panel.getByRole("button", { name: "Cambiar alcance" }).click();
+  const panel = page.getByRole("dialog", { name: "Define the scope" });
+  await expect(panel.getByText(/Scope recorded/)).toBeVisible();
+  await panel.getByRole("button", { name: "Change scope" }).click();
   await panel.getByLabel("tier").selectOption("MID");
   await page.keyboard.press("Escape");
-  await expect(panel.getByRole("alert")).toContainText("Hay cambios sin guardar.");
-  await panel.getByRole("button", { name: "Descartar" }).click();
+  await expect(panel.getByRole("alert")).toContainText("There are unsaved changes.");
+  await panel.getByRole("button", { name: "Discard" }).click();
   await expect(panel).toHaveCount(0);
   await expect(scope).toBeFocused();
 
   const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
   await row.locator("summary").first().click();
-  await row.getByRole("button", { name: "Evaluar esta medida" }).click();
-  await row.getByRole("radio", { name: "No aplica" }).check();
-  const justification = row.getByLabel("Justificación (obligatoria)");
+  await row.getByRole("button", { name: "Assess this measure" }).click();
+  await row.getByRole("radio", { name: "Not applicable" }).check();
+  const justification = row.getByLabel("Justification (required)");
   await expect(justification).toHaveAttribute("required", "");
   await justification.fill("No prestamos ese servicio.");
-  await row.getByRole("button", { name: "Guardar", exact: true }).click();
-  await expect(row.locator("summary").first().getByText("No aplica")).toBeVisible();
-  await expect(page.getByText("1 de 4 medidas")).toBeVisible();
-  await page.getByRole("button", { name: /^Exportar/ }).click();
-  await expect(page.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute("href", `/api/v1/orgs/${org}/frameworks/synthetic_alpha/applicability.csv?lang=es`);
+  await row.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(row.locator("summary").first().getByText("Not applicable")).toBeVisible();
+  await expect(page.getByText("1 of 4 measures")).toBeVisible();
+  await page.getByRole("button", { name: /^Export/ }).click();
+  await expect(page.getByRole("link", { name: "Download CSV" })).toHaveAttribute("href", `/api/v1/orgs/${org}/frameworks/synthetic_alpha/applicability.csv`);
 
   expect(csp).toEqual([]);
 });
@@ -125,22 +125,22 @@ for (const colorScheme of ["light", "dark"] as const) {
     await openWorkspace(page, org, { ...register, scope: SCOPE,
       items: register.items.map((i) => i.code === "R.R1" ? { ...i, assessment: recorded({ ...NOT_LENT, implementation: null, performed_by: "", performed_on: null,
         regularly_reviewed: false, evidence_statement_ids: [], notes: "" }) } : i) });
-    await expect(page.getByText("1 de 4 medidas")).toBeVisible();
+    await expect(page.getByText("1 of 4 measures")).toBeVisible();
     await page.locator("details.requirement-row").filter({ hasText: "R.R1" }).locator("summary").first().click();
-    await page.getByRole("button", { name: /^Exportar/ }).click();
+    await page.getByRole("button", { name: /^Export/ }).click();
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${colorScheme} ${width}`).toBe(true);
       await expectAccessible(page, `side panel ${colorScheme} ${width}`);
       await page.keyboard.press("Escape");
-      const help = page.getByRole("button", { name: /^Ayuda: Requisitos/ });
+      const help = page.getByRole("button", { name: /^Help: Requirements/ });
       await help.click();
-      await expect(page.getByText("Abre un requisito para entender su estado y revisar la configuración asociada.")).toBeVisible();
+      await expect(page.getByText("Open a requirement to understand its state and inspect the associated configuration.")).toBeVisible();
       await expectAccessible(page, `help ${colorScheme} ${width}`);
       await page.keyboard.press("Escape");
       await expectAccessible(page, `${colorScheme} ${width}`);
-      await page.getByRole("button", { name: /^Exportar/ }).click();
+      await page.getByRole("button", { name: /^Export/ }).click();
     }
     expect(csp).toEqual([]);
   });
@@ -163,7 +163,7 @@ test("an agent's proposal reads as one block a person decides, at every width", 
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
   const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
   await row.locator("summary").first().click();
-  const notice = row.getByRole("region", { name: "Propuesta de un agente" });
+  const notice = row.getByRole("region", { name: "Proposal from an agent" });
   await expect(notice).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
@@ -172,7 +172,7 @@ test("an agent's proposal reads as one block a person decides, at every width", 
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${colorScheme} ${width}`).toBe(true);
       expect(await notice.evaluate((el) => getComputedStyle(el).display), `${width}`).toBe("grid");
       const box = (await notice.boundingBox())!;
-      for (const name of ["Confirmar la propuesta", "Rechazar la propuesta"]) {
+      for (const name of ["Confirm the proposal", "Reject the proposal"]) {
         const button = (await notice.getByRole("button", { name }).boundingBox())!;
         expect(button.x >= box.x && button.x + button.width <= box.x + box.width + 1, `${name} ${width}`).toBe(true);
       }
@@ -183,11 +183,11 @@ test("an agent's proposal reads as one block a person decides, at every width", 
 
 test("an admin reads the organization's real activity, accessibly", async ({ page }) => {
   const org = await createOrganization(page);
-  await page.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Actividad", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Actividad", level: 1 })).toBeVisible();
-  await expect(page.getByRole("cell", { name: "Creó la organización" })).toBeVisible();
-  await page.getByRole("button", { name: "Últimos 90 días" }).click();
-  await expect(page.getByRole("button", { name: "Últimos 90 días" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Activity", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Created the organization" })).toBeVisible();
+  await page.getByRole("button", { name: "Last 90 days" }).click();
+  await expect(page.getByRole("button", { name: "Last 90 days" })).toHaveAttribute("aria-pressed", "true");
   expect(new URL(page.url()).searchParams.get("org")).toBe(org);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -206,12 +206,12 @@ test("the dashboard cockpit says where we stand, what needs attention and who do
   await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));
   await page.route("**/api/v1/orgs/*/readiness", (route) => route.fulfill({ json: readiness }));
   await page.reload();
-  const now = page.getByRole("region", { name: "Ahora" });
-  await expect(now.getByRole("link", { name: "2 medidas con fecha límite vencida en Synthetic Alpha" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha`);
+  const now = page.getByRole("region", { name: "Now" });
+  await expect(now.getByRole("link", { name: "2 measures past their due date in Synthetic Alpha" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha`);
   // The task list is the first region after the header; progress is stated once, on the lead framework.
   expect(await page.locator("main section.panel").first().evaluate((el) => el.classList.contains("attention"))).toBe(true);
-  await expect(page.getByRole("region", { name: "Marcos" }).locator(".lead-figure")).toHaveText("6 de 10 medidas evaluadas");
-  await expect(page.getByRole("link", { name: "Evaluar las 4 medidas pendientes" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha#assess`);
+  await expect(page.getByRole("region", { name: "Frameworks" }).locator(".lead-figure")).toHaveText("6 of 10 measures assessed");
+  await expect(page.getByRole("link", { name: "Assess the 4 pending measures" })).toHaveAttribute("href", `/app/framework?org=${org}&framework=synthetic_alpha#assess`);
   for (const width of [375, 390, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`).toBe(true);
@@ -231,7 +231,7 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
   await expect(row).toHaveCount(1); // the measure alone, always open (home-roles spec)
   await expect(row).toHaveAttribute("id", "req-R.R1");
   await expect(page.locator("details.requirement-row")).toHaveCount(0);
-  await row.locator("summary", { hasText: "Leer texto oficial" }).click();
+  await row.locator("summary", { hasText: "Read full official text" }).click();
   const law = row.locator(".measure-sheet-law");
   await expect(law.locator("blockquote.official-text")).toHaveAttribute("lang", "es");
   for (const colorScheme of ["light", "dark"] as const) {
@@ -273,24 +273,24 @@ test("a person works through the pending measures and assigns the rest, accessib
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha#assess`);
   const open = page.locator("details.requirement-row[open]");
   await expect(open.locator(".requirement-code").first()).toHaveText("R.R1");
-  await open.getByLabel("Implantación").selectOption("implemented");
-  await open.getByRole("button", { name: "Guardar y seguir con la siguiente" }).click();
+  await open.getByLabel("Implementation").selectOption("implemented");
+  await open.getByRole("button", { name: "Save and go to the next" }).click();
   await expect(open).toHaveCount(1);
   await expect(open.locator(".requirement-code").first()).toHaveText("R.R2");
   await expect(open.locator("summary").first()).toBeFocused();
   await expectAccessible(page, "second measure");
 
-  await page.getByRole("button", { name: "Asignar varias medidas" }).click();
-  const form = page.getByRole("form", { name: "Asignar varias medidas" });
+  await page.getByRole("button", { name: "Assign several measures" }).click();
+  const form = page.getByRole("form", { name: "Assign several measures" });
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(width)).toBe(true);
     await expectAccessible(page, `bulk form ${width}`);
   }
-  await form.getByLabel("Responsable", { exact: true }).selectOption(me);
-  await form.getByRole("button", { name: "Asignar 3 medidas" }).click(); // R.R1 is implemented
-  await expect(page.getByText("3 medidas asignadas.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Asignar varias medidas" })).toBeFocused();
+  await form.getByLabel("Owner", { exact: true }).selectOption(me);
+  await form.getByRole("button", { name: "Assign 3 measures" }).click(); // R.R1 is implemented
+  await expect(page.getByText("3 measures assigned.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Assign several measures" })).toBeFocused();
 });
 
 test("an admin sets the audit date, reads where most is left, and stops following a framework (home-goals spec)", async ({ page }) => {
@@ -308,21 +308,21 @@ test("an admin sets the audit date, reads where most is left, and stops followin
     return route.fulfill({ json: { followed: goal.followed, audit_on: goal.audit_on } });
   });
   await page.reload();
-  await page.getByRole("button", { name: "Poner la fecha de la auditoría" }).click();
-  await page.getByLabel("Fecha de la auditoría", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
-  await page.getByRole("button", { name: "Guardar fecha" }).click();
-  await expect(page.getByText("Quedan 6 medidas abiertas: a 2 por semana llegas a tiempo.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Donde más queda por hacer" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
+  await page.getByRole("button", { name: "Set the audit date" }).click();
+  await page.getByLabel("Audit date", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Save date" }).click();
+  await expect(page.getByText("6 measures still open: at 2 a week you will finish on time.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Where most of the work is left" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `home goals ${width}`); }
-  await page.getByRole("link", { name: "Ver todos los marcos" }).click();
-  await page.getByRole("button", { name: "Elegir marcos" }).click();
+  await page.getByRole("link", { name: "See all frameworks" }).click();
+  await page.getByRole("button", { name: "Choose frameworks" }).click();
   await page.getByRole("checkbox", { name: other.name }).click();
-  await expect(page.getByText("Sigues 1 marco de 2.")).toBeVisible();
+  await expect(page.getByText("You follow 1 framework of 2.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: alpha.name })).toBeDisabled();
   for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `framework choice ${width}`); }
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden(); // each tick is saved at once: nothing to ask
-  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
+  await expect(page.getByText("1 framework you do not follow")).toBeVisible();
 });
 
 test("what is typed in a measure and not saved survives leaving the page, until it is cancelled or the person signs out", async ({ page }) => {
@@ -331,31 +331,31 @@ test("what is typed in a measure and not saved survives leaving the page, until 
   const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
   const write = async () => {
     await row.locator("summary").first().click();
-    await row.getByRole("button", { name: "Evaluar esta medida" }).click();
-    await row.getByLabel("Justificación").fill("Lo prestamos desde marzo.");
+    await row.getByRole("button", { name: "Assess this measure" }).click();
+    await row.getByLabel("Justification").fill("Lo prestamos desde marzo.");
   };
   await write();
-  await page.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Actividad", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Actividad", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Activity", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeVisible();
   await page.goBack();
-  await expect(row.locator("summary").first().getByText("Sin guardar")).toBeVisible();
+  await expect(row.locator("summary").first().getByText("Not saved")).toBeVisible();
   await row.locator("summary").first().click();
-  await expect(row.getByLabel("Justificación")).toHaveValue("Lo prestamos desde marzo.");
-  await expect(row.getByText("Hemos recuperado lo que escribiste")).toBeVisible();
+  await expect(row.getByLabel("Justification")).toHaveValue("Lo prestamos desde marzo.");
+  await expect(row.getByText("We kept what you typed")).toBeVisible();
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}`).toBe(true);
     await expectAccessible(page, `recovered ${width}`);
   }
-  await row.getByRole("button", { name: "Cancelar", exact: true }).click();
-  await expect(row.getByText("Sin guardar")).toHaveCount(0);
+  await row.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(row.getByText("Not saved")).toHaveCount(0);
   expect(await page.evaluate(() => window.sessionStorage.getItem("atesta_measure_drafts:v1"))).toBeNull();
 
   await page.reload();
   await write();
-  await page.getByRole("button", { name: "Cuenta" }).click();
+  await page.getByRole("button", { name: "Account" }).click();
   await page.route("**/auth/logout*", (route) => route.fulfill({ contentType: "text/html", body: "<title>out</title>" }));
-  await page.getByRole("link", { name: "Cerrar sesión" }).click();
+  await page.getByRole("link", { name: "Sign out" }).click();
   await expect(page).toHaveTitle("out");
   expect(await page.evaluate(() => window.sessionStorage.getItem("atesta_measure_drafts:v1"))).toBeNull();
 });

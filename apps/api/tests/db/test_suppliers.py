@@ -216,11 +216,13 @@ def test_a_review_leaves_evidence_and_an_older_one_does_not_replace_it(
                 {"o": org},
             )
         )
-    [mine] = [s for s in statements if "aceptable con medidas" in s]
-    assert "Proveedor «Nube Ejemplo» (Correo y archivos). Criticidad: crítica." in mine
-    assert "Impacto si falla: Sin correo un día." in mine
-    assert "Medidas acordadas: Copia {semanal} fuera del proveedor." in mine
-    assert "Contratos en vigor: 1; certificados en vigor: 0; documentos vencidos: 0." in mine
+    [mine] = [s for s in statements if "acceptable with measures" in s]
+    assert "Supplier “Nube Ejemplo” (Correo y archivos). Criticality: critical." in mine
+    assert "Impact if it fails: Sin correo un día." in mine
+    assert "Measures agreed: Copia {semanal} fuera del proveedor." in mine
+    assert (
+        "Contracts in force: 1; certificates in force: 0; documents past their end date: 0." in mine
+    )
     assert events(superuser, org, "supplier.reviewed") == 2
     with superuser.begin() as conn:
         details = conn.scalars(

@@ -108,7 +108,7 @@ Before reading for style, in this order:
 5. Module boundaries: an import of another module's internals? (rule 8)
 6. A framework-specific table or code path? (rule 9) Normative text without its official
    source? (rule 10)
-7. User-visible action: an audit event, and strings in ES and EN?
+7. User-visible action: an audit event, text in the message files, and Spanish too if it leaves Atesta?
 8. Changes under `.github/`, `infra/`, `scanner/Dockerfile`, `scanner/requirements*.txt`,
    migrations, `modules/identity` or `modules/connections`: read those diffs first. Green CI
    reports only what the pull request's own workflows say about it.

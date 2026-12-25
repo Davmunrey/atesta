@@ -404,9 +404,9 @@ def compose_request(
     elif notice is not None and config.teams is not None:
         card = teams_card(notice, config.web_base_url)
         if work.kind != "test":
-            label = text(notice.locale, "chat.ack")
+            label = text("chat.ack")
             if _assignable(work):
-                card = teams_with_assign(card, notice.locale, work.organization_id)
+                card = teams_with_assign(card, work.organization_id)
             card = teams_with_ack(card, label, ack_token(config, work, card))
         request = ChatRequest(
             platform="teams",

@@ -24,8 +24,8 @@ export function ImportView({ org, target }: { org: Membership; target: ImportTar
   const t = useTranslations("import");
   const locale = useLocale();
   const orgId = org.organization_id;
-  const preview = usePreviewImport(orgId, target, locale);
-  const apply = useApplyImport(orgId, target, locale);
+  const preview = usePreviewImport(orgId, target);
+  const apply = useApplyImport(orgId, target);
   const applyOnce = useSingleMutate(apply); // a double click sends one request
   const [file, setFile] = useState<File | null>(null);
   const [refused, setRefused] = useState<ApiError | null>(null);
@@ -58,7 +58,7 @@ export function ImportView({ org, target }: { org: Membership; target: ImportTar
             <label htmlFor={fileId}>{t("file")}</label>
             <input key={attempt} id={fileId} type="file" className="field" accept=".xlsx,.csv" aria-describedby={`${fileId}-help`} disabled={apply.isPending} onChange={(e) => choose(e.target.files?.[0] ?? null)} />
             <p id={`${fileId}-help`} className="text-sm text-muted">{t("fileHelp", { size: fileSize(locale, MAX_IMPORT_BYTES), rows: MAX_IMPORT_ROWS })}</p>
-            <a className="text-link underline action-link" href={importTemplateUrl(orgId, target, locale)} download>{t("template")}</a>
+            <a className="text-link underline action-link" href={importTemplateUrl(orgId, target)} download>{t("template")}</a>
           </div>
           {refused ? <ErrorMessage error={refused} /> : null}
           {preview.isPending ? <Loading label={t("reading")} /> : null}

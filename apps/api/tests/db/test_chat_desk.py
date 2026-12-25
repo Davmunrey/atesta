@@ -95,22 +95,22 @@ def test_the_command_shows_what_is_due_and_how_each_framework_stands(desk: Chat)
     message = answered(desk, "ana")
     said = fake_chat.words(message)
     assert message.to == "ana" and "Accesos Q4" in said
-    assert re.search(r"evaluadas 0 de 3 medidas; implantadas, 0", said)
+    assert re.search(r"0 of 3 measures assessed; implemented: 0", said)
     labels = [b["text"]["text"] for b in fake_chat.buttons(message)]
-    assert "Asignar o cambiar fecha" in labels and "Registrar un incidente" in labels
+    assert "Assign or change date" in labels and "Report an incident" in labels
 
 
 def test_a_member_sees_only_their_own_and_cannot_assign(desk: Chat) -> None:
     message = answered(desk, "luis")
     said = fake_chat.words(message)
-    assert "Accesos Q4" not in said and "Nada vence" in said
-    assert "Asignar" not in said
+    assert "Accesos Q4" not in said and "Nothing is due" in said
+    assert "Assign" not in said
     # The channel's own button reaches the same check.
     desk.due()
     desk.work()
-    press(desk.sim, desk.shown("slack", SLACK_CHANNEL)[-1], "Asignar o cambiar fecha", "luis")
+    press(desk.sim, desk.shown("slack", SLACK_CHANNEL)[-1], "Assign or change date", "luis")
     refused = desk.sim.messages("slack", SLACK_CHANNEL, "luis")[-1]
-    assert refused.to == "luis" and "quien administra" in fake_chat.words(refused)
+    assert refused.to == "luis" and "Only an owner or admin" in fake_chat.words(refused)
     assert "luis" not in desk.sim.modals
 
 
@@ -133,7 +133,7 @@ def test_who_is_not_linked_gets_a_link_and_no_data(chat: Chat) -> None:
     review(chat)
     chat.slack()
     said = fake_chat.words(answered(chat, "luis"))
-    assert "Vincula primero" in said and "Accesos" not in said
+    assert "Link your account" in said and "Accesos" not in said
     assert chat.sim.open_home("luis").status_code == 200
     assert chat.sim.homes == {}
 
@@ -142,7 +142,7 @@ def test_who_is_not_linked_gets_a_link_and_no_data(chat: Chat) -> None:
 
 
 def test_an_admin_assigns_from_a_form_and_what_is_empty_stays(desk: Chat, pack: str) -> None:
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
     assert incidents(desk) == [] and assignments(desk) == []  # opening writes nothing
     due = (local_today() + timedelta(days=20)).isoformat()
     member = uid(desk.client, desk.subs["mem"])
@@ -150,9 +150,9 @@ def test_an_admin_assigns_from_a_form_and_what_is_empty_stays(desk: Chat, pack: 
         "ana", {"measure": f"{pack}|m.cat", "owner": str(member), "due_on": due}
     )
     assert done["response_action"] == "update"
-    assert "Guardado" in json.dumps(done, ensure_ascii=False)
+    assert "Saved" in json.dumps(done, ensure_ascii=False)
     # Only the date, later: the owner stays.
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
     later = (local_today() + timedelta(days=25)).isoformat()
     desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "due_on": later})
     rows = assignments(desk)
@@ -190,7 +190,7 @@ def test_a_finished_measure_is_no_longer_due(desk: Chat, pack: str) -> None:
 
 def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
     def offered() -> str:
-        press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+        press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
         return json.dumps(desk.sim.modals.pop("ana", {}), ensure_ascii=False)
 
     owner = auth(desk.subs["owner"])
@@ -203,8 +203,8 @@ def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
     assert desk.client.post(base + "/goal", json=goal, headers=owner).status_code == 201
     assert offered() == "{}"
     said = fake_chat.words(desk.sim.messages("slack", SLACK_CHANNEL, "ana")[-1])
-    assert "No queda ninguna medida" in said
-    assert "Aún no hay ningún marco" in fake_chat.words(answered(desk, "ana"))
+    assert "There are no measures left" in said
+    assert "No framework has been started" in fake_chat.words(answered(desk, "ana"))
 
 
 def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, pack: str) -> None:
@@ -217,16 +217,16 @@ def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, p
     made = desk.client.post(url, json=dated, headers=auth(desk.subs["owner"]))
     assert made.status_code == 201, made.text
     assert "m.dim" in fake_chat.words(answered(desk, "ana"))
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")  # open meanwhile
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")  # open meanwhile
     _plan(desk.superuser, desk.org, "starter")
     owner = uid(desk.client, desk.subs["owner"])
     refused = desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "owner": owner})
-    assert "No queda ninguna medida" in json.dumps(refused, ensure_ascii=False)
+    assert "There are no measures left" in json.dumps(refused, ensure_ascii=False)
     assert [r.requirement_code for r in assignments(desk)] == ["m.dim"]
     seen = fake_chat.words(answered(desk, "ana"))
-    assert "Aún no hay ningún marco" in seen and "m.dim" not in seen
+    assert "No framework has been started" in seen and "m.dim" not in seen
     desk.sim.modals.pop("ana", None)
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
     assert "ana" not in desk.sim.modals
 
 
@@ -244,7 +244,7 @@ def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, p
 def test_a_wrong_answer_is_said_on_its_field_and_nothing_is_written(
     desk: Chat, pack: str, values: dict[str, str], field: str
 ) -> None:
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
     sent = {k: v.replace("{pack}", pack) for k, v in values.items()}
     answer = desk.sim.submit_slack("ana", sent)
     assert (answer["response_action"], list(answer["errors"])) == ("errors", [field])
@@ -252,7 +252,7 @@ def test_a_wrong_answer_is_said_on_its_field_and_nothing_is_written(
 
 
 def test_a_form_open_while_the_role_is_lost_is_refused(desk: Chat, pack: str) -> None:
-    press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
+    press(desk.sim, answered(desk, "ana"), "Assign or change date", "ana")
     with desk.superuser.begin() as conn:
         conn.execute(
             text(
@@ -261,7 +261,7 @@ def test_a_form_open_while_the_role_is_lost_is_refused(desk: Chat, pack: str) ->
             {"o": desk.org, "u": uid(desk.client, desk.subs["owner"])},
         )
     done = desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "due_on": "2027-01-10"})
-    assert "quien administra" in json.dumps(done, ensure_ascii=False)
+    assert "Only an owner or admin" in json.dumps(done, ensure_ascii=False)
     assert assignments(desk) == []
 
 
@@ -279,7 +279,7 @@ def test_an_incident_starts_from_a_message_and_only_what_is_sent_is_kept(
     done = desk.sim.submit_slack(
         "luis", {"title": "Servidor cifrado", "aware_at": aware(), "significant": "true"}
     )
-    assert "Primer plazo de notificación" in json.dumps(done, ensure_ascii=False)
+    assert "First reporting deadline" in json.dumps(done, ensure_ascii=False)
     (row,) = incidents(desk)
     assert (row.title, row.significant, row.personal_data) == ("Servidor cifrado", True, False)
     assert str(row.created_by) == uid(desk.client, desk.subs["mem"])
@@ -334,15 +334,15 @@ def test_teams_does_the_same_in_the_personal_chat(chat: Chat, pack: str) -> None
     chat.sim.say_teams("ana", "Mis pendientes")
     panel = chat.shown("teams", "a:ana")[-1]
     assert "Accesos Q4" in fake_chat.words(panel)
-    press(chat.sim, panel, "Asignar o cambiar fecha", "ana")
+    press(chat.sim, panel, "Assign or change date", "ana")
     form = chat.sim.messages("teams", "a:ana", "ana")[-1]
     send = next(b for b in fake_chat.buttons(form) if b.get("verb") == "atesta_assign_save")
     wrong = chat.sim.press_teams(form, send, "ana", {"measure": f"{pack}|m.cat"})
-    assert "Elige una persona" in json.dumps(wrong, ensure_ascii=False)
+    assert "Choose" in json.dumps(wrong, ensure_ascii=False)
     owner = str(uid(chat.client, chat.subs["mem"]))
     values = {"measure": f"{pack}|m.cat", "owner": owner, "due_on": "2027-01-10"}
     done = chat.sim.press_teams(form, send, "ana", values)
-    assert "Guardado" in json.dumps(done, ensure_ascii=False)
+    assert "Saved" in json.dumps(done, ensure_ascii=False)
     assert [r.requirement_code for r in assignments(chat)] == ["m.cat"]
 
 
@@ -366,7 +366,7 @@ def test_teams_reports_an_incident_from_a_message(chat: Chat, clock_pack: str) -
     }
     done = chat.sim.choose_teams("luis", "", values)
     assert chat.sim.choose_teams("luis", "", values) == done  # sent twice, it is one incident
-    assert done["task"]["type"] == "message" and "Primer plazo" in done["task"]["value"]
+    assert done["task"]["type"] == "message" and "First reporting deadline" in done["task"]["value"]
     (row,) = incidents(chat)
     assert (row.title, row.significant, row.personal_data) == ("Phishing", True, False)
     assert abs(row.aware_at - local) < timedelta(minutes=1)
@@ -393,7 +393,7 @@ def test_a_mention_in_a_teams_channel_is_answered_without_data(chat: Chat) -> No
     link_teams(chat, "owner", "ana")
     chat.sim.say_teams("ana", "<at>Atesta</at> ¿qué vence?", TEAMS_CHANNEL)
     said = chat.said(TEAMS_CHANNEL, "teams")[-1]
-    assert "en privado" in said and "Accesos" not in said
+    assert "in private" in said and "Accesos" not in said
 
 
 # --- limits ---------------------------------------------------------------------------------------
@@ -405,13 +405,16 @@ def test_a_mention_in_a_teams_channel_is_answered_without_data(chat: Chat) -> No
         (
             "UPDATE organizations SET suspended_at = now(), suspension_reason = 'other'"
             " WHERE id = :o",
-            "suspendida",
+            "suspended",
         ),
-        ("DELETE FROM memberships WHERE organization_id = :o AND user_id = :u", "Vincula primero"),
+        (
+            "DELETE FROM memberships WHERE organization_id = :o AND user_id = :u",
+            "Link your account",
+        ),
         (
             "UPDATE memberships SET role = 'auditor', access_expires_at = now() + interval '1 day'"
             " WHERE organization_id = :o AND user_id = :u",
-            "Vincula primero",
+            "Link your account",
         ),
     ],
 )
@@ -420,7 +423,7 @@ def test_who_lost_access_sees_nothing(desk: Chat, change: str, says: str) -> Non
     with desk.superuser.begin() as conn:
         conn.execute(text(change), {k: v for k, v in params.items() if f":{k}" in change})
     said = fake_chat.words(answered(desk, "luis"))
-    assert says in said and "marco" not in said
+    assert says in said and "framework" not in said
 
 
 @pytest.mark.parametrize(
@@ -429,9 +432,9 @@ def test_who_lost_access_sees_nothing(desk: Chat, change: str, says: str) -> Non
         (
             "UPDATE organizations SET trial_ends_at = now() - interval '1 day',"
             " created_at = now() - interval '9 days' WHERE id = :o",
-            "solo puede consultar",
+            "is read-only",
         ),
-        ("UPDATE organizations SET paused_at = now() WHERE id = :o", "en pausa"),
+        ("UPDATE organizations SET paused_at = now() WHERE id = :o", "is paused"),
     ],
 )
 def test_a_read_only_organization_reads_and_does_not_write(
@@ -451,7 +454,7 @@ def test_a_button_never_falls_back_to_another_organization(desk: Chat) -> None:
     button = {"type": "button", "action_id": "atesta_incident", "value": other}
     desk.sim.press_slack(answered(desk, "ana"), button, "ana")
     assert "ana" not in desk.sim.modals
-    assert "Vincula primero" in fake_chat.words(
+    assert "Link your account" in fake_chat.words(
         desk.sim.messages("slack", SLACK_CHANNEL, "ana")[-1]
     )
 
@@ -464,7 +467,7 @@ def test_a_form_whose_link_is_gone_is_refused_and_writes_nothing(desk: Chat) -> 
             WHERE scope = 'person' AND organization_id = :o"""
         conn.execute(text(gone), {"o": desk.sim.modals["ana"]["private_metadata"]})
     done = desk.sim.submit_slack("ana", {"title": "Del segundo", "aware_at": aware()})
-    assert "ya no tiene acceso" in json.dumps(done, ensure_ascii=False)
+    assert "no longer has access" in json.dumps(done, ensure_ascii=False)
     with desk.superuser.begin() as conn:
         found = conn.execute(text("SELECT title FROM incidents WHERE title = 'Del segundo'"))
         assert found.all() == []
@@ -477,7 +480,7 @@ def test_losing_one_organization_leaves_the_others(desk: Chat) -> None:
     message = answered(desk, "ana")
     assert "Accesos Q4" in fake_chat.words(message)
     labels = [b["text"]["text"] for b in fake_chat.buttons(message)]
-    assert "Cambiar de organización" not in labels
+    assert "Switch organization" not in labels
 
 
 def test_the_home_tab_is_emptied_when_access_is_lost(desk: Chat) -> None:
@@ -493,10 +496,10 @@ def test_the_home_tab_is_emptied_when_access_is_lost(desk: Chat) -> None:
         gone = "DELETE FROM memberships WHERE organization_id = :o AND user_id = :u"
         conn.execute(text(gone), {"o": desk.org, "u": uid(desk.client, desk.subs["mem"])})
     desk.sim.press_home("luis", old)  # pressed before the tab is opened again
-    assert "ya no tiene acceso" in json.dumps(desk.sim.modals["luis"], ensure_ascii=False)
+    assert "no longer has access" in json.dumps(desk.sim.modals["luis"], ensure_ascii=False)
     desk.sim.open_home("luis")
     home = json.dumps(desk.sim.homes["luis"], ensure_ascii=False)
-    assert "ya no tiene acceso" in home and "marco" not in home
+    assert "no longer has access" in home and "framework" not in home
 
 
 @pytest.mark.parametrize("scope", ["person", "channel"])
@@ -552,7 +555,7 @@ def link_second(desk: Chat) -> str:
     review(desk, "Accesos de la segunda")
     desk.due()
     desk.work()
-    press(desk.sim, desk.shown("slack", "C0SISTEMAS")[-1], "Enterado", "ana")
+    press(desk.sim, desk.shown("slack", "C0SISTEMAS")[-1], "Got it", "ana")
     link = link_in(desk.sim.messages("slack", "C0SISTEMAS", "ana")[-1])
     assert desk.call("POST", "/links", "owner", {"link": link}).status_code == 201
     desk.org = first
@@ -563,7 +566,7 @@ def test_somebody_in_two_organizations_can_switch(desk: Chat) -> None:
     link_second(desk)
     message = answered(desk, "ana")
     assert "Accesos de la segunda" in fake_chat.words(message)
-    press(desk.sim, message, "Cambiar de organización", "ana")
+    press(desk.sim, message, "Switch organization", "ana")
     switched = fake_chat.words(desk.sim.messages("slack", SLACK_CHANNEL, "ana")[-1])
     assert "Accesos Q4" in switched and "segunda" not in switched
 
@@ -610,7 +613,7 @@ def test_a_channel_gets_the_week_once(desk: Chat) -> None:
             session.commit()
     desk.work()
     (said,) = desk.said()
-    assert "resumen de la semana" in said and "Vencimientos en los próximos 7 días" in said
+    assert "this week" in said and "Due in the next 7 days" in said
     assert [k for k, _ in desk.deliveries()] == ["weekly_summary"]
     assert events(desk.superuser, desk.org, "chat.channel_connected") == 1
 
@@ -628,15 +631,14 @@ def test_a_long_list_fits_in_both_platforms() -> None:
     options = tuple(Option(f"iso|A.{n}", f"A.{n} " + "ñ" * 90, "ISO 27001") for n in range(250))
     people = tuple(Option(str(uuid.uuid4()), f"persona{n}@x.es") for n in range(130))
     form = Form(
-        locale="es",
         verb="atesta_assign_save",
         org=uuid.uuid4(),
-        title="Asignar una medida",
+        title="Assign a measure",
         intro="Org.",
-        submit="Guardar",
+        submit="Save",
         fields=(
-            Field("measure", "Medida", "select", options=options),
-            Field("owner", "Responsable", "select", required=False, options=people),
+            Field("measure", "Measure", "select", options=options),
+            Field("owner", "Owner", "select", required=False, options=people),
         ),
     )
     view = slack_modal(form)
@@ -645,4 +647,4 @@ def test_a_long_list_fits_in_both_platforms() -> None:
     assert sum(len(g["options"]) for g in groups) == 250  # Slack shows them all
     card = teams_form(form)
     assert len(json.dumps(card, ensure_ascii=False).encode()) < 28_000
-    assert "Aquí no caben todas" in json.dumps(card, ensure_ascii=False)
+    assert "Not every option fits here" in json.dumps(card, ensure_ascii=False)

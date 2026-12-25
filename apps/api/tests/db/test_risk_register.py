@@ -270,7 +270,7 @@ def test_the_summary_counts_and_goes_back_in_time(register: Register, superuser:
     register.limit(financial="B")
     high, low = register.risk("Alto"), register.risk("Bajo", owner_user_id=register.ana)
     register.risk("Sin valorar", category="legal")
-    gone = register.risk("Cerrado")
+    gone = register.risk("Closed")
     register.post(f"/risks/{gone}/close", note="Fin")
     register.judge(high, **HIGH)
     register.judge(low)
@@ -358,19 +358,19 @@ def test_the_export_is_safe_and_hides_addresses_from_auditors(
     register.limit(financial="MB")
     register.judge(risk)
 
-    def rows(who: str, lang: str = "es") -> list[list[str]]:
-        url = f"{register.base}/risks/export.csv?lang={lang}"
+    def rows(who: str) -> list[list[str]]:
+        url = f"{register.base}/risks/export.csv"
         response = register.client.get(url, headers=auth(register.subs[who]))
         assert response.status_code == 200, response.text
         return list(csv.reader(io.StringIO(response.text.removeprefix("\ufeff"))))
 
     head, row = rows("owner")
     found = dict(zip(head, row, strict=True))
-    assert found["Riesgo"] == "'=1+1"
-    assert (found["Nivel inherente"], found["Nivel residual"]) == ("Importante", "Bajo")
-    assert (found["Límite aceptable"], found["Supera el límite"]) == ("Despreciable", "Sí")
-    assert "@" in found["Responsable"]
-    head, row = rows("auditor", "en")
+    assert found["Risk"] == "'=1+1"
+    assert (found["Inherent level"], found["Residual level"]) == ("Important", "Low")
+    assert (found["Acceptable limit"], found["Above the limit"]) == ("Negligible", "Yes")
+    assert "@" in found["Owner"]
+    head, row = rows("auditor")
     assert dict(zip(head, row, strict=True))["Owner"] == ""
     assert events(superuser, register.org, "risk_register.exported") == 2
 

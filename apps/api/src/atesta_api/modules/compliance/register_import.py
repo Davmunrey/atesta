@@ -32,7 +32,7 @@ from atesta_api.modules.compliance.models import Requirement
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}/import",
@@ -51,56 +51,50 @@ class RegisterTarget:
     kind = "register"
     key_field = "code"
 
-    def __init__(self, session: Session, member: Member, framework_key: str, lang: Locale) -> None:
+    def __init__(self, session: Session, member: Member, framework_key: str) -> None:
         self._session, self._member = session, member
         self._framework = register._framework(session, framework_key)
         self._requirements = register._requirements(session, framework_key)
         self._by_code = {r.code: r for r in self._requirements}
         self._by_name = {r.code.casefold(): r.code for r in self._requirements}
         self._recorded = register._assessments(session, member.organization_id, framework_key)
-        self._english = lang == "en"
         scale = register.maturity_scale(self._framework)
         levels = [
-            Choice(v.key, f"{v.key} {v.en if self._english else v.es}", (v.es, v.en))
-            for v in (scale.levels if scale else [])
+            Choice(v.key, f"{v.key} {v.en}", (v.es, v.en)) for v in (scale.levels if scale else [])
         ]
         applies, exempt = (
-            choice(lang, "applies", "applies"),
-            choice(lang, "not_applicable", "not_applicable"),
+            choice("applies", "applies"),
+            choice("not_applicable", "not_applicable"),
         )
-        blank = choice(lang, "", "undecided")
+        blank = choice("", "undecided")
         states = ("implemented", "partially_implemented", "not_implemented")
         self.fields: list[ImportField] = [
-            labelled(lang, "register", "code"),
+            labelled("register", "code"),
+            labelled("register", "applicability", kind="choice", choices=(applies, exempt, blank)),
             labelled(
-                lang, "register", "applicability", kind="choice", choices=(applies, exempt, blank)
-            ),
-            labelled(
-                lang,
                 "register",
                 "implementation",
                 kind="choice",
                 choices=(
-                    *(choice(lang, s, s) for s in states),
+                    *(choice(s, s) for s in states),
                     # "No" in this column is a level; only an explicit "No aplica" exempts.
                     Choice("not_applicable", exempt.label, _explicit(exempt.names)),
                     blank,
                 ),
             ),
-            labelled(lang, "register", "regularly_reviewed", kind="choice", choices=yes_no(lang)),
-            labelled(lang, "register", "justification", max_length=2000, whole=True),
-            labelled(lang, "register", "performed_by"),
-            labelled(lang, "register", "performed_on", kind="date"),
-            labelled(lang, "register", "notes", max_length=2000, whole=True),
+            labelled("register", "regularly_reviewed", kind="choice", choices=yes_no()),
+            labelled("register", "justification", max_length=2000, whole=True),
+            labelled("register", "performed_by"),
+            labelled("register", "performed_on", kind="date"),
+            labelled("register", "notes", max_length=2000, whole=True),
         ]
         if levels:
             self.fields.append(
-                labelled(lang, "register", "maturity", kind="choice", choices=tuple(levels))
+                labelled("register", "maturity", kind="choice", choices=tuple(levels))
             )
 
     def _title(self, requirement: Requirement) -> str:
-        title = requirement.title_en if self._english else None
-        return title or requirement.title_es
+        return requirement.title_en or requirement.title_es
 
     def identify(self, values: Values) -> tuple[str, str]:
         """The code alone, in brackets, or followed by the measure's title."""
@@ -214,12 +208,11 @@ def register_template(
     framework_key: str,
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-    lang: Locale = "es",
 ) -> Response:
-    target = RegisterTarget(session, member, framework_key, lang)
-    name = message(lang, "import.template.register_file")
+    target = RegisterTarget(session, member, framework_key)
+    name = message("import.template.register_file")
     return Response(
-        template(target, lang, message(lang, "import.template.title")),
+        template(target, message("import.template.title")),
         media_type=XLSX,
         headers={"content-disposition": f'attachment; filename="{framework_key}-{name}.xlsx"'},
     )
@@ -229,8 +222,8 @@ def register_template(
 async def preview_register(
     framework_key: str, request: Request, member: Contributor, session: DbSession
 ) -> ImportPreview:
-    def target(lang: Locale) -> Target:
-        return RegisterTarget(session, member, framework_key, lang)
+    def target() -> Target:
+        return RegisterTarget(session, member, framework_key)
 
     return await preview_import(request, target)
 
@@ -239,8 +232,8 @@ async def preview_register(
 async def apply_register(
     framework_key: str, request: Request, member: Contributor, session: DbSession
 ) -> ImportResult:
-    def target(lang: Locale) -> Target:
-        return RegisterTarget(session, member, framework_key, lang)
+    def target() -> Target:
+        return RegisterTarget(session, member, framework_key)
 
     return await apply_import(
         request, target, session=session, member=member, audit_target=("framework", framework_key)

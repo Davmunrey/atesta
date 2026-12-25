@@ -15,7 +15,7 @@ export const brandable = (memberships: Membership[]): Membership[] =>
   memberships.filter((m) => (m.role === "owner" || m.role === "admin") && !m.suspended);
 
 /** Opens the guided start's questions on the home (guided-start spec). */
-export const START_HASH = "#inicio";
+export const START_HASH = "#start";
 export const orgHome = (orgId: string): string => `/app/org?org=${encodeURIComponent(orgId)}`;
 
 export const orgDossier = (orgId: string, key: string): string =>
@@ -125,16 +125,16 @@ export const orgAuditQuestions = (orgId: string): string => `/app/audit-question
 
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;
 
-/** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
+/** Where the home's "Assess the N pending measures" lands: the first pending measure, ready to assess. */
 export const ASSESS_HASH = "#assess";
 
-/** Where the home's "medidas que no aplican" lands: the block that confirms them in one step. */
+/** Where the home's "measures that do not apply" lands: the block that confirms them in one step. */
 export const EXCLUSIONS_HASH = "#exclusions";
 
-/** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
+/** Where the home's "open measures without an owner" lands: the form that assigns many at once. */
 export const ASSIGN_HASH = "#assign";
 
-/** Where the home's "implantadas sin evidencia" lands: the register with that filter on. */
+/** Where the home's "implemented without evidence" lands: the register with that filter on. */
 export const EVIDENCE_HASH = "#without-evidence";
 
 /** Followed by a group's prefix: where the home's weakest areas land. */

@@ -24,20 +24,21 @@ export function useGuideReference() {
 export function ExpectedEvidence({ evidence, variant = "row" }: { evidence: Evidence; variant?: "row" | "print" | "sample" }) {
   const t = useTranslations("expectedEvidence");
   const format = useFormatter();
-  const english = useLocale() === "en";
+  const inSpanish = useLocale() === "es"; // a dossier sent out in Spanish
   const details = useRef<HTMLDetailsElement>(null);
   useOpenToPrint(details, variant === "print");
   const reference = useGuideReference();
   const references = new Set(evidence.items.map((item) => reference(item.ref)));
   const shared = references.size === 1 ? [...references][0] : null;
   const title = t("title", { count: evidence.items.length });
+  const words = (item: Evidence["items"][number]) => inSpanish ? item.es : item.en;
   const content = <>
     <p className="text-sm text-muted">{variant === "sample" ? t("reviewedTeam") : evidence.reviewed_by && evidence.reviewed_on
       ? t("reviewed", { name: evidence.reviewed_by, date: format.dateTime(new Date(`${evidence.reviewed_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })
       : t("candidate")}</p>
     {shared ? <p className="text-sm text-muted">{t("shared", { reference: shared })}</p> : null}
-    <ul className="dossier-list">{evidence.items.map((item, i) => <li key={i}>{shared ? english ? item.en : item.es : <>
-      <span className="block">{english ? item.en : item.es}</span>
+    <ul className="dossier-list">{evidence.items.map((item, i) => <li key={i}>{shared ? words(item) : <>
+      <span className="block">{words(item)}</span>
       <span className="block text-sm text-muted">{reference(item.ref)}</span>
     </>}</li>)}</ul>
   </>;

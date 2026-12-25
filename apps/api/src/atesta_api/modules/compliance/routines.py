@@ -2,7 +2,7 @@
 Policies are in policies.py.
 
 Each finished routine writes an evidence statement on its common control through evidence.api,
-in the language of the person who finishes it. Atesta records decisions; it never changes the
+in the language of what the organization shows. Atesta records decisions; it never changes the
 customer's systems (rule 1) and never decides whether a measure is met (ADR-005).
 """
 
@@ -10,7 +10,7 @@ import uuid
 from collections import Counter, defaultdict
 from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal
 
 from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
@@ -46,14 +46,14 @@ from atesta_api.modules.identity.api import (
     Member,
     Role,
     contributors,
-    person,
     require_member,
     require_role,
+    signer,
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -67,9 +67,8 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-def _say(locale: str, key: str, **values: object) -> str:
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
-    return message(lang, f"routines.{key}").format(**values)
+def _say(lang: Language, key: str, **values: object) -> str:
+    return words(lang, f"routines.{key}").format(**values)
 
 
 # --- access reviews ------------------------------------------------------------------------
@@ -359,15 +358,15 @@ def close_access_review(
         )
         .values(closed_at=now, closed_by=member.user_id)
     )
-    email, locale = person(session, member.user_id)
+    email, lang = signer(session, member.organization_id, member.user_id)
     record_attestation(
         session,
         organization_id=org,
         author=member.user_id,
         control_key=ACCESS_CONTROL,
-        title=_say(locale, "access_review_title", title=review.title),
+        title=_say(lang, "access_review_title", title=review.title),
         statement=_say(
-            locale,
+            lang,
             "access_review_closed",
             title=review.title,
             system=review.system,

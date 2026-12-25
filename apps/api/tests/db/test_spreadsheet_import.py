@@ -94,8 +94,8 @@ def test_a_customers_own_sheet_is_understood_and_nothing_is_written_until_confir
     assert states(seen) == {4: "skipped", 5: "new", 6: "new", 7: "skipped", 8: "error"}
     assert codes(seen, 8) == [("code", "measure_unknown")]
     assert {c["field"]: c["after"] for c in seen["rows"][1]["changes"]} == {
-        "applicability": "Aplica",
-        "implementation": "Implantada en parte",
+        "applicability": "Applies",
+        "implementation": "Partially implemented",
         "regularly_reviewed": "No",
         "performed_on": "01/02/2026",
         "notes": "Falta el <b>MFA</b>",
@@ -151,7 +151,7 @@ def test_a_change_shows_before_and_after_and_empty_cells_erase_nothing(
     [row] = seen["rows"]
     assert row["state"] == "change"
     assert row["changes"] == [
-        {"field": "implementation", "before": "Implantada", "after": "No implantada"}
+        {"field": "implementation", "before": "Implemented", "after": "Not implemented"}
     ]
     options = {"fingerprint": seen["fingerprint"], "rows": [2]}
     done = send(client, url + "/apply", subs["owner"], data, **options)
@@ -225,7 +225,7 @@ def test_repeated_rows_and_contradictions_are_errors(
 ) -> None:
     org, subs = _scoped(client, superuser, pack)
     url = base(org, pack) + "/import"
-    head: list[object] = ["Código", "Aplica", "Implantación", "Justificación"]
+    head: list[object] = ["Código", "Applies", "Implantación", "Justificación"]
     data = xlsx(
         head,
         ["m.cat", "Sí", "Sí", None],
@@ -245,7 +245,7 @@ def test_a_value_for_empty_cells_completes_rows_and_invents_none(
 ) -> None:
     org, subs = _scoped(client, superuser, pack)
     url = base(org, pack) + "/import"
-    head: list[object] = ["Código", "Aplica", "Justificación"]
+    head: list[object] = ["Código", "Applies", "Justificación"]
     data = xlsx(head, ["m.cat", "Sí", "Obligatoria por el RD"], ["m.none", None, None])
     seen = preview(client, url, subs["owner"], data)
     assert codes(seen, 2) == [("implementation", "missing")]
@@ -326,7 +326,7 @@ def test_requests_without_a_usable_file_are_refused(
     assert no_file.json()["detail"]["code"] == "import.file_missing"
     big = client.post(url, content=b"", headers={**who, "content-length": "99999999"})
     assert big.status_code == 413
-    for options in ({"columns": "x"}, {"lang": "fr"}):
+    for options in ({"columns": "x"}, {"header_row": "x"}):
         bad = send(client, url, subs["owner"], OWN_SHEET, **options)
         assert bad.json()["detail"]["code"] == "import.options_invalid"
     lost = send(client, url, subs["owner"], OWN_SHEET, sheet="Otra")
@@ -355,7 +355,7 @@ def test_suppliers_are_matched_by_name_and_facts_are_asked_not_assumed(
     assert states(seen) == {2: "change", 3: "error"}
     assert seen["rows"][0]["title"] == "Nube Ejemplo"
     assert seen["rows"][0]["changes"] == [
-        {"field": "criticality", "before": "Crítica", "after": "Importante"}
+        {"field": "criticality", "before": "Critical", "after": "Important"}
     ]
     assert codes(seen, 3) == [("review_months", "missing")]
     defaults = {"defaults": {"review_months": "Anual"}}

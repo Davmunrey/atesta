@@ -52,7 +52,7 @@ def build(base_url: str, app_id: str, out: Path) -> list[Path]:
     slack.write_text(_json(slack_manifest(base_url)), encoding="utf-8")
     with zipfile.ZipFile(teams, "w", zipfile.ZIP_DEFLATED) as package:
         package.writestr("manifest.json", _json(teams_manifest(base_url, app_id)))
-        for name in ("color.png", "outline.png", "en.json"):
+        for name in ("color.png", "outline.png"):
             package.write(HERE / "teams" / name, name)
     return [slack, teams]
 

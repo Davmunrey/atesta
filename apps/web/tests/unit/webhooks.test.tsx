@@ -32,16 +32,16 @@ it("adds an address with at least one notice and shows its secret once", async (
     [`POST ${base}`]: [201, { endpoint: hook(), secret: "whsec_c2VjcmV0" }],
   });
   renderWithProviders(<WebhooksPanel orgId="primary" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Nuevo webhook" }));
-  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "SIEM" } });
-  fireEvent.change(screen.getByLabelText("Dirección del receptor"), { target: { value: "https://hooks.example.com/in" } });
-  fireEvent.click(screen.getByRole("button", { name: "Añadir la dirección" }));
-  expect(await screen.findByText("Elige al menos un aviso.")).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "New webhook" }));
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "SIEM" } });
+  fireEvent.change(screen.getByLabelText("Receiver address"), { target: { value: "https://hooks.example.com/in" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add the address" }));
+  expect(await screen.findByText("Choose at least one notification.")).toBeTruthy();
   expect(requests.some((r) => r.method === "POST")).toBe(false);
-  fireEvent.click(screen.getByRole("checkbox", { name: "Un análisis falla o queda bloqueado" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: "Se registra un incidente" }));
-  fireEvent.click(screen.getByRole("button", { name: "Añadir la dirección" }));
-  fireEvent.click(screen.getByRole("button", { name: "Añadir la dirección" })); // a double click
+  fireEvent.click(screen.getByRole("checkbox", { name: "A scan fails or is blocked" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "An incident is recorded" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add the address" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add the address" })); // a double click
   expect(await screen.findByDisplayValue("whsec_c2VjcmV0")).toBeTruthy();
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ description: "SIEM", url: "https://hooks.example.com/in", events: ["incident.created", "scan.failed"] });
@@ -50,11 +50,11 @@ it("adds an address with at least one notice and shows its secret once", async (
   fireEvent.click(panel); // the backdrop
   fireEvent(panel, new Event("cancel", { cancelable: true })); // Escape
   expect(screen.getByDisplayValue("whsec_c2VjcmV0")).toBeTruthy(); // shown once: only its button takes it away
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
   expect(screen.queryByRole("dialog")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Nuevo webhook" })); // and then another can be added
+  fireEvent.click(screen.getByRole("button", { name: "New webhook" })); // and then another can be added
   expect(screen.queryByDisplayValue("whsec_c2VjcmV0")).toBeNull();
-  expect(screen.getByRole("button", { name: "Añadir la dirección" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add the address" })).toBeTruthy();
 });
 
 it("says why an address is paused and turns it back on", async () => {
@@ -63,10 +63,10 @@ it("says why an address is paused and turns it back on", async () => {
     [`POST ${base}/w1/resume`]: [200, hook()],
   });
   renderWithProviders(<WebhooksPanel orgId="primary" />);
-  expect(await screen.findByText("En pausa")).toBeTruthy();
-  expect(screen.getByText(/^Desde el 3 dic 2026.*ya no existe \(410\)/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /^Enviar una prueba/ })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Reactivar SIEM" }));
+  expect(await screen.findByText("Paused")).toBeTruthy();
+  expect(screen.getByText(/^Since 3 Dec 2026.*no longer exists \(410\)/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Send a test/ })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Turn on SIEM" }));
   await until(requests, "POST", "/w1/resume");
 });
 
@@ -83,18 +83,18 @@ it("sends a test, then shows what happened to each notice and sends one again", 
   renderWithProviders(<WebhooksPanel orgId="primary" />);
   await screen.findByRole("table");
   expect(requests.some((r) => r.url.endsWith("/deliveries"))).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Enviar una prueba a SIEM" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send a test to SIEM" }));
   const [test, failed] = (await screen.findAllByRole("listitem")).map((item) => item.textContent);
-  expect(test).toMatch(/^PendienteAviso de prueba.*1 intento · no respondió en 10 segundos · siguiente intento: 5 dic 2026/);
-  expect(failed).toMatch(/^FallidoSe registra un incidente.*9 intentos · respuesta HTTP 500/);
-  expect(screen.getAllByRole("button", { name: /^Reenviar/ })).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: /^Reenviar: Se registra un incidente/ }));
-  expect(await screen.findByText(/aún está pendiente/)).toBeTruthy();
+  expect(test).toMatch(/^PendingTest notification.*1 attempt · no response in 10 seconds · next attempt: 5 Dec 2026/);
+  expect(failed).toMatch(/^FailedAn incident is recorded.*9 attempts · HTTP response 500/);
+  expect(screen.getAllByRole("button", { name: /^Send again/ })).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: /^Send again: An incident is recorded/ }));
+  expect(await screen.findByText(/still pending/)).toBeTruthy();
 });
 
 it("removes an address only after confirming", async () => {
   const requests = stubApi({ [`GET ${base}`]: state([hook()]), [`DELETE ${base}/w1`]: [204, null] });
-  renderWithProviders(<WebhooksPanel orgId="primary" />, "en");
+  renderWithProviders(<WebhooksPanel orgId="primary" />);
   fireEvent.click(await screen.findByRole("button", { name: "Remove SIEM" }));
   expect(requests.some((r) => r.method === "DELETE")).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Remove the address" }));
@@ -103,7 +103,7 @@ it("removes an address only after confirming", async () => {
 
 it("hides the form at the limit", async () => {
   stubApi({ [`GET ${base}`]: state(["1", "2", "3", "4", "5"].map((id) => hook({ id }))) });
-  renderWithProviders(<WebhooksPanel orgId="primary" />, "en");
+  renderWithProviders(<WebhooksPanel orgId="primary" />);
   expect(await screen.findByText(/already has 5 addresses, the maximum/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Add the address" })).toBeNull();
 });

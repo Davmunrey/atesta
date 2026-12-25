@@ -44,7 +44,7 @@
     "search": "Name or identifier",
     "searchAction": "Search",
     "all": "All",
-    "state": "State",
+    "state": "Status",
     "plan": "Plan",
     "sort": "Sort by",
     "needsAttention": "Connections needing attention",
@@ -63,7 +63,7 @@
     "defaultPlan": "{plan} (default)",
     "health": {
       "ok": "Healthy",
-      "attention": "Need attention",
+      "attention": "Needs attention",
       "pending": "Being set up",
       "none": "No connections"
     },
@@ -86,19 +86,14 @@
     "crumb": "Organization",
     "overview": "Overview",
     "id": "Identifier",
-    "language": "Language",
-    "languages": {
-      "es": "Spanish",
-      "en": "English"
-    },
     "created": "Created",
     "trial": "Trial",
     "trialEnds": "Ends on {date}",
     "trialEnded": "Ended on {date}: read-only until a plan is set",
-    "trialOver": "Over: a plan is set",
+    "trialOver": "Over: the organization has a plan",
     "lastActivity": "Last activity",
     "never": "Never",
-    "state": "State",
+    "state": "Status",
     "suspendedSince": "Suspended since",
     "suspensionReason": "Suspension reason",
     "reasons": {
@@ -195,7 +190,7 @@
     "recentAuth": "For security, this action needs a sign-in from the last 15 minutes.",
     "signInAgain": "Sign in again",
     "suspension": "Suspension",
-    "suspendHelp": "Its members will see a suspended-organization page; owners can still export and close. Nothing is deleted.",
+    "suspendHelp": "Its members will see a page saying the organization is suspended; owners can still export and close it. Nothing is deleted.",
     "suspendedHelp": "Reactivating it gives its members their access back, with all their data.",
     "suspend": "Suspend the organization",
     "reactivate": "Reactivate the organization",
@@ -342,7 +337,7 @@
       "staff_role_changed": "Changed a team member's role",
       "staff_disabled": "Disabled a team member",
       "staff_enabled": "Re-enabled a team member",
-      "erasure_executed": "The erasure ran",
+      "erasure_executed": "Ran the erasure",
       "support_listed": "Viewed the list of messages",
       "support_read": "Read a customer's conversation",
       "operator_support_answered": "Answered a customer",
@@ -391,11 +386,6 @@
     "signedInLabel": "Signed in as",
     "signOut": "Sign out"
   },
-  "locale": {
-    "label": "Language",
-    "es": "Español",
-    "en": "English"
-  },
   "errors": {
     "unknown": "Something went wrong. Try again, and tell the team channel if it keeps happening.",
     "auth": {
@@ -417,7 +407,7 @@
   },
   "messages": {
     "title": "Messages",
-    "description": "What customers write to the team from the app. What waits for an answer comes first.",
+    "description": "What customers write to the team from the app. Messages waiting for an answer come first.",
     "empty": "No customer has written yet.",
     "list": "Conversations",
     "organization": "Organization",
@@ -436,25 +426,22 @@
     },
     "conversation": "Conversation",
     "answer": "Your answer",
-    "answerHint": "Whoever asked reads it, and the owners and administrators. It is signed by the Atesta team, and an email tells them, without the text.",
+    "answerHint": "The person who asked, the owners and the administrators can read it. It is signed by the Atesta team. An email tells them there is an answer, without its text.",
     "send": "Send the answer",
     "context": "Context",
     "page": "Page",
     "error": "Last error they saw",
-    "openOrganization": "Open the record"
+    "openOrganization": "Open the organization"
   },
   "serviceStatus": {
     "title": "Service status",
     "description": "What anyone sees on the public status page and, while an incident is open, inside the application.",
     "openTitle": "Open an incident",
     "openHint": "It is published at once. Never name a customer.",
-    "partLabel": "Which part fails",
-    "severityLabel": "How it is",
-    "stateLabel": "Where it stands",
-    "body": {
-      "es": "Text in Spanish",
-      "en": "Text in English"
-    },
+    "partLabel": "Which part is affected",
+    "severityLabel": "How serious it is",
+    "stateLabel": "Status",
+    "body": "What customers read",
     "publish": "Publish the incident",
     "publishUpdate": "Publish the update",
     "solved": "Solved in the last 30 days",
@@ -466,7 +453,7 @@
       "sign_in": "Sign-in",
       "files": "Files and evidence",
       "scans": "Microsoft 365 and Google Workspace scans",
-      "email": "Emails and notices",
+      "email": "Emails and notifications",
       "api": "API and webhooks"
     },
     "state": {

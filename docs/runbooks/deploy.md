@@ -76,7 +76,7 @@ In prod, also pass these. The Cognito email identity is created in eu-west-3, an
    - Write `atesta/<env>/notifications-key` (step 4): from the next apply the API and worker read
      it, and a secret without a value stops their tasks.
    - Add `"mail_enabled": true` to `TFVARS_JSON` and deploy. The worker now sends as
-     `avisos@<mail domain>`. Cause one notice, such as a due item for tomorrow, and check that it
+     `notifications@<mail domain>`. Cause one notice, such as a due item for tomorrow, and check that it
      arrives and that its unsubscribe link works.
 3. Create the `security@<domain>` mailbox, or an alias that reaches the owner, and send it a
    test message. Every deploy publishes that address in `/.well-known/security.txt`
@@ -236,7 +236,7 @@ apply. Before relying on it:
    `SmsMfaConfiguration`, and `"WebAuthnConfiguration"` with `"UserVerification": "required"`.
    Note the `RelyingPartyId` it shows: this has not been seen yet on a real pool.
 2. **The service is healthy:** the target group `<env>-operator` has one healthy target, and
-   `https://admin.<domain>/` shows *Iniciar sesión*.
+   `https://admin.<domain>/` shows *Sign in*.
 3. **The first admin:** `operator-staff.md`, section 1.
 4. **Passkeys (once, after the first admin signs in).** The pinned provider cannot set
    `FactorConfiguration`, and with MFA required Cognito offers passkeys only when it is

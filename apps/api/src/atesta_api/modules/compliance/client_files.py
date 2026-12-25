@@ -30,7 +30,7 @@ from openpyxl.utils import get_column_letter
 from pydantic import BaseModel, Field
 
 from atesta_api.modules.compliance.client_topics import vocabulary
-from atesta_api.platform.i18n import LOCALES, Locale, message
+from atesta_api.platform.i18n import Language, message, spanish, words
 from atesta_api.platform.spreadsheet import ERRORS, MAX_COLUMNS, NO_RESULT, Row, Sheet, read_file
 
 MAX_QUESTIONS = 1000
@@ -66,7 +66,7 @@ def _roles() -> Mapping[ColumnRole, tuple[str, ...]]:
 
     def names(role: ColumnRole) -> tuple[str, ...]:
         keys = f"import.client_question.{role}", f"import.client_question.{role}_names"
-        listed = ([message(lang, keys[0]), *message(lang, keys[1]).split("|")] for lang in LOCALES)
+        listed = ([said(keys[0]), *said(keys[1]).split("|")] for said in (spanish, message))
         return tuple(n for alike in zip_longest(*listed) for n in alike if n)
 
     return {role: names(role) for role in ROLES}
@@ -81,9 +81,9 @@ def _openers() -> tuple[str, ...]:
 def _values() -> Mapping[str, ClientValue]:
     out: dict[str, ClientValue] = {}
     for value in VALUES:
-        for locale in LOCALES:
-            names = message(locale, f"import.client_answer.{value}_names").split("|")
-            for name in (message(locale, f"client_answers.{value}"), *names):
+        for say in (message, spanish):
+            names = say(f"import.client_answer.{value}_names").split("|")
+            for name in (say(f"client_answers.{value}"), *names):
                 out.setdefault(fold(name), value)
     return out
 
@@ -93,13 +93,13 @@ def value_in(text: str) -> ClientValue | None:
     return _values().get(fold(text))
 
 
-def label(value: ClientValue, lang: Locale) -> str:
-    return message(lang, f"client_answers.{value}")
+def label(value: ClientValue, lang: Language) -> str:
+    return words(lang, f"client_answers.{value}")
 
 
 @cache
 def _prompts() -> frozenset[str]:
-    names = (message(locale, "import.client_answer.prompt_names") for locale in LOCALES)
+    names = (words("import.client_answer.prompt_names") for words in (message, spanish))
     return frozenset(fold(name) for listed in names for name in listed.split("|"))
 
 
@@ -380,7 +380,7 @@ WRITTEN: tuple[ColumnRole, ...] = ("answer", "comment")
 
 
 def fill(
-    data: bytes, facts: Mapping[str, object], answers: Iterable[ToWrite], lang: Locale
+    data: bytes, facts: Mapping[str, object], answers: Iterable[ToWrite], lang: Language
 ) -> tuple[bytes, int]:
     """The client's file with the answers in their cells, and how many did not fit whole: the
     cell only admits the words of its list, or it is merged with the one of another question."""
@@ -421,7 +421,7 @@ def _placed(
     item: ToWrite,
     columns: Mapping[str, str | None],
     words: tuple[str, ...] | None,
-    lang: Locale,
+    lang: Language,
 ) -> tuple[str, str, bool]:
     """What goes in the answer's cell and in the comment's, and whether everything did."""
     said = label(item.value, lang) if item.value else ""

@@ -266,7 +266,7 @@ class CognitoOAuth:
         self._redirect_uri = f"{web_origin}/auth/callback"
         self._logout_uri = f"{web_origin}/"
 
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str:
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str:
         query = urlencode(
             {
                 "response_type": "code",
@@ -277,7 +277,7 @@ class CognitoOAuth:
                 "nonce": nonce,
                 "code_challenge": challenge,
                 "code_challenge_method": "S256",
-                "lang": lang,
+                "lang": "en",
             }
         )
         return f"{self._base}/oauth2/authorize?{query}"

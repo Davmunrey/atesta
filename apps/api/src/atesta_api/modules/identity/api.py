@@ -14,7 +14,7 @@ from atesta_api.modules.identity.activity import (
     contributors,
     current_emails,
     is_member,
-    person,
+    signer,
 )
 from atesta_api.modules.identity.activity_feed import feed_router
 from atesta_api.modules.identity.agent_oauth import (
@@ -138,6 +138,7 @@ from atesta_api.modules.identity.org_profile import (
     Recipient,
     organization_created_at,
     organization_profile,
+    outgoing_language,
     recipients,
 )
 from atesta_api.modules.identity.routes import router
@@ -339,7 +340,8 @@ __all__ = [
     "organization_created_at",
     "organization_profile",
     "own_organizations",
-    "person",
+    "outgoing_language",
+    "signer",
     "recipients",
     "router",
     "token_hash",

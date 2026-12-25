@@ -147,13 +147,11 @@ def test_app_client_is_public_pkce_without_admin_scope() -> None:
     ]
 
 
-def test_email_template_is_spanish_first_with_one_code_placeholder() -> None:
-    es = json.loads((INFRA / "i18n/cognito.es.json").read_text())
-    en = json.loads((INFRA / "i18n/cognito.en.json").read_text())
-    assert es["verification_message"].count("{####}") == 1
-    assert "{####}" not in en["verification_message"]
+def test_email_template_has_one_code_placeholder() -> None:
+    text = json.loads((INFRA / "i18n/cognito.en.json").read_text())
+    assert text["verification_message"].count("{####}") == 1
     template = POOL["verification_message_template"][0]
-    assert template["email_message"].startswith("${local.es.")
+    assert template["email_message"] == "${local.text.verification_message}"
 
 
 def test_dev_state_and_versions_are_pinned() -> None:
@@ -1243,14 +1241,12 @@ def test_staff_passkeys_require_user_verification_and_never_stand_alone() -> Non
     assert staff_vars["passkeys"]["default"] is False  # on only after the runbook's step
 
 
-def test_the_staff_invitation_is_spanish_first_with_username_and_code_once() -> None:
-    es = json.loads((INFRA / "i18n/cognito.es.json").read_text())
-    en = json.loads((INFRA / "i18n/cognito.en.json").read_text())
+def test_the_staff_invitation_has_username_and_code_once() -> None:
+    text = json.loads((INFRA / "i18n/cognito.en.json").read_text())
     for placeholder in ("{username}", "{####}"):
-        assert es["staff_invite_message"].count(placeholder) == 1, placeholder
-        assert placeholder not in en["staff_invite_message"], placeholder
+        assert text["staff_invite_message"].count(placeholder) == 1, placeholder
     template = STAFF_POOL["admin_create_user_config"][0]["invite_message_template"][0]
-    assert template["email_message"].startswith("${local.es.staff_invite_message}")
+    assert template["email_message"] == "${local.text.staff_invite_message}"
 
 
 def test_the_portal_client_is_public_pkce_with_short_tokens() -> None:

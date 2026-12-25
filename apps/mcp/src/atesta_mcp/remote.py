@@ -4,7 +4,7 @@ with ATESTA_MCP_REMOTE=1 (ADR-016).
 Stateless and JSON-only. A request without a credential gets 401 before any MCP handling. Two
 credentials open it:
 
-- an Atesta API key. Tools forward that header, and Accept-Language, to the same API
+- an Atesta API key. Tools forward that header to the same API
   in-process, where the key is checked like any other call;
 - an OAuth access token issued for this server (mcp-oauth spec, ADR-016 amendment 1), when the
   host turns OAuth on. The token is verified here and never forwarded: the API is entered
@@ -100,11 +100,7 @@ def remote_app(
 
     def connect(ctx: Context[Any, Any]) -> AbstractAsyncContextManager[httpx.AsyncClient]:
         incoming = ctx.headers or {}
-        forwarded = {
-            name: incoming[name]
-            for name in ("authorization", "accept-language")
-            if name in incoming
-        }
+        forwarded = {name: incoming[name] for name in ("authorization",) if name in incoming}
         reference = incoming.get(AGENT_HEADER.decode())
         target = api
         if agents is not None and reference:  # set by the gate only, after verifying the token

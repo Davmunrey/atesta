@@ -16,7 +16,7 @@ const org = (role: "owner" | "member" | "auditor") => ({ organization_id: "prima
 const base = "/api/v1/orgs/primary/continuity";
 const plan = { name: "Tienda", purpose: "Vender", impact_4h: "low", impact_1d: "moderate", impact_3d: "severe", impact_1w: "severe", tolerated_minutes: 1440, rto_minutes: 480, rpo_minutes: 90,
   depends_on: "Base de datos", leader: "Marta", plan: "Restaurar la copia.", plan_url: null, review_months: 12, test_months: 6, ended_on: null } as const;
-const approval = { id: "p1", version_id: "v2", approver_name: "Dirección", approved_on: "2026-06-01", recorded_at: "2026-06-01T00:00:00Z" };
+const approval = { id: "p1", version_id: "v2", approver_name: "Management", approved_on: "2026-06-01", recorded_at: "2026-06-01T00:00:00Z" };
 const test = (over: Partial<ContinuityTest> = {}): ContinuityTest => ({ id: "t1", tested_on: "2026-11-05", kind: "restore", scenario: "Copia del lunes", outcome: "with_problems", recovery_minutes: 600, data_loss_minutes: 60,
   improvements: "Automatizar el arranque", rto_minutes: 480, rpo_minutes: 90, recorded_at: "2026-11-05T00:00:00Z", ...over });
 const summary = (over: Partial<ContinuitySummary> = {}): ContinuitySummary => ({ id: "s1", version_id: "v2", created_at: "2026-01-01T00:00:00Z", ...plan, approval, next_review_on: "2027-06-01", last_test: test({ outcome: "worked", improvements: "" }), next_test_on: "2027-05-05", ...over });
@@ -34,50 +34,50 @@ it("counts what each active service needs, and never asks to test a plan nobody 
 });
 
 it("never calls a service up to date when its last test failed or had problems", async () => {
-  const list = [summary({ last_test: test({ outcome: "failed" }) }), summary({ id: "s2", name: "Correo", last_test: test() }), summary({ id: "s3", name: "Fax", last_test: test({ outcome: "failed" }), ended_on: "2026-01-01" })];
+  const list = [summary({ last_test: test({ outcome: "failed" }) }), summary({ id: "s2", name: "Email", last_test: test() }), summary({ id: "s3", name: "Fax", last_test: test({ outcome: "failed" }), ended_on: "2026-01-01" })];
   expect(continuitySummary(list, "2026-12-24")).toMatchObject({ active: 2, failed: 1, problems: 1 });
   stubApi({ [`GET ${base}`]: [200, list] });
   renderWithProviders(<ContinuityView org={org("auditor")} />);
-  const lead = (await screen.findByText(/última prueba fallida/)).closest(".record-summary")!;
-  expect(lead.textContent).toBe("Requiere acción 1 servicio con la última prueba fallida y 1 servicio con problemas en la última prueba.");
-  const table = screen.getByRole("region", { name: "Servicios" });
-  for (const text of ["La última prueba falló", "La última prueba tuvo problemas"]) expect(within(table).getByText(text)).toBeTruthy();
-  expect(within(table).queryByText("Al día")).toBeNull();
+  const lead = (await screen.findByText(/service whose last test failed/)).closest(".record-summary")!;
+  expect(lead.textContent).toBe("Needs action 1 service whose last test failed and 1 service with problems in its last test.");
+  const table = screen.getByRole("region", { name: "Services" });
+  for (const text of ["The last test failed", "The last test had problems"]) expect(within(table).getByText(text)).toBeTruthy();
+  expect(within(table).queryByText("Up to date")).toBeNull();
 });
 
 it("leads the list with what needs action and gives each service its state", async () => {
-  stubApi({ [`GET ${base}`]: [200, [summary(), summary({ id: "s2", name: "Correo", ...unapproved }), summary({ id: "s3", name: "ERP", next_test_on: "2026-12-01" }), summary({ id: "s4", name: "Fax", ended_on: "2026-01-01" })]] });
+  stubApi({ [`GET ${base}`]: [200, [summary(), summary({ id: "s2", name: "Email", ...unapproved }), summary({ id: "s3", name: "ERP", next_test_on: "2026-12-01" }), summary({ id: "s4", name: "Fax", ended_on: "2026-01-01" })]] });
   renderWithProviders(<ContinuityView org={org("auditor")} />);
-  const lead = (await screen.findByText(/sin aprobar y/)).closest(".record-summary")!;
-  expect(lead.textContent).toBe("Requiere acción 1 servicio sin aprobar y 1 prueba vencida.");
-  const table = screen.getByRole("region", { name: "Servicios" });
+  const lead = (await screen.findByText(/not approved and/)).closest(".record-summary")!;
+  expect(lead.textContent).toBe("Needs action 1 service not approved and 1 overdue test.");
+  const table = screen.getByRole("region", { name: "Services" });
   expect(within(table).getByRole("link", { name: "Tienda" }).getAttribute("href")).toBe("/app/continuity-service?org=primary&id=s1");
-  for (const text of ["Al día", "Sin aprobar", "Prueba vencida el 1 dic 2026", "De baja desde el 1 ene 2026"]) expect(within(table).getByText(text)).toBeTruthy();
-  expect(within(table).getAllByText("8 horas")).toHaveLength(4);
+  for (const text of ["Up to date", "Not approved", "Test overdue since 1 Dec 2026", "Ended on 1 Jan 2026"]) expect(within(table).getByText(text)).toBeTruthy();
+  expect(within(table).getAllByText("8 hours")).toHaveLength(4);
   expect(actions()).toEqual([]); // an auditor only reads
 });
 
 function fill(values: Record<string, string>) {
   for (const [label, value] of Object.entries(values)) fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
-const answers = { Servicio: "Tienda", "Para qué sirve": "Vender", "A las 4 horas": "low", "Al cabo de 1 día": "low", "A los 3 días": "moderate", "Tras 1 semana": "severe",
-  "Interrupción máxima tolerada": "24", "Tiempo de recuperación objetivo": "30", "Pérdida de datos máxima": "15", "Qué se hace si se detiene": "Restaurar", "Quién dirige el plan": "Marta" };
+const answers = { Service: "Tienda", "What it is for": "Vender", "After 4 hours": "low", "After 1 day": "low", "After 3 days": "moderate", "After 1 week": "severe",
+  "Longest tolerable interruption": "24", "Recovery time objective": "30", "Maximum data loss": "15", "What to do if it stops": "Restaurar", "Who leads the plan": "Marta" };
 
 it("explains an incoherent analysis before sending it, and records it in minutes", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, []], [`POST ${base}`]: [201, detail()] });
   renderWithProviders(<ContinuityView org={org("member")} />);
-  await screen.findByText("Aún no hay servicios registrados.");
-  fireEvent.click(screen.getByRole("button", { name: "Registrar un servicio" }));
+  await screen.findByText("No services recorded yet.");
+  fireEvent.click(screen.getByRole("button", { name: "Record a service" }));
   fill(answers);
-  const save = screen.getByRole("button", { name: "Registrar servicio" });
+  const save = screen.getByRole("button", { name: "Record service" });
   fireEvent.click(save);
-  expect(screen.getByRole("alert").textContent).toBe("El tiempo de recuperación objetivo no puede superar la interrupción máxima tolerada.");
-  fill({ "Tiempo de recuperación objetivo": "8", "A los 3 días": "none" });
+  expect(screen.getByRole("alert").textContent).toBe("The recovery time objective cannot be longer than the longest tolerable interruption.");
+  fill({ "Recovery time objective": "8", "After 3 days": "none" });
   fireEvent.click(save);
-  expect(screen.getByRole("alert").textContent).toBe("El impacto no puede bajar según pasa el tiempo. Revisa los cuatro valores.");
+  expect(screen.getByRole("alert").textContent).toBe("The impact cannot go down as time passes. Check the four values.");
   expect(requests.some((r) => r.method === "POST")).toBe(false);
-  fill({ "A los 3 días": "moderate" });
-  fireEvent.change(screen.getByLabelText("Pérdida de datos máxima: unidad"), { target: { value: "minute" } });
+  fill({ "After 3 days": "moderate" });
+  fireEvent.change(screen.getByLabelText("Maximum data loss: unit"), { target: { value: "minute" } });
   fireEvent.click(save);
   await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ name: "Tienda", purpose: "Vender", impact_4h: "low", impact_1d: "low", impact_3d: "moderate", impact_1w: "severe",
@@ -87,29 +87,29 @@ it("explains an incoherent analysis before sending it, and records it in minutes
 it("shows an auditor the analysis, the approval and each test against its objectives, with nothing to press", async () => {
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<ContinuityServiceView org={org("auditor")} serviceId="s1" />);
-  expect(await screen.findByText(/^Aprobado por Dirección el 1 jun 2026/)).toBeTruthy();
-  expect(screen.getByText("Tiempo de recuperación: 10 horas (objetivo: 8 horas)").textContent).toBe("Tiempo de recuperación: 10 horas (objetivo: 8 horas) Fuera del objetivo");
-  expect(screen.getByText("Pérdida de datos: 60 minutos (objetivo: 90 minutos)").textContent).toBe("Pérdida de datos: 60 minutos (objetivo: 90 minutos) Dentro del objetivo");
-  expect(screen.getByText("Cambió: Tiempo de recuperación objetivo y Qué se hace si se detiene")).toBeTruthy();
+  expect(await screen.findByText(/^Approved by Management on 1 Jun 2026/)).toBeTruthy();
+  expect(screen.getByText("Recovery time: 10 hours (objective: 8 hours)").textContent).toBe("Recovery time: 10 hours (objective: 8 hours) Beyond the objective");
+  expect(screen.getByText("Data loss: 60 minutes (objective: 90 minutes)").textContent).toBe("Data loss: 60 minutes (objective: 90 minutes) Within the objective");
+  expect(screen.getByText("Changed: Recovery time objective and What to do if it stops")).toBeTruthy();
   expect(actions()).toEqual([]);
 });
 
 it("approves the version on screen, and only an admin may", async () => {
   const requests = stubApi({ [`GET ${base}/s1`]: [200, detail({ ...unapproved, tests: [] })], [`POST ${base}/s1/approvals`]: [201, detail()] });
   const { unmount } = renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
-  expect(await screen.findByText("El análisis o el plan ha cambiado desde la última aprobación.")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Registrar aprobación" })).toBeNull();
+  expect(await screen.findByText("The analysis or the plan has changed since the last approval.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Record approval" })).toBeNull();
   unmount();
   renderWithProviders(<ContinuityServiceView org={org("owner")} serviceId="s1" />);
-  fireEvent.change(await screen.findByLabelText("Quién lo aprueba"), { target: { value: "Dirección" } });
-  fireEvent.click(screen.getByRole("button", { name: "Registrar aprobación" }));
+  fireEvent.change(await screen.findByLabelText("Who approves it"), { target: { value: "Management" } });
+  fireEvent.click(screen.getByRole("button", { name: "Record approval" }));
   await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
-  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ version_id: "v2", approver_name: "Dirección", approved_on: "2026-12-24" });
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ version_id: "v2", approver_name: "Management", approved_on: "2026-12-24" });
 });
 
 it("asks for the times measured unless it was a desk exercise, in English too", async () => {
   const requests = stubApi({ [`GET ${base}/s1`]: [200, detail()], [`POST ${base}/s1/tests`]: [201, detail()] });
-  renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />, "en");
+  renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
   fireEvent.click(await screen.findByRole("button", { name: "Record a test" }));
   expect((await screen.findByLabelText("Recovery time measured") as HTMLInputElement).required).toBe(true);
   fill({ "Kind of test": "desk", Outcome: "failed", "What was tested": "Phone tree" });
@@ -125,17 +125,17 @@ it("takes today's date in Spain just after midnight, when the UTC day is still y
   vi.setSystemTime(new Date("2026-12-24T23:30:00Z"));
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Registrar una prueba" }));
-  const date = await screen.findByLabelText("Fecha de la prueba") as HTMLInputElement;
+  fireEvent.click(await screen.findByRole("button", { name: "Record a test" }));
+  const date = await screen.findByLabelText("Test date") as HTMLInputElement;
   expect([date.value, date.max]).toEqual(["2026-12-25", "2026-12-25"]);
 });
 
 it("saves against the version the form was opened on, and says so when someone else changed it", async () => {
   const requests = stubApi({ [`GET ${base}/s1`]: [200, detail()], [`PUT ${base}/s1`]: [409, { detail: { code: "compliance.continuity_changed" } }] });
   renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Cambiar" }));
-  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
-  expect(await screen.findByText(/Alguien ha cambiado este servicio mientras lo tenías abierto/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Change" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText(/Someone changed this service while you had it open/)).toBeTruthy();
   expect((await requests.find((r) => r.method === "PUT")!.json()).version_id).toBe("v2");
 });
 
@@ -144,6 +144,6 @@ it("puts what a service needs in the task list, linked to it", async () => {
   stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [{ ...item, kind: "continuity_untested" }, { ...item, kind: "continuity_review", overdue: true, due_on: "2026-12-01" }]] });
   function Tasks() { return <AttentionList items={useAttention(org("owner"), [])} readiness={[]} org={org("owner")} />; }
   renderWithProviders(<Tasks />);
-  expect((await screen.findByRole("link", { name: /Hacer la primera prueba de continuidad de «Tienda»/ })).getAttribute("href")).toBe("/app/continuity-service?org=primary&id=s1");
-  expect(screen.getByText("Revisar la continuidad de «Tienda» antes del 1 de diciembre de 2026")).toBeTruthy();
+  expect((await screen.findByRole("link", { name: /Run the first continuity test of “Tienda”/ })).getAttribute("href")).toBe("/app/continuity-service?org=primary&id=s1");
+  expect(screen.getByText("Review the continuity of “Tienda” by 1 December 2026")).toBeTruthy();
 });

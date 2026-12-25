@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => {} }),
 }));
 
-const me = { id: "synthetic-user", email: "late@example.test", email_verified: true, locale: "es",
+const me = { id: "synthetic-user", email: "late@example.test", email_verified: true,
   memberships: [{ organization_id: "primary", organization_name: "Synthetic Team", role: "owner" }] };
 const SECONDARY = /\/(trial|record-use|audit-questions)$/;
 
@@ -30,7 +30,7 @@ function stub(secondary: () => Promise<Response>) {
   return asked;
 }
 const never = () => new Promise<Response>(() => {});
-const menuSettled = () => screen.getByRole("navigation", { name: "Secciones de la organización", hidden: true }).closest("[data-settled]")!.getAttribute("data-settled");
+const menuSettled = () => screen.getByRole("navigation", { name: "Organization sections", hidden: true }).closest("[data-settled]")!.getAttribute("data-settled");
 const phase = (content: HTMLElement) => content.closest("[data-phase]")!.getAttribute("data-phase");
 
 beforeEach(() => window.history.replaceState(null, "", "/app/suppliers?org=primary"));
@@ -39,14 +39,14 @@ afterEach(() => { cleanup(); focusManager.setFocused(undefined); vi.useRealTimer
 it("keeps the page and the menu while a failed answer is asked for again", async () => {
   let answer = () => Promise.resolve(Response.json({ detail: "down" }, { status: 503 }));
   const asked = stub(() => answer());
-  renderWithProviders(<AppLayout><input aria-label="Nombre" /></AppLayout>);
-  const input = await screen.findByLabelText("Nombre");
+  renderWithProviders(<AppLayout><input aria-label="Name" /></AppLayout>);
+  const input = await screen.findByLabelText("Name");
   await waitFor(() => expect(menuSettled()).toBe("true"));
   answer = never;
   const before = asked.length;
   act(() => { focusManager.setFocused(false); focusManager.setFocused(true); });
   await waitFor(() => expect(asked.length).toBeGreaterThanOrEqual(before + 3));
-  expect(screen.getByLabelText("Nombre")).toBe(input);
+  expect(screen.getByLabelText("Name")).toBe(input);
   expect(phase(input)).toBe("shown");
   expect(menuSettled()).toBe("true");
 });
@@ -57,10 +57,10 @@ it("draws the page and the menu without an answer that does not come", async () 
   renderWithProviders(<AppLayout><h1>Page content</h1></AppLayout>);
   await waitFor(() => expect(menuSettled()).toBe("false"));
   await waitFor(() => expect(phase(screen.getByText("Page content"))).toBe("waiting"));
-  expect(screen.getByText("Cargando…")).toBeTruthy();
+  expect(screen.getByText("Loading…")).toBeTruthy();
   await act(() => vi.advanceTimersByTimeAsync(5000));
   expect(phase(screen.getByText("Page content"))).toBe("shown");
-  expect(screen.queryByText("Cargando…")).toBeNull();
+  expect(screen.queryByText("Loading…")).toBeNull();
   expect(menuSettled()).toBe("true");
 });
 

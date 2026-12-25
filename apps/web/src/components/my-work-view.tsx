@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf } from "@/lib/org";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { isMyWorkOverdue, useMyWork, useReadiness } from "@/lib/api/register-hooks";
 import { useMyId } from "@/lib/api/hooks";
@@ -21,7 +21,6 @@ export function MyWorkView({ org }: { org: Membership }) {
   const t = useTranslations("myWork");
   const states = useTranslations("register.states");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const me = useMyId();
   const query = useMyWork(org.organization_id);
   const readiness = (useReadiness(org.organization_id).data ?? []).filter((r) => r.followed !== false);
@@ -56,7 +55,7 @@ export function MyWorkView({ org }: { org: Membership }) {
                     aria-label={t("open", { code: item.code })} className="text-link underline">
                     <span className="requirement-code">{item.code}</span>
                   </Link>{" "}
-                  <span lang={english && !item.title_en ? "es" : undefined}>{english ? item.title_en ?? item.title_es : item.title_es}</span>
+                  <span lang={!item.title_en ? "es" : undefined}>{item.title_en ?? item.title_es}</span>
                 </td>
                 <td data-label={t("framework")} className="py-3 pr-4 whitespace-nowrap">{item.framework_name}</td>
                 <td data-label={t("due")} className="py-3 pr-4 whitespace-nowrap">{item.due_on ? format.dateTime(new Date(`${item.due_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : t("noDue")}

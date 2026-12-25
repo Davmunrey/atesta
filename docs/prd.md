@@ -42,7 +42,7 @@ A feature that breaks one of these is not built, whatever its value:
    ([claims-honesty](specs/claims-honesty.md)).
 4. **Frameworks are content.** Adding one adds no table and no code path (ADR-011).
 5. **Official text is copied from its source**, never written from memory.
-6. **Spanish first, English complete.**
+6. **The product is in English; what leaves it can be in Spanish.**
 
 ## How to read the state
 
@@ -141,7 +141,7 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 | NFR-07 | Performance | First report within 15 minutes of connecting; dashboard p95 under 1.5 s | Local timings only ([volume-performance](specs/volume-performance.md)); no p95 exists |
 | NFR-08 | Privacy | Data processing agreement, configuration rather than content, erasure within 30 days of a request | Partial. Export, closure and erasure are built for the database and the files ([organization-closure](specs/organization-closure.md)), never run in AWS, and the agreement is pending legal review |
 | NFR-09 | Accessibility | WCAG 2.1 AA | Checked with axe and by keyboard ([keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)); nobody has listened with a real screen reader |
-| NFR-10 | Language | Spanish first, English second, no text in code | Built, and tests guard it ([i18n-complete](specs/i18n-complete.md)) |
+| NFR-10 | Language | English, with Spanish available in what an organization sends out; no text in code | Built, and tests guard it ([english-only](specs/english-only.md)) |
 | NFR-11 | Observability | Track errors, scan time and failure rate; alert above 5% of failed scans | The alarm is written in `infra/`, not applied |
 | NFR-12 | Own compliance | Atesta assesses itself against the ENS, category MEDIA | Not started |
 

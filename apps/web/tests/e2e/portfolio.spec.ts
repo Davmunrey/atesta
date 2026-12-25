@@ -10,8 +10,8 @@ test("a person with two organizations sees them as a portfolio", async ({ page }
   await page.getByRole("button").click();
   for (const name of ["Cliente Uno S.L.", "Cliente Dos S.L."]) {
     if (name === "Cliente Dos S.L.") await page.goto("/app/new");
-    await page.getByLabel("Nombre de la organización").fill(name);
-    await page.getByRole("button", { name: "Crear organización" }).click();
+    await page.getByLabel("Organization name").fill(name);
+    await page.getByRole("button", { name: "Create organization" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   }
   // Issue 228: the table comes from one request, not two per organization.
@@ -21,13 +21,13 @@ test("a person with two organizations sees them as a portfolio", async ({ page }
     if (pathname === "/api/v1/portfolio" || /\/(readiness|routines\/due)$/.test(pathname)) calls.push(pathname);
   });
   await page.goto("/app");
-  await expect(page.getByRole("heading", { name: "Tus organizaciones" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Resumen de la cartera" })).toContainText("2 organizaciones");
+  await expect(page.getByRole("heading", { name: "Your organizations" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Portfolio summary" })).toContainText("2 organizations");
   const table = page.getByRole("table");
   await expect(table.getByRole("link", { name: "Cliente Uno S.L." })).toBeVisible();
   await expect(table.getByRole("link", { name: "Cliente Dos S.L." })).toBeVisible();
-  await expect(table.getByText("Cargando…")).toHaveCount(0);
-  await expect(table.getByText("Sin empezar")).toHaveCount(2); // read by the API, each in its own context
+  await expect(table.getByText("Loading…")).toHaveCount(0);
+  await expect(table.getByText("Not started")).toHaveCount(2); // read by the API, each in its own context
   expect(calls).toEqual(["/api/v1/portfolio"]);
   for (const [width, colorScheme] of [[375, "light"], [1280, "light"], [1280, "dark"]] as const) {
     await page.emulateMedia({ colorScheme });

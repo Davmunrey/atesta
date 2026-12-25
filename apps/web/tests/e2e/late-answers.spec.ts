@@ -8,7 +8,7 @@ async function signIn(page: Page) {
   await page.locator("input[name=email]").fill(`late-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await expect(page.getByLabel("Nombre de la organización")).toBeVisible();
+  await expect(page.getByLabel("Organization name")).toBeVisible();
 }
 
 async function organization(page: Page) {
@@ -39,11 +39,11 @@ test("the page is drawn once its notices are known, so the trial notice pushes n
   const org = await organization(page);
   const release = await hold(page, /\/trial$/);
   await page.goto(`/app/suppliers?org=${org}`);
-  await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
   release();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
-  await expect(page.getByText(/^La prueba termina/)).toBeVisible();
+  await expect(page.getByText(/^The trial ends/)).toBeVisible();
 });
 
 test("the menu is shown once its entries are known, and the page does not wait for it", async ({ page }) => {
@@ -51,16 +51,16 @@ test("the menu is shown once its entries are known, and the page does not wait f
   for (const answer of [/\/record-use$/, /\/audit-questions$/]) {
     const release = await hold(page, answer);
     await page.goto(`/app/suppliers?org=${org}`);
-    const open = page.getByRole("button", { name: "Nuevo proveedor" });
+    const open = page.getByRole("button", { name: "New supplier" });
     await expect(open).toBeVisible();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
-    await expect(page.getByRole("link", { name: "Informe mensual" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Monthly report" })).toHaveCount(0);
     await pressWhile(page, open, async () => {
       release();
-      await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
-      await expect(page.getByText(/^Más registros/)).toBeVisible();
+      await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
+      await expect(page.getByText(/^More records/)).toBeVisible();
     });
-    await expect(page.getByRole("dialog", { name: "Nuevo proveedor" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "New supplier" })).toBeVisible();
     await page.unrouteAll({ behavior: "ignoreErrors" });
   }
 });
@@ -75,12 +75,12 @@ test("no change of page takes the first press: the console runs no transition, t
   const org = await organization(page);
   await page.goto(`/app/report?org=${org}`);
   await follow(`/app/suppliers?org=${org}`);
-  await expect(page.getByRole("button", { name: "Nuevo proveedor" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New supplier" })).toBeVisible();
   expect(await transitions()).toBe(0);
 
   // Chromium runs about two of every three, so three visits.
   for (let visit = 0; visit < 3; visit += 1) {
-    await page.goto("/seguridad");
+    await page.goto("/security");
     await follow("/ens");
     if (browserName === "chromium") expect(await transitions()).toBe(1);
     const reached = await page.locator("main a.landing-cta").first().evaluate((cta) => { const { x, y } = cta.getBoundingClientRect(); return cta.contains(document.elementFromPoint(x + 20, y + 10)); });
@@ -99,7 +99,7 @@ test("an incident is drawn once the panels above its actions are known", async (
     const asked = page.waitForRequest(answer);
     await page.goto(`/app/incident?org=${org}&id=${id}`);
     await asked;
-    await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
     release();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
@@ -110,8 +110,8 @@ test("an incident is drawn once the panels above its actions are known", async (
 test("a page is shown once everything it asks for on opening has answered, and a later answer hides nothing", async ({ page }) => {
   const org = await organization(page);
   const cases: [string, RegExp, string][] = [
-    ["frameworks", /\/readiness$/, "Marcos"], ["policies", /\/policies$/, "Políticas"], ["governance", /\/meetings$/, "Gobierno"],
-    ["privacy", /\/privacy\/requests$/, "Privacidad"], ["integrations", /\/api-tokens$/, "Integraciones"], ["settings", /\/brand$/, "Ajustes"],
+    ["frameworks", /\/readiness$/, "Frameworks"], ["policies", /\/policies$/, "Policies"], ["governance", /\/meetings$/, "Governance"],
+    ["privacy", /\/privacy\/requests$/, "Privacy"], ["integrations", /\/api-tokens$/, "Integrations"], ["settings", /\/brand$/, "Settings"],
   ];
   for (const [path, answer, title] of cases) {
     const release = await hold(page, answer);
@@ -142,10 +142,10 @@ test("a panel that a link opens waits for its page, so nothing unseen holds the 
 
 test("the page is drawn with its typeface, which would move the text below, or without it after a while", async ({ page }) => {
   await signIn(page);
-  const create = page.getByRole("button", { name: "Crear organización" });
+  const create = page.getByRole("button", { name: "Create organization" });
   const release = await hold(page, /\.woff2$/);
   await page.goto("/app", { waitUntil: "commit" });
-  await expect(page.getByText("Cargando")).toBeVisible();
+  await expect(page.getByText("Loading…")).toBeVisible();
   await expect(create).toHaveCount(0);
   release();
   await expect(create).toBeVisible();

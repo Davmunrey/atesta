@@ -15,7 +15,7 @@ const base = "/api/v1/orgs/primary";
 const url = `${base}/policies/p1`;
 const HASH = "a".repeat(64);
 const text = (number: number, body: string, gaps: string[] = []) => ({ number, body, gaps, sha256: HASH, note: "", written_by: "ana@example.com", written_at: "2026-12-20T10:00:00Z" });
-const approval = (version: string, number: number | null) => ({ version, approver_name: "Dirección", approved_on: "2026-12-20", sha256: HASH, text_number: number, recorded_at: "2026-12-20T11:00:00Z", recorded_by: null });
+const approval = (version: string, number: number | null) => ({ version, approver_name: "Management", approved_on: "2026-12-20", sha256: HASH, text_number: number, recorded_at: "2026-12-20T11:00:00Z", recorded_by: null });
 const detail = (over: Record<string, unknown> = {}) => {
   const latest = (over.text ?? null) as ReturnType<typeof text> | null;
   const approvals = (over.approvals ?? []) as ReturnType<typeof approval>[];
@@ -34,15 +34,15 @@ it("starts a policy from a template, in the language chosen, saying nobody has r
   const template = (title: string) => ({ key: "backup_continuity", title, purpose: "Qué se copia", body: "## Objetivo", review_months: 12, reviewed_by: null, controls: [] });
   const requests = stubApi({
     [`GET ${base}/policies`]: [200, []], [`GET ${base}/retired-policies`]: [200, []],
-    [`GET ${base}/policy-templates`]: [[200, [template("Política de copias")]], [200, [template("Backup policy")]]],
+    [`GET ${base}/policy-templates`]: [[200, [template("Backup policy")]], [200, [template("Política de copias")]]],
     [`POST ${base}/policies`]: [201, detail({ text: text(1, "x") })],
   });
   renderWithProviders(<PoliciesView org={org("owner")} />);
-  expect(screen.getByText(/ninguna persona cualificada los ha revisado/)).toBeTruthy();
-  expect(await screen.findByRole("heading", { name: "Política de copias" })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Idioma del texto"), { target: { value: "en" } });
-  fireEvent.click(await screen.findByRole("button", { name: /^Usar plantilla\s*«Backup policy»$/ }));
-  expect(await posted(requests, "/policies")).toEqual({ template_key: "backup_continuity", locale: "en", review_months: 12 });
+  expect(screen.getByText(/no qualified person has reviewed them yet/)).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Backup policy" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Language of the text"), { target: { value: "es" } });
+  fireEvent.click(await screen.findByRole("button", { name: /^Use template\s*“Política de copias”$/ }));
+  expect(await posted(requests, "/policies")).toEqual({ template_key: "backup_continuity", locale: "es", review_months: 12 });
   await waitFor(() => expect(push).toHaveBeenCalledWith("/app/policy?org=primary&id=p1"));
 });
 
@@ -54,7 +54,7 @@ it("creates one policy when the button is clicked twice", async () => {
   });
   push.mockClear();
   renderWithProviders(<PoliciesView org={org("owner")} />);
-  const button = await screen.findByRole("button", { name: /^Usar plantilla/ });
+  const button = await screen.findByRole("button", { name: /^Use template/ });
   act(() => { button.click(); button.click(); }); // both arrive before React can disable it
   await waitFor(() => expect(push).toHaveBeenCalled());
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(1);
@@ -64,7 +64,7 @@ it("offers no way to create or approve to someone who only reads", async () => {
   stubApi({ [`GET ${base}/policies`]: [200, [detail()]], [`GET ${base}/retired-policies`]: [200, []] });
   renderWithProviders(<PoliciesView org={org("auditor")} />);
   await screen.findByRole("link", { name: "Copias" });
-  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Ayuda: Políticas"]);
+  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Help: Policies"]);
 });
 
 it("asks for each missing detail once, fills the text with it, and blocks approval until then", async () => {
@@ -73,10 +73,10 @@ it("asks for each missing detail once, fills the text with it, and blocks approv
     [`POST ${url}/texts`]: [201, detail()],
   });
   renderWithProviders(<PolicyView org={org("owner")} policyId="p1" />);
-  expect(await screen.findByRole("heading", { name: "Faltan 2 datos por completar" })).toBeTruthy();
-  expect(screen.getByText("Completa los datos que faltan antes de aprobar.")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Aprobar" })).toBeNull();
-  const save = screen.getByRole("button", { name: "Completar el texto" }) as HTMLButtonElement;
+  expect(await screen.findByRole("heading", { name: "2 details left to fill in" })).toBeTruthy();
+  expect(screen.getByText("Fill in the missing details before approving.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+  const save = screen.getByRole("button", { name: "Fill in the text" }) as HTMLButtonElement;
   expect(save.disabled).toBe(true);
   fireEvent.change(screen.getByLabelText("Quién"), { target: { value: "Ana" } });
   fireEvent.click(save);
@@ -89,25 +89,25 @@ it("approves exactly the text on screen, only after the person says they have re
     [`POST ${url}/approvals`]: [201, detail()],
   });
   renderWithProviders(<PolicyView org={org("owner")} policyId="p1" />);
-  expect(await screen.findByText("La versión 1.0 sigue en vigor. El texto 3 tiene cambios sin aprobar.")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Aprobar" }));
-  expect((screen.getByLabelText("Versión") as HTMLInputElement).value).toBe("1.1");
-  const read = screen.getByLabelText(/He leído este texto/) as HTMLInputElement;
+  expect(await screen.findByText("Version 1.0 is still in force. Text 3 has unapproved changes.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+  expect((screen.getByLabelText("Version") as HTMLInputElement).value).toBe("1.1");
+  const read = screen.getByLabelText(/I have read this text and I record its approval/) as HTMLInputElement;
   expect(read.required && !read.checked).toBe(true);
   fireEvent.click(read);
-  fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
-  expect(await posted(requests, "/approvals")).toMatchObject({ version: "1.1", approver_name: "Dirección", text_number: 3, sha256: null });
+  fireEvent.click(screen.getByRole("button", { name: "Record" }));
+  expect(await posted(requests, "/approvals")).toMatchObject({ version: "1.1", approver_name: "Management", text_number: 3, sha256: null });
 });
 
 it("shows what changed since the version in force", async () => {
   stubApi({
-    [`GET ${url}`]: [200, detail({ text: text(2, "Igual\nCada hora"), approvals: [approval("1.0", 1)] })],
+    [`GET ${url}`]: [200, detail({ text: text(2, "Igual\nCada hour"), approvals: [approval("1.0", 1)] })],
     [`GET ${url}/texts/1`]: [200, text(1, "Igual\nCada día")],
   });
   renderWithProviders(<PolicyView org={org("auditor")} policyId="p1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Ver qué cambia" }));
-  const changes = await screen.findByRole("region", { name: "Cambios desde la versión 1.0" });
-  expect(within(changes).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1 línea sin cambios", "QuitadoCada día", "AñadidoCada hora"]);
+  fireEvent.click(await screen.findByRole("button", { name: "See what changes" }));
+  const changes = await screen.findByRole("region", { name: "Changes since version 1.0" });
+  expect(within(changes).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["1 unchanged line", "RemovedCada día", "AddedCada hour"]);
 });
 
 it("loses nothing when someone else saved first, and saves theirs as the next text", async () => {
@@ -116,14 +116,14 @@ it("loses nothing when someone else saved first, and saves theirs as the next te
     [`POST ${url}/texts`]: [[409, { detail: { code: "compliance.policy_text_stale" } }], [201, detail({ text: text(3, "mío") })]],
   });
   renderWithProviders(<PolicyView org={org("member")} policyId="p1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
-  const area = screen.getByLabelText("Texto de la política") as HTMLTextAreaElement;
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  const area = screen.getByLabelText("Policy text") as HTMLTextAreaElement;
   fireEvent.change(area, { target: { value: "mío" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar texto" }));
-  expect(await screen.findByText("Otra persona ha guardado un texto más reciente. El tuyo no se ha guardado.")).toBeTruthy();
-  const next = await screen.findByRole("button", { name: "Guardar el mío a continuación" });
+  fireEvent.click(screen.getByRole("button", { name: "Save text" }));
+  expect(await screen.findByText("Someone else has saved a newer text. Yours has not been saved.")).toBeTruthy();
+  const next = await screen.findByRole("button", { name: "Save mine as the next one" });
   expect(area.value).toBe("mío");
-  expect(screen.getByRole("region", { name: "Qué cambia tu texto respecto al último guardado" }).textContent).toContain("dos");
+  expect(screen.getByRole("region", { name: "What your text changes compared with the last one saved" }).textContent).toContain("dos");
   fireEvent.click(next);
   await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(2));
   expect(await posted(requests, "/texts")).toEqual({ body: "mío", based_on: 2, note: "" });
@@ -134,9 +134,9 @@ it("asks before a link takes the reader away from unsaved writing", async () => 
   const confirm = vi.fn(() => false);
   vi.stubGlobal("confirm", confirm);
   renderWithProviders(<PolicyView org={org("member")} policyId="p1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Editar" }));
-  fireEvent.change(screen.getByLabelText("Texto de la política"), { target: { value: "otro" } });
-  expect(fireEvent.click(screen.getByRole("link", { name: "Políticas" }))).toBe(false);
+  fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByLabelText("Policy text"), { target: { value: "otro" } });
+  expect(fireEvent.click(screen.getByRole("link", { name: "Policies" }))).toBe(false);
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
@@ -150,13 +150,13 @@ it("shows the text as text, whatever it contains", async () => {
 it("keeps a retired policy readable, with its reason and no actions that change it", async () => {
   stubApi({ [`GET ${url}`]: [200, detail({ text: text(1, "uno"), retired: { reason: "Sustituida", retired_at: "2026-12-21T10:00:00Z" } })] });
   renderWithProviders(<PolicyView org={org("owner")} policyId="p1" />);
-  expect(await screen.findByText(/Motivo: Sustituida/)).toBeTruthy();
-  for (const name of ["Editar", "Aprobar", "Retirar la política"]) expect(screen.queryByRole("button", { name })).toBeNull();
+  expect(await screen.findByText(/Reason: Sustituida/)).toBeTruthy();
+  for (const name of ["Edit", "Approve", "Retire the policy"]) expect(screen.queryByRole("button", { name })).toBeNull();
 });
 
 it("speaks English, and names a person who left without an address", async () => {
   stubApi({ [`GET ${url}`]: [200, detail({ text: text(1, "one"), approvals: [approval("1.0", 1)] })] });
-  renderWithProviders(<PolicyView org={org("owner")} policyId="p1" />, "en");
-  expect(await screen.findByText("Approved by Dirección on Dec 20, 2026. Recorded by someone no longer in the organization.")).toBeTruthy();
+  renderWithProviders(<PolicyView org={org("owner")} policyId="p1" />);
+  expect(await screen.findByText("Approved by Management on 20 Dec 2026. Recorded by someone no longer in the organization.")).toBeTruthy();
   expect(screen.getByText("The latest text is already approved.")).toBeTruthy();
 });

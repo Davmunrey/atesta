@@ -252,7 +252,7 @@ resource "aws_sns_topic_subscription" "alerts" {
 # Later arguments win in merge(), so a hand-set value cannot point the API at another bucket.
 locals {
   mail_on   = var.mail_domain != null && var.mail_enabled
-  mail_from = local.mail_on ? "avisos@${var.mail_domain}" : null
+  mail_from = local.mail_on ? "notifications@${var.mail_domain}" : null
   mail_environment = !local.mail_on ? {} : {
     ATESTA_MAIL_FROM             = local.mail_from
     ATESTA_SES_CONFIGURATION_SET = module.ses_notifications[0].configuration_set
@@ -412,7 +412,7 @@ module "ses_notifications" {
   name   = "${var.name}-notifications"
   domain = var.mail_domain
 
-  mail_from_label = "bounce-avisos" # Cognito's identity in eu-west-3 has "bounce"
+  mail_from_label = "bounce-notifications" # Cognito's identity in eu-west-3 has "bounce"
 }
 
 output "database_endpoint" {

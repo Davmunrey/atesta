@@ -718,16 +718,10 @@
       },
       "IncidentIn": {
         "properties": {
-          "body_en": {
+          "body": {
             "maxLength": 1000,
             "minLength": 1,
-            "title": "Body En",
-            "type": "string"
-          },
-          "body_es": {
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Body Es",
+            "title": "Body",
             "type": "string"
           },
           "part": {
@@ -738,8 +732,7 @@
           }
         },
         "required": [
-          "body_es",
-          "body_en",
+          "body",
           "part",
           "severity"
         ],
@@ -843,10 +836,6 @@
             ],
             "title": "Last Activity"
           },
-          "locale": {
-            "title": "Locale",
-            "type": "string"
-          },
           "members": {
             "additionalProperties": {
               "type": "integer"
@@ -907,7 +896,6 @@
         "required": [
           "id",
           "name",
-          "locale",
           "created_at",
           "trial_ends_at",
           "trial_ended",
@@ -1486,12 +1474,8 @@
       },
       "StatusUpdateOut": {
         "properties": {
-          "body_en": {
-            "title": "Body En",
-            "type": "string"
-          },
-          "body_es": {
-            "title": "Body Es",
+          "body": {
+            "title": "Body",
             "type": "string"
           },
           "state": {
@@ -1505,8 +1489,7 @@
         },
         "required": [
           "state",
-          "body_es",
-          "body_en",
+          "body",
           "written_at"
         ],
         "title": "StatusUpdateOut",
@@ -1779,16 +1762,10 @@
       },
       "UpdateIn": {
         "properties": {
-          "body_en": {
+          "body": {
             "maxLength": 1000,
             "minLength": 1,
-            "title": "Body En",
-            "type": "string"
-          },
-          "body_es": {
-            "maxLength": 1000,
-            "minLength": 1,
-            "title": "Body Es",
+            "title": "Body",
             "type": "string"
           },
           "state": {
@@ -1796,8 +1773,7 @@
           }
         },
         "required": [
-          "body_es",
-          "body_en",
+          "body",
           "state"
         ],
         "title": "UpdateIn",
@@ -3312,16 +3288,6 @@
       "get": {
         "operationId": "login_auth_login_get",
         "parameters": [
-          {
-            "in": "query",
-            "name": "lang",
-            "required": false,
-            "schema": {
-              "default": "es",
-              "title": "Lang",
-              "type": "string"
-            }
-          },
           {
             "in": "query",
             "name": "return_to",

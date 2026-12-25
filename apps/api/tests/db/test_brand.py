@@ -143,17 +143,16 @@ def test_a_notice_says_who_prepares_the_work(
             to="a@example.test",
             sender="b@example.test",
             kind=Kind.CONNECTION_ALERT,
-            locale="es",
             subject="s",
             lines=["l"],
             unsubscribe=None,
             prepared_with=prepared_with,
         ).body
 
-    assert "prepara su cumplimiento con Consultora Norte · norte@example.test." in body(
+    assert "prepares its compliance with Consultora Norte · norte@example.test." in body(
         profile.prepared_with
     )
-    assert "prepara su cumplimiento" not in body("")
+    assert "prepares its compliance" not in body("")
 
 
 def test_the_application_cannot_rewrite_the_history(app_engine: Engine) -> None:

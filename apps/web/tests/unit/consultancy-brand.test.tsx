@@ -16,14 +16,14 @@ const brand = { name: "Consultora Norte", contact: "910 000 000", logo: "iVBORw0
 it("shows who prepares the work beside the document, and nothing when there is nobody", async () => {
   stubApi({ [`GET ${path("a")}`]: [200, brand] });
   renderWithProviders(<><PreparedWith orgId="a" /><TopbarBrand orgId="a" /></>);
-  const cover = (await screen.findByText("Preparado con")).closest("div")!;
+  const cover = (await screen.findByText("Prepared with")).closest("div")!;
   expect(cover.textContent).toContain("Consultora Norte");
   expect(cover.textContent).toContain("910 000 000");
   expect(cover.querySelector("img")!.getAttribute("src")).toBe("data:image/png;base64,iVBORw0KGgo=");
-  expect(screen.getByText("Preparado con Consultora Norte")).toBeTruthy(); // the logo alone says nothing to a screen reader
+  expect(screen.getByText("Prepared with Consultora Norte")).toBeTruthy(); // the logo alone says nothing to a screen reader
   cleanup();
   const requests = stubApi({ [`GET ${path("a")}`]: [200, null] });
-  renderWithProviders(<PreparedWith orgId="a" />, "en");
+  renderWithProviders(<PreparedWith orgId="a" />);
   await vi.waitFor(() => expect(requests).toHaveLength(1));
   expect(document.body.textContent).toBe("");
 });
@@ -31,14 +31,14 @@ it("shows who prepares the work beside the document, and nothing when there is n
 it("sets one brand for the clients picked, and keeps the ones that failed ready to try again", async () => {
   const requests = stubApi({ [`GET ${path("a")}`]: [200, null], [`PUT ${path("a")}`]: [200, brand], [`PUT ${path("b")}`]: [403, { detail: { code: "identity.forbidden" } }] });
   renderWithProviders(<BrandForClients clients={["a", "b", "c"].map((id) => client(id))} />);
-  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Consultora Norte" } });
-  expect((screen.getByRole("button", { name: "Marca al menos un cliente" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Marcar todos" }));
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Consultora Norte" } });
+  expect((screen.getByRole("button", { name: "Select at least one client" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Select all" }));
   const box = (id: string) => screen.getByRole("checkbox", { name: `Cliente ${id}` }) as HTMLInputElement;
   fireEvent.click(box("c"));
-  fireEvent.click(screen.getByRole("button", { name: "Aplicar a 2 clientes" }));
-  expect(await screen.findByText("Guardado en 1 cliente.")).toBeTruthy();
-  const failed = screen.getByText(/No se ha podido guardar en 1 cliente/).closest<HTMLElement>("div")!;
+  fireEvent.click(screen.getByRole("button", { name: "Apply to 2 clients" }));
+  expect(await screen.findByText("Saved for 1 client.")).toBeTruthy();
+  const failed = screen.getByText(/Could not save for 1 client/).closest<HTMLElement>("div")!;
   expect(within(failed).getByRole("listitem").textContent).toContain("Cliente b");
   expect(["a", "b", "c"].map((id) => box(id).checked)).toEqual([false, true, false]);
   const written = requests.filter((r) => r.method === "PUT");
@@ -52,33 +52,33 @@ it("keeps what is typed while a picture is redrawn, and only the last picture ch
   vi.mocked(toLogo).mockImplementation(() => new Promise((done) => waiting.push(done)));
   stubApi({ [`GET ${path("a")}`]: [200, null] });
   renderWithProviders(<BrandForClients clients={[client("a")]} />);
-  fireEvent.click(screen.getByRole("button", { name: "Marcar todos" }));
-  const file = screen.getByLabelText("Logo (opcional)");
+  fireEvent.click(screen.getByRole("button", { name: "Select all" }));
+  const file = screen.getByLabelText("Logo (optional)");
   for (const name of ["slow", "last"]) fireEvent.change(file, { target: { files: [new File(["x"], name)] } });
-  fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Norte" } });
-  expect((screen.getByRole("button", { name: "Aplicar a 1 cliente" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Norte" } });
+  expect((screen.getByRole("button", { name: "Apply to 1 client" }) as HTMLButtonElement).disabled).toBe(true);
   vi.mocked(toLogo).mockImplementation(real);
   waiting[1]!("bGFzdA==");
-  await screen.findByRole("button", { name: "Quitar el logo" });
+  await screen.findByRole("button", { name: "Remove the logo" });
   waiting[0]!("c2xvdw==");
   await new Promise((done) => setTimeout(done));
   expect(document.querySelector("img")!.src).toContain("bGFzdA==");
-  expect((screen.getByLabelText("Nombre") as HTMLInputElement).value).toBe("Norte");
-  expect((screen.getByRole("button", { name: "Aplicar a 1 cliente" }) as HTMLButtonElement).disabled).toBe(false);
+  expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("Norte");
+  expect((screen.getByRole("button", { name: "Apply to 1 client" }) as HTMLButtonElement).disabled).toBe(false);
 });
 
 it("says that it could not load instead of leaving the name out", async () => {
   stubApi({ [`GET ${path("a")}`]: [[503, {}], [200, brand]] });
   renderWithProviders(<BrandPanel org={client("a", { role: "owner" })} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Consultora Norte")).toBeTruthy();
 });
 
 it("lets the owner see it in Settings and take it out", async () => {
   const requests = stubApi({ [`GET ${path("a")}`]: [200, brand], [`DELETE ${path("a")}`]: [204, null] });
   renderWithProviders(<BrandPanel org={client("a", { role: "owner" })} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Quitar a Consultora Norte" }));
-  expect(await screen.findByText("Nadie: los documentos salen solo con el nombre de Atesta.")).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Remove Consultora Norte" }));
+  expect(await screen.findByText("Nobody: the documents carry only the Atesta name.")).toBeTruthy();
   expect(requests.map((r) => r.method)).toEqual(["GET", "DELETE"]);
 });
 

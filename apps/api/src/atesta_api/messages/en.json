@@ -53,8 +53,8 @@
     "policy_approved": "Policy “{title}”, version {version}, approved by {approver} on {date}. Recorded by {email}.",
     "policy_text": " Text kept in Atesta, number {number}.",
     "policy_hash": " Document SHA-256: {sha256}.",
-    "training_title": "Training: {title}",
-    "training_closed": "Training “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
+    "training_title": "Training course: {title}",
+    "training_closed": "Training course “{title}”. Read confirmations: {count}. Closed on {date} by {email}.",
     "incident_title": "Incident: {title}",
     "incident_closed": "Incident “{title}”. Became aware: {aware}. Closed on {date} by {email}.",
     "incident_clock_met": "{clock} ({framework}): recorded on {at}, {timing}.",
@@ -94,10 +94,10 @@
   "notifications": {
     "footer": {
       "prepared_with": "Your organization prepares its compliance with {who}.",
-      "why": "Atesta sends you this notice because of your role in the organization. It holds only titles, dates and links; the details are in the app.",
-      "optional": "To stop this type of notice: {url}",
-      "critical": "This is a security notice for owners and admins; it cannot be turned off.",
-      "service": "This notice is about your Atesta service; it cannot be turned off."
+      "why": "Atesta sends you this notification because of your role in the organization. It holds only titles, dates and links; the details are in the app.",
+      "optional": "To stop this type of notification: {url}",
+      "critical": "This is a security notification for owners and admins; it cannot be turned off.",
+      "service": "This notification is about your Atesta service; it cannot be turned off."
     },
     "open": "Open it in Atesta: {url}",
     "connection_alert": {
@@ -110,12 +110,12 @@
         "body": "{org}: a {provider} connection holds more permissions than the read-only ones Atesta needs. Atesta does not scan it until they are removed."
       },
       "webhook": {
-        "subject": "Atesta: notices to another system are paused",
-        "body": "{org}: Atesta has stopped sending notices (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
+        "subject": "Atesta: notifications to another system are paused",
+        "body": "{org}: Atesta has stopped sending notifications (webhooks) to {host} because that address does not accept them. Changes made in the meantime will not be sent. Check the address and turn it back on in Integrations."
       },
       "chat": {
-        "subject": "Atesta: notices in {platform} paused",
-        "body": "{org}: Atesta stopped posting in a {platform} channel because it no longer exists or Atesta lost permission. Email notices still arrive. Connect the channel again in Integrations."
+        "subject": "Atesta: notifications in {platform} are paused",
+        "body": "{org}: Atesta stopped posting in a {platform} channel because it no longer exists or Atesta lost permission. Email notifications still arrive. Connect the channel again in Integrations."
       }
     },
     "evidence_malware": {
@@ -127,12 +127,12 @@
       "body": "{org}: a {provider} scan did not finish after its retries. That connection's automated evidence is not refreshed until it is fixed."
     },
     "work_assigned": {
-      "subject": "Atesta: you have been given work",
-      "body": "{org}: you have been given work. “Plan” shows what it is and when it is due."
+      "subject": "Atesta: you have new work",
+      "body": "{org}: you have been assigned new work. “Plan” shows what it is and when it is due."
     },
     "auditor_question": {
       "subject": "Atesta: the auditor has a question",
-      "body": "{org}: the auditor has asked about a measure and is waiting for an answer. The list of questions shows all those that wait for your organization."
+      "body": "{org}: the auditor has asked about a measure and is waiting for an answer. The list of questions shows everything waiting for your organization."
     },
     "incident_clock": {
       "subject": "Atesta: an incident reporting deadline",
@@ -150,14 +150,14 @@
       "control_review": "Review of the control “{title}”: expires on {date}",
       "policy_review": "Policy “{title}”: review on {date}",
       "access_review": "Access review “{title}”: due on {date}",
-      "training_open": "Training “{title}”: ends on {date}",
-      "assignment": "Measure {title}: deadline on {date}",
-      "corrective_action": "Corrective action “{title}”: deadline on {date}",
+      "training_open": "Training course “{title}”: ends on {date}",
+      "assignment": "Measure {title}: due on {date}",
+      "corrective_action": "Corrective action “{title}”: due on {date}",
       "task": "Task “{title}”: due on {date}",
       "supplier_review": "Supplier “{title}”: review on {date}",
       "supplier_document": "Supplier document “{title}”: ends on {date}",
       "supplier_assessment": "Supplier questionnaire “{title}”: answer due by {date}",
-      "supplier_followup": "Pending from supplier “{title}”: deadline on {date}",
+      "supplier_followup": "Follow-up with supplier “{title}”: due on {date}",
       "risk_review": "Risk analysis “{title}”: review on {date}",
       "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
@@ -166,9 +166,9 @@
       "privacy_request": "Rights request “{title}”: time limit {date}",
       "privacy_register_review": "Record of processing activities: confirm it by {date}",
       "impact_review": "Impact assessment of “{title}”: review on {date}",
-      "objective": "Objective \"{title}\": due on {date}",
-      "objective_check": "Objective \"{title}\": a new value is due on {date}",
-      "meeting": "Meeting \"{title}\": planned for {date}",
+      "objective": "Objective “{title}”: due on {date}",
+      "objective_check": "Objective “{title}”: a new value is due on {date}",
+      "meeting": "Meeting “{title}”: planned for {date}",
       "client_questionnaire": "Questionnaire from “{title}”: answer by {date}"
     },
     "weekly": {
@@ -193,7 +193,7 @@
       },
       "export_requested": {
         "subject": "Atesta asks you to export {org}'s data",
-        "body": "Atesta asks you to export {org}'s data. You can do it in Settings, Export the data. The Atesta team receives no copy. If you have questions, write to {email}."
+        "body": "Atesta asks you to export {org}'s data. You can do it in Settings, under “Export the data”. The Atesta team receives no copy. If you have questions, write to {email}."
       },
       "closure_started_by_operator": {
         "subject": "Atesta: the closure of {org} has started",
@@ -201,7 +201,7 @@
       },
       "support_answered": {
         "subject": "Atesta: we have answered you",
-        "body": "{org}: the Atesta team has answered your message. The answer is under \"Help\"."
+        "body": "{org}: the Atesta team has answered your message. The answer is under “Help”."
       },
       "closure_cancelled_by_operator": {
         "subject": "Atesta: the closure of {org} is cancelled",
@@ -209,7 +209,7 @@
       }
     },
     "control_worsened": {
-      "subject": "Atesta: some controls got worse",
+      "subject": "Atesta: some controls have got worse",
       "body": {
         "one": "{org}: in the latest scan of {provider}, 1 control that passed its check no longer does. “Now” shows which one and the measure that depends on it.",
         "many": "{org}: in the latest scan of {provider}, {count} controls that passed their checks no longer do. “Now” shows which ones and the measures that depend on them."
@@ -219,7 +219,7 @@
       "subject": "Atesta: a law behind your frameworks has changed",
       "body": "{org}: a law behind one of your frameworks has been amended: {act}.",
       "amended_by": "Amended by: {title}. Published on {date}.",
-      "limits": "Atesta shows which provisions change and which measures may be affected. This notice reports the change: it does not interpret it and changes no assessment."
+      "limits": "Atesta shows which provisions change and which measures may be affected. This notification reports the change: it does not interpret it and changes no assessment."
     },
     "chat": {
       "due": "{org}: due soon ({count})",
@@ -231,12 +231,12 @@
       "ack": "Got it",
       "acknowledged": "Seen by: {names}",
       "test": "{org}: test message",
-      "test_body": "If you can read this, Atesta notices arrive here.",
+      "test_body": "If you can read this, Atesta notifications arrive here.",
       "connect": "Connect to Atesta",
       "link_first": "To record that you have seen this, link your account to Atesta first. The link is only for you and lasts one hour.",
       "link_button": "Link my account",
       "connect_here": "Open Atesta to finish connecting. The link is only for you and lasts one hour.",
-      "unavailable": "Atesta cannot record this: the notice is no longer active. Open Atesta to see where things stand.",
+      "unavailable": "Atesta cannot record this: the notification is no longer active. Open Atesta to see where things stand.",
       "recorded": "Atesta recorded that you have seen this. The task stays open until you close it in Atesta.",
       "welcome": {
         "title": "Atesta",
@@ -253,7 +253,7 @@
       "paused": "Your organization is paused and read-only. Nothing was saved. An owner can resume it.",
       "managers_only": "Only an owner or admin of the organization in Atesta can assign measures and change dates.",
       "no_access": "This account no longer has access to that organization in Atesta. Nothing was saved.",
-      "no_measures": "There are no measures left to assign. If you have not set a framework's scope yet, do it in Atesta.",
+      "no_measures": "There are no measures left to assign. If you have not set the scope of a framework yet, do it in Atesta.",
       "write_me": "Write to me in private and I will show you what is due. Here the whole channel would see it.",
       "due_all": "Due in the next 30 days",
       "due_mine": "Due for you in the next 30 days",
@@ -267,7 +267,7 @@
       "other_org": "Switch organization",
       "assign_title": "Assign a measure",
       "assign_intro": "{org}: what you leave empty does not change.",
-      "shortened": "Not every option fits here. Assign the missing ones in Atesta.",
+      "shortened": "Not every option fits here. Assign the others in Atesta.",
       "save": "Save",
       "report": "Report",
       "cancel": "Cancel",
@@ -276,7 +276,7 @@
       "required": "This is required.",
       "field": {
         "measure": "Measure",
-        "owner": "Responsible person",
+        "owner": "Owner",
         "due_on": "Due date",
         "title": "What happened",
         "aware_at": "When you became aware",
@@ -285,14 +285,14 @@
         "personal_data": "It affects personal data"
       },
       "wrong": {
-        "nothing": "Choose a responsible person or a date.",
+        "nothing": "Choose an owner or a date.",
         "unknown": "No longer available. Choose another option.",
         "date": "The date is not valid.",
         "title": "Write between 1 and 200 characters.",
         "future": "It has to be a moment in the past.",
         "nobody": "Nobody owns this measure yet. Choose a person along with the date."
       },
-      "assigned": "Saved. The responsible person will see it in My work.",
+      "assigned": "Saved. The owner will see it in My work.",
       "incident_title": "Report an incident",
       "incident_intro": "{org}: when you report it, Atesta works out the legal reporting deadlines. Do not write personal data in the title.",
       "reported": "Incident reported. No active framework sets a reporting deadline for what you entered.",
@@ -310,28 +310,28 @@
       "register": "Risks: {open} open and {above} above the acceptable limit.",
       "risks": "Risk analyses: {current} in force and {overdue} with an overdue review.",
       "objectives": "Objectives: {on} of {total} meet their target with the last value recorded.",
-      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}. Pending with no date: {undated}.",
-      "not_an_assessment": "These are counts of what is recorded in Atesta, not a conformity assessment.",
+      "due": "Due in the next 30 days: {soon}. Overdue: {overdue}. Open with no date: {undated}.",
+      "not_an_assessment": "These figures count what is recorded in Atesta, not a conformity assessment.",
       "open": "Open the full report: {url}"
     },
     "invitation": {
       "subject": "You are invited to {org} on Atesta",
-      "body": "{who} invites you to work in {org} with Atesta, the tool they prepare their security audits with.",
+      "body": "{who} invites you to work in {org} with Atesta, the tool they use to prepare for security audits.",
       "role": {
         "owner": "Your role will be owner: you can do everything.",
         "admin": "Your role will be administrator: you can do everything except change roles.",
-        "member": "Your role will be contributor: you will see the organization's work and do what you are given.",
+        "member": "Your role will be contributor: you will see the organization's work and do the tasks assigned to you.",
         "auditor": "Your role will be external auditor: you can read their work and ask questions, without changing anything."
       },
-      "how": "Go to {url} and sign in with this email, {email}. You will find the invitation there and can accept it.",
+      "how": "Go to {url} and sign in with {email}. You will find the invitation there and can accept it.",
       "until": "The invitation expires on {date}.",
-      "why": "You get this email because somebody typed your address when inviting you. If you did not expect it, do nothing: it expires on its own.",
+      "why": "You get this email because someone invited this address. If you did not expect it, do nothing: it expires on its own.",
       "some_organization": "an organization"
     },
     "support_team": {
-      "subject": "A customer waits for an answer by the end of {date}",
-      "body": "A customer wrote from the app and waits for an answer by the end of {date}. The message is in the operations portal, under \"Messages\".",
-      "why": "This notice holds neither the text nor the customer's name."
+      "subject": "A customer is waiting for an answer by the end of {date}",
+      "body": "A customer wrote from the app and is waiting for an answer by the end of {date}. The message is in the operations portal, under “Messages”.",
+      "why": "This notification leaves out both the message and the customer's name."
     },
     "closure": {
       "started": {
@@ -359,7 +359,7 @@
       "org": "Organization: {org}",
       "requested": "Closure requested: {requested}",
       "erased": "Deleted: {erased}",
-      "confirmed": "Checked that nothing is left: {confirmed}",
+      "confirmed": "Confirmed that nothing is left: {confirmed}",
       "rows": "Records deleted: {rows}",
       "files": "Files deleted, with every version: {files}",
       "receipt": "Receipt number: {receipt}",
@@ -374,9 +374,9 @@
       },
       "ended": {
         "subject": "Atesta: {org}'s trial has ended",
-        "body": "{org}'s trial ended on {date}. The organization is read-only."
+        "body": "{org}'s trial ended on {date}. The organization is now read-only."
       },
-      "go_on": "To go on, write to us from “Help” or at {email} and we set up your plan.",
+      "go_on": "To go on, write to us from “Help” or at {email} and we will set up your plan.",
       "more_time": "If you need more time, an owner can add 7 days from the home page, once.",
       "nothing": "If you do nothing, nothing is deleted: you can read and download everything."
     }
@@ -388,7 +388,7 @@
   },
   "internal_audits": {
     "title": "Internal audit: {title}",
-    "concluded": "Internal audit “{title}”, finished on {date}; recorded by {email}.",
+    "concluded": "Internal audit “{title}”, completed on {date}; recorded by {email}.",
     "scope": "Scope: {text}",
     "criteria": "Criteria: {text}",
     "auditor": "Audited by {name}. Independence: {independence}",
@@ -399,16 +399,16 @@
     "approval_title": "Continuity: analysis and plan of {name}",
     "test_title": "Continuity: test of {name}",
     "approved": "Impact analysis and continuity plan of “{name}”, approved by {approver} on {date}; recorded by {email}.",
-    "objectives": "Longest interruption tolerated: {tolerated}. Recovery time objective: {rto}. Longest data loss: {rpo}.",
-    "leader": "Leads the plan: {text}",
+    "objectives": "Longest tolerable interruption: {tolerated}. Recovery time objective: {rto}. Maximum data loss: {rpo}.",
+    "leader": "Plan led by: {text}",
     "tested": "Test of the continuity plan of “{name}” on {date}; recorded by {email}. Kind: {kind}. Outcome: {outcome}.",
     "scenario": "What was tested: {text}",
     "recovery": "Recovery time measured: {real} (objective: {goal}).",
     "data_loss": "Data loss measured: {real} (objective: {goal}).",
-    "improvements": "What has to improve: {text}",
+    "improvements": "What needs to improve: {text}",
     "restore": "restore of a backup",
-    "switch": "switch to alternate means",
-    "desk": "desk exercise",
+    "switch": "switch to alternative means",
+    "desk": "tabletop exercise",
     "worked": "worked",
     "with_problems": "worked with problems",
     "failed": "did not work"
@@ -429,7 +429,7 @@
       "owner": "Owner",
       "value": "Accumulated value",
       "threat": "Threat",
-      "threat_title": "Threat title (official, Spanish)",
+      "threat_title": "Threat title (official, in Spanish)",
       "likelihood": "Likelihood",
       "degradation": "Degradation",
       "risk": "Potential risk",
@@ -495,7 +495,7 @@
       "not_applicable_names": "Not applicable|N/A|NA|Out of scope|Excluded|No",
       "implemented": "Implemented",
       "implemented_names": "Complete|Completed|Compliant|Done|Yes|Y|Full|Fully implemented|In place",
-      "partially_implemented": "Partly implemented",
+      "partially_implemented": "Partially implemented",
       "partially_implemented_names": "Partially implemented|Partial|Partially|Partially compliant|In progress|Ongoing",
       "not_implemented": "Not implemented",
       "not_implemented_names": "Non-compliant|Not compliant|Noncompliant|Missing|Not started|No|N",
@@ -562,9 +562,9 @@
     },
     "problems": {
       "missing": "“{field}” is missing.",
-      "unknown_value": "In “{field}”, we do not know what “{value}” means.",
+      "unknown_value": "In “{field}”, Atesta does not recognise “{value}”.",
       "number": "“{field}” must be a whole number from {low} to {high}.",
-      "date": "“{field}” is not a date we recognise. Write it as 31/12/2026, day first.",
+      "date": "“{field}” is not a date we recognise. Write it as 31/12/2026, with the day first.",
       "future": "“{field}” cannot be a future date.",
       "too_long": "“{field}” has more than {max} characters.",
       "formula": "“{field}” is a formula with no saved result. Open the file in Excel, save it and upload it again.",
@@ -716,8 +716,8 @@
   "objectives": {
     "title": "Objective: {title}",
     "closed": {
-      "achieved": "Objective \"{title}\" closed as achieved on {date}; recorded by {email}.",
-      "not_achieved": "Objective \"{title}\" closed as not achieved on {date}; recorded by {email}."
+      "achieved": "Objective “{title}” closed as achieved on {date}; recorded by {email}.",
+      "not_achieved": "Objective “{title}” closed as not achieved on {date}; recorded by {email}."
     },
     "target": {
       "at_least": "Indicator: {indicator}. Target: at least {target} {unit} by {date}.",
@@ -732,8 +732,8 @@
       "management_review": "Management review: {title}"
     },
     "approved": {
-      "meeting": "Meeting \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}.",
-      "management_review": "Management review \"{title}\", held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}."
+      "meeting": "Meeting “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}.",
+      "management_review": "Management review “{title}”, held on {held}. Minutes approved by {approver} on {approved}; recorded by {email}."
     },
     "committee": "Committee: {name}.",
     "attendees": "Attendees: {text}.",

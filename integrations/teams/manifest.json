@@ -6,16 +6,16 @@
   "developer": {
     "name": "Atesta",
     "websiteUrl": "{base_url}/",
-    "privacyUrl": "{base_url}/privacidad",
-    "termsOfUseUrl": "{base_url}/aviso-legal"
+    "privacyUrl": "{base_url}/privacy",
+    "termsOfUseUrl": "{base_url}/legal-notice"
   },
   "name": {
     "short": "Atesta",
-    "full": "Atesta: vencimientos, medidas e incidentes de cumplimiento"
+    "full": "Atesta: compliance dates, measures and incidents"
   },
   "description": {
-    "short": "Vencimientos, medidas asignadas e incidentes, en tu canal y en privado.",
-    "full": "Atesta escribe en el canal que elijas lo que vence (revisiones, políticas, proveedores y medidas asignadas), los plazos legales para notificar un incidente y un resumen semanal.\n\nCada persona vincula su cuenta para ver sus pendientes al escribir a Atesta en privado, marcar «Enterado» y registrar un incidente, también desde un mensaje. Quien administra la organización puede asignar medidas y cambiar fechas.\n\nAtesta no lee conversaciones ni archivos y no consulta la lista de personas: solo recibe lo que alguien le envía a propósito. Evaluar una medida, aprobar o firmar se hace siempre en Atesta.\n\nNecesitas una cuenta de Atesta. Para empezar, añade la aplicación a un canal y pulsa «Conectar con Atesta» en el mensaje que deja. Lo confirma una persona propietaria o administradora de tu organización en Atesta."
+    "short": "Due dates, assigned measures and incidents, in your channel and in private.",
+    "full": "Atesta posts in the channel you choose what is coming due (reviews, policies, suppliers and assigned measures), the legal deadlines for reporting an incident and a weekly summary.\n\nEach person links their account to see what is due by writing to Atesta in private, press “Got it” and report an incident, also from a message. Owners and administrators can assign measures and change dates.\n\nAtesta does not read conversations or files and does not look up the list of people: it only receives what someone sends to it on purpose. Assessing a measure, approving and signing always happen in Atesta.\n\nYou need an Atesta account. To start, add the app to a channel and press “Connect to Atesta” in the message it leaves there. An owner or administrator of your organization in Atesta confirms it."
   },
   "icons": {
     "color": "color.png",
@@ -23,13 +23,7 @@
   },
   "accentColor": "#141414",
   "localizationInfo": {
-    "defaultLanguageTag": "es",
-    "additionalLanguages": [
-      {
-        "languageTag": "en",
-        "file": "en.json"
-      }
-    ]
+    "defaultLanguageTag": "en"
   },
   "defaultInstallScope": "team",
   "defaultGroupCapability": {
@@ -53,12 +47,12 @@
           ],
           "commands": [
             {
-              "title": "Mis pendientes",
-              "description": "Lo que vence y el estado de cada marco"
+              "title": "What is due",
+              "description": "What is coming due and where each framework stands"
             },
             {
-              "title": "Registrar incidente",
-              "description": "Registra un incidente y calcula sus plazos"
+              "title": "Report incident",
+              "description": "Report an incident and work out its deadlines"
             }
           ]
         }
@@ -72,8 +66,8 @@
         {
           "id": "incident",
           "type": "action",
-          "title": "Registrar un incidente",
-          "description": "Registra en Atesta un incidente a partir de este mensaje",
+          "title": "Report an incident",
+          "description": "Report an incident in Atesta from this message",
           "context": [
             "message"
           ],

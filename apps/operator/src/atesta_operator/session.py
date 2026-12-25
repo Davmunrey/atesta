@@ -145,15 +145,13 @@ def _error(status: int, code: str) -> HTTPException:
 
 
 @router.get("/login")
-def login(request: Request, lang: str = "es", return_to: str | None = None) -> RedirectResponse:
+def login(request: Request, return_to: str | None = None) -> RedirectResponse:
     state, nonce = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(64)
     digest = hashlib.sha256(verifier.encode()).digest()
     challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
     oauth: CognitoOAuth = request.app.state.oauth
-    url = oauth.authorize_url(
-        state=state, nonce=nonce, challenge=challenge, lang="en" if lang == "en" else "es"
-    )
+    url = oauth.authorize_url(state=state, nonce=nonce, challenge=challenge)
     pending = {"state": state, "nonce": nonce, "verifier": verifier}
     pending["return_to"] = safe_return(return_to, fallback="/")
     response = RedirectResponse(url, status_code=302)

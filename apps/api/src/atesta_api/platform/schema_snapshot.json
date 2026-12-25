@@ -2427,12 +2427,6 @@
   ],
   [
    "organizations",
-   "locale",
-   "atesta_operator",
-   "SELECT"
-  ],
-  [
-   "organizations",
    "name",
    "atesta_operator",
    "SELECT"
@@ -2487,13 +2481,7 @@
   ],
   [
    "service_incident_updates",
-   "body_en",
-   "atesta_operator",
-   "INSERT,SELECT"
-  ],
-  [
-   "service_incident_updates",
-   "body_es",
+   "body",
    "atesta_operator",
    "INSERT,SELECT"
   ],

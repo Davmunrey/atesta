@@ -80,10 +80,9 @@ export function useRecordAssessmentReview(orgId: string, frameworkKey: string) {
 }
 
 /** Same-origin download links; the session cookie authenticates them. */
-/** The CSV is written in the interface language (i18n-complete spec); JSON stays neutral. */
-export function applicabilityUrl(orgId: string, frameworkKey: string, format: "csv" | "json", locale = "es"): string {
+export function applicabilityUrl(orgId: string, frameworkKey: string, format: "csv" | "json"): string {
   const base = `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/applicability`;
-  return format === "csv" ? `${base}.csv?lang=${encodeURIComponent(locale)}` : base;
+  return format === "csv" ? `${base}.csv` : base;
 }
 
 export type MaturityReport = components["schemas"]["MaturityReport"];
@@ -97,8 +96,8 @@ export function useMaturity(orgId: string, frameworkKey: string, enabled = true)
   });
 }
 
-export function maturityCsvUrl(orgId: string, frameworkKey: string, locale: string): string {
-  return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv?lang=${encodeURIComponent(locale)}`;
+export function maturityCsvUrl(orgId: string, frameworkKey: string): string {
+  return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv`;
 }
 
 export type Progress = { /** Without the ones waiting for confirmation. */ total: number; toConfirm: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };

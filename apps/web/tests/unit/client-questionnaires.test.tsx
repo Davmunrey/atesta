@@ -7,7 +7,6 @@ import type { ClientQuestion, ClientQuestionnaire, ReadSheet } from "@/lib/api/c
 import openapi from "@/lib/api/openapi.json";
 import { answersDocument } from "@/lib/client-questionnaire-document";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
 import { renderWithProviders, stubApi } from "./render";
 
 // Clients' security questionnaires (client-questionnaires spec).
@@ -37,17 +36,17 @@ const show = (q: ClientQuestionnaire, more: Parameters<typeof stubApi>[0] = {}) 
 };
 
 it("lists the questionnaires with where each one stands", async () => {
-  stubApi({ [`GET ${base}`]: [200, [{ ...names, questions: 80, answered: 12, contradicted: 0 }, { ...names, id: "c2", title: "Enviado", status: "sent", sent_on: "2026-12-21", questions: 5, answered: 5, contradicted: 2 }]] });
+  stubApi({ [`GET ${base}`]: [200, [{ ...names, questions: 80, answered: 12, contradicted: 0 }, { ...names, id: "c2", title: "Sent", status: "sent", sent_on: "2026-12-21", questions: 5, answered: 5, contradicted: 2 }]] });
   renderWithProviders(<ClientQuestionnairesView org={org} />);
-  const table = await screen.findByRole("region", { name: "Cuestionarios de clientes" });
+  const table = await screen.findByRole("region", { name: "Client questionnaires" });
   expect(within(table).getByRole("link", { name: "Alta 2027" }).getAttribute("href")).toBe("/app/client-questionnaire?org=primary&id=c1");
-  expect(within(table).getByText("Vencido").closest(".badge")!.getAttribute("data-severity")).toBe("overdue");
-  expect(within(table).getByText("12 de 80")).toBeTruthy();
-  expect(within(table).getByText("Enviado el 21 dic 2026")).toBeTruthy();
+  expect(within(table).getByText("Overdue").closest(".badge")!.getAttribute("data-severity")).toBe("overdue");
+  expect(within(table).getByText("12 of 80")).toBeTruthy();
+  expect(within(table).getByText("Sent on 21 Dec 2026")).toBeTruthy();
   expect(within(table).getByText("2").closest(".badge")!.getAttribute("data-severity")).toBe("missing");
 });
 
-const sheet = (over: Partial<ReadSheet> = {}): ReadSheet => ({ name: "Preguntas", recognised: true, header_row: 1, columns: { question: 1 }, ticks: false, headings: true, sections: [], titles: [{ index: 0, label: "A · Id" }, { index: 1, label: "B · Pregunta" }, { index: 2, label: "C · Respuesta" }],
+const sheet = (over: Partial<ReadSheet> = {}): ReadSheet => ({ name: "Questions", recognised: true, header_row: 1, columns: { question: 1 }, ticks: false, headings: true, sections: [], titles: [{ index: 0, label: "A · Id" }, { index: 1, label: "B · Pregunta" }, { index: 2, label: "C · Respuesta" }],
   questions: 2, answered: 0, shown: [{ reference: "", section: "", text: "¿Hacen copias?", answer: "" }], ...over });
 
 it("brings a file only after showing what it reads, with the sheets and columns a person leaves", async () => {
@@ -55,51 +54,51 @@ it("brings a file only after showing what it reads, with the sheets and columns 
     [200, { sheets: [sheet({ columns: { question: 1, answer: 2 } }), sheet({ name: "Otra", questions: 5 })] }]], [`POST ${base}`]: [422, { detail: { code: "compliance.client_questionnaire_too_many" } }] });
   const form = vi.spyOn(FormData.prototype, "set");
   renderWithProviders(<ClientQuestionnairesView org={org} />);
-  fireEvent.click(screen.getByRole("button", { name: "Traer un cuestionario" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add a questionnaire" }));
   const panel = within(screen.getByRole("dialog"));
-  const pick = (file: File) => fireEvent.change(panel.getByLabelText("Archivo del cliente"), { target: { files: [file] } });
+  const pick = (file: File) => fireEvent.change(panel.getByLabelText("Client's file"), { target: { files: [file] } });
   pick(new File(["x"], "preguntas.pdf"));
-  expect(await panel.findByText(/Solo se pueden importar ficheros .xlsx o .csv/)).toBeTruthy();
+  expect(await panel.findByText(/Only \.xlsx and \.csv files can be imported/)).toBeTruthy();
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(0);
   pick(new File(["x"], "preguntas.xlsx"));
-  expect(await panel.findByRole("button", { name: "Traer 7 preguntas" })).toBeTruthy();
-  expect(panel.getByText("No reconocemos preguntas en esta hoja.")).toBeTruthy();
-  fireEvent.click(panel.getByLabelText("Traer la hoja «Otra»"));
-  expect(panel.getByRole("button", { name: "Traer 2 preguntas" })).toBeTruthy();
-  const first = within(panel.getByRole("region", { name: "Preguntas" }));
-  fireEvent.change(first.getByLabelText("Respuesta"), { target: { value: "2" } });
-  expect(panel.getByRole<HTMLButtonElement>("button", { name: "Traer 2 preguntas" }).disabled).toBe(true); // not read with those columns yet
-  fireEvent.click(first.getByRole("button", { name: "Volver a leer la hoja" }));
-  await waitFor(() => expect(panel.getByRole<HTMLButtonElement>("button", { name: "Traer 2 preguntas" }).disabled).toBe(false));
-  fireEvent.change(panel.getByLabelText("Cliente"), { target: { value: "Cliente SA" } });
-  fireEvent.change(panel.getByLabelText("Nombre del cuestionario"), { target: { value: "Alta" } });
-  fireEvent.click(panel.getByRole("button", { name: "Traer 2 preguntas" }));
-  expect(await panel.findByText(/Hay más de 1.000 preguntas/)).toBeTruthy();
+  expect(await panel.findByRole("button", { name: "Add 7 questions" })).toBeTruthy();
+  expect(panel.getByText("We found no questions in this sheet.")).toBeTruthy();
+  fireEvent.click(panel.getByLabelText("Include the sheet “Otra”"));
+  expect(panel.getByRole("button", { name: "Add 2 questions" })).toBeTruthy();
+  const first = within(panel.getByRole("region", { name: "Questions" }));
+  fireEvent.change(first.getByLabelText("Answer"), { target: { value: "2" } });
+  expect(panel.getByRole<HTMLButtonElement>("button", { name: "Add 2 questions" }).disabled).toBe(true); // not read with those columns yet
+  fireEvent.click(first.getByRole("button", { name: "Read the sheet again" }));
+  await waitFor(() => expect(panel.getByRole<HTMLButtonElement>("button", { name: "Add 2 questions" }).disabled).toBe(false));
+  fireEvent.change(panel.getByLabelText("Client"), { target: { value: "Cliente SA" } });
+  fireEvent.change(panel.getByLabelText("Questionnaire name"), { target: { value: "Created" } });
+  fireEvent.click(panel.getByRole("button", { name: "Add 2 questions" }));
+  expect(await panel.findByText(/There are more than 1,000 questions/)).toBeTruthy();
   const options = JSON.parse(form.mock.calls.filter(([key]) => key === "options").at(-1)![1] as unknown as string);
-  expect(options).toEqual({ client: "Cliente SA", title: "Alta", due_on: null, lang: "es", sheets: [{ name: "Preguntas", header_row: 1, columns: { question: 1, answer: 2 }, headings: true }] });
+  expect(options).toEqual({ client: "Cliente SA", title: "Created", due_on: null, lang: "en", sheets: [{ name: "Questions", header_row: 1, columns: { question: 1, answer: 2 }, headings: true }] });
 });
 
 it("keeps the preview when a reading fails, and says what may not be a question", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, []], [`POST ${base}/read`]: [[200, { sheets: [sheet({ sections: ["Hay doble factor"], ticks: true })] }], [422, { detail: { code: "import.options_invalid" } }], [200, { sheets: [sheet({ headings: false, questions: 3 })] }]] });
   renderWithProviders(<ClientQuestionnairesView org={org} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Traer un cuestionario" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Add a questionnaire" }));
   const panel = within(screen.getByRole("dialog"));
-  fireEvent.change(panel.getByLabelText("Archivo del cliente"), { target: { files: [new File(["x"], "a.xlsx")] } });
-  expect(await panel.findByText("1 línea puede ser un título de sección")).toBeTruthy();
+  fireEvent.change(panel.getByLabelText("Client's file"), { target: { files: [new File(["x"], "a.xlsx")] } });
+  expect(await panel.findByText("1 line may be a section heading")).toBeTruthy();
   expect(panel.getByText("Hay doble factor")).toBeTruthy();
-  expect(panel.getByText(/Atesta no las marca: llévate la tabla/)).toBeTruthy();
-  expect(within(panel.getByLabelText("Respuesta")).getByRole<HTMLOptionElement>("option", { name: "B · Pregunta", hidden: true }).disabled).toBe(true);
-  fireEvent.click(panel.getByLabelText("Son preguntas"));
+  expect(panel.getByText(/Atesta does not tick them: use the table/)).toBeTruthy();
+  expect(within(panel.getByLabelText("Answer")).getByRole<HTMLOptionElement>("option", { name: "B · Pregunta", hidden: true }).disabled).toBe(true);
+  fireEvent.click(panel.getByLabelText("Treat them as questions"));
   expect(await panel.findByRole("alert")).toBeTruthy();
-  expect(panel.getByRole("region", { name: "Preguntas" })).toBeTruthy(); // what was read is still there
-  fireEvent.change(panel.getByLabelText("Respuesta"), { target: { value: "2" } });
-  fireEvent.click(panel.getByLabelText("Pegar las preguntas"));
-  expect(panel.getByRole<HTMLButtonElement>("button", { name: "Traer" }).disabled).toBe(false); // the file is no longer in the way
-  fireEvent.click(panel.getByLabelText("Un Excel o CSV"));
-  fireEvent.change(panel.getByLabelText("Respuesta"), { target: { value: "2" } });
+  expect(panel.getByRole("region", { name: "Questions" })).toBeTruthy(); // what was read is still there
+  fireEvent.change(panel.getByLabelText("Answer"), { target: { value: "2" } });
+  fireEvent.click(panel.getByLabelText("Paste the questions"));
+  expect(panel.getByRole<HTMLButtonElement>("button", { name: "Add" }).disabled).toBe(false); // the file is no longer in the way
+  fireEvent.click(panel.getByLabelText("An Excel or CSV file"));
+  fireEvent.change(panel.getByLabelText("Answer"), { target: { value: "2" } });
   const form = vi.spyOn(FormData.prototype, "set");
-  fireEvent.click(panel.getByLabelText("Son preguntas"));
-  expect(await panel.findByRole("button", { name: "Traer 3 preguntas" })).toBeTruthy();
+  fireEvent.click(panel.getByLabelText("Treat them as questions"));
+  expect(await panel.findByRole("button", { name: "Add 3 questions" })).toBeTruthy();
   expect(JSON.stringify(form.mock.calls)).toContain(String.raw`\"columns\":{\"question\":1,\"answer\":2},\"headings\":false`);
   expect(requests.filter((r) => r.url.endsWith("/read"))).toHaveLength(3);
 });
@@ -107,47 +106,47 @@ it("keeps the preview when a reading fails, and says what may not be a question"
 it("takes pasted questions", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, []], [`POST ${base}/pasted`]: [422, { detail: { code: "compliance.client_questionnaire_no_questions" } }] });
   renderWithProviders(<ClientQuestionnairesView org={org} />);
-  fireEvent.click(screen.getByRole("button", { name: "Traer un cuestionario" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add a questionnaire" }));
   const panel = within(screen.getByRole("dialog"));
-  fireEvent.click(panel.getByLabelText("Pegar las preguntas"));
-  fireEvent.change(panel.getByLabelText("Cliente"), { target: { value: "C" } });
-  fireEvent.change(panel.getByLabelText("Nombre del cuestionario"), { target: { value: "N" } });
-  fireEvent.change(panel.getByLabelText("Preguntas"), { target: { value: "¿A?\n¿B?" } });
-  fireEvent.click(panel.getByRole("button", { name: "Traer" }));
-  expect(await panel.findByText(/No hay ninguna pregunta que leer/)).toBeTruthy();
+  fireEvent.click(panel.getByLabelText("Paste the questions"));
+  fireEvent.change(panel.getByLabelText("Client"), { target: { value: "C" } });
+  fireEvent.change(panel.getByLabelText("Questionnaire name"), { target: { value: "N" } });
+  fireEvent.change(panel.getByLabelText("Questions"), { target: { value: "¿A?\n¿B?" } });
+  fireEvent.click(panel.getByRole("button", { name: "Add" }));
+  expect(await panel.findByText(/There are no questions to read/)).toBeTruthy();
   expect(await sent(requests)).toMatchObject({ client: "C", questions: "¿A?\n¿B?" });
 });
 
 it("saves the proposal a person accepts and goes on to the next question without an answer", async () => {
   const proposal = { source: "records" as const, value: "yes" as const, text: "Según nuestra autoevaluación.", before: null, contradicted: false, cut: false };
   const q1 = question({ topics: ["backups"], proposal, reasons: [] });
-  const q2 = question({ id: "q2", text: "Explique su organización", reasons: ["no_topic", "open_question"] });
+  const q2 = question({ id: "q2", text: "Describe your organization", reasons: ["no_topic", "open_question"] });
   const { requests } = show(one([q1, q2], { records }), { [`POST ${base}/c1/questions/q1/answer`]: [201, one([{ ...q1, proposal: null, answer: answered() }, q2], { records })] });
-  expect(await screen.findByText("Propuesta: Sí")).toBeTruthy();
+  expect(await screen.findByText("Proposal: Yes")).toBeTruthy();
   await open(/¿Hacen copias/);
-  expect(screen.getByLabelText<HTMLInputElement>("Sí").checked).toBe(true);
-  expect(screen.getByText("Sale de tus registros en Atesta.")).toBeTruthy();
-  expect(screen.getByText(/1 medida implantada de este tema no la tiene al día/)).toBeTruthy();
-  expect(screen.getByText(/Marco Alfa · Implantada · una comprobación automática no se supera · no tiene evidencia/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Guardar y seguir" }));
-  await waitFor(() => expect(document.activeElement?.textContent).toContain("Explique su organización"));
+  expect(screen.getByLabelText<HTMLInputElement>("Yes").checked).toBe(true);
+  expect(screen.getByText("It comes from your records in Atesta.")).toBeTruthy();
+  expect(screen.getByText(/1 implemented measure of this topic does not have it up to date/)).toBeTruthy();
+  expect(screen.getByText(/Marco Alfa · Implemented · an automated check fails · it has no evidence/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+  await waitFor(() => expect(document.activeElement?.textContent).toContain("Describe your organization"));
   expect(await sent(requests)).toEqual({ value: "yes", text: "Según nuestra autoevaluación." });
-  expect(screen.getByLabelText<HTMLInputElement>("Solo texto").checked).toBe(true); // an explanation needs no yes or no
-  expect(screen.getByText("no reconoce de qué trata la pregunta")).toBeTruthy();
+  expect(screen.getByLabelText<HTMLInputElement>("Text only").checked).toBe(true); // an explanation needs no yes or no
+  expect(screen.getByText("it does not recognise what the question is about")).toBeTruthy();
 });
 
 it("keeps what is typed while the answer is being saved, and stays on that question", async () => {
   const q = question();
-  const { requests } = show(one([q, question({ id: "q2", text: "Otra pregunta" })]), { [`POST ${base}/c1/questions/q1/answer`]: [201, one([{ ...q, answer: answered({ value: null, text: "Uno" }) }, question({ id: "q2", text: "Otra pregunta" })])] });
-  await screen.findByText("Otra pregunta");
+  const { requests } = show(one([q, question({ id: "q2", text: "Another question" })]), { [`POST ${base}/c1/questions/q1/answer`]: [201, one([{ ...q, answer: answered({ value: null, text: "Uno" }) }, question({ id: "q2", text: "Another question" })])] });
+  await screen.findByText("Another question");
   await open(/¿Hacen copias/);
-  fireEvent.click(screen.getByLabelText("Solo texto"));
-  fireEvent.change(screen.getByLabelText("Texto para el cliente"), { target: { value: "Uno" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar y seguir" }));
-  fireEvent.change(screen.getByLabelText("Texto para el cliente"), { target: { value: "Uno y dos" } });
-  expect(await screen.findByRole("button", { name: "Guardar respuesta" })).toBeTruthy();
+  fireEvent.click(screen.getByLabelText("Text only"));
+  fireEvent.change(screen.getByLabelText("Text for the client"), { target: { value: "Uno" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+  fireEvent.change(screen.getByLabelText("Text for the client"), { target: { value: "Uno y dos" } });
+  expect(await screen.findByRole("button", { name: "Save the answer" })).toBeTruthy();
   expect(await sent(requests)).toEqual({ value: null, text: "Uno" });
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Texto para el cliente").value).toBe("Uno y dos");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Text for the client").value).toBe("Uno y dos");
 });
 
 it("follows a proposal that changes while the question is open", async () => {
@@ -155,48 +154,48 @@ it("follows a proposal that changes while the question is open", async () => {
   show(says("Uno"), { [`GET ${base}/c1`]: [[200, says("Uno")], [200, says("Dos")]] });
   await screen.findByText("¿Hacen copias?");
   await open(/¿Hacen copias/);
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Texto para el cliente").value).toBe("Uno");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Text for the client").value).toBe("Uno");
   window.dispatchEvent(new Event("visibilitychange")); // back to this tab: it is asked again
-  await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>("Texto para el cliente").value).toBe("Dos"));
+  await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>("Text for the client").value).toBe("Dos"));
 });
 
 it("keeps the saved answer when an older reading arrives after it, and says when the file's text is cut", async () => {
   const q1 = question({ proposal: { source: "file", value: "yes", text: "Largo", before: null, contradicted: false, cut: true } });
-  const q2 = question({ id: "q2", text: "Otra pregunta" });
+  const q2 = question({ id: "q2", text: "Another question" });
   show(one([q1, q2]), { [`POST ${base}/c1/questions/q1/answer`]: [201, one([{ ...q1, proposal: null, answer: answered() }, q2])] });
-  await screen.findByText("Otra pregunta");
+  await screen.findByText("Another question");
   await open(/¿Hacen copias/);
   expect(screen.getByText(/only its first 4,000 characters/)).toBeTruthy();
   const real = globalThis.fetch;
   let late = () => {};
   vi.stubGlobal("fetch", async (input: Request) => { const answer = await real(input); if (input.method === "GET" && input.url.endsWith("/c1")) await new Promise<void>((go) => { late = go; }); return answer; });
   window.dispatchEvent(new Event("visibilitychange")); // read again, and it takes its time
-  fireEvent.click(screen.getByRole("button", { name: "Guardar y seguir" }));
-  expect(await screen.findByText(/Respondidas: 1 de 2/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+  expect(await screen.findByText(/Answered: 1 of 2/)).toBeTruthy();
   late();
   await new Promise((go) => { setTimeout(go, 50); });
-  expect(screen.getByText(/Respondidas: 1 de 2/)).toBeTruthy();
+  expect(screen.getByText(/Answered: 1 of 2/)).toBeTruthy();
 });
 
 it("keeps what was typed when another question is opened", async () => {
-  show(one([question(), question({ id: "q2", text: "Otra pregunta" })]));
-  await screen.findByText("Otra pregunta");
+  show(one([question(), question({ id: "q2", text: "Another question" })]));
+  await screen.findByText("Another question");
   await open(/¿Hacen copias/);
-  fireEvent.change(screen.getByLabelText("Texto para el cliente"), { target: { value: "A medias" } });
-  await open(/Otra pregunta/);
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Texto para el cliente").value).toBe("");
+  fireEvent.change(screen.getByLabelText("Text for the client"), { target: { value: "A medias" } });
+  await open(/Another question/);
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Text for the client").value).toBe("");
   await open(/¿Hacen copias/);
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Texto para el cliente").value).toBe("A medias");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Text for the client").value).toBe("A medias");
 });
 
 it("marks an answer the records do not support, also once it is sent, and finds it with a filter", async () => {
   const against = question({ topics: ["backups"], answer: answered({ contradicted: true }) });
   show(one([question({ id: "q0", text: "Sin más", answer: answered({ value: null }) }), against], { records, status: "sent", sent_on: "2026-12-21" }));
-  fireEvent.click(await screen.findByRole("button", { name: "1 por revisar" }));
+  fireEvent.click(await screen.findByRole("button", { name: "1 to review" }));
   expect(screen.queryByText("Sin más")).toBeNull();
   await open(/¿Hacen copias/);
-  expect(screen.getByText("Tus registros no respaldan esta respuesta.")).toBeTruthy();
-  expect(screen.queryByLabelText("Texto para el cliente")).toBeNull(); // sent: read only
+  expect(screen.getByText("Your records do not support this answer.")).toBeTruthy();
+  expect(screen.queryByLabelText("Text for the client")).toBeNull(); // sent: read only
   expect(screen.getByText("Cada noche.")).toBeTruthy();
 });
 
@@ -205,29 +204,29 @@ it("lets a person say what the question is about", async () => {
   const { requests } = show(one([q]), { [`POST ${base}/c1/questions/q1/topic`]: [200, one([{ ...q, topics: ["mfa"], topic_chosen: true, reasons: ["no_measures"] }])] });
   await screen.findByText("¿Hacen copias?");
   await open(/¿Hacen copias/);
-  const topic = screen.getByLabelText<HTMLSelectElement>("Tema de la pregunta");
-  expect(topic.selectedOptions[0]!.textContent).toBe("El que reconoce Atesta: ninguno");
+  const topic = screen.getByLabelText<HTMLSelectElement>("Topic of the question");
+  expect(topic.selectedOptions[0]!.textContent).toBe("The one Atesta detects: none");
   fireEvent.change(topic, { target: { value: "mfa" } });
-  expect(await screen.findByText("ninguna medida de tus marcos trata este tema")).toBeTruthy();
+  expect(await screen.findByText("no measure of your frameworks is about this topic")).toBeTruthy();
   expect(await sent(requests)).toEqual({ topic: "mfa" });
 });
 
 it("accepts at once only what it counts", async () => {
   const { requests } = show(one([question()], { reusable: { previous: 1, file: 3 } }), { [`POST ${base}/c1/answers/reuse`]: [201, { answered: 3 }] });
-  fireEvent.click(await screen.findByRole("button", { name: "Aceptar las 3" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Accept all 3" }));
   await waitFor(async () => expect(await sent(requests)).toEqual({ source: "file" }));
 });
 
 it("gives it back: what is missing is said, and a person records that they sent it", async () => {
   const { requests } = show(one([question({ answer: answered({ contradicted: true }) }), question({ id: "q2" })]), { [`POST ${base}/c1/status`]: [200, one([question({ answer: answered() })], { status: "sent", sent_on: "2026-12-24" })] });
-  fireEvent.click(await screen.findByRole("button", { name: "Devolver al cliente" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Return it to the client" }));
   const panel = within(screen.getByRole("dialog"));
-  expect(panel.getByText("Queda 1 pregunta sin responder. Irá en blanco.")).toBeTruthy();
-  expect(panel.getByText("1 respuesta dice más que tus registros.")).toBeTruthy();
-  expect(panel.getByText(/no vino de un Excel/)).toBeTruthy();
-  fireEvent.change(panel.getByLabelText("Fecha de envío"), { target: { value: "2026-12-24" } });
-  fireEvent.click(panel.getByRole("button", { name: "Marcar como enviado" }));
-  expect(await screen.findByText(/Enviado el 24 dic 2026/)).toBeTruthy();
+  expect(panel.getByText("1 question has no answer. It will be left blank.")).toBeTruthy();
+  expect(panel.getByText("1 answer claims more than your records show.")).toBeTruthy();
+  expect(panel.getByText(/This questionnaire did not come from an Excel file with a column for the answers/)).toBeTruthy();
+  fireEvent.change(panel.getByLabelText("Date sent"), { target: { value: "2026-12-24" } });
+  fireEvent.click(panel.getByRole("button", { name: "Mark as sent" }));
+  expect(await screen.findByText(/Sent on 24 Dec 2026/)).toBeTruthy();
   expect(await sent(requests)).toEqual({ status: "sent", sent_on: "2026-12-24" });
 });
 
@@ -240,8 +239,8 @@ it("writes the table in the client's language with nothing internal in it", () =
 
 it("has words in both languages for everything the API can answer", () => {
   const schemas = openapi.components.schemas;
-  const g = (m: typeof es) => m.clientQuestionnaires;
-  for (const m of [es, en as unknown as typeof es]) {
+  const g = (m: typeof en) => m.clientQuestionnaires;
+  for (const m of [en, en as unknown as typeof en]) {
     expect(Object.keys(g(m).reasons).sort()).toEqual([...schemas.NoValueReason.enum].sort());
     expect(Object.keys(g(m).source).sort()).toEqual([...schemas.Source.enum].sort());
     expect(Object.keys(g(m).doc.values).sort()).toEqual([...schemas.ClientValue.enum].sort());

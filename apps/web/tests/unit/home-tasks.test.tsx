@@ -23,11 +23,11 @@ const alpha = (over: Partial<Readiness> = {}): Readiness => ({
   last_assessed_at: null, ...over,
 });
 const measure = (code: string, due: string | null) => ({
-  framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code, title_es: `Medida ${code}`, title_en: null,
+  framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code, title_es: `Measure ${code}`, title_en: null,
   due_on: due, applicability: null, implementation: null,
 });
 const clockDue = { kind: "incident_clock", id: "i1", title: "Phishing", due_on: "2026-11-25", due_at: "2026-11-25T17:00:00Z", overdue: false,
-  clock: { es: "Notificación a la autoridad de control", en: "Notification to the supervisory authority", framework: "RGPD" } };
+  clock: { es: "Notificación a la autoridad de control", en: "Notification to the supervisory authority", framework: "GDPR" } };
 
 it("counts a deadline down in hours, then days, rounding time left up and time past down", () => {
   expect(countdown("2026-11-25T17:00:00Z", NOW)).toEqual({ past: false, unit: "hours", value: 32 });
@@ -51,22 +51,22 @@ it("puts one ordered task list first: legal clocks, overdue, my week, then the r
     ]],
   });
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const now = within(await screen.findByRole("region", { name: "Ahora" }));
+  const now = within(await screen.findByRole("region", { name: "Now" }));
   await vi.waitFor(() => { if (now.getAllByRole("listitem").length < 7) throw new Error("loading"); });
   expect(now.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-    "Quedan 32 hNotificación a la autoridad de control (RGPD) del incidente «Phishing»: vence el 25 nov 2026, 17:00",
-    "VencidoTerminar la revisión de accesos «Cuentas M365» (vencía el 10 de noviembre de 2026)",
-    "Vencidoop.1 Medida op.1 · venció el 20 nov 2026",
-    "Vencido1 medida más con fecha límite vencida en Synthetic Alpha",
-    "27 nov 2026op.2 Medida op.2",
-    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
-    "PolíticasRegistrar la aprobación de la política «Uso aceptable»",
+    "32 h leftNotification to the supervisory authority (GDPR) for the incident “Phishing”: due on 25 Nov 2026, 17:00",
+    "OverdueFinish the access review “Cuentas M365” (due 10 November 2026)",
+    "Overdueop.1 Measure op.1 · was due on 20 Nov 2026",
+    "Overdue1 more measure past its due date in Synthetic Alpha",
+    "27 Nov 2026op.2 Measure op.2",
+    "Measures3 open measures without an owner in Synthetic Alpha",
+    "PoliciesRecord the approval of the policy “Uso aceptable”",
   ]);
   // My later measures live in Mi trabajo, linked from the panel.
   expect(now.queryByText(/op\.3/)).toBeNull();
-  expect(now.getByRole("link", { name: "Ver todo en Mi trabajo" }).getAttribute("href")).toBe("/app/my-work?org=primary");
-  // The running clock has its own severity, never a grey "Pendiente".
-  expect(now.getByText("Quedan 32 h").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
+  expect(now.getByRole("link", { name: "See everything in My work" }).getAttribute("href")).toBe("/app/my-work?org=primary");
+  // The running clock has its own severity, never a grey "Pending".
+  expect(now.getByText("32 h left").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
 });
 
 it("leaves the KPI strip, team, activity and scans off the home, and shows each figure once", async () => {
@@ -76,25 +76,25 @@ it("leaves the KPI strip, team, activity and scans off the home, and shows each 
     [`GET ${base}/members`]: [200, []], [`GET ${base}/my-work`]: [200, []], [`GET ${base}/routines/due`]: [200, []],
   });
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const frameworks = within(await screen.findByRole("region", { name: "Marcos" }));
+  const frameworks = within(await screen.findByRole("region", { name: "Frameworks" }));
   const regions = screen.getAllByRole("region").map((r) => r.getAttribute("aria-labelledby") && document.getElementById(r.getAttribute("aria-labelledby")!)?.textContent);
-  expect(regions[0]).toBe("Ahora");
-  for (const gone of ["Equipo", "Actividad reciente", "Últimos análisis", "Medidas evaluadas", "Marcos en curso"]) expect(screen.queryByText(gone)).toBeNull();
+  expect(regions[0]).toBe("Now");
+  for (const gone of ["Team", "Actividad reciente", "Recent scans", "Measures assessed", "Frameworks in progress"]) expect(screen.queryByText(gone)).toBeNull();
   expect(document.querySelector(".kpis")).toBeNull();
   expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
-  expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")?.querySelector(".lead-figure")?.textContent).toBe("6 de 10 medidas evaluadas");
+  expect(frameworks.getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")?.querySelector(".lead-figure")?.textContent).toBe("6 of 10 measures assessed");
   // The bar is decorative: every segment is written in the legend, and the next step is a button.
   expect([...document.querySelectorAll(".readiness-legend > div")].map((d) => d.textContent)).toEqual([
-    "Implantadas4", "En parte1", "Sin implantar1", "No aplican0", "Sin evaluar4"]);
-  expect(frameworks.getByRole("link", { name: "Evaluar las 4 medidas pendientes" }).className).toBe("button-primary");
-  expect(frameworks.getByText("Último análisis: 0 %")).toBeTruthy();
+    "Implemented4", "Partially implemented1", "Not implemented1", "Not applicable0", "Not assessed4"]);
+  expect(frameworks.getByRole("link", { name: "Assess the 4 pending measures" }).className).toBe("button-primary");
+  expect(frameworks.getByText("Latest scan: 0%")).toBeTruthy();
   // The lead framework's measures assessed is the one key figure; templates stay on the Marcos page.
   const key = document.querySelectorAll(".key-figure");
   expect(key).toHaveLength(1);
   expect(key[0]!.textContent).toBe("6");
   expect(frameworks.queryByText("Synthetic Delta")).toBeNull();
   // One column repeats it above the tasks and hides it here (console.css), so it is seen once at any width.
-  expect(screen.getByRole("link", { name: "Synthetic Alpha: 6 de 10 medidas evaluadas" }).closest(".home-figure")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Synthetic Alpha: 6 of 10 measures assessed" }).closest(".home-figure")).toBeTruthy();
 });
 
 const tokens = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${i}` }));
@@ -111,8 +111,8 @@ it("folds getting started to one line from five steps, and hides it once all the
   steps([policy], 1, 1, 1);
   renderWithProviders(<GettingStarted org={owner} readiness={[ens]} />);
   await vi.waitFor(() => { if (!document.querySelector(".getting-started-line")) throw new Error("loading"); });
-  const next = screen.getByRole("link", { name: "Invita a tu equipo" });
-  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 5 de 6 pasos. Siguiente: Invita a tu equipo\u00a0→");
+  const next = screen.getByRole("link", { name: "Invite your team" });
+  expect(next.closest("p")?.textContent).toBe("Getting started: 5 of 6 steps. Next: Invite your team\u00a0→");
   expect(next.getAttribute("href")).toBe("/app/invitations?org=primary");
   expect(screen.queryByRole("list")).toBeNull();
   cleanup();
@@ -130,35 +130,35 @@ it("never calls incidents up to date while a notification clock runs", async () 
       personal_data: true, created_at: "2026-11-23T17:00:00Z", closed_at: null, next_due_at: "2026-11-25T17:00:00Z", overdue: 0 }]],
   });
   renderWithProviders(<RecordsGlance org={owner} />);
-  const row = (await screen.findByRole("link", { name: "Incidentes" })).closest("tr")!;
-  await vi.waitFor(() => { if (!row.textContent?.includes("plazo")) throw new Error("loading"); });
-  expect(row.textContent).not.toContain("Nada pendiente");
-  expect(within(row).getByText("Quedan 32 h").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
-  expect(row.textContent).toContain("1 incidente con un aviso por enviar en plazo.");
+  const row = (await screen.findByRole("link", { name: "Incidents" })).closest("tr")!;
+  await vi.waitFor(() => { if (!row.textContent?.includes("due")) throw new Error("loading"); });
+  expect(row.textContent).not.toContain("Nothing pending");
+  expect(within(row).getByText("32 h left").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
+  expect(row.textContent).toContain("1 incident with a report due.");
 });
 
 const incident = {
   id: "i1", title: "Phishing", aware_at: "2026-11-23T17:00:00Z", classified_at: null, significant: false, personal_data: true,
   created_at: "2026-11-23T17:00:00Z", closed_at: null, next_due_at: "2026-11-25T17:00:00Z", overdue: 0, updates: [],
-  clocks: [{ ref: "gdpr:art33", framework_key: "gdpr", framework_name: "RGPD", requirement: "art33", title_es: "Notificación a la autoridad de control",
+  clocks: [{ ref: "gdpr:art33", framework_key: "gdpr", framework_name: "GDPR", requirement: "art33", title_es: "Notificación a la autoridad de control",
     title_en: "Notification to the supervisory authority", state: "running", due_at: "2026-11-25T17:00:00Z", met_at: null, late: false }],
 };
 
 it("makes sending the notice the primary action and asks before closing with a notice unsent", async () => {
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, incident], [`POST ${base}/incidents/i1/updates`]: [201, incident] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  const send = await screen.findByRole("button", { name: /^Marcar como enviado/ });
+  const send = await screen.findByRole("button", { name: /^Mark as sent/ });
   expect(send.className).toContain("button-primary");
-  expect(screen.getByText("Quedan 32 h")).toBeTruthy();
-  const close = screen.getByRole("button", { name: "Cerrar el incidente" });
+  expect(screen.getByText("32 h left")).toBeTruthy();
+  const close = screen.getByRole("button", { name: "Close the incident" });
   expect(close.className).toContain("dashboard-button");
   fireEvent.click(close);
-  expect(screen.getByText("Queda 1 aviso sin enviar. ¿Cerrar igualmente?")).toBeTruthy();
+  expect(screen.getByText("1 report has not been sent yet. Close anyway?")).toBeTruthy();
   expect(requests.filter((r) => r.method === "POST")).toHaveLength(0);
-  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-  expect(screen.queryByText(/¿Cerrar igualmente\?/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar el incidente" }));
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByText(/Close anyway\?/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Close the incident" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close anyway" }));
   await vi.waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(1));
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ kind: "closed", note: "" });
 });
@@ -167,7 +167,7 @@ it("closes at once when every notice has been sent", async () => {
   const met = { ...incident, next_due_at: null, clocks: [{ ...incident.clocks[0]!, state: "met", met_at: "2026-11-24T08:00:00Z" }] };
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, met], [`POST ${base}/incidents/i1/updates`]: [201, met] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Cerrar el incidente" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Close the incident" }));
   await vi.waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(1));
 });
 
@@ -187,10 +187,10 @@ it("gives a new organization one start, on the framework the checklist leads wit
     renderWithProviders(<OverviewDashboard orgId="primary" org={{ ...owner, role }} />);
   };
   home("owner");
-  const begin = await screen.findByRole("link", { name: "Empezar: Define el alcance de ENS" });
+  const begin = await screen.findByRole("link", { name: "Start: Define the scope of ENS" });
   expect(begin.getAttribute("href")).toContain("framework=ens");
-  expect(screen.queryByRole("heading", { name: "Primeros pasos" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "First steps" })).toBeNull();
   expect(document.querySelectorAll(".button-primary")).toHaveLength(1);
   // The choice of framework starts with the same one.
-  expect(within(screen.getByRole("region", { name: "Marcos" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["ENS", "Big Act"]);
+  expect(within(screen.getByRole("region", { name: "Frameworks" })).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["ENS", "Big Act"]);
 });

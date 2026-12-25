@@ -81,15 +81,15 @@ def test_owners_are_emailed_when_a_closure_starts_and_when_it_is_cancelled(
     [mail] = mailer.sent
     assert (mail.to, mail.subject) == (
         _address(superuser, client, owner_sub),
-        "Atesta: has empezado el cierre de Org",
+        "Atesta: you have started closing Org",
     )
-    assert "cancelar el cierre" in mail.body and f"/app/settings?org={org}" in mail.body
+    assert "cancel the closure" in mail.body and f"/app/settings?org={org}" in mail.body
     assert client.delete(f"/api/v1/orgs/{org}/closure", headers=auth(owner_sub)).status_code == 204
     cancelled = _events_to_email(superuser, org)[1]
     assert _tell(db_commit, org, started)  # overtaken: says nothing more
     assert _tell(db_commit, org, cancelled)
-    assert [m.subject for m in mailer.sent[1:]] == ["Atesta: el cierre de Org está cancelado"]
-    assert "No se ha borrado nada" in mailer.sent[1].body
+    assert [m.subject for m in mailer.sent[1:]] == ["Atesta: the closure of Org is cancelled"]
+    assert "Nothing was deleted" in mailer.sent[1].body
 
 
 def test_a_closure_cancelled_before_the_email_leaves_only_the_last_word(
@@ -100,7 +100,7 @@ def test_a_closure_cancelled_before_the_email_leaves_only_the_last_word(
     client.delete(f"/api/v1/orgs/{org}/closure", headers=auth(subs["owner"]))
     for event in _events_to_email(superuser, org):
         assert _tell(db_commit, org, event)
-    assert [m.subject for m in mailer.sent] == ["Atesta: el cierre de Org está cancelado"]
+    assert [m.subject for m in mailer.sent] == ["Atesta: the closure of Org is cancelled"]
 
 
 def test_when_mail_is_down_the_email_is_owed(
@@ -135,8 +135,8 @@ def test_owners_are_reminded_a_week_and_a_day_before_the_erasure(
     for day in range(31):  # the daily job, every morning of the closure
         before = len(mailer.sent)
         _remind(db_commit, org, asked + timedelta(days=day))
-        sent += [(day, m.subject.split(" se borra")[0]) for m in mailer.sent[before:]]
-    assert sent == [(23, "Atesta: Org"), (29, "Atesta: último aviso, Org")]
+        sent += [(day, m.subject.split(" is deleted")[0]) for m in mailer.sent[before:]]
+    assert sent == [(23, "Atesta: Org"), (29, "Atesta: last notice, Org")]
 
 
 def test_a_reminder_missed_on_its_day_goes_on_the_next_and_none_once_cancelled(
@@ -212,11 +212,9 @@ def test_each_owner_gets_a_certificate_and_their_address_is_forgotten(
         receipt = conn.scalar(
             text("SELECT receipt_id FROM erasure_requests WHERE id = :r"), {"r": request}
         )
-    assert mails[0]["Subject"] == "Certificado de borrado de Org"
-    assert f"Número de comprobante: {receipt}" in body
-    assert (
-        "Registros borrados: " in body and "Archivos borrados, con todas sus versiones: 0" in body
-    )
+    assert mails[0]["Subject"] == "Certificate of erasure of Org"
+    assert f"Receipt number: {receipt}" in body
+    assert "Records deleted: " in body and "Files deleted, with every version: 0" in body
     assert _waiting(superuser, request) is None
     output = capsys.readouterr().out
     assert not any(address in output for address in owners)  # rule 2

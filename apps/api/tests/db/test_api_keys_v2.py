@@ -153,13 +153,13 @@ def test_the_limit_counts_accepted_requests_in_the_last_minute(
     )
     assert client.get(KEY, headers=bearer(token)).status_code == 200
     assert client.get(KEY, headers=bearer(token)).status_code == 200
-    spanish = client.get(KEY, headers=bearer(token))
-    english = client.get(KEY, headers=bearer(token, "en-GB,en;q=0.9"))
-    for response in (spanish, english):
+    refused = client.get(KEY, headers=bearer(token))
+    again = client.get(KEY, headers=bearer(token, "es-ES,es;q=0.9"))
+    for response in (refused, again):
         assert response.status_code == 429
         assert response.json()["detail"]["code"] == "identity.api_token_rate_limited"
         assert 1 <= int(response.headers["Retry-After"]) <= 60
-    assert spanish.json()["detail"]["message"] != english.json()["detail"]["message"]
+        assert response.json()["detail"]["message"].startswith("This API key has gone over")
     with superuser.begin() as conn:
         counted = conn.scalar(
             text("SELECT count(*) FROM api_token_usage WHERE token_id = :t"), {"t": key["id"]}

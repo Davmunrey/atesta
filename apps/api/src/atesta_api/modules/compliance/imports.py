@@ -35,7 +35,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from atesta_api.modules.identity.api import Member
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
-from atesta_api.platform.i18n import LOCALES, Locale, message
+from atesta_api.platform.i18n import message, spanish
 from atesta_api.platform.spreadsheet import (
     ERRORS,
     MAX_BYTES,
@@ -134,32 +134,31 @@ class Target(Protocol):
 
 
 def names_of(group: str, key: str) -> tuple[str, ...]:
-    """Every way a header or a value may be written, in both languages, from the API messages."""
+    """Every way a header or a value may be written, in English or Spanish."""
     out: list[str] = []
-    for locale in LOCALES:
-        out += [message(locale, f"import.{group}.{key}")]
-        out += message(locale, f"import.{group}.{key}_names").split("|")
+    for words in (message, spanish):
+        out += [words(f"import.{group}.{key}")]
+        out += words(f"import.{group}.{key}_names").split("|")
     return tuple(dict.fromkeys(out))
 
 
-def labelled(lang: Locale, group: str, key: str, **more: Any) -> ImportField:
-    label = message(lang, f"import.{group}.{key}")
+def labelled(group: str, key: str, **more: Any) -> ImportField:
+    label = message(f"import.{group}.{key}")
     return ImportField(key=key, label=label, names=names_of(group, key), **more)
 
 
-def choice(lang: Locale, key: str, name: str) -> Choice:
-    return Choice(key, message(lang, f"import.values.{name}"), names_of("values", name))
+def choice(key: str, name: str) -> Choice:
+    return Choice(key, message(f"import.values.{name}"), names_of("values", name))
 
 
-def yes_no(lang: Locale) -> tuple[Choice, ...]:
-    return choice(lang, "yes", "yes"), choice(lang, "no", "no")
+def yes_no() -> tuple[Choice, ...]:
+    return choice("yes", "yes"), choice("no", "no")
 
 
 # --- what goes in and out --------------------------------------------------------------------
 
 
 class ImportOptions(BaseModel):
-    lang: Literal["es", "en"] = "es"
     sheet: str | None = None
     header_row: int | None = None  # as the sheet numbers it
     columns: dict[str, int] | None = None  # field -> column index, from 0; None: recognise them
@@ -559,7 +558,7 @@ def _out(target: Target, plan: _Plan, options: ImportOptions) -> ImportPreview:
 
     def problem(refusal: Refusal) -> ImportProblem:
         label = specs[refusal.on].label if refusal.on in specs else ""
-        words = message(options.lang, f"import.problems.{refusal.code}")
+        words = message(f"import.problems.{refusal.code}")
         return ImportProblem(
             field=refusal.on,
             code=refusal.code,
@@ -674,7 +673,7 @@ def _options[T: ImportOptions](model: type[T], raw: str) -> T:
         raise _error(422, "import.options_invalid") from None
 
 
-type MakeTarget = Callable[[Locale], Target]
+type MakeTarget = Callable[[], Target]
 
 
 async def preview_import(request: Request, make: MakeTarget) -> ImportPreview:
@@ -682,7 +681,7 @@ async def preview_import(request: Request, make: MakeTarget) -> ImportPreview:
     options = _options(ImportOptions, raw)
 
     def work() -> ImportPreview:
-        target = make(options.lang)
+        target = make()
         return _out(target, _make_plan(target, filename, data, options), options)
 
     return await run_in_threadpool(work)
@@ -705,7 +704,7 @@ async def apply_import(
         session.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"), {"key": lock}
         )
-        target = make(options.lang)
+        target = make()
         plan = _make_plan(target, filename, data, options)
         ready = {p.row: p for p in plan.rows if p.state in ("new", "change")}
         if plan.fingerprint != options.fingerprint or not set(options.rows) <= set(ready):
@@ -737,12 +736,12 @@ async def apply_import(
 # --- the template ----------------------------------------------------------------------------
 
 
-def template(target: Target, lang: Locale, caption: str | None = None) -> bytes:
+def template(target: Target, caption: str | None = None) -> bytes:
     """A workbook with the headers, the allowed values and what is already recorded."""
     book = Workbook()
     sheet = cast(Worksheet, book.active)
-    sheet.title = message(lang, "import.template.sheet")
-    guide = book.create_sheet(message(lang, "import.template.guide"))
+    sheet.title = message("import.template.sheet")
+    guide = book.create_sheet(message("import.template.guide"))
     specs = target.fields
     head = [f.label for f in specs]
     if caption:
@@ -753,7 +752,7 @@ def template(target: Target, lang: Locale, caption: str | None = None) -> bytes:
         if caption:
             line.insert(1, title)
         _line(sheet, number, line)
-    _guide(guide, target, lang)
+    _guide(guide, target)
     for index, label in enumerate(head, start=1):
         letter = get_column_letter(index)
         sheet.column_dimensions[letter].width = max(16, min(44, len(label) + 6))
@@ -801,9 +800,9 @@ def _line(sheet: Worksheet, row: int, values: Sequence[Cell]) -> None:
             cell.data_type = "s"  # a text that starts with "=" stays a text, never a formula
 
 
-def _guide(sheet: Worksheet, target: Target, lang: Locale) -> None:
+def _guide(sheet: Worksheet, target: Target) -> None:
     def say(key: str) -> str:
-        return message(lang, f"import.template.{key}")
+        return message(f"import.template.{key}")
 
     _line(sheet, 1, [say("column"), say("rule"), say("allowed")])
     for number, spec in enumerate(target.fields, start=2):

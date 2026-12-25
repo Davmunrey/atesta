@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import type { components } from "@/lib/api/schema";
 import { type Start, useAnswerStart, useChooseFrameworks } from "@/lib/api/start-hooks";
@@ -44,12 +44,11 @@ function QuestionStep({ orgId, question: q, position, heading, onBack, onNext }:
   orgId: string; question: Question; position: string; heading: React.RefObject<HTMLHeadingElement | null>; onBack?: () => void; onNext: (saved: Start) => void;
 }) {
   const t = useTranslations("guidedStart");
-  const english = useLocale() === "en";
   const save = useAnswerStart(orgId);
   const [chosen, setChosen] = useState<string[]>(q.answer);
   const id = useId();
   const alone = new Set([UNKNOWN, ...q.options.filter((o) => o.alone).map((o) => o.id)]);
-  const options = [...q.options.map((o) => ({ id: o.id, label: english ? o.label_en : o.label_es })), { id: UNKNOWN, label: t("unknown") }];
+  const options = [...q.options.map((o) => ({ id: o.id, label: o.label_en })), { id: UNKNOWN, label: t("unknown") }];
   const toggle = (option: string) => setChosen((now) => !q.several || alone.has(option) ? (now.includes(option) && q.several ? [] : [option])
     : now.includes(option) ? now.filter((o) => o !== option) : [...now.filter((o) => !alone.has(o)), option]);
   const submit = (e: FormEvent) => {
@@ -58,8 +57,8 @@ function QuestionStep({ orgId, question: q, position, heading, onBack, onNext }:
   };
   return <form onSubmit={submit}>
     <p className="text-sm text-muted">{position}</p>
-    <h3 ref={heading} tabIndex={-1} id={`${id}-q`}>{english ? q.title_en : q.title_es}</h3>
-    <p id={`${id}-help`} className="text-muted">{english ? q.help_en : q.help_es}</p>
+    <h3 ref={heading} tabIndex={-1} id={`${id}-q`}>{q.title_en}</h3>
+    <p id={`${id}-help`} className="text-muted">{q.help_en}</p>
     <div role={q.several ? "group" : "radiogroup"} aria-labelledby={`${id}-q`} aria-describedby={`${id}-help`} className="start-options">
       {options.map((o) => <label key={o.id}><input type={q.several ? "checkbox" : "radio"} name={id} checked={chosen.includes(o.id)} onChange={() => toggle(o.id)} />{o.label}</label>)}
     </div>
@@ -75,7 +74,6 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
   orgId: string; start: Start; frameworks: Framework[]; today: string[]; heading: React.RefObject<HTMLHeadingElement | null>; onBack: () => void; onDone: () => void;
 }) {
   const t = useTranslations("guidedStart");
-  const english = useLocale() === "en";
   const save = useChooseFrameworks(orgId);
   const proposed = start.proposals;
   const rest = frameworks.filter((f) => f.requirements > 0 && !proposed.some((p) => p.framework_key === f.key));
@@ -86,7 +84,7 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
   const [date, setDate] = useState("");
   const [dated, setDated] = useState("");
   const id = useId();
-  const labels = new Map(start.questions.flatMap((q) => q.options.map((o) => [`${q.id}:${o.id}`, english ? o.label_en : o.label_es])));
+  const labels = new Map(start.questions.flatMap((q) => q.options.map((o) => [`${q.id}:${o.id}`, o.label_en])));
   const names = new Map([...proposed.map((p) => [p.framework_key, p.name] as const), ...rest.map((f) => [f.key, f.name] as const)]);
   const target = followed.includes(dated) ? dated : followed[0] ?? "";
   const toggle = (key: string) => setFollowed((now) => now.includes(key) ? now.filter((k) => k !== key) : [...now, key]);
@@ -102,13 +100,13 @@ function Choice({ orgId, start, frameworks, today, heading, onBack, onDone }: {
     {proposed.length > 0 ? <ul className="start-proposals">{proposed.map((p) => <li key={p.framework_key}>
       {box(p.framework_key, p.name, p.measures)}
       <ul>{p.reasons.map((r) => <li key={`${r.question}:${r.option}`} className="text-sm">
-        <span className="text-muted">{t("said", { answer: labels.get(`${r.question}:${r.option}`) ?? "" })}</span> {english ? r.reason_en : r.reason_es}{" "}
-        <a href={r.source} target="_blank" rel="noopener" className="text-link underline">{english ? r.locator_en : r.locator_es}</a></li>)}</ul>
+        <span className="text-muted">{t("said", { answer: labels.get(`${r.question}:${r.option}`) ?? "" })}</span> {r.reason_en}{" "}
+        <a href={r.source} target="_blank" rel="noopener" className="text-link underline">{r.locator_en}</a></li>)}</ul>
     </li>)}</ul> : null}
     {kept.length > 0 ? <><p className="font-medium">{t("kept", { count: kept.length })}</p>
       <ul className="framework-choice">{kept.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements)}</li>)}</ul></> : null}
     {start.to_find_out.length > 0 ? <div className="start-unknown"><p>{t("toFindOut")}</p>
-      <ul className="dossier-list">{start.questions.filter((q) => start.to_find_out.includes(q.id)).map((q) => <li key={q.id}>{english ? q.title_en : q.title_es}</li>)}</ul></div> : null}
+      <ul className="dossier-list">{start.questions.filter((q) => start.to_find_out.includes(q.id)).map((q) => <li key={q.id}>{q.title_en}</li>)}</ul></div> : null}
     {others.length > 0 ? <details className="row-section" open={proposed.length + kept.length === 0}><summary>{t("others", { count: others.length })}</summary>
       <ul className="framework-choice">{others.map((f) => <li key={f.key}>{box(f.key, f.name, f.requirements)}</li>)}</ul></details> : null}
     <div className="form-row register-form">

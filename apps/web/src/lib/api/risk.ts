@@ -15,8 +15,8 @@ export type RiskThreatInput = components["schemas"]["ThreatIn"];
 const inOrg = (orgId: string) => ({ params: { path: { org_id: orgId } } });
 const at = (orgId: string, id: string) => ({ params: { path: { org_id: orgId, analysis_id: id } } });
 
-export const riskCsvUrl = (orgId: string, id: string, lang: string): string =>
-  `/api/v1/orgs/${encodeURIComponent(orgId)}/risk-analyses/${encodeURIComponent(id)}/export.csv?lang=${lang}`;
+export const riskCsvUrl = (orgId: string, id: string): string =>
+  `/api/v1/orgs/${encodeURIComponent(orgId)}/risk-analyses/${encodeURIComponent(id)}/export.csv`;
 
 export function useRiskMethod(orgId: string) {
   return useQuery({ queryKey: ["risk-method", orgId], staleTime: Infinity, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/risk-method", inOrg(orgId))) });

@@ -89,7 +89,6 @@ def create_app(issuer: str, client_id: str) -> FastAPI:
         nonce: str,
         code_challenge: str,
         code_challenge_method: str,
-        lang: str = "es",
     ) -> str:
         if client_id != app.state.client_id or code_challenge_method != "S256":
             raise HTTPException(400, "invalid_request")
@@ -103,12 +102,11 @@ def create_app(issuer: str, client_id: str) -> FastAPI:
         fields = "".join(
             f'<input type="hidden" name="{k}" value="{html.escape(v)}">' for k, v in hidden.items()
         )
-        label = "Código de 6 dígitos" if lang == "es" else "6-digit code"
         return (
             "<!doctype html><title>Fake Cognito</title><h1>Fake Cognito (local)</h1>"
             f'<form method="post" action="/login">{fields}'
             '<label>Email <input name="email" type="email" required></label>'
-            f'<label>{label} <input name="code" pattern="[0-9]{{6}}" required></label>'
+            '<label>6-digit code <input name="code" pattern="[0-9]{6}" required></label>'
             "<button>Sign in</button></form>"
         )
 

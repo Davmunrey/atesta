@@ -9,10 +9,10 @@ import type { EnsCatalog } from "@/lib/catalog/ens";
 import { applicableGroups, asSheet } from "@/lib/diagnosis";
 import { type Answers, CategoryQuestions } from "./category-questions";
 
-/** /diagnostico (landing-legal amendment A7, issue 686): five questions, then the measures the
+/** /ens-check (landing-legal amendment A7, issue 686): five questions, then the measures the
  *  official table asks for. The answers live in this component only: nothing is stored or sent. */
 export function DiagnosisPage({ catalog }: { catalog: EnsCatalog }) {
-  const t = useTranslations("diagnostico");
+  const t = useTranslations("ensCheck");
   const ens = useTranslations("ens");
   const landing = useTranslations("landing");
   const [answers, setAnswers] = useState<Answers | null>(null);
@@ -35,10 +35,10 @@ export function DiagnosisPage({ catalog }: { catalog: EnsCatalog }) {
           <dl className="diagnosis-scale">{(["low", "medium", "high"] as const).map((k) => <div key={k}><dt>{t(`scale.${k}.level`)}</dt><dd>{t(`scale.${k}.harm`)}</dd></div>)}</dl>
           <p className="lv-legend">{t("scale.source")}</p>
         </div>
-        <CategoryQuestions onAnswers={setAnswers} onRestored={(a) => { setAnswers(a); setArrived(true); }} after={<a href="#resultado" className="landing-cta diagnosis-jump">{t("see", { count })}</a>} />
+        <CategoryQuestions onAnswers={setAnswers} onRestored={(a) => { setAnswers(a); setArrived(true); }} after={<a href="#result" className="landing-cta diagnosis-jump">{t("see", { count })}</a>} />
       </section>
 
-      {groups && category ? <section ref={result} id="resultado" className="page-band diagnosis-result" aria-labelledby="result-title">
+      {groups && category ? <section ref={result} id="result" className="page-band diagnosis-result" aria-labelledby="result-title">
         <div className="page-band-copy">
           <h2 id="result-title" className="landing-h2">{t("result", { count, total })}</h2>
           <p className="product-body">{t.rich("category", { category, c: (chunks) => <strong lang="es">{chunks}</strong> })}</p>

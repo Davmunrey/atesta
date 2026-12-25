@@ -57,11 +57,11 @@ from atesta_api.modules.compliance.register import _clean
 from atesta_api.modules.compliance.suppliers import list_suppliers
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -863,10 +863,10 @@ def open_decision_action(
 
 
 def _statement(
-    lang: Locale, row: _Row, committee: str | None, body: MeetingApprovalIn, email: str
+    lang: Language, row: _Row, committee: str | None, body: MeetingApprovalIn, email: str
 ) -> str:
     def say(key: str, **values: object) -> str:
-        return message(lang, f"meetings.{key}").format(**values)
+        return words(lang, f"meetings.{key}").format(**values)
 
     held = [d.title for d in row.decisions if d.withdrawn_at is None]
     parts = [
@@ -915,15 +915,14 @@ def approve_meeting(
         )
     )
     session.flush()
-    email, locale = person(session, member.user_id)
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
+    email, lang = signer(session, member.organization_id, member.user_id)
     committee = _names(session, org).get(content.committee_id) if content.committee_id else None
     record_attestation(
         session,
         organization_id=org,
         author=member.user_id,
         control_key=GOVERNANCE_CONTROL,
-        title=message(lang, f"meetings.title.{row.meeting.kind}").format(title=content.title),
+        title=words(lang, f"meetings.title.{row.meeting.kind}").format(title=content.title),
         statement=_statement(lang, row, committee, body, email),
     )
     count = sum(d.withdrawn_at is None for d in row.decisions)

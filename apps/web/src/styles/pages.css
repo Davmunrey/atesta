@@ -1,4 +1,4 @@
-/* /producto and /ens (landing-legal amendment A3, issue 377). They share the landing's paper, ink
+/* /product and /ens (landing-legal amendment A3, issue 377). They share the landing's paper, ink
    and highlighter. Each product view rises once as it enters, on a view timeline; at rest, and
    under reduced motion, everything is in its final state. */
 @layer components {
@@ -68,7 +68,7 @@
 
   .ens-flow { padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); }
 
-  /* /diagnostico (A7): the questions beside the scale, then the list under its official groups. */
+  /* /ens-check (A7): the questions beside the scale, then the list under its official groups. */
   .diagnosis .landing-title { max-width: 12ch; }
   .diagnosis-copy { display: grid; align-content: start; }
   .diagnosis-scale { display: grid; margin-block: 2rem 0.75rem; border-top: 1px solid var(--color-border-subtle); }
@@ -137,7 +137,7 @@
   .ens-table td + td { margin-top: 0; }
 }
 
-/* /marcos/<slug> (A8, issue 707), and the steps that /consultoras shares with it. */
+/* /frameworks/<slug> (A8, issue 707), and the steps that /consultancies shares with it. */
 @layer components {
   .landing-steps { display: grid; gap: 1.5rem 3rem; }
   .landing-steps li { display: grid; align-content: start; gap: 0.625rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); }
@@ -151,7 +151,7 @@
   .framework-related > p { font-weight: 500; }
   .framework-related ul { display: grid; gap: 0.5rem; }
   .mapping-items { display: grid; gap: 0.25rem; }
-/* /simulacro, /contacto and /ayuda (A9). */
+/* /audit-rehearsal, /contact and /help (A9). */
   .rehearsal-rules { display: grid; gap: 2.5rem; }
   .rehearsal-try { display: grid; gap: 1.75rem; justify-items: start; }
   .rehearsal-try .story-choice { width: 100%; padding-bottom: 1.75rem; border-bottom: 1px solid var(--color-border-subtle); }
@@ -173,12 +173,12 @@
   @media (min-width: 64rem) { .framework-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
 }
 
-/* /seguridad and /consultoras (A3, issue 381). */
+/* /security and /consultancies (A3, issue 381). */
 @layer components {
   .page-status { max-width: 54ch; margin-top: 1.5rem; padding: 0.75rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-panel); font-size: 0.9375rem; }
   @media (min-width: 64rem) {
     .page-hero.page-hero-wide { grid-template-columns: minmax(0, 1fr); align-items: start; }
-    :is(.sec-split, #guardamos) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+    :is(.sec-split, #what-we-keep) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   }
 
   /* What Atesta can touch: three nodes joined by labelled one-way edges, drawn as the figure enters.

@@ -4,12 +4,12 @@
   a colleague who leaves.
 - **Spec:** `docs/specs/operator-portal.md` (build step 7). ADR-017, "Staff identity".
 - **Who:** the owner, with AWS access to the environment, creates and removes accounts in the
-  staff pool. Admins manage roles in the portal (*Administración → Equipo*).
+  staff pool. Admins manage roles in the portal (*Administration → Team*).
 
 A staff member needs two things: an account in the staff Cognito pool (`atesta-<env>-staff`),
 and an enabled row in `operator_staff` with that account's `sub` and a role (`admin`, `billing`
 or `support`). The account proves who they are; the row says what they may do. Without the row,
-the portal answers "Sin acceso al portal" ("No access to the portal").
+the portal answers "No access to the portal" ("No access to the portal").
 
 ## Running a staff command in AWS
 
@@ -31,7 +31,7 @@ run_ops() {  # usage: run_ops <args of atesta_api.ops.staff or atesta_api.ops.er
 
 The output is in the log group `/atesta/<env>/erasure`, stream prefix `erasure`. Each command
 prints one JSON line, or `refused: …` and exit code 2 when it changed nothing. Every change is in
-the portal's *Registro de operaciones*, with the admin you name in `--by` and your reason.
+the portal's *Operations log*, with the admin you name in `--by` and your reason.
 
 ## 1. The first admin (once per environment)
 
@@ -71,12 +71,12 @@ the portal's *Registro de operaciones*, with the admin you name in `--by` and yo
      --by <your admin email> --reason "Joined support, <ticket>"
    ```
 
-4. **Changing a role later:** *Equipo → Gestionar → Cambiar el rol*. Nobody can change their own
+4. **Changing a role later:** *Team → Manage → Change the role*. Nobody can change their own
    row. The last enabled admin cannot be demoted.
 
 ## 3. Signing in and MFA enrolment
 
-1. The colleague opens `https://admin.<domain>` and chooses *Iniciar sesión*.
+1. The colleague opens `https://admin.<domain>` and chooses *Sign in*.
 2. **First sign-in:** the email and the temporary password, then a new password (12 characters
    or more).
 3. **Authenticator app (TOTP):** MFA is required in the staff pool. At the first sign-in,
@@ -114,7 +114,7 @@ account.
 
 Do it on their last day, in this order:
 
-1. **Portal access:** *Equipo → Gestionar → Desactivar el acceso*, with the reason. If the
+1. **Portal access:** *Team → Manage → Disable access*, with the reason. If the
    portal is not available, use the command instead:
 
    ```bash
@@ -139,5 +139,5 @@ Do it on their last day, in this order:
 
 ## 6. Re-enabling a colleague
 
-Re-enable the account (`aws cognito-idp admin-enable-user …`), then *Equipo → Gestionar →
-Reactivar el acceso*, or `run_ops atesta_api.ops.staff enable …`.
+Re-enable the account (`aws cognito-idp admin-enable-user …`), then *Team → Manage →
+Re-enable access*, or `run_ops atesta_api.ops.staff enable …`.

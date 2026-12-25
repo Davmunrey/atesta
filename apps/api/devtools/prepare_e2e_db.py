@@ -72,7 +72,7 @@ def seed_operator(admin_url: str) -> None:
         conn.execute(
             text(
                 "INSERT INTO organizations (id, name, created_at)"
-                " SELECT gen_random_uuid(), 'Organización de prueba ' || lpad(n::text, 2, '0'),"
+                " SELECT gen_random_uuid(), 'Test organization ' || lpad(n::text, 2, '0'),"
                 " now() - n * interval '1 day' FROM generate_series(1, 52) AS n"
             )
         )
@@ -101,7 +101,7 @@ def seed_operator(admin_url: str) -> None:
                 " RETURNING id, organization_id, opened_by) INSERT INTO support_messages"
                 " (id, organization_id, thread_id, turn, body, written_by)"
                 " SELECT gen_random_uuid(), organization_id, id, 'question',"
-                " '¿Cómo exporto el dossier?', opened_by FROM t"
+                " 'How do I export the dossier?', opened_by FROM t"
             )
         )
         # An earlier erasure's receipt: the organization is gone, only its id and counts stay.
@@ -115,7 +115,7 @@ def seed_operator(admin_url: str) -> None:
         conn.execute(
             text(
                 "INSERT INTO subscriptions (organization_id, plan, addons) SELECT id, 'pro',"
-                " '{}' FROM organizations WHERE name = 'Organización de prueba 01'"
+                " '{}' FROM organizations WHERE name = 'Test organization 01'"
             )
         )
 

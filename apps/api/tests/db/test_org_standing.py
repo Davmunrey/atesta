@@ -284,7 +284,7 @@ def test_after_the_trial_key_writes_are_refused_and_key_reads_stay(
         code = detail.get("code") if isinstance(detail, dict) else None
         if method in WRITES:
             assert (response.status_code, code) == TRIAL_ENDED, path
-            assert isinstance(detail, dict) and "prueba" in detail["message"]
+            assert isinstance(detail, dict) and "trial" in detail["message"]
         else:
             assert code != "billing.trial_ended", path
 

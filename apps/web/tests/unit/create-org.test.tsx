@@ -14,8 +14,8 @@ afterEach(() => {
 });
 
 function submit(name: string) {
-  fireEvent.change(screen.getByLabelText("Nombre de la organización"), { target: { value: name } });
-  fireEvent.click(screen.getByRole("button", { name: "Crear organización" }));
+  fireEvent.change(screen.getByLabelText("Organization name"), { target: { value: name } });
+  fireEvent.click(screen.getByRole("button", { name: "Create organization" }));
 }
 
 it("creates the organization and opens it", async () => {
@@ -31,6 +31,6 @@ it("shows the API's error in Spanish", async () => {
   stubApi({ "POST /api/v1/orgs": [403, { detail: { code: "identity.forbidden" } }] });
   renderWithProviders(<CreateOrgForm />);
   submit("Acme");
-  expect((await screen.findByRole("alert")).textContent).toBe("Tu rol no permite esta acción.");
+  expect((await screen.findByRole("alert")).textContent).toBe("Your role does not allow this action.");
   expect(goTo).not.toHaveBeenCalled();
 });

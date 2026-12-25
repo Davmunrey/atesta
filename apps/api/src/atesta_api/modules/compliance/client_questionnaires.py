@@ -57,7 +57,11 @@ from atesta_api.modules.compliance.client_records import (
     drafted,
     read_topics,
 )
-from atesta_api.modules.compliance.client_topics import client_topics, core_topics, vocabulary
+from atesta_api.modules.compliance.client_topics import (
+    client_topics,
+    core_topics,
+    vocabulary,
+)
 from atesta_api.modules.compliance.imports import IMPORT_BODY, XLSX, read_upload
 from atesta_api.modules.compliance.models import (
     ClientAnswer,
@@ -71,7 +75,7 @@ from atesta_api.modules.identity.api import Member, Role, current_emails, requir
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale
+from atesta_api.platform.i18n import Language
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/client-questionnaires", tags=["compliance"])
 
@@ -100,7 +104,7 @@ class QuestionnaireNames(BaseModel):
     client: str = Field(min_length=1, max_length=200)
     title: str = Field(min_length=1, max_length=200)
     due_on: date | None = None
-    lang: Locale = "es"  # of the texts Atesta proposes
+    lang: Language = "en"  # of the texts Atesta proposes: the client's
 
     _filled = field_validator("client", "title")(filled)
 
@@ -398,7 +402,7 @@ def _read_all(
     answers = _answers(session, org, questionnaire.id)
     readings = {q.id: _reading(q) for q in rows}
     records = _topics_of(session, member, readings.values())
-    lang = cast(Locale, questionnaire.lang)
+    lang = cast(Language, questionnaire.lang)
     pending = questionnaire.status == "open" and len(answers) < len(rows)
     earlier = _earlier(session, org) if pending else []
     same: dict[str, list[_Earlier]] = defaultdict(list)
@@ -532,7 +536,7 @@ def _summary(
         client=row.client,
         title=row.title,
         due_on=row.due_on,
-        lang=cast(Locale, row.lang),
+        lang=cast(Language, row.lang),
         status=cast(QuestionnaireStatus, row.status),
         sent_on=row.sent_on,
         created_at=row.created_at,
@@ -926,7 +930,7 @@ async def fill_client_file(
             if q.place
             for said in (answers.get(q.id),)
         ]
-        filled_in, short = fill(data, row.file, wanted, cast(Locale, row.lang))
+        filled_in, short = fill(data, row.file, wanted, cast(Language, row.lang))
         _audit(session, member, row, "exported", answered=len(answers), shortened=short)
         return filled_in, short
 

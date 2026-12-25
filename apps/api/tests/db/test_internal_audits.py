@@ -243,11 +243,11 @@ def test_the_conclusion_leaves_evidence_and_fixes_the_audit(
             ),
             {"o": org},
         ).all()
-    [mine] = [s for s in statements if "Auditoría interna «Control de accesos»" in s]
-    assert "Alcance: Altas, bajas y permisos. Criterios: Política de accesos. " in mine
-    assert "Auditoría realizada por Marta Ejemplo." in mine
-    assert "No conformidades mayores: 1; no conformidades menores: 0; observaciones: 1." in mine
-    assert "Conclusión: El proceso {de bajas} no se cumple." in mine
+    [mine] = [s for s in statements if "Internal audit “Control de accesos”" in s]
+    assert "Scope: Altas, bajas y permisos. Criteria: Política de accesos. " in mine
+    assert "Audited by Marta Ejemplo." in mine
+    assert "Major nonconformities: 1; minor nonconformities: 0; observations: 1." in mine
+    assert "Conclusion: El proceso {de bajas} no se cumple." in mine
     assert events(superuser, org, "internal_audit.concluded") == 1
     assert not any("Marta" in d or "ccesos" in d or "bajas" in d for d in details)
 
@@ -283,12 +283,12 @@ def test_no_finding_enters_while_the_audit_is_concluded(
         statement = conn.scalar(
             text(
                 "SELECT statement FROM evidence_statements WHERE organization_id = :o"
-                " AND statement LIKE 'Auditoría interna%'"
+                " AND statement LIKE 'Internal audit%'"
             ),
             {"o": org},
         )
     entered = sum(r.status_code == 201 for r in recorded)
-    assert f"No conformidades mayores: {entered};" in str(statement)
+    assert f"Major nonconformities: {entered};" in str(statement)
 
 
 def test_what_falls_due(

@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
+import { LOCALE } from "@atesta/ui/i18n/locale";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
 
 // jsdom has no modal dialogs: enough of one to open, close and give the focus back.
 if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
@@ -20,11 +20,11 @@ if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.sho
   };
 }
 
-export function renderWithProviders(ui: ReactNode, locale: "es" | "en" = "es") {
+export function renderWithProviders(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <NextIntlClientProvider locale={locale} messages={locale === "es" ? es : en} timeZone="UTC">
+      <NextIntlClientProvider locale={LOCALE} messages={en} timeZone="UTC">
         {ui}
       </NextIntlClientProvider>
     </QueryClientProvider>,
@@ -63,7 +63,8 @@ export function stubApi(routes: Record<string, Reply | Reply[]>): Request[] {
   return requests;
 }
 
-/** What pressing Download saves, by format: the file name and its text (document-downloads spec). */
+/** What pressing Download saves, by format: the file name and its text (document-downloads spec).
+ *  outgoing.test.tsx puts a mark before every English text. */
 export async function downloaded(format: string): Promise<{ name: string; text: string }> {
   let bytes: Promise<string> = Promise.resolve("");
   let name = "";
@@ -76,8 +77,8 @@ export async function downloaded(format: string): Promise<{ name: string; text: 
     return "blob:test";
   };
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });
-  fireEvent.change(screen.getByRole("combobox", { name: /^(Formato|Format)$/ }), { target: { value: format } });
-  const save = screen.getByRole<HTMLButtonElement>("button", { name: /^(Descargar|Download)$/ });
+  fireEvent.change(screen.getByRole("combobox", { name: /^\W?Format$/ }), { target: { value: format } });
+  const save = screen.getByRole<HTMLButtonElement>("button", { name: /^\W?Download$/ });
   await waitFor(() => { if (save.disabled) throw new Error("still waiting for who prepared it"); });
   fireEvent.click(save);
   click.mockRestore();

@@ -23,9 +23,9 @@ it("says when the last one closed when nothing is open, and claims no more than 
   });
   renderWithProviders(<RecordsGlance org={owner} />);
   const row = (name: string) => screen.getByRole("link", { name }).closest("tr")!.textContent;
-  await screen.findByText("No hay revisiones abiertas. La última se cerró el 2 mar 2024.");
-  expect(row("Revisiones de acceso")).toContain("Nada pendiente");
-  expect(row("Formación")).toContain("Nada pendienteNo hay formaciones abiertas. La última se cerró el 2 nov 2026.");
+  await screen.findByText("No open reviews. The last one closed on 2 Mar 2024.");
+  expect(row("Access reviews")).toContain("Nothing pending");
+  expect(row("Training")).toContain("Nothing pendingNo open training courses. The last one closed on 2 Nov 2026.");
 });
 
 it("lists policies, access reviews, training, incidents, suppliers, audits, continuity, risks and privacy in order, each with a written state and its summary", async () => {
@@ -42,20 +42,20 @@ it("lists policies, access reviews, training, incidents, suppliers, audits, cont
     [`GET ${base}/privacy/requests`]: [200, []],
   });
   renderWithProviders(<RecordsGlance org={owner} />);
-  const table = await screen.findByRole("table", { name: "Registros" });
-  await vi.waitFor(() => { if (within(table).queryAllByText("Cargando…").length > 0) throw new Error("still loading"); });
+  const table = await screen.findByRole("table", { name: "Records" });
+  await vi.waitFor(() => { if (within(table).queryAllByText("Loading…").length > 0) throw new Error("still loading"); });
   const rows = within(table).getAllByRole("row").slice(1).map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent));
   expect(rows).toEqual([
-    ["Políticas", "Requiere acción", "1 política sin aprobar."],
-    ["Revisiones de acceso", "Sin registros", "Aún no hay revisiones de acceso."],
-    ["Formación", "Nada pendiente", "Las formaciones abiertas están en plazo."],
-    ["Incidentes", "—", "No se pudo cargar."],
-    ["Proveedores", "Sin registros", "Aún no hay proveedores registrados."],
-    ["Auditorías internas", "Sin registros", "Aún no hay auditorías planificadas."],
-    ["Continuidad de negocio", "Sin registros", "Aún no hay servicios registrados."],
-    ["Riesgos", "Sin registros", "Aún no hay riesgos registrados."],
-    ["Privacidad", "Sin registros", "Aún no hay actividades de tratamiento ni solicitudes."],
+    ["Policies", "Needs action", "1 policy not approved."],
+    ["Access reviews", "No records", "No access reviews yet."],
+    ["Training", "Nothing pending", "The open training courses are within their dates."],
+    ["Incidents", "—", "Could not load."],
+    ["Suppliers", "No records", "No suppliers recorded yet."],
+    ["Internal audits", "No records", "No audits planned yet."],
+    ["Business continuity", "No records", "No services recorded yet."],
+    ["Risks", "No records", "No risks recorded yet."],
+    ["Privacy", "No records", "There are no processing activities or requests yet."],
   ]);
-  expect(within(table).getByRole("link", { name: "Políticas" }).getAttribute("href")).toBe("/app/policies?org=primary");
-  expect(within(table).getByRole("link", { name: "Incidentes" }).getAttribute("href")).toBe("/app/incidents?org=primary");
+  expect(within(table).getByRole("link", { name: "Policies" }).getAttribute("href")).toBe("/app/policies?org=primary");
+  expect(within(table).getByRole("link", { name: "Incidents" }).getAttribute("href")).toBe("/app/incidents?org=primary");
 });

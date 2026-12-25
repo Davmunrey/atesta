@@ -21,12 +21,12 @@ afterEach(() => {
 it("a signed-out visitor goes to sign-in and comes back to the same page", async () => {
   const requests = stubApi({ "GET /api/v1/me": [401, { detail: { code: "auth.invalid_token" } }] });
   renderWithProviders(<AuthGate><Email /></AuthGate>);
-  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/auth/login?lang=es&return_to=%2Fapp%2Forg%3Forg%3D1"));
+  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/auth/login?return_to=%2Fapp%2Forg%3Forg%3D1"));
   expect(new URL(requests[0]!.url).pathname).toBe("/api/v1/me");
 });
 
 it("a signed-in user sees the page", async () => {
-  stubApi({ "GET /api/v1/me": [200, { id: "u", email: "ana@example.com", email_verified: true, locale: "es", memberships: [] }] });
+  stubApi({ "GET /api/v1/me": [200, { id: "u", email: "ana@example.com", email_verified: true, memberships: [] }] });
   renderWithProviders(<AuthGate><Email /></AuthGate>);
   expect(await screen.findByText("ana@example.com")).toBeTruthy();
   expect(goTo).not.toHaveBeenCalled();

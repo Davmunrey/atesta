@@ -189,10 +189,10 @@ def test_the_weekly_summary_is_sent_once_a_week(
         session.commit()
     assert len(mailer.sent) == 4  # owner and admin, two weeks
     first, second = mailer.sent[0].body, mailer.sent[-1].body
-    assert "47,5 %" in first and "no es una evaluación de conformidad" in first
-    assert "sin resultados registrados" in first  # a framework with no score yet
+    assert "47.5%" in first and "this is not a conformity assessment" in first
+    assert "no recorded results" in first  # a framework with no score yet
     assert "/app/report" not in first + second  # the monthly report has its own email
-    assert "cumple" not in first.lower().replace("cumplimiento", "")  # claims-honesty
+    assert "complies" not in first.lower() and "compliant" not in first.lower()  # claims-honesty
 
 
 def test_the_weekly_summary_is_sent_even_when_nothing_changed(
@@ -205,7 +205,7 @@ def test_the_weekly_summary_is_sent_even_when_nothing_changed(
             session, uuid.UUID(org), quiet, now=datetime(2026, 12, 14, 7, tzinfo=UTC)
         )
         session.commit()
-    assert len(mailer.sent) == 1 and "Sin cambios" in mailer.sent[0].body
+    assert len(mailer.sent) == 1 and "No changes this week" in mailer.sent[0].body
 
 
 def test_the_compliance_side_of_the_week_counts_due_and_overdue_items(

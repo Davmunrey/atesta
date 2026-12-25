@@ -1,8 +1,7 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { isLocale } from "@atesta/ui/i18n/locale";
 import { ApiError } from "@atesta/ui/api-error";
 import { useAcceptInvitation, useInvitationLink, useInvitationPreview, useMeQuery } from "@/lib/api/hooks";
 import { loginUrl } from "@atesta/ui/auth";
@@ -20,7 +19,6 @@ const RETRYABLE = new Set(["identity.email_mismatch", "identity.email_unverified
 
 export function AcceptInvite() {
   const t = useTranslations("invite");
-  const locale = useLocale();
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const me = useMeQuery();
   const accept = useAcceptInvitation();
@@ -55,7 +53,7 @@ export function AcceptInvite() {
   if (signedOut) return <section className="flex flex-col gap-4">
     <h1 className="page-title">{link.data ? t("title", { organization: link.data.organization_name }) : t("signInTitle")}</h1>
     {link.data ? <><OfferDetails offer={link.data} /><p>{t("signInWith", { email: link.data.sent_to })}</p></> : <p>{t("signInHelp")}</p>}
-    <a className="button-primary self-start" href={loginUrl(isLocale(locale) ? locale : "es", "/invite")}>{t("signIn")}</a>
+    <a className="button-primary self-start" href={loginUrl("/invite")}>{t("signIn")}</a>
   </section>;
   if (me.isError) return <ErrorMessage error={me.error} />;
   if (preview.isPending) return <p role="status">{t("loading")}</p>;

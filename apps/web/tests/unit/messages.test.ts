@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
+import outgoing from "../../messages/outgoing-es.json";
 
 function leaves(tree: object, prefix = ""): Map<string, unknown> {
   const out = new Map<string, unknown>();
@@ -15,17 +15,22 @@ function leaves(tree: object, prefix = ""): Map<string, unknown> {
   return out;
 }
 
-it("Spanish and English have the same keys", () => {
-  expect([...leaves(en).keys()].sort()).toEqual([...leaves(es).keys()].sort());
+it("the Spanish of what leaves Atesta says what the English says, with the same values", () => {
+  const values = (text: unknown) => [...String(text).matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]!).sort();
+  const english = leaves(en);
+  for (const [key, value] of leaves(outgoing)) {
+    expect(english.has(key), key).toBe(true);
+    expect([...new Set(values(value))], key).toEqual([...new Set(values(english.get(key)))]);
+  }
 });
 
 it("every message is a non-empty string", () => {
-  for (const [key, value] of [...leaves(es), ...leaves(en)]) {
+  for (const [key, value] of [...leaves(en), ...leaves(outgoing)]) {
     expect(typeof value === "string" && value.trim() !== "", key).toBe(true);
   }
 });
 
-it("names recurring records one way: never \"rutinas\" or \"routines\" in user-facing text", () => {
-  for (const [key, value] of leaves(es)) expect(String(value), key).not.toMatch(/rutina/i);
+it("never says \"routines\", nor \"rutinas\", in user-facing text", () => {
+  for (const [key, value] of leaves(outgoing)) expect(String(value), key).not.toMatch(/rutina/i);
   for (const [key, value] of leaves(en)) expect(String(value), key).not.toMatch(/routine/i);
 });

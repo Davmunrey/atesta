@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
   useRouter: () => ({ push: vi.fn() }),
 }));
-const me = { id: "u", email: "brand@example.test", email_verified: true, locale: "es",
+const me = { id: "u", email: "brand@example.test", email_verified: true,
   memberships: [{ organization_id: "primary", organization_name: "Synthetic Team", role: "owner", access_expires_on: null, closure_erase_after: null }] };
 beforeEach(() => window.history.replaceState(null, "", "/app/org?org=primary"));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

@@ -277,12 +277,11 @@ def _oauth(handler: Any) -> Any:
 
 
 def test_authorize_url_is_pkce_s256_with_openid_email_only() -> None:
-    url = _oauth(lambda r: httpx.Response(500)).authorize_url(
-        state="s", nonce="n", challenge="c", lang="es"
-    )
+    url = _oauth(lambda r: httpx.Response(500)).authorize_url(state="s", nonce="n", challenge="c")
     query = dict(httpx.URL(url).params)
     assert url.startswith("https://auth.example.com/oauth2/authorize?")
     assert query == {
+        "lang": "en",
         "response_type": "code",
         "client_id": "client-1",
         "redirect_uri": "https://app.example.com/auth/callback",
@@ -291,7 +290,6 @@ def test_authorize_url_is_pkce_s256_with_openid_email_only() -> None:
         "nonce": "n",
         "code_challenge": "c",
         "code_challenge_method": "S256",
-        "lang": "es",
     }
 
 

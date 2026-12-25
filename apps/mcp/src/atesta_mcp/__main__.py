@@ -23,29 +23,26 @@ class ConfigError(Exception):
     pass
 
 
-def settings(env: Mapping[str, str]) -> tuple[str, str, str]:
-    """The API's base URL, the key and the language; refuses anything unsafe or missing."""
+def settings(env: Mapping[str, str]) -> tuple[str, str]:
+    """The API's base URL and the key; refuses anything unsafe or missing."""
     url = env.get("ATESTA_API_URL", "").rstrip("/")
     key = env.get("ATESTA_API_KEY", "")
-    language = env.get("ATESTA_LANGUAGE", "es")
     parts = urlsplit(url)
     local = parts.scheme == "http" and parts.hostname in LOCAL_HOSTS
     if not url or not (parts.scheme == "https" or local) or not parts.hostname:
         raise ConfigError("ATESTA_API_URL must be an https:// address (http only for localhost)")
     if not key.startswith("atesta_"):
         raise ConfigError("ATESTA_API_KEY must hold an Atesta API key (it starts with atesta_)")
-    if language not in ("es", "en"):
-        raise ConfigError("ATESTA_LANGUAGE must be es or en")
-    return url, key, language
+    return url, key
 
 
 def main() -> None:
     try:
-        url, key, language = settings(os.environ)
+        url, key = settings(os.environ)
     except ConfigError as problem:
         print(f"atesta-mcp: {problem}", file=sys.stderr)
         raise SystemExit(2) from None
-    headers = {"Authorization": f"Bearer {key}", "Accept-Language": language}
+    headers = {"Authorization": f"Bearer {key}"}
 
     def connect(ctx: Context[Any, Any]) -> AbstractAsyncContextManager[httpx.AsyncClient]:
         return httpx.AsyncClient(base_url=url, headers=headers, timeout=30.0)

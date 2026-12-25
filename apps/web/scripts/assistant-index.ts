@@ -71,7 +71,7 @@ function requirementDocs(pack: Pack): Doc[] {
       const items = list(evidence.items).flatMap((item): Item[] => {
         const ref = guideRef(item.ref);
         const line = text(item.es, item.en);
-        return ref && line.es ? [{ text: line, cite: guideCite(ref) }] : [];
+        return ref && (line.en ?? line.es) ? [{ text: line, cite: guideCite(ref) }] : [];
       });
       const refs = [...new Map(items.map((item) => [JSON.stringify(item.cite), item.cite])).values()];
       if (items.length > 0) docs.push({ id: `${pack.id}:${code}:evidence`, kind: "evidence", framework: pack.id, code, title, text: { es: null, en: null }, items, keywords: [...keywords, "evidencias", "evidence", "CCN-STIC 808", "auditoría", "audit"], cite: refs });
@@ -88,11 +88,11 @@ function valuation(pack: Pack): { docs: Doc[]; flow: FlowData["valuation"] } {
   const labels = Object.fromEntries(list(pack.attributes.term_labels).flatMap((label) => (str(label.term) ? [[label.term as string, text(label.es, label.en)]] : [])));
   const steps = list(guide.steps).flatMap((step) => {
     const ref = guideRef(step.ref), key = str(step.key), asset = str(step.asset), question = text(step.es, step.en);
-    return ref && key && asset && question.es ? [{ asset, key, question, cite: ref }] : [];
+    return ref && key && asset && (question.en ?? question.es) ? [{ asset, key, question, cite: ref }] : [];
   });
   const notes = list(guide.notes).flatMap((note): Item[] => {
     const ref = guideRef(note.ref), line = text(note.es, note.en);
-    return ref && line.es ? [{ text: line, cite: guideCite(ref) }] : [];
+    return ref && (line.en ?? line.es) ? [{ text: line, cite: guideCite(ref) }] : [];
   });
   const base = ["CCN-STIC 803", "valoración", "valuation", "nivel", "level", "dimensión"];
   const categoryWords = [axis, "category", ...Object.values(categoryByLevel), ...Object.keys(categoryByLevel)];
@@ -150,7 +150,7 @@ function transposition(pack: Pack): Doc[] {
   if (!signed(record) || !listing || !pulled) return [];
   return list(record.national_context).flatMap((context): Doc[] => {
     const country = str(context.country), body = text(context.summary_es, context.summary_en);
-    if (!country || !body.es) return [];
+    if (!country || !(body.en ?? body.es)) return [];
     const items = list(context.references).flatMap((ref): Item[] => {
       const url = str(ref.url), id = str(ref.id), checked = isoDay(context.checked_on);
       return url && id && checked && str(ref.quote_es) ? [{ text: text(ref.quote_es, null), cite: { kind: "record", name: id, date: checked, url } }] : [];
@@ -164,11 +164,11 @@ function transposition(pack: Pack): Doc[] {
 /** YAML gives a quoted date as text and a bare one as a Date. */
 const isoDay = (value: unknown): string | null => (value instanceof Date ? value.toISOString().slice(0, 10) : str(value));
 
-type Faq = { reviewed_by: string | null; entries: { id: string; question: Text; answer: Text; keywords?: string[] }[] };
+type Faq = { reviewed_by: string | null; entries: { id: string; question: string; answer: string; keywords?: string[] }[] };
 
 function faqDocs(faq: Faq): Doc[] {
   const reviewed = Boolean(faq.reviewed_by);
-  return faq.entries.map((entry) => ({ id: `faq:${entry.id}`, kind: "faq", framework: null, code: null, title: entry.question, text: entry.answer, items: [], keywords: ["Atesta", ...(entry.keywords ?? [])], cite: [{ kind: "faq", id: entry.id, reviewed }] }));
+  return faq.entries.map((entry) => ({ id: `faq:${entry.id}`, kind: "faq", framework: null, code: null, title: text(null, entry.question), text: text(null, entry.answer), items: [], keywords: ["Atesta", ...(entry.keywords ?? [])], cite: [{ kind: "faq", id: entry.id, reviewed }] }));
 }
 
 /** Builds the index from a catalog folder and the FAQ. Pure apart from reading files. */

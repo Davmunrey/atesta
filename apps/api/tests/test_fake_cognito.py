@@ -47,7 +47,7 @@ def challenge(verifier: str) -> str:
 
 
 def sign_in(fake: TestClient, oauth: CognitoOAuth, email: str, verifier: str) -> str:
-    url = oauth.authorize_url(state="st", nonce="nn", challenge=challenge(verifier), lang="es")
+    url = oauth.authorize_url(state="st", nonce="nn", challenge=challenge(verifier))
     page = fake.get(url)
     assert page.status_code == 200 and 'name="code"' in page.text  # TOTP stand-in field
     form = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
 import { CatalogReference } from "./catalog-reference";
 import { ControlEvidence } from "./control-evidence";
@@ -13,10 +13,9 @@ type Coverage = components["schemas"]["Coverage"];
 
 export function CatalogPreparation({ context, requirements, controls, coverage = null }: { context: Context; requirements: number; controls: number; coverage?: Coverage | null }) {
   const t = useTranslations("preparation");
-  const english = useLocale() === "en";
   return <section className="catalog-preparation" aria-labelledby="preparation-title">
     <h2 id="preparation-title">{t(`states.${context.content_state}`)}</h2>
-    <p>{english ? context.summary_en : context.summary_es}</p>
+    <p>{context.summary_en}</p>
     <p className="catalog-boundary">{t("disabled")}</p>
     <nav className="preparation-jumps" aria-label={t("navigate")}>
       <a href="#requirements-heading">{t("requirementsCount", { count: requirements })}</a>
@@ -24,10 +23,10 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
     </nav>
     <div className="catalog-context-grid">
       <details className="catalog-disclosure"><summary>{t("scope")}</summary>
-        <p>{english ? context.scope_en : context.scope_es}</p>
-        <h3>{t("applicability")}</h3><p>{english ? context.applicability_en : context.applicability_es}</p>
+        <p>{context.scope_en}</p>
+        <h3>{t("applicability")}</h3><p>{context.applicability_en}</p>
       </details>
-      <details className="catalog-disclosure"><summary>{t("missing")}</summary><p>{english ? context.limitations_en : context.limitations_es}</p></details>
+      <details className="catalog-disclosure"><summary>{t("missing")}</summary><p>{context.limitations_en}</p></details>
       <details className="catalog-disclosure"><summary>{t("sources")}</summary>
         <p>{t("verified", { date: context.verified_on })}</p>
         <ul>{context.source_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul>
@@ -41,10 +40,9 @@ export function CatalogPreparation({ context, requirements, controls, coverage =
  *  licensed standard has Atesta's own guide instead, always labelled as ours (reference-packs). */
 export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
   const t = useTranslations("preparation");
-  const english = useLocale() === "en";
   const rules = guidance.selection_rules ?? [];
-  const ownLanguage = english ? guidance.official_text_en : guidance.official_text_es;
-  const guide = english ? guidance.guidance_en : guidance.guidance_es;
+  const ownLanguage = guidance.official_text_en;
+  const guide = guidance.guidance_en;
   if (guide) return <div className="requirement-guidance">
     <h3>{t("ownGuide")}</h3>
     {guide.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}
@@ -64,7 +62,7 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
     </> : null}
     {tabled ? null : applicability}
     <details className="catalog-disclosure">
-      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary>{tabled ? applicability : null}<OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
+      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary>{tabled ? applicability : null}<OfficialText text={ownLanguage} lang="en" /></>
         : <><summary>{t("officialText")}</summary>{tabled ? applicability : null}<OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
     </details>
   </div>;
@@ -74,7 +72,6 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
  *  covered by Atesta's guides) or excluded with its reason. */
 export function SourceCoverage({ coverage, reference = false }: { coverage: Coverage; reference?: boolean }) {
   const t = useTranslations("coverage");
-  const english = useLocale() === "en";
   const count = (status: "covered" | "excluded") =>
     coverage.entries.filter((e) => e.status === status).reduce((n, e) => n + e.units.length, 0);
   const unit = (id: string) => {
@@ -92,7 +89,7 @@ export function SourceCoverage({ coverage, reference = false }: { coverage: Cove
       <strong>{entry.units.map(unit).join(", ")}</strong>
       {" · "}<span>{entry.status === "covered"
         ? t(reference ? "coveredReference" : "covered", { count: entry.requirements?.length ?? 0 })
-        : english ? entry.reason_en : entry.reason_es}</span>
+        : entry.reason_en}</span>
     </li>)}</ul>
   </details>;
 }
@@ -108,14 +105,13 @@ function roman(value: number): string {
 export function PreparationGuides({ orgId, controls, canRecord, folded = false }: { orgId: string; controls: Control[]; canRecord: boolean; /** Inside a disclosure that already names it. */ folded?: boolean }) {
   const t = useTranslations("preparation");
   const framework = useTranslations("framework");
-  const english = useLocale() === "en";
   if (!controls.length) return null;
   return <section className="preparation-guides" aria-label={t("controls")}>
     {folded ? null : <h2 id="preparation-controls-heading">{t("controls")}</h2>}<p>{t("controlsHelp")}</p>
     {controls.map((control) => <details className="catalog-disclosure preparation-control" key={control.key}>
-      <summary><span>{english ? control.title_en : control.title_es}</span><span className="text-muted">{t(control.manual ? "manual" : "technical")}</span></summary>
+      <summary><span>{control.title_en}</span><span className="text-muted">{t(control.manual ? "manual" : "technical")}</span></summary>
       <p className="requirement-code">{control.key}</p>
-      <p className="control-description">{english ? control.description_en : control.description_es}</p>
+      <p className="control-description">{control.description_en}</p>
       {control.checks.length > 0 ? <div className="configuration-checks"><h3>{t("candidateChecks")}</h3><ul>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}><span className="requirement-code">{check.check_id}</span><span>{check.engine}</span></li>)}</ul></div> : null}
       <div className="control-references"><h3>{framework("applyGuide")}</h3><ul>{control.remediation_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul></div>
       <ControlEvidence orgId={orgId} controlKey={control.key} canRecord={canRecord} />

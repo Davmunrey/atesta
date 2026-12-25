@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskThreat, riskCsvUrl, useRemoveAsset, useRemoveThreat, useRiskAnalysis, useRiskMethod } from "@/lib/api/risk";
@@ -19,7 +19,6 @@ type Section = { orgId: string; analysis: RiskAnalysis; method: RiskMethod; canE
  *  of what remains (risk-analysis spec). */
 export function RiskAnalysisView({ org, analysisId }: { org: Membership; analysisId: string }) {
   const t = useTranslations("risk");
-  const locale = useLocale();
   const id = org.organization_id;
   const query = useRiskAnalysis(id, analysisId);
   const methodQuery = useRiskMethod(id);
@@ -32,7 +31,7 @@ export function RiskAnalysisView({ org, analysisId }: { org: Membership; analysi
   const section = { orgId: id, analysis, method, canEdit: !analysis.acceptance && isContributor(org.role) };
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: analysis.title }]} title={analysis.title} description={analysis.scope || undefined}
-      actions={<><RiskState analysis={analysis} />{analysis.threats > 0 ? <a className="dashboard-button" href={riskCsvUrl(id, analysis.id, locale)} download>{t("csv")}</a> : null}</>} />
+      actions={<><RiskState analysis={analysis} />{analysis.threats > 0 ? <a className="dashboard-button" href={riskCsvUrl(id, analysis.id)} download>{t("csv")}</a> : null}</>} />
     <Acceptance section={section} admin={canReviewControls(org.role)} />
     <Assets {...section} />
     <Threats {...section} />

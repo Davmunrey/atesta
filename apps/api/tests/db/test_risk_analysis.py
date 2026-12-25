@@ -191,8 +191,8 @@ def test_acceptance_locks_leaves_evidence_and_falls_due(work: Workspace, superus
     assert _code(work.accept()) == locked
     assert _code(work.post(work.url + f"/assets/{asset}/remove")) == locked
     (statement,) = _statements(superuser, work.org, "ctl.risk_analysis")
-    assert "«ERP 2026» (MAGERIT v3). Activos: 1; amenazas valoradas: 1." in statement
-    assert "apreciable 1" in statement
+    assert "“ERP 2026” (MAGERIT v3). Assets: 1; threats assessed: 1." in statement
+    assert "appreciable 1" in statement
     assert "Marta Ruiz" in statement
     assert events(superuser, work.org, "risk_analysis.accepted") == 1
 
@@ -270,22 +270,19 @@ def test_the_digest_announces_the_review(work: Workspace, superuser: Engine) -> 
     assert (item.kind, item.title_es, item.due_on) == ("risk_review", "ERP 2026", review)
 
 
-def test_csv_in_both_languages_neutralises_formulas(work: Workspace, superuser: Engine) -> None:
+def test_csv_neutralises_formulas(work: Workspace, superuser: Engine) -> None:
     asset = work.asset("=cmd()", values={"D": "A", "C": "MB"})
     work.threat(asset, **SAFE)
     text = work.get(work.url + "/export.csv").content.decode("utf-8-sig")
     header, row = csv.reader(io.StringIO(text))
     cells = dict(zip(header, row, strict=True))
-    assert cells["Activo"] == "'=cmd()"
-    assert cells["Valor acumulado"] == "C: Muy bajo; D: Alto"
-    assert cells["Amenaza"] == "A.24"
-    assert cells["Título de la amenaza"] == "Denegación de servicio"
-    assert (cells["Riesgo potencial"], cells["Riesgo residual"]) == ("Crítico", "Apreciable")
-    assert cells["Tratamiento"] == "Mitigar"
-    english = work.get(work.url + "/export.csv?lang=en").content.decode("utf-8-sig")
-    assert "Critical" in english
-    assert "Mitigate" in english
-    assert events(superuser, work.org, "risk_analysis.exported") == 2
+    assert cells["Asset"] == "'=cmd()"
+    assert cells["Accumulated value"] == "C: Very low; D: High"
+    assert cells["Threat"] == "A.24"
+    assert cells["Threat title (official, in Spanish)"] == "Denegación de servicio"
+    assert (cells["Potential risk"], cells["Residual risk"]) == ("Critical", "Appreciable")
+    assert cells["Treatment"] == "Mitigate"
+    assert events(superuser, work.org, "risk_analysis.exported") == 1
 
 
 def test_roles_and_tenants(work: Workspace, client: TestClient, superuser: Engine) -> None:

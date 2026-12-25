@@ -24,39 +24,39 @@ test("a double click on a form creates one record", async ({ page }) => {
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
   const requests: Record<string, number> = {};
-  await page.getByLabel("Nombre de la organización").fill("Organización de un clic");
-  requests.organization = await sent(page, /\/orgs$/, "Crear organización");
+  await page.getByLabel("Organization name").fill("Organización de un clic");
+  requests.organization = await sent(page, /\/orgs$/, "Create organization");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización de un clic");
   const org = new URL(page.url()).searchParams.get("org")!;
 
   await page.goto(`/app/access-reviews?org=${org}`);
-  await page.getByRole("button", { name: "Nueva revisión" }).click();
-  await page.getByLabel("Nombre de la revisión").fill("Administradores");
-  await page.getByLabel("Sistema revisado").fill("Microsoft 365");
-  await page.getByLabel("Cuentas", { exact: true }).fill("ana@example.test, Global admin");
-  requests.accessReview = await sent(page, /\/access-reviews$/, "Empezar la revisión");
+  await page.getByRole("button", { name: "New review" }).click();
+  await page.getByLabel("Review name").fill("Administradores");
+  await page.getByLabel("System reviewed").fill("Microsoft 365");
+  await page.getByLabel("Accounts", { exact: true }).fill("ana@example.test, Global admin");
+  requests.accessReview = await sent(page, /\/access-reviews$/, "Start the review");
 
   await page.goto(`/app/training-campaigns?org=${org}`);
-  await page.getByRole("button", { name: "Nueva formación" }).click();
-  await page.getByLabel("Nombre de la formación").fill("Phishing");
-  await page.getByLabel("Enlace al material (https)").fill("https://example.test/phishing.pdf");
-  await page.getByLabel("Fecha de cierre").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
-  requests.training = await sent(page, /\/training[\w-]*$/, "Crear y obtener el enlace");
+  await page.getByRole("button", { name: "New training course" }).click();
+  await page.getByLabel("Training name").fill("Phishing");
+  await page.getByLabel("Link to the material (https)").fill("https://example.test/phishing.pdf");
+  await page.getByLabel("Closing date").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
+  requests.training = await sent(page, /\/training[\w-]*$/, "Create and get the link");
 
   await page.goto(`/app/incidents?org=${org}`);
-  await page.getByRole("button", { name: "Registrar un incidente" }).click();
-  await page.getByLabel("Descripción breve").fill("Correo de phishing");
-  requests.incident = await sent(page, /\/incidents$/, "Registrar");
+  await page.getByRole("button", { name: "Record an incident" }).click();
+  await page.getByLabel("Short description").fill("Correo de phishing");
+  requests.incident = await sent(page, /\/incidents$/, "Record");
 
   await page.goto(`/app/invitations?org=${org}`);
-  await page.getByLabel("Correo electrónico").fill("ana@example.test");
-  requests.invitation = await sent(page, /\/invitations$/, "Invitar");
+  await page.getByLabel("Email").fill("ana@example.test");
+  requests.invitation = await sent(page, /\/invitations$/, "Invite");
 
   await page.goto(`/app/integrations?org=${org}`);
-  await page.getByRole("button", { name: "Nuevo token" }).click();
-  await page.getByLabel("Nombre").first().fill("GitHub Actions");
-  await page.getByRole("dialog", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
-  requests.token = await sent(page, /\/api-tokens$/, "Crear el token");
+  await page.getByRole("button", { name: "New token" }).click();
+  await page.getByLabel("Name").first().fill("GitHub Actions");
+  await page.getByRole("dialog", { name: "New token" }).getByRole("checkbox", { name: "Record evidence" }).check();
+  requests.token = await sent(page, /\/api-tokens$/, "Create the token");
 
   expect(requests).toEqual({ organization: 1, accessReview: 1, training: 1, incident: 1, invitation: 1, token: 1 });
 });

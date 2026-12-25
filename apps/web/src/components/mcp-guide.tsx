@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useId, useSyncExternalStore } from "react";
 import type { Scope } from "@/lib/api/tokens";
 import { CopyButton } from "./copy-button";
@@ -34,11 +34,10 @@ const LOCAL_SERVERS = "https://modelcontextprotocol.io/docs/develop/connect-loca
 /** How to connect an AI agent to Atesta over MCP (public-api-docs spec, issue 334). */
 export function McpGuide() {
   const t = useTranslations("mcpGuide");
-  const locale = useLocale();
   const configId = useId();
   const origin = useSyncExternalStore(noChanges, () => window.location.origin, () => "https://…");
   const config = JSON.stringify({ mcpServers: { atesta: { command: "atesta-mcp", env: {
-    ATESTA_API_URL: origin, ATESTA_API_KEY: "atesta_…", ATESTA_LANGUAGE: locale } } } }, null, 2);
+    ATESTA_API_URL: origin, ATESTA_API_KEY: "atesta_…" } } } }, null, 2);
   return <main id="content" tabIndex={-1} className="policy-page">
     <div className="policy-heading">
       <h1 className="page-title">{t("title")}</h1>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type RaisedQuestion, type Rehearsal, type RehearsalQuestion, useAnswerQuestion, useOpenQuestionAction, useRehearsal, useStartRehearsal } from "@/lib/api/rehearsals";
 import { goTo } from "@/lib/navigation";
@@ -23,13 +23,12 @@ import { useRehearsalDate } from "./rehearsals-view";
 function useQuestionText() {
   const t = useTranslations("rehearsals");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const cite = useGuideReference();
   return (q: RaisedQuestion) => {
     const { item, title, count, on } = q.detail;
     const code = q.requirement_code ?? "";
     if (q.kind === "expected") {
-      const text = (english ? item?.en : item?.es) ?? "";
+      const text = item?.en ?? "";
       return { text, source: item ? cite(item.ref) : null, task: `${text.replace(/\.$/, "")} (${code})` };
     }
     const date = on ? format.dateTime(new Date(`${on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : "";
@@ -86,7 +85,6 @@ function NoLongerRaised({ orgId, rehearsal: r }: { orgId: string; rehearsal: Reh
 
 function Questions({ org, rehearsal: r }: { org: Membership; rehearsal: Rehearsal }) {
   const t = useTranslations("rehearsals");
-  const english = useLocale() === "en";
   // The questions a filter found when it was pressed: one answered since stays where it was, ready for its task.
   const [left, setLeft] = useState<{ key: Left; ids: Set<string> } | null>(null);
   const counts = (Object.keys(LEFT) as Left[]).map((key) => ({ key, count: r.questions.filter(LEFT[key]).length }));
@@ -102,19 +100,19 @@ function Questions({ org, rehearsal: r }: { org: Membership; rehearsal: Rehearsa
     <p className="sr-only" role="status">{t("shown", { count: shown.length })}</p>
     {whole.length > 0 ? <ul className="policy-list">{whole.map((q) => <Question key={q.id} org={org} rehearsal={r} question={q} />)}</ul> : null}
     {/* A filter opens what it finds; without one, only the first measure, so the page can be read at a glance. */}
-    {measures.map((m, i) => <Measure key={`${left?.key}:${m.code}`} org={org} rehearsal={r} measure={m} open={left !== null || i === 0} english={english} />)}
+    {measures.map((m, i) => <Measure key={`${left?.key}:${m.code}`} org={org} rehearsal={r} measure={m} open={left !== null || i === 0} />)}
   </Panel>;
 }
 
-function Measure({ org, rehearsal, measure: m, open: initially, english }: {
-  org: Membership; rehearsal: Rehearsal; measure: Rehearsal["sample"][number] & { questions: RehearsalQuestion[] }; open: boolean; english: boolean;
+function Measure({ org, rehearsal, measure: m, open: initially }: {
+  org: Membership; rehearsal: Rehearsal; measure: Rehearsal["sample"][number] & { questions: RehearsalQuestion[] }; open: boolean;
 }) {
   const t = useTranslations("rehearsals");
   const [open, setOpen] = useState(initially);
   const raised = m.questions.filter((q) => q.kind !== "expected");
   const requests = m.questions.filter((q) => q.kind === "expected");
   const waiting = m.questions.filter(LEFT.unanswered).length;
-  return <MeasureRow code={m.code} title={(english ? m.title_en : null) ?? m.title_es ?? m.code} titleLang={english && !m.title_en ? "es" : undefined} open={open} onToggle={setOpen}
+  return <MeasureRow code={m.code} title={m.title_en ?? m.title_es ?? m.code} titleLang={!m.title_en ? "es" : undefined} open={open} onToggle={setOpen}
     state={<span className="requirement-state">{waiting > 0 ? t("waiting", { count: waiting }) : m.questions.length > 0 ? <><Icon name="done" size={16} />{t("allAnswered")}</> : t("nothingToAsk")}</span>}>
       <p className="text-sm text-muted">{t(`reason.${m.reason}`)} <Link href={orgMeasure(org.organization_id, rehearsal.framework_key, m.code)} className="text-link underline">{t("openMeasure")}</Link></p>
       {raised.length > 0 ? <><h3>{t("objections")}</h3>

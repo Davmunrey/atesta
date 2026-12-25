@@ -30,6 +30,7 @@ from atesta_api.modules.identity.org_profile import router as org_profile_router
 from atesta_api.modules.identity.trial import router as trial_router
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
+from atesta_api.platform.i18n import Language
 from atesta_api.platform.queue import defer
 from atesta_api.platform.tenancy import Organization
 
@@ -53,7 +54,7 @@ class MembershipOut(BaseModel):
     access_expires_on: date | None = None
     closure_erase_after: datetime | None = None  # set while the organization is closing
     closure_origin: Literal["owner", "operator"] | None = None  # operator-portal spec
-    organization_locale: Literal["es", "en"] = "es"  # email language (notifications spec)
+    organization_locale: Language = "en"  # of what employees, auditors and clients read
     paused_at: datetime | None = None  # by an owner: read-only until they end it
     suspended: bool = False
     suspended_at: datetime | None = None
@@ -65,7 +66,6 @@ class MeOut(BaseModel):
     email: str
     email_verified: bool
     sign_in: SignInMethod  # how this account signs in (company-sign-in spec)
-    locale: str
     display_name: str | None
     memberships: list[MembershipOut]
 
@@ -126,7 +126,6 @@ def me(
         email=user.email,
         email_verified=user.email_verified,
         sign_in=sign_in_method(user.cognito_sub),
-        locale=user.locale,
         display_name=user.display_name,
         memberships=[
             MembershipOut(
@@ -140,7 +139,7 @@ def me(
                 else "owner"
                 if origin == "owner"
                 else "operator",
-                organization_locale="en" if loc == "en" else "es",
+                organization_locale="es" if loc == "es" else "en",
                 paused_at=paused,
                 suspended=since is not None,
                 suspended_at=since,

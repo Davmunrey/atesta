@@ -5,7 +5,7 @@
 
 Continuous audit readiness across compliance frameworks: one set of evidence, mapped to every
 framework you prepare for.
-Starting with ENS (RD 311/2022) and NIS2 for Spanish SMEs; ISO 27001, RGPD, DORA and SOC 2 follow
+Starting with ENS (RD 311/2022) and NIS2 for Spanish SMEs; ISO 27001, GDPR, DORA and SOC 2 follow
 as framework packs.
 
 Connect Microsoft 365 or Google Workspace with read-only access. Atesta scans daily, maps results

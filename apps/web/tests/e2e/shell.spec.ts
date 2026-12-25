@@ -31,29 +31,29 @@ function cspReports(page: Page): string[] {
 }
 
 test("sign in, create an org, invite, accept as a second user, change role, remove", async ({ browser }) => {
-  const ownerPage = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  const ownerPage = await (await browser.newContext({ locale: "en-GB" })).newPage();
   const ownerCsp = cspReports(ownerPage);
   await ownerPage.goto("/");
   await expectAccessible(ownerPage, "landing");
-  await ownerPage.getByRole("link", { name: "Entrar" }).click();
+  await ownerPage.getByRole("link", { name: "Sign in" }).click();
   await signIn(ownerPage, owner);
-  await expect(ownerPage.getByLabel("Nombre de la organización")).toBeVisible();
+  await expect(ownerPage.getByLabel("Organization name")).toBeVisible();
   await expectAccessible(ownerPage, "create organization");
-  await ownerPage.getByLabel("Nombre de la organización").fill(org);
-  await ownerPage.getByRole("button", { name: "Crear organización" }).click();
+  await ownerPage.getByLabel("Organization name").fill(org);
+  await ownerPage.getByRole("button", { name: "Create organization" }).click();
   await expect(ownerPage.getByRole("heading", { name: org })).toBeVisible();
   const orgHome = ownerPage.url();
   await expectAccessible(ownerPage, "organization home");
 
-  await ownerPage.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Miembros", exact: true }).click();
-  await ownerPage.getByRole("main").getByRole("link", { name: "Invitaciones" }).click();
-  await ownerPage.getByLabel("Correo electrónico").fill(guest);
-  await ownerPage.getByRole("button", { name: "Invitar" }).click();
-  const link = await ownerPage.getByLabel("Enlace de invitación").inputValue();
-  await expect(ownerPage.getByText(/solo se muestra una vez/)).toBeVisible();
+  await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Members", exact: true }).click();
+  await ownerPage.getByRole("main").getByRole("link", { name: "Invitations" }).click();
+  await ownerPage.getByLabel("Email").fill(guest);
+  await ownerPage.getByRole("button", { name: "Invite" }).click();
+  const link = await ownerPage.getByLabel("Invitation link").inputValue();
+  await expect(ownerPage.getByText(/shown only once/)).toBeVisible();
   await expectAccessible(ownerPage, "invitations");
 
-  const guestPage = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  const guestPage = await (await browser.newContext({ locale: "en-GB" })).newPage();
   const guestCsp = cspReports(guestPage);
   // Hold /me so the page stays put while we look at the address bar and storage; once
   // released, the route just lets every /me through.
@@ -68,63 +68,50 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   const token = new URL(link).hash.slice("#token=".length);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBe(token);
   release();
-  await expect(guestPage.getByRole("heading", { name: `Únete a ${org}` })).toBeVisible();
+  await expect(guestPage.getByRole("heading", { name: `Join ${org}` })).toBeVisible();
   await expectAccessible(guestPage, "invitation before signing in");
-  await guestPage.getByRole("link", { name: "Entrar para aceptar" }).click();
+  await guestPage.getByRole("link", { name: "Sign in to accept" }).click();
   await signIn(guestPage, guest);
   await guestPage.waitForURL("/invite");
-  await expect(guestPage.getByRole("button", { name: "Aceptar invitación" })).toBeVisible();
+  await expect(guestPage.getByRole("button", { name: "Accept invitation" })).toBeVisible();
   await expectAccessible(guestPage, "accept invitation");
-  await guestPage.getByRole("button", { name: "Aceptar invitación" }).click();
+  await guestPage.getByRole("button", { name: "Accept invitation" }).click();
   // The role is no longer repeated under the heading (workspace-ux spec); the guest lands in the
   // organization, and a member sees no invitations section.
   await guestPage.waitForURL("**/app/org**"); // the invitation page also names the organization
   await expect(guestPage.getByRole("heading", { name: org })).toBeVisible();
-  await expect(guestPage.getByRole("link", { name: "Invitaciones", exact: true })).toHaveCount(0);
+  await expect(guestPage.getByRole("link", { name: "Invitations", exact: true })).toHaveCount(0);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBeNull();
 
   await ownerPage.goto(orgHome);
-  await ownerPage.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Miembros", exact: true }).click();
-  const role = ownerPage.getByLabel(`Rol de ${guest}`);
+  await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Members", exact: true }).click();
+  const role = ownerPage.getByLabel(`Role of ${guest}`);
   await expect(role).toHaveValue("member");
   await expectAccessible(ownerPage, "members");
   await role.selectOption("admin");
   await expect(role).toHaveValue("admin");
   await ownerPage.reload();
-  await expect(ownerPage.getByLabel(`Rol de ${guest}`)).toHaveValue("admin");
+  await expect(ownerPage.getByLabel(`Role of ${guest}`)).toHaveValue("admin");
   const row = ownerPage.locator("tr", { hasText: guest });
-  await row.getByRole("button", { name: "Quitar" }).click();
-  await expect(ownerPage.getByText("No tiene trabajo abierto a su nombre.")).toBeVisible();
+  await row.getByRole("button", { name: "Remove" }).click();
+  await expect(ownerPage.getByText("They have no open work assigned to them.")).toBeVisible();
   await expectAccessible(ownerPage, "removing a member");
-  await ownerPage.getByRole("button", { name: "Quitar de la organización" }).click();
+  await ownerPage.getByRole("button", { name: "Remove from the organization" }).click();
   await expect(row).toHaveCount(0);
 
   await guestPage.reload();
-  await expect(guestPage.getByText("No encontramos lo que buscas, o no tienes acceso.")).toBeVisible();
+  await expect(guestPage.getByText("We could not find that, or you do not have access.")).toBeVisible();
   expect([...ownerCsp, ...guestCsp]).toEqual([]);
 });
 
-test("Spanish by default, English after switching, kept after reload and sent to sign-in", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await page.getByRole("button", { name: "English" }).click();
-  await page.reload();
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await page.waitForURL(/localhost:9000/);
-  expect(new URL(page.url()).searchParams.get("lang")).toBe("en");
-});
-
-test("a first visit from an English browser opens in English; a choice then wins", async ({ browser }) => {
-  const context = await browser.newContext({ locale: "en-US" });
+test("the site and the sign-in are in English, whatever the browser asks for (#731)", async ({ browser }) => {
+  const context = await browser.newContext({ locale: "es-ES", ignoreHTTPSErrors: true });
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await page.getByRole("button", { name: "Español" }).click();
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await page.getByRole("link", { name: "Sign in" }).click();
+  await page.waitForURL(/localhost:9000/);
+  expect((await context.cookies()).map(({ name }) => name)).not.toContain("atesta_locale");
   await context.close();
 });
 
@@ -171,25 +158,25 @@ test("organization navigation, local fonts and long content work across sizes an
   page.on("request", (request) => { if (request.resourceType() === "font") fonts.push(request.url()); });
   const reports = cspReports(page);
   await page.goto("/");
-  await page.getByRole("link", { name: "Entrar" }).click();
+  await page.getByRole("link", { name: "Sign in" }).click();
   await signIn(page, `layout-${run}@example.test`);
   const longName = "Synthetic accessibility organization " + "x".repeat(100);
-  await page.getByLabel("Nombre de la organización").fill(longName);
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill(longName);
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { name: longName })).toBeVisible();
   const home = page.url();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 850 });
-      for (const name of ["Resumen", "Miembros"]) {
-        const nav = page.getByRole("navigation", { name: "Secciones de la organización" });
+      for (const name of ["Overview", "Members"]) {
+        const nav = page.getByRole("navigation", { name: "Organization sections" });
         // Below 64rem the navigation is a drawer behind the menu button (console-shell spec).
-        if (width < 1024) await page.getByRole("button", { name: "Mostrar el menú" }).click();
+        if (width < 1024) await page.getByRole("button", { name: "Show the menu" }).click();
         await nav.getByRole("link", { name, exact: true }).click();
-        if (width < 1024) await page.getByRole("button", { name: "Mostrar el menú" }).click();
+        if (width < 1024) await page.getByRole("button", { name: "Show the menu" }).click();
         await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
-        const title = name === "Resumen" ? longName : name;
+        const title = name === "Overview" ? longName : name;
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
         // The route attribute can update before the browser applies its selected styles.
         const active = nav.getByRole("link", { name, exact: true });
@@ -197,9 +184,9 @@ test("organization navigation, local fonts and long content work across sizes an
         await expect(active).toHaveCSS("background-color", "rgb(255, 229, 138)");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${width} ${colorScheme}`).toBe(true);
         await expectAccessible(page, `${name} ${width} ${colorScheme}`);
-        if (width < 1024) await page.getByRole("button", { name: "Ocultar el menú" }).click();
-        if (name === "Miembros") {
-          const table = page.getByRole("region", { name: "Miembros", exact: true });
+        if (width < 1024) await page.getByRole("button", { name: "Hide the menu" }).click();
+        if (name === "Members") {
+          const table = page.getByRole("region", { name: "Members", exact: true });
           await expect(table).toHaveAttribute("tabindex", "0");
           await table.focus();
           await expect(table).toBeFocused();
@@ -210,7 +197,7 @@ test("organization navigation, local fonts and long content work across sizes an
   await page.goto(home);
   await expect(page.getByRole("heading", { name: longName })).toBeVisible();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Saltar al contenido" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
   const type = await page.evaluate(async () => {
@@ -226,7 +213,7 @@ test("organization navigation, local fonts and long content work across sizes an
   expect(type.every(({ loaded }) => loaded)).toBe(true);
   expect(fonts.length).toBeGreaterThanOrEqual(2);
   expect(fonts.every((url) => new URL(url).origin === new URL(home).origin && new URL(url).pathname.endsWith(".woff2"))).toBe(true);
-  expect(await page.getByRole("button", { name: "English" }).evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
+  expect(await page.getByRole("button", { name: "Account" }).evaluate((element) => getComputedStyle(element).transitionDuration)).toBe("0s");
   for (const path of ["/", "/no-such-page"]) {
     await page.goto(path);
     expect(await page.getByRole("main").evaluate((element) => getComputedStyle(element).colorScheme)).toBe("light");

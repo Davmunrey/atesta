@@ -9,7 +9,6 @@ import { keyOperations } from "@/lib/api-reference";
 import { eventKey, WEBHOOK_EVENTS } from "@/lib/api/webhooks";
 import published from "../../public/openapi/atesta-v1.json";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
 import { renderWithProviders } from "./render";
 
 afterEach(cleanup);
@@ -23,7 +22,7 @@ it("reads every key route, its permission and its body from the contract", () =>
   expect(ingest.body.find((f) => f.name === "title")).toEqual({ name: "title", type: "string", required: true, limits: ["1–200"] });
   expect(ops.find((o) => o.path === "/api/v1/key")!.scope).toBeNull();
   for (const op of ops) {
-    expect((es.apiDocs.operations as Record<string, string>)[op.id], op.id).toBeTruthy();
+    expect((en.apiDocs.operations as Record<string, string>)[op.id], op.id).toBeTruthy();
     expect((en.apiDocs.operations as Record<string, string>)[op.id], op.id).toBeTruthy();
   }
 });
@@ -32,13 +31,13 @@ it("lists every key route under its permission, in Spanish and English", () => {
   const ops = keyOperations();
   renderWithProviders(<ApiReference operations={ops} />);
   for (const op of ops) expect(screen.getByRole("heading", { name: `${op.method} ${op.path}` })).toBeTruthy();
-  expect(screen.getByRole("heading", { level: 1, name: "Referencia de la API" })).toBeTruthy();
-  const scope = screen.getByRole("region", { name: /Registrar evidencias/ });
+  expect(screen.getByRole("heading", { level: 1, name: "API reference" })).toBeTruthy();
+  const scope = screen.getByRole("region", { name: /Record evidence/ });
   expect(within(scope).getByRole("heading", { name: "POST /api/v1/ingest/evidence" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Guía para agentes de IA (MCP)" }).getAttribute("href")).toBe("/docs/mcp");
-  expect(screen.getByText(/durante 90 días; después lo borra/)).toBeTruthy(); // usage log retention, issue 353
+  expect(screen.getByRole("link", { name: "AI agent guide (MCP)" }).getAttribute("href")).toBe("/docs/mcp");
+  expect(screen.getByText(/for 90 days; then it deletes/)).toBeTruthy(); // usage log retention, issue 353
   cleanup();
-  renderWithProviders(<ApiReference operations={ops} />, "en");
+  renderWithProviders(<ApiReference operations={ops} />);
   expect(screen.getByRole("heading", { level: 1, name: "API reference" })).toBeTruthy();
   expect(screen.getByText(/for 90 days; then it deletes them/)).toBeTruthy();
 });
@@ -49,9 +48,9 @@ it("publishes the contract the page describes, and every notice in it", () => {
   expect(routes.sort()).toEqual(ops.map((o) => `${o.method} ${o.path}`).sort());
   const events = Object.values(WEBHOOK_EVENTS).flat();
   expect([...events].sort()).toEqual(Object.keys(published.webhooks).sort());
-  for (const messages of [es, en]) for (const event of events) expect(messages.integrations.webhooks.event[eventKey(event)], event).toBeTruthy();
+  for (const messages of [en]) for (const event of events) expect(messages.integrations.webhooks.event[eventKey(event)], event).toBeTruthy();
   renderWithProviders(<ApiReference operations={ops} />);
-  expect(screen.getByRole("link", { name: "Descargar atesta-v1.json" }).getAttribute("href")).toBe("/openapi/atesta-v1.json");
+  expect(screen.getByRole("link", { name: "Download atesta-v1.json" }).getAttribute("href")).toBe("/openapi/atesta-v1.json");
   const webhooks = within(screen.getByRole("region", { name: "Webhooks" }));
   for (const event of events) expect(webhooks.getByRole("cell", { name: event })).toBeTruthy();
 });
@@ -65,14 +64,14 @@ it("offers exactly the tools the MCP server defines", () => {
 
 it("explains the safety model and says the hosted server is not available yet", () => {
   renderWithProviders(<McpGuide />);
-  expect(screen.getByRole("heading", { level: 1, name: "Guía para agentes de IA (MCP)" })).toBeTruthy();
-  expect(screen.getByText(/queda pendiente hasta que una persona la confirma/)).toBeTruthy();
-  expect(screen.getByText(/aún no está disponible/)).toBeTruthy();
-  expect(screen.getByText(/^Con inicio de sesión \(OAuth\)/)).toBeTruthy();
-  expect(screen.getByText(/Todavía no se distribuye públicamente/)).toBeTruthy();
-  const config = screen.getByLabelText("Configuración del cliente") as HTMLTextAreaElement;
+  expect(screen.getByRole("heading", { level: 1, name: "AI agent guide (MCP)" })).toBeTruthy();
+  expect(screen.getByText(/it stays pending until a person confirms it in the app, and it is then recorded in that person's name/)).toBeTruthy();
+  expect(screen.getByText(/The hosted server is not available yet/)).toBeTruthy();
+  expect(screen.getByText(/^With sign-in \(OAuth\), for the agents Atesta has approved/)).toBeTruthy();
+  expect(screen.getByText(/It is not publicly distributed yet/)).toBeTruthy();
+  const config = screen.getByLabelText("Client configuration") as HTMLTextAreaElement;
   expect(JSON.parse(config.value).mcpServers.atesta.env.ATESTA_API_KEY).toBe("atesta_…");
   cleanup();
-  renderWithProviders(<McpGuide />, "en");
+  renderWithProviders(<McpGuide />);
   expect(screen.getByRole("heading", { level: 1, name: "AI agent guide (MCP)" })).toBeTruthy();
 });

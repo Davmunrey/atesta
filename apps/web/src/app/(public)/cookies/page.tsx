@@ -1,7 +1,6 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { LOCALE_COOKIE, ONE_YEAR_SECONDS } from "@atesta/ui/i18n/locale";
 import { CHAT_LINK_KEY, CHAT_ORG_KEY } from "@/lib/chat-return";
 import { INVITE_KEY } from "@/lib/invite";
 import { DRAFTS_KEY } from "@/lib/measure-draft";
@@ -9,7 +8,6 @@ import { ASSESSMENT_KEY, DRAFT_KEY } from "@/lib/supplier-link";
 
 // Browser tests compare these documented lifetimes with the real API's cookies.
 const COOKIES = [
-  { key: "locale", name: LOCALE_COOKIE, seconds: ONE_YEAR_SECONDS },
   { key: "auth", name: "atesta_auth", seconds: 600 },
   { key: "access", name: "atesta_at", seconds: 43200 },
   { key: "refresh", name: "atesta_rt", seconds: 43200 },
@@ -21,7 +19,6 @@ export default function CookiesPage() {
   const t = useTranslations("cookies");
   const brand = useTranslations("brand");
   function duration(seconds: number) {
-    if (seconds >= 86400) return t("days", { count: seconds / 86400 });
     if (seconds >= 3600) return t("hours", { count: seconds / 3600 });
     return t("minutes", { count: seconds / 60 });
   }

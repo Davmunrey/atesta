@@ -46,7 +46,7 @@ def test_assets_come_with_their_values_and_dependencies_whatever_the_order(
     seen = see(work, data)
     assert states(seen) == {2: "new", 3: "new", 4: "change"}
     assert seen["rows"][2]["changes"] == [
-        {"field": "value_D", "before": "Medio", "after": "Alto"}  # an empty owner erases nothing
+        {"field": "value_D", "before": "Medium", "after": "High"}  # an empty owner erases nothing
     ]
     done = bring(work, data, [2, 3])
     assert done.json() == {"added": 2, "changed": 0}, done.text
@@ -89,7 +89,7 @@ def test_unknown_names_cycles_and_what_hangs_from_them_are_refused(work: Workspa
     assert [codes(seen, n) for n in (2, 3, 4, 5, 7)] == [[unknown], [unknown], *([[cycle]] * 3)]
     assert states(seen)[6] == "new"
     assert codes(seen, 8) == [("asset_type", "unknown_value"), ("value_D", "unknown_value")]
-    assert "«Nadie»" in seen["rows"][0]["problems"][0]["message"]
+    assert "“Nadie”" in seen["rows"][0]["problems"][0]["message"]
 
 
 def test_a_change_cannot_close_a_circle_through_recorded_assets(work: Workspace) -> None:

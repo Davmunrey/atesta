@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { components } from "@/lib/api/schema";
 
@@ -28,7 +28,6 @@ export function ScopeGuide({ guide, levels, term, onApply, startOpen = false }: 
 }) {
   const t = useTranslations("register.guide");
   const cite = useCite();
-  const english = useLocale() === "en";
   const [assets, setAssets] = useState<Asset[]>(startOpen ? [{ id: 1, name: "", type: "information", values: {} }, { id: 2, name: "", type: "service", values: {} }] : []);
   const [applied, setApplied] = useState(false);
   const [open, setOpen] = useState(startOpen);
@@ -40,7 +39,7 @@ export function ScopeGuide({ guide, levels, term, onApply, startOpen = false }: 
     <summary>{t("title")}</summary>
     <p className="text-sm text-muted">{guide.reviewed_by ? t("reviewed", { name: guide.reviewed_by }) : t("candidate")}</p>
     <details className="row-section" open={!startOpen}><summary>{t("howTo")}</summary>
-    <ul className="dossier-list">{guide.notes.map((n, i) => <li key={i}>{english ? n.en : n.es} <span className="text-sm text-muted">({cite(n.ref)})</span></li>)}</ul></details>
+    <ul className="dossier-list">{guide.notes.map((n, i) => <li key={i}>{n.en} <span className="text-sm text-muted">({cite(n.ref)})</span></li>)}</ul></details>
     {assets.map((asset, index) => <AssetValuation key={asset.id} asset={asset} index={assets.slice(0, index).filter((a) => a.type === asset.type).length} guide={guide} levels={levels} term={term}
       onChange={(change) => update(asset.id, change)} onRemove={() => setAssets(assets.filter((a) => a.id !== asset.id))} />)}
     <div className="form-actions">
@@ -59,7 +58,6 @@ function AssetValuation({ asset, index, guide, levels, term, onChange, onRemove 
 }) {
   const t = useTranslations("register.guide");
   const cite = useCite();
-  const english = useLocale() === "en";
   const id = useId();
   const label = asset.name.trim() || t(`unnamed.${asset.type}`, { number: index + 1 });
   return <fieldset className="scope-guide-asset">
@@ -67,7 +65,7 @@ function AssetValuation({ asset, index, guide, levels, term, onChange, onRemove 
     <span className="axis-select"><label htmlFor={`${id}-name`}>{t(`name.${asset.type}`)}</label>
       <input id={`${id}-name`} maxLength={200} value={asset.name} onChange={(e) => onChange({ name: e.target.value })} /></span>
     {guide.steps.filter((s) => s.asset === asset.type).map((step) => <span key={step.key} className="axis-select">
-      <label htmlFor={`${id}-${step.key}`}>{english ? step.en : step.es}</label>
+      <label htmlFor={`${id}-${step.key}`}>{step.en}</label>
       <select id={`${id}-${step.key}`} aria-describedby={`${id}-${step.key}-ref`} value={asset.values[step.key] ?? ""}
         onChange={(e) => onChange({ values: { ...asset.values, [step.key]: e.target.value } })}>
         <option value="">{t("notAssigned")}</option>

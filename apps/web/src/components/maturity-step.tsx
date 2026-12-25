@@ -32,7 +32,7 @@ export function MaturityStep({ orgId, frameworkKey, scale }: { orgId: string; fr
       </Facts></div> : <p>{t("noCategory")}</p>}
       {report!.undecided > 0 ? <p className="text-sm text-muted">{t("undecided", { count: report!.undecided })}</p> : null}
     </>}
-    <p className="export-links"><a className="dashboard-button" href={maturityCsvUrl(orgId, frameworkKey, locale)} download>{t("csv")}</a></p>
+    <p className="export-links"><a className="dashboard-button" href={maturityCsvUrl(orgId, frameworkKey)} download>{t("csv")}</a></p>
     <p className="mt-3 text-sm text-muted">{t("source", { refs: scale.refs.map(cite).join("; ") })} {scale.reviewed_by ? null : t("candidate")}</p>
   </>;
 }
@@ -52,9 +52,8 @@ export function MaturityField({ scale, value, onChange }: { scale: Scale; value:
 }
 
 export function useMaturityLabel(scale: Scale | null | undefined) {
-  const english = useLocale() === "en";
   return (key: string) => {
     const level = scale?.levels.find((l) => l.key === key);
-    return level ? `${level.key} · ${english ? level.en : level.es}` : key;
+    return level ? `${level.key} · ${level.en}` : key;
   };
 }

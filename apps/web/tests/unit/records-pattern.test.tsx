@@ -14,29 +14,29 @@ import { renderWithProviders, stubApi } from "./render";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
-const approval = (on: string) => ({ version: "1.0", approver_name: "Comité", approved_on: on, sha256: null, recorded_at: `${on}T00:00:00Z` });
+const approval = (on: string) => ({ version: "1.0", approver_name: "Committee", approved_on: on, sha256: null, recorded_at: `${on}T00:00:00Z` });
 const policy = (id: string, latest: string | null, next: string | null) => ({ id, title: id, location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: latest ? approval(latest) : null, next_review_on: next });
 
 it("leads a records page with one sentence holding only the figures that need action, and no tiles", async () => {
   vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-11-23T12:00:00Z"));
-  stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Copias", "2025-01-10", "2026-01-10"), policy("Uso", null, null), policy("Seguridad", "2026-06-01", "2027-06-01")]] });
+  stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Copias", "2025-01-10", "2026-01-10"), policy("Usage", null, null), policy("Security", "2026-06-01", "2027-06-01")]] });
   renderWithProviders(<PoliciesView org={owner} />);
-  const lead = (await screen.findByText(/revisión vencida/)).closest(".record-summary")!;
+  const lead = (await screen.findByText(/past its review date/)).closest(".record-summary")!;
   expect(lead.tagName).toBe("P");
-  expect(lead.textContent).toBe("Requiere acción 1 política con la revisión vencida y 1 política sin aprobar.");
+  expect(lead.textContent).toBe("Needs action 1 policy past its review date and 1 policy not approved.");
   expect(lead.querySelector(".badge")?.getAttribute("data-severity")).toBe("overdue"); // one is past its date
   expect(document.querySelector(".kpis, .kpi, dl")).toBeNull();
-  expect(screen.queryByText("Aprobadas y al día")).toBeNull();
+  expect(screen.queryByText("Approved and up to date")).toBeNull();
   // The register is the page: it follows the sentence, and the form comes after it.
   const order = [...document.querySelectorAll(".panel-grid > *")].map((el) => el.className.split(" ")[0]);
   expect(order.slice(1, 3)).toEqual(["record-summary", "panel"]);
 });
 
 it("says why nothing needs action, without a zero or a total", async () => {
-  stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Seguridad", "2026-06-01", "2999-06-01")]] });
+  stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Security", "2026-06-01", "2999-06-01")]] });
   renderWithProviders(<PoliciesView org={owner} />);
-  const lead = (await screen.findByText("Todas las políticas están aprobadas y al día.")).closest(".record-summary")!;
-  expect(within(lead as HTMLElement).getByText("Nada pendiente").closest(".badge")?.getAttribute("data-severity")).toBe("done");
+  const lead = (await screen.findByText("Every policy is approved and up to date.")).closest(".record-summary")!;
+  expect(within(lead as HTMLElement).getByText("Nothing pending").closest(".badge")?.getAttribute("data-severity")).toBe("done");
   expect(lead.textContent).not.toMatch(/\d/);
 });
 
@@ -45,8 +45,8 @@ it("does not make the last use of a key a headline figure", async () => {
     created_by_email: "a@example.test", expires_at: "2999-01-01T00:00:00Z", revoked_at: null, last_used_at: "2026-11-20T10:00:00Z" };
   stubApi({ "GET /api/v1/orgs/primary/api-tokens": [200, [token]] });
   renderWithProviders(<IntegrationsView org={owner} />);
-  const lead = (await screen.findByText("Hay al menos un token activo.")).closest(".record-summary")!;
-  expect(lead.textContent).not.toContain("Último uso");
+  const lead = (await screen.findByText("At least one token is active.")).closest(".record-summary")!;
+  expect(lead.textContent).not.toContain("Last used");
 });
 
 const day = (n: number) => `2026-11-${String(n).padStart(2, "0")}`;
@@ -63,9 +63,9 @@ it.each([[[1, 2, 3, 4, 5, 6, 6, 6], false], [[1, 2, 3, 4, 5, 6, 7], true]] as co
   "draws the ENS trend only with 7 days of change (%j)", async (values, shown) => {
     stubApi({ [`GET ${base}/register/history`]: [200, history([...values])], [`GET ${base}/trend`]: [200, []] });
     renderWithProviders(<ProgressInsights orgId="primary" frameworkKey="synthetic_alpha" register={register} />);
-    if (shown) expect(await screen.findByRole("img", { name: /Medidas implantadas a lo largo del tiempo/ })).toBeTruthy();
+    if (shown) expect(await screen.findByRole("img", { name: /Measures implemented over time/ })).toBeTruthy();
     else {
-      expect(await screen.findByText("La evolución aparece cuando el registro haya cambiado en al menos 7 días distintos.")).toBeTruthy();
+      expect(await screen.findByText("The trend appears once the register has changed on at least 7 different days.")).toBeTruthy();
       expect(screen.queryByRole("img")).toBeNull();
     }
   });
@@ -74,8 +74,8 @@ it.each([[6, false], [7, true]] as const)("draws actions per day only with activ
   stubApi({ "GET /api/v1/orgs/primary/activity": [200, { days: 30, daily: Array.from({ length: 10 }, (_, i) => ({ day: day(i + 1), count: i < days ? 2 : 0 })),
     events: [{ occurred_at: "2026-11-22T10:00:00Z", actor_email: "ana@example.test", action: "requirement.assessed", target_type: "requirement", target_id: "ens:org.1" }] }] });
   renderWithProviders(<ActivityView org={{ ...owner, role: "admin" }} />);
-  expect(await screen.findByText("Evaluó una medida")).toBeTruthy();
-  expect(screen.queryAllByRole("img", { name: "Acciones por día" })).toHaveLength(shown ? 1 : 0);
+  expect(await screen.findByText("Assessed a measure")).toBeTruthy();
+  expect(screen.queryAllByRole("img", { name: "Actions per day" })).toHaveLength(shown ? 1 : 0);
 });
 
 it("compares people with bars only when two or more own measures", async () => {
@@ -84,7 +84,7 @@ it("compares people with bars only when two or more own measures", async () => {
   const members = [{ user_id: "u-ana", email: "ana@example.test", display_name: null, role: "admin" }, { user_id: "u-luis", email: "luis@example.test", display_name: null, role: "member" }];
   stubApi({ "GET /api/v1/orgs/primary/members": [200, members] });
   renderWithProviders(<OwnerInsights orgId="primary" register={{ ...register, items: [owned("u-ana", "a.1"), owned("u-ana", "a.2")] } as unknown as Register} />);
-  expect(await screen.findByText("ana@example.test tiene las 2 medidas abiertas asignadas.")).toBeTruthy();
+  expect(await screen.findByText("ana@example.test owns all 2 open assigned measures.")).toBeTruthy();
   expect(document.querySelector(".ranked-bars")).toBeNull();
   cleanup();
   renderWithProviders(<OwnerInsights orgId="primary" register={{ ...register, items: [owned("u-ana", "a.1"), owned("u-luis", "a.2")] } as unknown as Register} />);

@@ -24,9 +24,9 @@ self-assessment and keep it current.
 5. **Production workspace in AWS eu-south-2.** Network, RDS, KMS, ECS for API and worker,
    ECR, secrets, SES, static web, monitoring, CloudTrail and GuardDuty; hosted sign-in with MFA;
    a deploy pipeline with migrations and manual approval. No scanner tasks yet.
-6. **Public legal and trust pages.** Aviso legal, privacidad, cookies, `/seguridad`,
+6. **Public legal and trust pages.** Aviso legal, privacidad, cookies, `/security`,
    `security@` and `/.well-known/security.txt`, from the real legal entity.
-7. **Operations.** Restore drill with measured RTO and RPO; runbooks in ES and EN (onboarding,
+7. **Operations.** Restore drill with measured RTO and RPO; runbooks (onboarding,
    incident, deploy and rollback, offboarding); alarms and an external status page.
    Status (2026-12-24):
    - Onboarding, offboarding and security-incident runbooks exist (#156), and so do organization export, closure and operator erasure.

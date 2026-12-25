@@ -22,12 +22,12 @@ const alpha: Readiness = {
   last_assessed_at: null, followed: true, audit_on: null, groups: [], unevidenced: 2,
 };
 const clock = { kind: "incident_clock", id: "i1", title: "Phishing", due_on: "2030-11-25", due_at: "2030-11-25T17:00:00Z", overdue: false,
-  clock: { es: "Notificación", en: "Notification", framework: "RGPD" } };
+  clock: { es: "Notificación", en: "Notification", framework: "GDPR" } };
 const policy = { kind: "policy_unapproved", id: "p1", title: "Uso aceptable", due_on: null, overdue: false, due_at: null, clock: null };
-const mine = { framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1", title_es: "Medida op.1", title_en: null,
+const mine = { framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1", title_es: "Measure op.1", title_en: null,
   due_on: "2026-01-01", applicability: null, implementation: null };
 
-const measure = { kind: "measure", title_es: "Medida op.1", title_en: null, owner_user_id: "me", given_by: null, due_on: "2027-02-01", may: "hand_on", overdue: false,
+const measure = { kind: "measure", title_es: "Measure op.1", title_en: null, owner_user_id: "me", given_by: null, due_on: "2027-02-01", may: "hand_on", overdue: false,
   framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1" };
 const task = { kind: "task", title_es: "Pedir el certificado", title_en: null, owner_user_id: "me", given_by: "boss", starts_on: null, due_on: "2026-12-30", may: "hand_on", overdue: false, action_id: "t1" };
 
@@ -46,53 +46,53 @@ const main = (name: string) => screen.findByRole("link", { name });
 
 it("leads an auditor to the dossier and asks for nothing they cannot read", async () => {
   const requests = home("auditor");
-  expect((await main("Abrir el dossier")).getAttribute("href")).toBe("/app/dossier?org=primary&framework=synthetic_alpha");
-  const access = within(screen.getByRole("region", { name: "Tu acceso de auditor" }));
-  expect(access.getByRole("link", { name: "Dossier de Synthetic Alpha" })).toBeTruthy();
-  expect(screen.queryByRole("region", { name: "Ahora" })).toBeNull();
-  expect(screen.queryByRole("link", { name: /Evaluar/ })).toBeNull();
+  expect((await main("Open the dossier")).getAttribute("href")).toBe("/app/dossier?org=primary&framework=synthetic_alpha");
+  const access = within(screen.getByRole("region", { name: "Your auditor access" }));
+  expect(access.getByRole("link", { name: "Dossier for Synthetic Alpha" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Now" })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Evaluate/ })).toBeNull();
   expect(JSON.stringify(requests)).not.toContain("my-work");
 });
 
 it("starts a member's home with their next task, and leaves the clock nobody has outside it", async () => {
   home("member");
-  const mineFirst = within(await screen.findByRole("region", { name: "Lo siguiente para ti" }));
-  expect((await mineFirst.findByRole("link", { name: "Abrir" })).getAttribute("href")).toContain("t1");
+  const mineFirst = within(await screen.findByRole("region", { name: "Next for you" }));
+  expect((await mineFirst.findByRole("link", { name: "Open" })).getAttribute("href")).toContain("t1");
   expect(mineFirst.getByRole("heading", { level: 3, name: "Pedir el certificado" })).toBeTruthy();
-  expect(mineFirst.getByText(/Te la dio Marta/)).toBeTruthy();
+  expect(mineFirst.getByText(/Assigned to you by Marta/)).toBeTruthy();
   const rest = mineFirst.getAllByRole("listitem");
   expect(rest).toHaveLength(1);
   expect(within(rest[0]!).getByRole("link").getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.1");
   expect(mineFirst.queryByText(/Phishing/)).toBeNull();
-  expect(within(await screen.findByRole("region", { name: "Plazos legales de la organización" })).getByText(/Phishing/)).toBeTruthy();
+  expect(within(await screen.findByRole("region", { name: "The organization's legal deadlines" })).getByText(/Phishing/)).toBeTruthy();
 });
 
 it("gives a task back to whoever gave it, with its date", async () => {
   const requests = home("member");
-  fireEvent.click(await screen.findByRole("button", { name: "Devolver" }));
-  const panel = within(screen.getByRole("dialog", { name: "Devolver a Marta" }));
-  fireEvent.change(panel.getByLabelText("Qué debería saber (opcional)"), { target: { value: "No tengo acceso" } });
-  fireEvent.click(panel.getByRole("button", { name: "Devolver" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Hand back" }));
+  const panel = within(screen.getByRole("dialog", { name: "Hand back to Marta" }));
+  fireEvent.change(panel.getByLabelText("What they should know (optional)"), { target: { value: "No tengo acceso" } });
+  fireEvent.click(panel.getByRole("button", { name: "Hand back" }));
   await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ owner_user_id: "boss", starts_on: null, due_on: "2026-12-30", note: "No tengo acceso" });
 });
 
 it("says that a member has no tasks and who can give them some", async () => {
   home("member", [alpha], []);
-  expect(await screen.findByText("No tienes ninguna tarea. Te las puede dar Marta.")).toBeTruthy();
+  expect(await screen.findByText("You have no tasks. Marta can assign you some.")).toBeTruthy();
 });
 
 it("tells an admin how many implemented measures have no evidence", async () => {
   home("admin");
-  expect(await main("Evaluar las 4 medidas pendientes")).toBeTruthy();
-  const gap = await main("2 medidas implantadas sin ninguna evidencia en Synthetic Alpha");
+  expect(await main("Assess the 4 pending measures")).toBeTruthy();
+  const gap = await main("2 implemented measures without any evidence in Synthetic Alpha");
   expect(gap.getAttribute("href")).toBe(`/app/framework?org=primary&framework=synthetic_alpha${EVIDENCE_HASH}`);
 });
 
 it.each(["member", "auditor"] as const)("offers no first steps to a %s of an organization that has not started", async (role) => {
   home(role, [{ ...alpha, assessed: 0, scope_defined: false, unevidenced: 0 }]);
-  expect(await screen.findByRole("region", { name: role === "auditor" ? "Tu acceso de auditor" : "Lo siguiente para ti" })).toBeTruthy();
-  expect(screen.queryByText("Primeros pasos")).toBeNull();
+  expect(await screen.findByRole("region", { name: role === "auditor" ? "Your auditor access" : "Next for you" })).toBeTruthy();
+  expect(screen.queryByText("First steps")).toBeNull();
 });
 
 const assessed = { applicability: "applies", implementation: "implemented", regularly_reviewed: true, justification: "", performed_by: "", performed_on: null,
@@ -111,11 +111,11 @@ function register(measure?: string) {
 
 it("opens one measure on its own, with the way back to all of them", async () => {
   register(one!.code);
-  expect(await screen.findByRole("heading", { level: 1, name: one!.title_es! })).toBeTruthy();
+  expect(await screen.findByRole("heading", { level: 1, name: one!.title_en! })).toBeTruthy();
   expect(document.querySelector(".page-description .requirement-code")?.textContent).toBe(one!.code);
   expect([...document.querySelectorAll(".measure-sheet")].map((sheet) => [sheet.id, sheet.tagName])).toEqual([[`req-${one!.code}`, "ARTICLE"]]); // nothing to collapse
   expect(document.querySelector("details.requirement-row")).toBeNull();
-  expect(screen.getByRole("link", { name: /^Ver las \d+ medidas$/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
+  expect(screen.getByRole("link", { name: /^See all \d+ measures$/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });
 
 it("shows the whole register for a code the framework does not have", async () => {
@@ -127,10 +127,10 @@ it("shows the whole register for a code the framework does not have", async () =
 it("filters the implemented measures without evidence, by hand and from the home's link", async () => {
   window.location.hash = EVIDENCE_HASH;
   register();
-  const chip = await screen.findByRole("button", { name: "Implantadas sin evidencia 1" });
+  const chip = await screen.findByRole("button", { name: "Implemented without evidence 1" });
   expect(chip.getAttribute("aria-pressed")).toBe("true");
   const ids = () => [...document.querySelectorAll("details.requirement-row")].map((r) => r.id);
   expect(ids()).toEqual([`req-${one!.code}`]);
-  fireEvent.click(screen.getByRole("button", { name: /^Implantadas 2/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^Implemented 2/ }));
   expect(ids()).toHaveLength(2);
 });

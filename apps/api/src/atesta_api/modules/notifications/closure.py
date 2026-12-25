@@ -74,14 +74,13 @@ def _send(
 ) -> bool:
     config = mail_config()
     profile = organization_profile(session, org.id)
-    locale = profile.locale
-    erased = day(local_day(org.erase_after), locale) if org.erase_after else ""
+    erased = day(local_day(org.erase_after)) if org.erase_after else ""
     values = {"org": profile.name, "date": erased, "email": SUPPORT_ADDRESS}
     url = f"{config.web_base_url if config else ''}/app/settings?org={org.id}"
-    lines = [text(locale, f"closure.{step}.body", **values)]
+    lines = [text(f"closure.{step}.body", **values)]
     if step != "cancelled":
         origin = "by_atesta" if org.closure_origin == "operator" else "by_owner"
-        lines.append(text(locale, f"closure.{origin}", **values))
+        lines.append(text(f"closure.{origin}", **values))
     done = True
     for person in recipients(session, org.id, frozenset({Role.OWNER})):
         outcome = deliver(
@@ -91,8 +90,8 @@ def _send(
             Kind.SERVICE_NOTICE,
             f"closure:{closure}:{step}",
             profile=profile,
-            subject=text(locale, f"closure.{step}.subject", **values),
-            lines=[*lines, "", text(locale, "open", url=url)],
+            subject=text(f"closure.{step}.subject", **values),
+            lines=[*lines, "", text("open", url=url)],
             today=local_day(now),
         )
         done = done and outcome != "queued"
@@ -101,12 +100,11 @@ def _send(
 
 def send_certificate(config: MailConfig, certificate: Certificate, recipient: str) -> None:
     """One owner's copy. Raises what the mailer raises: the address stays for the next run."""
-    locale = certificate.locale
     values = {
         "org": certificate.organization_name,
-        "requested": day(local_day(certificate.closure_requested_at), locale),
-        "erased": day(local_day(certificate.erased_at), locale),
-        "confirmed": day(local_day(certificate.confirmed_at), locale),
+        "requested": day(local_day(certificate.closure_requested_at)),
+        "erased": day(local_day(certificate.erased_at)),
+        "confirmed": day(local_day(certificate.confirmed_at)),
         "rows": str(certificate.rows),
         "files": str(certificate.files),
         "receipt": str(certificate.receipt_id),
@@ -117,15 +115,15 @@ def send_certificate(config: MailConfig, certificate: Certificate, recipient: st
         compose_to_outsider(
             to=recipient,
             sender=f"Atesta <{config.sender_address}>",
-            subject=text(locale, "certificate.subject", **values),
+            subject=text("certificate.subject", **values),
             lines=[
-                text(locale, "certificate.intro", **values),
+                text("certificate.intro", **values),
                 "",
-                *(text(locale, f"certificate.{fact}", **values) for fact in facts),
+                *(text(f"certificate.{fact}", **values) for fact in facts),
                 "",
-                text(locale, "certificate.backups", **values),
-                text(locale, "certificate.keep", **values),
+                text("certificate.backups", **values),
+                text("certificate.keep", **values),
             ],
-            why=text(locale, "certificate.why", **values),
+            why=text("certificate.why", **values),
         )
     )

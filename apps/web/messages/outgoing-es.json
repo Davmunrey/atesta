@@ -1,0 +1,389 @@
+{
+  "dossier": {
+    "title": "Dossier para el auditor",
+    "frameworks": "Marcos",
+    "loading": "Preparando el dossier…",
+    "intro": "El dossier reúne el resumen para dirección, la aplicabilidad, las evidencias de cada requisito y los registros periódicos. Imprímelo, guárdalo en PDF o descárgalo en el formato que necesites.",
+    "print": "Imprimir o guardar en PDF",
+    "organization": "Organización",
+    "version": "Versión del marco",
+    "catalog": "Versión del catálogo",
+    "generated": "Generado",
+    "notCertification": "Este dossier reúne lo registrado por la organización en Atesta. No es una certificación ni una evaluación de conformidad; la decisión es del auditor.",
+    "signature": "Firma de la dirección",
+    "signer": {
+      "name": "Nombre",
+      "role": "Cargo",
+      "date": "Fecha",
+      "sign": "Firma"
+    },
+    "summary": "Resumen para dirección",
+    "summaryHelp": "Recuentos y fechas registrados; no es una puntuación de cumplimiento.",
+    "counts": {
+      "total": "Medidas a evaluar",
+      "assessed": "Evaluadas",
+      "implemented": "Implantadas",
+      "partial": "Implantadas en parte",
+      "notImplemented": "No implantadas",
+      "notApplicable": "No aplican",
+      "overdue": "Vencidas",
+      "toConfirm": "No aplican, sin confirmar"
+    },
+    "noRequirements": "Este marco aún no tiene medidas importadas.",
+    "review": "Revisión del responsable de seguridad",
+    "reviewBy": "{name} ({role}), {date}.",
+    "noReview": "Sin revisión registrada.",
+    "routinesState": "Registros periódicos pendientes",
+    "routinesClear": "No hay registros periódicos pendientes.",
+    "pending": {
+      "policiesDue": "{count, plural, one {# política por revisar} other {# políticas por revisar}}",
+      "policiesUnapproved": "{count, plural, one {# política sin aprobar} other {# políticas sin aprobar}}",
+      "accessReviewsOverdue": "{count, plural, one {# revisión de accesos vencida} other {# revisiones de accesos vencidas}}",
+      "trainingsUnclosed": "{count, plural, one {# formación por cerrar} other {# formaciones por cerrar}}",
+      "incidentClocksOverdue": "{count, plural, one {# plazo de notificación vencido} other {# plazos de notificación vencidos}}",
+      "suppliersDue": "{count, plural, one {# proveedor por revisar} other {# proveedores por revisar}}",
+      "suppliersUnreviewed": "{count, plural, one {# proveedor sin ninguna revisión} other {# proveedores sin ninguna revisión}}",
+      "supplierDocumentsDue": "{count, plural, one {# contrato o certificado de proveedor vencido o por vencer} other {# contratos o certificados de proveedor vencidos o por vencer}}",
+      "supplierAssessmentsPending": "{count, plural, one {# cuestionario de proveedor por responder o evaluar} other {# cuestionarios de proveedor por responder o evaluar}}",
+      "supplierFollowupsDue": "{count, plural, one {# pendiente de proveedor vencido o por vencer} other {# pendientes de proveedor vencidos o por vencer}}",
+      "riskReviewsDue": "{count, plural, one {# análisis de riesgos por revisar} other {# análisis de riesgos por revisar}}",
+      "registerRisksDue": "{count, plural, one {# riesgo por revisar} other {# riesgos por revisar}}",
+      "registerRisksUnevaluated": "{count, plural, one {# riesgo sin valorar} other {# riesgos sin valorar}}",
+      "auditsDue": "{count, plural, one {# auditoría interna por hacer} other {# auditorías internas por hacer}}",
+      "auditFindingsWithoutAction": "{count, plural, one {# no conformidad de auditoría sin acción correctora} other {# no conformidades de auditoría sin acción correctora}}",
+      "continuityUnapproved": "{count, plural, one {# servicio con la continuidad sin aprobar} other {# servicios con la continuidad sin aprobar}}",
+      "continuityReviewsDue": "{count, plural, one {# revisión de continuidad por hacer} other {# revisiones de continuidad por hacer}}",
+      "continuityUntested": "{count, plural, one {# servicio sin ninguna prueba de continuidad} other {# servicios sin ninguna prueba de continuidad}}",
+      "continuityTestsDue": "{count, plural, one {# prueba de continuidad por hacer} other {# pruebas de continuidad por hacer}}",
+      "privacyRequestsOverdue": "{count, plural, one {# solicitud de derechos fuera de plazo} other {# solicitudes de derechos fuera de plazo}}",
+      "privacyRegisterDue": "{count, plural, one {Registro de actividades de tratamiento por confirmar} other {Registro de actividades de tratamiento por confirmar}}",
+      "impactAssessmentsUndecided": "{count, plural, one {# evaluación de impacto sin decidir} other {# evaluaciones de impacto sin decidir}}",
+      "breachesUndocumented": "{count, plural, one {# brecha de datos sin documentar} other {# brechas de datos sin documentar}}"
+    },
+    "applicability": "Declaración de aplicabilidad",
+    "code": "Código",
+    "measure": "Medida",
+    "decision": "Aplicabilidad",
+    "implementation": "Implantación",
+    "justification": "Justificación",
+    "decisions": {
+      "applies": "Aplica",
+      "not_applicable": "No aplica",
+      "undecided": "Sin decidir"
+    },
+    "evidence": "Evidencias por requisito",
+    "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas.",
+    "reviewed": "{result}, según la revisión del {date}. Vigente hasta el {until}.",
+    "reviewExpired": "Revisión caducada el {until}: ya no vale como prueba. La del {date} dio «{result}».",
+    "notReviewed": "Sin revisión vigente",
+    "contradicted": "{count, plural, one {# medida consta implantada, pero su revisión vigente dice que no:} other {# medidas constan implantadas, pero su revisión vigente dice que no:}}",
+    "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
+    "openAll": "Abrir todas",
+    "closeAll": "Cerrar todas",
+    "pieces": "{count, plural, one {# evidencia} other {# evidencias}} · última, {date}",
+    "piecesOrMore": "{count, plural, one {# evidencia} other {# evidencias}} o más · última, {date}",
+    "citedOnly": "Citadas en la evaluación",
+    "noPieces": "Sin evidencias",
+    "noEvidence": "Sin evidencias registradas.",
+    "file": "Archivo {name}. SHA-256: {sha256}.",
+    "fileBlocked": "Bloqueado por el análisis antimalware: no cuenta como evidencia.",
+    "fileUnchecked": "Sin análisis antimalware terminado.",
+    "moreEvidence": "{shown, plural, one {Se muestra la más reciente} other {Se muestran las # más recientes}} de {total, plural, one {#} other {#}}. El resto está en la página de la medida.",
+    "sources": {
+      "user": "Registrada en Atesta",
+      "api": "Enviada por una herramienta",
+      "scan": "Escaneo",
+      "upload": "Documento"
+    },
+    "routines": "Registros periódicos (últimos 12 meses)",
+    "policies": "Políticas",
+    "accessReviews": "Revisiones de acceso cerradas",
+    "trainings": "Formaciones cerradas",
+    "incidents": "Incidentes cerrados",
+    "none": "Ninguna.",
+    "policyApproved": "versión {version}, aprobada por {approver} el {date}",
+    "policyUnapproved": "sin aprobar",
+    "nextReview": "próxima revisión: {date}",
+    "accessReviewClosed": "{total, plural, one {# cuenta revisada} other {# cuentas revisadas}} (mantener: {keep}; retirar: {revoke}); cerrada el {date}",
+    "trainingClosed": "{count, plural, one {# confirmación} other {# confirmaciones}}; cerrada el {date}",
+    "incidentClosed": "constancia el {aware}; cerrado el {date}",
+    "reviewCites": "{count, plural, one {Cita una evidencia: {titles}.} other {Cita # evidencias: {titles}.}}",
+    "reviewCitesNone": "La revisión no cita evidencias.",
+    "correctiveActions": "Acciones correctoras",
+    "suppliers": "Proveedores activos",
+    "noSuppliers": "Ninguno.",
+    "supplierFacts": "criticidad: {criticality}",
+    "supplierReviewed": "revisado el {date}: {outcome}",
+    "riskAnalyses": "Análisis de riesgos",
+    "riskAccepted": "{threats, plural, one {# amenaza valorada} other {# amenazas valoradas}}; riesgo residual aceptado por {approver} el {date}",
+    "risks": "Riesgos de la organización",
+    "riskEvaluated": "valorado el {date}, tratamiento: {treatment}",
+    "riskAbove": "por encima del límite aceptable",
+    "riskWithin": "dentro del límite aceptable",
+    "audits": "Auditorías internas",
+    "noAudits": "Ninguna planificada ni terminada en el último año.",
+    "auditConcluded": "terminada el {date}; auditoría de {auditor}",
+    "auditIndependence": "independencia: {text}",
+    "continuity": "Continuidad de negocio",
+    "noContinuity": "Ningún servicio registrado.",
+    "processingActivities": "Actividades de tratamiento vigentes",
+    "privacyRequests": "Solicitudes de derechos respondidas",
+    "privacyRequestAnswered": "recibida el {received}, respondida el {answered}, dentro del plazo ({due})",
+    "privacyRequestLate": "recibida el {received}, respondida el {answered}, fuera del plazo ({due})",
+    "objectives": "Objetivos",
+    "meetings": "Actas aprobadas en el último año",
+    "meetingApproved": "aprobada por {approver} el {date}",
+    "meetingDecisions": "{count, plural, one {# decisión} other {# decisiones}}",
+    "index": "Índice",
+    "showIndex": "Ver el índice",
+    "hideIndex": "Ocultar el índice",
+    "showReasons": "Ver decisiones y justificaciones",
+    "hideReasons": "Ocultar decisiones y justificaciones",
+    "closing": "Firma y datos técnicos",
+    "openEvidence": "Ver las evidencias de {code}",
+    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros."
+  },
+  "trainingLink": {
+    "unavailable": "Formación no disponible",
+    "loading": "Cargando…",
+    "missing": "Falta el enlace de la formación. Ábrelo tal como te lo enviaron.",
+    "heading": "Confirmar la lectura",
+    "intro": "Lee el material y confirma con tu nombre y tu correo. No necesitas cuenta.",
+    "closes": "Puedes confirmar hasta el {date}.",
+    "material": "Abrir el material",
+    "name": "Nombre y apellidos",
+    "email": "Correo electrónico",
+    "read": "He leído el material",
+    "confirm": "Confirmar",
+    "done": "Gracias. Tu confirmación ha quedado registrada.",
+    "already": "Ya habías confirmado esta formación con este correo."
+  },
+  "download": {
+    "format": "Formato",
+    "action": "Descargar",
+    "formats": {
+      "docx": "Word (.docx)",
+      "xlsx": "Excel (.xlsx)",
+      "md": "Markdown (.md)",
+      "csv": "CSV (.csv)"
+    },
+    "saved": "Descarga preparada: {name}",
+    "item": "Concepto",
+    "value": "Valor",
+    "total": "Medidas que aplican",
+    "section": "Apartado",
+    "date": "Fecha",
+    "control": "Medida común",
+    "controlState": "Estado de la medida común",
+    "source": "Origen",
+    "title": "Título",
+    "text": "Contenido",
+    "link": "Enlace",
+    "record": "Registro",
+    "detail": "Detalle",
+    "generated": "Generado el {date}",
+    "unevidenced": "Implantadas sin evidencia",
+    "before": "Mes anterior"
+  },
+  "expectedEvidence": {
+    "title": "Evidencias que propone la guía ({count, plural, one {# elemento} other {# elementos}})",
+    "candidate": "Lista orientativa redactada por Atesta a partir de la guía citada. Pendiente de revisión cualificada; no valora a tu organización.",
+    "reviewed": "Lista redactada por Atesta a partir de la guía citada y revisada por {name} el {date}. No valora a tu organización.",
+    "reference": "{guide} ({edition}), apartado {section}, pág. {page}",
+    "shared": "Referencia: {reference}",
+    "reviewedTeam": "Lista redactada por Atesta a partir de la guía citada y revisada por el equipo de Atesta. No valora a tu organización.",
+    "sheet": "Lo que propone la guía",
+    "item": "Evidencia propuesta",
+    "guide": "Referencia"
+  },
+  "register": {
+    "states": {
+      "pending": "Pendiente",
+      "implemented": "Implantada",
+      "partially_implemented": "Implantada en parte",
+      "not_implemented": "No implantada",
+      "not_applicable": "No aplica"
+    }
+  },
+  "correctiveActions": {
+    "status": {
+      "open": "Abierta",
+      "overdue": "Vencida",
+      "done": "Hecha",
+      "dropped": "Descartada"
+    },
+    "due": "Fecha límite"
+  },
+  "framework": {
+    "observations": {
+      "missing": "Sin observación",
+      "fail": "Fallo observado",
+      "pass": "Comprobación superada",
+      "manual": "Revisión manual",
+      "not_evaluated": "No evaluada"
+    },
+    "review": {
+      "title": "Revisión humana",
+      "none": "Sin revisión registrada. Hasta que alguien la registre, este control cuenta como pendiente.",
+      "status": {
+        "pass": "Implantado",
+        "fail": "No implantado"
+      },
+      "expired": "Revisión caducada",
+      "summary": "Registrada por {author} el {date}. Válida hasta el {until}.",
+      "someone": "un miembro",
+      "record": "Registrar revisión",
+      "update": "Registrar nueva revisión",
+      "decision": "Decisión",
+      "rationale": "Justificación",
+      "rationaleHelp": "Explica qué has revisado y dónde está la evidencia (documento, acta, fecha). Hasta 2000 caracteres.",
+      "validUntil": "Válida hasta",
+      "scoreNote": "La puntuación se recalcula con la última evaluación técnica en unos segundos.",
+      "save": "Guardar revisión",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "saved": "Revisión registrada. La puntuación se actualizará en unos segundos.",
+      "evidence": "Evidencias que cita",
+      "evidenceHelp": "Marca lo que respalda la decisión. Para registrarlo como implantado hace falta al menos una.",
+      "evidenceLoading": "Cargando las evidencias…",
+      "evidenceNone": "Registra primero una evidencia de este control (en «Ver evidencias») para poder marcarlo como implantado.",
+      "evidenceRequired": "Marca al menos una evidencia para registrarlo como implantado.",
+      "cited": "Evidencias citadas",
+      "citesNone": "No cita ninguna evidencia.",
+      "evidencePage": "Evidencias {from}–{to} de {total}. {cited, plural, =0 {Ninguna citada.} one {# citada.} other {# citadas.}}",
+      "evidenceNewer": "Más recientes",
+      "evidenceOlder": "Anteriores"
+    }
+  },
+  "routines": {
+    "suppliers": {
+      "criticalities": {
+        "low": "Baja",
+        "important": "Importante",
+        "critical": "Crítica"
+      },
+      "inForce": "{contracts, plural, one {# contrato} other {# contratos}} y {certificates, plural, one {# certificado} other {# certificados}} en vigor",
+      "expiredCount": "{count, plural, one {# documento vencido} other {# documentos vencidos}}",
+      "outcomes": {
+        "acceptable": "Aceptable",
+        "with_measures": "Aceptable con medidas",
+        "not_acceptable": "No aceptable"
+      },
+      "unreviewed": "Sin revisar"
+    },
+    "audits": {
+      "findingCounts": "{major, plural, one {# mayor} other {# mayores}}, {minor, plural, one {# menor} other {# menores}} y {observations, plural, one {# observación} other {# observaciones}}",
+      "withoutAction": "{count, plural, one {# no conformidad sin acción correctora} other {# no conformidades sin acción correctora}}",
+      "plannedFor": "Prevista para el {date}"
+    },
+    "continuity": {
+      "objectives": "recuperación en {rto}, pérdida de datos máxima de {rpo}",
+      "approvedBy": "Aprobado por {name} el {date}",
+      "unapproved": "Sin aprobar",
+      "testedOn": "probado el {date}: {outcome}",
+      "untested": "Sin probar",
+      "measuredRecovery": "recuperado en {time}",
+      "measuredLoss": "pérdida de datos de {time}",
+      "outcomes": {
+        "worked": "Funcionó",
+        "with_problems": "Funcionó con problemas",
+        "failed": "No funcionó"
+      }
+    }
+  },
+  "risks": {
+    "categories": {
+      "legal": "Legal",
+      "financial": "Financiero",
+      "operational": "Operativo",
+      "technology": "Tecnológico"
+    },
+    "evaluation": {
+      "treatments": {
+        "mitigate": "Mitigar",
+        "avoid": "Evitar",
+        "share": "Compartir",
+        "finance": "Financiar",
+        "accept": "Aceptar"
+      }
+    },
+    "states": {
+      "unevaluated": "Sin valorar",
+      "above": "Supera el límite",
+      "acceptedAbove": "Aceptado por encima del límite",
+      "reviewOverdue": "Revisión vencida el {date}",
+      "within": "Dentro del límite",
+      "noLimit": "Sin límite fijado",
+      "closed": "Cerrado"
+    }
+  },
+  "privacy": {
+    "roles": {
+      "controller": "Responsable",
+      "joint": "Corresponsable",
+      "processor": "Encargado"
+    },
+    "impactStates": {
+      "not_screened": "Sin comprobar si hace falta",
+      "not_needed": "No hace falta",
+      "needed": "Hace falta y no está escrita",
+      "drafted": "Escrita y sin decisión",
+      "proceed": "Decidido seguir adelante",
+      "consult": "Consultar antes a la autoridad",
+      "stop": "Decidido no seguir adelante",
+      "with_controller": "La hace el responsable"
+    },
+    "missingCount": "{count, plural, one {Falta # dato} other {Faltan # datos}}",
+    "nothingMissing": "Sin datos por completar"
+  },
+  "governance": {
+    "objectives": {
+      "last": "Último valor",
+      "noValue": "Sin valores",
+      "target": "Meta",
+      "dueOn": "Fecha",
+      "outcomes": {
+        "achieved": "Alcanzado",
+        "not_achieved": "No alcanzado",
+        "dropped": "Descartado"
+      },
+      "pastDate": "Pasado de fecha",
+      "onTarget": "En la meta",
+      "offTarget": "Fuera de la meta",
+      "targets": {
+        "at_least": "Al menos {value}",
+        "at_most": "Como máximo {value}"
+      }
+    }
+  },
+  "consultancyBrand": {
+    "preparedWith": "Preparado con"
+  },
+  "verifiable": {
+    "message": {
+      "complete": "Te envío el dossier de cumplimiento de {organization} ({framework}). Puedes comprobar que es auténtico en {address}: abre ahí el archivo. No necesitas cuenta y el archivo no se envía a nadie.",
+      "applicability": "Te envío la declaración de aplicabilidad de {organization} ({framework}). Puedes comprobar que es auténtica en {address}: abre ahí el archivo. No necesitas cuenta y el archivo no se envía a nadie."
+    },
+    "fileName": {
+      "complete": "Dossier verificable",
+      "applicability": "Aplicabilidad verificable"
+    }
+  },
+  "errors": {
+    "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
+    "request": {
+      "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
+      "invalid": "Revisa los datos: hay un campo que no es válido.",
+      "method_not_allowed": "Esta acción no está disponible. Recarga la página.",
+      "not_found": "No encontramos esa página o recurso."
+    },
+    "server": {
+      "error": "Algo ha fallado por nuestra parte. Vuelve a intentarlo y, si se repite, contacta con soporte."
+    },
+    "compliance": {
+      "training_link_invalid": "Este enlace de formación no es válido. Pide uno nuevo a quien te lo envió.",
+      "training_closed": "Esta formación ya está cerrada y no admite más confirmaciones.",
+      "training_full": "Esta formación ha alcanzado el máximo de 1000 confirmaciones."
+    }
+  }
+}

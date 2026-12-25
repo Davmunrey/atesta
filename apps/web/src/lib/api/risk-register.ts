@@ -20,7 +20,7 @@ export const CATEGORIES = ["legal", "financial", "operational", "technology"] as
 const inOrg = (orgId: string) => ({ params: { path: { org_id: orgId } } });
 const at = (orgId: string, riskId: string) => ({ params: { path: { org_id: orgId, risk_id: riskId } } });
 
-export const risksCsvUrl = (orgId: string, lang: string): string => `/api/v1/orgs/${encodeURIComponent(orgId)}/risks/export.csv?lang=${lang}`;
+export const risksCsvUrl = (orgId: string): string => `/api/v1/orgs/${encodeURIComponent(orgId)}/risks/export.csv`;
 
 export function useRiskRegister(orgId: string) {
   return useQuery({ queryKey: ["risks", orgId], queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/risks", inOrg(orgId))) });

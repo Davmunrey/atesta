@@ -13,17 +13,17 @@ const review = { ...item, id: "p1", kind: "policy_unapproved", title: "Copias" }
 function Tasks() { return <AttentionList items={useAttention(org, [])} readiness={[]} org={org} />; }
 
 it("puts a control that got worse before the rest, linked to its measure", async () => {
-  stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [review, worsened, { ...worsened, id: "r2", title: "Sin marco", framework_key: null, requirement_code: null }]] });
+  stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [review, worsened, { ...worsened, id: "r2", title: "Sin marco", title_en: "No framework", framework_key: null, requirement_code: null }]] });
   renderWithProviders(<Tasks />);
-  const link = await screen.findByRole("link", { name: "«Doble factor» ha dejado de pasar la comprobación (visto el 20 dic 2026)" });
+  const link = await screen.findByRole("link", { name: "“Two factors” no longer passes its check (seen on 20 Dec 2026)" });
   expect(link.getAttribute("href")).toBe("/app/framework?org=primary&framework=alpha&measure=A.1");
-  expect(link.closest("li")!.textContent).toContain("Ha empeorado");
-  expect(screen.getByRole("link", { name: /Sin marco/ }).getAttribute("href")).toBe("/app/frameworks?org=primary");
+  expect(link.closest("li")!.textContent).toContain("Got worse");
+  expect(screen.getByRole("link", { name: /No framework/ }).getAttribute("href")).toBe("/app/frameworks?org=primary");
   expect(screen.getAllByRole("listitem")[0]!.contains(link)).toBe(true);
 });
 
 it("reads in English with the control's English title", async () => {
   stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [worsened]] });
-  renderWithProviders(<Tasks />, "en");
+  renderWithProviders(<Tasks />);
   await waitFor(() => expect(screen.getByRole("link", { name: /“Two factors” no longer passes its check/ })).toBeTruthy());
 });

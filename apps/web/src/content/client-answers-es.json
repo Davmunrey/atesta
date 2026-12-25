@@ -1,0 +1,17 @@
+{
+  "title": "Cuestionario de seguridad: {title}",
+  "subtitle": "Respuestas de {organization} para {client}",
+  "notice": "{organization} da estas respuestas y responde de ellas.",
+  "reference": "N.º",
+  "section": "Sección",
+  "question": "Pregunta",
+  "answer": "Respuesta",
+  "comment": "Comentario",
+  "sheet": "Respuestas",
+  "values": {
+    "yes": "Sí",
+    "partly": "En parte",
+    "no": "No",
+    "not_applicable": "No aplica"
+  }
+}

@@ -4,64 +4,64 @@
     "key": "home"
   },
   {
-    "path": "/producto",
-    "key": "producto"
+    "path": "/product",
+    "key": "product"
   },
   {
-    "path": "/simulacro",
-    "key": "simulacro"
+    "path": "/audit-rehearsal",
+    "key": "rehearsal"
   },
   {
     "path": "/ens",
     "key": "ens"
   },
   {
-    "path": "/marcos/iso-27001",
+    "path": "/frameworks/iso-27001",
     "key": "iso27001"
   },
   {
-    "path": "/marcos/nis2",
+    "path": "/frameworks/nis2",
     "key": "nis2"
   },
   {
-    "path": "/marcos/dora",
+    "path": "/frameworks/dora",
     "key": "dora"
   },
   {
-    "path": "/marcos/rgpd",
+    "path": "/frameworks/gdpr",
     "key": "gdpr"
   },
   {
-    "path": "/diagnostico",
-    "key": "diagnostico"
+    "path": "/ens-check",
+    "key": "ensCheck"
   },
   {
-    "path": "/consultoras",
-    "key": "consultoras"
+    "path": "/consultancies",
+    "key": "consultancies"
   },
   {
-    "path": "/auditores",
-    "key": "auditores"
+    "path": "/auditors",
+    "key": "auditors"
   },
   {
-    "path": "/seguridad",
-    "key": "seguridad"
+    "path": "/security",
+    "key": "security"
   },
   {
-    "path": "/verificar",
-    "key": "verificar"
+    "path": "/verify",
+    "key": "verify"
   },
   {
-    "path": "/ayuda",
-    "key": "ayuda"
+    "path": "/help",
+    "key": "help"
   },
   {
-    "path": "/contacto",
-    "key": "contacto"
+    "path": "/contact",
+    "key": "contact"
   },
   {
-    "path": "/estado",
-    "key": "estado"
+    "path": "/status",
+    "key": "status"
   },
   {
     "path": "/docs/api",
@@ -72,12 +72,12 @@
     "key": "mcp"
   },
   {
-    "path": "/aviso-legal",
-    "key": "aviso"
+    "path": "/legal-notice",
+    "key": "legalNotice"
   },
   {
-    "path": "/privacidad",
-    "key": "privacidad"
+    "path": "/privacy",
+    "key": "privacy"
   },
   {
     "path": "/cookies",

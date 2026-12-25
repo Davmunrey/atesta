@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { Crosswalk } from "@/lib/api/register-hooks";
 import { CatalogReference } from "./catalog-reference";
 import { useGuideReference } from "./expected-evidence";
@@ -22,7 +22,6 @@ export function matchesCrosswalk(crosswalks: Crosswalk[], code: string, filter: 
 export function CrosswalkFilters({ crosswalk, value, onChange }: { crosswalk: Crosswalk; value: CrosswalkFilter; onChange: (value: CrosswalkFilter) => void }) {
   const t = useTranslations("crosswalk");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const name = crosswalk.framework_name;
   const active = value?.framework === crosswalk.framework_key ? value.level : null;
   // Only some teams come from the other framework: one line, which says what it filters while it does.
@@ -36,7 +35,7 @@ export function CrosswalkFilters({ crosswalk, value, onChange }: { crosswalk: Cr
       </button>)}
     </div>
     <details className="row-section"><summary>{t("about")}</summary>
-      <p className="text-sm">{english ? crosswalk.limits_en : crosswalk.limits_es}</p>
+      <p className="text-sm">{crosswalk.limits_en}</p>
       <p className="text-sm text-muted">{crosswalk.reviewed_by && crosswalk.reviewed_on
         ? t("reviewed", { name: crosswalk.reviewed_by, date: format.dateTime(new Date(`${crosswalk.reviewed_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) })
         : t("candidate")}</p>
@@ -49,15 +48,14 @@ export function CrosswalkFilters({ crosswalk, value, onChange }: { crosswalk: Cr
 export function CrosswalkRow({ crosswalk, code }: { crosswalk: Crosswalk; code: string }) {
   const t = useTranslations("crosswalk");
   const cite = useGuideReference();
-  const english = useLocale() === "en";
   const item = crosswalk.items.find((i) => i.code === code);
   if (!item) return null;
-  const note = english ? item.note_en : item.note_es;
+  const note = item.note_en;
   return <details className="row-section crosswalk-row">
     <summary>{t("row", { name: crosswalk.framework_name, level: t(`levels.${item.level}`) })}</summary>
     <p className="text-sm">{t(`meaning.${item.level}`, { name: crosswalk.framework_name })}</p>
     {item.related.length > 0 ? <ul>{item.related.map((r) => <li key={r.code}>
-      <span><span className="requirement-code">{r.code}</span> {english ? r.title_en : r.title_es}{r.main ? <span className="text-muted"> · {t("main")}</span> : null}</span>
+      <span><span className="requirement-code">{r.code}</span> {r.title_en}{r.main ? <span className="text-muted"> · {t("main")}</span> : null}</span>
       {!crosswalk.readable ? null : r.state ? <AssessmentState state={r.state} /> : <span className="text-sm text-muted">{t("unrecorded")}</span>}
     </li>)}</ul> : null}
     {note ? <p className="text-sm">{note}</p> : null}

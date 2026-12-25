@@ -161,7 +161,7 @@ def rich(superuser: Engine) -> seed.Org:
 def test_detail_has_every_metadata_field(client: TestClient, as_role: Any, rich: seed.Org) -> None:
     body = detail(client, as_role, rich.id, "admin")
     assert set(body) == {
-        "id", "name", "locale", "created_at", "trial_ends_at", "trial_ended", "last_activity",
+        "id", "name", "created_at", "trial_ends_at", "trial_ended", "last_activity",
         "state", "suspended_at", "suspension_reason", "closure", "plan", "billing", "members",
         "pending_invitations", "connections", "scans", "api_keys", "api_calls_30_days", "erasure",
     }  # fmt: skip

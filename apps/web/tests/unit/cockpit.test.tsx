@@ -34,37 +34,37 @@ it("walks the self-assessment one step at a time", () => {
 it("states progress once, on the lead framework, and lists only what truly needs attention", async () => {
   stubApi(routes([r({ scope_defined: true, assessed: 6, implemented: 4, partial: 1, not_implemented: 1, overdue: 2, unowned_open: 3 })]));
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const line = within(await screen.findByRole("region", { name: "Marcos" })).getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")!;
-  expect(line.querySelector(".lead-figure")!.textContent).toBe("6 de 10 medidas evaluadas");
+  const line = within(await screen.findByRole("region", { name: "Frameworks" })).getByRole("link", { name: "Synthetic Alpha" }).closest(".lead-framework")!;
+  expect(line.querySelector(".lead-figure")!.textContent).toBe("6 of 10 measures assessed");
   expect(document.querySelectorAll(".key-figure")).toHaveLength(1);
-  const now = within(screen.getByRole("region", { name: "Ahora" }));
+  const now = within(screen.getByRole("region", { name: "Now" }));
   const items = now.getAllByRole("listitem").map((li) => li.textContent);
   expect(items).toEqual([
-    "Vencido2 medidas con fecha límite vencida en Synthetic Alpha",
-    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
+    "Overdue2 measures past their due date in Synthetic Alpha",
+    "Measures3 open measures without an owner in Synthetic Alpha",
   ]);
-  expect(now.getByRole("link", { name: /vencida/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
+  expect(now.getByRole("link", { name: /past their due date/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });
 
 it("asks for the security officer's review only once the self-assessment is complete", async () => {
   stubApi(routes([r({ has_axes: false, assessed: 10, implemented: 10 })]));
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const now = within(await screen.findByRole("region", { name: "Ahora" }));
-  expect(now.getByText(/Revisión del responsable de la seguridad de Synthetic Alpha/)).toBeTruthy();
+  const now = within(await screen.findByRole("region", { name: "Now" }));
+  expect(now.getByText(/Security officer's review of Synthetic Alpha/)).toBeTruthy();
 });
 
 it("names the next step when nothing is urgent", async () => {
   stubApi(routes([r({ scope_defined: true, assessed: 3, implemented: 3 })]));
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
-  const now = within(await screen.findByRole("region", { name: "Ahora" }));
-  expect(now.getByText(/Nada urgente\. Siguiente paso:/)).toBeTruthy();
-  expect(now.getByRole("link", { name: "Evalúa 7 medidas pendientes de Synthetic Alpha" })).toBeTruthy();
+  const now = within(await screen.findByRole("region", { name: "Now" }));
+  expect(now.getByText(/Nothing urgent\. Next step:/)).toBeTruthy();
+  expect(now.getByRole("link", { name: "Assess 7 pending measures of Synthetic Alpha" })).toBeTruthy();
 });
 
 it("writes the bar's numbers as text and never calls a self-assessed framework unassessed", async () => {
   const row = r({ scope_defined: true, assessed: 6, implemented: 4, partial: 1, not_implemented: 0, not_applicable: 1 });
   renderWithProviders(<FrameworkLedger frameworks={overview.frameworks} orgId="primary" readiness={[row]} />);
-  expect(await screen.findByText("6 de 10 evaluadas · 4 implantadas · 1 en parte · 0 sin implantar · 1 no aplica")).toBeTruthy();
+  expect(await screen.findByText("6 of 10 assessed · 4 implemented · 1 partially · 0 not implemented · 1 not applicable")).toBeTruthy();
   expect(document.querySelector(".readiness-bar")?.getAttribute("aria-hidden")).toBe("true");
 });
 
@@ -72,5 +72,5 @@ it("keeps first steps for an organization that has not started", async () => {
   stubApi({ ...routes([r()]), "GET /api/v1/orgs/primary/frameworks/synthetic_alpha/register": [404, {}] });
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
   await screen.findByText("Synthetic Alpha");
-  expect(screen.queryByRole("region", { name: "Ahora" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Now" })).toBeNull();
 });

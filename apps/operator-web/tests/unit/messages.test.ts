@@ -6,9 +6,8 @@ import { messageKey } from "@atesta/ui/api-error";
 import codes from "../../../operator/contract/error-codes.json";
 import { MESSAGES } from "@/lib/messages";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
 
-/** Every portal string in Spanish and English (i18n-complete spec; operator-portal spec, "Strings"). */
+/** Every portal string is in the messages (english-only spec; operator-portal spec, "Strings"). */
 function leaves(tree: object, prefix = ""): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) => {
     const path = prefix ? `${prefix}.${key}` : key;
@@ -23,25 +22,21 @@ function sources(dir: string): string[] {
 }
 
 describe("portal messages", () => {
-  it("hold the same keys in Spanish and English, none empty", () => {
-    expect(leaves(en).map(([k]) => k).sort()).toEqual(leaves(es).map(([k]) => k).sort());
-    for (const [key, text] of [...leaves(es), ...leaves(en)]) expect(text.trim(), key).not.toBe("");
+  it("hold no empty text", () => {
+    for (const [key, text] of leaves(en)) expect(text.trim(), key).not.toBe("");
   });
 
-  it("give every operator API error code a text in both languages, and nothing else under errors", () => {
-    for (const locale of ["es", "en"] as const) {
-      const keys = leaves(MESSAGES[locale].errors).map(([k]) => k).sort();
-      expect(keys, locale).toEqual([...codes, "unknown"].sort());
-      for (const code of codes) expect(messageKey(code, MESSAGES[locale])).toBe(`errors.${code}`);
-    }
+  it("give every operator API error code a text, and nothing else under errors", () => {
+    expect(leaves(MESSAGES.errors).map(([k]) => k).sort()).toEqual([...codes, "unknown"].sort());
+    for (const code of codes) expect(messageKey(code, MESSAGES)).toBe(`errors.${code}`);
   });
 
   it("take the operator.* texts from the API's contract, never a copy", () => {
-    expect(JSON.stringify([es, en])).not.toContain("\"operator\":");
+    expect(JSON.stringify(en)).not.toContain("\"operator\":");
   });
 
   it("use ICU plurals for counts", () => {
-    const counted = [...leaves(es), ...leaves(en)].filter(([, v]) => /\{(count|total|rows|members)\}/.test(v) && !v.includes(", plural,"));
+    const counted = leaves(en).filter(([, v]) => /\{(count|total|rows|members)\}/.test(v) && !v.includes(", plural,"));
     expect(counted.map(([k]) => k)).toEqual([]);
   });
 

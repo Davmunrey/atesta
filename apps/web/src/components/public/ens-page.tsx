@@ -43,7 +43,7 @@ export function EnsPage({ catalog, story }: { catalog: EnsCatalog; story: EnsSto
         <SampleLabelled.Provider value><div className="landing-cycle-views"><RecordsView /><IncidentView /></div></SampleLabelled.Provider>
       </section>
 
-      <section id="categorias" className="page-band ens-categories" aria-labelledby="categories-title">
+      <section id="categories" className="page-band ens-categories" aria-labelledby="categories-title">
         <div className="page-band-copy">
           <h2 id="categories-title" className="landing-h2">{t("categories.title")}</h2>
           <p className="product-body">{t("categories.body")}</p>
@@ -54,16 +54,16 @@ export function EnsPage({ catalog, story }: { catalog: EnsCatalog; story: EnsSto
         })}</ol>
       </section>
 
-      <section id="categoria" className="page-band ens-chooser" aria-labelledby="chooser-title">
+      <section id="category" className="page-band ens-chooser" aria-labelledby="chooser-title">
         <div className="page-band-copy">
           <h2 id="chooser-title" className="landing-h2">{t("chooser.title")}</h2>
           <p className="product-body">{t("chooser.body")}</p>
           <p className="lv-legend">{t("chooser.note")}</p>
         </div>
-        <CategoryQuestions onAnswers={({ picked }) => setLevels(toFragment(picked))} after={<a href={`/diagnostico#${levels}`} className="text-link underline">{t("chooser.measures")}</a>} />
+        <CategoryQuestions onAnswers={({ picked }) => setLevels(toFragment(picked))} after={<a href={`/ens-check#${levels}`} className="text-link underline">{t("chooser.measures")}</a>} />
       </section>
 
-      <section id="medidas" className="page-band ens-measures" aria-labelledby="measures-title">
+      <section id="measures" className="page-band ens-measures" aria-labelledby="measures-title">
         <div className="page-band-copy">
           <h2 id="measures-title" className="landing-h2">{t("measures.title", { count: total })}</h2>
           <p className="product-body">{t("measures.body")} <a href={catalog.source} className="text-link underline">{t("source")}</a></p>
@@ -99,7 +99,7 @@ export function EnsPage({ catalog, story }: { catalog: EnsCatalog; story: EnsSto
       <section className="landing-close" aria-labelledby="ens-close">
         <BrandMark className="landing-close-seal" />
         <h2 id="ens-close" className="landing-close-title">{t("close")}</h2>
-        <div className="landing-actions"><a href={mail} className="landing-cta landing-cta-ink">{landing("requestAccess")}</a><a href="/producto" className="landing-signin">{t("product")}</a></div>
+        <div className="landing-actions"><a href={mail} className="landing-cta landing-cta-ink">{landing("requestAccess")}</a><a href="/product" className="landing-signin">{t("product")}</a></div>
       </section>
       <AssistantLauncher surface="landing" />
     </main>

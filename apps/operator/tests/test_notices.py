@@ -95,8 +95,8 @@ def test_suspension_queues_a_notice_the_worker_sends_once_to_owners_and_admins(
     send_service_notices(0)  # a second run sends nothing more
     mails = to(mailer, o)
     assert sorted(m.to for m in mails) == sorted([people["owner"], people["admin"]])
-    assert mails[0].subject == f"Atesta: {o.name} está suspendida"
-    assert "hello@atesta.cloud" in mails[0].body and "no se puede desactivar" in mails[0].body
+    assert mails[0].subject == f"Atesta: {o.name} is suspended"
+    assert "hello@atesta.cloud" in mails[0].body and "it cannot be turned off" in mails[0].body
     assert "List-Unsubscribe" not in mails[0].headers  # nobody can turn it off
     assert outbox(superuser, o.id)[0].sent_at is not None
     kinds = seed.run(
@@ -191,8 +191,8 @@ def test_the_export_request_asks_the_owners_and_shows_in_activity(
     send_service_notices(0)
     mails = to(mailer, o)
     assert [m.to for m in mails] == [people["owner"]]
-    assert mails[0].subject == f"Atesta te pide que exportes los datos de {o.name}"
-    assert "Ajustes, Exportar los datos" in mails[0].body
+    assert mails[0].subject == f"Atesta asks you to export {o.name}'s data"
+    assert "Settings, under “Export the data”" in mails[0].body
 
 
 def test_a_refused_action_queues_nothing(
@@ -235,7 +235,7 @@ def test_a_notice_whose_news_no_longer_holds_is_not_sent(
     client.post(url, json=body, headers=admin)
     client.request("DELETE", url, json={"reason": "Mistake undone"}, headers=admin)
     send_service_notices(0)
-    assert {m.subject for m in to(mailer, o)} == {f"Atesta: {o.name} vuelve a estar activa"}
+    assert {m.subject for m in to(mailer, o)} == {f"Atesta: {o.name} is active again"}
     assert all(sent is not None for _, sent in outbox(superuser, o.id))
 
 

@@ -50,14 +50,13 @@ def signed_in(client: TestClient, sub: str) -> TestClient:
 
 
 def test_login_uses_pkce_s256_and_a_short_lived_state_cookie(client: TestClient) -> None:
-    response = client.get("/auth/login?lang=en", follow_redirects=False)
+    response = client.get("/auth/login", follow_redirects=False)
     cookie = response.headers["set-cookie"]
     assert all(flag in cookie for flag in ("HttpOnly", "Secure", "SameSite=lax", "Path=/auth"))
-    params, state = login(client, "?lang=en")
+    params, state = login(client)
     digest = hashlib.sha256(state["verifier"].encode()).digest()
     assert params["code_challenge"] == base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
     assert params["state"] == state["state"]
-    assert params["lang"] == "en"
     assert len(state["verifier"]) >= 43
 
 
@@ -97,11 +96,6 @@ def access(token: str, started: float | None = None) -> str:
 
 def token_in(cookie: str) -> str:
     return str(json.loads(CRYPTO.open(ACCESS_COOKIE, cookie))["token"])
-
-
-def test_login_defaults_to_spanish(client: TestClient) -> None:
-    params, _ = login(client)
-    assert params["lang"] == "es"
 
 
 def test_callback_rejects_missing_or_wrong_state(client: TestClient) -> None:

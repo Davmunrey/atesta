@@ -35,26 +35,26 @@ it("rounds axis ticks to clean steps", () => {
 });
 
 it("draws a line with its end value, a table view and a keyboard-driven readout", () => {
-  renderWithProviders(<LineChart title="Implantadas" valueLabel="Implantadas" periodLabel="Día" tableLabel="Ver tabla"
-    points={[{ label: "1 nov", value: 1 }, { label: "2 nov", value: 3 }, { label: "3 nov", value: 4 }]} />);
-  const chart = screen.getByRole("img", { name: /Implantadas/ });
+  renderWithProviders(<LineChart title="Implemented" valueLabel="Implemented" periodLabel="Day" tableLabel="Ver tabla"
+    points={[{ label: "1 Nov", value: 1 }, { label: "2 Nov", value: 3 }, { label: "3 Nov", value: 4 }]} />);
+  const chart = screen.getByRole("img", { name: /Implemented/ });
   expect(chart.querySelector(".chart-end-label")?.textContent).toBe("4");
   expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(4);
   fireEvent.keyDown(chart, { key: "Home" });
-  expect(screen.getByRole("status").textContent).toContain("1 nov");
+  expect(screen.getByRole("status").textContent).toContain("1 Nov");
   fireEvent.keyDown(chart, { key: "ArrowRight" });
-  expect(screen.getByRole("status").textContent).toContain("2 nov");
+  expect(screen.getByRole("status").textContent).toContain("2 Nov");
 });
 
 it("draws columns only for non-zero days and lists every day in the table", () => {
-  renderWithProviders(<ColumnChart title="Acciones" valueLabel="Acciones" periodLabel="Día" tableLabel="Ver tabla"
+  renderWithProviders(<ColumnChart title="Actions" valueLabel="Actions" periodLabel="Day" tableLabel="Ver tabla"
     points={[{ label: "1", value: 0 }, { label: "2", value: 5 }, { label: "3", value: 2 }]} />);
   expect(document.querySelectorAll(".chart-bar")).toHaveLength(2);
   expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(4);
 });
 
 it("ranks bars largest first, with the value at the tip", () => {
-  renderWithProviders(<RankedBars title="Abiertas" empty="—" rows={[{ label: "luis", value: 1 }, { label: "ana", value: 3 }]} />);
+  renderWithProviders(<RankedBars title="Open" empty="—" rows={[{ label: "luis", value: 1 }, { label: "ana", value: 3 }]} />);
   const labels = Array.from(document.querySelectorAll(".ranked-label")).map((n) => n.textContent);
   expect(labels).toEqual(["ana", "luis"]);
   expect(document.querySelector(".ranked-value")?.textContent).toBe("3");
@@ -69,7 +69,7 @@ it("counts open measures per owner and flags only unfinished ones past their dat
 it("shows the figures as a ruled list while history is short", async () => {
   stubApi({ [`GET ${base}/register/history`]: [200, [{ day: "2026-11-20", assessed: 1, implemented: 1, not_applicable: 0 }]], [`GET ${base}/trend`]: [200, []] });
   renderWithProviders(<ProgressInsights orgId="primary" frameworkKey="synthetic_alpha" register={register} />);
-  expect(await screen.findByText(/al menos 7 días distintos/)).toBeTruthy();
+  expect(await screen.findByText(/The trend appears once the register has changed on at least 7 different days/)).toBeTruthy();
   expect(screen.getByText("2 / 5")).toBeTruthy();
 });
 
@@ -87,7 +87,7 @@ it("shows owners by email with their open measures, the unowned and the overdue"
 it("names an owner who has left the organization", async () => {
   stubApi({ "GET /api/v1/orgs/primary/members": [200, []] });
   renderWithProviders(<OwnerInsights orgId="primary" register={register} />);
-  expect((await screen.findAllByText("Antiguo miembro")).length).toBeGreaterThan(0);
+  expect((await screen.findAllByText("Former member")).length).toBeGreaterThan(0);
 });
 
 it("lists activity with readable action names, and keeps members out", async () => {
@@ -95,12 +95,12 @@ it("lists activity with readable action names, and keeps members out", async () 
     events: [{ occurred_at: "2026-11-22T10:00:00Z", actor_email: "ana@example.test", action: "requirement.assessed", target_type: "requirement", target_id: "ens:org.1" }] }] });
   const membership = { organization_id: "primary", organization_name: "Org", role: "admin" as const };
   renderWithProviders(<ActivityView org={membership} />);
-  expect(await screen.findByText("Evaluó una medida")).toBeTruthy();
+  expect(await screen.findByText("Assessed a measure")).toBeTruthy();
   expect(screen.getByText("ana@example.test")).toBeTruthy();
   expect(screen.getByText("org.1")).toBeTruthy(); // never the framework's key
   cleanup();
   renderWithProviders(<ActivityView org={{ ...membership, role: "member" }} />);
-  expect(screen.getByText("Solo las personas administradoras pueden ver la actividad.")).toBeTruthy();
+  expect(screen.getByText("Only administrators can see the activity.")).toBeTruthy();
 });
 
 it("folds identical neighbours into one row with their count, and names the framework", async () => {
@@ -111,5 +111,5 @@ it("folds identical neighbours into one row with their count, and names the fram
   expect(await screen.findByText("org.1 · ENS")).toBeTruthy();
   expect(screen.getByText("org.2 · ENS")).toBeTruthy();
   expect(screen.getAllByRole("row")).toHaveLength(3); // the header and two rows
-  expect(screen.getByText("2 veces")).toBeTruthy();
+  expect(screen.getByText("2 times")).toBeTruthy();
 });

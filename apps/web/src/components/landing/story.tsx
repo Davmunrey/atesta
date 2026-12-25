@@ -86,7 +86,7 @@ export function Story({ catalog, category, onCategory, mail }: {
         <div className="story-hero-copy">
           <h1 id="ens-title" className="landing-title">{e.rich("title", { total, hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="landing-sub">{e("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/diagnostico" className="landing-signin">{e("more")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/ens-check" className="landing-signin">{e("more")}</a></div>
         </div>
         <MeasureMap story={story} />
       </section>
@@ -106,11 +106,11 @@ export function Story({ catalog, category, onCategory, mail }: {
 
     <div className="story-light">
       <div className="story-ground" aria-hidden="true" />
-      {scene("order", "las-medidas",
+      {scene("order", "the-measures",
         <p className="story-body">{s("order.body", { total, org: size("org"), op: size("op"), mp: size("mp") })}</p>,
         <MeasureMap story={story} />)}
 
-      {scene("category", "tu-categoria", <>
+      {scene("category", "your-category", <>
         <fieldset className="story-choice">
           <legend>{s("category.legend")}</legend>
           <div>{CATEGORIES.map((name, i) => <label key={name}>
@@ -119,15 +119,15 @@ export function Story({ catalog, category, onCategory, mail }: {
           </label>)}</div>
         </fieldset>
         <p className="story-figure" role="status"><strong>{format.number(applying(category))}</strong> <span>{s("category.result")}</span></p>
-        <p className="story-note">{s("category.note")} <a href="/diagnostico">{s("category.help")}</a></p>
+        <p className="story-note">{s("category.note")} <a href="/ens-check">{s("category.help")}</a></p>
       </>, <MeasureMap story={story} category={category} />)}
 
-      {scene("measure", "una-medida", <>
+      {scene("measure", "one-measure", <>
         <p className="story-body">{s("measure.body")}</p>
         <p className="story-source"><a href={measure.source}>{s("measure.source", { code: measure.code })}</a></p>
       </>, <MeasureCard measure={measure} className="story-static" />)}
 
-      {scene("progress", "que-falta", <>
+      {scene("progress", "what-is-missing", <>
         <p className="story-figure"><strong aria-hidden="true" data-count>{format.number(total - pending)}</strong><span className="sr-only">{format.number(total - pending)}</span> <span>{s("progress.result", { total })}</span></p>
         <ul className="story-legend">{(["implemented", "partial", "missing", "na", "pending"] as const).map((state) => <li key={state} data-status={state}>
           <span>{s(`progress.states.${state}`)}</span> <b>{format.number(having(state))}</b></li>)}</ul>

@@ -18,7 +18,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const PATH = "/api/v1/orgs/o1/support";
 const message = (turn: string, body: string, at: string) => ({ id: `${turn}${at}`, turn, body, written_by: turn === "answer" ? null : "me", written_at: at });
 const thread = { id: "t1", page: "/app/framework", error_code: null, opened_by: "me", status: "answered", answer_by: null,
-  messages: [message("question", "¿Cómo exporto?", "2026-12-21T10:00:00Z"), message("answer", "Desde el dossier.", "2026-12-22T10:00:00Z")] };
+  messages: [message("question", "¿Cómo exporto?", "2026-12-21T10:00:00Z"), message("answer", "Since dossier.", "2026-12-22T10:00:00Z")] };
 const me = { id: "me", email: "me@example.test", display_name: null, memberships: [{ organization_id: "o1", organization_name: "Alfa", role: "member", access_expires_on: null, closure_erase_after: null }] };
 
 function Panel() {
@@ -30,24 +30,24 @@ it("shows what the team receives, with the last error seen, and names the day", 
   const made = { ...thread, status: "waiting", answer_by: "2026-12-28", messages: [thread.messages[0]] };
   const requests = stubApi({ "GET /api/v1/me": [200, me], [`GET ${PATH}`]: [[200, { answer_by: "2026-12-28", threads: [] }], [200, { answer_by: "2026-12-28", threads: [made] }]], [`POST ${PATH}`]: [201, made] });
   renderWithProviders(<><ErrorMessage error={new ApiError(409, "compliance.review_changed")} /><Panel /></>);
-  fireEvent.click(await screen.findByRole("button", { name: "Escribir un mensaje" }));
-  const facts = screen.getByText("Esto es lo que recibe el equipo").parentElement!;
+  fireEvent.click(await screen.findByRole("button", { name: "Write a message" }));
+  const facts = screen.getByText("This is what the team receives").parentElement!;
   expect(within(facts).getByText("/app/framework")).toBeTruthy();
   expect(within(facts).getByText("compliance.review_changed")).toBeTruthy();
-  expect(await screen.findByText("Te respondemos como muy tarde el lunes, 28 de diciembre.")).toBeTruthy();
-  fireEvent.change(screen.getByRole("textbox", { name: "Tu mensaje" }), { target: { value: "¿Cómo exporto?" } });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
-  expect(await screen.findByRole("heading", { name: "Conversación con Atesta" })).toBeTruthy();
+  expect(await screen.findByText("We will reply by Monday 28 December at the latest.")).toBeTruthy();
+  fireEvent.change(screen.getByRole("textbox", { name: "Your message" }), { target: { value: "¿Cómo exporto?" } });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(await screen.findByRole("heading", { name: "Conversation with Atesta" })).toBeTruthy();
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ body: "¿Cómo exporto?", page: "/app/framework", error_code: "compliance.review_changed" });
 });
 
 it("reads an answer and marks the conversation as solved", async () => {
   const requests = stubApi({ "GET /api/v1/me": [200, me], [`GET ${PATH}`]: [200, { answer_by: "2026-12-28", threads: [thread] }], [`POST ${PATH}/t1/solution`]: [200, thread] });
   renderWithProviders(<Panel />);
-  fireEvent.click(await screen.findByRole("button", { name: /¿Cómo exporto\?.*Respondida/ }));
-  expect(screen.getByText("Desde el dossier.")).toBeTruthy();
-  expect(screen.getByText(/Equipo de Atesta/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Está resuelto" }));
+  fireEvent.click(await screen.findByRole("button", { name: /¿Cómo exporto\?.*Replied/ }));
+  expect(screen.getByText("Since dossier.")).toBeTruthy();
+  expect(screen.getByText(/The Atesta team/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Mark as solved" }));
   await vi.waitFor(() => expect(requests.some((r) => r.url.endsWith("/solution"))).toBe(true));
 });
 
@@ -55,7 +55,7 @@ it("gives the address when the app cannot carry the message", async () => {
   stubApi({ "GET /api/v1/me": [200, me], [`GET ${PATH}`]: [403, { detail: { code: "identity.organization_suspended" } }] });
   renderWithProviders(<Panel />);
   expect((await screen.findByRole("link", { name: /@/ })).getAttribute("href")).toMatch(/^mailto:/);
-  expect(screen.queryByRole("button", { name: "Escribir un mensaje" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Write a message" })).toBeNull();
 });
 
 it("marks the help button until the answer is read, and opens from the email's link", async () => {
@@ -64,14 +64,14 @@ it("marks the help button until the answer is read, and opens from the email's l
   params.value = "org=o1&help=team";
   stubApi({ "GET /api/v1/me": [200, me], [`GET ${PATH}`]: [200, { answer_by: "2026-12-28", threads: [thread] }] });
   renderWithProviders(<AuthGate><AppAssistant /></AuthGate>);
-  expect(await screen.findByRole("button", { name: "Ayuda, 1 respuesta sin leer" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Help, 1 unread reply" })).toBeTruthy();
   expect(show).toHaveBeenCalled();
   cleanup();
   renderWithProviders(<Panel />);
   fireEvent.click(await screen.findByRole("button", { name: /¿Cómo exporto\?/ }));
   cleanup();
   renderWithProviders(<AuthGate><AppAssistant /></AuthGate>);
-  expect(await screen.findByRole("button", { name: "Ayuda" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Help" })).toBeTruthy();
 });
 
 it("keeps the mark for an answer nobody opened when a later one is read", async () => {
@@ -81,5 +81,5 @@ it("keeps the mark for an answer nobody opened when a later one is read", async 
   fireEvent.click(await screen.findByRole("button", { name: /¿Y el ZIP\?/ }));
   cleanup();
   renderWithProviders(<AuthGate><AppAssistant /></AuthGate>);
-  expect(await screen.findByRole("button", { name: "Ayuda, 1 respuesta sin leer" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Help, 1 unread reply" })).toBeTruthy();
 });

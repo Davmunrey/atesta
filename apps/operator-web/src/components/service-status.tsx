@@ -35,10 +35,10 @@ function Published() {
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? "");
 
-function Texts({ id }: { id: string }) {
+function Body({ id }: { id: string }) {
   const t = useTranslations("serviceStatus");
-  return (["es", "en"] as const).map((l) => <FormField key={l} id={`${id}-${l}`} label={t(`body.${l}`)}>
-    <textarea id={`${id}-${l}`} name={`body_${l}`} lang={l} className="field" required maxLength={1000} rows={4} /></FormField>);
+  return <FormField id={`${id}-body`} label={t("body")} wide>
+    <textarea id={`${id}-body`} name="body" className="field" required maxLength={1000} rows={4} /></FormField>;
 }
 
 function OpenIncident({ parts }: { parts: Incident["part"][] }) {
@@ -48,13 +48,13 @@ function OpenIncident({ parts }: { parts: Incident["part"][] }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget, data = new FormData(form);
-    open.mutate({ part: text(data, "part") as NewIncident["part"], severity: text(data, "severity") as NewIncident["severity"], body_es: text(data, "body_es"), body_en: text(data, "body_en") }, { onSuccess: () => form.reset() });
+    open.mutate({ part: text(data, "part") as NewIncident["part"], severity: text(data, "severity") as NewIncident["severity"], body: text(data, "body") }, { onSuccess: () => form.reset() });
   };
   return <Panel title={t("openTitle")} description={t("openHint")}>
     <form className="form-grid" onSubmit={submit}>
       <FormField id={`${id}-part`} label={t("partLabel")}><select id={`${id}-part`} name="part" className="field">{parts.map((p) => <option key={p} value={p}>{t(`part.${p}`)}</option>)}</select></FormField>
       <FormField id={`${id}-severity`} label={t("severityLabel")}><select id={`${id}-severity`} name="severity" className="field">{(["degraded", "down"] as const).map((s) => <option key={s} value={s}>{t(s)}</option>)}</select></FormField>
-      <Texts id={id} />
+      <Body id={id} />
       {open.isError ? <ErrorMessage error={open.error} /> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={open.isPending}>{t("publish")}</button></div>
     </form>
@@ -68,13 +68,13 @@ function IncidentPanel({ incident }: { incident: Incident }) {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget, data = new FormData(form);
-    update.mutate({ state: text(data, "state") as IncidentUpdate["state"], body_es: text(data, "body_es"), body_en: text(data, "body_en") }, { onSuccess: () => form.reset() });
+    update.mutate({ state: text(data, "state") as IncidentUpdate["state"], body: text(data, "body") }, { onSuccess: () => form.reset() });
   };
   return <Panel title={t(`part.${incident.part}`)} actions={<Badge severity={incident.severity === "down" ? "overdue" : "missing"}>{t(incident.severity)}</Badge>}>
     <Updates incident={incident} />
     <form className="form-grid mt-6" onSubmit={submit}>
       <FormField id={`${id}-state`} label={t("stateLabel")} wide><select id={`${id}-state`} name="state" className="field">{(["investigating", "fixing", "solved"] as const).map((s) => <option key={s} value={s}>{t(`state.${s}`)}</option>)}</select></FormField>
-      <Texts id={id} />
+      <Body id={id} />
       {update.isError ? <ErrorMessage error={update.error} /> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={update.isPending}>{t("publishUpdate")}</button></div>
     </form>
@@ -86,7 +86,6 @@ function Updates({ incident }: { incident: Incident }) {
   const format = useFormatter();
   return <ol className="grid gap-4">{incident.updates.map((u) => <li key={u.written_at} className="grid gap-1">
     <p className="text-sm text-muted">{t(`state.${u.state}`)} · <time dateTime={u.written_at}>{format.dateTime(new Date(u.written_at), { dateStyle: "medium", timeStyle: "short" })}</time></p>
-    <p lang="es" className="whitespace-pre-line wrap-anywhere">{u.body_es}</p>
-    <p lang="en" className="whitespace-pre-line wrap-anywhere text-muted">{u.body_en}</p>
+    <p className="whitespace-pre-line wrap-anywhere">{u.body}</p>
   </li>)}</ol>;
 }

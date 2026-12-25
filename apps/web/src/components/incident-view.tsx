@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
 import { BreachPanel } from "./breach-panel";
@@ -20,7 +20,6 @@ import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 export function IncidentView({ org, incidentId }: { org: Membership; incidentId: string }) {
   const t = useTranslations("routines.incidents");
   const format = useFormatter();
-  const locale = useLocale();
   const query = useIncident(org.organization_id, incidentId);
   const update = useIncidentUpdate(org.organization_id, incidentId);
   const noteId = useId();
@@ -34,7 +33,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
   const open = incident.closed_at === null;
   const canAct = open && isContributor(org.role);
   const time = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
-  const title = (c: IncidentClock) => (locale === "en" ? c.title_en : c.title_es);
+  const title = (c: IncidentClock) => c.title_en;
   const byRef = new Map(incident.clocks.map((c) => [c.ref, c]));
   const unsent = incident.clocks.filter((c) => c.state !== "met").length;
   const close = () => update.mutate({ kind: "closed", note: "" }, { onSettled: () => setConfirming(false) });

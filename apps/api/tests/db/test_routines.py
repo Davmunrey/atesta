@@ -82,7 +82,7 @@ def test_an_access_review_is_decided_closed_and_leaves_evidence(
     statements = _statements(superuser, org, "ctl.access_review")
     assert len(statements) == 1
     assert (
-        "Revisión de accesos «Q4» (Microsoft 365). Cuentas revisadas: 2; mantener: 1; retirar: 1."
+        "Access review “Q4” (Microsoft 365). Accounts reviewed: 2; keep: 1; revoke: 1."
         in statements[0]
     )
     assert events(superuser, org, "access_review.closed") == 1
@@ -205,8 +205,8 @@ def test_a_policy_is_approved_with_its_hash_and_falls_due(
     client.post(f"/api/v1/orgs/{org}/policies/{policy['id']}/approvals", json=fresh, headers=owner)
     assert client.get(f"/api/v1/orgs/{org}/routines/due", headers=owner).json() == []
     statements = _statements(superuser, org, "ctl.security_governance")
-    assert "versión 1.0, aprobada por Comité de seguridad" in statements[0]
-    assert "Huella SHA-256 del documento: " + "a" * 64 in statements[0]
+    assert "version 1.0, approved by Comité de seguridad" in statements[0]
+    assert "Document SHA-256: " + "a" * 64 in statements[0]
 
 
 def test_an_open_review_past_its_date_falls_due(client: TestClient, superuser: Engine) -> None:
@@ -266,7 +266,7 @@ def test_a_policy_link_that_is_itself_a_credential_is_refused(
     """Its approval copies the link into append-only evidence (rule 2, #256)."""
     org, subs = org_with(client, superuser)
     body = {
-        "title": "Política",
+        "title": "Policy",
         "location_url": "https://acct.blob.core.windows.net/c/pol.pdf?sv=2024-01-01&sig=abc",
         "review_months": 12,
     }

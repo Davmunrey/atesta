@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type PrivacyRules, type ProcessingRegister, registerCsvUrl, usePrivacyRules, useProcessingRegister } from "@/lib/api/privacy";
 import { type Membership, orgHome, orgPrivacy } from "@/lib/org";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
@@ -9,14 +9,13 @@ import { ruleOf, useDay, useRule } from "./privacy-rules";
 /** The record of processing on paper (privacy-register spec): what an authority may ask for. */
 export function PrivacyRegisterView({ org }: { org: Membership }) {
   const t = useTranslations("privacy");
-  const locale = useLocale();
   const orgId = org.organization_id;
   const register = useProcessingRegister(orgId);
   const rules = usePrivacyRules(orgId);
   return <div className="dossier">
     <div className="dossier-toolbar">
       <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgPrivacy(orgId) }, { label: t("paper.title") }]} title={t("paper.title")} description={t("paper.help")}
-        actions={<><a href={registerCsvUrl(orgId, locale)} className="dashboard-button" download>{t("csv")}</a>
+        actions={<><a href={registerCsvUrl(orgId)} className="dashboard-button" download>{t("csv")}</a>
           <button type="button" className="button-primary" onClick={() => window.print()} disabled={!register.data || !rules.data}>{t("paper.print")}</button></>} />
     </div>
     {register.isPending || rules.isPending ? <Loading /> : register.isError ? <LoadError error={register.error} onRetry={() => void register.refetch()} />

@@ -23,7 +23,6 @@ from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.law import law_key
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import day, text
-from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
 DAILY_TASK = "atesta:notify_daily"
@@ -170,9 +169,9 @@ def app_url(path: str) -> str:
     return (config.web_base_url if config else "") + path
 
 
-def item_line(item: DueItem, locale: Locale) -> str:
-    title = item.title_en if locale == "en" and item.title_en else item.title_es
-    return text(locale, f"due_digest.{item.kind}", title=title, date=day(item.due_on, locale))
+def item_line(item: DueItem) -> str:
+    title = item.title_en or item.title_es
+    return text(f"due_digest.{item.kind}", title=title, date=day(item.due_on))
 
 
 def send_due_digest(
@@ -182,7 +181,6 @@ def send_due_digest(
     if not items:
         return
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
     today = local_day(now)
     ordered = sorted(items, key=lambda i: (i.due_on, i.kind, i.title_es))
     for person in recipients(session, organization_id, EVERYONE):
@@ -193,9 +191,9 @@ def send_due_digest(
         ]
         if not mine:
             continue
-        lines = [text(locale, "due_digest.intro", org=profile.name), ""]
-        lines += [f"- {item_line(i, locale)}" for i in mine]
-        lines += ["", text(locale, "open", url=app_url(f"/app/my-work?org={organization_id}"))]
+        lines = [text("due_digest.intro", org=profile.name), ""]
+        lines += [f"- {item_line(i)}" for i in mine]
+        lines += ["", text("open", url=app_url(f"/app/my-work?org={organization_id}"))]
         deliver(
             session,
             organization_id,
@@ -203,18 +201,18 @@ def send_due_digest(
             Kind.DUE_DIGEST,
             _digest_key(today),
             profile=profile,
-            subject=text(locale, "due_digest.subject", count=str(len(mine))),
+            subject=text("due_digest.subject", count=str(len(mine))),
             lines=lines,
             today=today,
         )
 
 
-def _percent(score: float, locale: Locale) -> str:
+def _percent(score: float) -> str:
     rounded = f"{score:.1f}".rstrip("0").rstrip(".")
-    return f"{rounded.replace('.', ',')} %" if locale == "es" else f"{rounded}%"
+    return f"{rounded}%"
 
 
-def weekly_lines(facts: WeeklyFacts, locale: Locale) -> list[str]:
+def weekly_lines(facts: WeeklyFacts) -> list[str]:
     """What the week's email and the channel's message both say."""
     lines = []
     quiet = (
@@ -223,26 +221,25 @@ def weekly_lines(facts: WeeklyFacts, locale: Locale) -> list[str]:
         and not (facts.inactive_connections or facts.due_soon or facts.overdue)
     )
     if quiet:
-        lines.append(text(locale, "weekly.quiet"))
+        lines.append(text("weekly.quiet"))
     for name, score in facts.frameworks:
         result = (
-            text(locale, "weekly.unscored")
+            text("weekly.unscored")
             if score is None
-            else text(locale, "weekly.score", percent=_percent(score, locale))
+            else text("weekly.score", percent=_percent(score))
         )
         lines.append(f"- {name}: {result}")
     if facts.frameworks:
-        lines.append(text(locale, "weekly.not_an_assessment"))
+        lines.append(text("weekly.not_an_assessment"))
     lines.append(
         text(
-            locale,
             "weekly.scans",
             ok=str(sum(v for k, v in facts.scans.items() if k in ("succeeded", "partial"))),
             problems=str(sum(v for k, v in facts.scans.items() if k in ("failed", "blocked"))),
         )
     )
-    lines.append(text(locale, "weekly.connections", count=str(facts.inactive_connections)))
-    lines.append(text(locale, "weekly.due", soon=str(facts.due_soon), overdue=str(facts.overdue)))
+    lines.append(text("weekly.connections", count=str(facts.inactive_connections)))
+    lines.append(text("weekly.due", soon=str(facts.due_soon), overdue=str(facts.overdue)))
     return lines
 
 
@@ -251,11 +248,10 @@ def send_weekly_summary(
 ) -> None:
     """Owners and admins, once per ISO week."""
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
     today = local_day(now)
-    lines = [text(locale, "weekly.intro", org=profile.name), ""]
-    lines += weekly_lines(facts, locale)
-    lines += ["", text(locale, "open", url=app_url(f"/app/org?org={organization_id}"))]
+    lines = [text("weekly.intro", org=profile.name), ""]
+    lines += weekly_lines(facts)
+    lines += ["", text("open", url=app_url(f"/app/org?org={organization_id}"))]
     for person in recipients(session, organization_id, frozenset({Role.OWNER, Role.ADMIN})):
         deliver(
             session,
@@ -264,7 +260,7 @@ def send_weekly_summary(
             Kind.WEEKLY_SUMMARY,
             week_key(today),
             profile=profile,
-            subject=text(locale, "weekly.subject"),
+            subject=text("weekly.subject"),
             lines=lines,
             today=today,
         )

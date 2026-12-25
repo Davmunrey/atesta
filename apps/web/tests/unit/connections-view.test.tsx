@@ -19,11 +19,11 @@ const conn = (over: object) => ({
 const LOGIN = "https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize?client_id=x";
 
 it.each([
-  ["pending_setup", false, "Pendiente de conectar", ["Conectar Contoso M365 con Microsoft", "Desconectar Contoso M365"]],
-  ["pending_setup", true, "Pendiente de verificar", ["Verificar Contoso M365", "Conectar de nuevo Contoso M365", "Desconectar Contoso M365"]],
-  ["incomplete", true, "Permisos incompletos", ["Verificar Contoso M365", "Conectar de nuevo Contoso M365", "Desconectar Contoso M365"]],
-  ["verifying", true, "Verificando", ["Desconectar Contoso M365"]],
-  ["active", true, "Activa", ["Escanear ahora Contoso M365", "Desconectar Contoso M365"]],
+  ["pending_setup", false, "Waiting to connect", ["Connect Contoso M365 with Microsoft", "Disconnect Contoso M365"]],
+  ["pending_setup", true, "Waiting to verify", ["Verify Contoso M365", "Connect Contoso M365 again", "Disconnect Contoso M365"]],
+  ["incomplete", true, "Missing permissions", ["Verify Contoso M365", "Connect Contoso M365 again", "Disconnect Contoso M365"]],
+  ["verifying", true, "Verifying", ["Disconnect Contoso M365"]],
+  ["active", true, "Active", ["Scan now Contoso M365", "Disconnect Contoso M365"]],
 ] as const)("in %s (consented %s) an admin sees %s and its actions", async (status, consented, label, actions) => {
   stubApi({ [`GET ${base}`]: [200, [conn({ status, consented, tenant_id: consented ? TENANT : null })]] });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
@@ -38,10 +38,10 @@ it("shows members the state and no action", async () => {
   stubApi({ [`GET ${base}`]: [200, [conn({ status: "active", consented: true, tenant_id: TENANT, verified_at: "2026-11-22T09:30:00Z" })]] });
   renderWithProviders(<ConnectionsView org={membership("member")} />);
   const line = await screen.findByRole("row", { name: /Contoso M365/ });
-  expect(within(line).getByText("Activa")).toBeTruthy();
+  expect(within(line).getByText("Active")).toBeTruthy();
   expect(within(line).queryAllByRole("button")).toHaveLength(0); // no action
-  expect(screen.getByText("Permisos que concedes").tagName).toBe("SUMMARY"); // reading is for everyone
-  expect(screen.queryByRole("button", { name: "Añadir" })).toBeNull();
+  expect(screen.getByText("Permissions you grant").tagName).toBe("SUMMARY"); // reading is for everyone
+  expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
 });
 
 it.each([
@@ -61,10 +61,10 @@ it("goes to Microsoft only when the API answers with Microsoft's sign-in URL", a
     [`POST ${base}/c1/m365/signin`]: [[200, { authorize_url: "https://evil.example/authorize" }], [200, { authorize_url: LOGIN }]],
   });
   renderWithProviders(<ConnectionsView org={membership("owner")} navigate={navigate} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Conectar Contoso M365 con Microsoft" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Connect Contoso M365 with Microsoft" }));
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(navigate).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Conectar Contoso M365 con Microsoft" }));
+  fireEvent.click(screen.getByRole("button", { name: "Connect Contoso M365 with Microsoft" }));
   await vi.waitFor(() => { expect(navigate).toHaveBeenCalledWith(LOGIN); });
 });
 
@@ -82,8 +82,8 @@ it("verifies a consented connection", async () => {
     [`POST ${base}/c1/verify`]: [202, { id: "s1", status: "queued", trigger: "activation" }],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Verificar Contoso M365" }));
-  expect(await screen.findByText("Verificando")).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Verify Contoso M365" }));
+  expect(await screen.findByText("Verifying")).toBeTruthy();
   expect(requests.filter((r) => r.method === "POST").map((r) => new URL(r.url).pathname)).toEqual([`${base}/c1/verify`]);
 });
 
@@ -93,13 +93,13 @@ it("asks before disconnecting, then disconnects", async () => {
     [`DELETE ${base}/c1`]: [200, conn({ status: "disconnected" })],
   });
   renderWithProviders(<ConnectionsView org={membership("owner")} />);
-  const ask = await screen.findByRole("button", { name: "Desconectar Contoso M365" });
+  const ask = await screen.findByRole("button", { name: "Disconnect Contoso M365" });
   expect(ask.className).toBe("dashboard-button"); // the members pattern (DESIGN.md, Buttons)
   fireEvent.click(ask);
   expect(requests.some((r) => r.method === "DELETE")).toBe(false);
-  expect(screen.getByText(/¿Desconectar Contoso M365\?/).closest(".confirm-row")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Cancelar" }).className).toBe("dashboard-button");
-  const confirm = screen.getByRole("button", { name: "Sí, desconectar" });
+  expect(screen.getByText(/Disconnect Contoso M365\?/).closest(".confirm-row")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Cancel" }).className).toBe("dashboard-button");
+  const confirm = screen.getByRole("button", { name: "Yes, disconnect" });
   expect(confirm.className).toBe("button-danger");
   fireEvent.click(confirm);
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE")) throw new Error("no DELETE"); });
@@ -115,7 +115,7 @@ it("lists exactly the read-only permissions the API expects, and what the last c
     }],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  const details = (await screen.findByText("Permisos que concedes")).closest("details")!;
+  const details = (await screen.findByText("Permissions you grant")).closest("details")!;
   expect(details.className).toContain("row-section"); // the shared disclosure (DESIGN.md)
   expect(details.open).toBe(false);
   expect(requests.some((r) => new URL(r.url).pathname === `${base}/c1`)).toBe(false); // fetched on open
@@ -123,7 +123,7 @@ it("lists exactly the read-only permissions the API expects, and what the last c
   fireEvent(details, new Event("toggle"));
   expect(await screen.findByText("AuditLog.Read.All")).toBeTruthy();
   expect(screen.getByText("User.Read.All")).toBeTruthy();
-  expect(screen.getByText(/2 permisos de Microsoft Graph, todos de solo lectura/)).toBeTruthy();
+  expect(screen.getByText(/2 Microsoft Graph permissions, all read-only/)).toBeTruthy();
   expect(screen.getByText("User.ReadWrite.All")).toBeTruthy();
 });
 
@@ -133,16 +133,16 @@ it("adds a connection of the chosen service, named after it when the name is lef
     [`POST ${base}`]: [201, conn({})],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  expect(await screen.findByText(/Aún no hay conexiones/)).toBeTruthy();
-  expect(screen.queryByText("Próximamente")).toBeNull();
-  fireEvent.click(await screen.findByRole("button", { name: "Añadir una conexión" }));
-  fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
+  expect(await screen.findByText(/No connections yet/)).toBeTruthy();
+  expect(screen.queryByText("Coming soon")).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Add a connection" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("no POST"); });
   expect(await requests.find((r) => r.method === "POST")!.clone().json()).toEqual({ provider: "m365", display_name: "Microsoft 365" });
-  await vi.waitFor(() => expect(screen.queryByRole("combobox", { name: "Servicio" })).toBeNull()); // closed once saved
-  fireEvent.click(await screen.findByRole("button", { name: "Añadir una conexión" }));
-  fireEvent.change(screen.getByRole("combobox", { name: "Servicio" }), { target: { value: "google_workspace" } });
-  fireEvent.click(screen.getByRole("button", { name: "Añadir" }));
+  await vi.waitFor(() => expect(screen.queryByRole("combobox", { name: "Service" })).toBeNull()); // closed once saved
+  fireEvent.click(await screen.findByRole("button", { name: "Add a connection" }));
+  fireEvent.change(screen.getByRole("combobox", { name: "Service" }), { target: { value: "google_workspace" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
   await vi.waitFor(() => { if (requests.filter((r) => r.method === "POST").length < 2) throw new Error("no second POST"); });
   expect(await requests.filter((r) => r.method === "POST")[1]!.clone().json()).toEqual({ provider: "google_workspace", display_name: "Google Workspace" });
 });
@@ -150,14 +150,14 @@ it("adds a connection of the chosen service, named after it when the name is lef
 it("after consent, marks the connection and names the next step", async () => {
   stubApi({ [`GET ${base}`]: [200, [conn({ consented: true, tenant_id: TENANT })]] });
   renderWithProviders(<ConnectionsView org={membership("admin")} focus="c1" />);
-  expect(await screen.findByText("Permisos concedidos para Contoso M365. Verifica la conexión para empezar a escanear.")).toBeTruthy();
+  expect(await screen.findByText("Permissions granted for Contoso M365. Verify the connection to start scanning.")).toBeTruthy();
   expect(screen.getByRole("row", { name: /Contoso M365/ }).getAttribute("aria-current")).toBe("true");
 });
 
 it("shows a returned error code's message, and the generic one for an unknown code", async () => {
   stubApi({ [`GET ${base}`]: [200, [conn({})]] });
   renderWithProviders(<ConnectionsView org={membership("admin")} focus="c1" error="connections.consent_denied" />);
-  expect((await screen.findByRole("alert")).textContent).toMatch(/consentimiento/i);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/consent/i);
   cleanup();
   stubApi({ [`GET ${base}`]: [200, [conn({})]] });
   renderWithProviders(<ConnectionsView org={membership("admin")} error="<img src=x onerror=alert(1)>" />);
@@ -168,7 +168,7 @@ it("shows a returned error code's message, and the generic one for an unknown co
 
 it("reads in English", async () => {
   stubApi({ [`GET ${base}`]: [200, [conn({ status: "active", consented: true, tenant_id: TENANT })]] });
-  renderWithProviders(<ConnectionsView org={membership("owner")} />, "en");
+  renderWithProviders(<ConnectionsView org={membership("owner")} />);
   expect(await screen.findByText("Active")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Scan now Contoso M365" })).toBeTruthy();
   expect(screen.getByText("Never")).toBeTruthy();
@@ -184,12 +184,12 @@ const googleDetail = (over: object, ids = true) => ({
 });
 
 it.each([
-  ["pending_provisioning", false, "Pendiente de preparar", ["Desconectar Contoso Workspace"]],
-  ["pending_setup", false, "Pendiente de conectar", ["Desconectar Contoso Workspace"]],
-  ["pending_setup", true, "Pendiente de verificar", ["Verificar Contoso Workspace", "Desconectar Contoso Workspace"]],
-  ["incomplete", true, "Permisos incompletos", ["Verificar Contoso Workspace", "Desconectar Contoso Workspace"]],
-  ["verifying", true, "Verificando", ["Desconectar Contoso Workspace"]],
-  ["active", true, "Activa", ["Escanear ahora Contoso Workspace", "Desconectar Contoso Workspace"]],
+  ["pending_provisioning", false, "Waiting for setup", ["Disconnect Contoso Workspace"]],
+  ["pending_setup", false, "Waiting to connect", ["Disconnect Contoso Workspace"]],
+  ["pending_setup", true, "Waiting to verify", ["Verify Contoso Workspace", "Disconnect Contoso Workspace"]],
+  ["incomplete", true, "Missing permissions", ["Verify Contoso Workspace", "Disconnect Contoso Workspace"]],
+  ["verifying", true, "Verifying", ["Disconnect Contoso Workspace"]],
+  ["active", true, "Active", ["Scan now Contoso Workspace", "Disconnect Contoso Workspace"]],
 ] as const)("a Google connection in %s (super admin named %s) reads %s with its actions", async (status, named, label, actions) => {
   stubApi({
     [`GET ${base}`]: [200, [google({ status, google_subject_set: named, primary_domain: named ? "example.es" : null })]],
@@ -208,16 +208,16 @@ it("tells an admin where to authorize both clients, with exact scopes to copy", 
     [`GET ${base}/g1`]: [200, googleDetail({})],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  const details = (await screen.findByText("Acceso en Google Workspace")).closest("details")!;
+  const details = (await screen.findByText("Access in Google Workspace")).closest("details")!;
   expect(details.open).toBe(true); // onboarding: the steps are the next thing to do
   expect(await screen.findByText("111111111111111111111")).toBeTruthy();
   expect(screen.getByText("222222222222222222222")).toBeTruthy();
   expect(screen.getByText(SCAN_SCOPES.join(","))).toBeTruthy(); // exactly, comma-separated
   expect(screen.getByText(VERIFIER_SCOPES.join(","))).toBeTruthy();
-  expect(screen.getByText(/Gestionar la delegación de todo el dominio/)).toBeTruthy();
-  expect(within(screen.getByRole("row", { name: /Contoso Workspace/ })).getByText("Aún sin dominio")).toBeTruthy();
-  for (const name of ["Copiar el ID del cliente de lectura", "Copiar los ámbitos del cliente de lectura",
-    "Copiar el ID del cliente de comprobación", "Copiar los ámbitos del cliente de comprobación"]) {
+  expect(screen.getByText(/Manage Domain Wide Delegation/)).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /Contoso Workspace/ })).getByText("No domain yet")).toBeTruthy();
+  for (const name of ["Copy the client ID for reading", "Copy the scopes for reading",
+    "Copy the client ID for checking permissions", "Copy the scopes for checking permissions"]) {
     expect(screen.getByRole("button", { name })).toBeTruthy();
   }
 });
@@ -228,9 +228,9 @@ it("says Atesta is still preparing the accounts before provisioning", async () =
     [`GET ${base}/g1`]: [200, googleDetail({ status: "pending_provisioning" }, false)],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  expect(await screen.findByText(/Atesta está preparando las cuentas de solo lectura/)).toBeTruthy();
+  expect(await screen.findByText(/Atesta is preparing your organization's read-only accounts/)).toBeTruthy();
   expect(screen.queryByText("111111111111111111111")).toBeNull();
-  expect(screen.getByRole("textbox", { name: "Correo del superadministrador" })).toBeTruthy(); // can name it already
+  expect(screen.getByRole("textbox", { name: "Super admin email" })).toBeTruthy(); // can name it already
 });
 
 it("names the super admin, with the primary domain only for a secondary domain", async () => {
@@ -240,16 +240,16 @@ it("names the super admin, with the primary domain only for a secondary domain",
     [`PUT ${base}/g1/google`]: [200, google({ google_subject_set: true, primary_domain: "example.es" })],
   });
   renderWithProviders(<ConnectionsView org={membership("admin")} />);
-  const email = await screen.findByRole("textbox", { name: "Correo del superadministrador" });
-  expect(screen.queryByRole("textbox", { name: "Dominio principal" })).toBeNull();
-  expect(screen.getByText(/Te recomendamos un superadministrador que ya exista/)).toBeTruthy();
+  const email = await screen.findByRole("textbox", { name: "Super admin email" });
+  expect(screen.queryByRole("textbox", { name: "Primary domain" })).toBeNull();
+  expect(screen.getByText(/We recommend a super admin who already exists/)).toBeTruthy();
   fireEvent.change(email, { target: { value: "it@second.es" } });
-  fireEvent.click(screen.getByRole("checkbox", { name: "Está en un dominio secundario" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "Dominio principal" }), { target: { value: "example.es" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "It is on a secondary domain" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Primary domain" }), { target: { value: "example.es" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "PUT")) throw new Error("no PUT"); });
   expect(await requests.find((r) => r.method === "PUT")!.clone().json()).toEqual({ email: "it@second.es", primary_domain: "example.es" });
-  expect(await screen.findByText("Superadministrador indicado (dominio example.es).")).toBeTruthy();
+  expect(await screen.findByText("Super admin named (domain example.es).")).toBeTruthy();
   expect(screen.queryByText("it@second.es")).toBeNull(); // the email is never shown back
 });
 
@@ -261,20 +261,20 @@ it("shows the primary domain until the customer id is pinned, and Google's wait 
   renderWithProviders(<ConnectionsView org={membership("member")} />);
   const line = await screen.findByRole("row", { name: /Contoso Workspace/ });
   expect(within(line).getByText("example.es")).toBeTruthy();
-  expect(within(line).getByText(/Google puede tardar hasta 24 horas/)).toBeTruthy();
-  expect(screen.queryByRole("textbox", { name: "Correo del superadministrador" })).toBeNull(); // admins only
+  expect(within(line).getByText(/Google may take up to 24 hours/)).toBeTruthy();
+  expect(screen.queryByRole("textbox", { name: "Super admin email" })).toBeNull(); // admins only
 });
 
 it("names the Google step when disconnecting", async () => {
   stubApi({ [`GET ${base}`]: [200, [google({ status: "active", tenant_id: "C0fixture1", google_subject_set: true, primary_domain: "example.es" })]] });
   renderWithProviders(<ConnectionsView org={membership("owner")} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Desconectar Contoso Workspace" }));
-  expect(screen.getByText(/borra las dos entradas de Atesta en la delegación de todo el dominio/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Disconnect Contoso Workspace" }));
+  expect(screen.getByText(/To remove the access too, delete Atesta's two entries in domain-wide delegation in the Google Admin console/)).toBeTruthy();
 });
 
 it("reads the Google steps in English", async () => {
   stubApi({ [`GET ${base}`]: [200, [google({})]], [`GET ${base}/g1`]: [200, googleDetail({})] });
-  renderWithProviders(<ConnectionsView org={membership("admin")} />, "en");
+  renderWithProviders(<ConnectionsView org={membership("admin")} />);
   expect(await screen.findByText("Access in Google Workspace")).toBeTruthy();
   expect(await screen.findByRole("textbox", { name: "Super admin email" })).toBeTruthy();
 });

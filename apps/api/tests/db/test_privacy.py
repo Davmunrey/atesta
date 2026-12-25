@@ -274,28 +274,22 @@ def test_confirming_the_record_leaves_evidence_and_sets_the_next_date(
     assert out["next_review_on"] == add_months(TODAY - timedelta(days=1), 6).isoformat()
     assert dues(client, org, me) == []
     [statement] = _statements(superuser, org, CONTROL)
-    assert "Actividades vigentes: 1; con datos por completar: 1." in statement
-    assert "Notas: Revisado con {todos}" in statement
+    assert "Current activities: 1; with details to complete: 1." in statement
+    assert "Notes: Revisado con {todos}" in statement
 
 
-@pytest.mark.parametrize(
-    ("lang", "expected"),
-    [("es", ("Actividad", "responsable", "RGPD")), ("en", ("Activity", "controller", "GDPR"))],
-)
-def test_the_csv_speaks_the_reader_s_language_and_disarms_formulas(
-    client: TestClient, superuser: Engine, lang: str, expected: tuple[str, str, str]
-) -> None:
+def test_the_csv_is_in_english_and_disarms_formulas(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser)
     me = subs["owner"]
     supplier = add_supplier(client, org, me)["id"]
     activity(client, org, me, name="=1+1", supplier_ids=[supplier])
-    response = call(client, "GET", org, me, f"privacy/register.csv?lang={lang}")
+    response = call(client, "GET", org, me, "privacy/register.csv")
     assert response.headers["content-type"].startswith("text/csv")
     rows = list(csv.reader(io.StringIO(response.text.removeprefix("\ufeff"))))
     header, row = rows[5], rows[6]
-    assert header[0] == expected[0] and len(header) == len(row)
-    assert row[0] == "'=1+1" and expected[1] in row[1].lower()
-    assert any(expected[2] in cell for cell in row) and "Nube Ejemplo" in row
+    assert header[0] == "Activity" and len(header) == len(row)
+    assert row[0] == "'=1+1" and "controller" in row[1].lower()
+    assert any("GDPR" in cell for cell in row) and "Nube Ejemplo" in row
 
 
 # --- impact assessments (#609) -------------------------------------------------------------
@@ -339,8 +333,8 @@ def test_an_assessment_goes_from_the_check_to_a_decision_on_its_latest_text(
     now = state()
     assert (now["state"], now["changed_since"], now["missing"]) == ("consult", False, [])
     [statement] = _statements(superuser, org, CONTROL)
-    assert "consultar antes a la autoridad de control" in statement
-    assert "Riesgos evaluados: 2; con un riesgo alto tras las medidas: 1." in statement
+    assert "consult the supervisory authority first" in statement
+    assert "Risks assessed: 2; with a high risk after the measures: 1." in statement
     [review] = [d for d in dues(client, org, me) if d["kind"] == "impact_review"]
     assert (review["id"], review["due_on"], review["overdue"]) == (made, day(20), False)
     ok(call(client, "PUT", org, ana, f"privacy/activities/{made}", {**ACTIVITY, "data": "Más"}))
@@ -420,7 +414,7 @@ def test_a_request_is_extended_once_and_answered_once(
     after = entry(client, org, ana, made, kind="note", note="x")
     assert code(after) == (409, "compliance.privacy_request_answered")
     [statement] = _statements(superuser, org, CONTROL)
-    assert "«SOL-1»" in statement and "dentro de plazo" in statement
+    assert "“SOL-1”" in statement and "on time" in statement
     assert not any("sistemas" in d or "SOL-1" in d for d in audit_details(superuser, org))
 
 
@@ -437,7 +431,7 @@ def test_a_late_extension_is_refused_and_a_late_answer_says_so(
     done = ok(entry(client, org, me, made, kind="answered", outcome="no_data", note="Sin datos"))
     assert done["late"] is True
     [statement] = _statements(superuser, org, CONTROL)
-    assert "fuera de plazo" in statement
+    assert "late" in statement
     assert dues(client, org, me) == []
 
 
@@ -493,8 +487,8 @@ def test_a_breach_record_starts_and_stops_the_clocks(
     refused = call(client, "PUT", org, me, path, BREACH)
     assert code(refused) == (409, "compliance.incident_closed")
     [statement] = _statements(superuser, org, "ctl.incident_response")
-    assert "Brecha de datos personales. Papel de la organización: responsable" in statement
-    assert "Riesgo para las personas: improbable." in statement
+    assert "Personal data breach. Role of the organization: controller" in statement
+    assert "Risk for people: unlikely." in statement
 
 
 def test_a_breach_known_later_counts_from_when_it_was_known(
@@ -536,8 +530,8 @@ def test_the_closing_evidence_names_why_people_were_not_told(
     ok(call(client, "PUT", org, me, f"incidents/{made}/breach", body))
     ok(call(client, "POST", org, me, f"incidents/{made}/updates", {"kind": "closed"}))
     [statement] = _statements(superuser, org, "ctl.incident_response")
-    assert "No se avisó a las personas: " in statement
-    assert "art. 34.3.a" in statement
+    assert "People were not told: " in statement
+    assert "Art. 34(3)(a)" in statement
 
 
 @pytest.mark.parametrize(

@@ -34,7 +34,6 @@ from atesta_api.modules.notifications.chat_links import Platform
 from atesta_api.modules.notifications.digest import DueItem, item_line
 from atesta_api.modules.notifications.models import ChatDestination
 from atesta_api.modules.notifications.texts import text, when
-from atesta_api.platform.i18n import Locale
 
 PANEL = "atesta_panel"
 ASSIGN = "atesta_assign"
@@ -83,7 +82,7 @@ class ChatDesk(Protocol):
 
     def frameworks(self, session: Session, member: Member) -> list[DeskFramework]: ...
 
-    def measures(self, session: Session, member: Member, locale: Locale) -> list[DeskMeasure]: ...
+    def measures(self, session: Session, member: Member) -> list[DeskMeasure]: ...
 
     def assign(  # noqa: PLR0913 - one row of the assignment form
         self,
@@ -155,13 +154,11 @@ class Unlinked:
 
 @dataclass(frozen=True, slots=True)
 class Refused:
-    locale: Locale
     line: str
 
 
 @dataclass(frozen=True, slots=True)
 class Panel:
-    locale: Locale
     title: str
     sections: tuple[tuple[str, tuple[str, ...]], ...]  # a heading and its lines
     buttons: tuple[Button, ...]
@@ -170,7 +167,6 @@ class Panel:
 
 @dataclass(frozen=True, slots=True)
 class Form:
-    locale: Locale
     verb: str  # what sends it
     org: uuid.UUID
     title: str
@@ -264,8 +260,7 @@ def enter(
         code = refusal.detail["code"] if isinstance(refusal.detail, dict) else ""
         if code not in _REFUSALS:  # whoever linked it has left: somebody else can link it now
             return Unlinked(), destination
-        locale = organization_profile(session, organization_id).locale
-        return Refused(locale, text(locale, f"desk.{_REFUSALS[code]}")), destination
+        return Refused(text(f"desk.{_REFUSALS[code]}")), destination
     ids = [r[0] for r in usable]
     after = ids.index(organization_id) + 1 if organization_id in ids else 0
     others = [*ids[after:], *ids[: max(after - 1, 0)]]
@@ -294,9 +289,8 @@ def run(
 
 
 def _answer(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: datetime) -> Reply:
-    locale = visit.profile.locale
     if ask.verb in (ASSIGN, ASSIGN_SAVE) and not visit.manager:
-        return Refused(locale, text(locale, "desk.managers_only"))
+        return Refused(text("desk.managers_only"))
     if ask.verb == ASSIGN:
         return _assign_form(session, desk, visit, {})
     if ask.verb == INCIDENT:
@@ -307,7 +301,7 @@ def _answer(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: datet
         if ask.verb == INCIDENT_SAVE:
             return _reported(session, desk, visit, ask, now)
     except DeskError as wrong:
-        said = {wrong.field: text(locale, f"desk.wrong.{wrong.reason}")}
+        said = {wrong.field: text(f"desk.wrong.{wrong.reason}")}
         if ask.verb == ASSIGN_SAVE:
             return _assign_form(session, desk, visit, ask.values, said)
         return _incident_form(visit, ask.key, ask.values, said)
@@ -320,14 +314,13 @@ def _answer(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: datet
 def _panel(
     session: Session, desk: ChatDesk, visit: Visit, now: datetime, done: str | None = None
 ) -> Panel:
-    locale, org = visit.profile.locale, visit.member.organization_id
+    org = visit.member.organization_id
     due = desk.due(session, visit.member, local_day(now))
-    lines = [item_line(i, locale) for i in due[:SHOWN]]
+    lines = [item_line(i) for i in due[:SHOWN]]
     if len(due) > SHOWN:
-        lines.append(text(locale, "chat.more", count=str(len(due) - SHOWN)))
+        lines.append(text("chat.more", count=str(len(due) - SHOWN)))
     standing = [
         text(
-            locale,
             "desk.framework",
             name=f.name,
             assessed=str(f.assessed),
@@ -338,19 +331,18 @@ def _panel(
     ]
     heading = "desk.due_all" if visit.manager else "desk.due_mine"
     buttons = [
-        *([Button(text(locale, "desk.assign"), ASSIGN, org)] if visit.manager else []),
-        Button(text(locale, "desk.incident"), INCIDENT, org),
-        Button(text(locale, "desk.evidence"), path=f"/app/frameworks?org={org}"),
-        Button(text(locale, "chat.open"), path=f"/app/my-work?org={org}"),
+        *([Button(text("desk.assign"), ASSIGN, org)] if visit.manager else []),
+        Button(text("desk.incident"), INCIDENT, org),
+        Button(text("desk.evidence"), path=f"/app/frameworks?org={org}"),
+        Button(text("chat.open"), path=f"/app/my-work?org={org}"),
     ]
     if visit.others:
-        buttons.append(Button(text(locale, "desk.other_org"), PANEL, visit.others[0]))
+        buttons.append(Button(text("desk.other_org"), PANEL, visit.others[0]))
     return Panel(
-        locale=locale,
         title=visit.profile.name,
         sections=(
-            (text(locale, heading), tuple(lines) or (text(locale, "desk.nothing_due"),)),
-            (text(locale, "desk.frameworks"), tuple(standing) or (text(locale, "desk.unscoped"),)),
+            (text(heading), tuple(lines) or (text("desk.nothing_due"),)),
+            (text("desk.frameworks"), tuple(standing) or (text("desk.unscoped"),)),
         ),
         buttons=tuple(buttons),
         done=done,
@@ -367,16 +359,16 @@ def _assign_form(
     values: Mapping[str, str],
     wrong: Mapping[str, str] | None = None,
 ) -> Reply:
-    locale, org, said = visit.profile.locale, visit.member.organization_id, wrong or {}
-    measures = desk.measures(session, visit.member, locale)
+    org, said = visit.member.organization_id, wrong or {}
+    measures = desk.measures(session, visit.member)
     if not measures:
-        return Refused(locale, text(locale, "desk.no_measures"))
+        return Refused(text("desk.no_measures"))
     people = [Option(str(p.user_id), str(p.email)) for p in recipients(session, org, CONTRIBUTORS)]
 
     def one(name: str, kind: Literal["select", "date"], options: Sequence[Option] = ()) -> Field:
         return Field(
             name,
-            text(locale, f"desk.field.{name}"),
+            text(f"desk.field.{name}"),
             kind,
             required=name == "measure",
             value=values.get(name),
@@ -385,12 +377,11 @@ def _assign_form(
         )
 
     return Form(
-        locale=locale,
         verb=ASSIGN_SAVE,
         org=org,
-        title=text(locale, "desk.assign_title"),
-        intro=text(locale, "desk.assign_intro", org=visit.profile.name),
-        submit=text(locale, "desk.save"),
+        title=text("desk.assign_title"),
+        intro=text("desk.assign_intro", org=visit.profile.name),
+        submit=text("desk.save"),
         fields=(
             one("measure", "select", [Option(m.ref, m.title, m.framework) for m in measures]),
             one("owner", "select", people),
@@ -414,7 +405,7 @@ def _assigned(
         raise DeskError("due_on", "date") from None
     platform = _platform(visit)
     desk.assign(session, visit.member, values.get("measure", ""), owner, due_on, platform)
-    done = text(visit.profile.locale, "desk.assigned")
+    done = text("desk.assigned")
     return _panel(session, desk, visit, now, done)
 
 
@@ -424,12 +415,12 @@ def _assigned(
 def _incident_form(
     visit: Visit, key: str, values: Mapping[str, str], wrong: Mapping[str, str] | None = None
 ) -> Form:
-    locale, said = visit.profile.locale, wrong or {}
+    said = wrong or {}
 
     def one(name: str, kind: Literal["text", "moment", "yes"]) -> Field:
         return Field(
             name,
-            text(locale, f"desk.field.{name}"),
+            text(f"desk.field.{name}"),
             kind,
             required=kind != "yes",
             value=values.get(name),
@@ -437,12 +428,11 @@ def _incident_form(
         )
 
     return Form(
-        locale=locale,
         verb=INCIDENT_SAVE,
         org=visit.member.organization_id,
-        title=text(locale, "desk.incident_title"),
-        intro=text(locale, "desk.incident_intro", org=visit.profile.name),
-        submit=text(locale, "desk.report"),
+        title=text("desk.incident_title"),
+        intro=text("desk.incident_intro", org=visit.profile.name),
+        submit=text("desk.report"),
         fields=(
             one("title", "text"),
             one("aware_at", "moment"),
@@ -480,10 +470,9 @@ def _reported(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: dat
         personal_data,
         _platform(visit),
     )
-    locale = visit.profile.locale
-    done = text(locale, "desk.reported")
+    done = text("desk.reported")
     if first is not None:
-        done = text(locale, "desk.reported_due", due=when(first, locale))
+        done = text("desk.reported_due", due=when(first))
     return _panel(session, desk, visit, now, done)
 
 

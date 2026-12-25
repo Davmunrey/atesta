@@ -37,20 +37,19 @@ def remind_trial(session: Session, org_id: uuid.UUID, *, now: datetime) -> None:
     step = "ended" if found.ended else "ending"
     config = mail_config()
     profile = organization_profile(session, org_id)
-    locale = profile.locale
     values = {
         "org": profile.name,
-        "date": day(local_day(found.ends_at), locale),
+        "date": day(local_day(found.ends_at)),
         "email": SUPPORT_ADDRESS,
     }
     lines = [
-        text(locale, f"trial.{step}.body", **values),
+        text(f"trial.{step}.body", **values),
         "",
-        text(locale, "trial.go_on", **values),
+        text("trial.go_on", **values),
     ]
     if not found.extended:
-        lines.append(text(locale, "trial.more_time", **values))
-    lines.append(text(locale, "trial.nothing", **values))
+        lines.append(text("trial.more_time", **values))
+    lines.append(text("trial.nothing", **values))
     url = f"{config.web_base_url if config else ''}/app/org?org={org_id}"
     for person in recipients(session, org_id, frozenset({Role.OWNER, Role.ADMIN})):
         deliver(
@@ -60,7 +59,7 @@ def remind_trial(session: Session, org_id: uuid.UUID, *, now: datetime) -> None:
             Kind.SERVICE_NOTICE,
             f"trial:{found.ends_at.isoformat()}:{step}",
             profile=profile,
-            subject=text(locale, f"trial.{step}.subject", **values),
-            lines=[*lines, "", text(locale, "open", url=url)],
+            subject=text(f"trial.{step}.subject", **values),
+            lines=[*lines, "", text("open", url=url)],
             today=local_day(now),
         )

@@ -70,7 +70,7 @@ from atesta_api.modules.identity.api import (
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -742,7 +742,7 @@ def read_summary(member: Reader, session: DbSession, on: date | None = None) -> 
 
 
 @router.get("/risks/export.csv", response_class=Response)
-def export_risks(member: Reader, session: DbSession, lang: Locale = "es") -> Response:
+def export_risks(member: Reader, session: DbSession) -> Response:
     org = member.organization_id
     found = risks(session, org)
     appetite = _newest(_appetites(session, org))
@@ -753,10 +753,10 @@ def export_risks(member: Reader, session: DbSession, lang: Locale = "es") -> Res
 
     def label(scale: list[ScaleTerm], key: str | None) -> str:
         term = next((t for t in scale if t.key == key), None)
-        return "" if term is None else term.en if lang == "en" else term.es
+        return "" if term is None else term.en
 
     def word(path: str) -> str:
-        return message(lang, f"risk_register.{path}")
+        return message(f"risk_register.{path}")
 
     buffer = io.StringIO()
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly
@@ -781,7 +781,7 @@ def export_risks(member: Reader, session: DbSession, lang: Locale = "es") -> Res
             label(method.risks, e.residual_level if e else None),
             label(method.risks, _limit(appetite, method.id, r.category)),
             word(f"above.{above}"),
-            message(lang, f"risk.treatments.{e.treatment}") if e else "",
+            message(f"risk.treatments.{e.treatment}") if e else "",
             e.rationale if e else "",
             (e.accepted_by or "") if e else "",
             e.evaluated_on.isoformat() if e else "",

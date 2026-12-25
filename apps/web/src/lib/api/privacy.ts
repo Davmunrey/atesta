@@ -123,5 +123,5 @@ export const useSaveSupplierProcessing = (orgId: string, supplierId: string) =>
   useSave(orgId, (body: SupplierProcessingInput) =>
     unwrap(api.PUT("/api/v1/orgs/{org_id}/suppliers/{supplier_id}/processing", { params: { path: { org_id: orgId, supplier_id: supplierId } }, body })), ["suppliers"]);
 
-export const registerCsvUrl = (orgId: string, locale: string): string =>
-  `/api/v1/orgs/${encodeURIComponent(orgId)}/privacy/register.csv?lang=${locale === "en" ? "en" : "es"}`;
+export const registerCsvUrl = (orgId: string): string =>
+  `/api/v1/orgs/${encodeURIComponent(orgId)}/privacy/register.csv`;

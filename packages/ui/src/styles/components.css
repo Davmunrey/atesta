@@ -1,6 +1,6 @@
 /*
  * Component styles shared by every Atesta web app (ADR-017; ui-package spec): buttons, fields,
- * the page header and breadcrumbs, panels, badges, data tables, the compact locale switcher and
+ * the page header and breadcrumbs, panels, badges, data tables and
  * the loading, error and empty states. Values come from tokens.css. An app imports this file
  * before its own stylesheets, so an app rule of the same specificity wins over these; no
  * stylesheet in an app defines these classes on their own (ui-package.test.ts).
@@ -237,15 +237,6 @@
   /* Pages of a long list (Pagination): the range, then previous and next. */
   .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-top: 1rem; }
   .pagination p { font-size: 0.875rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-
-  /* The compact locale switcher (LocaleSwitcher compact): "ES / EN" on the ink top bar. */
-  .topbar-locale { display: flex; gap: 0.125rem; }
-  .topbar-locale button { min-width: 2.25rem; min-height: 2.25rem; border-radius: var(--radius-sm); color: var(--color-topbar-muted); font-size: 0.8125rem; font-weight: 500; cursor: pointer; }
-  .topbar-locale button:hover { background: var(--color-topbar-field); color: var(--color-topbar-fg); }
-  .topbar-locale button[aria-pressed="true"] { color: var(--color-topbar-fg); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-  /* On a phone the bar keeps its room for the search; the language switch waits in the account menu. */
-  .account-locale { display: none; margin-top: 0.75rem; padding-top: 0.5rem; border-top: 1px solid var(--color-border-subtle); }
-  @media (max-width: 40rem) { .topbar:has(.account-locale) .topbar-locale { display: none; } .account-locale { display: block; } }
 }
 
 /* Loading, error and empty states (Loading, LoadError, Empty; ui-polish spec): one look on every page. */
@@ -295,7 +286,7 @@ tr.row-detail > td { padding-top: 0; }
   /* 16px fields: iOS zooms the page into anything smaller. */
   input, select, textarea { font-size: 1rem; }
   /* 44px targets for controls outside running text. */
-  button, a:is(.dashboard-button, .button-primary), select, input:not([type="checkbox"], [type="radio"]), summary, .topbar-locale button { min-height: 2.75rem; }
+  button, a:is(.dashboard-button, .button-primary), select, input:not([type="checkbox"], [type="radio"]), summary { min-height: 2.75rem; }
   /* Checkboxes and radios: 24px boxes (WCAG 2.5.8); their labels widen the target. */
   input:is([type="checkbox"], [type="radio"]) { width: 1.5rem; height: 1.5rem; min-height: 0; }
   summary { padding-block: 0.5rem; }

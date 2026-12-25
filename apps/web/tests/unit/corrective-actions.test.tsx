@@ -29,15 +29,15 @@ const admin = { canEdit: true, role: "admin" as const, userId: "u-admin" };
 
 it("adds an action with its measure, owner and date", async () => {
   const requests = show([], admin);
-  expect(await screen.findByText("Todavía no hay acciones correctoras.")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Añadir acción" }));
-  fireEvent.change(screen.getByLabelText("Qué hay que corregir"), { target: { value: "Activar MFA" } });
-  fireEvent.change(screen.getByLabelText("Medida"), { target: { value: "R2" } });
+  expect(await screen.findByText("There are no corrective actions yet.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add action" }));
+  fireEvent.change(screen.getByLabelText("What has to be corrected"), { target: { value: "Activar MFA" } });
+  fireEvent.change(screen.getByLabelText("Measure"), { target: { value: "R2" } });
   await screen.findByRole("option", { name: "Ana" });
   expect(screen.queryByRole("option", { name: "Auditora" })).toBeNull(); // an auditor cannot close it
-  fireEvent.change(screen.getByLabelText("Responsable"), { target: { value: "u-ana" } });
-  fireEvent.change(screen.getByLabelText("Fecha límite"), { target: { value: "2027-01-15" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  fireEvent.change(screen.getByLabelText("Owner"), { target: { value: "u-ana" } });
+  fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "2027-01-15" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await (await posted(requests)).json()).toEqual({ title: "Activar MFA", detail: "", requirement_code: "R2", owner_user_id: "u-ana", starts_on: null, due_on: "2027-01-15" });
 });
 
@@ -46,32 +46,32 @@ it("shows an open action past its date as overdue, and a closed one with how it 
   done.history = [{ ...done.history[0]!, note: "Hecho el lunes" }, ...action("b").history];
   show([action("a", { due_on: "2026-01-01", owner_user_id: "u-gone" }), done], admin);
   const [late, closed] = await screen.findAllByRole("listitem").then((all) => all.filter((li) => li.parentElement?.className === "action-list"));
-  expect(within(late!).getByText("Vencida")).toBeTruthy();
-  expect(await within(late!).findByText(/Antiguo miembro/)).toBeTruthy();
+  expect(within(late!).getByText("Overdue")).toBeTruthy();
+  expect(await within(late!).findByText(/Former member/)).toBeTruthy();
   expect(within(closed!).getAllByText("Hecho el lunes")[0]).toBeTruthy();
-  expect(within(closed!).getByText("Historial: 2 cambios")).toBeTruthy();
-  expect(within(closed!).getByRole("button", { name: "Reabrir: Acción b" })).toBeTruthy();
+  expect(within(closed!).getByText("History: 2 changes")).toBeTruthy();
+  expect(within(closed!).getByRole("button", { name: "Reopen: Acción b" })).toBeTruthy();
 });
 
 it("lets the owner close their own action as done and nothing else", async () => {
   const requests = show([action("a", { owner_user_id: "u-ana" }), action("b")], { canEdit: false, role: "member", userId: "u-ana" });
-  fireEvent.click(await screen.findByRole("button", { name: "Terminar: Acción a" }));
-  expect(screen.queryByRole("button", { name: /Acción b|Cambiar|Añadir/ })).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Finish: Acción a" }));
+  expect(screen.queryByRole("button", { name: /Acción b|Change|Add/ })).toBeNull();
   expect(screen.queryByRole("radio")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Qué se hizo, o por qué se descarta"), { target: { value: "Activado" } });
-  fireEvent.click(screen.getByRole("button", { name: "Terminar" }));
+  fireEvent.change(screen.getByLabelText("What was done, or why it was dropped"), { target: { value: "Activado" } });
+  fireEvent.click(screen.getByRole("button", { name: "Finish" }));
   expect(await (await posted(requests)).json()).toEqual({ outcome: "done", note: "Activado" });
 });
 
 it("lets the owner hand their action on, with its dates as they are", async () => {
   const requests = show([action("a", { owner_user_id: "u-ana", due_on: "2027-01-15" })], { canEdit: false, role: "member", userId: "u-ana" });
-  fireEvent.click(await screen.findByRole("button", { name: "Pasar a otra persona: Acción a" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Hand over: Acción a" }));
   await screen.findByRole("option", { name: "Leo" });
   expect(screen.queryByRole("option", { name: "Ana" })).toBeNull(); // not to themselves
-  expect(screen.queryByLabelText("Fecha límite")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Responsable"), { target: { value: "u-leo" } });
-  fireEvent.change(screen.getByLabelText("Nota (opcional)"), { target: { value: "Lo lleva sistemas" } });
-  fireEvent.click(screen.getByRole("button", { name: "Pasar a otra persona" }));
+  expect(screen.queryByLabelText("Due date")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Owner"), { target: { value: "u-leo" } });
+  fireEvent.change(screen.getByLabelText("Note (optional)"), { target: { value: "Lo lleva sistemas" } });
+  fireEvent.click(screen.getByRole("button", { name: "Hand over" }));
   expect(await (await posted(requests)).json()).toEqual({ owner_user_id: "u-leo", note: "Lo lleva sistemas" });
 });
 
@@ -83,10 +83,10 @@ it("offers an auditor nothing to do, even on an action in their name", async () 
 
 it("keeps a former member as owner when only the date changes", async () => {
   const requests = show([action("a", { owner_user_id: "u-gone" })], admin);
-  fireEvent.click(await screen.findByRole("button", { name: "Cambiar responsable o fechas: Acción a" }));
-  await screen.findByRole("option", { name: "Antiguo miembro" });
-  fireEvent.change(screen.getByLabelText("Fecha límite"), { target: { value: "2027-02-01" } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Change owner or dates: Acción a" }));
+  await screen.findByRole("option", { name: "Former member" });
+  fireEvent.change(screen.getByLabelText("Due date"), { target: { value: "2027-02-01" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
   expect(await (await posted(requests)).json()).toEqual({ owner_user_id: "u-gone", starts_on: null, due_on: "2027-02-01", note: "" });
 });
 
@@ -96,5 +96,5 @@ it("lists my open actions in Mi trabajo, linked to their detail in the plan", as
   renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null }} />);
   const link = await screen.findByRole("link", { name: "Activar MFA" });
   expect(link.getAttribute("href")).toBe("/app/plan?org=primary&task=a");
-  expect(screen.getByText("Vencida")).toBeTruthy();
+  expect(screen.getByText("Overdue")).toBeTruthy();
 });

@@ -9,14 +9,14 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(a
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); address.query = ""; });
 
 const row = { id: "t1", organization_id: "o1", organization_name: "Alfa", status: "waiting", answer_by: "2026-12-28", last_at: "2026-12-25T10:00:00Z" };
-const detail = { ...row, page: "/app/dossier", error_code: null, messages: [{ turn: "question", body: "¿Cómo exporto?", written_at: "2026-12-25T10:00:00Z" }] };
+const detail = { ...row, page: "/app/dossier", error_code: null, messages: [{ turn: "question", body: "How do I export?", written_at: "2026-12-25T10:00:00Z" }] };
 
 it("lists who waits and until when", async () => {
   stubApi({ "GET /api/v1/support": [200, [row]] });
   renderAs("support", <Messages />);
   const line = within(await screen.findByRole("row", { name: /Alfa/ }));
-  expect(line.getByText("Espera respuesta")).toBeTruthy();
-  expect(line.getByText("lunes, 28 de diciembre")).toBeTruthy();
+  expect(line.getByText("Waiting for an answer")).toBeTruthy();
+  expect(line.getByText("Monday 28 December")).toBeTruthy();
   expect(line.getByRole("link").getAttribute("href")).toBe("/messages?id=t1");
 });
 
@@ -24,12 +24,12 @@ it("reads one conversation and answers it", async () => {
   address.query = "id=t1";
   const requests = stubApi({ "GET /api/v1/support/t1": [200, detail], "POST /api/v1/support/t1/answers": [201, { ...detail, status: "answered" }] });
   renderAs("support", <Messages />);
-  expect(await screen.findByText("¿Cómo exporto?")).toBeTruthy();
+  expect(await screen.findByText("How do I export?")).toBeTruthy();
   expect(screen.getByText("/app/dossier")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Tu respuesta"), { target: { value: "Desde su página." } });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar respuesta" }));
+  fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "From its page." } });
+  fireEvent.click(screen.getByRole("button", { name: "Send the answer" }));
   await vi.waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
-  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ body: "Desde su página." });
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ body: "From its page." });
 });
 
 it("is not for billing staff", () => {
@@ -54,11 +54,11 @@ it("keeps the answer when it could not be sent", async () => {
   address.query = "id=t1";
   stubApi({ "GET /api/v1/support/t1": [200, { ...detail, page: null, error_code: "scanning.failed", answer_by: null }], "POST /api/v1/support/t1/answers": [404, { detail: { code: "operator.not_found" } }] });
   renderAs("support", <Messages />);
-  fireEvent.change(await screen.findByLabelText("Tu respuesta"), { target: { value: "Desde su página." } });
+  fireEvent.change(await screen.findByLabelText("Your answer"), { target: { value: "From its page." } });
   expect(screen.getByText("scanning.failed")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Enviar respuesta" }));
+  fireEvent.click(screen.getByRole("button", { name: "Send the answer" }));
   expect(await screen.findByRole("alert")).toBeTruthy();
-  expect(screen.getByLabelText<HTMLTextAreaElement>("Tu respuesta").value).toBe("Desde su página.");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Your answer").value).toBe("From its page.");
 });
 
 it("says that a conversation could not be read", async () => {
