@@ -34,8 +34,13 @@ export function useReportText() {
     const n = latest(f).implemented - f.months.at(-2)!.implemented;
     return t(n === 0 ? "same" : n > 0 ? "more" : "fewer", { value: Math.abs(n) });
   };
+  const names = (r: Report) => format.list(r.not_started.map((f) => f.name), { type: "conjunction" });
   return {
     month, change,
+    /** Said in place of the table while no framework is in progress. */
+    noStatus: (r: Report) => r.not_started.length > 0 ? t("notStarted", { list: names(r) }) : t("noFrameworks"),
+    /** When nothing got worse; the month it joined has none before to compare with. */
+    worseNothing: (r: Report) => t(r.month <= r.joined_month ? "worseFirst" : "worseNothing"),
     /** What a director reads first: where we stand, what got worse, what needs a decision. */
     opening: (r: Report): { where: Statement; worse: Statement[]; decide: Statement[] } => {
       const o = reportOpening(r);
@@ -45,7 +50,8 @@ export function useReportText() {
         ["decideAbove", o.above, orgRisks], ["decideRisks", o.risks, orgRiskAnalyses], ["decideObjectives", o.objectives, orgGovernance]] as const)
         .filter(([, value]) => value > 0).map(([key, value, href]) => ({ key, values: { value }, href }));
       return {
-        where: !lead || !now ? { key: "whereNothing", values: {}, href: orgFrameworks }
+        where: !lead || !now ? r.not_started[0] ? { key: "whereChosen", values: { list: names(r), framework: r.not_started[0].name }, href: (id) => orgFramework(id, r.not_started[0]!.key) }
+          : { key: "whereNothing", values: {}, href: orgFrameworks }
           : now.implemented === 0 ? { key: "whereNone", values: { framework: lead.name, value: measures(lead) }, href: (id) => orgFramework(id, lead.key) }
           : { key: "whereText", values: { framework: lead.name, done: now.implemented, total: measures(lead), change: change(lead), bare: now.unevidenced }, href: (id) => orgFramework(id, lead.key) },
         worse: [
@@ -109,7 +115,7 @@ export function useReportDocument() {
     const opening = text.opening(report);
     const say = (s: Statement) => t.markup(s.key, { ...s.values, link: (chunks: string) => chunks });
     const essentials: Entry[] = [
-      [t("where"), say(opening.where)], [t("worse"), opening.worse.length > 0 ? opening.worse.map(say).join("\n") : t("worseNothing")],
+      [t("where"), say(opening.where)], [t("worse"), opening.worse.length > 0 ? opening.worse.map(say).join("\n") : text.worseNothing(report)],
       [t("decide"), opening.decide.length > 0 ? t.markup("decideText", { list: () => format.list(opening.decide.map(say), { type: "conjunction" }) }) : t("decideNothing")],
     ];
     const done = text.done(report);
@@ -142,7 +148,7 @@ export function useReportDocument() {
       notice: t("notCertification"), notes: [`${t("status")}: ${statusHelp}`],
       blocks: [
         heading(t("opening")), { kind: "facts", items: essentials },
-        heading(t("status")), paragraph(statusHelp), report.frameworks.length > 0 ? { kind: "table", table: status } : paragraph(t("noFrameworks")),
+        heading(t("status")), paragraph(statusHelp), report.frameworks.length > 0 ? { kind: "table", table: status } : paragraph(text.noStatus(report)),
         heading(t("done", { month })), ...(text.nothingDone(report) ? [paragraph(t("nothingDone"))] : []),
         ...when(done, [{ kind: "facts", items: done.map(([label, n, before]) => [label, `${format.number(n)} (${t("before", { value: before })})`]) }]),
         ...when(facts, [heading(t("short")), { kind: "facts", items: facts }]),

@@ -11,7 +11,7 @@ const zero = { measures_assessed: 0, assessments_reviewed: 0, evidence_by_people
 const EARLIER = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
 const at = (implemented: number[]) => [...EARLIER, "2026-11"].map((month, i) => ({ month, assessed: implemented[i]! * 2, implemented: implemented[i]!, unevidenced: Math.min(3, implemented[i]!) }));
 const report = (done: Partial<typeof zero>, before: Partial<typeof zero> = {}) => ({
-  month: "2026-11", starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
+  month: "2026-11", joined_month: "2024-03", not_started: [], starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", status_is_current: true, done: { ...zero, ...done },
   history: EARLIER.map((month) => ({ month, done: { ...zero, ...(month === "2026-10" ? before : {}) } })),
   frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 60, implemented: 50, partial: 6, not_implemented: 6, not_applicable: 4, to_confirm: 0,
@@ -59,6 +59,36 @@ it("says there is nothing to decide, or no framework, instead of leaving a gap",
   expect(said("Dónde estamos").textContent).toBe("Ningún marco en curso. Elige con cuál empezar.");
   expect(said("Qué ha empeorado").textContent).toMatch(/^Nada:/);
   expect(said("Qué hay que decidir").textContent).toBe("Nada pendiente de aprobar o aceptar.");
+});
+
+it("tells a company that has just started what it chose, and offers no month before it joined", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/report": [200, { ...report({}), joined_month: "2026-10", frameworks: [], due: [], not_started: [{ key: "ens", name: "ENS" }, { key: "nis2", name: "NIS2" }] }] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
+  await screen.findByRole("heading", { name: "Lo esencial" });
+  expect(said("Dónde estamos").textContent).toBe("Elegidos, sin alcance ni medidas evaluadas: ENS y NIS2. Empieza por ENS.");
+  expect(said("Dónde estamos").querySelector("a")!.getAttribute("href")).toBe("/app/framework?org=primary&framework=ens");
+  expect(screen.getByText("Elegidos, sin alcance ni medidas evaluadas: ENS y NIS2.")).toBeTruthy();
+  expect(said("Qué ha empeorado").textContent).toMatch(/^Nada:/); // October is there to compare with
+  expect(within(screen.getByLabelText("Mes")).getAllByRole("option").map((o) => o.textContent)).toEqual(["noviembre de 2026", "octubre de 2026"]);
+});
+
+it("offers every month while it is not known when the organization joined", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/report": [500, { detail: "down" }] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" asked="2026-10" />);
+  await screen.findByRole("alert");
+  expect(within(screen.getByLabelText("Mes")).getAllByRole("option")).toHaveLength(24);
+});
+
+it("compares with no earlier month in the one it joined", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/report": [200, { ...report({ incidents_recorded: 1 }), joined_month: "2026-11", frameworks: [] }] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
+  await screen.findByRole("heading", { name: "Lo esencial" });
+  expect(said("Qué ha empeorado").textContent).toBe("Más incidentes: 1, frente a 0"); // what did get worse is still said
+  cleanup();
+  stubApi({ "GET /api/v1/orgs/primary/report": [200, { ...report({}), joined_month: "2026-11", frameworks: [] }] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
+  await screen.findByRole("heading", { name: "Lo esencial" });
+  expect(said("Qué ha empeorado").textContent).toBe("Aún no hay un mes anterior con el que comparar.");
 });
 
 it("offers one page to forward, with no title a person wrote", async () => {

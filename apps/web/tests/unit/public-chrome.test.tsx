@@ -27,7 +27,7 @@ it("opens the product and docs menus as disclosures, and closes them on Escape",
 
 it("links only to public pages that exist", () => {
   renderWithProviders(<PublicHeader />);
-  const pages = { "/producto": PAGES.producto, "/ens": PAGES.ens, "/seguridad": PAGES.seguridad, "/consultoras": PAGES.consultoras };
+  const pages = { "/producto": PAGES.producto, "/ens": PAGES.ens, "/seguridad": PAGES.seguridad, "/consultoras": PAGES.consultoras, "/diagnostico": PAGES.diagnostico };
   const linked = (href: string) => [...document.querySelectorAll("a")].some((a) => a.getAttribute("href")?.split("#")[0] === href);
   for (const [href, live] of Object.entries(pages)) expect(linked(href), href).toBe(live);
 });

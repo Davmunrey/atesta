@@ -29,7 +29,6 @@ export function monthsUpTo(latest: string, count = MONTHS_BACK): string[] {
 /** The monthly report for management (management-report spec): printable, counts only. */
 export function ReportView({ org, initialMonth, asked = null }: { org: Membership; initialMonth: string; asked?: string | null }) {
   const t = useTranslations("report");
-  const offered = monthsUpTo(initialMonth);
   // The monthly email links to the month it reports; one older than the picker's is added to it.
   const linked = asked && /^\d{4}-(0[1-9]|1[0-2])$/.test(asked) && asked <= initialMonth ? asked : null;
   const [month, setMonth] = useState(linked ?? initialMonth);
@@ -39,6 +38,10 @@ export function ReportView({ org, initialMonth, asked = null }: { org: Membershi
   const describe = useReportDocument();
   const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
   const query = useReport(org.organization_id, month);
+  // No month before the organization joined; kept while another month loads.
+  const [joined, setJoined] = useState<string | null>(null);
+  if (query.data && query.data.joined_month !== joined) setJoined(query.data.joined_month);
+  const months = monthsUpTo(initialMonth).filter((m) => joined === null || m === month || m >= joined);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }];
   return <div className={`dossier report${short ? " report-short" : ""}`}>
     <div className="dossier-toolbar">
@@ -47,7 +50,7 @@ export function ReportView({ org, initialMonth, asked = null }: { org: Membershi
           {query.data ? <DownloadDocument orgId={org.organization_id} describe={() => describe(query.data, org.organization_name, short)} /> : null}</>} />
       <p className="routine-form"><span><label htmlFor={monthId}>{t("month")}</label>
         <select id={monthId} value={month} onChange={(e) => setMonth(e.target.value)}>
-          {(linked && !offered.includes(linked) ? [...offered, linked] : offered).map((m) => <option key={m} value={m}>{label(m)}</option>)}
+          {(linked && !months.includes(linked) ? [...months, linked] : months).map((m) => <option key={m} value={m}>{label(m)}</option>)}
         </select></span>
         <span><label htmlFor={`${monthId}-version`}>{t("version")}</label>
           <select id={`${monthId}-version`} value={short ? "short" : "full"} onChange={(e) => setShort(e.target.value === "short")} aria-describedby={short ? `${monthId}-help` : undefined}>
@@ -78,7 +81,7 @@ function Body({ report, org, short }: { report: Report; org: Membership; short: 
     <section className="dossier-section" aria-labelledby="report-status">
       <h2 id="report-status">{t("status")}</h2>
       <p className="text-sm text-muted">{t(report.status_is_current ? "statusNow" : "statusEnd")}</p>
-      {report.frameworks.length === 0 ? <p className="text-muted">{t("noFrameworks")}</p>
+      {report.frameworks.length === 0 ? <p className="text-muted">{text.noStatus(report)}</p>
         : <div className="table-region" role="group" aria-label={g("tableOf", { name: t("status") })} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("framework")}</th><th scope="col">{t("assessed")}</th><th scope="col">{t("implemented")}</th><th scope="col">{t("overdue")}</th><th scope="col">{t("review")}</th></tr></thead>
           <tbody>{report.frameworks.map((f) => <tr key={f.key}>

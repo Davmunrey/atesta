@@ -119,7 +119,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # the weekly run gives every browser every test
+    timeout-minutes: 45 # the weekly run gives every browser every test
     services:
       postgres:
         image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
@@ -193,8 +193,10 @@ jobs:
       - name: Install Safari's engine
         run: |
           uv sync --all-packages --locked
-          for _ in $(seq 300); do [ -s "$RUNNER_TEMP/webkit.exit" ] && break; sleep 1; done
+          # The Ubuntu mirror has needed over 9 minutes for the packages (#704).
+          for _ in $(seq 1200); do [ -s "$RUNNER_TEMP/webkit.exit" ] && break; sleep 1; done
           cat "$RUNNER_TEMP/webkit.log"
+          [ -s "$RUNNER_TEMP/webkit.exit" ] || { echo "::error::Safari's engine was still downloading after 20 minutes"; exit 1; }
           exit "$(cat "$RUNNER_TEMP/webkit.exit")"
       - name: e2e in Safari's engine
         env:

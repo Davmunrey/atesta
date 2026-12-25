@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Annotated
 
-from atesta_core.dates import MADRID, add_months
+from atesta_core.dates import MADRID, add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import String, func, literal_column, select
@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
 from atesta_api.modules.compliance.corrective import corrects, open_actions
-from atesta_api.modules.compliance.goals import followed_frameworks
+from atesta_api.modules.compliance.goals import followed_frameworks, goals
 from atesta_api.modules.compliance.management_facts import (
     ActionFacts,
     RegisterFacts,
@@ -112,8 +112,14 @@ class FrameworkStatus(FrameworkReadiness):
     months: list[MeasuresAt]
 
 
+class NotStarted(BaseModel):
+    key: str
+    name: str
+
+
 class Report(BaseModel):
     month: str
+    joined_month: str  # when the organization joined, in Madrid: nothing is recorded before it
     starts: datetime
     ends: datetime
     generated_at: datetime
@@ -122,6 +128,7 @@ class Report(BaseModel):
     history: list[MonthDone]  # the months before, oldest first
     status_is_current: bool  # the month has not ended
     frameworks: list[FrameworkStatus]
+    not_started: list[NotStarted]  # chosen, with neither scope nor measures; the first leads
     actions: ActionFacts | None  # None until one is recorded
     register_risks: RegisterFacts | None  # None until an open risk is recorded
     risks: list[RiskFact]  # risk analyses
@@ -232,8 +239,11 @@ def build_report(session: Session, org: uuid.UUID, month: str | None) -> Report:
     shapes = framework_shapes(session, followed_frameworks(session, org))
     frameworks = _frameworks(session, org, shapes, months)
     begun = {f.key for f in frameworks}
+    # Only what somebody chose: a framework without a goal is followed, but nobody picked it.
+    chosen = {key for key, goal in goals(session, org).items() if goal.followed} - begun
     return Report(
         month=value,
+        joined_month=local_day(organization_created_at(session, org)).strftime("%Y-%m"),
         starts=start,
         ends=end,
         generated_at=now,
@@ -241,6 +251,12 @@ def build_report(session: Session, org: uuid.UUID, month: str | None) -> Report:
         history=history,
         status_is_current=now < end,
         frameworks=frameworks,
+        not_started=[
+            NotStarted(key=s.key, name=s.name)
+            # The order in which the home picks the one to lead with (getting-started.tsx).
+            for s in sorted(shapes, key=lambda s: (not s.has_axes, -len(s.codes)))
+            if s.key in chosen
+        ],
         actions=actions if actions.open or actions.closed else None,
         register_risks=register_facts(session, org),
         risks=risk_facts(session, org, today=now.date()),

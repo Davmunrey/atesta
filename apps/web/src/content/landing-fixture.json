@@ -132,5 +132,63 @@
       "mp.info.3",
       "mp.info.5"
     ]
+  },
+  "breadth": {
+    "suppliers": {
+      "cloud": {
+        "contracts": 1,
+        "certificates": 1,
+        "review": "2027-11-12"
+      },
+      "payroll": {
+        "contracts": 1,
+        "certificates": 0
+      }
+    },
+    "audits": {
+      "access": {
+        "major": 0,
+        "minor": 1,
+        "observations": 2,
+        "on": "2026-11-13"
+      },
+      "backups": {
+        "major": 0,
+        "minor": 0,
+        "observations": 0,
+        "on": "2027-01-19"
+      }
+    },
+    "continuity": {
+      "erp": {
+        "rto": 1440,
+        "rpo": 1440,
+        "tested": "2026-11-15"
+      },
+      "mail": {
+        "rto": 480,
+        "rpo": 60
+      }
+    },
+    "governance": {
+      "incidents": {
+        "last": 11,
+        "target": 8,
+        "due": "2027-05-24"
+      },
+      "training": {
+        "last": 18,
+        "target": 16,
+        "due": "2026-12-18"
+      }
+    },
+    "report": {
+      "more": 4,
+      "bare": 6,
+      "incidents": {
+        "now": 1,
+        "before": 0
+      }
+    }
   }
 }
