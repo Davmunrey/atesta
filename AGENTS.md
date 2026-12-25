@@ -39,6 +39,8 @@ uv run pytest
 ## Non-negotiable rules
 
 1. Never request, store or use write permissions on customer systems. Read-only scopes only.
+   One exception (owner, 2026-12-24, ADR-020): in a chat platform, Atesta may post its own
+   messages and receive what a person sends to it, and nothing more.
 2. Never log secrets, tokens or customer document contents.
 3. Every tenant table carries `organization_id` with Postgres RLS; every query runs in a tenant
    context. Global tables are a closed list in ADR-012 (users, read-only catalog).

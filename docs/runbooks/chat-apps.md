@@ -17,8 +17,8 @@ Until the settings in step 3 exist, both apps are off and the console says so.
 
 ## 0. Before starting
 
-1. The line that ADR-020 needs in rule 1 of AGENTS.md is approved by the owner. ADR-020 and ADR-012
-   amendment 14 are accepted (2026-12-24); ADR-012 amendment 16 is proposed.
+1. ADR-012 amendment 16 is accepted by the owner. ADR-020, its line in rule 1 of AGENTS.md and
+   ADR-012 amendment 14 are accepted already (2026-12-24).
 2. An address with HTTPS that serves the web app and the API on the same host. Slack and Microsoft
    call it from the internet, so a laptop is not enough.
 3. The packages, with the Teams application id from step 2:

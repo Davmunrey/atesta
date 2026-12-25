@@ -4,8 +4,8 @@
   account's own links before the organization is known (ADR-012 amendment 16). Read only.
 - weekly_summary: one more notice a channel can ask for.
 
-Revision ID: 0061
-Revises: 0060
+Revision ID: 0063
+Revises: 0062
 """
 
 import sqlalchemy as sa

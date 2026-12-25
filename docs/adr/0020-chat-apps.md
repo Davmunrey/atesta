@@ -48,8 +48,8 @@ connect the systems we assess without risk that Atesta changes them.
 
 ## Consequences
 
-- AGENTS.md rule 1 does not name this exception yet. Its wording is the owner's to approve; until
-  then the feature stays off, because no key is set in any environment.
+- Rule 1 of AGENTS.md names this exception, in the words the owner accepted (amendment 1). The
+  feature stays off until its keys are set in an environment.
 - The API and the worker need outbound HTTPS to `slack.com`, `hooks.slack.com`,
   `login.microsoftonline.com`, `login.botframework.com` and `smba.trafficmanager.net`. The DNS
   firewall's list (#458) must include them before it blocks.
@@ -71,5 +71,6 @@ report incidents), and "Leer archivos del chat", recommended against. He answere
 - **The risk:** whoever controls somebody's Slack or Teams account can do those three things in their
   name. The page that links an account says so, the audit log names the platform, and removing the
   link, the channel or the person ends it at once.
-- **Rule 1 of AGENTS.md** needs the owner's yes to its exact words, as before. Until then both apps
-  stay off.
+- **Rule 1 of AGENTS.md** names the exception. Asked "¿Añado esta excepción a la regla de solo lectura
+  de Atesta?", the owner chose "Añadir la excepción" on 2026-12-24: «En una plataforma de chat, Atesta
+  puede publicar sus propios mensajes y recibir lo que una persona le envía, y nada más».

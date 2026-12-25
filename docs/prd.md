@@ -35,8 +35,8 @@ It prepares the audit; it never certifies.
 
 A feature that breaks one of these is not built, whatever its value:
 
-1. **Read-only** on every system Atesta assesses. The one exception is posting its own messages in
-   Slack and Teams (ADR-020).
+1. **Read-only** on every system Atesta assesses. The one exception is Slack and Teams, where
+   it posts its own messages and receives what a person sends to it (ADR-020).
 2. **People and deterministic checks decide.** AI never sets a pass or a fail (ADR-005).
 3. **No claim of conformity.** States say what is recorded, never that a customer complies
    ([claims-honesty](specs/claims-honesty.md)).
@@ -110,7 +110,8 @@ have no requirement id; each has a spec and a row in
   [reading a document to propose its data](specs/document-reading.md).
 - **Integrations:** [API keys](specs/api-keys-v2.md), [webhooks](specs/api-integrators.md),
   [an MCP server for AI agents](specs/mcp-server.md) and
-  [Slack and Teams notices](specs/chat-notices.md).
+  [Slack and Teams notices](specs/chat-notices.md), where a linked person can also
+  [see what is due, assign and report an incident](specs/chat-desk.md).
 - **Before the auditor comes:** [an audit rehearsal](specs/audit-rehearsal.md): a sample Atesta picks and what an
   auditor would ask about it. It gives no grade and does not say an audit would be passed.
 - **Watching the law:** [amendments to the texts behind each framework](specs/law-watch.md).
