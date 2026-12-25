@@ -78,7 +78,7 @@ function Summary({ findings }: { findings: FormFinding[] }) {
   const rest = findings.length - blocking;
   return <RecordSummary state={{
     needs: [blocking > 0 && t("needs.blocking", { count: blocking }), rest > 0 && t("needs.rest", { count: rest })].filter((x): x is string => Boolean(x)),
-    calm: t("needs.calm"),
+    late: false, calm: t("needs.calm"),
   }} />;
 }
 
@@ -94,7 +94,7 @@ function State({ findings, empty = false }: { findings: FormFinding[]; empty?: b
 function Tables({ org, frameworkKey, form, record }: Context) {
   const t = useTranslations("officialForm");
   const title = useTitle();
-  return <Panel title={t("tables")} description={t("tablesHelp")}>
+  return <Panel title={t("tables")} help={t("tablesHelp")}>
     <div className="table-region" role="region" aria-label={t("tablesState")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("table")}</th><th scope="col">{t("rows")}</th><th scope="col">{t("stateColumn")}</th></tr></thead>
       <tbody>{form.tables.map((table) => {

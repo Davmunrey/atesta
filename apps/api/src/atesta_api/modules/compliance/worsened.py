@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.models import (
     Control,
     FrameworkScope,
@@ -15,7 +16,6 @@ from atesta_api.modules.compliance.models import (
     Requirement,
     RequirementAssessment,
 )
-from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.scanning.api import open_regressions
 
 
@@ -70,7 +70,7 @@ def worsened_controls(session: Session, org: uuid.UUID) -> list[Worsened]:
         )
         .where(
             Mapping.control_key.in_(keys),
-            Mapping.framework_key.in_([f.key for f in active_frameworks(session)]),
+            Mapping.framework_key.in_([f.key for f in followed_frameworks(session, org)]),
             Mapping.retired_at.is_(None),
             Requirement.retired_at.is_(None),
         )

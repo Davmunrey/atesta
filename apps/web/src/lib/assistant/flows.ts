@@ -1,5 +1,5 @@
 /** Guided-flow logic and helpers (assistant spec). Pure; nothing here judges compliance (ADR-005). */
-import { orgFramework } from "@/lib/org";
+import { orgMeasure } from "@/lib/org";
 import type { Locale } from "@atesta/ui/i18n/locale";
 import type { Doc, FlowData, Index, Text } from "./types";
 
@@ -35,5 +35,5 @@ const LINKED = new Set<Doc["kind"]>(["requirement", "evidence", "clock"]);
 /** The requirement in the organization's framework page, for cards about one requirement. */
 export function orgLink(doc: Doc, orgId: string | null | undefined): string | null {
   if (!orgId || !doc.framework || !doc.code || !LINKED.has(doc.kind)) return null;
-  return `${orgFramework(orgId, doc.framework)}#req-${doc.code}`;
+  return orgMeasure(orgId, doc.framework, doc.code);
 }

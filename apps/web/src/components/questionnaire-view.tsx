@@ -108,7 +108,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
     if (!noControl) write(saved?.retired ?? false);
   }
   return <form onSubmit={submit} className="panel-grid" aria-label={t(saved ? "edit" : "new")}>
-    {!saved && !dirty ? <Panel title={t("starter")} description={t("starterHelp")}>
+    {!saved && !dirty ? <Panel title={t("starter")} help={t("starterHelp")}>
       <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => start("es")}>{t("starterEs")}</button>
         <button type="button" className="dashboard-button" onClick={() => start("en")}>{t("starterEn")}</button></div>
     </Panel> : null}

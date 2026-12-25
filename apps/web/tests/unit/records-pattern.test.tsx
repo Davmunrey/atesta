@@ -24,6 +24,7 @@ it("leads a records page with one sentence holding only the figures that need ac
   const lead = (await screen.findByText(/revisión vencida/)).closest(".record-summary")!;
   expect(lead.tagName).toBe("P");
   expect(lead.textContent).toBe("Requiere acción 1 política con la revisión vencida y 1 política sin aprobar.");
+  expect(lead.querySelector(".badge")?.getAttribute("data-severity")).toBe("overdue"); // one is past its date
   expect(document.querySelector(".kpis, .kpi, dl")).toBeNull();
   expect(screen.queryByText("Aprobadas y al día")).toBeNull();
   // The register is the page: it follows the sentence, and the form comes after it.
@@ -35,7 +36,7 @@ it("says why nothing needs action, without a zero or a total", async () => {
   stubApi({ "GET /api/v1/orgs/primary/policies": [200, [policy("Seguridad", "2026-06-01", "2999-06-01")]] });
   renderWithProviders(<PoliciesView org={owner} />);
   const lead = (await screen.findByText("Todas las políticas están aprobadas y al día.")).closest(".record-summary")!;
-  expect(within(lead as HTMLElement).getByText("Al día").closest(".badge")?.getAttribute("data-severity")).toBe("done");
+  expect(within(lead as HTMLElement).getByText("Nada pendiente").closest(".badge")?.getAttribute("data-severity")).toBe("done");
   expect(lead.textContent).not.toMatch(/\d/);
 });
 

@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { LawChangesPanel, LawChangesView } from "@/components/law-changes-view";
 import { AttentionList, useAttention } from "@/components/readiness";
 import type { LawChange, LawChanges } from "@/lib/api/law-changes";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Regulatory watch (law-watch spec).
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -62,7 +62,7 @@ it("keeps reviewed and earlier changes with their decision, and says when none i
   expect(within(item).getByText("Actualizar la política")).toBeTruthy();
   expect(within(item).getByRole("link", { name: "Acción correctora en Marco" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=fw#corrective-actions");
   expect(within(item).getByText("No afecta a ninguna de las medidas que recoge Atesta.")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
 });
 
 it("says so when no law behind the frameworks is watched", async () => {
@@ -93,7 +93,7 @@ it("is reached from the frameworks page, and stays out of it when no law is watc
   expect(container.textContent).toBe("");
 });
 
-it.each([["unknown", /no puede decir a qué medidas afecta/], ["elsewhere", /un marco que tu plan no incluye/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
+it.each([["unknown", /no puede decir a qué medidas afecta/], ["elsewhere", /un marco que no sigues o que tu plan no incluye/]] as const)("does not say none is affected when that is %s", async (affected, words) => {
   stubApi({ [`GET ${base}`]: [200, answer({ changes: [change({ affected, frameworks: [] })] })] });
   renderWithProviders(<LawChangesView org={org("member")} />);
   expect(await screen.findByText(words)).toBeTruthy();

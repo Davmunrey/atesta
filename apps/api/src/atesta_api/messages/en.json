@@ -125,6 +125,10 @@
       "subject": "Atesta: a scan did not finish",
       "body": "{org}: a {provider} scan did not finish after its retries. That connection's automated evidence is not refreshed until it is fixed."
     },
+    "auditor_question": {
+      "subject": "Atesta: the auditor has a question",
+      "body": "{org}: the auditor has asked about a measure and is waiting for an answer. The list of questions shows all those that wait for your organization."
+    },
     "incident_clock": {
       "subject": "Atesta: an incident reporting deadline",
       "incident": "{org} · Incident: {title}",

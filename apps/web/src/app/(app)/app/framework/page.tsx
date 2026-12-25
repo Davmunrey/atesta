@@ -17,7 +17,8 @@ function FrameworkHome() {
   const { id: userId, memberships } = useMe();
   const org = selectOrg(memberships, params.get("org"));
   const key = params.get("framework");
+  const measure = params.get("measure") ?? undefined;
   if (!org) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
   if (!key) return <ErrorMessage error={new ApiError(404, "compliance.not_found")} />;
-  return <FrameworkDetailView key={`${org.organization_id}:${key}`} orgId={org.organization_id} frameworkKey={key} role={org.role} userId={userId} orgName={org.organization_name} />;
+  return <FrameworkDetailView key={`${org.organization_id}:${key}:${measure ?? ""}`} orgId={org.organization_id} frameworkKey={key} measure={measure} role={org.role} userId={userId} orgName={org.organization_name} />;
 }

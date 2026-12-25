@@ -110,7 +110,7 @@ Management reads the records an auditor asks for from the overview, without open
 - [ ] **Rows:** when work is underway, the overview has a "Registros" / "Records" table with one row per record type, in a fixed order: policies, access reviews, training, incidents.
 - [ ] **Cells:** each row has three cells:
   - the record type, linking to its page;
-  - a state written as icon plus text: "Requiere acción", "Al día" or "Sin registros";
+  - a state written as icon plus text: "Requiere acción", "Nada pendiente" or "Sin registros";
   - the summary sentence that the records page shows.
 
 **Needs action when**
@@ -118,6 +118,9 @@ Management reads the records an auditor asks for from the overview, without open
 - [ ] **Access reviews:** an open review is past its due date.
 - [ ] **Training:** an open campaign is past its closing date.
 - [ ] **Incidents:** an open incident has an overdue deadline.
+- [ ] **Suppliers:** a supplier still in use was not accepted in its last review (issue #669).
+- [ ] **No overclaim** (issue #669): the calm badge says only that nothing is pending. With nothing open, access
+  reviews and training say when the last one closed.
 
 **Data**
 - [ ] **No new endpoint:** figures come from the list endpoints the records pages use; the query cache is shared with them.

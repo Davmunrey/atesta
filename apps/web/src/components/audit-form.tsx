@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId } from "react";
 import type { AuditPlanInput, AuditSummary } from "@/lib/api/audits";
 import { useOverview } from "@/lib/api/hooks";
+import { useReadiness } from "@/lib/api/register-hooks";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
 /** One form plans an audit and changes it; the reason to cancel exists only once there is an audit. */
@@ -13,8 +14,11 @@ export function AuditForm({ orgId, audit, pending, error, submitLabel, onSubmit,
   const t = useTranslations("routines.audits");
   const id = useId();
   const overview = useOverview(orgId);
-  const frameworks = overview.data?.frameworks ?? [];
+  const readiness = useReadiness(orgId);
+  const left = new Set((readiness.data ?? []).filter((r) => !r.followed).map((r) => r.key));
   const named = audit?.frameworks ?? [];
+  // Those the organization follows, and any this audit already names (home-goals spec).
+  const frameworks = (overview.data?.frameworks ?? []).filter((f) => !left.has(f.key) || named.includes(f.key));
   const lost = named.filter((key) => !frameworks.some((f) => f.key === key)); // kept as they are, never dropped by saving
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

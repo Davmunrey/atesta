@@ -11,9 +11,11 @@ import { EvidenceFileForm, EvidenceFileLine } from "./evidence-file";
 import { Empty, LoadError, Loading } from "@atesta/ui/page-frame";
 
 type Context = { orgId: string; controlKey: string };
+/** An auditor reads the evidence and adds none; nor may they read who the members are (rbac spec). */
+type Reader = { canRecord: boolean };
 type FileUploads = components["schemas"]["FileUploads"];
 
-export function ControlEvidence(props: Context) {
+export function ControlEvidence(props: Context & Reader) {
   const t = useTranslations("evidence");
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -28,7 +30,7 @@ export function ControlEvidence(props: Context) {
  * The evidence of a measure beside its self-assessment (guided-work spec). It still belongs to
  * the common control, so it serves every framework (ADR-011). Loaded once the measure is opened.
  */
-export function MeasureEvidence({ orgId, controls, active }: { orgId: string; controls: { key: string; title: string }[]; active: boolean }) {
+export function MeasureEvidence({ orgId, controls, active, canRecord }: { orgId: string; controls: { key: string; title: string }[]; active: boolean } & Reader) {
   const t = useTranslations("evidence");
   const id = useId();
   const [chosen, setChosen] = useState(controls[0]!.key);
@@ -41,11 +43,11 @@ export function MeasureEvidence({ orgId, controls, active }: { orgId: string; co
         {controls.map((c) => <option key={c.key} value={c.key}>{c.title}</option>)}
       </select></span> : null}
     <p className="text-sm text-muted">{t("shared", { control: controls.find((c) => c.key === chosen)?.title ?? "" })}</p>
-    {loaded ? <EvidenceWorkspace key={chosen} orgId={orgId} controlKey={chosen} active={active} /> : null}
+    {loaded ? <EvidenceWorkspace key={chosen} orgId={orgId} controlKey={chosen} active={active} canRecord={canRecord} /> : null}
   </section>;
 }
 
-function EvidenceWorkspace({ orgId, controlKey, active }: Context & { active: boolean }) {
+function EvidenceWorkspace({ orgId, controlKey, active, canRecord }: Context & Reader & { active: boolean }) {
   const t = useTranslations("evidence");
   const format = useFormatter();
   const [offset, setOffset] = useState(0);
@@ -68,7 +70,7 @@ function EvidenceWorkspace({ orgId, controlKey, active }: Context & { active: bo
       changingPage.current = false;
     }
   }, [query.isFetching, offset, active]);
-  const members = useMembers(orgId);
+  const members = useMembers(orgId, canRecord);
   // Offered only where the API says uploads work (evidence-file-uploads spec); kept across refetches.
   const uploads = (query.data as { file_uploads?: FileUploads } | undefined)?.file_uploads;
   return <div className="evidence-workspace">
@@ -95,10 +97,10 @@ function EvidenceWorkspace({ orgId, controlKey, active }: Context & { active: bo
     </div>
     {editing === "statement" ? <EvidenceForm orgId={orgId} controlKey={controlKey} onDone={(ok) => { setEditing(null); setSaved(ok ? "statement" : null); if (ok) setOffset(0); }} />
       : editing === "file" && uploads ? <EvidenceFileForm orgId={orgId} controlKey={controlKey} limits={uploads} onDone={(ok) => { setEditing(null); setSaved(ok ? "file" : null); if (ok) setOffset(0); }} />
-      : <div className="evidence-actions">
+      : canRecord ? <div className="evidence-actions">
         <button ref={recordButton} type="button" className="dashboard-button" onClick={() => { setEditing("statement"); setSaved(null); }}>{t("record")}</button>
         {uploads?.enabled ? <button ref={uploadButton} type="button" className="dashboard-button" onClick={() => { setEditing("file"); setSaved(null); }}>{t("upload")}</button> : null}
-      </div>}
+      </div> : null}
   </div>;
 }
 

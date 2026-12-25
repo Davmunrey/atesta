@@ -231,6 +231,19 @@ def test_a_framework_outside_the_plan_brings_no_change(
     assert read(client, org, subs["owner"]) == {"acts": [], "unwatched": [], "changes": []}
 
 
+def test_a_framework_the_organization_stopped_following_brings_no_change(
+    client: TestClient, superuser: Engine, watched: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+    assert read(client, org, subs["owner"])["acts"]
+    goal = f"/api/v1/orgs/{org}/frameworks/{watched}/goal"
+    off = {"followed": False, "audit_on": None}
+    assert client.post(goal, json=off, headers=owner).status_code == 201
+    found = read(client, org, subs["owner"])
+    assert (found["acts"], found["changes"]) == ([], [])
+
+
 def test_owners_and_admins_get_each_change_once_unless_they_turned_it_off(
     client: TestClient,
     superuser: Engine,

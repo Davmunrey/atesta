@@ -1,14 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 async function expectSound(page: Page, where: string) {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${where} ${width}`).toEqual([]);
+    expect(await axeFaults(page), `${where} ${width}`).toEqual([]);
   }
 }
 
@@ -25,6 +24,7 @@ test("an audit is planned, finds something, is concluded and asks for its correc
 
   await page.goto(`/app/audits?org=${org}`);
   await expect(page.getByText("Aún no hay auditorías planificadas.")).toBeVisible();
+  await page.getByRole("button", { name: "Planificar una auditoría" }).click();
   await page.getByLabel("Nombre de la auditoría").fill("Control de accesos");
   await page.getByLabel("Qué se audita", { exact: true }).fill("Altas y bajas");
   await page.getByLabel("Fecha prevista").fill("2099-01-15");
@@ -33,6 +33,7 @@ test("an audit is planned, finds something, is concluded and asks for its correc
   await page.getByRole("button", { name: "Planificar auditoría" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Control de accesos");
 
+  await page.getByRole("button", { name: "Anotar un hallazgo" }).click();
   await page.getByLabel("Tipo").selectOption("major");
   await page.getByLabel("Qué se encontró").fill("Cuentas sin baja");
   await page.getByLabel("Evidencia que lo demuestra").fill("Tres cuentas de antiguos empleados.");
@@ -40,12 +41,13 @@ test("an audit is planned, finds something, is concluded and asks for its correc
   await expect(page.getByText("Tres cuentas de antiguos empleados.")).toBeVisible();
   await expectSound(page, "audit");
 
+  await page.getByRole("button", { name: "Terminar la auditoría" }).click();
   await page.getByLabel("Quién ha auditado").fill("Marta Ejemplo");
   await page.getByLabel("Por qué es independiente").fill("No administra los sistemas.");
   await page.getByLabel("Conclusión", { exact: true }).fill("Las bajas llegan tarde.");
-  await page.getByRole("button", { name: "Terminar la auditoría" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Terminar la auditoría" }).click();
   await expect(page.getByText(/^Terminada el /)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Anotar hallazgo" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Anotar un hallazgo" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Abrir acción correctora «Cuentas sin baja»" }).click();
   await expect(page.getByLabel("Marco donde se corrige")).toBeVisible(); // this stack has no catalog: audits.test.tsx and the API tests open the action

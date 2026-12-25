@@ -63,6 +63,7 @@ so it is bought (Cognito, Architecture tab "Build vs buy").
 | `GET /v1/orgs/{org_id}/invitations` | admin+ | List pending invitations |
 | `DELETE /v1/orgs/{org_id}/invitations/{id}` | admin+ | Revoke invitation |
 | `POST /v1/invitations/accept` | Authenticated | Accept with token in the JSON body |
+| `POST /v1/invitations/preview` | The invited person | Organization, inviter, role and access end date, before accepting (issue #622) |
 
 - [ ] Roles: `owner` > `admin` > `member`. An org always keeps at least one owner: demoting or
       removing the last owner returns 409 `identity.last_owner`, also under concurrent requests.
@@ -183,6 +184,12 @@ is the WITH CHECK, and INSERT ... RETURNING must pass the SELECT policy.
   to pick the error code. Then the inviter re-check and the already-member check, then INSERT the
   membership. A primary key conflict on that INSERT (concurrent accept of another invitation to the
   same org) also returns 409 `identity.already_member`, never 500. Any failure rolls back the claim.
+- Preview (issue #622): the same checks as accepting, in the same order, so a link tells nobody but
+  the invited person which organization it is for. The token goes in the body, and a query string is
+  refused as above. It returns the organization's name, the inviter's name (or email when they have
+  none), the role and the access end date. It changes nothing and writes no audit event. The page
+  shows them, with what the role may do, before the button. A network or server failure offers to
+  try again: it says nothing about the link.
 - Revoke: `UPDATE ... SET revoked_at = now() WHERE id = :id AND accepted_at IS NULL AND
   revoked_at IS NULL`.
 - Holding the 256-bit token is what justifies entering the org context before a membership

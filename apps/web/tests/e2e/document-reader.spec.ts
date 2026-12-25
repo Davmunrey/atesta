@@ -42,6 +42,7 @@ test("a certificate and a policy are read, checked and recorded, through the rea
   const org = new URL(page.url()).searchParams.get("org")!;
 
   await page.goto(`/app/suppliers?org=${org}`);
+  await page.getByRole("button", { name: "Nuevo proveedor" }).click();
   await page.getByRole("link", { name: "Leer un contrato o certificado" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Leer un documento");
   await page.getByLabel("Documento", { exact: true }).setInputFiles(file("certificado.pdf", [
@@ -64,6 +65,7 @@ test("a certificate and a policy are read, checked and recorded, through the rea
   await expect(page.getByText("ISO/IEC 27001:2022").first()).toBeVisible();
 
   await page.goto(`/app/policies?org=${org}`);
+  await page.getByRole("button", { name: "Nueva política" }).click();
   await page.getByRole("link", { name: "Leer una política aprobada" }).click();
   await page.getByLabel("Documento", { exact: true }).setInputFiles(file("politica.pdf", [
     "Política de seguridad de la información", "Versión: 2.1", "Aprobado por: Ana Ejemplo Pérez", "Fecha de aprobación: 04/05/2026", "1. Objeto", "Esta política protege la información.",

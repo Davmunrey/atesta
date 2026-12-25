@@ -14,6 +14,7 @@ import { CopyButton } from "./copy-button";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 
 /** Each status as a shared severity state (DESIGN.md, severity mapping; issue 397). */
 const STATE: Record<string, State> = {
@@ -40,23 +41,25 @@ export function ConnectionsView({ org, focus = null, error = null, navigate = (u
   const t = useTranslations("connections");
   const list = useConnections(org.organization_id);
   const admin = canReviewControls(org.role);
+  const form = useCreatePanel();
   const shown = list.data?.filter((c) => c.status !== "disconnected") ?? [];
   const focused = shown.find((c) => c.id === focus) ?? null;
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
+      actions={admin ? <CreateButton panel={form}>{t("add")}</CreateButton> : null} />
+    {admin ? <Add orgId={org.organization_id} panel={form} /> : null}
     {error !== null ? <ErrorMessage error={new ApiError(400, error)} />
       : focused?.consented && ONBOARDING.has(focused.status) ? <p className="notice" role="status"><Icon name="done" />{t("consented", { name: focused.display_name })}</p> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
         : shown.length === 0 ? <Empty>{t("empty")}</Empty>
-        : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="connections-table w-full text-left">
+        : <div className="table-region" role="group" aria-label={t("list")} tabIndex={0}><table className="connections-table w-full text-left">
           <thead><tr><th scope="col">{t("connection")}</th><th scope="col">{t("tenant")}</th><th scope="col">{t("state")}</th><th scope="col">{t("lastVerified")}</th>
             {admin ? <th scope="col"><span className="sr-only">{t("actions")}</span></th> : null}</tr></thead>
           <tbody>{shown.map((c) => <Row key={c.id} connection={c} org={org} admin={admin} current={c.id === focus} navigate={navigate} />)}</tbody>
         </table></div>}
       <Announcer connections={shown} />
     </Panel>
-    {admin ? <Add orgId={org.organization_id} /> : null}
   </div>;
 }
 
@@ -228,20 +231,19 @@ function Announcer({ connections }: { connections: Connection[] }) {
   return <p className="sr-only" role="status" aria-live="polite">{message}</p>;
 }
 
-function Add({ orgId }: { orgId: string }) {
+function Add({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("connections");
   const d = useTranslations("dashboard");
   const create = useCreateConnection(orgId);
   const ids = { provider: useId(), name: useId() };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(e.currentTarget);
     const provider = data.get("provider") === "google_workspace" ? "google_workspace" : "m365";
     const name = String(data.get("display_name") ?? "").trim();
-    create.mutate({ provider, display_name: name || d(`providers.${provider}`) }, { onSuccess: () => form.reset() });
+    create.mutate({ provider, display_name: name || d(`providers.${provider}`) }, { onSuccess: panel.close });
   }
-  return <Panel title={t("add")} description={t("addHelp")}>
+  return <CreatePanel panel={panel} title={t("add")} description={t("addHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.provider}>{t("provider")}</label>
         <select id={ids.provider} name="provider" defaultValue="m365">{PROVIDERS.map((p) => <option key={p} value={p}>{d(`providers.${p}`)}</option>)}</select></span>
@@ -249,5 +251,5 @@ function Add({ orgId }: { orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("addButton")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }

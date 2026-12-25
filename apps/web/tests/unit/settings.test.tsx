@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { SettingsView } from "@/components/settings-view";
 import { renderWithProviders, stubApi } from "./render";
@@ -24,7 +24,10 @@ it("links the export download", () => {
 it("asks for the exact name before requesting closure", async () => {
   const requests = stubApi({ "POST /api/v1/orgs/primary/closure": [202, { requested_at: "2026-11-23T10:00:00Z", erase_after: "2026-12-23T10:00:00Z" }] });
   renderWithProviders(<SettingsView org={org} />);
-  const close = screen.getByRole("button", { name: "Cerrar la organización" }) as HTMLButtonElement;
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar la organización" }));
+  const panel = within(screen.getByRole("dialog", { name: "Cerrar la organización" }));
+  expect(panel.getByText(/sus datos se borran 30 días después/)).toBeTruthy();
+  const close = panel.getByRole("button", { name: "Cerrar la organización" }) as HTMLButtonElement;
   const input = screen.getByLabelText("Escribe «Synthetic Team» para confirmar");
   fireEvent.change(input, { target: { value: "synthetic team" } });
   expect(close.disabled).toBe(true);
@@ -33,6 +36,9 @@ it("asks for the exact name before requesting closure", async () => {
   fireEvent.click(close);
   const post = await vi.waitFor(() => { const r = requests.find((q) => q.method === "POST"); if (!r) throw new Error("no post"); return r; });
   expect(await post.json()).toEqual({ confirm_name: "Synthetic Team" });
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull()); // and it does not come back if the closure is cancelled
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar la organización" }));
+  expect((screen.getByLabelText("Escribe «Synthetic Team» para confirmar") as HTMLInputElement).value).toBe("");
 });
 
 it("shows the erase date and lets the owner cancel", async () => {

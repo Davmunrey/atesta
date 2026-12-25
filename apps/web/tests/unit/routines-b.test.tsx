@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { IncidentView } from "@/components/incident-view";
 import { IncidentsView, localInput } from "@/components/incidents-view";
@@ -56,6 +56,7 @@ it("shows a new training link once, for copying", async () => {
     [`POST ${base}/training-campaigns`]: [201, { id: "c1", title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31", created_at: "2026-11-23T10:00:00Z", closed_at: null, acknowledged: 0, link }],
   });
   renderWithProviders(<TrainingView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Nueva formación" }));
   fireEvent.change(await screen.findByLabelText("Nombre de la formación"), { target: { value: "Phishing" } });
   fireEvent.change(screen.getByLabelText("Enlace al material (https)"), { target: { value: "https://example.com/m" } });
   fireEvent.change(screen.getByLabelText("Fecha de cierre"), { target: { value: "2026-12-31" } });
@@ -100,7 +101,17 @@ it("reads an incident in English and offers no actions to an auditor", async () 
   stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
   renderWithProviders(<IncidentView org={auditor} incidentId="i1" />, "en");
   expect(await screen.findByText("Early warning")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(?!Help)/ })).toBeNull();
+});
+
+it("says inside the panel that a classification was refused", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, significant: false }], [`POST ${base}/incidents/i1/updates`]: [500, {}] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Clasificar como significativo" }));
+  const panel = within(screen.getByRole("dialog", { name: "Clasificación como significativo" }));
+  fireEvent.change(panel.getByLabelText("Clasificado como significativo"), { target: { value: "2026-11-20T12:00" } });
+  fireEvent.click(panel.getByRole("button", { name: "Registrar la clasificación" }));
+  expect(await panel.findByRole("alert")).toBeTruthy();
 });
 
 it("records when a significant incident was classified, and shows it once recorded (#224)", async () => {
@@ -121,6 +132,7 @@ it("records when a significant incident was classified, and shows it once record
 it("sends the classification time with a new significant incident, and none otherwise", async () => {
   const requests = stubApi({ [`GET ${base}/incidents`]: [200, []], [`GET ${base}/incidents/criteria`]: [200, []], [`POST ${base}/incidents`]: [201, incident] });
   renderWithProviders(<IncidentsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Registrar un incidente" }));
   fireEvent.change(await screen.findByLabelText("Descripción breve"), { target: { value: "Caída" } });
   fireEvent.change(screen.getByLabelText("Constancia del incidente"), { target: { value: "2026-11-20T09:30" } });
   expect(screen.queryByLabelText("Clasificado como significativo")).toBeNull();  // only for a significant incident
@@ -163,6 +175,7 @@ it("shows the official criteria behind each incident flag, in the reader's langu
     ]],
   });
   renderWithProviders(<IncidentsView org={owner} />, "en");
+  fireEvent.click(await screen.findByRole("button", { name: "Record an incident" }));
   const significant = await screen.findByText("What NIS2 says: Reporting obligations · paragraph 3");
   expect(significant.closest("details")!.textContent).toContain("(a) it has caused…");
   const spanishOnly = screen.getByText("What LOPD says: Artículo 1").closest("details")!;
@@ -181,6 +194,7 @@ it("groups a framework's incident criteria under one disclosure, in the API's or
     ]],
   });
   renderWithProviders(<IncidentsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Registrar un incidente" }));
   const dora = (await screen.findByText("Qué dice DORA (3 criterios)")).closest("details")!;
   const inner = [...dora.querySelectorAll(".criteria-group > details > summary")].map((s) => s.textContent);
   expect(inner).toEqual(["Artículo 1", "Artículo 2", "Artículo 3"]);

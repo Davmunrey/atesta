@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 test("the monthly report reads well on a phone and a laptop, and prints clean", async ({ page, browserName }) => {
   await page.goto("/app");
@@ -18,8 +19,7 @@ test("the monthly report reads well on a phone and a laptop, and prints clean", 
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `report ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `report ${width}`).toEqual([]);
+    expect(await axeFaults(page), `report ${width}`).toEqual([]);
   }
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([/^Organización del informe/, "Lo esencial", "Estado de los marcos", /^Hecho en /, "Lo que vence", "Firma"]);
   await page.getByLabel("Versión").selectOption("short");

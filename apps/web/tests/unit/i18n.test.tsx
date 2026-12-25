@@ -63,12 +63,6 @@ describe("messages", () => {
     expect(t("preparation.requirementsCount", { count })).toBe(text);
   });
 
-  it("the breakdown reads naturally for one", () => {
-    const t = createTranslator({ locale: "es", messages: es });
-    expect(t("register.breakdown", { applies: 1, implemented: 1, partial: 0, notApplicable: 1 }))
-      .toBe("Aplica 1: 1 implantada y 0 parcialmente. No aplica 1.");
-  });
-
   it("no component writes user-facing text inline", () => {
     const offenders = [SRC, UI].flatMap(sources).flatMap((file) => {
       const code = readFileSync(file, "utf8").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");

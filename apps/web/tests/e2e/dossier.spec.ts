@@ -1,7 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
-import { dossier } from "./fixtures";
+import { axeFaults, dossier } from "./fixtures";
 
 test("the auditor dossier reads well on a phone and a laptop", async ({ page }) => {
   await page.goto("/app");
@@ -17,12 +16,17 @@ test("the auditor dossier reads well on a phone and a laptop", async ({ page }) 
   await page.goto(`/app/dossier?org=${org}&framework=synthetic_alpha`);
   await expect(page.getByRole("heading", { name: "Resumen para dirección" })).toBeVisible();
   await expect(page.getByText("1 política sin aprobar")).toBeVisible();
-  for (const width of [375, 1280]) {
+  for (const [width, colorScheme] of [[375, "light"], [1280, "light"], [1280, "dark"]] as const) {
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `dossier ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `dossier ${width}`).toEqual([]);
+    expect(await axeFaults(page), `dossier ${width}`).toEqual([]);
+  }
+  for (const format of ["docx", "xlsx", "md", "csv"]) {
+    await page.getByLabel("Formato").selectOption(format);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar", exact: true }).click()]);
+    expect(file.suggestedFilename()).toBe(`dossier-para-el-auditor-synthetic-framework-organizacion-del-dossier-2026-11-23.${format}`);
   }
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sidenav")).toBeHidden();

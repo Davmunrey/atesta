@@ -40,7 +40,7 @@ export function AuthorityReportView({ org, frameworkKey, reportId }: { org: Memb
   const about = report.data.incident_id && report.data.incident_title ? { label: report.data.incident_title, href: orgIncident(org.organization_id, report.data.incident_id) } : null;
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, ...(about ? [about] : []), { label: title(definition) }]} title={title(definition)} description={t("intro")} />
-    <RecordSummary state={{ needs: count > 0 ? [t("missing", { count })] : [], calm: t("nothingMissing") }} />
+    <RecordSummary state={{ needs: count > 0 ? [t("missing", { count })] : [], late: false, calm: t("nothingMissing") }} />
     {isContributor(org.role) ? <><ReportForm {...context} dirty={dirty} setDirty={setDirty} /><Workbook {...context} dirty={dirty} /></> : <ReportFacts {...context} />}
   </div>;
 }

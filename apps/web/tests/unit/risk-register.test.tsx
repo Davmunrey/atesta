@@ -76,9 +76,10 @@ it("offers a high-risk supplier and fills in only its name and supplier", async 
   expect(screen.queryByRole("button", { name: /Registrar riesgo/ })).toBeNull();
 });
 
-it("starts a new register with the first risk alone", async () => {
+it("starts a new register with its empty list alone", async () => {
   list([]);
-  expect(await screen.findByRole("heading", { name: "Registra el primer riesgo" })).toBeTruthy();
+  expect(await screen.findByText("Aún no hay riesgos registrados.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Nuevo riesgo" })).toBeTruthy();
   expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
   expect(screen.getByRole("link", { name: "Ver y crear análisis" })).toBeTruthy();
 });

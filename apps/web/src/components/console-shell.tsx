@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { AccountMenu, AppShell, type NavGroup, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
+import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
-import { useSearch } from "@/lib/api/register-hooks";
+import { useAuditQuestions } from "@/lib/api/audit-questions";
+import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
-import { type Membership, orgAccessReviews, orgActivity, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgInvitations, orgMembers, orgIncidents, orgIntegrations, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgActivity, orgAuditQuestions, orgAudits, orgConnections, orgContinuity, orgFramework, orgFrameworks, orgGovernance, orgHome, orgIncidents, orgIntegrations, orgInvitations, orgMeasure, orgMembers, orgMyWork, orgNotifications, orgPolicies, orgPrivacy, orgReport, orgRisks, orgSettings, orgSuppliers, orgTraining, selectOrg } from "@/lib/org";
 import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
@@ -28,6 +29,7 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/incident": "/app/incidents",
   "/app/authority-report": "/app/incidents",
   "/app/supplier": "/app/suppliers",
+  "/app/invitations": "/app/members", // reached from Miembros
   "/app/read-document": "/app/suppliers",
   "/app/policy": "/app/policies",
   "/app/audit": "/app/audits",
@@ -44,43 +46,64 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-request": "/app/privacy",
   "/app/privacy-register": "/app/privacy",
 };
-const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report"];
+const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
+type Section = NavItem & { record?: RecordKey };
+
+/** The menu (console-navigation spec, which keeps the table of entries): two loose entries, five
+ *  sections, and the records nobody needs yet folded at the end. */
 export function useSections(org: Membership | null): NavGroup[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
+  const use = useRecordUse(org?.organization_id ?? "", org !== null);
+  // The auditor always has it; the rest of the organization, once there is a question.
+  const questions = useAuditQuestions(org?.organization_id ?? "", org !== null && org.role !== "auditor");
   if (!org) return [];
+  const asked = org.role === "auditor" || (questions.data?.length ?? 0) > 0;
   const id = org.organization_id;
-  const groups = [
-    { group: c("groups.general"), items: [
-      { key: "/app/org", label: t("overview"), href: orgHome(id), icon: "home" as const },
-      ...(isContributor(org.role) ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" as const }] : []),
-      { key: "/app/frameworks", label: c("frameworks"), href: orgFrameworks(id), icon: "frameworks" as const },
-      { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" as const },
+  const contributor = isContributor(org.role);
+  const admin = canReviewControls(org.role);
+  const groups: { group: string; items: Section[] }[] = [
+    { group: "", items: [
+      { key: "/app/org", label: t("overview"), href: orgHome(id), icon: "home" },
+      ...(contributor ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" }] : []),
     ] },
-    { group: c("groups.records"), items: [
-      { key: "/app/access-reviews", label: c("accessReviews"), href: orgAccessReviews(id), icon: "reviews" as const },
-      { key: "/app/policies", label: c("policies"), href: orgPolicies(id), icon: "policies" as const },
-      { key: "/app/training-campaigns", label: c("training"), href: orgTraining(id), icon: "training" as const },
-      { key: "/app/incidents", label: c("incidents"), href: orgIncidents(id), icon: "incidents" as const },
-      { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers" as const },
-      { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits" as const },
-      { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity" as const },
-      { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks" as const },
-      { key: "/app/privacy", label: c("privacy"), href: orgPrivacy(id), icon: "privacy" as const },
-      { key: "/app/governance", label: c("governance"), href: orgGovernance(id), icon: "governance" as const },
+    { group: c("groups.compliance"), items: [
+      { key: "/app/frameworks", label: c("frameworks"), href: orgFrameworks(id), icon: "frameworks" },
+      { key: "/app/policies", label: c("policies"), href: orgPolicies(id), icon: "policies", record: "policies" },
+      { key: "/app/governance", label: c("governance"), href: orgGovernance(id), icon: "governance", record: "governance" },
+      { key: "/app/privacy", label: c("privacy"), href: orgPrivacy(id), icon: "privacy", record: "privacy" },
     ] },
-    { group: c("groups.team"), items: [
-      ...(isContributor(org.role) ? [{ key: "/app/members", label: t("members"), href: orgMembers(id), icon: "members" as const }] : []),
-      ...(canInvite(org.role) ? [{ key: "/app/invitations", label: t("invitations"), href: orgInvitations(id), icon: "invitations" as const }] : []),
+    { group: c("groups.risks"), items: [
+      { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks", record: "risks" },
+      { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers", record: "suppliers" },
+      { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity", record: "continuity" },
+      { key: "/app/incidents", label: c("incidents"), href: orgIncidents(id), icon: "incidents", record: "incidents" },
     ] },
-    { group: c("groups.oversight"), items: canReviewControls(org.role) ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" as const }] : [] },
+    { group: c("groups.people"), items: [
+      ...(contributor ? [{ key: "/app/members", label: t("members"), href: orgMembers(id), icon: "members" }] : []),
+      { key: "/app/training-campaigns", label: c("training"), href: orgTraining(id), icon: "training", record: "training" },
+      { key: "/app/access-reviews", label: c("accessReviews"), href: orgAccessReviews(id), icon: "reviews", record: "access_reviews" },
+    ] },
+    { group: c("groups.audit"), items: [
+      { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits", record: "audits" },
+      { key: "/app/report", label: c("report"), href: orgReport(id), icon: "report" },
+      ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
+      ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),
+    ] },
     { group: c("groups.organization"), items: [
-      ...(isContributor(org.role) ? [{ key: "/app/connections", label: c("connections"), href: orgConnections(id), icon: "connections" as const }] : []),
-      ...(canReviewControls(org.role) ? [{ key: "/app/integrations", label: c("integrations"), href: orgIntegrations(id), icon: "integrations" as const }] : []),
-      ...(org.role === "owner" ? [{ key: "/app/settings", label: t("settings"), href: orgSettings(id), icon: "settings" as const }] : []),
+      ...(contributor ? [{ key: "/app/connections", label: c("connections"), href: orgConnections(id), icon: "connections" }] : []),
+      ...(admin ? [{ key: "/app/integrations", label: c("integrations"), href: orgIntegrations(id), icon: "integrations" }] : []),
+      ...(org.role === "owner" ? [{ key: "/app/settings", label: t("settings"), href: orgSettings(id), icon: "settings" }] : []),
     ] },
   ];
-  return groups.filter((g) => g.items.length > 0);
+  // Until the answer arrives, or if it fails, nothing is folded: the menu never hides by mistake.
+  const spare = new Set((use.data ?? []).filter((r) => !r.needed && !r.used).map((r) => r.key));
+  const folds = (s: Section) => s.record !== undefined && spare.has(s.record);
+  const folded = groups.flatMap((g) => g.items.filter(folds));
+  return [
+    ...groups.map((g) => ({ ...g, items: g.items.filter((s) => !folds(s)) })).filter((g) => g.items.length > 0),
+    ...(folded.length > 0 ? [{ group: c("groups.more", { count: folded.length }), items: folded, folded: true }] : []),
+  ];
 }
 
 /** The console frame (console-shell spec): the shared shell (@atesta/ui) with the organization's
@@ -160,9 +183,11 @@ type Result = { id: string; group: "pages" | "frameworks" | "measures"; label: s
 /** Global search (console-shell spec): an ARIA 1.2 combobox over pages, frameworks and measures. */
 function GlobalSearch({ org }: { org: Membership }) {
   const c = useTranslations("console");
+  const t = useTranslations("org");
   const english = useLocale() === "en";
   const router = useRouter();
-  const sections = useSections(org).flatMap((g) => g.items);
+  const sections = [...useSections(org).flatMap((g) => g.items),
+    ...(canInvite(org.role) ? [{ key: "/app/invitations", label: t("invitations"), href: orgInvitations(org.organization_id) }] : [])];
   const overview = useOverview(org.organization_id);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -186,7 +211,7 @@ function GlobalSearch({ org }: { org: Membership }) {
     ...(measures.data ?? []).map((m) => ({
       id: `m:${m.framework_key}:${m.code}`, group: "measures" as const, label: english ? m.title_en ?? m.title_es : m.title_es,
       lang: english && !m.title_en ? "es" : undefined, detail: `${m.code} · ${m.framework_name}`,
-      href: `${orgFramework(org.organization_id, m.framework_key)}#req-${encodeURIComponent(m.code)}`,
+      href: orgMeasure(org.organization_id, m.framework_key, m.code),
     })),
   ];
   const shown = open && needle.length >= 2;

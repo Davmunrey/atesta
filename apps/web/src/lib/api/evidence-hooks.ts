@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "./schema";
 import { api } from "./client";
 import { ApiError, unwrap, errorCode } from "@atesta/ui/api-error";
@@ -16,6 +16,11 @@ export function useControlEvidence(orgId: string, controlKey: string, offset: nu
   });
 }
 
+/** The control's list, the home, and each measure that no longer lacks evidence. */
+function evidenceAdded(client: QueryClient, orgId: string, controlKey: string) {
+  return Promise.all([["evidence", orgId, controlKey], ["overview", orgId], ["register", orgId], ["readiness", orgId]].map((queryKey) => client.invalidateQueries({ queryKey })));
+}
+
 export function useRecordEvidence(orgId: string, controlKey: string) {
   const client = useQueryClient();
   return useMutation({
@@ -23,10 +28,7 @@ export function useRecordEvidence(orgId: string, controlKey: string) {
     mutationFn: (body: components["schemas"]["StatementIn"]) => unwrap(api.POST(path, {
       params: { path: { org_id: orgId, control_key: controlKey } }, body,
     })),
-    onSuccess: () => Promise.all([
-      client.invalidateQueries({ queryKey: ["evidence", orgId, controlKey] }),
-      client.invalidateQueries({ queryKey: ["overview", orgId] }),
-    ]),
+    onSuccess: () => evidenceAdded(client, orgId, controlKey),
   });
 }
 
@@ -48,10 +50,7 @@ export function useUploadEvidenceFile(orgId: string, controlKey: string) {
         return form;
       },
     })),
-    onSuccess: () => Promise.all([
-      client.invalidateQueries({ queryKey: ["evidence", orgId, controlKey] }),
-      client.invalidateQueries({ queryKey: ["overview", orgId] }),
-    ]),
+    onSuccess: () => evidenceAdded(client, orgId, controlKey),
   });
 }
 

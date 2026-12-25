@@ -16,7 +16,7 @@ export function BillingDetails({ orgId }: { orgId: string }) {
   const country = (code: string) => new Intl.DisplayNames([locale], { type: "region" }).of(code) ?? code;
   const row = (label: string, value: string | null | undefined) =>
     <Fact key={label} label={label}>{value || t("notRecorded")}</Fact>;
-  return <Panel title={t("title")} description={t("help", { email: legalEntity.email })} className="panel-flow">
+  return <Panel title={t("title")} help={t("help", { email: legalEntity.email })} className="panel-flow">
     {query.isPending ? <Loading label={t("loading")} />
       : missing ? <Empty>{t("empty")}</Empty>
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />

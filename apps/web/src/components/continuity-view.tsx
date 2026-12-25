@@ -8,6 +8,7 @@ import { type Membership, orgContinuityService, orgHome } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { ContinuityForm } from "./continuity-form";
 import { useSpan } from "./duration";
 import { RecordSummary, useRecordStates } from "./record-summary";
@@ -21,13 +22,19 @@ export function ContinuityView({ org }: { org: Membership }) {
   const list = useContinuity(org.organization_id);
   const create = useCreateContinuity(org.organization_id);
   const states = useRecordStates();
+  const form = useCreatePanel();
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
+      actions={isContributor(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    {isContributor(org.role) ? <CreatePanel panel={form} title={t("create")} description={t("createHelp")}>
+      <ContinuityForm pending={create.isPending} error={create.error} submitLabel={t("add")}
+        onSubmit={(body) => create.mutate(body, { onSuccess: (s) => goTo(orgContinuityService(org.organization_id, s.id)) })} />
+    </CreatePanel> : null}
     {list.data?.length ? <RecordSummary state={states.continuity(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-        : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
+        : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
         : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("service")}</th><th scope="col">{t("rto")}</th><th scope="col">{t("rpo")}</th><th scope="col">{t("lastTest")}</th><th scope="col">{t("status")}</th></tr></thead>
           <tbody>{list.data.map((s) => <tr key={s.id}>
@@ -39,10 +46,6 @@ export function ContinuityView({ org }: { org: Membership }) {
           </tr>)}</tbody>
         </table></div>}
     </Panel>
-    {isContributor(org.role) ? <Panel title={t("create")} description={t("createHelp")}>
-      <ContinuityForm pending={create.isPending} error={create.error} submitLabel={t("add")}
-        onSubmit={(body) => create.mutate(body, { onSuccess: (s) => goTo(orgContinuityService(org.organization_id, s.id)) })} />
-    </Panel> : null}
   </div>;
 }
 

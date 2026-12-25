@@ -15,7 +15,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { localInput } from "@/components/incidents-view";
 import { useDay } from "@/components/privacy-rules";
 import { privacySummary } from "@/lib/summaries";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Privacy registers (privacy-register spec).
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
@@ -59,7 +59,7 @@ it("never reads as up to date while an assessment said to stop, or its review is
 it("has one primary action and gives every landmark its own name", async () => {
   stubApi({ ...page, [`GET ${base}/privacy/register`]: [200, register()], [`GET ${base}/privacy/requests`]: [200, [request()]] });
   const { container } = renderWithProviders(<PrivacyView org={org("owner")} />);
-  await screen.findByRole("button", { name: "Registrar la solicitud" });
+  await screen.findByRole("button", { name: "Registrar una solicitud" });
   await screen.findByRole("link", { name: "2026-014" });
   expect([...container.querySelectorAll(".button-primary")].map((b) => b.textContent)).toEqual(["Nueva actividad de tratamiento"]);
   const names = screen.getAllByRole("region").map((r) => r.getAttribute("aria-label") ?? document.getElementById(r.getAttribute("aria-labelledby")!)!.textContent);
@@ -83,13 +83,14 @@ it("leads with what needs action and says that the explanation awaits legal revi
   expect(screen.getByText("El plazo venció el 20 dic 2026").closest(".badge")?.getAttribute("data-severity")).toBe("overdue");
   expect(screen.getByRole("link", { name: "Nube Ejemplo" }).getAttribute("href")).toBe("/app/supplier?org=primary&id=s1");
   expect(screen.getByText("Sin contrato registrado")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull(); // an auditor only reads
+  expect(actions()).toEqual([]); // an auditor only reads
   expect(screen.queryByRole("link", { name: "Nueva actividad de tratamiento" })).toBeNull();
 });
 
 it("records a request without asking who the person is, once even on a double click", async () => {
   const requests = stubApi({ ...page, [`GET ${base}/privacy/register`]: [200, register()], [`GET ${base}/privacy/requests`]: [200, []], [`POST ${base}/privacy/requests`]: [201, request()] });
   renderWithProviders(<PrivacyView org={org("member")} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Registrar una solicitud" }));
   fireEvent.change(await screen.findByLabelText("Referencia interna"), { target: { value: "2026-014" } });
   fireEvent.change(screen.getByLabelText("Derecho"), { target: { value: "erasure" } });
   const form = screen.getByRole("button", { name: "Registrar la solicitud" }).closest("form")!;
@@ -182,7 +183,7 @@ it("needs a detail for any answer but a granted one, and none once answered", as
   stubApi({ ...page, [`GET ${base}/privacy/requests/r1`]: [200, request({ answered_on: "2026-12-10", outcome: "granted", late: false, extendable_until: null })] });
   renderWithProviders(<PrivacyRequestView org={org("member")} requestId="r1" />);
   expect(await screen.findByText("Respondida el 10 dic 2026")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
 });
 
 const incident = (over: Partial<Incident> = {}) => ({ id: "n1", title: "Fuga", aware_at: "2026-12-23T10:00:00Z", significant: false, personal_data: true, breach_recorded: false, closed_at: null, classified_at: null, overdue: 0, next_due_at: null, clocks: [], updates: [], ...over }) as unknown as Incident;

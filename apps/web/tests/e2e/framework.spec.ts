@@ -3,6 +3,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { expectPolished, settled } from "@atesta/ui/e2e-polish";
 import { framework, paperEvidence, passingReview, preparationFramework, requirementGuidance, transposition, withManualControl } from "../fixtures/framework";
 import { overview } from "../fixtures/overview";
+import { axeFaults } from "./fixtures";
 
 async function createOrganization(page: Page) {
   await page.goto("/app");
@@ -165,8 +166,7 @@ test("an owner records a human review of a manual control, accessibly and within
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${width}`).toEqual([]);
+    expect(await axeFaults(page), `${width}`).toEqual([]);
   }
   await card.getByRole("checkbox", { name: /Acta del comité 12/ }).check();
   await card.getByRole("radio", { name: "Implantado", exact: true }).check();

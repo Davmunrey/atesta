@@ -21,10 +21,11 @@ from atesta_api.modules.billing.api import entitlements, has_framework
 from atesta_api.modules.compliance import law_catalog
 from atesta_api.modules.compliance.corrective import ActionIn, open_corrective_action
 from atesta_api.modules.compliance.crosswalks import RelatedState, recorded_state
+from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.law_catalog import BOE_ACT, LawChange, ProvisionChange
 from atesta_api.modules.compliance.models import CorrectiveAction, LawChangeReview, Requirement
 from atesta_api.modules.compliance.register import _assessments, _clean
-from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
+from atesta_api.modules.compliance.scoring import FrameworkInfo
 from atesta_api.modules.compliance.text import collapse
 from atesta_api.modules.identity.api import (
     Member,
@@ -121,15 +122,16 @@ class WatchedActOut(BaseModel):
 
 class LawChangesOut(BaseModel):
     acts: list[WatchedActOut]
-    unwatched: list[str]  # frameworks the organization can open with no act watched
+    unwatched: list[str]  # followed frameworks with no act watched
     changes: list[LawChangeOut]  # latest publication first
 
 
 def _frameworks(session: Session, org: uuid.UUID) -> dict[str, FrameworkInfo]:
+    """Those it follows and its plan opens: a change in one it left asks for nothing."""
     held = entitlements(session, org)
     return {
         f.key: f
-        for f in active_frameworks(session)
+        for f in followed_frameworks(session, org)
         if has_framework(held.plan, f.key, addons=held.addons)
     }
 

@@ -1,14 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 async function expectSound(page: Page, where: string) {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${where} ${width}`).toEqual([]);
+    expect(await axeFaults(page), `${where} ${width}`).toEqual([]);
   }
 }
 
@@ -25,6 +24,7 @@ test("a service is recorded, approved, tested and asks for approval again when i
 
   await page.goto(`/app/continuity?org=${org}`);
   await expect(page.getByText("Aún no hay servicios registrados.")).toBeVisible();
+  await page.getByRole("button", { name: "Registrar un servicio" }).click();
   await page.getByLabel("Servicio", { exact: true }).fill("Tienda en línea");
   await page.getByLabel("Para qué sirve").fill("Vender a clientes");
   for (const [label, value] of [["A las 4 horas", "low"], ["Al cabo de 1 día", "moderate"], ["A los 3 días", "severe"], ["Tras 1 semana", "severe"]] as const) await page.getByLabel(label).selectOption(value);
@@ -41,6 +41,7 @@ test("a service is recorded, approved, tested and asks for approval again when i
   await page.getByRole("button", { name: "Registrar aprobación" }).click();
   await expect(page.getByText(/^Aprobado por Dirección/)).toBeVisible();
 
+  await page.getByRole("button", { name: "Registrar una prueba" }).click();
   await page.getByLabel("Tipo de prueba").selectOption("restore");
   await page.getByLabel("Resultado").selectOption("with_problems");
   await page.getByLabel("Tiempo de recuperación medido", { exact: true }).fill("10");

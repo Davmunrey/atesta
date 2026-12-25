@@ -32,9 +32,9 @@ function render() {
 it("groups the navigation with drawn icons and marks the current page", async () => {
   render();
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
-  expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["Resumen", "Mi trabajo", "Marcos", "Informe mensual", "Revisiones de acceso", "Políticas", "Formación", "Incidentes", "Proveedores", "Auditorías internas", "Continuidad", "Riesgos", "Privacidad", "Gobierno", "Miembros", "Invitaciones", "Actividad", "Conexiones", "Integraciones", "Ajustes"]);
+  expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["Resumen", "Mi trabajo", "Marcos", "Políticas", "Gobierno", "Privacidad", "Riesgos", "Proveedores", "Continuidad", "Incidentes", "Miembros", "Formación", "Revisiones de acceso", "Auditorías internas", "Informe mensual", "Actividad", "Conexiones", "Integraciones", "Ajustes"]);
   expect(within(nav).getByRole("link", { name: "Resumen" }).getAttribute("aria-current")).toBe("page");
-  expect(nav.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(20);
+  expect(nav.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(19);
 });
 
 it("collapses the navigation to icons and remembers it", async () => {
@@ -58,7 +58,7 @@ it("searches pages, frameworks and measures, and opens a measure with the keyboa
   await within(list).findByText("Mecanismo de autenticación");
   expect(box.getAttribute("aria-expanded")).toBe("true");
   fireEvent.keyDown(box, { key: "Enter" });
-  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/app/framework?org=primary&framework=synthetic_alpha#req-op.acc.5");
+  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.acc.5");
 });
 
 it("finds pages and frameworks by name before measures", async () => {

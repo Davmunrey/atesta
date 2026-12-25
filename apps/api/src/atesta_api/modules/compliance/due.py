@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.goals import followed_frameworks, not_followed
 from atesta_api.modules.compliance.law_catalog import law_watch
 from atesta_api.modules.compliance.law_changes import pending_law_changes
 from atesta_api.modules.compliance.meetings import meeting_dues
@@ -35,9 +36,9 @@ from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
+from atesta_api.modules.compliance.readiness import awaiting_confirmation
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
-from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
@@ -153,7 +154,8 @@ def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 
 def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAssignment]:
-    """Who owns each measure now; a measure nobody owns is left out."""
+    """Who owns each measure now. A measure nobody owns is left out, and so is what asks for no
+    work: a framework not followed, or a measure the scope excludes and nobody has assessed."""
     latest = session.scalars(
         select(RequirementAssignment)
         .where(RequirementAssignment.organization_id == org)
@@ -166,7 +168,12 @@ def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAss
             RequirementAssignment.assigned_at.desc(),
         )
     )
-    return [a for a in latest if a.owner_user_id is not None]
+    hidden = not_followed(session, org)
+    owned = [a for a in latest if a.owner_user_id is not None and a.framework_key not in hidden]
+    if not owned:
+        return []
+    waiting = awaiting_confirmation(session, org, followed_frameworks(session, org))
+    return [a for a in owned if a.requirement_code not in waiting.get(a.framework_key, ())]
 
 
 def _titled(
@@ -227,7 +234,7 @@ def assigned_measures(
             title_en=en,
             due_on=a.due_on,
             path=f"/app/framework?org={org}&framework={quote(a.framework_key, safe='')}"
-            f"#req-{quote(a.requirement_code, safe='')}",
+            f"&measure={quote(a.requirement_code, safe='')}",
         )
         for a, es, en in _titled(session, mine)
     ]
@@ -378,7 +385,7 @@ def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> list[
 
 
 def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> ComplianceWeek:
-    frameworks = active_frameworks(session)
+    frameworks = followed_frameworks(session, org)
     snapshots = latest_snapshots(session, org, [f.key for f in frameworks])
     items = _all(session, org)
     soon = today + timedelta(days=SOON_DAYS)

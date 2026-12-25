@@ -10,7 +10,7 @@ export const STATE_SEVERITY = {
   trainingOpen: "pending", trainingEnded: "overdue", trainingClosed: "done",
   incidentOverdue: "overdue", incidentClosed: "done",
   // Supplier register (supplier-register spec): the review of a supplier, and each of its documents.
-  supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierCurrent: "done", supplierEnded: "pending",
+  supplierUnreviewed: "missing", supplierReviewOverdue: "overdue", supplierRejected: "missing", supplierCurrent: "done", supplierEnded: "pending",
   supplierDocumentCurrent: "done", supplierDocumentExpired: "overdue", supplierDocumentUpcoming: "pending", supplierDocumentWithdrawn: "pending",
   // Internal audits (internal-audits spec): the audit, and each finding by the kind a person gave it.
   auditPlanned: "pending", auditOverdue: "overdue", auditConcluded: "done", auditCancelled: "pending", auditUnanswered: "missing",
@@ -43,7 +43,9 @@ export const STATE_SEVERITY = {
   deliveryPending: "pending", deliveryDelivered: "done", deliveryFailed: "overdue", deliveryCancelled: "pending",
   measureOverdue: "overdue",
   actionOpen: "pending", actionOverdue: "overdue", actionDone: "done", actionDropped: "pending",
-  recordsAct: "overdue", recordsClear: "done", recordsEmpty: "pending",
+  // An auditor's question (auditor-questions spec): it waits for an answer, for the auditor, or is over.
+  questionWaits: "missing", questionAnswered: "pending", questionResolved: "done",
+  recordsLate: "overdue", recordsAct: "missing", recordsClear: "done", recordsEmpty: "pending",
   // Evidence file malware scan (evidence-malware-scanning spec).
   fileScanPending: "pending", fileClean: "done", fileBlocked: "overdue", fileNotScanned: "missing",
   fileDevUnscanned: "pending",

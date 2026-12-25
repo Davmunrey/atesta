@@ -21,7 +21,7 @@ export function SupplierFollowups({ supplierId, org, open }: { supplierId: strin
   useEffect(() => { // a link from "Ahora" lands here once the list has its height
     if (loaded && window.location.hash === "#followups") anchor.current?.scrollIntoView({ block: "start" });
   }, [loaded]);
-  return <div ref={anchor} id="followups" className="followups-anchor"><Panel title={t("title")} description={t("help")}>
+  return <div ref={anchor} id="followups" className="followups-anchor"><Panel title={t("title")} help={t("help")}>
     {query.isPending ? <Loading label={t("loading")} /> : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       : query.data.length === 0 ? <p className="text-muted">{t("empty")}</p>
       : <FollowupList items={query.data} supplierId={supplierId} org={org} linked />}

@@ -50,18 +50,22 @@ export function RequirementGuidance({ guidance }: { guidance: Guidance }) {
     {guide.split("\n\n").map((paragraph, i) => <p key={i}>{paragraph}</p>)}
     <p className="text-sm text-muted">{t("ownGuideNote")}</p>
   </div>;
+  // The table and the official paragraph say the same rules: the table is read first, headed by the
+  // paragraph's own first line, and the whole paragraph opens with the rest of the official text.
+  const tabled = Boolean(guidance.selection_basis) && rules.length > 0;
+  const applicability = guidance.applicability_es ? <p className="official-text" lang="es">{guidance.applicability_es}</p> : null;
   return <div className="requirement-guidance">
-    {guidance.selection_basis && rules.length ? <>
-      <h3>{t("selection")}</h3><p lang="es">{guidance.selection_basis}</p>
+    {tabled ? <>
+      <h3>{t("selection")}</h3><p lang="es">{guidance.applicability_es?.split("\n")[0] ?? guidance.selection_basis}</p>
       <table className="selection-table"><caption>{t("selectionHelp")}</caption>
         <thead><tr><th scope="col">{t("level")}</th><th scope="col">{t("rule")}</th></tr></thead>
         <tbody>{rules.map((row) => <tr key={row.level}><th scope="row" lang="es">{row.level}</th><td lang="es">{row.rule}</td></tr>)}</tbody>
       </table>
     </> : null}
-    {guidance.applicability_es ? <p className="official-text" lang="es">{guidance.applicability_es}</p> : null}
+    {tabled ? null : applicability}
     <details className="catalog-disclosure">
-      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary><OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
-        : <><summary>{t("officialText")}</summary><OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
+      {ownLanguage ? <><summary>{t("officialTextOwn")}</summary>{tabled ? applicability : null}<OfficialText text={ownLanguage} lang={english ? "en" : "es"} /></>
+        : <><summary>{t("officialText")}</summary>{tabled ? applicability : null}<OfficialText text={guidance.official_text_es ?? ""} lang="es" /></>}
     </details>
   </div>;
 }
@@ -101,20 +105,20 @@ function roman(value: number): string {
   return out || String(value);
 }
 
-export function PreparationGuides({ orgId, controls }: { orgId: string; controls: Control[] }) {
+export function PreparationGuides({ orgId, controls, canRecord, folded = false }: { orgId: string; controls: Control[]; canRecord: boolean; /** Inside a disclosure that already names it. */ folded?: boolean }) {
   const t = useTranslations("preparation");
   const framework = useTranslations("framework");
   const english = useLocale() === "en";
   if (!controls.length) return null;
-  return <section className="preparation-guides" aria-labelledby="preparation-controls-heading">
-    <h2 id="preparation-controls-heading">{t("controls")}</h2><p>{t("controlsHelp")}</p>
+  return <section className="preparation-guides" aria-label={t("controls")}>
+    {folded ? null : <h2 id="preparation-controls-heading">{t("controls")}</h2>}<p>{t("controlsHelp")}</p>
     {controls.map((control) => <details className="catalog-disclosure preparation-control" key={control.key}>
       <summary><span>{english ? control.title_en : control.title_es}</span><span className="text-muted">{t(control.manual ? "manual" : "technical")}</span></summary>
       <p className="requirement-code">{control.key}</p>
       <p className="control-description">{english ? control.description_en : control.description_es}</p>
       {control.checks.length > 0 ? <div className="configuration-checks"><h3>{t("candidateChecks")}</h3><ul>{control.checks.map((check) => <li key={`${check.engine}:${check.check_id}`}><span className="requirement-code">{check.check_id}</span><span>{check.engine}</span></li>)}</ul></div> : null}
       <div className="control-references"><h3>{framework("applyGuide")}</h3><ul>{control.remediation_refs.map((value) => <li key={value}><CatalogReference value={value} /></li>)}</ul></div>
-      <ControlEvidence orgId={orgId} controlKey={control.key} />
+      <ControlEvidence orgId={orgId} controlKey={control.key} canRecord={canRecord} />
     </details>)}
   </section>;
 }

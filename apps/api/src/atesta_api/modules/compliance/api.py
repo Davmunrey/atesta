@@ -87,6 +87,7 @@ def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
+    from atesta_api.modules.compliance.audit_questions import router as audit_questions_router
     from atesta_api.modules.compliance.audits import router as audits_router
     from atesta_api.modules.compliance.authority_reports import org_router as org_reports_router
     from atesta_api.modules.compliance.authority_reports import router as reports_for_authority
@@ -99,6 +100,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.document_readings import router as documents_router
     from atesta_api.modules.compliance.dossier import router as dossier_router
     from atesta_api.modules.compliance.forms import router as forms_router
+    from atesta_api.modules.compliance.goals import router as goals_router
     from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
     from atesta_api.modules.compliance.law_changes import router as law_changes_router
@@ -117,6 +119,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
     from atesta_api.modules.compliance.questionnaires import router as questionnaires_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
+    from atesta_api.modules.compliance.records import router as records_router
     from atesta_api.modules.compliance.register import router as register_router
     from atesta_api.modules.compliance.register_import import router as register_import_router
     from atesta_api.modules.compliance.report import router as report_router
@@ -137,10 +140,13 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(crosswalks_router)
     app.include_router(reviews_router)
     app.include_router(register_router)
+    app.include_router(goals_router)
+    app.include_router(records_router)
     app.include_router(register_import_router)
     app.include_router(my_work_router)
     app.include_router(corrective_router)
     app.include_router(my_actions_router)
+    app.include_router(audit_questions_router)
     app.include_router(readiness_router)
     app.include_router(portfolio_router)
     app.include_router(search_router)

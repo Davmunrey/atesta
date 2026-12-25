@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import { type RiskMethod, useRiskMethod } from "@/lib/api/risk";
 import { CATEGORIES, type RiskRegister, type RiskSummary, type SupplierCandidate, risksCsvUrl, useCreateRisk, useRiskRegister } from "@/lib/api/risk-register";
@@ -13,6 +13,7 @@ import { Badge } from "@atesta/ui/badge";
 import { Fact, Facts } from "@atesta/ui/facts";
 import { FilterBar } from "@atesta/ui/lists";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { useTerm } from "./risk-forms";
 import { AppetiteForm, RiskForm, riskLevel } from "./risk-register-forms";
@@ -46,18 +47,23 @@ export function RisksView({ org }: { org: Membership }) {
   const failed = query.isError ? query : method.isError ? method : null;
   const writes = isContributor(org.role);
   const [chosen, setChosen] = useState<SupplierCandidate | null>(null);
-  // a new register opens on the first risk alone; the rest shows once it has something to say
+  const opened = useCreatePanel();
+  // the header button starts from nothing; a supplier's row starts from that supplier
+  const form = { ...opened, close: () => { opened.close(); setChosen(null); } };
+  const from = (supplier: SupplierCandidate) => { setChosen(supplier); opened.show(); };
+  // a new register is its empty list and nothing else; the rest shows once it has something to say
   const some = Boolean(query.data && query.data.risks.length + query.data.analyses.length > 0);
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(id) }, { label: t("title") }]} title={t("title")} description={t("intro")}
-      actions={query.data?.risks.length ? <a className="dashboard-button" href={risksCsvUrl(id, locale)} download>{t("csv")}</a> : undefined} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
+      actions={<>{query.data?.risks.length ? <a className="dashboard-button" href={risksCsvUrl(id, locale)} download>{t("csv")}</a> : null}
+        {writes && method.data ? <CreateButton panel={form}>{t("create")}</CreateButton> : null}</>} />
+    {writes && method.data ? <CreateRisk orgId={id} method={method.data} supplier={chosen} panel={form} /> : null}
     {query.data && some ? <RecordSummary state={states.register(query.data)} /> : null}
     {failed ? <LoadError error={failed.error} onRetry={() => void failed.refetch()} /> : !query.data || !method.data ? <Loading label={t("loading")} /> : <>
-      {some || !writes ? <RiskList orgId={id} register={query.data} method={method.data} /> : null}
+      <RiskList orgId={id} register={query.data} method={method.data} />
       {some ? <Analyses orgId={id} register={query.data} method={method.data} /> : null}
-      {query.data.supplier_candidates.length > 0 ? <Candidates orgId={id} found={query.data.supplier_candidates} choose={writes ? setChosen : null} /> : null}
+      {query.data.supplier_candidates.length > 0 ? <Candidates orgId={id} found={query.data.supplier_candidates} choose={writes ? from : null} /> : null}
       {some || query.data.appetite ? <Appetite orgId={id} register={query.data} method={method.data} admin={canReviewControls(org.role)} /> : null}
-      {writes ? <CreateRisk orgId={id} method={method.data} first={!some} supplier={chosen} /> : null}
     </>}
   </div>;
 }
@@ -77,7 +83,9 @@ function RiskList({ orgId, register, method }: Section) {
   const listed = register.risks.filter((r) => (!category || r.category === category) && (!status || r.status === status));
   const shown = listed.filter((r) => !cell || (r.evaluation?.residual_impact === cell.impact && r.evaluation.residual_likelihood === cell.likelihood));
   const clear = () => { setCategory(""); setStatus("open"); setCell(null); };
-  if (register.risks.length === 0) return <Panel title={t("list")}><Empty>{t("empty")}</Empty></Panel>;
+  if (register.risks.length === 0) return <Panel title={t("list")}
+    actions={register.analyses.length === 0 ? <Link href={orgRiskAnalyses(orgId)} className="text-link text-sm action-link">{t("analyses.all")}</Link> : null}>
+    <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty></Panel>;
   return <Panel title={t("list")}>
     <FilterBar label={t("filters")}>
       <label htmlFor={ids.category}>{t("category")}<select id={ids.category} className="field" value={category} onChange={(e) => { setCategory(e.target.value); setCell(null); }}>
@@ -147,7 +155,7 @@ function Analyses({ orgId, register, method }: Section) {
   const states = useTranslations("risks.states");
   const term = useTerm();
   const day = useDay();
-  return <Panel title={t("title")} description={t("help")} actions={<Link href={orgRiskAnalyses(orgId)} className="text-link text-sm action-link">{t("all")}</Link>}>
+  return <Panel title={t("title")} help={t("help")} actions={<Link href={orgRiskAnalyses(orgId)} className="text-link text-sm action-link">{t("all")}</Link>}>
     {register.analyses.length === 0 ? <Empty>{t("empty")}</Empty> : <div className="table-region" role="region" aria-label={t("table")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("analysis")}</th><th scope="col">{t("residual")}</th><th scope="col">{t("threats")}</th><th scope="col">{t("state")}</th></tr></thead>
       <tbody>{register.analyses.map((a) => {
@@ -172,7 +180,7 @@ function Appetite({ orgId, register: { appetite }, method, admin }: Section & { 
   const term = useTerm();
   const day = useDay();
   const [editing, setEditing] = useState(false);
-  return <Panel title={t("title")} description={t("help")}
+  return <Panel title={t("title")} help={t("help")}
     actions={admin && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t(appetite ? "change" : "set")}</button> : null}>
     {appetite ? <Facts>
       {CATEGORIES.map((c) => { const limit = appetite.limits[c]; return <Fact key={c} label={r(`categories.${c}`)}>{limit ? t("upTo", { level: term(method.risks, limit) }) : <span className="text-muted">{t("none")}</span>}</Fact>; })}
@@ -183,32 +191,27 @@ function Appetite({ orgId, register: { appetite }, method, admin }: Section & { 
   </Panel>;
 }
 
-/** Suppliers a person evaluated as high risk and no risk answers to. Choosing one only fills in the form below. */
+/** Suppliers a person evaluated as high risk and no risk answers to. Choosing one only fills in the form. */
 function Candidates({ orgId, found, choose }: { orgId: string; found: SupplierCandidate[]; choose: ((supplier: SupplierCandidate) => void) | null }) {
   const t = useTranslations("risks.candidates");
-  return <Panel title={t("title")} description={t("help")}>
+  return <Panel title={t("title")} help={t("help")}>
     <div className="table-region" role="region" aria-label={t("table")} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("supplier")}</th><th scope="col">{t("level")}</th>{choose ? <th scope="col"><span className="sr-only">{t("action")}</span></th> : null}</tr></thead>
       <tbody>{found.map((s) => <tr key={s.supplier_id}>
         <td data-label={t("supplier")}><Link href={orgSupplierAssessment(orgId, s.assessment_id)} className="text-link underline">{s.name}</Link><span className="block text-sm text-muted">{s.service}</span></td>
         <td data-label={t("level")}><RiskBadge level={s.level} /></td>
-        {choose ? <td data-label={t("action")}><button type="button" className="dashboard-button" onClick={() => choose({ ...s })}>{t("record")}{" "}<span className="sr-only">{t("of", { name: s.name })}</span></button></td> : null}
+        {choose ? <td data-label={t("action")}><button type="button" className="dashboard-button" onClick={() => choose(s)}>{t("record")}{" "}<span className="sr-only">{t("of", { name: s.name })}</span></button></td> : null}
       </tr>)}</tbody>
     </table></div>
   </Panel>;
 }
 
-function CreateRisk({ orgId, method, first, supplier }: { orgId: string; method: RiskMethod; first: boolean; supplier: SupplierCandidate | null }) {
+function CreateRisk({ orgId, method, supplier, panel }: { orgId: string; method: RiskMethod; supplier: SupplierCandidate | null; panel: CreateState }) {
   const t = useTranslations("risks");
   const create = useCreateRisk(orgId);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { // the person asked for this form from the list above
-    if (supplier) box.current?.querySelector<HTMLInputElement>("input[name=title]")?.focus();
-  }, [supplier]);
-  return <div ref={box}><Panel title={t(first ? "createFirst" : "create")} description={t("createHelp")}
-    actions={first ? <Link href={orgRiskAnalyses(orgId)} className="text-link text-sm action-link">{t("analyses.all")}</Link> : undefined}>
-    <RiskForm key={supplier?.supplier_id ?? ""} orgId={orgId} method={method} pending={create.isPending} error={create.error} submitLabel={t("add")}
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
+    <RiskForm orgId={orgId} method={method} pending={create.isPending} error={create.error} submitLabel={t("add")}
       initial={supplier ? { title: t("candidates.riskTitle", { name: supplier.name }).slice(0, 200), supplier_id: supplier.supplier_id } : undefined}
       onSubmit={(body) => create.mutate(body, { onSuccess: (r) => goTo(orgRisk(orgId, r.id)) })} />
-  </Panel></div>;
+  </CreatePanel>;
 }

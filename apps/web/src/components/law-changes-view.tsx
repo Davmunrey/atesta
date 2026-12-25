@@ -23,7 +23,7 @@ export function LawChangesView({ org }: { org: Membership }) {
   const query = useLawChanges(org.organization_id);
   const states = useRecordStates();
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: useTranslations("console")("frameworks"), href: orgFrameworks(org.organization_id) }, { label: t("title") }];
-  const header = <PageHeader crumbs={crumbs} title={t("title")} description={t("intro")} />;
+  const header = <PageHeader crumbs={crumbs} title={t("title")} description={t("limits")} help={t("intro")} />;
   if (query.isPending) return <>{header}<Loading label={t("loading")} /></>;
   if (query.isError) return <>{header}<LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const { acts, changes, unwatched } = query.data;
@@ -35,11 +35,11 @@ export function LawChangesView({ org }: { org: Membership }) {
     {pending.length > 0 ? <Panel title={t("pending")} description={t("pendingHelp")}>
       <ul className="policy-list">{pending.map((c) => <li key={c.id}><Change change={c} org={org} /></li>)}</ul>
     </Panel> : null}
-    <Panel title={t("watched")} description={t("watchedHelp")}>
+    <Panel title={t("watched")} help={t("watchedHelp")}>
       {acts.length === 0 ? <Empty>{t("noActs")}</Empty> : <Acts acts={acts} />}
       {unwatched.length > 0 ? <Unwatched names={unwatched} /> : null}
     </Panel>
-    {earlier.length > 0 ? <Panel title={t("earlier")} description={t("earlierHelp")}>
+    {earlier.length > 0 ? <Panel title={t("earlier")} help={t("earlierHelp")}>
       <ul className="policy-list">{earlier.map((c) => <li key={c.id}><Change change={c} org={org} /></li>)}</ul>
     </Panel> : null}
   </div>;
@@ -51,7 +51,7 @@ export function LawChangesPanel({ orgId }: { orgId: string }) {
   const query = useLawChanges(orgId);
   const states = useRecordStates();
   if (!query.data || query.data.acts.length === 0) return null;
-  return <Panel title={t("title")} description={t("panelHelp")} actions={<Link href={orgLawChanges(orgId)} className="text-link underline text-sm">{t("see")}</Link>}>
+  return <Panel title={t("title")} help={t("panelHelp")} actions={<Link href={orgLawChanges(orgId)} className="text-link underline text-sm">{t("see")}</Link>}>
     <RecordSummary state={states.lawChanges(query.data.changes.filter((c) => c.pending).length)} />
   </Panel>;
 }
@@ -60,7 +60,7 @@ function Acts({ acts }: { acts: LawChanges["acts"] }) {
   const t = useTranslations("lawChanges");
   const day = useDay();
   const format = useFormatter();
-  return <div className="table-region" role="region" aria-label={t("watched")} tabIndex={0}><table className="w-full text-left">
+  return <div className="table-region" role="group" aria-label={t("watched")} tabIndex={0}><table className="w-full text-left">
     <thead><tr><th scope="col">{t("act")}</th><th scope="col">{t("frameworks")}</th><th scope="col">{t("checked")}</th></tr></thead>
     <tbody>{acts.map((a) => <tr key={a.url}>
       <td data-label={t("act")}><a href={a.url} lang="es" className="text-link underline" target="_blank" rel="noopener noreferrer">{a.title}</a></td>

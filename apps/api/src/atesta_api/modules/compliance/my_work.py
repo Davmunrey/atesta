@@ -1,7 +1,9 @@
 """Mi trabajo (rbac spec): the measures assigned to the signed-in person, across frameworks.
 
 Reads the same append-only rows as the register: the latest assignment and the latest
-assessment of each measure. Titles come from the catalog; free text is never returned here.
+assessment of each measure. A measure the scope excludes is not work until a person says it
+applies, so it is left out (requirement-register spec, issue 621). Titles come from the catalog;
+free text is never returned here.
 """
 
 from datetime import date
@@ -10,6 +12,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
+from atesta_api.modules.compliance.goals import followed_frameworks
+from atesta_api.modules.compliance.readiness import awaiting_confirmation
 from atesta_api.modules.compliance.register import (
     Applicability,
     Implementation,
@@ -17,7 +21,6 @@ from atesta_api.modules.compliance.register import (
     _assignments,
     _requirements,
 )
-from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import Member, Role, require_role
 from atesta_api.platform.db import DbSession
 
@@ -40,7 +43,9 @@ def my_work(
     member: Annotated[Member, Depends(require_role(Role.MEMBER))], session: DbSession
 ) -> list[MyWorkItem]:
     items: list[MyWorkItem] = []
-    for framework in active_frameworks(session):
+    frameworks = followed_frameworks(session, member.organization_id)
+    waiting = awaiting_confirmation(session, member.organization_id, frameworks)
+    for framework in frameworks:
         assigned = {
             code: a
             for code, a in _assignments(session, member.organization_id, framework.key).items()
@@ -51,7 +56,7 @@ def my_work(
         assessed = _assessments(session, member.organization_id, framework.key)
         for requirement in _requirements(session, framework.key):
             assignment = assigned.get(requirement.code)
-            if assignment is None:
+            if assignment is None or requirement.code in waiting.get(framework.key, ()):
                 continue
             latest = assessed.get(requirement.code)
             items.append(

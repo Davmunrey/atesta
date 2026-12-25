@@ -10,6 +10,7 @@ import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { ObjectivesTable } from "./management-facts";
 import { ObjectiveForm } from "./objective-form";
 import { useDay } from "./record-facts";
@@ -27,7 +28,7 @@ export function GovernanceView({ org }: { org: Membership }) {
   const states = useRecordStates();
   const used = objectives.data && meetings.data && objectives.data.length + meetings.data.length > 0;
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title") }]} title={t("title")} help={t("intro")} />
     {used ? <RecordSummary state={states.governance(objectives.data, meetings.data)} /> : null}
     <Objectives orgId={orgId} admin={admin} />
     <Meetings orgId={orgId} admin={admin} />
@@ -37,16 +38,16 @@ export function GovernanceView({ org }: { org: Membership }) {
 
 function Objectives({ orgId, admin }: { orgId: string; admin: boolean }) {
   const t = useTranslations("governance.objectives");
-  const g = useTranslations("governance");
   const list = useObjectives(orgId);
   const set = useSetObjective(orgId);
-  const [adding, setAdding] = useState(false);
-  return <Panel title={t("title")} description={t("help")} actions={admin && !adding ? <button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{t("set")}</button> : null}>
-    {adding ? <ObjectiveForm orgId={orgId} pending={set.isPending} error={set.error} submitLabel={t("save")}
-      onSubmit={(body) => set.mutate(body, { onSuccess: (o) => goTo(orgObjective(orgId, o.id)) })}
-      cancel={<button type="button" className="dashboard-button" onClick={() => { set.reset(); setAdding(false); }}>{g("cancel")}</button>} /> : null}
+  const form = useCreatePanel();
+  return <Panel title={t("title")} help={t("help")} actions={admin ? <CreateButton panel={form} secondary>{t("set")}</CreateButton> : null}>
+    <CreatePanel panel={form} title={t("set")}>
+      <ObjectiveForm orgId={orgId} pending={set.isPending} error={set.error} submitLabel={t("save")}
+        onSubmit={(body) => set.mutate(body, { onSuccess: (o) => goTo(orgObjective(orgId, o.id)) })} />
+    </CreatePanel>
     {list.isPending ? <Loading /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-      : list.data.length === 0 ? adding ? null : <Empty>{t("empty")}</Empty>
+      : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
       : <ObjectivesTable objectives={list.data} label={t("title")} orgId={orgId} />}
   </Panel>;
 }
@@ -57,12 +58,14 @@ function Meetings({ orgId, admin }: { orgId: string; admin: boolean }) {
   const day = useDay();
   const list = useMeetings(orgId);
   const [planning, setPlanning] = useState<MeetingSummary["kind"] | null>(null);
-  return <Panel title={t("title")} description={t("help")} actions={admin && !planning ? <span className="form-actions">
-    <button type="button" className="dashboard-button" onClick={() => setPlanning("meeting")}>{t("plan")}</button>
-    <button type="button" className="dashboard-button" onClick={() => setPlanning("management_review")}>{t("planReview")}</button></span> : null}>
-    {planning ? <PlanMeeting key={planning} kind={planning} orgId={orgId} close={() => setPlanning(null)} /> : null}
+  const form = (kind: MeetingSummary["kind"]): CreateState => ({ open: planning === kind, show: () => setPlanning(kind), close: () => setPlanning(null) });
+  return <Panel title={t("title")} help={t("help")} actions={admin ? <>
+    <CreateButton panel={form("meeting")} secondary>{t("plan")}</CreateButton>
+    <CreateButton panel={form("management_review")} secondary>{t("planReview")}</CreateButton></> : null}>
+    <CreatePanel panel={form("meeting")} title={t("plan")}><PlanMeeting kind="meeting" orgId={orgId} /></CreatePanel>
+    <CreatePanel panel={form("management_review")} title={t("planReview")}><PlanMeeting kind="management_review" orgId={orgId} /></CreatePanel>
     {list.isPending ? <Loading /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-      : list.data.length === 0 ? planning ? null : <Empty>{t("empty")}</Empty>
+      : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
       : <div className="table-region" role="region" aria-label={g("tableOf", { name: t("title") })} tabIndex={0}><table className="w-full text-left">
         <thead><tr><th scope="col">{t("meeting")}</th><th scope="col">{t("heldOn")}</th><th scope="col">{t("decisions")}</th><th scope="col">{t("status")}</th></tr></thead>
         <tbody>{list.data.map((m) => <tr key={m.id}>
@@ -97,9 +100,8 @@ export function MeetingStatus({ meeting: m }: { meeting: MeetingSummary }) {
 }
 
 /** A meeting needs a title and a date; the committee's people come with it. */
-function PlanMeeting({ kind, orgId, close }: { kind: MeetingSummary["kind"]; orgId: string; close: () => void }) {
+function PlanMeeting({ kind, orgId }: { kind: MeetingSummary["kind"]; orgId: string }) {
   const t = useTranslations("governance.meetings");
-  const g = useTranslations("governance");
   const id = useId();
   const committees = useCommittees(orgId);
   const plan = usePlanMeeting(orgId);
@@ -114,15 +116,13 @@ function PlanMeeting({ kind, orgId, close }: { kind: MeetingSummary["kind"]; org
     };
     plan.mutate(body, { onSuccess: (m) => goTo(orgMeeting(orgId, m.id)) });
   }
-  const label = t(kind === "meeting" ? "plan" : "planReview");
-  return <form onSubmit={submit} className="routine-form" aria-label={label}>
+  return <form onSubmit={submit} className="routine-form">
     <span><label htmlFor={`${id}-title`}>{t("name")}</label>
       <input id={`${id}-title`} name="title" required maxLength={200} defaultValue={kind === "management_review" ? t("reviewTitle", { year: isoToday().slice(0, 4) }) : undefined} /></span>
     <span><label htmlFor={`${id}-on`}>{t("heldOn")}</label><input id={`${id}-on`} name="held_on" type="date" required /></span>
     {active.length > 0 ? <span><label htmlFor={`${id}-committee`}>{t("committee")}</label>
       <select id={`${id}-committee`} name="committee" defaultValue=""><option value="">{t("noCommittee")}</option>{active.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></span> : null}
-    <div className="form-actions"><button type="submit" className="button-primary" disabled={plan.isPending || committees.isPending}>{t("save")}</button>
-      <button type="button" className="dashboard-button" onClick={close}>{g("cancel")}</button></div>
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={plan.isPending || committees.isPending}>{t("save")}</button></div>
     {plan.isError ? <ErrorMessage error={plan.error} /> : null}
   </form>;
 }
@@ -131,12 +131,14 @@ function Committees({ orgId, admin }: { orgId: string; admin: boolean }) {
   const t = useTranslations("governance.committees");
   const list = useCommittees(orgId);
   const create = useCreateCommittee(orgId);
-  const [adding, setAdding] = useState(false);
+  const form = useCreatePanel();
   if (!admin && list.data?.length === 0) return null; // optional: a reader is not told about one nobody set up
-  return <Panel title={t("title")} description={t("help")} actions={admin && !adding ? <button type="button" className="dashboard-button" onClick={() => setAdding(true)}>{t("add")}</button> : null}>
-    {adding ? <CommitteeForm pending={create.isPending} error={create.error} close={() => { create.reset(); setAdding(false); }} onSubmit={(body) => create.mutate(body, { onSuccess: () => setAdding(false) })} /> : null}
+  return <Panel title={t("title")} help={t("help")} actions={admin ? <CreateButton panel={form} secondary>{t("add")}</CreateButton> : null}>
+    <CreatePanel panel={form} title={t("add")}>
+      <CommitteeForm pending={create.isPending} error={create.error} onSubmit={(body) => create.mutate(body, { onSuccess: form.close })} />
+    </CreatePanel>
     {list.isPending ? <Loading /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-      : list.data.length === 0 ? adding ? null : <Empty>{t("empty")}</Empty>
+      : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
       : <ul className="policy-list">{list.data.map((c) => <CommitteeRow key={c.id} committee={c} orgId={orgId} admin={admin} />)}</ul>}
   </Panel>;
 }
@@ -157,7 +159,7 @@ function CommitteeRow({ committee: c, orgId, admin }: { committee: Committee; or
   </li>;
 }
 
-function CommitteeForm({ committee: c, pending, error, onSubmit, close }: { committee?: Committee; pending: boolean; error: unknown; onSubmit: (body: CommitteeInput) => void; close: () => void }): ReactNode {
+function CommitteeForm({ committee: c, pending, error, onSubmit, close }: { committee?: Committee; pending: boolean; error: unknown; onSubmit: (body: CommitteeInput) => void; close?: () => void }): ReactNode {
   const t = useTranslations("governance.committees");
   const g = useTranslations("governance");
   const id = useId();

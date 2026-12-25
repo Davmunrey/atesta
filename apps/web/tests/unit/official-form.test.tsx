@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { FormView } from "@/components/form-view";
 import type { FormRecord } from "@/lib/api/forms";
 import { blocked, form, row } from "../fixtures/official-form";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Official forms (official-forms spec), on a small invented form.
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
@@ -92,9 +92,9 @@ it("lets an auditor read the rows and nothing else, in English too", async () =>
   view("auditor", "T.01", "en");
   expect(await screen.findByRole("heading", { level: 1, name: "Providers" })).toBeTruthy();
   expect(screen.getByText("Brought in from a supplier")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
   cleanup();
   view("auditor");
   await waitFor(() => expect(screen.getByRole("region", { name: "Estado de cada plantilla" })).toBeTruthy());
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
 });

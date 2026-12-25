@@ -28,7 +28,7 @@ const assessed = { applicability: "applies" as const, implementation: "partially
 const register = (assessment: typeof assessed | null): Register => ({
   framework_key: "synthetic_alpha", framework_version: "2", catalog_version: "synthetic-2", axes: {}, scope: null, review: null,
   groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null,
-  items: [{ code: "R1", title_es: "Protección de cuentas de prueba", title_en: null, selection_basis: null,
+  items: [{ code: "R1", title_es: "Protección de cuentas de prueba", title_en: null, has_evidence: false, selection_basis: null,
     proposal: { decision: "applies", rule: "+ R1", level: "MEDIO" }, assessment, assignment: null }],
 });
 const consoleRow = async (role: Role = "admin", assessment: typeof assessed | null = null) => {

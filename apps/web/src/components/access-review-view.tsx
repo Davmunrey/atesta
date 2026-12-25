@@ -34,7 +34,7 @@ export function AccessReviewView({ org, reviewId }: { org: Membership; reviewId:
     {close.isError ? <ErrorMessage error={close.error} /> : null}
     {close.isSuccess ? <p role="status" className="notice"><Icon name="done" />{t("closedEvidence")}</p> : null}
     <Panel title={t("accounts")}>
-      <div className="table-region" role="region" aria-label={t("accounts")} tabIndex={0}><table className="w-full text-left">
+      <div className="table-region" role="group" aria-label={t("accounts")} tabIndex={0}><table className="w-full text-left">
         <thead><tr><th scope="col">{t("account")}</th><th scope="col">{t("decision")}</th></tr></thead>
         <tbody>{review.entries.map((e) => <tr key={e.id}>
           <td data-label={t("account")}>{e.account}{e.detail ? <span className="block text-sm text-muted">{e.detail}</span> : null}</td>

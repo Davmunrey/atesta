@@ -64,7 +64,7 @@ it("offers no way to create or approve to someone who only reads", async () => {
   stubApi({ [`GET ${base}/policies`]: [200, [detail()]], [`GET ${base}/retired-policies`]: [200, []] });
   renderWithProviders(<PoliciesView org={org("auditor")} />);
   await screen.findByRole("link", { name: "Copias" });
-  expect(screen.queryAllByRole("button")).toEqual([]);
+  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Ayuda: Políticas"]);
 });
 
 it("asks for each missing detail once, fills the text with it, and blocks approval until then", async () => {

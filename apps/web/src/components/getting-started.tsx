@@ -65,7 +65,7 @@ export function GettingStarted({ org, readiness, fallback = null }: { org: Membe
   if (done === steps.length) return null;
   const next = steps.find((s) => !s.done)!;
   if (done >= FOLD_FROM) return <p className="getting-started-line">
-    <span className="sr-only">{t("title")}: </span>{t("line", { done, total: steps.length })} ·{" "}
+    {t("line", { done, total: steps.length })}{" "}
     <Link href={next.href} className="text-link underline action-link">{t(`steps.${next.key}.title`, next.values)}<span aria-hidden="true">&nbsp;→</span></Link>
   </p>;
   function hide() {

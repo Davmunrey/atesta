@@ -57,7 +57,7 @@ export function RecordsGlance({ org }: { org: Membership }) {
     ...(objectives.isSuccess && meetings.isSuccess && governance.length > 0 ? [{ name: g("title"), href: orgGovernance(id), query: objectives, none: false, empty: "",
       read: () => states.governance(objectives.data, meetings.data) }] : []),
   ];
-  return <Panel title={t("glance.title")} description={t("glance.help")}>
+  return <Panel title={t("glance.title")} help={t("glance.help")}>
     <div className="table-region" role="group" aria-label={t("glance.title")} tabIndex={0}><table className="w-full text-left records-glance" aria-label={t("glance.title")}>
       <thead><tr><th scope="col">{t("glance.record")}</th><th scope="col">{t("glance.state")}</th><th scope="col">{t("glance.summary")}</th></tr></thead>
       <tbody>{rows.map((row) => {

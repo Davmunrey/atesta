@@ -10,14 +10,14 @@
 | `owner` | Propietario / Owner | Everything, including roles and removing members |
 | `admin` | Administrador / Administrator | Everything except changing roles |
 | `member` | Colaborador / Contributor | Read everything a member reads. Record the assessment of measures **assigned to them**. Record evidence statements. |
-| `auditor` | Auditor externo / External auditor | Read the workspace and export the statement of applicability, until an access end date. No writes, and no view of members, invitations or activity. |
+| `auditor` | Auditor externo / External auditor | Read the workspace and export the statement of applicability, until an access end date. No writes except questions about a measure (auditor-questions spec), and no view of members, invitations or activity. |
 
 The stored `member` value is unchanged, so no data migration is needed; only its label changes.
 
 ## Acceptance criteria
 
 **Auditor access**
-- [ ] **No writes, enforced in one place:** an auditor's write (POST, PUT, PATCH, DELETE) is refused (403) in `require_member`, whatever the endpoint. An endpoint added later cannot forget the check.
+- [ ] **No writes, enforced in one place:** an auditor's write (POST, PUT, PATCH, DELETE) is refused (403) in `require_member`, whatever the endpoint. An endpoint added later cannot forget the check. The one exception is the auditor's questions (issue #648), whose three endpoints use `require_member_in_dialogue`; the route sweep test holds the closed list.
 - [ ] **End date required:** every auditor membership has `access_expires_at`, held by a database CHECK. Once past, every request returns 403 `identity.access_expired`.
 - [ ] **How an auditor is added:** an auditor invitation needs `access_expires_on`, from tomorrow to 365 days ahead; accepting it carries the date into the membership. Changing a member to auditor needs the same date; leaving the role clears it.
 

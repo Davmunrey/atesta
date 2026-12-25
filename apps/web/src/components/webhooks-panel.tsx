@@ -11,6 +11,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { SecretOnce } from "./secret-once";
 
 const DELIVERY = { pending: "deliveryPending", delivered: "deliveryDelivered", failed: "deliveryFailed", cancelled: "deliveryCancelled" } as const;
@@ -21,11 +22,12 @@ const EVERY: WebhookEvent[] = EVENT_GROUPS.flatMap((group) => [...WEBHOOK_EVENTS
 export function WebhooksPanel({ orgId }: { orgId: string }) {
   const t = useTranslations("integrations.webhooks");
   const hooks = useWebhooks(orgId);
+  const adding = useCreatePanel();
   if (hooks.isError) return <Panel title={t("title")}><LoadError error={hooks.error} onRetry={() => void hooks.refetch()} /></Panel>;
   if (!hooks.data || (!hooks.data.enabled && hooks.data.endpoints.length === 0)) return null;
   const { enabled, endpoints, limit } = hooks.data;
   return <>
-    <Panel title={t("title")} description={t("help")}>
+    <Panel title={t("title")} help={t("help")} actions={enabled && endpoints.length < limit ? <CreateButton panel={adding} secondary>{t("create")}</CreateButton> : null}>
       {enabled ? null : <p className="notice">{t("off")}</p>}
       {endpoints.length === 0 ? <Empty>{t("empty")}</Empty>
         : <div className="table-region" role="group" aria-label={t("title")} tabIndex={0}><table className="w-full text-left">
@@ -34,7 +36,9 @@ export function WebhooksPanel({ orgId }: { orgId: string }) {
         </table></div>}
       <p className="text-sm"><Link href="/docs/api#webhooks" className="underline">{t("docs")}</Link></p>
     </Panel>
-    {!enabled ? null : endpoints.length >= limit ? <p className="text-sm text-muted">{t("full", { limit })}</p> : <AddWebhook orgId={orgId} />}
+    {enabled && endpoints.length >= limit ? <p className="text-sm text-muted">{t("full", { limit })}</p> : null}
+    {/* Open until the person closes it, also when this one was the last allowed: its secret is shown once. */}
+    {adding.open ? <AddWebhook orgId={orgId} panel={adding} /> : null}
   </>;
 }
 
@@ -104,7 +108,7 @@ function Secret({ value }: { value: string }) {
   return <SecretOnce key={value} value={value} title={t("secretTitle")} help={t("secretHelp")} label={t("secretLabel")} copy={t("copy")} copied={t("copied")} />;
 }
 
-function AddWebhook({ orgId }: { orgId: string }) {
+function AddWebhook({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("integrations.webhooks");
   const create = useCreateWebhook(orgId);
   const ids = { description: useId(), url: useId(), urlHelp: useId(), events: useId() };
@@ -123,8 +127,8 @@ function AddWebhook({ orgId }: { orgId: string }) {
     create.mutate({ description: String(data.get("description") ?? ""), url: String(data.get("url") ?? ""), events: EVERY.filter((event) => events.has(event)) },
       { onSuccess: () => { form.reset(); choose(new Set()); }, onSettled: () => { sending.current = false; } });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
-    <form onSubmit={submit} className="routine-form">
+  return <CreatePanel panel={panel} title={t("create")} description={create.data ? undefined : t("createHelp")} hold={Boolean(create.data)}>
+    {create.data ? <Secret value={create.data.secret} /> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.description}>{t("name")}</label><input id={ids.description} name="description" required maxLength={100} placeholder={t("namePlaceholder")} /></span>
       <span className="webhook-url"><label htmlFor={ids.url}>{t("url")}</label>
         <input id={ids.url} name="url" type="url" required maxLength={2000} pattern="https://.+" title={t("urlHelp")} autoComplete="off" spellCheck={false} aria-describedby={ids.urlHelp} />
@@ -138,7 +142,6 @@ function AddWebhook({ orgId }: { orgId: string }) {
       {missing ? <p role="alert" className="routine-form-wide rounded-md border border-danger px-3 py-2 text-danger"><Icon name="overdue" />{t("eventsRequired")}</p> : null}
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("add")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
-    </form>
-    {create.data ? <Secret value={create.data.secret} /> : null}
-  </Panel>;
+    </form>}
+  </CreatePanel>;
 }

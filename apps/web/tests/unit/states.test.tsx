@@ -27,7 +27,7 @@ it("keeps the page header while a page loads, with visible status text", async (
     ? new Response(JSON.stringify({ id: "u", email: "a@example.com", email_verified: true, locale: "es", memberships: [owner] }), { status: 200, headers: { "content-type": "application/json" } })
     : new Promise<Response>(() => {})));
   renderWithProviders(<AuthGate><MembersView org={owner} /></AuthGate>);
-  expect(await screen.findByRole("heading", { level: 1, name: "Miembros de Synthetic Team" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { level: 1, name: "Miembros" })).toBeTruthy();
   expect(screen.getByRole("status").textContent).toBe("Cargando…");
 });
 

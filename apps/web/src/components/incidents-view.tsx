@@ -12,6 +12,7 @@ import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentFilePanel } from "./incident-exchange";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
 /** The value of a datetime-local input for a moment, in the browser's time zone. */
@@ -26,12 +27,15 @@ export function IncidentsView({ org }: { org: Membership }) {
   const list = useIncidents(org.organization_id);
   const time = (value: string) => format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" });
   const states = useRecordStates();
+  const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("yourDecision")} help={t("intro")}
+      actions={isContributor(org.role) ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    {isContributor(org.role) ? <CreateIncident orgId={org.organization_id} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.incidents(list.data)} /> : null}
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-        : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
+        : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
         : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("incident")}</th><th scope="col">{t("aware")}</th><th scope="col">{t("state")}</th></tr></thead>
           <tbody>{list.data.map((i) => <tr key={i.id}>
@@ -46,11 +50,10 @@ export function IncidentsView({ org }: { org: Membership }) {
     </Panel>
     <IncidentFilePanel org={org} />
     <AuthorityReportsPanel org={org} incidentId={null} />
-    {isContributor(org.role) ? <CreateIncident orgId={org.organization_id} /> : null}
   </div>;
 }
 
-function CreateIncident({ orgId }: { orgId: string }) {
+function CreateIncident({ orgId, panel }: { orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.incidents");
   const create = useCreateIncident(orgId);
   const criteria = useIncidentCriteria(orgId).data ?? [];
@@ -69,7 +72,7 @@ function CreateIncident({ orgId }: { orgId: string }) {
       classified_at: significant && classified ? new Date(classified).toISOString() : null,
     }, { onSuccess: (created) => goTo(orgIncident(orgId, created.id)) });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={ids.title}>{t("incidentTitle")}</label><input id={ids.title} name="title" required maxLength={200} /></span>
       <span><label htmlFor={ids.aware}>{t("awareAt")}</label><input id={ids.aware} name="aware_at" type="datetime-local" required defaultValue={now} max={now} /></span>
@@ -84,7 +87,7 @@ function CreateIncident({ orgId }: { orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("record")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
 /** The official text behind a flag, grouped by framework; never a verdict (ADR-005). */

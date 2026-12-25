@@ -189,6 +189,42 @@ action: evidence belongs to the measure the action names.
 
 **Tests.** `apps/api/tests/db/test_corrective_actions.py`, `apps/web/tests/unit/corrective-actions.test.tsx`.
 
+## Measures the scope excludes (issue #621)
+
+A scope of category BÁSICA with every dimension at BAJO leaves out 21 of the 73 ENS measures. They
+were counted as pending work, and each had to be opened and justified by hand.
+
+- [ ] A measure is **to be confirmed** when the recorded scope (its rules or its profile) proposes
+      `not_applicable` and nobody has assessed it. It is neither assessed nor open: totals, pending
+      counts, "without an owner", overdue measures and the queue of the next pending one leave it
+      out, and so do Mi trabajo, the due-date notices and the gaps an API key reads. The readiness
+      counts return how many there are, `to_confirm`.
+- [ ] A measure for which the adopted profile's guide gives specific criteria is not one of them,
+      even if the profile's value is "n.a.": it stays open work until a person judges it.
+- [ ] A person's assessment always wins over the proposal, whichever it is.
+- [ ] `POST …/frameworks/{key}/exclusions` takes the codes and one justification: administrators
+      only, all or nothing, at most 500 codes. Each code gets its own assessment by that person and
+      its own audit event. 404 for an unknown code; 409 `compliance.exclusion_changed` when one is
+      no longer both proposed as not applicable and undecided. Recording a scope, an assessment and
+      this confirmation run one at a time per organization and framework, so it never covers a
+      decision someone is saving.
+- [ ] The assessment step says how many there are in one line; its button opens the review in the side
+      panel (less-text spec), which lists them with their level and rule before confirming. The justification
+      starts with a sentence the person can change. A contributor sees the list without the button.
+- [ ] Until a person confirms them, the statement of applicability shows them as before: proposed,
+      not decided by a person (ADR-005).
+- [ ] The home asks an administrator to confirm them, and it is the next step once every other
+      measure is assessed.
+
+## Official order (issue #624)
+
+- [ ] The register, the framework detail, the statement of applicability (JSON and CSV) and the
+      auditor dossier list the requirements in the order of the pack's group headings; numbers
+      in a code count as numbers, so `op.exp.2` comes before `op.exp.10`, and a nested heading keeps
+      its place among its siblings, so `6.1.2` comes before `6.2`.
+- [ ] Every shipped pack comes out in the order its own file follows, which is the source's.
+- [ ] A requirement under no heading goes last. Nothing names a framework (rule 9).
+
 ## Out of scope
 
 - The web screens (next PR, same spec).

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import AppLayout from "@/app/(app)/app/layout";
 import { renderWithProviders, stubApi } from "./render";
@@ -29,15 +29,15 @@ it.each(["owner", "admin"] as const)("keeps all organization sections reachable 
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
   expect(within(nav).getByRole("link", { name: "Resumen" }).getAttribute("href")).toBe("/app/org?org=primary");
   expect(within(nav).getByRole("link", { name: "Miembros" }).getAttribute("aria-current")).toBe("page");
-  expect(within(nav).getByRole("link", { name: "Invitaciones" }).getAttribute("href")).toBe("/app/invitations?org=primary");
   expect(within(nav).getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page")).toHaveLength(1);
 });
 
-it("hides invitations from a member", async () => {
-  renderShell("member");
+it("lights up Miembros on the invitations page, which it leads to", async () => {
+  window.history.replaceState(null, "", "/app/invitations?org=primary");
+  renderShell();
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
   expect(within(nav).queryByRole("link", { name: "Invitaciones" })).toBeNull();
-  expect(within(nav).getByRole("link", { name: "Miembros" })).toBeTruthy();
+  expect(within(nav).getByRole("link", { name: "Miembros" }).getAttribute("aria-current")).toBe("page");
 });
 
 it("gives contributors Mi trabajo", async () => {
@@ -50,8 +50,8 @@ it("shows an auditor only what they may read, with the end of their access", asy
   window.history.replaceState(null, "", "/app/org?org=primary");
   renderShell("auditor");
   const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
-  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Resumen", "Marcos", "Informe mensual", "Revisiones de acceso", "Políticas", "Formación", "Incidentes", "Proveedores", "Auditorías internas", "Continuidad", "Riesgos", "Privacidad", "Gobierno"]);
-  expect(screen.getByRole("note").textContent).toBe("Acceso de auditor, solo lectura, hasta el 31 de diciembre de 2026");
+  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Resumen", "Marcos", "Políticas", "Gobierno", "Privacidad", "Riesgos", "Proveedores", "Continuidad", "Incidentes", "Formación", "Revisiones de acceso", "Auditorías internas", "Informe mensual", "Preguntas del auditor"]);
+  expect(screen.getByRole("note").textContent).toBe("Acceso de auditor, para leer y preguntar, hasta el 31 de diciembre de 2026");
 });
 
 it("gives owners the settings and warns every member of a closing organization", async () => {
@@ -85,6 +85,40 @@ it.each(["/app", "/app/new", "/app/members?org=unknown"])("shows no organization
   await screen.findByText(/navigation@example.test/);
   expect(screen.queryByRole("navigation", { name: "Secciones de la organización" })).toBeNull();
   expect(screen.queryByLabelText("Organización")).toBeNull();
+});
+
+const use = (spare: string[]) => ["access_reviews", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
+function renderUse(answer: [number, unknown], url = "/app/org?org=primary") {
+  window.history.replaceState(null, "", url);
+  stubApi({
+    "GET /api/v1/me": [200, { id: "synthetic-user", email: "navigation@example.test", email_verified: true, locale: "es", memberships: [{ ...primary, access_expires_on: null }] }],
+    "GET /api/v1/orgs/primary/record-use": answer,
+  });
+  renderWithProviders(<AppLayout><h1>Page content</h1></AppLayout>);
+}
+
+it("folds the records nobody needs yet, says how many, and drops a section left empty", async () => {
+  renderUse([200, use(["risks", "suppliers", "continuity", "incidents"])]);
+  const summary = await screen.findByText("Más registros (4)");
+  const group = summary.closest("details")!;
+  expect(group.open).toBe(false);
+  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Riesgos", "Proveedores", "Continuidad", "Incidentes"]);
+  expect(screen.getAllByText("Riesgos")).toHaveLength(1); // the entry, without its section
+});
+
+it("keeps the folded group open on the page the person is on", async () => {
+  renderUse([200, use(["suppliers"])], "/app/supplier?org=primary");
+  expect((await screen.findByText("Más registros (1)")).closest("details")!.open).toBe(true);
+});
+
+it("folds nothing that has been used, nor anything when the answer fails", async () => {
+  renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
+  const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
+  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(19));
+  expect(screen.queryByText(/Más registros/)).toBeNull();
+  cleanup();
+  renderUse([503, {}]);
+  expect(within(await screen.findByRole("navigation", { name: "Secciones de la organización" })).getAllByRole("link")).toHaveLength(19);
 });
 
 it("provides a skip link to the main content", async () => {

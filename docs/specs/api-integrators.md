@@ -41,7 +41,9 @@ may change in `/api/v1`, or stops a change that breaks an integration.
 one or the other, so a route added later must be decided:
 
 - deciding: assessing a measure, confirming or rejecting a proposal, approving a policy, deciding
-  or closing an access review, closing a campaign, reviewing a control, setting the scope;
+  or closing an access review, closing a campaign, reviewing a control, setting the scope,
+  confirming what it excludes, choosing a framework or its audit date;
+- the auditor's questions and their answers;
 - access: members, invitations, roles, keys, agents, webhooks;
 - customer systems: connections, and starting or verifying a scan (owner decision, 2026-11-23);
 - whole copies: the organization export, the dossier, evidence files;

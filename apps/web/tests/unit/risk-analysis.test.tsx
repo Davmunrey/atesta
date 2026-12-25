@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { RiskAnalysesView } from "@/components/risk-analyses-view";
 import { RiskAnalysisView } from "@/components/risk-analysis-view";
+import { goTo } from "@/lib/navigation";
 import { renderWithProviders, stubApi } from "./render";
 
+vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const api = "/api/v1/orgs/primary";
 const base = `${api}/risk-analyses`;
@@ -135,9 +137,10 @@ it("leads the register with what needs action and starts a copy", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, [summary, accepted]], [`POST ${base}`]: [201, { ...analysis, id: "r2" }] });
   renderWithProviders(<RiskAnalysesView org={owner} />);
   expect(await screen.findByText("1 análisis con la revisión vencida y 1 análisis sin aceptar el riesgo residual.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Nuevo análisis" }));
   fireEvent.change(screen.getByLabelText("Nombre del análisis"), { target: { value: "ERP 2027" } });
   fireEvent.change(screen.getByLabelText("Partir de"), { target: { value: "r0" } });
   fireEvent.submit(screen.getByRole("button", { name: "Crear análisis" }).closest("form")!);
   expect(await (await post(requests)).clone().json()).toEqual({ title: "ERP 2027", scope: "", copy_from: "r0" });
-  expect((await screen.findByRole("link", { name: "Abrir el análisis" })).getAttribute("href")).toBe("/app/risk-analysis?org=primary&id=r2");
+  await waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/risk-analysis?org=primary&id=r2"));
 });

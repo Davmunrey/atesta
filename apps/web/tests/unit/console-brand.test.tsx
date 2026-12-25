@@ -25,7 +25,7 @@ it("shows the seal lockup in the top bar, named by the brand", async () => {
 });
 
 it("marks the lead framework's measures assessed as the home's one key figure", () => {
-  const row = { key: "ens", name: "ENS", total: 73, assessed: 40, implemented: 24, partial: 0, not_implemented: 0, not_applicable: 0, has_axes: true,
+  const row = { key: "ens", name: "ENS", total: 73, assessed: 40, implemented: 24, partial: 0, not_implemented: 0, not_applicable: 0, to_confirm: 0, has_axes: true,
     scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-01T00:00:00Z" };
   const framework = { key: "ens", name: "ENS", version: "1", status: "released" as const, requirements: 73, snapshot: null };
   renderWithProviders(<FrameworkLines frameworks={[framework, { ...framework, key: "nis2", name: "NIS2" }]} readiness={[row, { ...row, key: "nis2", assessed: 3 }]} orgId="primary" />);

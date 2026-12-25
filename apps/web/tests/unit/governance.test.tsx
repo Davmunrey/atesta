@@ -8,7 +8,7 @@ import { AttentionList, useAttention } from "@/components/readiness";
 import { RecordsGlance } from "@/components/records-glance";
 import type { Meeting, MeetingSummary, Objective, ObjectiveSummary, ReviewFigures } from "@/lib/api/governance";
 import { governanceSummary } from "@/lib/summaries";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Objectives, committees, meetings and the management review (governance spec).
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
@@ -63,7 +63,7 @@ it("shows a reader the records and nothing to press", async () => {
   expect(screen.getByText("Revisión por la dirección · Comité de seguridad")).toBeTruthy();
   expect(screen.getByText("1 acción abierta")).toBeTruthy();
   expect(document.querySelector(".record-summary")!.textContent).toBe("Requiere acción 1 objetivo fuera de la meta y 1 reunión sin acta aprobada.");
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
   expect(screen.queryByText("Comités")).toBeNull();
 });
 
@@ -195,7 +195,7 @@ it("joins the home's records only once it is used", async () => {
   cleanup();
   stubApi({ ...quiet, ...lists([], [sitting({ approval })]) }); // meetings alone are enough
   renderWithProviders(<RecordsGlance org={org("owner")} />);
-  expect((await screen.findByRole("link", { name: "Gobierno" })).closest("tr")!.textContent).toBe("GobiernoAl díaLos objetivos están en plazo y las actas, aprobadas.");
+  expect((await screen.findByRole("link", { name: "Gobierno" })).closest("tr")!.textContent).toBe("GobiernoNada pendienteLos objetivos están en plazo y las actas, aprobadas.");
 });
 
 it("links what falls due to its page", async () => {

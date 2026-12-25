@@ -88,6 +88,8 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}/assignment"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/scope"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/scope"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/exclusions"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/goal"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/assessment-reviews"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/assessment-reviews"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/proposals/{{proposal_id}}/confirm"),
@@ -272,6 +274,11 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/test"),
     ("GET", f"{ORG}/webhooks/{{webhook_id}}/deliveries"),
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/resend"),
+    # the auditor's conversation with the organization
+    ("GET", f"{ORG}/audit-questions"),
+    ("POST", f"{ORG}/audit-questions"),
+    ("POST", f"{ORG}/audit-questions/{{question_id}}/messages"),
+    ("POST", f"{ORG}/audit-questions/{{question_id}}/accept"),
     ("GET", f"{ORG}/chat"),
     ("POST", f"{ORG}/chat/slack/authorize"),
     ("POST", f"{ORG}/chat/slack"),
@@ -308,6 +315,7 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/overview"),
     ("GET", f"{ORG}/my-work"),
     ("GET", f"{ORG}/search"),
+    ("GET", f"{ORG}/record-use"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/trend"),
 }
 # Reached without a session: sign-in, the health check, and the routes that authenticate with
@@ -331,6 +339,13 @@ PUBLIC = {
     ("POST", "/api/v1/chat/slack/actions"),
     ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
+}
+# What an auditor may write: the questions about a measure (auditor-questions spec). Adding one is a
+# reviewed change to this list.
+DIALOGUE = {
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
 }
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -432,7 +447,8 @@ def test_every_org_write_refuses_an_auditor(client: TestClient, superuser: Engin
         (method, path): _call(client, method, _url(path, org), auth(auditor))
         for method, path in writes
     }
-    assert {k: v for k, v in wrong.items() if v != (403, "identity.forbidden")} == {}
+    allowed = {k for k, v in wrong.items() if v != (403, "identity.forbidden")}
+    assert allowed == DIALOGUE
 
 
 def test_every_org_route_refuses_expired_access(client: TestClient, superuser: Engine) -> None:

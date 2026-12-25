@@ -366,7 +366,12 @@
     "skip": "Skip to content",
     "menuShow": "Show the menu",
     "menuHide": "Hide the menu",
-    "breadcrumbs": "Breadcrumbs"
+    "breadcrumbs": "Breadcrumbs",
+    "helpAbout": "Help: {title}",
+    "close": "Close",
+    "unsaved": "There are unsaved changes.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "app": {
     "loading": "Loading…",

@@ -8,7 +8,7 @@ const path = "/api/v1/orgs/primary/controls/ctl.paper/evidence";
 const proof = { id: "proof-1", kind: "attestation", title: "Acta sintética", statement: "<b>Texto literal</b>", reference_url: "https://example.test/policy", created_by: null, created_at: "2026-11-14T12:00:00Z", collected_at: "2026-11-14T12:00:00Z" };
 const members = { "GET /api/v1/orgs/primary/members": [200, []] as [number, unknown] };
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
-const render = () => renderWithProviders(<ControlEvidence orgId="primary" controlKey="ctl.paper" />);
+const render = (canRecord = true) => renderWithProviders(<ControlEvidence orgId="primary" controlKey="ctl.paper" canRecord={canRecord} />);
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Ver evidencias" }));
 
 it("loads only on demand, with an explicit empty state", async () => {
@@ -18,6 +18,14 @@ it("loads only on demand, with an explicit empty state", async () => {
   open();
   expect(await screen.findByText("Todavía no hay evidencias para este control.")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Registrar evidencia" })).toBeTruthy();
+});
+
+it("lets an auditor read the evidence, with no way to add any and without asking for the members", async () => {
+  const calls = stubApi({ [`GET ${path}`]: [200, { total: 1, items: [proof], file_uploads: { enabled: true, max_bytes: 1, types: [] } }] });
+  render(false); open();
+  expect(await screen.findByText("Acta sintética")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Registrar evidencia|Subir archivo/ })).toBeNull();
+  expect(calls.map((c) => new URL(c.url).pathname)).toEqual([path]);
 });
 
 it("records a statement and refreshes the list without rendering HTML", async () => {

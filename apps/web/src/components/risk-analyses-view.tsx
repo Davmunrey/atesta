@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId } from "react";
 import { type RiskAnalysisSummary, useCreateRiskAnalysis, useRiskAnalyses } from "@/lib/api/risk";
+import { goTo } from "@/lib/navigation";
 import { type Membership, orgHome, orgRiskAnalysis, orgRisks } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { isoToday } from "./supplier-form";
 import { RecordSummary, useRecordStates } from "./record-summary";
 
@@ -18,13 +20,16 @@ export function RiskAnalysesView({ org }: { org: Membership }) {
   const t = useTranslations("risk");
   const list = useRiskAnalyses(org.organization_id);
   const states = useRecordStates();
+  const form = useCreatePanel();
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("register"), href: orgRisks(org.organization_id) }, { label: t("title") }]} title={t("title")} description={t("intro")} />
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("register"), href: orgRisks(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
+      actions={isContributor(org.role) && list.data ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />
+    {isContributor(org.role) && list.data ? <CreateAnalysis orgId={org.organization_id} existing={list.data} panel={form} /> : null}
     {list.data?.length ? <RecordSummary state={states.risks(list.data)} /> : null}
     <Panel title={t("list")}>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-        : list.data.length === 0 ? <Empty>{t("empty")}</Empty>
-        : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
+        : list.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>
+        : <div className="table-region" role="group" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("analysis")}</th><th scope="col">{t("size")}</th><th scope="col">{t("state")}</th></tr></thead>
           <tbody>{list.data.map((a) => <tr key={a.id}>
             <td data-label={t("analysis")}><Link href={orgRiskAnalysis(org.organization_id, a.id)} className="text-link underline">{a.title}</Link>
@@ -34,7 +39,6 @@ export function RiskAnalysesView({ org }: { org: Membership }) {
           </tr>)}</tbody>
         </table></div>}
     </Panel>
-    {isContributor(org.role) && list.data ? <CreateAnalysis orgId={org.organization_id} existing={list.data} /> : null}
   </div>;
 }
 
@@ -51,17 +55,16 @@ export function RiskState({ analysis }: { analysis: Pick<RiskAnalysisSummary, "a
     : <Badge state="riskAccepted">{t("accepted", { date })}</Badge>;
 }
 
-function CreateAnalysis({ orgId, existing }: { orgId: string; existing: RiskAnalysisSummary[] }) {
+function CreateAnalysis({ orgId, existing, panel }: { orgId: string; existing: RiskAnalysisSummary[]; panel: CreateState }) {
   const t = useTranslations("risk");
   const create = useCreateRiskAnalysis(orgId);
   const ids = { title: useId(), scope: useId(), copy: useId() };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    create.mutate({ title: String(data.get("title") ?? ""), scope: String(data.get("scope") ?? ""), copy_from: String(data.get("copy_from") ?? "") || null }, { onSuccess: () => form.reset() });
+    const data = new FormData(e.currentTarget);
+    create.mutate({ title: String(data.get("title") ?? ""), scope: String(data.get("scope") ?? ""), copy_from: String(data.get("copy_from") ?? "") || null }, { onSuccess: (a) => goTo(orgRiskAnalysis(orgId, a.id)) });
   }
-  return <Panel title={t("create")} description={t("createHelp")}>
+  return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>
     <form onSubmit={submit} className="form-grid">
       <FormField id={ids.title} label={t("analysisTitle")}><input id={ids.title} name="title" className="field" required maxLength={200} /></FormField>
       {existing.length > 0 ? <FormField id={ids.copy} label={t("copyFrom")} hint={t("copyHelp")}>
@@ -70,7 +73,6 @@ function CreateAnalysis({ orgId, existing }: { orgId: string; existing: RiskAnal
       <FormField id={ids.scope} label={t("scope")} hint={t("scopeHelp")} wide><textarea id={ids.scope} name="scope" className="field" maxLength={2000} aria-describedby={`${ids.scope}-hint`} /></FormField>
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("start")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
-      {create.data ? <p role="status" className="form-wide">{t.rich("created", { link: (chunks) => <Link className="text-link underline" href={orgRiskAnalysis(orgId, create.data.id)}>{chunks}</Link> })}</p> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }

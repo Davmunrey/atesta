@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
 from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.management_facts import (
     ActionFacts,
     RegisterFacts,
@@ -36,7 +37,6 @@ from atesta_api.modules.compliance.readiness import (
 )
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, due_items
-from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.identity.api import Member, organization_created_at, require_member
 from atesta_api.platform.audit import AuditEvent, record
 from atesta_api.platform.db import DbSession
@@ -226,7 +226,7 @@ def build_report(session: Session, org: uuid.UUID, month: str | None) -> Report:
     *history, asked = _done(session, org, months)
     now = datetime.now(MADRID)
     actions = action_facts(session, org, today=now.date(), start=start, end=end)
-    shapes = framework_shapes(session, active_frameworks(session))
+    shapes = framework_shapes(session, followed_frameworks(session, org))
     frameworks = _frameworks(session, org, shapes, months)
     begun = {f.key for f in frameworks}
     return Report(

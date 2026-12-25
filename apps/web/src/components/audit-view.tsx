@@ -8,6 +8,7 @@ import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { AuditForm } from "./audit-form";
 import { AuditStatus } from "./audits-view";
 import { OpenAction, OpenedAction } from "./open-action";
@@ -21,6 +22,8 @@ export function AuditView({ org, auditId }: { org: Membership; auditId: string }
   const t = useTranslations("routines.audits");
   const orgId = org.organization_id;
   const query = useAudit(orgId, auditId);
+  const adding = useCreatePanel();
+  const concluding = useCreatePanel();
   const crumbs = [{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgAudits(orgId) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -32,12 +35,14 @@ export function AuditView({ org, auditId }: { org: Membership; auditId: string }
     <PageHeader crumbs={[...crumbs, { label: a.title }]} title={a.title} description={a.scope} actions={<AuditStatus audit={a} />} />
     {a.report ? <Conclusion report={a.report} /> : null}
     <Plan audit={a} orgId={orgId} canEdit={admin && !a.report} />
-    <Panel title={t("findings")} description={t("findingsHelp")}>
+    <Panel title={t("findings")} help={t("findingsHelp")} actions={open && (contributor || admin) ? <>
+      {contributor ? <CreateButton panel={adding} secondary>{t("addFinding")}</CreateButton> : null}
+      {admin ? <CreateButton panel={concluding}>{t("conclude")}</CreateButton> : null}</> : null}>
       {a.findings.length === 0 ? <p className="text-muted">{t("noFindings")}</p>
         : <ul className="policy-list">{a.findings.map((f) => <Finding key={f.id} finding={f} audit={a} orgId={orgId} canWithdraw={open && contributor} canAct={admin} />)}</ul>}
     </Panel>
-    {open && contributor ? <AddFinding auditId={a.id} orgId={orgId} /> : null}
-    {open && admin ? <Conclude audit={a} orgId={orgId} /> : null}
+    {open && contributor ? <AddFinding auditId={a.id} orgId={orgId} panel={adding} /> : null}
+    {open && admin ? <Conclude audit={a} orgId={orgId} panel={concluding} /> : null}
     <Panel title={t("history")}><History audit={a} /></Panel>
   </div>;
 }
@@ -100,17 +105,16 @@ function Finding({ finding: f, audit, orgId, canWithdraw, canAct }: { finding: A
   </li>;
 }
 
-function AddFinding({ auditId, orgId }: { auditId: string; orgId: string }) {
+function AddFinding({ auditId, orgId, panel }: { auditId: string; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.audits");
   const add = useRecordFinding(orgId, auditId);
   const id = useId();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    add.mutate({ kind: String(data.get("kind")) as AuditFindingInput["kind"], title: String(data.get("title") ?? ""), detail: String(data.get("detail") ?? "") }, { onSuccess: () => form.reset() });
+    const data = new FormData(e.currentTarget);
+    add.mutate({ kind: String(data.get("kind")) as AuditFindingInput["kind"], title: String(data.get("title") ?? ""), detail: String(data.get("detail") ?? "") }, { onSuccess: panel.close });
   }
-  return <Panel title={t("addFinding")} description={t("addFindingHelp")}>
+  return <CreatePanel panel={panel} title={t("addFinding")} description={t("addFindingHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span className="routine-form-wide"><label htmlFor={`${id}-kind`}>{t("kind")}</label>
         <select id={`${id}-kind`} name="kind" required defaultValue=""><option value="" disabled>{t("choose")}</option>
@@ -120,10 +124,10 @@ function AddFinding({ auditId, orgId }: { auditId: string; orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addFindingAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
-function Conclude({ audit, orgId }: { audit: Audit; orgId: string }) {
+function Conclude({ audit, orgId, panel }: { audit: Audit; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.audits");
   const conclude = useConcludeAudit(orgId, audit.id);
   const id = useId();
@@ -131,9 +135,9 @@ function Conclude({ audit, orgId }: { audit: Audit; orgId: string }) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
-    conclude.mutate({ finished_on: text("finished_on"), auditor: text("auditor"), independence: text("independence"), conclusion: text("conclusion"), report_url: text("report_url") || null });
+    conclude.mutate({ finished_on: text("finished_on"), auditor: text("auditor"), independence: text("independence"), conclusion: text("conclusion"), report_url: text("report_url") || null }, { onSuccess: panel.close });
   }
-  return <Panel title={t("conclude")} description={t("concludeHelp")}>
+  return <CreatePanel panel={panel} title={t("conclude")} description={t("concludeHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-on`}>{t("finishedOn")}</label><input id={`${id}-on`} name="finished_on" type="date" required max={isoToday()} defaultValue={isoToday()} /></span>
       <span><label htmlFor={`${id}-auditor`}>{t("auditorDone")}</label><input id={`${id}-auditor`} name="auditor" required maxLength={200} defaultValue={audit.auditor} /></span>
@@ -145,7 +149,7 @@ function Conclude({ audit, orgId }: { audit: Audit; orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={conclude.isPending}>{t("conclude")}</button></div>
       {conclude.isError ? <ErrorMessage error={conclude.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
 const FIELDS = { title: "name", scope: "scope", criteria: "criteria", frameworks: "frameworks", auditor: "plannedAuditor", planned_on: "plannedOn", cancelled_reason: "cancelledReason" } as const;

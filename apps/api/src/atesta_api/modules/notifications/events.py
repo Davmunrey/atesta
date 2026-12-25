@@ -1,7 +1,8 @@
 """Immediate notices from audit events (notifications spec PR 2; issue 386).
 
-Connections, scanning and the worker's malware results (evidence-malware-scanning spec) call
-queue_event in the transaction that records the event, so the job exists only if the event does.
+Connections, scanning, compliance and the worker's malware results (evidence-malware-scanning spec)
+call queue_event in the transaction that records the event, so the job exists only if the event
+does.
 The job reads the event back by id: job arguments hold ids only (ADR-012 amendment 2).
 """
 
@@ -27,12 +28,13 @@ SCAN_PROBLEMS = frozenset({"scan.failed", "scan.blocked"})
 CONTROLS_WORSENED = "scan.controls_worsened"
 EVIDENCE_MALWARE = "evidence.file_malware_found"
 WEBHOOK_PAUSED = "webhook.paused"  # a connection alert: Atesta stopped telling another system
+AUDITOR_QUESTION = "audit_question.asked"
 CHAT_PAUSED = "chat.paused"  # the same, for a Slack or Teams channel
 CHAT_NAMES = {"slack": "Slack", "teams": "Microsoft Teams"}
 NOTIFIABLE = (
     frozenset(CONNECTION_ALERTS)
     | SCAN_PROBLEMS
-    | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CHAT_PAUSED, CONTROLS_WORSENED}
+    | {EVIDENCE_MALWARE, WEBHOOK_PAUSED, CHAT_PAUSED, CONTROLS_WORSENED, AUDITOR_QUESTION}
 )
 OWNERS_AND_ADMINS = frozenset({Role.OWNER, Role.ADMIN})
 
@@ -93,6 +95,12 @@ def handle_event(
             org=profile.name,
             host=str(details.get("host")),
         )
+    elif event.action == AUDITOR_QUESTION:  # one a day however many they ask, without the text
+        day = madrid_day(event.occurred_at)
+        kind, key = Kind.AUDITOR_QUESTION, f"auditor_question:{day.isoformat()}"
+        link = f"/app/audit-questions?org={organization_id}"
+        subject = text(locale, "auditor_question.subject")
+        body = text(locale, "auditor_question.body", org=profile.name)
     elif event.action == CONTROLS_WORSENED:  # a count, never which ones: it says where to attack
         kind, key = Kind.CONTROL_WORSENED, f"event:{event.id}"
         link = f"/app/org?org={organization_id}"

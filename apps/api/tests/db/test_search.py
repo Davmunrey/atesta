@@ -2,7 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from .conftest import auth
 from .test_members import org_with
@@ -37,3 +37,22 @@ def test_outsiders_cannot_search(client: TestClient, superuser: Engine) -> None:
     org, _ = org_with(client, superuser)
     _, other = org_with(client, superuser)
     assert _search(client, org, other["owner"], "medida")[0] == 404
+
+
+def test_everyday_words_find_the_official_title_after_the_direct_matches(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO requirements (framework_key, code, title_es, source) VALUES"
+                " (:k, 'a.1', 'Mecanismo de autenticación', 'synthetic'),"
+                " (:k, 'b.1', 'MFA obligatorio', 'synthetic')"
+            ),
+            {"k": pack},
+        )
+    status, results = _search(client, org, subs["owner"], "MFA")
+    assert status == 200 and [r["code"] for r in results] == ["b.1", "a.1"]
+    _, results = _search(client, org, subs["owner"], "doble factor")
+    assert [r["code"] for r in results] == ["a.1"]

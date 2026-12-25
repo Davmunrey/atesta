@@ -422,6 +422,26 @@ class AssessmentReview(TenantMixin, Base):
     )
 
 
+class FrameworkGoal(TenantMixin, Base):
+    """Whether the organization follows a framework and when its audit is (home-goals spec).
+
+    Append-only; the latest row per framework is current, and no row means it is followed.
+    """
+
+    __tablename__ = "framework_goals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        Index("ix_framework_goals_latest", "organization_id", "framework_key", "set_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    followed: Mapped[bool]
+    audit_on: Mapped[date | None] = mapped_column(Date)
+    set_by: Mapped[uuid.UUID]
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class RequirementAssignment(TenantMixin, Base):
     """Who owns a requirement and by when (insights spec). Append-only; the latest row per
     requirement is current, and a row with no owner clears it. owner_user_id has no FK to users
@@ -513,6 +533,51 @@ class CorrectiveActionUpdate(TenantMixin, Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class AuditQuestion(TenantMixin, Base):
+    """What the external auditor asks about one measure (auditor-questions spec). Its text and its
+    state are its messages."""
+
+    __tablename__ = "audit_questions"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        Index("ix_audit_questions_measure", "organization_id", "framework_key", "requirement_code"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    requirement_code: Mapped[str] = mapped_column(Text)
+    asked_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuditQuestionMessage(TenantMixin, Base):
+    """One turn: the auditor asks or accepts, the organization answers. Append-only; the latest
+    turn says who the question waits for."""
+
+    __tablename__ = "audit_question_messages"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "question_id"],
+            ["audit_questions.organization_id", "audit_questions.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("turn IN ('question', 'answer', 'accepted')", name="turn"),
+        CheckConstraint(
+            "char_length(body) <= 4000 AND (turn = 'accepted' OR char_length(body) > 0)",
+            name="body",
+        ),
+        Index("ix_audit_question_messages_latest", "organization_id", "question_id", "written_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    question_id: Mapped[uuid.UUID]
+    turn: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, server_default="")
+    written_by: Mapped[uuid.UUID]
+    written_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 # --- Recorded routines (recorded-routines spec, part A). Append-only except a review's closing.

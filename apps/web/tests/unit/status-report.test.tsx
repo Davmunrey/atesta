@@ -32,6 +32,7 @@ function framed(maturity: object, over: object = {}) {
 it("says an index is partial while measures lack a level", async () => {
   framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
+  fireEvent.click(await screen.findByRole("button", { name: /^Madurez/ }));
   expect((await screen.findByText(/Parcial: 1 de 2 medidas con nivel/)).textContent).toContain("Objetivo: 50");
   expect(screen.getByText(/^1 medida con nivel/)).toBeTruthy();
   expect(screen.getByText(/Queda 1 medida sin decidir/)).toBeTruthy();
@@ -42,6 +43,7 @@ it("says an index is partial while measures lack a level", async () => {
 it("asks for the category before it shows an index", async () => {
   framed({ ...report, category: null, maturity: null, compliance: null });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />, "en");
+  fireEvent.click(await screen.findByRole("button", { name: /^Maturity/ }));
   expect(await screen.findByText("Define the system category in the scope to work out the indices.")).toBeTruthy();
 });
 

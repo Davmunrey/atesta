@@ -6,6 +6,7 @@ import io
 import json
 import uuid
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
@@ -557,3 +558,149 @@ def test_the_register_returns_the_packs_scope_guide(
     assert register["scope_guide"]["steps"][0]["key"] == "C"
     assert register["scope_guide"]["category_by_level"] == {"BAJO": "BÁSICA"}
     assert register["profiles"] == []
+
+
+BASIC = {"categoría": "BÁSICA", "nivel": {"C": "BAJO", "T": "BAJO"}}  # m.cat is "n.a." here
+
+
+def _basic(client: TestClient, superuser: Engine, pack: str) -> tuple[str, dict[str, str]]:
+    org, subs = org_with(client, superuser, ana="member")
+    response = client.post(
+        base(org, pack) + "/scope", json={"axis_values": BASIC}, headers=auth(subs["owner"])
+    )
+    assert response.status_code == 201, response.text
+    return org, subs
+
+
+def _decisions(client: TestClient, org: str, sub: str, pack: str) -> dict[str, Any]:
+    rows = client.get(base(org, pack) + "/applicability", headers=auth(sub)).json()["rows"]
+    return {r["code"]: (r["decision"], r["decided_by_person"]) for r in rows}
+
+
+def test_an_admin_confirms_the_excluded_measures_in_one_step(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = _basic(client, superuser, pack)
+    url = base(org, pack) + "/exclusions"
+    body = {"requirement_codes": ["m.cat", "m.cat"], "justification": " Categoría BÁSICA. "}
+    assert client.post(url, json=body, headers=auth(subs["ana"])).status_code == 403
+    assert _decisions(client, org, subs["owner"], pack)["m.cat"] == ("not_applicable", False)
+    response = client.post(url, json=body, headers=auth(subs["owner"]))
+    assert (response.status_code, response.json()) == (201, {"confirmed": 1})
+    assert _decisions(client, org, subs["owner"], pack)["m.cat"] == ("not_applicable", True)
+    register = client.get(base(org, pack) + "/register", headers=auth(subs["ana"])).json()
+    item = next(i for i in register["items"] if i["code"] == "m.cat")
+    assert item["assessment"]["justification"] == "Categoría BÁSICA."
+    assert item["assessment"]["recorded_by"] == _uid(client, subs["owner"])
+    assert events(superuser, org, "requirement.assessed") == 1
+
+
+def test_only_what_the_rules_exclude_can_be_confirmed_and_all_or_nothing(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = _basic(client, superuser, pack)
+
+    def post(codes: list[str], justification: str = "Categoría BÁSICA.") -> tuple[int, str]:
+        response = client.post(
+            base(org, pack) + "/exclusions",
+            json={"requirement_codes": codes, "justification": justification},
+            headers=auth(subs["owner"]),
+        )
+        detail = response.json().get("detail")
+        return response.status_code, detail["code"] if isinstance(detail, dict) else ""
+
+    assert post(["m.cat", "m.dim"]) == (409, "compliance.exclusion_changed")  # m.dim applies
+    assert post(["m.cat", "m.none"]) == (409, "compliance.exclusion_changed")  # undecided
+    assert post(["m.cat", "m.zzz"]) == (404, "compliance.requirement_not_found")
+    assert post(["m.cat"], "  ")[0] == 422
+    assert events(superuser, org, "requirement.assessed") == 0
+    assert post(["m.cat"])[0] == 201
+    assert post(["m.cat"]) == (409, "compliance.exclusion_changed")  # already decided
+
+
+def test_the_statement_and_register_follow_the_official_order(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "INSERT INTO requirements (framework_key, code, title_es, source, attributes)"
+                " VALUES (:k, 'z.10', 'Diez', 'synthetic', '{}'),"
+                " (:k, 'z.2', 'Dos', 'synthetic', '{}')"
+            ),
+            {"k": pack},
+        )
+        groups = json.dumps({"groups_es": [{"prefix": "z", "title": "Primero"}]})
+        before = conn.execute(
+            text("SELECT attributes FROM frameworks WHERE key = :k"), {"k": pack}
+        ).scalar_one()
+        conn.execute(
+            text("UPDATE frameworks SET attributes = CAST(:a AS jsonb) WHERE key = :k"),
+            {"a": groups, "k": pack},
+        )
+    try:
+        expected = ["z.2", "z.10", "m.cat", "m.dim", "m.none"]
+        owner = auth(subs["owner"])
+        for path, field in (
+            ("/applicability", "rows"),
+            ("/register", "items"),
+            ("/dossier", "requirements"),
+            ("", "requirements"),
+        ):
+            read = client.get(base(org, pack) + path, headers=owner)
+            assert read.status_code == 200, read.text
+            assert [r["code"] for r in read.json()[field]] == expected, path
+    finally:
+        with superuser.begin() as conn:
+            conn.execute(
+                text("UPDATE frameworks SET attributes = CAST(:a AS jsonb) WHERE key = :k"),
+                {"a": json.dumps(before), "k": pack},
+            )
+
+
+def test_a_measure_with_its_own_criteria_is_never_set_aside_in_one_step(
+    client: TestClient, superuser: Engine, profiled: str
+) -> None:
+    """The profile reads n.a. for m.dim, but its guide says when it does apply: a person judges."""
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+    scope = {"axis_values": {**SCOPE, "profile": "small_it"}}
+    client.post(base(org, profiled) + "/scope", json=scope, headers=owner)
+    counts = client.get(f"/api/v1/orgs/{org}/readiness", headers=owner).json()
+    assert next(c for c in counts if c["key"] == profiled)["to_confirm"] == 0
+    response = client.post(
+        base(org, profiled) + "/exclusions",
+        json={"requirement_codes": ["m.dim"], "justification": "Perfil adoptado."},
+        headers=owner,
+    )
+    assert response.status_code == 409
+
+
+def test_confirming_waits_for_an_assessment_being_saved_and_never_covers_it(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    org, subs = _basic(client, superuser, pack)
+    owner = _uid(client, subs["owner"])
+    body = {"requirement_codes": ["m.cat"], "justification": "Categoría BÁSICA."}
+    with ThreadPoolExecutor(1) as pool, superuser.connect() as other:
+        other.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:k, 0))"),
+            {"k": f"register:{org}:{pack}"},
+        )
+        other.execute(
+            text(
+                "INSERT INTO requirement_assessments (id, organization_id, framework_key,"
+                " requirement_code, applicability, implementation, regularly_reviewed,"
+                " justification, recorded_by) VALUES (gen_random_uuid(), :o, :k, 'm.cat',"
+                " 'applies', 'implemented', false, '', :u)"
+            ),
+            {"o": org, "k": pack, "u": owner},
+        )
+        url = base(org, pack) + "/exclusions"
+        waiting = pool.submit(client.post, url, json=body, headers=auth(subs["owner"]))
+        with pytest.raises(TimeoutError):
+            waiting.result(timeout=1)
+        other.commit()
+        assert waiting.result(timeout=10).status_code == 409
+    assert _decisions(client, org, subs["owner"], pack)["m.cat"] == ("applies", True)

@@ -18,7 +18,7 @@ falls due.
   - measures assessed and assessments reviewed;
   - evidence recorded, by people and by tools;
   - policies approved, access reviews closed, trainings closed;
-  - incidents recorded and closed, and reporting deadlines met;
+  - incidents recorded and closed, and incident notices recorded, late ones included (issue #669);
   - people who joined.
 
   Counts only: no names, no content.
@@ -31,7 +31,7 @@ falls due.
   - a month picker;
   - the three sections;
   - a "no es una certificación" line;
-  - a signature block, and a clean print, as in the dossier.
+  - a signature block at the end, and a clean print, as in the dossier.
 
   Linked from the side menu and from the overview. ES and EN.
 

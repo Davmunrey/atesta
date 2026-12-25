@@ -16,7 +16,7 @@ export function IncidentFilePanel({ org }: { org: Membership }) {
   const t = useTranslations("routines.exchange");
   const cite = useGuideReference();
   const exchanges = (useIncidentExchanges(org.organization_id).data ?? []).filter((e) => e.years.length > 0);
-  return <>{exchanges.map((e) => <Panel key={e.framework_key} title={t("title", { framework: e.framework_name })} description={t("help", { platform: e.platform })}>
+  return <>{exchanges.map((e) => <Panel key={e.framework_key} title={t("title", { framework: e.framework_name })} help={t("help", { platform: e.platform })}>
     <div className="table-region" role="group" aria-label={t("title", { framework: e.framework_name })} tabIndex={0}><table className="w-full text-left">
       <thead><tr><th scope="col">{t("year")}</th><th scope="col">{t("rated")}</th><th scope="col">{t("file")}</th></tr></thead>
       <tbody>{e.years.map((y) => <tr key={y.year}>
@@ -54,7 +54,7 @@ function RatingPanel({ org, incident, exchange }: { org: Membership; incident: I
       <option value="" disabled>{t("choose")}</option>
       {values.map((v) => <option key={v} value={v} lang="es">{v}</option>)}
     </select></span>;
-  return <Panel title={t("rateTitle", { framework: exchange.framework_name })} description={t("rateHelp", { guide: exchange.classification_guide })}>
+  return <Panel title={t("rateTitle", { framework: exchange.framework_name })} help={t("rateHelp", { guide: exchange.classification_guide })}>
     {isContributor(org.role) ? null : current
       ? <p>{t.rich("current", { incidentClass: current.incident_class, impact: current.impact, official: (chunks) => <span lang="es">{chunks}</span> })}</p>
       : <p className="text-muted">{t("none")}</p>}

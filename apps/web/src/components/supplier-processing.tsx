@@ -24,7 +24,7 @@ export function SupplierProcessingPanel({ supplier: s, org }: { supplier: Suppli
   if (query.isPending || rules.isPending) return <Panel title={t("title")}><Loading /></Panel>;
   if (query.isError || rules.isError) return <Panel title={t("title")}><LoadError error={query.error ?? rules.error} onRetry={() => { void query.refetch(); void rules.refetch(); }} /></Panel>;
   const now = query.data;
-  return <Panel title={t("title")} description={t("help")} actions={isContributor(org.role) && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t(now ? "edit" : "record")}</button> : null}>
+  return <Panel title={t("title")} help={t("help")} actions={isContributor(org.role) && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t(now ? "edit" : "record")}</button> : null}>
     {editing ? <ProcessingForm supplier={s} now={now} rules={rules.data} orgId={org.organization_id} done={() => setEditing(false)} />
       : now ? <Recorded supplier={s} now={now} rules={rules.data} /> : <p className="text-muted">{c("notRecorded")}</p>}
   </Panel>;

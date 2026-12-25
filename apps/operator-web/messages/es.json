@@ -366,7 +366,12 @@
     "skip": "Saltar al contenido",
     "menuShow": "Mostrar el menú",
     "menuHide": "Ocultar el menú",
-    "breadcrumbs": "Ruta"
+    "breadcrumbs": "Ruta",
+    "helpAbout": "Ayuda: {title}",
+    "close": "Cerrar",
+    "unsaved": "Hay cambios sin guardar.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
   },
   "app": {
     "loading": "Cargando…",

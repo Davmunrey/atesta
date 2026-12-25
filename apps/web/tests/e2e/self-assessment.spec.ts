@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 import { framework, requirementGuidance } from "../fixtures/framework";
 import { overview } from "../fixtures/overview";
 
@@ -10,7 +10,7 @@ const register = {
   axes: { tier: { keys: [], levels: ["LOW", "MID", "HIGH"] } }, groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null,
   scope: null as null | { axis_values: Record<string, string>; decided_by: string; decided_at: string }, review: null,
   items: framework.requirements.filter((r) => r.in_current_catalog).map((r) => ({
-    code: `R.${r.code}`, title_es: r.title_es!, title_en: null, selection_basis: "tier · Todas",
+    code: `R.${r.code}`, title_es: r.title_es!, title_en: null, has_evidence: false, selection_basis: "tier · Todas",
     proposal: { decision: "applies", rule: "+ R1", level: "MID" }, assessment: null as null | Record<string, unknown>, assignment: null,
   })),
 };
@@ -30,34 +30,26 @@ async function createOrganization(page: Page) {
 
 async function expectAccessible(page: Page, where: string) {
   await settled(page);
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), where).toEqual([]);
+  expect(await axeFaults(page), where).toEqual([]);
 }
 
-test("an admin scopes, assesses and exports the self-assessment, accessibly at every width", async ({ page }) => {
-  const csp: string[] = [];
-  page.on("console", (m) => { if (m.text().includes("Content Security Policy")) csp.push(m.text()); });
-  const org = await createOrganization(page);
-  // One organization: its name, no switcher; the account sits behind one button.
-  await expect(page.getByLabel("Organización", { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/@example\.test/)).toBeHidden();
-  await page.getByRole("button", { name: "Cuenta" }).click();
-  await expect(page.getByText(/@example\.test/)).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByText(/@example\.test/)).toBeHidden();
+const NOT_LENT = { applicability: "not_applicable", justification: "No prestamos ese servicio." };
+const SCOPE = { axis_values: { tier: "HIGH" }, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" };
+const recorded = (body: Record<string, unknown>) => ({ ...body, recorded_by: "u", recorded_at: "2026-11-22T10:05:00Z" });
 
-  const state = { ...register };
+/** The framework's page over a register that keeps what is saved, with a week of change for the trend. */
+async function openWorkspace(page: Page, org: string, state: typeof register) {
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha", (route) => route.fulfill({ json: detail }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register", (route) => route.fulfill({ json: state }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/scope", async (route) => {
-    expect(route.request().postDataJSON()).toEqual({ axis_values: { tier: "HIGH" } });
-    state.scope = { axis_values: { tier: "HIGH" }, decided_by: "u", decided_at: "2026-11-22T10:00:00Z" };
+    expect(route.request().postDataJSON()).toEqual({ axis_values: SCOPE.axis_values });
+    state.scope = SCOPE;
     return route.fulfill({ status: 201, json: state.scope });
   });
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/R.R1", async (route) => {
     const body = route.request().postDataJSON();
-    expect(body).toMatchObject({ applicability: "not_applicable", justification: "No prestamos ese servicio." });
-    const saved = { ...body, recorded_by: "u", recorded_at: "2026-11-22T10:05:00Z" };
+    expect(body).toMatchObject(NOT_LENT);
+    const saved = recorded(body);
     state.items = state.items.map((i) => i.code === "R.R1" ? { ...i, assessment: saved } : i);
     return route.fulfill({ status: 201, json: saved });
   });
@@ -67,14 +59,46 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
     Array.from({ length: 7 }, (_, i) => ({ day: `2026-11-${String(15 + i).padStart(2, "0")}`, assessed: i + 1, implemented: i, not_applicable: 0 })) }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/trend", (route) => route.fulfill({ json: [] }));
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
+}
+
+/** Every message the content security policy writes to the console. */
+function cspFaults(page: Page) {
+  const faults: string[] = [];
+  page.on("console", (m) => { if (m.text().includes("Content Security Policy")) faults.push(m.text()); });
+  return faults;
+}
+
+test("an admin scopes, assesses and exports the self-assessment", async ({ page }) => {
+  const csp = cspFaults(page);
+  const org = await createOrganization(page);
+  // One organization: its name, no switcher; the account sits behind one button.
+  await expect(page.getByLabel("Organización", { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/@example\.test/)).toBeHidden();
+  await page.getByRole("button", { name: "Cuenta" }).click();
+  await expect(page.getByText(/@example\.test/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/@example\.test/)).toBeHidden();
+
+  await openWorkspace(page, org, { ...register });
   await expect(page.getByRole("heading", { name: "Autoevaluación de tu organización" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Medidas implantadas a lo largo del tiempo/ })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Requisitos sintéticos" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Requisitos sintéticos" })).toBeVisible();
   await expectAccessible(page, "workspace before scope");
 
   await page.getByLabel("tier").selectOption("HIGH");
   await page.getByRole("button", { name: "Guardar alcance" }).click();
-  await expect(page.getByText(/Alcance registrado/)).toBeVisible();
+  // The scope folds into its figure, and its detail opens at the side (less-text spec).
+  const scope = page.getByRole("button", { name: /^Alcance/ });
+  await scope.click();
+  const panel = page.getByRole("dialog", { name: "Define el alcance" });
+  await expect(panel.getByText(/Alcance registrado/)).toBeVisible();
+  await panel.getByRole("button", { name: "Cambiar alcance" }).click();
+  await panel.getByLabel("tier").selectOption("MID");
+  await page.keyboard.press("Escape");
+  await expect(panel.getByRole("alert")).toContainText("Hay cambios sin guardar.");
+  await panel.getByRole("button", { name: "Descartar" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(scope).toBeFocused();
 
   const row = page.locator("details.requirement-row").filter({ hasText: "R.R1" });
   await row.locator("summary").first().click();
@@ -85,19 +109,41 @@ test("an admin scopes, assesses and exports the self-assessment, accessibly at e
   await justification.fill("No prestamos ese servicio.");
   await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await expect(row.locator("summary").first().getByText("No aplica")).toBeVisible();
-  await expect(page.getByText("1 de 4 medidas evaluadas")).toBeVisible();
+  await expect(page.getByText("1 de 4 medidas")).toBeVisible();
+  await page.getByRole("button", { name: /^Exportar/ }).click();
   await expect(page.getByRole("link", { name: "Descargar CSV" })).toHaveAttribute("href", `/api/v1/orgs/${org}/frameworks/synthetic_alpha/applicability.csv?lang=es`);
 
-  for (const colorScheme of ["light", "dark"] as const) {
+  expect(csp).toEqual([]);
+});
+
+// One test per theme: each width is scanned three times, and WebKit takes seconds per scan.
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the assessed register, its side panel and its help are accessible at every width, ${colorScheme}`, async ({ page }) => {
+    const csp = cspFaults(page);
+    const org = await createOrganization(page);
+    await openWorkspace(page, org, { ...register, scope: SCOPE,
+      items: register.items.map((i) => i.code === "R.R1" ? { ...i, assessment: recorded({ ...NOT_LENT, implementation: null, performed_by: "", performed_on: null,
+        regularly_reviewed: false, evidence_statement_ids: [], notes: "" }) } : i) });
+    await expect(page.getByText("1 de 4 medidas")).toBeVisible();
+    await page.locator("details.requirement-row").filter({ hasText: "R.R1" }).locator("summary").first().click();
+    await page.getByRole("button", { name: /^Exportar/ }).click();
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     for (const width of [375, 768, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${colorScheme} ${width}`).toBe(true);
+      await expectAccessible(page, `side panel ${colorScheme} ${width}`);
+      await page.keyboard.press("Escape");
+      const help = page.getByRole("button", { name: /^Ayuda: Requisitos/ });
+      await help.click();
+      await expect(page.getByText("Abre un requisito para entender su estado y revisar la configuración asociada.")).toBeVisible();
+      await expectAccessible(page, `help ${colorScheme} ${width}`);
+      await page.keyboard.press("Escape");
       await expectAccessible(page, `${colorScheme} ${width}`);
+      await page.getByRole("button", { name: /^Exportar/ }).click();
     }
-  }
-  expect(csp).toEqual([]);
-});
+    expect(csp).toEqual([]);
+  });
+}
 
 test("an agent's proposal reads as one block a person decides, at every width", async ({ page }) => {
   const org = await createOrganization(page);
@@ -153,7 +199,7 @@ test("the dashboard cockpit says where we stand, what needs attention and who do
   const org = await createOrganization(page);
   const readiness = [{
     key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
-    not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3,
+    not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3,
     open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
   }];
   await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));
@@ -179,9 +225,11 @@ test("a measure reads as the shared sheet: the record beside the law, stacked on
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register", (route) => route.fulfill({ json: register }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/register/history", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/orgs/*/frameworks/synthetic_alpha/trend", (route) => route.fulfill({ json: [] }));
-  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha#req-R.R1`);
-  const row = page.locator("details.requirement-row.measure-sheet").filter({ hasText: "R.R1" });
-  await expect(row).toHaveAttribute("open", "");
+  await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha&measure=R.R1`);
+  const row = page.locator("article.measure-sheet");
+  await expect(row).toHaveCount(1); // the measure alone, always open (home-roles spec)
+  await expect(row).toHaveAttribute("id", "req-R.R1");
+  await expect(page.locator("details.requirement-row")).toHaveCount(0);
   await row.locator("summary", { hasText: "Leer texto oficial" }).click();
   const law = row.locator(".measure-sheet-law");
   await expect(law.locator("blockquote.official-text")).toHaveAttribute("lang", "es");
@@ -242,4 +290,36 @@ test("a person works through the pending measures and assigns the rest, accessib
   await form.getByRole("button", { name: "Asignar 3 medidas" }).click(); // R.R1 is implemented
   await expect(page.getByText("3 medidas asignadas.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Asignar varias medidas" })).toBeFocused();
+});
+
+test("an admin sets the audit date, reads where most is left, and stops following a framework (home-goals spec)", async ({ page }) => {
+  await createOrganization(page);
+  const alpha = { key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+    not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {}, last_assessed_at: "2026-11-20T10:00:00Z",
+    followed: true, audit_on: null as string | null, groups: [{ prefix: "R", title_es: "Requisitos sintéticos", title_en: null, total: 10, assessed: 6, open: 6 }] };
+  const other = { ...alpha, key: overview.frameworks[1]!.key, name: overview.frameworks[1]!.name, assessed: 0, implemented: 0, partial: 0, not_implemented: 0, groups: [] };
+  const goals = [alpha, other];
+  await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: overview }));
+  await page.route("**/api/v1/orgs/*/readiness", (route) => route.fulfill({ json: goals }));
+  await page.route("**/api/v1/orgs/*/frameworks/*/goal", (route) => {
+    const goal = goals.find((g) => route.request().url().includes(`/${g.key}/`))!;
+    Object.assign(goal, route.request().postDataJSON());
+    return route.fulfill({ json: { followed: goal.followed, audit_on: goal.audit_on } });
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Poner la fecha de la auditoría" }).click();
+  await page.getByLabel("Fecha de la auditoría", { exact: true }).fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
+  await page.getByRole("button", { name: "Guardar fecha" }).click();
+  await expect(page.getByText("Quedan 6 medidas abiertas: a 2 por semana llegas a tiempo.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Donde más queda por hacer" }).getByRole("link", { name: "Requisitos sintéticos" })).toHaveAttribute("href", /#group-R$/);
+  for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `home goals ${width}`); }
+  await page.getByRole("link", { name: "Ver todos los marcos" }).click();
+  await page.getByRole("button", { name: "Elegir marcos" }).click();
+  await page.getByRole("checkbox", { name: other.name }).click();
+  await expect(page.getByText("Sigues 1 marco de 2.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: alpha.name })).toBeDisabled();
+  for (const width of [375, 1280]) { await page.setViewportSize({ width, height: 900 }); await expectAccessible(page, `framework choice ${width}`); }
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden(); // each tick is saved at once: nothing to ask
+  await expect(page.getByText("1 marco que no sigues")).toBeVisible();
 });

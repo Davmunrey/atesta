@@ -30,18 +30,21 @@ test("a double click on a form creates one record", async ({ page }) => {
   const org = new URL(page.url()).searchParams.get("org")!;
 
   await page.goto(`/app/access-reviews?org=${org}`);
+  await page.getByRole("button", { name: "Nueva revisión" }).click();
   await page.getByLabel("Nombre de la revisión").fill("Administradores");
   await page.getByLabel("Sistema revisado").fill("Microsoft 365");
   await page.getByLabel("Cuentas", { exact: true }).fill("ana@example.test, Global admin");
   requests.accessReview = await sent(page, /\/access-reviews$/, "Empezar la revisión");
 
   await page.goto(`/app/training-campaigns?org=${org}`);
+  await page.getByRole("button", { name: "Nueva formación" }).click();
   await page.getByLabel("Nombre de la formación").fill("Phishing");
   await page.getByLabel("Enlace al material (https)").fill("https://example.test/phishing.pdf");
   await page.getByLabel("Fecha de cierre").fill(new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10));
   requests.training = await sent(page, /\/training[\w-]*$/, "Crear y obtener el enlace");
 
   await page.goto(`/app/incidents?org=${org}`);
+  await page.getByRole("button", { name: "Registrar un incidente" }).click();
   await page.getByLabel("Descripción breve").fill("Correo de phishing");
   requests.incident = await sent(page, /\/incidents$/, "Registrar");
 
@@ -50,8 +53,9 @@ test("a double click on a form creates one record", async ({ page }) => {
   requests.invitation = await sent(page, /\/invitations$/, "Invitar");
 
   await page.goto(`/app/integrations?org=${org}`);
+  await page.getByRole("button", { name: "Nuevo token" }).click();
   await page.getByLabel("Nombre").first().fill("GitHub Actions");
-  await page.getByRole("region", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
+  await page.getByRole("dialog", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
   requests.token = await sent(page, /\/api-tokens$/, "Crear el token");
 
   expect(requests).toEqual({ organization: 1, accessReview: 1, training: 1, incident: 1, invitation: 1, token: 1 });

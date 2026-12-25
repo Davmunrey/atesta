@@ -10,7 +10,7 @@ import { renderWithProviders, stubApi } from "./render";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const base = "/api/v1/orgs/primary/frameworks/synthetic_alpha";
 const item = (code: string, over: Partial<Register["items"][number]> = {}): Register["items"][number] => ({
-  code, title_es: code, title_en: null, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null, ...over,
+  code, title_es: code, title_en: null, has_evidence: false, selection_basis: null, proposal: { decision: "undecided", rule: null, level: null }, assessment: null, assignment: null, ...over,
 });
 const assessed = (implementation: "implemented" | "not_implemented", applicability: "applies" | "not_applicable" = "applies") => ({
   applicability, implementation, regularly_reviewed: false, justification: "", performed_by: "", performed_on: null, evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-11-20T10:00:00Z",
@@ -97,7 +97,19 @@ it("lists activity with readable action names, and keeps members out", async () 
   renderWithProviders(<ActivityView org={membership} />);
   expect(await screen.findByText("Evaluó una medida")).toBeTruthy();
   expect(screen.getByText("ana@example.test")).toBeTruthy();
+  expect(screen.getByText("org.1")).toBeTruthy(); // never the framework's key
   cleanup();
   renderWithProviders(<ActivityView org={{ ...membership, role: "member" }} />);
   expect(screen.getByText("Solo las personas administradoras pueden ver la actividad.")).toBeTruthy();
+});
+
+it("folds identical neighbours into one row with their count, and names the framework", async () => {
+  const event = (action: string, target_id: string) => ({ occurred_at: "2026-11-22T10:00:00Z", actor_email: "ana@example.test", actor_kind: "member", action, target_type: "requirement", target_id });
+  stubApi({ "GET /api/v1/orgs/primary/activity": [200, { days: 30, daily: [], events: [event("requirement.assessed", "ens:org.1"), event("requirement.assessed", "ens:org.1"), event("requirement.assessed", "ens:org.2")] }],
+    "GET /api/v1/orgs/primary/overview": [200, { frameworks: [{ key: "ens", name: "ENS" }], scans: [] }] });
+  renderWithProviders(<ActivityView org={{ organization_id: "primary", organization_name: "Org", role: "admin" }} />);
+  expect(await screen.findByText("org.1 · ENS")).toBeTruthy();
+  expect(screen.getByText("org.2 · ENS")).toBeTruthy();
+  expect(screen.getAllByRole("row")).toHaveLength(3); // the header and two rows
+  expect(screen.getByText("2 veces")).toBeTruthy();
 });

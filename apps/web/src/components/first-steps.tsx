@@ -26,7 +26,7 @@ function Steps({ orgId, framework }: { orgId: string; framework: Framework }) {
   const progress = registerProgress(data?.items ?? []);
   const steps = [
     { label: t("stepScope"), done: Boolean(data?.scope) },
-    { label: t("stepAssess", { assessed: progress.assessed, total: progress.total || framework.requirements }), done: progress.total > 0 && progress.assessed === progress.total },
+    { label: t("stepAssess", { assessed: progress.assessed, total: progress.total || framework.requirements }), done: progress.total > 0 && progress.assessed === progress.total && progress.toConfirm === 0 },
     { label: t("stepReview"), done: Boolean(data?.review) },
     { label: t("stepExport"), done: false },
   ];

@@ -15,6 +15,19 @@ it("counts open trainings past their closing date", () => {
   expect(overdueTrainings([campaign("a", "2026-11-01", false), campaign("b", "2026-11-01", true), campaign("c", "2026-12-01", false)], "2026-11-23")).toBe(1);
 });
 
+it("says when the last one closed when nothing is open, and claims no more than that (#669)", async () => {
+  stubApi({
+    [`GET ${base}/policies`]: [200, []], [`GET ${base}/incidents`]: [200, []], [`GET ${base}/suppliers`]: [200, []],
+    [`GET ${base}/access-reviews`]: [200, [{ id: "a", title: "a", system: "M365", due_on: null, created_at: "2024-03-01T00:00:00Z", closed_at: "2024-03-02T12:00:00Z", total: 1, keep: 1, revoke: 0, pending: 0 }]],
+    [`GET ${base}/training-campaigns`]: [200, [campaign("t", "2026-11-02", true)]],
+  });
+  renderWithProviders(<RecordsGlance org={owner} />);
+  const row = (name: string) => screen.getByRole("link", { name }).closest("tr")!.textContent;
+  await screen.findByText("No hay revisiones abiertas. La última se cerró el 2 mar 2024.");
+  expect(row("Revisiones de acceso")).toContain("Nada pendiente");
+  expect(row("Formación")).toContain("Nada pendienteNo hay formaciones abiertas. La última se cerró el 2 nov 2026.");
+});
+
 it("lists policies, access reviews, training, incidents, suppliers, audits, continuity, risks and privacy in order, each with a written state and its summary", async () => {
   stubApi({
     [`GET ${base}/policies`]: [200, [{ id: "p", title: "p", location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null }]],
@@ -35,7 +48,7 @@ it("lists policies, access reviews, training, incidents, suppliers, audits, cont
   expect(rows).toEqual([
     ["Políticas", "Requiere acción", "1 política sin aprobar."],
     ["Revisiones de acceso", "Sin registros", "Aún no hay revisiones de acceso."],
-    ["Formación", "Al día", "Las formaciones abiertas están en plazo."],
+    ["Formación", "Nada pendiente", "Las formaciones abiertas están en plazo."],
     ["Incidentes", "—", "No se pudo cargar."],
     ["Proveedores", "Sin registros", "Aún no hay proveedores registrados."],
     ["Auditorías internas", "Sin registros", "Aún no hay auditorías planificadas."],

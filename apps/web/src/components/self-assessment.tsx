@@ -4,9 +4,10 @@ import Link from "next/link";
 import { orgDossier, orgImport } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { useCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers } from "@/lib/api/hooks";
 import {
-  applicabilityUrl, isOverdue, registerProgress, useDecideProposal, useRecordAssessment, useRecordAssessmentReview, useRecordAssignment,
+  applicabilityUrl, isOverdue, registerProgress, useDecideProposal, useMaturity, useRecordAssessment, useRecordAssessmentReview, useRecordAssignment,
   useRecordScope, type AssessmentInput, type AxisValues, type Register, type RegisterItem,
 } from "@/lib/api/register-hooks";
 import { announce } from "@atesta/ui/announcer";
@@ -16,44 +17,73 @@ import { useGuideReference } from "./expected-evidence";
 import { type Role, isContributor } from "@/lib/permissions";
 import { CorrectiveActions } from "./corrective-actions";
 import { AssessmentFields, AssessmentIntro, AssessmentState } from "./measure-sheet";
+import { ConfirmExclusions } from "./confirm-exclusions";
 import { MaturityField, MaturityStep, useMaturityLabel } from "./maturity-step";
 import { ScopeGuide } from "./scope-guide";
+import { percent } from "@atesta/ui/format";
 import { Icon } from "@atesta/ui/icons";
+import { SidePanel } from "@atesta/ui/overlay";
 
 type Ctx = { orgId: string; frameworkKey: string; canEdit: boolean };
 
-/** Scope, progress, reviewer sign-off and export for one framework (requirement-register spec). */
+type Part = "scope" | "review" | "maturity" | "actions" | "export";
+
+/** Scope, progress, reviewer sign-off and export for one framework (requirement-register spec): a row of
+ *  figures, each with its detail in the side panel (less-text spec). */
 export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { register: Register; role: Role; userId: string }) {
   const t = useTranslations("register");
+  const format = useFormatter();
   const locale = useLocale();
+  const term = useTermLabel(register);
   const progress = registerProgress(register.items);
-  return <section aria-labelledby="self-assessment-heading" className="self-assessment">
-    <h2 id="self-assessment-heading">{t("title")}</h2>
-    {/* The explanation is for the first visit; once there is a scope, the steps speak for themselves. */}
-    {register.scope ? null : <p className="text-muted">{t("intro")}</p>}
-    <ol className="assessment-steps">
-      <li data-done={register.scope ? "true" : "false"}><ScopeStep register={register} {...ctx} /></li>
-      <li data-done={progress.assessed === progress.total && progress.total > 0 ? "true" : "false"}>
-        <h3>{t("stepAssess")}</h3>
-        <p>{t("progress", { assessed: progress.assessed, total: progress.total })}</p>
+  const actions = useCorrectiveActions(ctx.orgId, ctx.frameworkKey);
+  const maturity = useMaturity(ctx.orgId, ctx.frameworkKey, Boolean(register.maturity_scale)).data?.maturity;
+  // A link from Mi trabajo asks for the corrective actions.
+  const [open, setOpen] = useState<Part | null>(() => (window.location.hash === "#corrective-actions" ? "actions" : null));
+  const hasAxes = Object.keys(register.axes).length > 0;
+  const category = Object.entries(register.axes).find(([, def]) => !def.keys?.length)?.[0];
+  const level = category ? (register.scope?.axis_values as Record<string, unknown> | undefined)?.[category] : undefined;
+  const step = (part: Part, value: string, done?: boolean) => <li><button type="button" className="step-figure" aria-haspopup="dialog" onClick={() => setOpen(part)}>
+    <span className="step-label">{t(`step.${part}`)}{done ? <Icon name="done" size={16} /> : null}</span><span className="step-value">{value}</span></button></li>;
+  const titles = { scope: t("stepScope"), review: t("stepReview"), maturity: t("maturity.title"), actions: t("step.actions"), export: t("stepExport") };
+  return <section aria-labelledby="self-assessment-heading" className="self-assessment" data-scoped={register.scope || !hasAxes ? "true" : "false"}>
+    <h2 id="self-assessment-heading" className={register.scope || !hasAxes ? "sr-only" : undefined}>{t("title")}</h2>
+    {/* The scope is the first thing to do, so until there is one it is asked for in the page. */}
+    {register.scope || !hasAxes ? null : <div className="first-scope"><p className="text-muted">{t("intro")}</p><h3>{t("stepScope")}</h3><ScopeStep register={register} {...ctx} /></div>}
+    <ul className="step-figures">
+      {register.scope ? step("scope", typeof level === "string" ? term(level).text : t("step.scoped"), true) : null}
+      <li><div className="step-figure"><span className="step-label">{t("step.assess")}</span>
+        <span className="step-value">{t("step.ofMeasures", { rated: progress.assessed, count: progress.total })}</span>
         <progress max={progress.total} value={progress.assessed} aria-label={t("progressLabel")} />
-        <p className="text-sm text-muted">{t("breakdown", { applies: progress.applies, implemented: progress.implemented, partial: progress.partial, notApplicable: progress.notApplicable })}</p>
-        {isContributor(role) ? <Link className="dashboard-button" href={orgImport(ctx.orgId, ctx.frameworkKey)}>{t("import")}</Link> : null}
-      </li>
-      <li data-done={register.review ? "true" : "false"}><ReviewStep register={register} {...ctx} /></li>
-      {register.maturity_scale ? <li data-done="false"><MaturityStep orgId={ctx.orgId} frameworkKey={ctx.frameworkKey} scale={register.maturity_scale} /></li> : null}
-      <li data-done="false">
-        <h3>{t("stepExport")}</h3>
-        <p className="text-sm text-muted">{t("exportHelp")}</p>
-        <p className="export-links">
-          <Link className="button-primary" href={orgDossier(ctx.orgId, ctx.frameworkKey)}>{t("exportDossier")}</Link>
-          <a className="dashboard-button" href={applicabilityUrl(ctx.orgId, ctx.frameworkKey, "csv", locale)} download>{t("exportCsv")}</a>
-          <a className="text-link underline" href={applicabilityUrl(ctx.orgId, ctx.frameworkKey, "json")} target="_blank" rel="noopener">{t("exportJson")}</a>
-        </p>
-      </li>
-    </ol>
-    <CorrectiveActions {...ctx} role={role} userId={userId} codes={register.items.map((i) => i.code)} />
+        {isContributor(role) ? <Link className="text-link underline text-sm" href={orgImport(ctx.orgId, ctx.frameworkKey)}>{t("import")}</Link> : null}</div></li>
+      {step("review", register.review ? format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) : t("step.notReviewed"), Boolean(register.review))}
+      {register.maturity_scale ? step("maturity", !maturity ? "—" : maturity.rated < maturity.total || maturity.value === null
+        ? t("step.ofMeasures", { rated: maturity.rated, count: maturity.total }) : percent(locale, maturity.value)) : null}
+      {step("actions", actions.data ? t("step.openActions", { count: actions.data.filter((a) => a.status === "open").length }) : "—")}
+      {step("export", t("step.exportFormats"))}
+    </ul>
+    <ConfirmExclusions register={register} {...ctx} />
+    {open ? <SidePanel title={titles[open]} onClose={() => setOpen(null)}>
+      {open === "scope" ? <ScopeStep register={register} {...ctx} />
+        : open === "review" ? <ReviewStep register={register} {...ctx} />
+        : open === "maturity" ? register.maturity_scale ? <MaturityStep orgId={ctx.orgId} frameworkKey={ctx.frameworkKey} scale={register.maturity_scale} /> : null
+        : open === "actions" ? <CorrectiveActions {...ctx} role={role} userId={userId} codes={register.items.map((i) => i.code)} />
+        : <ExportStep {...ctx} />}
+    </SidePanel> : null}
   </section>;
+}
+
+function ExportStep({ orgId, frameworkKey }: Ctx) {
+  const t = useTranslations("register");
+  const locale = useLocale();
+  return <>
+    <p className="text-sm text-muted">{t("exportHelp")}</p>
+    <p className="export-links">
+      <Link className="button-primary" href={orgDossier(orgId, frameworkKey)}>{t("exportDossier")}</Link>
+      <a className="dashboard-button" href={applicabilityUrl(orgId, frameworkKey, "csv", locale)} download>{t("exportCsv")}</a>
+      <a className="text-link underline" href={applicabilityUrl(orgId, frameworkKey, "json")} target="_blank" rel="noopener">{t("exportJson")}</a>
+    </p>
+  </>;
 }
 
 /** The pack's readable label for an official scope term; the bare term (Spanish) when it has none. */
@@ -80,7 +110,6 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
     const known = (value && typeof value === "object" ? value : {}) as Record<string, string>;
     return [axis, Object.fromEntries(def.keys.map((k) => [k, known[k] ?? def.levels[0] ?? ""]))];
   })));
-  if (axes.length === 0) return <><h3>{t("stepScope")}</h3><p className="text-sm text-muted">{t("noAxes")}</p></>;
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate((profile ? { ...values, profile } : values) as AxisValues, { onSuccess: () => { setEditing(false); announce(t("scopeSaved")); } }); };
   const adopted = register.profiles.find((p) => p.key === current.profile);
   const guide = register.scope_guide;
@@ -88,7 +117,6 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
   const summary = axes.map(([axis, def]) => def.keys.length === 0 ? `${term(axis).text}: ${show(current[axis])}`
     : `${term(axis).text}: ${def.keys.map((k) => `${term(k).text} ${show(((current[axis] ?? {}) as Record<string, string>)[k])}`).join(" · ")}`).join(" — ");
   return <div ref={scope}>
-    <h3>{t("stepScope")}</h3>
     {register.scope && !editing ? <>
       <p lang={register.term_labels.length ? undefined : "es"}>{summary}</p>
       {adopted ? <p>{t("profileAdopted", { title: english ? adopted.title_en : adopted.title_es })}</p> : null}
@@ -149,7 +177,6 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
   const [form, setForm] = useState({ reviewer_name: "", reviewer_role: "", reviewed_on: new Date().toISOString().slice(0, 10), conclusions: "", corrective_actions: "" });
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(form, { onSuccess: () => { setOpen(false); announce(t("reviewSaved")); } }); };
   return <div ref={scope}>
-    <h3>{t("stepReview")}</h3>
     {register.review ? <p>{t("reviewRecorded", { name: register.review.reviewer_name, role: register.review.reviewer_role, date: format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) })}</p>
       : <p className="text-sm text-muted">{t("reviewHelp")}</p>}
     {canEdit && !open ? <button className="dashboard-button" data-opens-form onClick={() => setOpen(true)}>{register.review ? t("newReview") : t("recordReview")}</button> : null}

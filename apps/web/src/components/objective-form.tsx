@@ -13,7 +13,7 @@ const PERCENT = "%";
 /** One form sets an objective and changes it (governance spec). An indicator Atesta reads needs only
  *  its framework: the unit is a share, and nobody has to measure it. */
 export function ObjectiveForm({ orgId, objective: o, pending, error, submitLabel, onSubmit, cancel }: {
-  orgId: string; objective?: ObjectiveSummary; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: ObjectiveInput) => void; cancel: ReactNode;
+  orgId: string; objective?: ObjectiveSummary; pending: boolean; error: unknown; submitLabel: string; onSubmit: (body: ObjectiveInput) => void; cancel?: ReactNode;
 }) {
   const t = useTranslations("governance.objectives");
   const id = useId();

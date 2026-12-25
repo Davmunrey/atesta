@@ -16,7 +16,7 @@ it("puts a control that got worse before the rest, linked to its measure", async
   stubApi({ "GET /api/v1/orgs/primary/routines/due": [200, [review, worsened, { ...worsened, id: "r2", title: "Sin marco", framework_key: null, requirement_code: null }]] });
   renderWithProviders(<Tasks />);
   const link = await screen.findByRole("link", { name: "«Doble factor» ha dejado de pasar la comprobación (visto el 20 dic 2026)" });
-  expect(link.getAttribute("href")).toBe("/app/framework?org=primary&framework=alpha#req-A.1");
+  expect(link.getAttribute("href")).toBe("/app/framework?org=primary&framework=alpha&measure=A.1");
   expect(link.closest("li")!.textContent).toContain("Ha empeorado");
   expect(screen.getByRole("link", { name: /Sin marco/ }).getAttribute("href")).toBe("/app/frameworks?org=primary");
   expect(screen.getAllByRole("listitem")[0]!.contains(link)).toBe(true);

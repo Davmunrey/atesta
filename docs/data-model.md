@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0056`.
+Tables as of migration `0058`.
 
 ## Kinds of table
 
@@ -46,7 +46,8 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | Area | Tables |
 | --- | --- |
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` |
-| Assessment | `framework_scopes`, `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
+| Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
+| Questions from an auditor | `audit_questions`, `audit_question_messages` |
 | Correction | `corrective_actions`, `corrective_action_updates` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |

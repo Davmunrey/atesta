@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { components } from "@/lib/api/schema";
+import { useOpenToPrint } from "./use-open-to-print";
 
 type Evidence = components["schemas"]["ExpectedEvidence"];
 export type GuideReference = Evidence["items"][number]["ref"];
@@ -25,16 +26,7 @@ export function ExpectedEvidence({ evidence, variant = "row" }: { evidence: Evid
   const format = useFormatter();
   const english = useLocale() === "en";
   const details = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const node = details.current;
-    if (variant !== "print" || !node) return;
-    let wasOpen = node.open;
-    const before = () => { wasOpen = node.open; node.open = true; };
-    const after = () => { node.open = wasOpen; };
-    window.addEventListener("beforeprint", before);
-    window.addEventListener("afterprint", after);
-    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); };
-  }, [variant]);
+  useOpenToPrint(details, variant === "print");
   const reference = useGuideReference();
   const references = new Set(evidence.items.map((item) => reference(item.ref)));
   const shared = references.size === 1 ? [...references][0] : null;

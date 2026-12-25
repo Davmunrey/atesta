@@ -12,7 +12,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const r = (over: Partial<Readiness> = {}): Readiness => ({
   key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 0, implemented: 0, partial: 0, not_implemented: 0,
-  not_applicable: 0, has_axes: true, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
+  not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: false, review_on: null, overdue: 0, unowned_open: 0, open_by_owner: {},
   last_assessed_at: null, ...over,
 });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
@@ -41,7 +41,7 @@ it("states progress once, on the lead framework, and lists only what truly needs
   const items = now.getAllByRole("listitem").map((li) => li.textContent);
   expect(items).toEqual([
     "Vencido2 medidas con fecha límite vencida en Synthetic Alpha",
-    "Pendiente3 medidas abiertas sin responsable en Synthetic Alpha",
+    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
   ]);
   expect(now.getByRole("link", { name: /vencida/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });

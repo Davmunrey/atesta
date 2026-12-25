@@ -76,7 +76,7 @@
         "incidents": "Incidentes",
         "incidentsLine": "Un incidente abierto, sin avisos vencidos.",
         "act": "Requiere acción",
-        "clear": "Al día"
+        "clear": "Nada pendiente"
       },
       "dossier": {
         "label": "Un dossier de Atesta",
@@ -244,6 +244,9 @@
       "proposal_pending": "Esta medida ya tiene una propuesta pendiente. Confírmala o recházala antes de enviar otra.",
       "proposal_decided": "Esta propuesta ya se confirmó o se rechazó.",
       "proposal_not_found": "No encontramos esa propuesta.",
+      "question_changed": "Hay una respuesta nueva. Léela antes de dar la pregunta por resuelta.",
+      "question_not_found": "Esta pregunta no existe.",
+      "question_resolved": "El auditor ya dio esta pregunta por resuelta.",
       "action_not_found": "Esta acción correctora no existe.",
       "action_closed": "Esta acción ya está cerrada. Reábrela para cambiarla.",
       "action_open": "Esta acción ya está abierta.",
@@ -257,6 +260,7 @@
       "rating_invalid": "Elige la clase y el impacto entre los valores de la guía.",
       "incidents_unrated": "Hay incidentes de ese año sin clase e impacto. Complétalos antes de descargar el fichero.",
       "exchange_name_refused": "El nombre de tu organización contiene una palabra que la guía no admite en el fichero.",
+      "exclusion_changed": "Alguna de estas medidas ha cambiado mientras las revisabas. Actualiza la página y vuelve a confirmarlas.",
       "questionnaire_not_found": "No encontramos ese cuestionario.",
       "questionnaire_limit": "Has llegado al máximo de 100 cuestionarios.",
       "questionnaire_retired": "Este cuestionario está retirado. Recupéralo para enviarlo.",
@@ -531,7 +535,7 @@
     "invitations": "Invitaciones",
     "activity": "Actividad",
     "myWork": "Mi trabajo",
-    "auditorUntil": "Acceso de auditor, solo lectura, hasta el {date}",
+    "auditorUntil": "Acceso de auditor, para leer y preguntar, hasta el {date}",
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos se borrarán el {date}. Exporta lo que necesites antes.",
     "trialEnds": "Prueba de 14 días: termina el {date}.",
@@ -544,7 +548,6 @@
     "auditor": "Auditor externo"
   },
   "members": {
-    "title": "Miembros de {org}",
     "member": "Persona",
     "role": "Rol",
     "actions": "Acciones",
@@ -560,7 +563,6 @@
     "apply": "Aplicar"
   },
   "invitations": {
-    "title": "Invitaciones de {org}",
     "email": "Correo electrónico",
     "role": "Rol",
     "invite": "Invitar",
@@ -574,16 +576,25 @@
     "expires": "Caduca el {date}",
     "revoke": "Revocar",
     "accessUntil": "Acceso hasta",
-    "accessHelp": "El auditor externo solo puede leer, y pierde el acceso al terminar ese día. Máximo un año.",
+    "accessHelp": "El auditor externo puede leer y preguntar sobre las medidas, nada más, y pierde el acceso al terminar ese día. Máximo un año.",
     "accessOn": "Acceso hasta el {date}"
   },
   "invite": {
     "unavailable": "Invitación no disponible",
-    "title": "Únete a la organización",
+    "title": "Únete a {organization}",
     "signedInAs": "Vas a aceptar la invitación como {email}.",
     "accept": "Aceptar invitación",
     "loading": "Cargando…",
-    "missing": "Este enlace de invitación no es válido o ya se ha usado. Pide una invitación nueva."
+    "missing": "Este enlace de invitación no es válido o ya se ha usado. Pide una invitación nueva.",
+    "invitedBy": "Te invita",
+    "role": "Tu rol",
+    "until": "Acceso hasta",
+    "can": {
+      "owner": "Puedes hacer todo, también cambiar roles y quitar a personas.",
+      "admin": "Puedes hacer todo, salvo cambiar roles.",
+      "member": "Puedes ver el trabajo de la organización, evaluar las medidas que te asignen y aportar evidencias.",
+      "auditor": "Puedes leer y descargar el trabajo de la organización y preguntar sobre sus medidas, hasta que termine tu acceso."
+    }
   },
   "notFound": {
     "title": "Esta página no existe.",
@@ -596,6 +607,8 @@
     "back": "Volver al resumen",
     "loading": "Cargando requisitos…",
     "intro": "Los requisitos del marco y el estado de cada uno en tu organización.",
+    "measureTitle": "Medida {code}",
+    "allMeasures": "Ver {count, plural, one {la única medida} other {las # medidas}}",
     "development": "Entorno de desarrollo. Los marcos sintéticos son ejemplos, no evaluaciones normativas.",
     "recordedScore": "Puntuación registrada:",
     "unassessed": "Todavía no hay una evaluación registrada para este marco.",
@@ -692,6 +705,8 @@
     "technicalDetails": "Detalles técnicos del catálogo",
     "aboutContent": "Sobre este contenido: borrador en revisión, fuentes y alcance",
     "officialSpanish": "Los títulos y textos de las medidas son el texto oficial en español, tal como se publicó.",
+    "openGroups": "Abrir todos los grupos",
+    "closeGroups": "Cerrar todos los grupos",
     "formHelp": "Rellena las plantillas oficiales con tus proveedores y contratos y descarga el archivo para tu autoridad.",
     "formOpen": "Rellenar el formulario",
     "formRead": "Ver el formulario",
@@ -766,7 +781,8 @@
     "start": "Empezar con {framework}",
     "templates": "{count, plural, one {# marco en preparación, aún sin requisitos} other {# marcos en preparación, aún sin requisitos}}",
     "supporting": "Trabajo y actividad",
-    "frameworkCount": "{count, plural, one {# marco} other {# marcos}}"
+    "frameworkCount": "{count, plural, one {# marco} other {# marcos}}",
+    "allDraft": "El contenido de todos estos marcos es un borrador en revisión."
   },
   "preparation": {
     "states": {
@@ -867,7 +883,6 @@
     "intro": "Registra qué medidas aplican a tu sistema y cómo las tienes implantadas. Atesta propone la aplicabilidad a partir de las tablas oficiales; la decisión es siempre de tu organización.",
     "stepScope": "Define el alcance",
     "scopeHelp": "Elige la categoría del sistema y el nivel de cada dimensión de seguridad. Con eso Atesta propone qué medidas aplican.",
-    "noAxes": "Este marco no define niveles de selección.",
     "saveScope": "Guardar alcance",
     "assessmentSaved": "{code}: evaluación guardada.",
     "ownerSaved": "{code}: responsable guardado.",
@@ -876,10 +891,8 @@
     "changeScope": "Cambiar alcance",
     "scopeRecorded": "Alcance registrado el {date}.",
     "scopeMissingMember": "Una persona administradora debe definir el alcance.",
-    "stepAssess": "Evalúa cada medida",
     "progress": "{assessed} de {total, plural, one {# medida evaluada} other {# medidas evaluadas}}",
     "progressLabel": "Medidas evaluadas",
-    "breakdown": "{applies, plural, one {Aplica #} other {Aplican #}}: {implemented, plural, one {# implantada} other {# implantadas}} y {partial} parcialmente. {notApplicable, plural, one {No aplica #} other {No aplican #}}.",
     "stepReview": "Revisión del responsable de seguridad",
     "reviewHelp": "Quien sea responsable de la seguridad en tu organización analiza la autoevaluación y anota conclusiones y acciones correctoras.",
     "reviewRecorded": "Revisada por {name} ({role}) el {date}.",
@@ -903,6 +916,7 @@
       "pending": "Pendientes",
       "applies": "Aplican",
       "implemented": "Implantadas",
+      "unevidenced": "Implantadas sin evidencia",
       "not_applicable": "No aplican"
     },
     "groupProgress": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}}",
@@ -999,6 +1013,32 @@
       "level": "Nivel de madurez",
       "noLevel": "Sin nivel"
     },
+    "exclusions": {
+      "open": "Revisar y confirmar",
+      "view": "Ver cuáles",
+      "title": "{count, plural, one {# medida no te aplica según tu alcance} other {# medidas no te aplican según tu alcance}}",
+      "help": "No cuentan como pendientes, pero siguen siendo una propuesta hasta que una persona las confirme.",
+      "profile": "Lo propone el perfil adoptado ({reference}).",
+      "list": "{count, plural, one {Ver la medida y su regla} other {Ver las # medidas y su regla}}",
+      "justification": "Justificación, igual para todas",
+      "reason": "No aplica según las reglas de selección del marco para el alcance registrado.",
+      "confirm": "{count, plural, one {Confirmar que no aplica} other {Confirmar que las # no aplican}}",
+      "done": "{count, plural, one {# medida confirmada como no aplicable.} other {# medidas confirmadas como no aplicables.}}",
+      "adminOnly": "Las confirma una persona administradora."
+    },
+    "step": {
+      "scope": "Alcance",
+      "scoped": "Definido",
+      "assess": "Evaluación",
+      "review": "Revisión",
+      "notReviewed": "Sin revisar",
+      "maturity": "Madurez",
+      "actions": "Acciones correctoras",
+      "openActions": "{count, plural, =0 {Ninguna abierta} one {# abierta} other {# abiertas}}",
+      "export": "Exportar",
+      "exportFormats": "Dossier y CSV",
+      "ofMeasures": "{rated} de {count, plural, one {# medida} other {# medidas}}"
+    },
     "import": "Importar desde Excel"
   },
   "insights": {
@@ -1032,6 +1072,7 @@
     "showTable": "Ver los datos en una tabla",
     "latest": "Últimas acciones",
     "empty": "No hay actividad en este periodo.",
+    "emptyHelp": "Aquí queda quién hizo qué y cuándo. Prueba con un periodo más largo.",
     "when": "Cuándo",
     "who": "Quién",
     "what": "Qué",
@@ -1046,6 +1087,7 @@
       "membership_removed": "Quitó a un miembro",
       "framework_scope_recorded": "Definió el alcance",
       "requirement_assessed": "Evaluó una medida",
+      "framework_goal_set": "Fijó el seguimiento o la fecha de auditoría de un marco",
       "requirement_assigned": "Asignó un responsable",
       "framework_assessment_reviewed": "Registró la revisión del responsable de seguridad",
       "framework_applicability_exported": "Exportó la declaración de aplicabilidad",
@@ -1110,6 +1152,9 @@
       "operator_erasure_cancelled": "Canceló el borrado de los datos",
       "agent_grant_created": "Autorizó un agente de IA",
       "agent_grant_revoked": "Revocó la autorización de un agente de IA",
+      "audit_question_asked": "Preguntó por una medida",
+      "audit_question_answered": "Respondió al auditor",
+      "audit_question_accepted": "Dio por resuelta una pregunta",
       "corrective_action_created": "Añadió una acción correctora",
       "corrective_action_planned": "Cambió el responsable o la fecha de una acción correctora",
       "corrective_action_closed": "Cerró una acción correctora",
@@ -1218,12 +1263,13 @@
     "unknown": "Otra acción",
     "actor": {
       "atesta": "Equipo de Atesta"
-    }
+    },
+    "times": "{count, plural, one {# vez} other {# veces}}"
   },
   "myWork": {
     "title": "Mi trabajo",
-    "intro": "Las medidas que tienes asignadas, por fecha límite.",
-    "empty": "No tienes medidas asignadas. Quien administra la organización las asigna desde el registro de cada marco.",
+    "intro": "Lo que tienes pendiente: tus medidas por fecha límite y las tareas de la organización.",
+    "empty": "No tienes medidas pendientes. Quien administra la organización las asigna desde el registro de cada marco.",
     "framework": "Marco",
     "measure": "Medida",
     "due": "Fecha límite",
@@ -1233,13 +1279,17 @@
     "pending": "Sin evaluar",
     "loading": "Cargando…",
     "open": "Abrir {code}",
-    "emptyAdmin": "No tienes medidas asignadas.",
+    "emptyAdmin": "No tienes medidas pendientes.",
     "assign": "Asigna medidas desde Marcos",
     "actions": "Acciones correctoras",
     "actionsHelp": "Las acciones abiertas que tienes a tu cargo. Ciérralas desde su marco.",
     "action": "Acción",
     "belongsTo": "Pertenece a",
-    "ofRisk": "Riesgo: {title}"
+    "ofRisk": "Riesgo: {title}",
+    "measures": "Medidas asignadas a ti",
+    "routines": "Tareas de la organización",
+    "routinesHelp": "Políticas, revisiones de acceso, formación e incidentes con algo pendiente. No tienen una persona asignada: las puede resolver cualquiera del equipo con permiso.",
+    "routinesEmpty": "No hay tareas pendientes en los registros."
   },
   "coverage": {
     "title": "Cobertura de la fuente oficial",
@@ -1274,7 +1324,6 @@
     "listing": "Ver el listado en EUR-Lex"
   },
   "settings": {
-    "title": "Ajustes de {org}",
     "ownersOnly": "Solo la persona propietaria puede ver los ajustes de la organización.",
     "exportTitle": "Exportar los datos",
     "exportHelp": "Descarga en un archivo JSON todo lo que la organización ha registrado en Atesta: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen.",
@@ -1311,6 +1360,13 @@
   "cockpit": {
     "now": "Ahora",
     "calm": "Nada urgente. Siguiente paso:",
+    "calmMine": "Nada urgente para ti.",
+    "auditor": {
+      "title": "Tu acceso de auditor",
+      "help": "Es de solo lectura. El dossier reúne la autoevaluación, las evidencias y la actividad de cada marco.",
+      "empty": "La organización todavía no ha empezado ningún marco.",
+      "dossier": "Dossier de {framework}"
+    },
     "severity": {
       "overdue": "Vencido",
       "missing": "Falta",
@@ -1321,6 +1377,7 @@
       "overdue": "{count, plural, one {# medida con fecha límite vencida} other {# medidas con fecha límite vencida}} en {framework}",
       "review": "Revisión del responsable de la seguridad de {framework}: toda la autoevaluación está completa",
       "unowned": "{count, plural, one {# medida abierta sin responsable} other {# medidas abiertas sin responsable}} en {framework}",
+      "unevidenced": "{count, plural, one {# medida implantada sin ninguna evidencia} other {# medidas implantadas sin ninguna evidencia}} en {framework}",
       "scope": "Alcance de {framework}",
       "auditor": "El acceso de auditor de {email} termina el {date}",
       "due": {
@@ -1360,13 +1417,17 @@
       },
       "overdueOthers": "{count, plural, one {# medida más con fecha límite vencida} other {# medidas más con fecha límite vencida}} en {framework}",
       "mineOverdue": "venció el {date}",
+      "confirm": "Confirmar {count, plural, one {# medida que no aplica} other {# medidas que no aplican}} en {framework}",
+      "auditQuestions": "{count, plural, one {El auditor espera respuesta a # pregunta} other {El auditor espera respuesta a # preguntas}}",
+      "auditAnswers": "{count, plural, one {# respuesta por revisar} other {# respuestas por revisar}}",
       "worsened": "Ha empeorado"
     },
     "step": {
       "scope": "Define el alcance de {framework}",
       "assess": "Evalúa {count, plural, one {# medida pendiente} other {# medidas pendientes}} de {framework}",
       "review": "Registra la revisión de {framework}",
-      "export": "Exporta la declaración de aplicabilidad de {framework}"
+      "export": "Exporta la declaración de aplicabilidad de {framework}",
+      "confirm": "Confirma {count, plural, one {la medida que no aplica} other {las # medidas que no aplican}} en {framework}"
     },
     "counts": "{assessed} de {total, plural, one {# evaluada} other {# evaluadas}} · {implemented, plural, one {# implantada} other {# implantadas}} · {partial} en parte · {notImplemented} sin implantar · {notApplicable, plural, one {# no aplica} other {# no aplican}}",
     "noDue": "Sin fecha",
@@ -1382,15 +1443,59 @@
       "partial": "En parte",
       "not_implemented": "Sin implantar",
       "not_applicable": "No aplican",
-      "unassessed": "Sin evaluar"
+      "unassessed": "Sin evaluar",
+      "to_confirm": "No aplican, sin confirmar"
     },
     "leadStep": {
       "scope": "Definir el alcance",
       "assess": "Evaluar {count, plural, one {la medida pendiente} other {las # medidas pendientes}}",
       "review": "Registrar la revisión",
-      "export": "Exportar la declaración"
+      "export": "Exportar la declaración",
+      "confirm": "Confirmar {count, plural, one {la que no aplica} other {las # que no aplican}}",
+      "myWork": "Ver mi trabajo",
+      "dossier": "Abrir el dossier"
     },
-    "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}"
+    "untouched": "{count, plural, one {# marco más sin empezar} other {# marcos más sin empezar}}",
+    "figure": "{framework}: {assessed} de {total, plural, one {# medida evaluada} other {# medidas evaluadas}}",
+    "moreTasks": "Ver {count, plural, one {# tarea más} other {# tareas más}}",
+    "area": {
+      "measures": "Medidas",
+      "policies": "Políticas",
+      "access": "Accesos",
+      "training": "Formación",
+      "incidents": "Incidentes",
+      "suppliers": "Proveedores",
+      "people": "Personas",
+      "frameworks": "Marcos",
+      "audits": "Auditorías",
+      "continuity": "Continuidad",
+      "risks": "Riesgos",
+      "governance": "Gobierno",
+      "privacy": "Privacidad"
+    },
+    "audit": {
+      "label": "Fecha de la auditoría",
+      "set": "Poner la fecha de la auditoría",
+      "change": "Cambiar",
+      "save": "Guardar fecha",
+      "cancel": "Cancelar",
+      "left": "{days, plural, =0 {Auditoría hoy, {date}} one {Queda # día para la auditoría ({date})} other {Quedan # días para la auditoría ({date})}}",
+      "past": "La fecha de auditoría pasó el {date}",
+      "pace": "{count, plural, one {Queda # medida abierta} other {Quedan # medidas abiertas}}: a {perWeek, plural, one {# por semana} other {# por semana}} llegas a tiempo.",
+      "open": "{count, plural, one {Queda # medida abierta} other {Quedan # medidas abiertas}}.",
+      "none": "No quedan medidas abiertas."
+    },
+    "areas": {
+      "title": "Donde más queda por hacer",
+      "open": "{open} de {total, plural, one {# abierta} other {# abiertas}}"
+    },
+    "choice": {
+      "title": "Marcos que sigues",
+      "unfollowed": "{count, plural, one {# marco que no sigues} other {# marcos que no sigues}}",
+      "help": "Los que quites dejan el inicio y las tareas. No se borra nada de lo registrado y puedes volver a seguirlos cuando quieras.",
+      "count": "{count, plural, one {Sigues # marco} other {Sigues # marcos}} de {total}.",
+      "open": "Elegir marcos"
+    }
   },
   "console": {
     "skip": "Saltar al contenido",
@@ -1398,11 +1503,12 @@
     "menuHide": "Ocultar el menú",
     "frameworks": "Marcos",
     "groups": {
-      "general": "General",
-      "team": "Equipo",
-      "oversight": "Supervisión",
       "organization": "Organización",
-      "records": "Registro"
+      "more": "{count, plural, one {Más registros (#)} other {Más registros (#)}}",
+      "compliance": "Cumplimiento",
+      "risks": "Riesgos",
+      "people": "Personas",
+      "audit": "Auditoría"
     },
     "searchLabel": "Buscar en Atesta",
     "searchPlaceholder": "Buscar medidas, marcos y páginas",
@@ -1423,7 +1529,7 @@
       "overdue": "Vencidas",
       "unowned": "Sin responsable",
       "act": "Requiere acción",
-      "clear": "Al día"
+      "clear": "Nada pendiente"
     },
     "frameworksPage": "Progreso de la autoevaluación y resultados registrados de cada marco.",
     "accessReviews": "Revisiones de acceso",
@@ -1435,6 +1541,12 @@
     "report": "Informe mensual",
     "searchShort": "Buscar",
     "suppliers": "Proveedores",
+    "helpAbout": "Ayuda: {title}",
+    "close": "Cerrar",
+    "unsaved": "Hay cambios sin guardar.",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar",
+    "auditQuestions": "Preguntas del auditor",
     "privacy": "Privacidad",
     "risks": "Riesgos",
     "audits": "Auditorías internas",
@@ -1448,6 +1560,7 @@
       "loading": "Cargando…",
       "list": "Revisiones",
       "empty": "Aún no hay revisiones de acceso.",
+      "emptyHelp": "Aquí demuestras que solo entra quien debe. Empieza por las cuentas de administración de tu sistema principal.",
       "review": "Revisión",
       "progress": "Progreso",
       "state": "Estado",
@@ -1480,6 +1593,7 @@
       "loading": "Cargando…",
       "list": "Registro de políticas",
       "empty": "Aún no hay políticas registradas.",
+      "emptyHelp": "Un auditor pide cada política aprobada y revisada en plazo. Empieza por la política de seguridad, con una plantilla o enlazando la que ya tienes.",
       "unapproved": "Sin aprobar",
       "reviewOverdue": "Revisión vencida el {date}",
       "reviewBy": "Revisar antes del {date}",
@@ -1493,7 +1607,7 @@
       "fileHelp": "Se calcula su huella SHA-256 en tu navegador; el documento no se sube.",
       "hash": "Huella SHA-256: {hash}",
       "record": "Registrar",
-      "create": "Otra política",
+      "create": "Nueva política",
       "createHelp": "Empieza con un texto en blanco o enlaza un documento que guardas en otro sitio (SharePoint, Drive…).",
       "policyTitle": "Nombre de la política",
       "location": "Enlace al documento (https)",
@@ -1526,6 +1640,7 @@
       "loading": "Cargando…",
       "list": "Formaciones",
       "empty": "Aún no hay formaciones.",
+      "emptyHelp": "Aquí demuestras que tu equipo conoce las normas de seguridad. Empieza con un material corto: cada persona confirma que lo ha leído.",
       "campaign": "Formación",
       "count": "{count, plural, =0 {Sin confirmaciones} one {# confirmación} other {# confirmaciones}}",
       "state": "Estado",
@@ -1554,10 +1669,12 @@
     },
     "incidents": {
       "title": "Incidentes",
-      "intro": "Registra cada incidente y cuándo tuviste constancia. Atesta calcula los plazos de notificación de los marcos activos; decidir si hay que notificar te corresponde a ti.",
+      "intro": "Registra cada incidente y cuándo tuviste constancia. Atesta calcula los plazos de notificación de los marcos activos.",
+      "yourDecision": "Decidir si hay que notificar te corresponde a ti.",
       "loading": "Cargando…",
       "list": "Incidentes",
       "empty": "No hay incidentes registrados.",
+      "emptyHelp": "Aquí quedan los incidentes con sus plazos legales de aviso. Si no ha habido ninguno, no tienes que hacer nada.",
       "incident": "Incidente",
       "aware": "Constancia",
       "state": "Estado",
@@ -1613,7 +1730,9 @@
       "classificationMissingNotice": "Este incidente es significativo, pero falta cuándo se clasificó. Los plazos que cuentan desde la clasificación solo muestran su límite exterior hasta que la registres.",
       "closeConfirm": "{count, plural, one {Queda # aviso sin enviar. ¿Cerrar igualmente?} other {Quedan # avisos sin enviar. ¿Cerrar igualmente?}}",
       "closeAnyway": "Cerrar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "openClassify": "Clasificar como significativo",
+      "article": "artículo {number}"
     },
     "suppliers": {
       "title": "Proveedores",
@@ -1621,6 +1740,7 @@
       "loading": "Cargando…",
       "list": "Registro de proveedores",
       "empty": "Aún no hay proveedores registrados.",
+      "emptyHelp": "Aquí demuestras que sabes de quién dependes y qué lo cubre. Empieza por el proveedor que, si falla, para tu empresa.",
       "supplier": "Proveedor",
       "criticality": "Criticidad",
       "documents": "Contratos y certificados",
@@ -1736,7 +1856,6 @@
       "measures": "Medidas acordadas",
       "measuresOptional": "Medidas acordadas (opcional)",
       "recordReview": "Registrar la revisión",
-      "reviewRecorded": "Revisión registrada como evidencia.",
       "history": "Historial de la ficha",
       "recorded": "Proveedor registrado",
       "changed": "Cambió: {fields}",
@@ -1845,7 +1964,8 @@
       "openReport": "Abrir el informe",
       "history": "Historial del plan",
       "recorded": "Auditoría planificada",
-      "changed": "Cambió: {fields}"
+      "changed": "Cambió: {fields}",
+      "emptyHelp": "El ENS e ISO 27001 piden auditorías planificadas. Pon fecha y alcance a la primera; quien audita puede decidirse después."
     },
     "continuity": {
       "title": "Continuidad de negocio",
@@ -1974,7 +2094,8 @@
       "objectives": "recuperación en {rto}, pérdida de datos máxima de {rpo}",
       "testedOn": "probado el {date}: {outcome}",
       "measuredRecovery": "recuperado en {time}",
-      "measuredLoss": "pérdida de datos de {time}"
+      "measuredLoss": "pérdida de datos de {time}",
+      "emptyHelp": "Empieza por el servicio que más daño haría si se detuviera: en cuánto tiempo debe volver y quién lo dirige."
     },
     "policy": {
       "loading": "Cargando la política…",
@@ -2067,6 +2188,7 @@
     "loading": "Cargando…",
     "list": "Tokens",
     "empty": "Aún no hay tokens.",
+    "emptyHelp": "Un token deja que tus copias, tu CI o tus escáneres registren evidencias solos. Crea uno por herramienta.",
     "name": "Nombre",
     "namePlaceholder": "Por ejemplo, GitHub Actions",
     "expiry": "Caducidad",
@@ -2181,7 +2303,8 @@
         "deployment": "Ejecútalo al final del trabajo que despliega.",
         "vulnerability_scan": "Ejecútalo cuando termine el análisis.",
         "log_review": "Ejecútalo cuando termine la revisión."
-      }
+      },
+      "see": "Ver el script"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -2280,13 +2403,39 @@
       }
     }
   },
+  "download": {
+    "format": "Formato",
+    "action": "Descargar",
+    "formats": {
+      "docx": "Word (.docx)",
+      "xlsx": "Excel (.xlsx)",
+      "md": "Markdown (.md)",
+      "csv": "CSV (.csv)"
+    },
+    "saved": "Descarga preparada: {name}",
+    "item": "Concepto",
+    "value": "Valor",
+    "total": "Medidas que aplican",
+    "section": "Apartado",
+    "date": "Fecha",
+    "control": "Medida común",
+    "controlState": "Estado de la medida común",
+    "source": "Origen",
+    "title": "Título",
+    "text": "Contenido",
+    "link": "Enlace",
+    "record": "Registro",
+    "detail": "Detalle",
+    "generated": "Generado el {date}",
+    "unevidenced": "Implantadas sin evidencia",
+    "before": "Mes anterior"
+  },
   "dossier": {
     "title": "Dossier para el auditor",
     "frameworks": "Marcos",
     "loading": "Preparando el dossier…",
-    "intro": "El dossier reúne el resumen para dirección, la aplicabilidad, las evidencias de cada requisito y los registros periódicos. Imprímelo o guárdalo en PDF desde el navegador.",
+    "intro": "El dossier reúne el resumen para dirección, la aplicabilidad, las evidencias de cada requisito y los registros periódicos. Imprímelo, guárdalo en PDF o descárgalo en el formato que necesites.",
     "print": "Imprimir o guardar en PDF",
-    "coverKicker": "Dossier de preparación de auditoría",
     "organization": "Organización",
     "version": "Versión del marco",
     "catalog": "Versión del catálogo",
@@ -2302,13 +2451,14 @@
     "summary": "Resumen para dirección",
     "summaryHelp": "Recuentos y fechas registrados; no es una puntuación de cumplimiento.",
     "counts": {
-      "total": "Medidas",
+      "total": "Medidas a evaluar",
       "assessed": "Evaluadas",
       "implemented": "Implantadas",
       "partial": "Implantadas en parte",
       "notImplemented": "No implantadas",
       "notApplicable": "No aplican",
-      "overdue": "Vencidas"
+      "overdue": "Vencidas",
+      "toConfirm": "No aplican, sin confirmar"
     },
     "noRequirements": "Este marco aún no tiene medidas importadas.",
     "review": "Revisión del responsable de seguridad",
@@ -2354,9 +2504,22 @@
     },
     "evidence": "Evidencias por requisito",
     "evidenceHelp": "Para cada requisito, sus medidas comunes con la última observación del escaneo, la revisión vigente y las evidencias registradas.",
-    "reviewed": "Revisada el {date}",
+    "reviewed": "{result}, según la revisión del {date}. Vigente hasta el {until}.",
+    "reviewExpired": "Revisión caducada el {until}: ya no vale como prueba. La del {date} dio «{result}».",
     "notReviewed": "Sin revisión vigente",
+    "contradicted": "{count, plural, one {# medida consta implantada, pero su revisión vigente dice que no:} other {# medidas constan implantadas, pero su revisión vigente dice que no:}}",
+    "unevidenced": "{count, plural, one {# medida implantada sin evidencia:} other {# medidas implantadas sin evidencia:}}",
+    "openAll": "Abrir todas",
+    "closeAll": "Cerrar todas",
+    "pieces": "{count, plural, one {# evidencia} other {# evidencias}} · última, {date}",
+    "piecesOrMore": "{count, plural, one {# evidencia} other {# evidencias}} o más · última, {date}",
+    "citedOnly": "Citadas en la evaluación",
+    "noPieces": "Sin evidencias",
     "noEvidence": "Sin evidencias registradas.",
+    "file": "Archivo {name}. SHA-256: {sha256}.",
+    "fileBlocked": "Bloqueado por el análisis antimalware: no cuenta como evidencia.",
+    "fileUnchecked": "Sin análisis antimalware terminado.",
+    "moreEvidence": "{shown, plural, one {Se muestra la más reciente} other {Se muestran las # más recientes}} de {total, plural, one {#} other {#}}. El resto está en la página de la medida.",
     "sources": {
       "user": "Registrada en Atesta",
       "api": "Enviada por una herramienta",
@@ -2401,7 +2564,14 @@
     "objectives": "Objetivos",
     "meetings": "Actas aprobadas en el último año",
     "meetingApproved": "aprobada por {approver} el {date}",
-    "meetingDecisions": "{count, plural, one {# decisión} other {# decisiones}}"
+    "meetingDecisions": "{count, plural, one {# decisión} other {# decisiones}}",
+    "index": "Índice",
+    "showIndex": "Ver el índice",
+    "hideIndex": "Ocultar el índice",
+    "showReasons": "Ver decisiones y justificaciones",
+    "hideReasons": "Ocultar decisiones y justificaciones",
+    "closing": "Firma y datos técnicos",
+    "openEvidence": "Ver las evidencias de {code}"
   },
   "portfolio": {
     "title": "Tus organizaciones",
@@ -2461,12 +2631,12 @@
         "help": "El responsable de seguridad revisa; la dirección lee el resumen y firma."
       }
     },
-    "line": "{done} de {total, plural, other {#}}",
+    "line": "Puesta en marcha: {done} de {total, plural, one {# paso} other {# pasos}}. Siguiente:",
     "begin": "Empezar"
   },
   "report": {
     "title": "Informe mensual",
-    "intro": "Para la dirección: qué se hizo en el mes, cómo evolucionan los marcos, los riesgos y los objetivos, y qué vence. Imprímelo o guárdalo en PDF y fírmalo.",
+    "intro": "Para la dirección: qué se hizo en el mes, cómo evolucionan los marcos, los riesgos y los objetivos, y qué vence. Imprímelo, guárdalo en PDF o descárgalo, y fírmalo.",
     "print": "Imprimir o guardar en PDF",
     "month": "Mes",
     "loading": "Preparando el informe…",
@@ -2483,7 +2653,7 @@
       "trainings_closed": "Formaciones cerradas",
       "incidents_recorded": "Incidentes registrados",
       "incidents_closed": "Incidentes cerrados",
-      "deadlines_met": "Plazos de notificación cumplidos",
+      "deadlines_met": "Avisos de incidentes registrados",
       "people_joined": "Personas incorporadas",
       "suppliers_reviewed": "Proveedores revisados",
       "privacy_requests_received": "Solicitudes de derechos recibidas",
@@ -2579,12 +2749,12 @@
     "access": {
       "pending": "{count, plural, one {# cuenta por decidir} other {# cuentas por decidir}}",
       "late": "{count, plural, one {# revisión fuera de plazo} other {# revisiones fuera de plazo}}",
-      "calm": "No hay revisiones abiertas.",
+      "calm": "No hay revisiones abiertas. La última se cerró el {date}.",
       "calmOpen": "Todas las cuentas de las revisiones abiertas están decididas."
     },
     "training": {
       "late": "{count, plural, one {# formación terminada sin cerrar} other {# formaciones terminadas sin cerrar}}",
-      "calm": "No hay formaciones abiertas.",
+      "calm": "No hay formaciones abiertas. La última se cerró el {date}.",
       "calmOpen": "Las formaciones abiertas están en plazo."
     },
     "incidents": {
@@ -2603,7 +2773,8 @@
       "unreviewed": "{count, plural, one {# proveedor sin revisar} other {# proveedores sin revisar}}",
       "uncovered": "{count, plural, one {# proveedor crítico sin contrato en vigor} other {# proveedores críticos sin contrato en vigor}}",
       "calm": "Todos los proveedores están revisados y sin documentos vencidos.",
-      "calmNone": "No hay proveedores activos."
+      "calmNone": "No hay proveedores activos.",
+      "rejected": "{count, plural, one {# proveedor no aceptable que sigue activo} other {# proveedores no aceptables que siguen activos}}"
     },
     "privacy": {
       "overdue": "{count, plural, one {# solicitud fuera de plazo} other {# solicitudes fuera de plazo}}",
@@ -2660,7 +2831,10 @@
     "reviewed": "Lista redactada por Atesta a partir de la guía citada y revisada por {name} el {date}. No valora a tu organización.",
     "reference": "{guide} ({edition}), apartado {section}, pág. {page}",
     "shared": "Referencia: {reference}",
-    "reviewedTeam": "Lista redactada por Atesta a partir de la guía citada y revisada por el equipo de Atesta. No valora a tu organización."
+    "reviewedTeam": "Lista redactada por Atesta a partir de la guía citada y revisada por el equipo de Atesta. No valora a tu organización.",
+    "sheet": "Lo que propone la guía",
+    "item": "Evidencia propuesta",
+    "guide": "Referencia"
   },
   "legal": {
     "draft": "Borrador pendiente de revisión jurídica. Este texto no es definitivo.",
@@ -3236,6 +3410,10 @@
         "name": "Vencimientos próximos",
         "help": "Un resumen diario cuando algo vence en 30, 7 o 1 día: revisiones de controles, políticas, revisiones de acceso, proveedores, auditorías internas, continuidad, objetivos, reuniones y medidas asignadas."
       },
+      "auditor_question": {
+        "name": "Pregunta del auditor",
+        "help": "Como mucho un aviso al día, cuando el auditor externo pregunta por una medida. No incluye el texto de la pregunta."
+      },
       "weekly_summary": {
         "name": "Resumen semanal",
         "help": "Los lunes a las 8:00: resultados, escaneos, conexiones y vencimientos."
@@ -3361,6 +3539,51 @@
     "ownerActions": "Mientras tanto puedes exportar los datos o cerrar la organización.",
     "export": "Exportar los datos",
     "closure": "Cerrar la organización"
+  },
+  "auditQuestions": {
+    "title": "Preguntas del auditor",
+    "help": "Lo que pregunta el auditor externo sobre cada medida. Responde un administrador o la persona responsable de la medida. Todo queda registrado y no se puede borrar.",
+    "helpAuditor": "Tus preguntas y las de otros auditores, con las respuestas de la organización. Puedes preguntar desde cada medida o desde el dossier.",
+    "loading": "Cargando las preguntas…",
+    "empty": "El auditor no ha preguntado nada todavía. Cuando lo haga, sus preguntas aparecerán aquí y podrás responderlas sin usar el correo.",
+    "emptyAuditor": "Todavía no hay preguntas. Abre una medida y pulsa «Preguntar».",
+    "seeMeasures": "Ver los marcos",
+    "group": {
+      "organization": {
+        "waiting_organization": "Esperan respuesta de tu organización",
+        "waiting_auditor": "Respondidas, a la espera del auditor"
+      },
+      "auditor": {
+        "waiting_auditor": "Respondidas: revisa la respuesta",
+        "waiting_organization": "Esperan respuesta de la organización"
+      }
+    },
+    "resolvedCount": "{count, plural, one {# pregunta resuelta} other {# preguntas resueltas}}",
+    "status": {
+      "waiting_organization": "Sin responder",
+      "waiting_auditor": "Respondida",
+      "resolved": "Resuelta"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organización",
+      "accepted": "El auditor la dio por resuelta"
+    },
+    "about": "Pregunta sobre {code}",
+    "ask": "Preguntar",
+    "askAbout": "Preguntar sobre {code}",
+    "askHelp": "La verán las personas de la organización que trabajan en Atesta.",
+    "question": "Tu pregunta",
+    "answer": "Tu respuesta",
+    "addAnswer": "Añadir algo a la respuesta",
+    "followUp": "Preguntar algo más",
+    "reopen": "Volver a preguntar",
+    "send": "Enviar pregunta",
+    "sendAnswer": "Enviar respuesta",
+    "accept": "Marcar como resuelta",
+    "sent": "Pregunta enviada",
+    "closed": "El auditor la dio por resuelta. Solo un auditor puede reabrirla, con otra pregunta.",
+    "notYours": "Responde un administrador o la persona responsable de la medida."
   },
   "correctiveActions": {
     "title": "Acciones correctoras",
@@ -3666,7 +3889,6 @@
     "scope": "Alcance (opcional)",
     "scopeHelp": "Qué sistema, servicios e información cubre.",
     "start": "Crear análisis",
-    "created": "Análisis creado. <link>Abrir el análisis</link>",
     "csv": "Descargar en CSV",
     "source": "Escalas, tablas y amenazas de {method}.",
     "candidate": "Contenido pendiente de revisión cualificada.",
@@ -3764,7 +3986,8 @@
       "accept": "Registrar aceptación",
       "locked": "El análisis está cerrado. Para revisarlo, crea uno nuevo a partir de este."
     },
-    "register": "Riesgos"
+    "register": "Riesgos",
+    "emptyHelp": "Haz uno por sistema: qué activos importan, qué los amenaza y qué riesgo queda después de protegerlos."
   },
   "risks": {
     "title": "Riesgos",
@@ -3847,7 +4070,6 @@
     },
     "create": "Nuevo riesgo",
     "createHelp": "Describe el riesgo; lo valorarás en el paso siguiente.",
-    "createFirst": "Registra el primer riesgo",
     "add": "Registrar riesgo",
     "name": "Nombre del riesgo",
     "nameHelp": "Lo que puede pasar, en una frase corta. Por ejemplo: «El cliente principal deja de pagar».",
@@ -3945,7 +4167,8 @@
       "of": "de {name}",
       "riskTitle": "Riesgo del proveedor {name}",
       "action": "Acción"
-    }
+    },
+    "emptyHelp": "Empieza por lo que más te preocupa: qué puede pasar y quién responde. Lo valorarás en el paso siguiente."
   },
   "import": {
     "title": "Importar desde Excel",
@@ -4915,7 +5138,7 @@
   },
   "lawChanges": {
     "title": "Cambios normativos",
-    "intro": "Qué normas de tus marcos han cambiado, en qué preceptos y qué medidas tuyas pueden verse afectadas. Atesta informa del cambio: no lo interpreta, no cambia ninguna evaluación y no sustituye el asesoramiento jurídico.",
+    "intro": "Qué normas de tus marcos han cambiado, en qué preceptos y qué medidas tuyas pueden verse afectadas.",
     "loading": "Cargando…",
     "pending": "Cambios por revisar",
     "pendingHelp": "Lee el texto en el BOE y registra qué ha decidido tu organización.",
@@ -4957,7 +5180,8 @@
     "panelHelp": "Las normas que hay detrás de tus marcos y lo que ha cambiado en ellas.",
     "see": "Ver cambios normativos",
     "unknownAffected": "Atesta no puede decir a qué medidas afecta. Revísalo en el BOE.",
-    "elsewhereAffected": "Afecta a medidas de un marco que tu plan no incluye.",
-    "provisionInForce": "desde el {date}"
+    "elsewhereAffected": "Afecta a medidas de un marco que no sigues o que tu plan no incluye.",
+    "provisionInForce": "desde el {date}",
+    "limits": "Atesta informa del cambio: no lo interpreta, no cambia ninguna evaluación y no sustituye el asesoramiento jurídico."
   }
 }

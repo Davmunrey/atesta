@@ -141,6 +141,11 @@ def test_the_status_lists_each_framework_in_progress_as_it_is_now(
     status = {f["key"]: f for f in report["frameworks"]}[pack]
     assert (status["assessed"], status["implemented"], status["scope_defined"]) == (1, 1, True)
     assert report["status_is_current"] is True
+    off = {"followed": False, "audit_on": None}
+    goal = f"/api/v1/orgs/{org}/frameworks/{pack}/goal"
+    assert client.post(goal, json=off, headers=owner).status_code == 201
+    left = client.get(f"/api/v1/orgs/{org}/report", headers=owner).json()
+    assert pack not in {f["key"] for f in left["frameworks"]}
 
 
 def test_each_month_end_shows_the_measures_as_they_stood(

@@ -49,6 +49,7 @@ test("an incident's report is prepared, filled in and returned in the authority'
   await page.route(`${base}/records/rep1/workbook`, (route) => route.fulfill({ contentType: "application/octet-stream", body: "filled" }));
 
   await page.goto(`/app/incidents?org=${org}`);
+  await page.getByRole("button", { name: "Registrar un incidente" }).click();
   await page.getByLabel("Descripción breve").fill("Caída del portal");
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
   await page.getByRole("button", { name: "Preparar el informe" }).click();

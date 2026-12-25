@@ -19,7 +19,7 @@ const base = "/api/v1/orgs/primary";
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
 const alpha = (over: Partial<Readiness> = {}): Readiness => ({
   key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
-  not_applicable: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
+  not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
   last_assessed_at: null, ...over,
 });
 const measure = (code: string, due: string | null) => ({
@@ -59,8 +59,8 @@ it("puts one ordered task list first: legal clocks, overdue, my week, then the r
     "Vencidoop.1 Medida op.1 · venció el 20 nov 2026",
     "Vencido1 medida más con fecha límite vencida en Synthetic Alpha",
     "27 nov 2026op.2 Medida op.2",
-    "Pendiente3 medidas abiertas sin responsable en Synthetic Alpha",
-    "FaltaRegistrar la aprobación de la política «Uso aceptable»",
+    "Medidas3 medidas abiertas sin responsable en Synthetic Alpha",
+    "PolíticasRegistrar la aprobación de la política «Uso aceptable»",
   ]);
   // My later measures live in Mi trabajo, linked from the panel.
   expect(now.queryByText(/op\.3/)).toBeNull();
@@ -93,7 +93,8 @@ it("leaves the KPI strip, team, activity and scans off the home, and shows each 
   expect(key).toHaveLength(1);
   expect(key[0]!.textContent).toBe("6");
   expect(frameworks.queryByText("Synthetic Delta")).toBeNull();
-  expect(screen.getAllByText(/6 de 10/)).toHaveLength(1);
+  // One column repeats it above the tasks and hides it here (console.css), so it is seen once at any width.
+  expect(screen.getByRole("link", { name: "Synthetic Alpha: 6 de 10 medidas evaluadas" }).closest(".home-figure")).toBeTruthy();
 });
 
 const tokens = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `t${i}` }));
@@ -111,7 +112,7 @@ it("folds getting started to one line from five of seven steps, and hides it at 
   renderWithProviders(<GettingStarted org={owner} readiness={[ens]} />);
   await vi.waitFor(() => { if (!document.querySelector(".getting-started-line")) throw new Error("loading"); });
   const next = screen.getByRole("link", { name: "Invita a tu equipo" });
-  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 6 de 7 · Invita a tu equipo\u00a0→");
+  expect(next.closest("p")?.textContent).toBe("Puesta en marcha: 6 de 7 pasos. Siguiente: Invita a tu equipo\u00a0→");
   expect(next.getAttribute("href")).toBe("/app/invitations?org=primary");
   expect(screen.queryByRole("list")).toBeNull();
   cleanup();
@@ -131,7 +132,7 @@ it("never calls incidents up to date while a notification clock runs", async () 
   renderWithProviders(<RecordsGlance org={owner} />);
   const row = (await screen.findByRole("link", { name: "Incidentes" })).closest("tr")!;
   await vi.waitFor(() => { if (!row.textContent?.includes("plazo")) throw new Error("loading"); });
-  expect(row.textContent).not.toContain("Al día");
+  expect(row.textContent).not.toContain("Nada pendiente");
   expect(within(row).getByText("Quedan 32 h").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
   expect(row.textContent).toContain("1 incidente con un aviso por enviar en plazo.");
 });

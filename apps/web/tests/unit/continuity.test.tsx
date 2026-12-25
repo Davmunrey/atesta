@@ -7,7 +7,7 @@ import { inUnit } from "@/components/duration";
 import { AttentionList, useAttention } from "@/components/readiness";
 import type { Continuity, ContinuitySummary, ContinuityTest } from "@/lib/api/continuity";
 import { continuitySummary } from "@/lib/summaries";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Business continuity (business-continuity spec).
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
@@ -54,7 +54,7 @@ it("leads the list with what needs action and gives each service its state", asy
   expect(within(table).getByRole("link", { name: "Tienda" }).getAttribute("href")).toBe("/app/continuity-service?org=primary&id=s1");
   for (const text of ["Al día", "Sin aprobar", "Prueba vencida el 1 dic 2026", "De baja desde el 1 ene 2026"]) expect(within(table).getByText(text)).toBeTruthy();
   expect(within(table).getAllByText("8 horas")).toHaveLength(4);
-  expect(screen.queryByRole("button")).toBeNull(); // an auditor only reads
+  expect(actions()).toEqual([]); // an auditor only reads
 });
 
 function fill(values: Record<string, string>) {
@@ -67,6 +67,7 @@ it("explains an incoherent analysis before sending it, and records it in minutes
   const requests = stubApi({ [`GET ${base}`]: [200, []], [`POST ${base}`]: [201, detail()] });
   renderWithProviders(<ContinuityView org={org("member")} />);
   await screen.findByText("Aún no hay servicios registrados.");
+  fireEvent.click(screen.getByRole("button", { name: "Registrar un servicio" }));
   fill(answers);
   const save = screen.getByRole("button", { name: "Registrar servicio" });
   fireEvent.click(save);
@@ -90,7 +91,7 @@ it("shows an auditor the analysis, the approval and each test against its object
   expect(screen.getByText("Tiempo de recuperación: 10 horas (objetivo: 8 horas)").textContent).toBe("Tiempo de recuperación: 10 horas (objetivo: 8 horas) Fuera del objetivo");
   expect(screen.getByText("Pérdida de datos: 60 minutos (objetivo: 90 minutos)").textContent).toBe("Pérdida de datos: 60 minutos (objetivo: 90 minutos) Dentro del objetivo");
   expect(screen.getByText("Cambió: Tiempo de recuperación objetivo y Qué se hace si se detiene")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
 });
 
 it("approves the version on screen, and only an admin may", async () => {
@@ -109,6 +110,7 @@ it("approves the version on screen, and only an admin may", async () => {
 it("asks for the times measured unless it was a desk exercise, in English too", async () => {
   const requests = stubApi({ [`GET ${base}/s1`]: [200, detail()], [`POST ${base}/s1/tests`]: [201, detail()] });
   renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />, "en");
+  fireEvent.click(await screen.findByRole("button", { name: "Record a test" }));
   expect((await screen.findByLabelText("Recovery time measured") as HTMLInputElement).required).toBe(true);
   fill({ "Kind of test": "desk", Outcome: "failed", "What was tested": "Phone tree" });
   expect((screen.getByLabelText("Recovery time measured (optional)") as HTMLInputElement).required).toBe(false);
@@ -123,6 +125,7 @@ it("takes today's date in Spain just after midnight, when the UTC day is still y
   vi.setSystemTime(new Date("2026-12-24T23:30:00Z"));
   stubApi({ [`GET ${base}/s1`]: [200, detail()] });
   renderWithProviders(<ContinuityServiceView org={org("member")} serviceId="s1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Registrar una prueba" }));
   const date = await screen.findByLabelText("Fecha de la prueba") as HTMLInputElement;
   expect([date.value, date.max]).toEqual(["2026-12-25", "2026-12-25"]);
 });

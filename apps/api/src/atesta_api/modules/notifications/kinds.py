@@ -11,6 +11,7 @@ class Kind(StrEnum):
     INCIDENT_CLOCK = "incident_clock"
     CONTROL_WORSENED = "control_worsened"
     SCAN_PROBLEM = "scan_problem"
+    AUDITOR_QUESTION = "auditor_question"  # at most one a day (auditor-questions spec)
     LAW_CHANGE = "law_change"
     DUE_DIGEST = "due_digest"
     WEEKLY_SUMMARY = "weekly_summary"

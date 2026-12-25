@@ -1,0 +1,46 @@
+# Spec: audit date, followed frameworks and one list of work (2026-12-24)
+
+- Issues: #576 (audit date, pace, weakest areas), #577 (Mi trabajo complete), #578 (frameworks followed).
+- Builds on `readiness-cockpit.md`, `rbac.md`, `console-redesign.md` and `guided-work.md`.
+- Status: approved. The owner chose the next phase with the direction of #570 on 2026-12-24.
+- Owner request, 2026-12-24: "Respecto a funcionalidades, Dashboard, mejoras y facilitación, como si fueras un cliente".
+
+## Problem
+
+The home says how many measures are assessed, not whether that is enough for the audit's date or where most is left.
+Every organization sees every framework, and a person's pending work is split between the home and "Mi trabajo".
+
+## Acceptance criteria
+
+**Audit date, pace and areas (#576)**
+- [ ] An admin records, changes or removes the date of a framework's audit on the home.
+- [ ] The home shows the days left, the open measures (not implemented and not "not applicable") and how many a week that
+  takes: open measures divided by the weeks left, rounded up, with less than a week counted as one. A past date says so.
+- [ ] The home lists up to three of the pack's own groups with the most open measures, each with its counts and a link
+  that lands on the group.
+- [ ] No forecast and no score (ADR-005).
+
+**One list of work (#577)**
+- [ ] "Mi trabajo" shows the person's open measures and, apart, the organization's routines that need someone, saying
+  that routines have no assigned person. Finished and not applicable measures leave the list.
+
+**Frameworks followed (#578)**
+- [ ] An admin ticks the frameworks the organization follows. By default all are, and at least one stays ticked on screen.
+- [ ] One not followed leaves the home, the checklist, the tasks, "Mi trabajo", the client portfolio and the reminders. On
+  "Marcos" it folds at the end, still reachable. Nothing recorded is deleted and no score changes.
+- [ ] Each change writes the audit event `framework.goal_set`.
+
+## Out of scope
+
+- Several audits per framework, and reminders of the audit date.
+- An owner for routines: it needs a decision on who may assign them.
+
+## Design notes
+
+`framework_goals` is a tenant table with RLS (rule 3), one row per organization and framework. No row means followed and
+no date. `POST /api/v1/orgs/{org_id}/frameworks/{framework_key}/goal` is admin only. No framework-specific code (ADR-011).
+
+## Test plan
+
+Database tests for the route, roles, isolation and each list that skips a framework not followed; unit tests for the
+pace, the areas, the choice and Mi trabajo; one browser test that sets a date and stops following a framework.

@@ -125,6 +125,10 @@
       "subject": "Atesta: un escaneo no ha terminado",
       "body": "{org}: un escaneo de {provider} no ha terminado tras sus reintentos. Las evidencias automáticas de esa conexión no se actualizan hasta que se resuelva."
     },
+    "auditor_question": {
+      "subject": "Atesta: el auditor ha preguntado",
+      "body": "{org}: el auditor ha preguntado por una medida y espera respuesta. En la lista de preguntas están todas las que esperan a tu organización."
+    },
     "incident_clock": {
       "subject": "Atesta: plazo de notificación de un incidente",
       "incident": "{org} · Incidente: {title}",

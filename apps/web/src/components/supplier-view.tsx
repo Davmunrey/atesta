@@ -13,6 +13,7 @@ import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { ReadDocumentLink } from "./document-reader";
 import { SupplierAssessments } from "./supplier-assessments";
 import { SupplierFollowups } from "./supplier-followups";
+import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { SupplierForm, isoToday } from "./supplier-form";
 import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
@@ -26,27 +27,31 @@ function useDay() {
 export function SupplierView({ org, supplierId }: { org: Membership; supplierId: string }) {
   const t = useTranslations("routines.suppliers");
   const query = useSupplier(org.organization_id, supplierId);
+  const adding = useCreatePanel();
+  const reviewing = useCreatePanel();
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title"), href: orgSuppliers(org.organization_id) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const s = query.data;
   const open = !s.ended_on;
   const orgId = org.organization_id;
+  const canAdd = open && isContributor(org.role);
+  const canReview = open && canReviewControls(org.role);
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.service} actions={<SupplierStatus supplier={s} />} />
     <Profile supplier={s} orgId={orgId} canEdit={isContributor(org.role)} />
     <SupplierAssessments supplier={s} org={org} />
     <SupplierFollowups supplierId={s.id} org={org} open={open} />
-    <Panel title={t("documents")} description={t("documentsHelp")}>
+    <Panel title={t("documents")} help={t("documentsHelp")} actions={canAdd ? <CreateButton panel={adding} secondary>{t("addDocument")}</CreateButton> : null}>
       {s.documents.length === 0 ? <p className="text-muted">{t("noDocuments")}</p>
         : <ul className="policy-list">{s.documents.map((d) => <DocumentRow key={d.id} document={d} supplierId={s.id} orgId={orgId} canAct={isContributor(org.role)} />)}</ul>}
     </Panel>
-    {open && isContributor(org.role) ? <AddDocument supplier={s} orgId={orgId} /> : null}
+    {canAdd && adding.open ? <AddDocument supplier={s} orgId={orgId} panel={adding} /> : null}
     <SupplierProcessingPanel supplier={s} org={org} />
-    <Panel title={t("reviews")} description={t("reviewsHelp")}>
+    <Panel title={t("reviews")} help={t("reviewsHelp")} actions={canReview ? <CreateButton panel={reviewing}>{t("addReview")}</CreateButton> : null}>
       {s.reviews.length === 0 ? <p className="text-muted">{t("noReviews")}</p> : <Reviews supplier={s} />}
     </Panel>
-    {open && canReviewControls(org.role) ? <AddReview supplierId={s.id} orgId={orgId} /> : null}
+    {canReview && reviewing.open ? <AddReview supplierId={s.id} orgId={orgId} panel={reviewing} /> : null}
     <Panel title={t("history")}><History supplier={s} /></Panel>
   </div>;
 }
@@ -109,7 +114,8 @@ function DocumentRow({ document: d, supplierId, orgId, canAct }: { document: Sup
   </li>;
 }
 
-function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string }) {
+/** Mounted only while its panel is open, so a form that was closed starts empty the next time. */
+function AddDocument({ supplier, orgId, panel }: { supplier: Supplier; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.suppliers");
   const add = useAddSupplierDocument(orgId, supplier.id);
   const id = useId();
@@ -124,9 +130,10 @@ function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string })
     add.mutate({
       kind, title: text("title"), scope: text("scope"), issuer: text("issuer"), location_url: text("location_url") || null,
       starts_on: starts, expires_on: text("expires_on") || null, terms: data.getAll("terms") as SupplierDocumentInput["terms"], replaces: text("replaces") || null,
-    }, { onSuccess: () => { form.reset(); setStarts(isoToday()); } });
+    }, { onSuccess: () => { form.reset(); panel.close(); } });
   }
-  return <Panel title={t("addDocument")} description={t("addDocumentHelp")} actions={<ReadDocumentLink href={orgReadDocument(orgId, { supplier: supplier.id })}>{t("fillFromDocument")}</ReadDocumentLink>}>
+  return <CreatePanel panel={panel} title={t("addDocument")} description={t("addDocumentHelp")}>
+    <CreateFrom><ReadDocumentLink href={orgReadDocument(orgId, { supplier: supplier.id })}>{t("fillFromDocument")}</ReadDocumentLink></CreateFrom>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-kind`}>{t("kind")}</label>
         <select id={`${id}-kind`} value={kind} onChange={(e) => setKind(e.target.value as SupplierDocumentInput["kind"])}>
@@ -147,7 +154,7 @@ function AddDocument({ supplier, orgId }: { supplier: Supplier; orgId: string })
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addDocumentAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
 function Reviews({ supplier }: { supplier: Supplier }) {
@@ -186,7 +193,7 @@ export function reviewOf(form: HTMLFormElement, outcome: SupplierReviewInput["ou
   return { reviewed_on: text("reviewed_on"), outcome, impact: text("impact"), measures: text("measures") };
 }
 
-function AddReview({ supplierId, orgId }: { supplierId: string; orgId: string }) {
+function AddReview({ supplierId, orgId, panel }: { supplierId: string; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.suppliers");
   const review = useReviewSupplier(orgId, supplierId);
   const [outcome, setOutcome] = useState<ReviewOutcome>("");
@@ -194,16 +201,15 @@ function AddReview({ supplierId, orgId }: { supplierId: string; orgId: string })
     e.preventDefault();
     if (!outcome) return;
     const form = e.currentTarget;
-    review.mutate(reviewOf(form, outcome), { onSuccess: () => { form.reset(); setOutcome(""); } });
+    review.mutate(reviewOf(form, outcome), { onSuccess: () => { form.reset(); panel.close(); } });
   }
-  return <Panel title={t("addReview")} description={t("addReviewHelp")}>
+  return <CreatePanel panel={panel} title={t("addReview")} description={t("addReviewHelp")}>
     <form onSubmit={submit} className="routine-form">
       <ReviewFields outcome={outcome} onOutcome={setOutcome} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={review.isPending}>{t("recordReview")}</button></div>
       {review.isError ? <ErrorMessage error={review.error} /> : null}
-      {review.isSuccess ? <p role="status" className="routine-form-wide text-sm">{t("reviewRecorded")}</p> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
 const FIELDS = { name: "name", service: "service", criticality: "criticality", cloud: "cloud", personal_data: "personalData", data_location: "dataLocation",

@@ -1,0 +1,80 @@
+"""Which frameworks an organization follows, and when their audit is (home-goals spec).
+
+A framework it does not follow leaves the home, Mi trabajo and the digests. Nothing recorded is
+deleted and no score changes (ADR-005): this only says what to show.
+"""
+
+import uuid
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session
+
+from atesta_api.modules.compliance.models import FrameworkGoal
+from atesta_api.modules.compliance.register import _framework
+from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
+from atesta_api.modules.identity.api import Member, Role, require_role
+from atesta_api.platform.audit import record
+from atesta_api.platform.db import DbSession
+
+router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
+
+
+class GoalIn(BaseModel):
+    followed: bool = True
+    audit_on: date | None = None
+
+
+def goals(session: Session, org: uuid.UUID) -> dict[str, FrameworkGoal]:
+    """The current goal of each framework that has one."""
+    rows = session.scalars(
+        select(FrameworkGoal)
+        .where(FrameworkGoal.organization_id == org)
+        .ext(distinct_on(FrameworkGoal.framework_key))
+        .order_by(FrameworkGoal.framework_key, FrameworkGoal.set_at.desc(), FrameworkGoal.id.desc())
+    )
+    return {g.framework_key: g for g in rows}
+
+
+def not_followed(session: Session, org: uuid.UUID) -> set[str]:
+    return {key for key, goal in goals(session, org).items() if not goal.followed}
+
+
+def followed_frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
+    hidden = not_followed(session, org)
+    return [f for f in active_frameworks(session) if f.key not in hidden]
+
+
+# Outside the plan gate on purpose: choosing not to follow a framework never needs a plan.
+@router.post("/frameworks/{framework_key}/goal", status_code=201)
+def set_goal(
+    framework_key: str,
+    body: GoalIn,
+    member: Annotated[Member, Depends(require_role(Role.ADMIN))],
+    session: DbSession,
+) -> GoalIn:
+    _framework(session, framework_key)  # 404 when there is none
+    session.add(
+        FrameworkGoal(
+            organization_id=member.organization_id,
+            framework_key=framework_key,
+            followed=body.followed,
+            audit_on=body.audit_on,
+            set_by=member.user_id,
+        )
+    )
+    session.flush()
+    record(
+        session,
+        organization_id=member.organization_id,
+        action="framework.goal_set",
+        target_type="framework",
+        target_id=framework_key,
+        actor_user_id=member.user_id,
+        metadata={"followed": body.followed, "has_audit_date": body.audit_on is not None},
+    )
+    return body

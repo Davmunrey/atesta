@@ -79,7 +79,7 @@ function Tasks({ orgId, risk, canEdit, org }: Section & { canEdit: boolean; org:
   useEffect(() => { // a link from Mi trabajo lands here once the panels above have their height
     if (window.location.hash === "#tasks") top.current?.scrollIntoView({ block: "start" });
   }, []);
-  return <Panel title={t("title")} description={t("help")}>
+  return <Panel title={t("title")} help={t("help")}>
     <div ref={top} id="tasks" className="risk-tasks"><ActionList actions={risk.actions} empty={t("empty")} addLabel={t("add")} whatLabel={t("what")} orgId={orgId} parent={{ risk: risk.id }} canEdit={canEdit} role={org.role} userId={id} /></div>
   </Panel>;
 }

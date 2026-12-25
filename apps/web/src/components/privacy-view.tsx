@@ -11,6 +11,7 @@ import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { LegalNotice, OfficialText, ruleOf, useDay, useRule } from "./privacy-rules";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { isoToday } from "./supplier-form";
@@ -25,19 +26,20 @@ export function PrivacyView({ org }: { org: Membership }) {
   const register = useProcessingRegister(orgId);
   const requests = usePrivacyRequests(orgId);
   const states = useRecordStates();
+  const asking = useCreatePanel();
   const some = Boolean(register.data?.activities.length || requests.data?.length);
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={isContributor(org.role) ? <Link href={orgActivityRecord(orgId)} className="button-primary">{t("newActivity")}</Link> : null} />
     {register.data && requests.data && some ? <RecordSummary state={states.privacy(register.data, requests.data)} /> : null}
     <LegalNotice rules={rules.data} />
-    <Panel title={t("activities")} description={t("activitiesHelp")} actions={register.data?.activities.length ? <>
+    <Panel title={t("activities")} help={t("activitiesHelp")} actions={register.data?.activities.length ? <>
       <Link href={orgPrivacyRegister(orgId)} className="dashboard-button">{t("printable")}</Link>
       <a href={registerCsvUrl(orgId, locale)} className="dashboard-button" download>{t("csv")}</a></> : null}>
       {register.isPending ? <Loading /> : register.isError ? <LoadError error={register.error} onRetry={() => void register.refetch()} />
         : register.data.activities.length === 0 ? <Empty>{t("noActivities")}</Empty> : <Activities activities={register.data.activities} orgId={orgId} />}
     </Panel>
-    <Panel title={t("requests")} description={t("requestsHelp")}>
+    <Panel title={t("requests")} help={t("requestsHelp")} actions={isContributor(org.role) && rules.data && register.data ? <CreateButton panel={asking} secondary>{t("newRequest.title")}</CreateButton> : null}>
       {requests.isPending ? <Loading /> : requests.isError ? <LoadError error={requests.error} onRetry={() => void requests.refetch()} />
         : requests.data.length === 0 ? <Empty>{t("noRequests")}</Empty> : <Requests requests={requests.data} rules={rules.data} orgId={orgId} />}
     </Panel>
@@ -47,7 +49,7 @@ export function PrivacyView({ org }: { org: Membership }) {
       <Holder key={register.data.profile?.recorded_at ?? "none"} register={register.data} rules={rules.data} org={org} />
       <Confirmations register={register.data} org={org} />
     </> : null}
-    {isContributor(org.role) && rules.data && register.data ? <NewRequest rules={rules.data} activities={register.data.activities} orgId={orgId} /> : null}
+    {isContributor(org.role) && rules.data && register.data ? <NewRequest rules={rules.data} activities={register.data.activities} orgId={orgId} panel={asking} /> : null}
   </div>;
 }
 
@@ -96,7 +98,7 @@ function Requests({ requests, rules, orgId }: { requests: PrivacyRequestSummary[
 
 function Processors({ register, orgId }: { register: ProcessingRegister; orgId: string }) {
   const t = useTranslations("privacy");
-  return <Panel title={t("processors")} description={t("processorsHelp")} actions={<Link href={orgSuppliers(orgId)} className="text-link text-sm">{t("allSuppliers")}</Link>}>
+  return <Panel title={t("processors")} help={t("processorsHelp")} actions={<Link href={orgSuppliers(orgId)} className="text-link text-sm">{t("allSuppliers")}</Link>}>
     {register.processors.length === 0 ? <Empty>{t("noProcessors")}</Empty>
       : <ul className="policy-list">{register.processors.map((p) => <li key={p.supplier_id} className="policy-row">
         <div className="min-w-0 wrap-anywhere row-name"><Link href={orgSupplier(orgId, p.supplier_id)} className="text-link">{p.name}</Link>
@@ -111,7 +113,7 @@ function Breaches({ orgId }: { orgId: string }) {
   const day = useDay();
   const incidents = useIncidents(orgId);
   const list = (incidents.data ?? []).filter((i) => i.personal_data);
-  return <Panel title={t("breaches")} description={t("breachesHelp")} actions={<Link href={orgIncidents(orgId)} className="text-link text-sm">{t("allIncidents")}</Link>}>
+  return <Panel title={t("breaches")} help={t("breachesHelp")} actions={<Link href={orgIncidents(orgId)} className="text-link text-sm">{t("allIncidents")}</Link>}>
     {incidents.isPending ? <Loading /> : incidents.isError ? <LoadError error={incidents.error} onRetry={() => void incidents.refetch()} />
       : list.length === 0 ? <Empty>{t("noBreaches")}</Empty>
       : <ul className="policy-list">{list.map((i) => <li key={i.id} className="policy-row">
@@ -140,7 +142,7 @@ function Holder({ register, rules, org }: { register: ProcessingRegister; rules:
     save.mutate({ controller: text("controller"), contact: text("contact"), representative: text("representative"), officer: text("officer"), officer_contact: text("officer_contact"), review_months: Number(text("review_months")) },
       { onSuccess: () => setEditing(false) });
   }
-  return <Panel title={t("title")} description={t("help")} actions={admin && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t(p ? "edit" : "record")}</button> : null}>
+  return <Panel title={t("title")} help={t("help")} actions={admin && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(true)}>{t(p ? "edit" : "record")}</button> : null}>
     {editing ? <form onSubmit={submit} className="routine-form">
       {PROFILE.map(([k, max, required]) => <span key={k}><label htmlFor={`${id}-${k}`}>{t(required ? k : `${k}Optional`)}</label><input id={`${id}-${k}`} name={k} required={required} maxLength={max} defaultValue={p?.[k] ?? (k === "controller" ? org.organization_name : "")} /></span>)}
       <span><label htmlFor={`${id}-months`}>{t("review_months")}</label><input id={`${id}-months`} name="review_months" type="number" min={1} max={36} required defaultValue={p?.review_months ?? 12} /></span>
@@ -167,7 +169,7 @@ function Confirmations({ register, org }: { register: ProcessingRegister; org: M
     const data = new FormData(form);
     confirm.mutate({ reviewed_on: String(data.get("reviewed_on") ?? ""), notes: String(data.get("notes") ?? "") }, { onSuccess: () => form.reset() });
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <Panel title={t("title")} help={t("help")}>
     {register.reviews.length === 0 ? <p className="text-muted">{t("none")}</p> : <>
       <ol className="update-list">{register.reviews.map((r) => <li key={r.recorded_at}><span className="text-sm text-muted tabular-nums">{day(r.reviewed_on)}</span><span>{t("done")}{r.notes ? <span className="block">{r.notes}</span> : null}</span></li>)}</ol>
       {register.next_review_on ? <p className="text-sm text-muted">{t("next", { date: day(register.next_review_on) })}</p> : null}</>}
@@ -181,7 +183,7 @@ function Confirmations({ register, org }: { register: ProcessingRegister; org: M
   </Panel>;
 }
 
-function NewRequest({ rules, activities, orgId }: { rules: PrivacyRules; activities: Activity[]; orgId: string }) {
+function NewRequest({ rules, activities, orgId, panel }: { rules: PrivacyRules; activities: Activity[]; orgId: string; panel: CreateState }) {
   const t = useTranslations("privacy.newRequest");
   const p = useTranslations("privacy");
   const read = useRule();
@@ -195,7 +197,7 @@ function NewRequest({ rules, activities, orgId }: { rules: PrivacyRules; activit
     create.mutate({ reference: text("reference"), right, received_on: text("received_on"), channel: text("channel"), activity_id: text("activity_id") || null },
       { onSuccess: (r) => goTo(orgPrivacyRequest(orgId, r.id)) });
   }
-  return <Panel title={t("title")} description={t("help")}>
+  return <CreatePanel panel={panel} title={t("title")} description={t("help")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-ref`}>{t("reference")}</label><input id={`${id}-ref`} name="reference" required maxLength={100} autoComplete="off" aria-describedby={`${id}-ref-help`} />
         <span id={`${id}-ref-help`} className="text-sm text-muted">{t("referenceHelp")}</span></span>
@@ -209,8 +211,8 @@ function NewRequest({ rules, activities, orgId }: { rules: PrivacyRules; activit
       {activities.length > 0 ? <span><label htmlFor={`${id}-activity`}>{t("activity")}</label>
         <select id={`${id}-activity`} name="activity_id" defaultValue=""><option value="">{t("anyActivity")}</option>{activities.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></span> : null}
       <div className="routine-form-wide"><OfficialText rule={ruleOf(rules.rights, right)} /><OfficialText rule={rules.response.rule} summary={t("responseTime")} /></div>
-      <div className="form-actions"><button type="submit" className="dashboard-button" disabled={create.isPending}>{t("action")}</button></div>
+      <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("action")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }

@@ -1,6 +1,6 @@
 # Spec: auditor dossier
 
-- Issues: #185, #226 (expected evidence). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
+- Issues: #185, #668 (results, documents and blocked files), #226 (expected evidence), #636 (index and order), #635 (downloads: `document-downloads.md`). Builds on `requirement-register.md`, `control-evidence-statements.md`, `recorded-routines.md`, `claims-honesty.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 ## Problem
@@ -14,10 +14,14 @@ the pieces on separate pages, and assembling them by hand takes days.
 - [ ] **One dossier per framework,** at `GET /orgs/{org}/frameworks/{key}/dossier` and a printable web
   page. Any member may read it, auditors included. Opening it records an audit event,
   `framework.dossier_viewed`.
-- [ ] **Cover:** organization, framework name and version, catalog version, and when it was
-  generated. It also states that the dossier is not a certification (claims-honesty).
+- [ ] **Index** (issue #636): the sections and, under the evidence, the framework's groups of measures,
+  each linked. It stays in view beside the document on a wide screen, lists only the sections on a
+  phone, where it stays folded behind a button, and prints on the first page. In the statement of applicability, each code leads to its evidence.
+- [ ] **Cover:** framework, organization and when it was generated. The framework version, the catalog
+  version and the empty signature lines close the document (issue #636). The cover also states that the dossier is not a certification (claims-honesty).
 - [ ] **Management summary:**
-  - measures assessed, implemented, partial, not implemented and not applicable;
+  - measures to assess, which leave out the ones the scope excludes until a person confirms them (issue #621),
+    as the monthly report does; assessed, implemented, partial, not implemented and not applicable;
   - overdue measures;
   - the latest security officer review (date, reviewer, conclusions);
   - the state of the routines: policies to review, open access reviews past their date, trainings
@@ -25,12 +29,20 @@ the pieces on separate pages, and assembling them by hand takes days.
 
   All of these are counts and dates, never a compliance score (ADR-005).
 - [ ] **Statement of applicability:** the same rows as the applicability export.
+  Each state carries its icon. On a phone each measure shows its code, state and name, and one button
+  shows every decision and justification; paper always prints them.
 - [ ] **Evidence by requirement:** for each requirement, its common controls, with:
   - the latest scan observation of each automated control;
-  - the current review of each manual control;
-  - the evidence statements linked to each control (title, date, source, text, link).
+  - the latest review of each manual control: its result, its date, until when it holds and the
+    reasoning. An expired one says that it no longer counts (issue #668);
+  - the evidence linked to each control: statements (title, date, source, text, link) and uploaded
+    documents (title, date, file name, SHA-256). A file the malware scan blocked says so and does not
+    count as evidence. When a control has more than the 20 newest, the dossier says how many (issue #668).
 
-  Requirement text stays official; nothing is paraphrased.
+  Requirement text stays official; nothing is paraphrased. On screen each measure is one closed row with
+  how many pieces it has and the date of the latest; a link to a measure opens its row, and one button opens
+  all. Above the rows, the measures recorded as implemented whose review in force says otherwise (issue #672),
+  and the implemented measures without evidence, as the home counts them (home-roles spec). Paper and the downloads hold everything.
 - [ ] **Expected evidence:** when the pack gives a requirement an `expected_evidence` checklist
   (requirement-register spec, issue #226), the requirement shows it in a disclosure with each
   item's guide reference and the candidate note. The printed dossier shows it open.
@@ -44,7 +56,7 @@ the pieces on separate pages, and assembling them by hand takes days.
 ## Out of scope
 
 - Server-side PDF rendering and file attachments (evidence storage needs AWS).
-- Signing inside Atesta: the cover has an empty signature block, as in the applicability export.
+- Signing inside Atesta: the last section has an empty signature block, as in the applicability export.
 
 ## Test plan
 

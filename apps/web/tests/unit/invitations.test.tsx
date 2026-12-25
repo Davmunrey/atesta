@@ -61,7 +61,7 @@ it("asks for the access end date only when inviting an external auditor", async 
   fireEvent.change(screen.getByLabelText("Rol"), { target: { value: "auditor" } });
   const until = screen.getByLabelText("Acceso hasta") as HTMLInputElement;
   expect(until.required).toBe(true);
-  expect(screen.getByText(/solo puede leer/)).toBeTruthy();
+  expect(screen.getByText(/leer y preguntar sobre las medidas/)).toBeTruthy();
   fireEvent.change(until, { target: { value: "2026-12-31" } });
   fireEvent.click(screen.getByRole("button", { name: "Invitar" }));
   await screen.findByDisplayValue("http://localhost:3000/invite#token=t");

@@ -15,7 +15,7 @@ export function QuestionnairesView({ org }: { org: Membership }) {
   const orgId = org.organization_id;
   const list = useQuestionnaires(orgId);
   return <div className="panel-grid">
-    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: s("title"), href: orgSuppliers(orgId) }, { label: t("title") }]} title={t("title")} description={t("intro")}
+    <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: s("title"), href: orgSuppliers(orgId) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={canReviewControls(org.role) ? <Link href={orgQuestionnaire(orgId)} className="button-primary action-link">{t("new")}</Link> : null} />
     <Panel>
       {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />

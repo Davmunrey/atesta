@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import type { UseMutationResult } from "@tanstack/react-query";
-import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { type ActionChange, type ActionParent, type CorrectiveAction, useChangeCorrectiveAction, useCorrectiveActions, useCreateCorrectiveAction } from "@/lib/api/corrective-actions";
 import { useMembers } from "@/lib/api/hooks";
 import { type Role, canAssess, isContributor } from "@/lib/permissions";
@@ -24,19 +24,12 @@ const text = (form: HTMLFormElement, name: string) => String(new FormData(form).
 export function CorrectiveActions({ codes, frameworkKey, ...who }: Who & { frameworkKey: string; codes: string[] }) {
   const t = useTranslations("correctiveActions");
   const query = useCorrectiveActions(who.orgId, frameworkKey);
-  const heading = useId();
-  const section = useRef<HTMLElement>(null);
-  const loaded = !query.isPending;
-  useEffect(() => { // a link from Mi trabajo lands here once the list has its height
-    if (loaded && window.location.hash === "#corrective-actions") section.current?.scrollIntoView({ block: "start" });
-  }, [loaded]);
-  return <section ref={section} aria-labelledby={heading} className="corrective-actions" id="corrective-actions">
-    <h3 id={heading}>{t("title")}</h3>
+  return <div className="corrective-actions">
     <p className="text-sm text-muted">{t("help")}</p>
     {query.isPending ? <Loading label={t("loading")} />
       : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
       : <ActionList actions={query.data} empty={t("empty")} addLabel={t("add")} whatLabel={t("what")} codes={codes} parent={{ framework: frameworkKey }} {...who} />}
-  </section>;
+  </div>;
 }
 
 /** The actions of a framework or of a risk, with what this person may do to each. */

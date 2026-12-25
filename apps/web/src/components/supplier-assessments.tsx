@@ -46,7 +46,7 @@ export function SupplierAssessments({ supplier, org }: { supplier: Supplier; org
   const day = useAssessmentDay();
   const orgId = org.organization_id;
   const list = useSupplierAssessments(orgId, supplier.id);
-  return <Panel title={t("title")} description={t("help")}
+  return <Panel title={t("title")} help={t("help")}
     actions={supplier.risk ? <RiskBadge level={supplier.risk} named /> : null}>
     {supplier.risk_outdated ? <p className="notice">{t("outdated")}</p> : null}
     {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />

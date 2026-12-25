@@ -115,7 +115,7 @@ function Assessment({ activity: a, impact, rules, orgId, canEdit, canDecide }: {
     <textarea id={`${id}-${name}`} name={name} rows={required ? 4 : 2} required={required} maxLength={max} defaultValue={latest?.[name]} /></span>;
   const level = (r: ImpactRisk & { key: number }, field: "likelihood" | "severity" | "remaining") => <span><label htmlFor={`${id}-${field}-${r.key}`}>{t(field)}</label>
     <select id={`${id}-${field}-${r.key}`} value={r[field]} onChange={(e) => change(r.key, { [field]: e.target.value })}>{LEVELS.map((l) => <option key={l} value={l}>{t(`levels.${l}`)}</option>)}</select></span>;
-  return <Panel title={t("title")} description={t("help")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={start}>{t(latest ? "edit" : "write")}</button> : null}>
+  return <Panel title={t("title")} help={t("help")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={start}>{t(latest ? "edit" : "write")}</button> : null}>
     {editing ? <form onSubmit={submit} className="routine-form">
       <div className="routine-form-wide"><OfficialText rule={rules.impact_contents} /></div>
       {area("description", 5000, true)}

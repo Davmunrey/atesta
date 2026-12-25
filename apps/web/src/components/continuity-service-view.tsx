@@ -8,6 +8,7 @@ import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { ContinuityForm } from "./continuity-form";
 import { ContinuityStatus } from "./continuity-view";
 import { DurationField, minutesOf, useSpan } from "./duration";
@@ -26,6 +27,7 @@ export function ContinuityServiceView({ org, serviceId }: { org: Membership; ser
   const orgId = org.organization_id;
   const day = useDay();
   const query = useContinuityService(orgId, serviceId);
+  const testing = useCreatePanel();
   const crumbs = [{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgContinuity(orgId) }];
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
@@ -34,15 +36,15 @@ export function ContinuityServiceView({ org, serviceId }: { org: Membership; ser
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.purpose} actions={<ContinuityStatus service={s} />} />
     <Analysis service={s} orgId={orgId} canEdit={isContributor(org.role)} />
-    <Panel title={t("approval")} description={t("approvalHelp")}>
+    <Panel title={t("approval")} help={t("approvalHelp")}>
       <Approvals service={s} />
       {open && canReviewControls(org.role) ? <Approve service={s} orgId={orgId} /> : null}
     </Panel>
-    <Panel title={t("tests")} description={t("testsHelp")}>
+    <Panel title={t("tests")} help={t("testsHelp")} actions={open && isContributor(org.role) ? <CreateButton panel={testing} secondary>{t("addTest")}</CreateButton> : null}>
       {s.next_test_on && open ? <p className="mb-4">{t("nextTest", { date: day(s.next_test_on) })}</p> : null}
       {s.tests.length === 0 ? <p className="text-muted">{t("noTests")}</p> : <ul className="policy-list">{s.tests.map((x) => <Test key={x.id} test={x} />)}</ul>}
     </Panel>
-    {open && isContributor(org.role) ? <AddTest serviceId={s.id} orgId={orgId} /> : null}
+    {open && isContributor(org.role) ? <AddTest serviceId={s.id} orgId={orgId} panel={testing} /> : null}
     <Panel title={t("history")}><History service={s} /></Panel>
   </div>;
 }
@@ -120,7 +122,7 @@ function Measured({ label, real, goal }: { label: "recovery" | "dataLoss"; real:
   return <p className="text-sm">{t(`${label}Line`, { real: span(real, goal), goal: span(goal, real) })}{" "}<Badge state={within ? "objectiveMet" : "objectiveMissed"}>{t(within ? "within" : "beyond")}</Badge></p>;
 }
 
-function AddTest({ serviceId, orgId }: { serviceId: string; orgId: string }) {
+function AddTest({ serviceId, orgId, panel }: { serviceId: string; orgId: string; panel: CreateState }) {
   const t = useTranslations("routines.continuity");
   const add = useRecordContinuityTest(orgId, serviceId);
   const id = useId();
@@ -131,14 +133,13 @@ function AddTest({ serviceId, orgId }: { serviceId: string; orgId: string }) {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!kind || !outcome) return;
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(e.currentTarget);
     const text = (name: string) => String(data.get(name) ?? "");
     add.mutate({ tested_on: text("tested_on"), kind, outcome, scenario: text("scenario"), improvements: text("improvements"),
       recovery_minutes: minutesOf(data, "recovery"), data_loss_minutes: minutesOf(data, "data_loss") },
-    { onSuccess: () => { form.reset(); setKind(""); setOutcome(""); } });
+    { onSuccess: () => { panel.close(); setKind(""); setOutcome(""); } });
   }
-  return <Panel title={t("addTest")} description={t("addTestHelp")}>
+  return <CreatePanel panel={panel} title={t("addTest")} description={t("addTestHelp")}>
     <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-on`}>{t("testDate")}</label><input id={`${id}-on`} name="tested_on" type="date" required max={isoToday()} defaultValue={isoToday()} /></span>
       <span><label htmlFor={`${id}-kind`}>{t("kind")}</label><select id={`${id}-kind`} required value={kind} onChange={(e) => setKind(e.target.value as ContinuityTestInput["kind"])}>
@@ -152,7 +153,7 @@ function AddTest({ serviceId, orgId }: { serviceId: string; orgId: string }) {
       <div className="form-actions"><button type="submit" className="button-primary" disabled={add.isPending}>{t("addTestAction")}</button></div>
       {add.isError ? <ErrorMessage error={add.error} /> : null}
     </form>
-  </Panel>;
+  </CreatePanel>;
 }
 
 const FIELDS = { name: "service", purpose: "purpose", impact_4h: "impactAfter.impact_4h", impact_1d: "impactAfter.impact_1d", impact_3d: "impactAfter.impact_3d", impact_1w: "impactAfter.impact_1w",

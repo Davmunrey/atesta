@@ -20,6 +20,10 @@ export const orgFrameworks = (orgId: string): string => `/app/frameworks?org=${e
 export const orgFramework = (orgId: string, key: string): string =>
   `/app/framework?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}`;
 
+/** One measure on its own (home-roles spec): what a link to a measure opens. */
+export const orgMeasure = (orgId: string, key: string, code: string): string =>
+  `${orgFramework(orgId, key)}&measure=${encodeURIComponent(code)}`;
+
 /** The official form of a framework, or one of its tables (official-forms spec). */
 export const orgForm = (orgId: string, key: string, table?: string): string =>
   `/app/form?org=${encodeURIComponent(orgId)}&framework=${encodeURIComponent(key)}${table ? `&table=${encodeURIComponent(table)}` : ""}`;
@@ -98,10 +102,21 @@ export const orgReport = (orgId: string): string => `/app/report?org=${encodeURI
 
 export const orgMyWork = (orgId: string): string => `/app/my-work?org=${encodeURIComponent(orgId)}`;
 
+export const orgAuditQuestions = (orgId: string): string => `/app/audit-questions?org=${encodeURIComponent(orgId)}`;
+
 export const orgActivity = (orgId: string): string => `/app/activity?org=${encodeURIComponent(orgId)}`;
 
 /** Where the home's "Evaluar las N medidas pendientes" lands: the first pending measure, ready to assess. */
 export const ASSESS_HASH = "#assess";
 
+/** Where the home's "medidas que no aplican" lands: the block that confirms them in one step. */
+export const EXCLUSIONS_HASH = "#exclusions";
+
 /** Where the home's "medidas abiertas sin responsable" lands: the form that assigns many at once. */
 export const ASSIGN_HASH = "#assign";
+
+/** Where the home's "implantadas sin evidencia" lands: the register with that filter on. */
+export const EVIDENCE_HASH = "#without-evidence";
+
+/** Followed by a group's prefix: where the home's weakest areas land. */
+export const GROUP_HASH = "#group-";

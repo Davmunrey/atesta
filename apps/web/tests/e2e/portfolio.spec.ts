@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 test("a person with two organizations sees them as a portfolio", async ({ page }) => {
   await page.goto("/app");
@@ -34,8 +34,7 @@ test("a person with two organizations sees them as a portfolio", async ({ page }
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `portfolio ${width} ${colorScheme}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `portfolio ${width} ${colorScheme}`).toEqual([]);
+    expect(await axeFaults(page), `portfolio ${width} ${colorScheme}`).toEqual([]);
   }
   await page.emulateMedia({ colorScheme: "light" });
   await table.getByRole("link", { name: "Cliente Dos S.L." }).click();

@@ -1,0 +1,110 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { FrameworkDetailView } from "@/components/framework-detail";
+import { OverviewDashboard } from "@/components/overview-dashboard";
+import type { Readiness } from "@/lib/api/register-hooks";
+import { EVIDENCE_HASH } from "@/lib/org";
+import type { Role } from "@/lib/permissions";
+import { framework } from "../fixtures/framework";
+import { overview } from "../fixtures/overview";
+import { renderWithProviders, stubApi } from "./render";
+
+// The home by role, one measure on its own and missing evidence (home-roles spec).
+beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; });
+
+const base = "/api/v1/orgs/primary";
+const alpha: Readiness = {
+  key: "synthetic_alpha", name: "Synthetic Alpha", total: 10, assessed: 6, implemented: 4, partial: 1, not_implemented: 1,
+  not_applicable: 0, to_confirm: 0, has_axes: true, scope_defined: true, review_on: null, overdue: 2, unowned_open: 3, open_by_owner: {},
+  last_assessed_at: null, followed: true, audit_on: null, groups: [], unevidenced: 2,
+};
+const clock = { kind: "incident_clock", id: "i1", title: "Phishing", due_on: "2030-11-25", due_at: "2030-11-25T17:00:00Z", overdue: false,
+  clock: { es: "Notificación", en: "Notification", framework: "RGPD" } };
+const policy = { kind: "policy_unapproved", id: "p1", title: "Uso aceptable", due_on: null, overdue: false, due_at: null, clock: null };
+const mine = { framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.1", title_es: "Medida op.1", title_en: null,
+  due_on: "2026-01-01", applicability: null, implementation: null };
+
+function home(role: Role, readiness: Readiness[] = [alpha]) {
+  const requests = stubApi({
+    [`GET ${base}/overview`]: [200, overview], [`GET ${base}/readiness`]: [200, readiness], [`GET ${base}/members`]: [200, []],
+    [`GET ${base}/my-work`]: [200, [mine]], [`GET ${base}/routines/due`]: [200, [clock, policy]],
+  });
+  renderWithProviders(<OverviewDashboard orgId="primary" org={{ organization_id: "primary", organization_name: "Synthetic Team", role, access_expires_on: null, closure_erase_after: null }} />);
+  return requests;
+}
+const main = (name: string) => screen.findByRole("link", { name });
+
+it("leads an auditor to the dossier and asks for nothing they cannot read", async () => {
+  const requests = home("auditor");
+  expect((await main("Abrir el dossier")).getAttribute("href")).toBe("/app/dossier?org=primary&framework=synthetic_alpha");
+  const access = within(screen.getByRole("region", { name: "Tu acceso de auditor" }));
+  expect(access.getByRole("link", { name: "Dossier de Synthetic Alpha" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Ahora" })).toBeNull();
+  expect(screen.queryByRole("link", { name: /Evaluar/ })).toBeNull();
+  expect(JSON.stringify(requests)).not.toContain("my-work");
+});
+
+it("shows a member their own measures and the legal clocks, not the organization's tasks", async () => {
+  home("member");
+  expect((await main("Ver mi trabajo")).getAttribute("href")).toBe("/app/my-work?org=primary");
+  const now = within(screen.getByRole("region", { name: "Ahora" }));
+  await vi.waitFor(() => expect(now.getAllByRole("listitem")).toHaveLength(2));
+  const [first, second] = now.getAllByRole("listitem");
+  expect(first!.textContent).toContain("Phishing");
+  expect(within(second!).getByRole("link").getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.1");
+});
+
+it("tells an admin how many implemented measures have no evidence", async () => {
+  home("admin");
+  expect(await main("Evaluar las 4 medidas pendientes")).toBeTruthy();
+  const gap = await main("2 medidas implantadas sin ninguna evidencia en Synthetic Alpha");
+  expect(gap.getAttribute("href")).toBe(`/app/framework?org=primary&framework=synthetic_alpha${EVIDENCE_HASH}`);
+});
+
+it.each(["member", "auditor"] as const)("offers no first steps to a %s of an organization that has not started", async (role) => {
+  home(role, [{ ...alpha, assessed: 0, scope_defined: false, unevidenced: 0 }]);
+  expect(await screen.findByRole("region", { name: role === "auditor" ? "Tu acceso de auditor" : "Ahora" })).toBeTruthy();
+  expect(screen.queryByText("Primeros pasos")).toBeNull();
+});
+
+const assessed = { applicability: "applies", implementation: "implemented", regularly_reviewed: true, justification: "", performed_by: "", performed_on: null,
+  evidence_statement_ids: [], notes: "", maturity: null, recorded_by: "u1", recorded_at: "2026-11-20T10:00:00Z" };
+const [one, two] = framework.requirements;
+const entry = (code: string, has_evidence: boolean) => ({ code, title_es: code, title_en: null, selection_basis: null,
+  proposal: { decision: "undecided", rule: null, level: null }, assessment: assessed, assignment: null, has_evidence });
+function register(measure?: string) {
+  stubApi({
+    [`GET ${base}/frameworks/synthetic_alpha`]: [200, framework],
+    [`GET ${base}/frameworks/synthetic_alpha/register`]: [200, { framework_key: "synthetic_alpha", framework_version: "1", catalog_version: null, axes: [], profiles: [],
+      scope_guide: null, maturity_scale: null, groups_es: [], term_labels: [], scope: null, review: null, items: [entry(one!.code, false), entry(two!.code, true)] }],
+  });
+  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="owner" measure={measure} />);
+}
+
+it("opens one measure on its own, with the way back to all of them", async () => {
+  register(one!.code);
+  expect(await screen.findByRole("heading", { level: 1, name: one!.title_es! })).toBeTruthy();
+  expect(document.querySelector(".page-description .requirement-code")?.textContent).toBe(one!.code);
+  expect([...document.querySelectorAll(".measure-sheet")].map((sheet) => [sheet.id, sheet.tagName])).toEqual([[`req-${one!.code}`, "ARTICLE"]]); // nothing to collapse
+  expect(document.querySelector("details.requirement-row")).toBeNull();
+  expect(screen.getByRole("link", { name: /^Ver las \d+ medidas$/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
+});
+
+it("shows the whole register for a code the framework does not have", async () => {
+  register("does.not.exist");
+  expect(await screen.findByRole("heading", { level: 1, name: framework.name })).toBeTruthy();
+  expect(document.querySelectorAll("details.requirement-row").length).toBeGreaterThan(1);
+});
+
+it("filters the implemented measures without evidence, by hand and from the home's link", async () => {
+  window.location.hash = EVIDENCE_HASH;
+  register();
+  const chip = await screen.findByRole("button", { name: "Implantadas sin evidencia 1" });
+  expect(chip.getAttribute("aria-pressed")).toBe("true");
+  const ids = () => [...document.querySelectorAll("details.requirement-row")].map((r) => r.id);
+  expect(ids()).toEqual([`req-${one!.code}`]);
+  fireEvent.click(screen.getByRole("button", { name: /^Implantadas 2/ }));
+  expect(ids()).toHaveLength(2);
+});

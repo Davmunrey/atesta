@@ -8,7 +8,7 @@ import { percent } from "@atesta/ui/format";
 import type { Readiness } from "@/lib/api/register-hooks";
 import { orgFramework } from "@/lib/org";
 import { Panel } from "@atesta/ui/page-frame";
-import { ReadinessBar, ReadinessCounts, StepLink } from "./readiness";
+import { measures, ReadinessBar, ReadinessCounts, StepLink } from "./readiness";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 const states = ["passed", "failed", "manual", "not_applicable"] as const;
@@ -33,9 +33,11 @@ export function FrameworkLedger({ frameworks, orgId, readiness = [], headless = 
     .sort(([a, i], [b, j]) => rank(a) - rank(b) || assessed(b) / Math.max(b.requirements, 1) - assessed(a) / Math.max(a.requirements, 1) || i - j)
     .map(([f]) => f);
   const visible = matching.filter((f) => f.requirements > 0);
+  // Said once when it is true of every framework, and on its row otherwise.
+  const allDraft = visible.length > 1 && visible.every((f) => f.status === "draft");
   const templates = matching.filter((f) => f.requirements === 0);
   return (
-    <Panel title={headless ? undefined : t("frameworks")} description={t("frameworksHelp")} className="framework-section"
+    <Panel title={headless ? undefined : t("frameworks")} help={t("frameworksHelp")} className="framework-section"
       actions={<span className="dashboard-count" aria-label={t("frameworkCount", { count: frameworks.length })}>{format.number(frameworks.length)}</span>}>
       {frameworks.length === 0 ? <div className="dashboard-empty">
         {headless ? <h2>{t("emptyFrameworks")}</h2> : <h3>{t("emptyFrameworks")}</h3>}<p>{t("emptyFrameworksHelp")}</p>
@@ -45,6 +47,7 @@ export function FrameworkLedger({ frameworks, orgId, readiness = [], headless = 
           <input id={searchId} type="search" value={search} onChange={(e) => setSearch(e.target.value)} className="dashboard-search" />
         </> : null}
         <p className="sr-only" role="status">{t("matches", { count: matching.length })}</p>
+        {allDraft ? <p className="my-3 text-sm text-muted">{t("allDraft")}</p> : null}
         <div className="framework-ledger">
           {visible.map((framework, index) => {
             const snapshot = framework.snapshot;
@@ -53,12 +56,12 @@ export function FrameworkLedger({ frameworks, orgId, readiness = [], headless = 
             return <details key={framework.key} className="framework-row" open={index === 0 && snapshot !== null}>
               <summary>
                 <span className="framework-name"><strong>{framework.name}</strong>
-                  <span>{framework.requirements > 0 ? t("requirementCount", { count: framework.requirements }) : t("preparationOnly")}{framework.status === "draft" ? ` · ${t("draft")}` : ""}</span>
+                  <span>{framework.requirements > 0 ? t("requirementCount", { count: framework.requirements }) : t("preparationOnly")}{framework.status === "draft" && !allDraft ? ` · ${t("draft")}` : ""}</span>
                   {snapshot && snapshot.manual > 0 ? <span>{t("pendingReviews", { count: snapshot.manual })}</span> : null}
                   {r && r.assessed > 0 ? <><ReadinessBar r={r} /><ReadinessCounts r={r} /></> : null}
                 </span>
                 <span className="framework-score">{snapshot ? (snapshot.score === null ? t("unscored") : percent(locale, snapshot.score))
-                  : r && r.assessed > 0 ? `${format.number(r.assessed)} / ${format.number(r.total)}` : t("notAssessed")}</span>
+                  : r && r.assessed > 0 ? `${format.number(r.assessed)} / ${format.number(measures(r))}` : t("notAssessed")}</span>
                 <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
               </summary>
               <div className="framework-detail">

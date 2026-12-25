@@ -133,12 +133,18 @@ INSERT INTO requirement_assessments (id, organization_id, framework_key, require
 INSERT INTO assessment_reviews (id, organization_id, framework_key, reviewer_name, reviewer_role,
   reviewed_on, conclusions, recorded_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'n', 'r',
   current_date, 'c', :u);
+INSERT INTO framework_goals (id, organization_id, framework_key, followed, set_by)
+  VALUES (gen_random_uuid(), :o, 'fw_rls', true, :u);
 INSERT INTO requirement_assignments (id, organization_id, framework_key, requirement_code,
   owner_user_id, assigned_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'r1', :u, :u);
 WITH a AS (INSERT INTO corrective_actions (id, organization_id, framework_key, title, created_by)
   VALUES (gen_random_uuid(), :o, 'fw_rls', 't', :u) RETURNING id)
 INSERT INTO corrective_action_updates (id, organization_id, action_id, status, recorded_by)
   SELECT gen_random_uuid(), :o, id, 'open', :u FROM a;
+WITH q AS (INSERT INTO audit_questions (id, organization_id, framework_key, requirement_code,
+  asked_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'r1', :u) RETURNING id)
+INSERT INTO audit_question_messages (id, organization_id, question_id, turn, body, written_by)
+  SELECT gen_random_uuid(), :o, id, 'question', 'b', :u FROM q;
 WITH r AS (INSERT INTO access_reviews (id, organization_id, title, system, created_by)
   VALUES (gen_random_uuid(), :o, 't', 's', :u) RETURNING id),
 e AS (INSERT INTO access_review_entries (id, organization_id, review_id, account)

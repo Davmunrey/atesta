@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 // Privacy registers through the real API (privacy-register spec).
 async function expectSound(page: Page, where: string) {
@@ -8,8 +8,7 @@ async function expectSound(page: Page, where: string) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${where} ${width}`).toEqual([]);
+    expect(await axeFaults(page), `${where} ${width}`).toEqual([]);
   }
 }
 
@@ -81,6 +80,7 @@ test("an organization keeps its processing record, a processor, an assessment, a
   await expect(personal.getByRole("button", { name: "Editar" })).toBeVisible();
 
   await page.goto(`/app/privacy?org=${org}`);
+  await page.getByRole("button", { name: "Registrar una solicitud" }).click();
   await page.getByLabel("Referencia interna").fill("2026-001");
   await page.getByLabel("Derecho", { exact: true }).selectOption("erasure");
   await page.getByRole("button", { name: "Registrar la solicitud" }).click();

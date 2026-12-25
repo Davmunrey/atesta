@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { expectPolished, settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 test("an API token authenticates ingestion until it is revoked", async ({ page, request }) => {
   await page.goto("/app");
@@ -12,10 +12,11 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con integraciones");
   await page.getByRole("link", { name: "Integraciones" }).first().click();
+  await page.getByRole("button", { name: "Nuevo token" }).click();
   await page.getByLabel("Nombre").fill("GitHub Actions");
   await page.getByRole("button", { name: "Crear el token" }).click();
   await expect(page.getByText("Elige al menos un permiso.")).toBeVisible(); // no scope by default
-  await page.getByRole("region", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
+  await page.getByRole("dialog", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
   await page.getByRole("button", { name: "Crear el token" }).click();
   const token = await page.getByLabel("Token de API").inputValue();
   expect(token).toMatch(/^atesta_[\w-]{40,}$/);
@@ -23,8 +24,7 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `integrations ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `integrations ${width}`).toEqual([]);
+    expect(await axeFaults(page), `integrations ${width}`).toEqual([]);
   }
 
   const ingest = (bearer: string) => request.post("/api/v1/ingest/evidence", {
@@ -35,6 +35,9 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   expect((await accepted.json()).detail.code).toBe("evidence.control_not_found");
   expect((await ingest(`atesta_${"x".repeat(43)}`)).status()).toBe(401);
 
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Token de API")).toBeVisible(); // shown once: a stray key does not lose it
+  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page.getByRole("button", { name: "Revocar el token GitHub Actions" }).click();
   await expect(page.getByText(/^Revocado el /)).toBeVisible();
   const revoked = await ingest(token);
@@ -51,7 +54,8 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con agentes");
   await page.getByRole("link", { name: "Integraciones" }).first().click();
-  const panel = page.getByRole("region", { name: "Autorizar un agente de IA" });
+  await page.getByRole("button", { name: "Autorizar un agente de IA" }).click();
+  const panel = page.getByRole("dialog", { name: "Autorizar un agente de IA" });
   const authorize = async () => {
     await panel.getByRole("button", { name: "Marcar solo lectura" }).click();
     await panel.getByRole("button", { name: "Autorizar el agente" }).click();
@@ -69,6 +73,7 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
       await expectPolished(page, `agents ${width} ${colorScheme}`);
     }
   }
+  await panel.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page.getByRole("button", { name: "Revocar la autorización de Agente de prueba" }).click();
   await expect(page.getByText(/^Revocado el /)).toBeVisible();
 });
@@ -84,14 +89,15 @@ test("the polish check gives the same answer wherever the page is scrolled", asy
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con claves");
   const org = new URL(page.url()).searchParams.get("org")!;
-  await page.goto(`/app/integrations?org=${org}`);
+  await page.goto(`/app/processing-activity?org=${org}`);
   // A 24 px box, three quarters of it under the top bar: one scroll uncovers it (#656).
   const covered = await page.getByRole("checkbox").first().evaluate((box) => {
     const bar = document.querySelector(".topbar")!.getBoundingClientRect().height;
     const { top, height } = box.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + top + height * 0.75 - bar, behavior: "instant" });
-    return [Math.round(height), Math.round(box.getBoundingClientRect().top - bar)];
+    return { height: Math.round(height), under: bar - box.getBoundingClientRect().top };
   });
-  expect(covered).toEqual([24, -18]);
-  await expectPolished(page, "integrations 375, scrolled");
+  expect(covered.height).toBe(24);
+  expect(Math.abs(covered.under - 18), `${covered.under} px under the bar`).toBeLessThanOrEqual(1); // Safari scrolls by whole pixels
+  await expectPolished(page, "activity 375, scrolled");
 });

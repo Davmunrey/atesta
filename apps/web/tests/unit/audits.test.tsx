@@ -6,7 +6,7 @@ import { AuditsView } from "@/components/audits-view";
 import { AttentionList, useAttention } from "@/components/readiness";
 import type { Audit, AuditFinding, AuditSummary } from "@/lib/api/audits";
 import { auditSummary } from "@/lib/summaries";
-import { renderWithProviders, stubApi } from "./render";
+import { actions, renderWithProviders, stubApi } from "./render";
 
 // Internal audits (internal-audits spec).
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-24T12:00:00Z")); });
@@ -43,6 +43,7 @@ it("leads the programme with what needs action and lists each audit with its sta
 it("plans an audit for the frameworks ticked", async () => {
   const requests = stubApi({ ...overview, [`GET ${base}`]: [200, []], [`POST ${base}`]: [201, detail()] });
   renderWithProviders(<AuditsView org={org("owner")} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Planificar una auditoría" }));
   fireEvent.click(await screen.findByLabelText("Marco Beta"));
   fireEvent.change(screen.getByLabelText("Nombre de la auditoría"), { target: { value: "Copias" } });
   fireEvent.change(screen.getByLabelText("Fecha prevista"), { target: { value: "2027-03-01" } });
@@ -74,13 +75,13 @@ it("shows an auditor a concluded audit, with nothing to press", async () => {
   await waitFor(() => expect(link.closest("p")!.textContent).toBe("Acción correctora en Marco Alfa Vencida"));
   expect(screen.getByText("Retirado el 2 dic 2026")).toBeTruthy();
   expect(screen.getByText("Cambió: Marcos que cubre y Fecha prevista")).toBeTruthy();
-  expect(screen.queryByRole("button")).toBeNull();
+  expect(actions()).toEqual([]);
 });
 
 it("lets a contributor record and withdraw findings, but not conclude or open actions", async () => {
   const requests = stubApi({ ...overview, [`GET ${base}/a1`]: [200, detail()], [`POST ${base}/a1/findings/f1/withdraw`]: [200, detail()] });
   renderWithProviders(<AuditView org={org("member")} auditId="a1" />);
-  expect(await screen.findByRole("button", { name: "Anotar hallazgo" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Anotar un hallazgo" })).toBeTruthy();
   for (const name of [/Abrir acción/, "Terminar la auditoría", "Cambiar el plan"]) expect(screen.queryByRole("button", { name })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Retirar «Cuentas sin baja»" }));
   expect(requests.some((r) => r.method === "POST")).toBe(false);
@@ -105,10 +106,12 @@ it("opens a corrective action after the conclusion, in the audit's own framework
 it("concludes an audit, in English too", async () => {
   const requests = stubApi({ ...overview, [`GET ${base}/a1`]: [200, detail()], [`POST ${base}/a1/conclude`]: [201, detail({ report })] });
   renderWithProviders(<AuditView org={org("owner")} auditId="a1" />, "en");
+  fireEvent.click(await screen.findByRole("button", { name: "Finish the audit" }));
+  const form = within(screen.getByRole("dialog"));
   expect((await screen.findByLabelText("Who audited") as HTMLInputElement).value).toBe("Marta");
   fireEvent.change(screen.getByLabelText("Why they are independent of what they audited"), { target: { value: "External." } });
   fireEvent.change(screen.getByLabelText("Conclusion"), { target: { value: "Late leavers." } });
-  fireEvent.click(screen.getByRole("button", { name: "Finish the audit" }));
+  fireEvent.click(form.getByRole("button", { name: "Finish the audit" }));
   await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true));
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ finished_on: "2026-12-24", auditor: "Marta", independence: "External.", conclusion: "Late leavers.", report_url: null });
 });

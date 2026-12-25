@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ReportView } from "@/components/report-view";
-import { renderWithProviders, stubApi } from "./render";
+import { downloaded, renderWithProviders, stubApi } from "./render";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const owner = { organization_id: "primary", organization_name: "Synthetic Team", role: "owner" as const, access_expires_on: null, closure_erase_after: null };
@@ -14,7 +14,7 @@ const report = (done: Partial<typeof zero>, before: Partial<typeof zero> = {}) =
   month: "2026-11", starts: "2026-10-31T23:00:00Z", ends: "2026-11-30T23:00:00Z", generated_at: "2026-11-23T12:00:00Z",
   statement: "Not a certification", status_is_current: true, done: { ...zero, ...done },
   history: EARLIER.map((month) => ({ month, done: { ...zero, ...(month === "2026-10" ? before : {}) } })),
-  frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 60, implemented: 50, partial: 6, not_implemented: 6, not_applicable: 4,
+  frameworks: [{ key: "ens", name: "ENS", total: 73, assessed: 60, implemented: 50, partial: 6, not_implemented: 6, not_applicable: 4, to_confirm: 0,
     has_axes: true, scope_defined: true, review_on: "2026-11-20", overdue: 2, unowned_open: 0, open_by_owner: {}, last_assessed_at: null, months: at([0, 0, 5, 9, 26, 24]) }],
   actions: null, register_risks: null, risks: [], objectives: [],
   work_overdue: 0,
@@ -106,7 +106,7 @@ it("shows risk, corrective actions and objectives once there are any", async () 
   stubApi({ "GET /api/v1/orgs/primary/report": [200, { ...report({ measures_assessed: 1 }), status_is_current: false, actions: { open: 4, overdue: 1, closed: 2 }, objectives: [goal],
     risks: [{ id: "r1", title: "ERP", method_name: "Método", accepted_on: "2026-01-10", review_on: "2027-01-10", overdue: false, incomplete: 0, levels: [{ es: "Alto", en: "High", threats: 1 }, { es: "Bajo", en: "Low", threats: 7 }] }] }] });
   renderWithProviders(<ReportView org={owner} initialMonth="2026-12" asked="2026-11" />);
-  expect((await screen.findByText("ERP")).closest("li")!.textContent).toBe("ERP (Método): Alto: 1 y Bajo: 7. Riesgo residual aceptado el 10 ene 2026; próxima revisión, el 10 ene 2027.");
+  expect((await screen.findByText("ERP (Método)")).closest("li")!.textContent).toBe("ERP (Método): Alto: 1 y Bajo: 7. Riesgo residual aceptado el 10 ene 2026; próxima revisión, el 10 ene 2027.");
   expect(screen.getByText("Cerradas en el mes").parentElement!.textContent).toBe("Cerradas en el mes2");
   expect(screen.getByText("Como máximo 8 horas")).toBeTruthy();
   expect(screen.getByText("En la meta")).toBeTruthy();
@@ -129,4 +129,18 @@ it("says so when nothing happened, in English", async () => {
   renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />, "en");
   expect(await screen.findByText("No activity was recorded this month.")).toBeTruthy();
   expect(screen.getByText("Nothing falls due.")).toBeTruthy();
+});
+
+it("downloads what the page shows (#635)", async () => {
+  stubApi({ "GET /api/v1/orgs/primary/report": [200, report({ measures_assessed: 40, policies_approved: 2 })] });
+  renderWithProviders(<ReportView org={owner} initialMonth="2026-11" />);
+  await screen.findByRole("region", { name: "Hecho en noviembre de 2026" });
+  const md = await downloaded("md");
+  expect(md.name).toBe("informe-mensual-synthetic-team-2026-11.md");
+  for (const text of ["# Informe mensual · noviembre de 2026", "- **Medidas evaluadas:** 40 (0 el mes anterior)", "| ENS | 48 de 73 | 24 (2 menos que el mes anterior)", "«Política de uso aceptable»", "No es una certificación"]) expect(md.text).toContain(text);
+  const { text } = await downloaded("csv");
+  expect(text).toContain("# Synthetic Team · Generado el 23 de noviembre de 2026");
+  expect(text).toContain("# Estado de los marcos: Es el estado de hoy; la variación compara con el cierre del mes anterior.");
+  expect(text).toContain("Estado de los marcos,ENS,Medidas que aplican,73\r\n");
+  expect(text).toContain("Estado de los marcos,ENS,Última revisión,2026-11-20\r\n");
 });

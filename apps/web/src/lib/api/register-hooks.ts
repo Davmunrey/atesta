@@ -33,8 +33,9 @@ export function useCrosswalks(orgId: string, frameworkKey: string, enabled: bool
 
 function useRegisterMutation<T, R>(orgId: string, frameworkKey: string, mutationFn: (input: T) => Promise<R>) {
   const client = useQueryClient();
-  // Invalidating the register prefix also refreshes its history.
-  return useMutation({ mutationFn, onSuccess: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
+  // Invalidating the register prefix also refreshes its history. Also after a refusal: it can say that
+  // someone else changed the register, and trying again needs what is there now.
+  return useMutation({ mutationFn, onSettled: () => client.invalidateQueries({ queryKey: key(orgId, frameworkKey) }) });
 }
 
 export function useRecordScope(orgId: string, frameworkKey: string) {
@@ -53,6 +54,12 @@ export function useRecordAssessment(orgId: string, frameworkKey: string) {
 export function useRecordAssignments(orgId: string, frameworkKey: string) {
   return useRegisterMutation(orgId, frameworkKey, (body: components["schemas"]["AssignmentsIn"]) =>
     unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/assignments", { params: path(orgId, frameworkKey), body })));
+}
+
+/** The measures the scope excludes, confirmed by a person, all or nothing (requirement-register spec). */
+export function useConfirmExclusions(orgId: string, frameworkKey: string) {
+  return useRegisterMutation(orgId, frameworkKey, (body: { requirement_codes: string[]; justification: string }) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/exclusions", { params: path(orgId, frameworkKey), body: { performed_by: "", ...body } })));
 }
 
 /** A person confirms or rejects an API key's proposal (mcp-server spec, ADR-005). */
@@ -80,8 +87,9 @@ export function applicabilityUrl(orgId: string, frameworkKey: string, format: "c
 export type MaturityReport = components["schemas"]["MaturityReport"];
 
 /** Levels and indices for the yearly status report (status-report-exchange spec). */
-export function useMaturity(orgId: string, frameworkKey: string) {
+export function useMaturity(orgId: string, frameworkKey: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...key(orgId, frameworkKey), "maturity"], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/frameworks/{framework_key}/maturity", { params: path(orgId, frameworkKey) })),
   });
@@ -91,14 +99,23 @@ export function maturityCsvUrl(orgId: string, frameworkKey: string, locale: stri
   return `/api/v1/orgs/${encodeURIComponent(orgId)}/frameworks/${encodeURIComponent(frameworkKey)}/maturity.csv?lang=${encodeURIComponent(locale)}`;
 }
 
-export type Progress = { total: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };
+export type Progress = { /** Without the ones waiting for confirmation. */ total: number; toConfirm: number; applies: number; notApplicable: number; assessed: number; implemented: number; partial: number };
+
+/** The scope's rules exclude it and nobody has decided yet: neither assessed nor open work (issue 621).
+ * One with specific criteria in the profile's guide stays open: someone has to judge it. */
+export const toConfirm = (item: RegisterItem) => !item.assessment && item.proposal.decision === "not_applicable" && !item.proposal.criterion;
+
+/** Nothing left to do on it: implemented, not applicable, or excluded by the scope. */
+export const isSettled = (item: RegisterItem) => toConfirm(item) || item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
 
 /** Counts from the organization's recorded assessments; a proposal never counts as a decision. */
 export function registerProgress(items: RegisterItem[]): Progress {
   const assessed = items.filter((i) => i.assessment);
   const applying = assessed.filter((i) => i.assessment!.applicability === "applies");
+  const waiting = items.filter(toConfirm).length;
   return {
-    total: items.length,
+    total: items.length - waiting,
+    toConfirm: waiting,
     assessed: assessed.length,
     applies: applying.length,
     notApplicable: assessed.length - applying.length,
@@ -115,6 +132,12 @@ export function groupByPrefix<T extends { code: string }>(items: T[]): [string, 
     groups.set(prefix, [...(groups.get(prefix) ?? []), item]);
   }
   return [...groups.entries()];
+}
+
+/** Groups in the order the pack declares its headings (the source's own order), then the rest. */
+export function orderGroups<T>(groups: [string, T][], declared: string[]): [string, T][] {
+  const rank = (prefix: string) => { const i = declared.indexOf(prefix); return i === -1 ? declared.length : i; };
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b));
 }
 
 export type HistoryPoint = components["schemas"]["HistoryPoint"];
@@ -144,16 +167,14 @@ export function useRecordAssignment(orgId: string, frameworkKey: string) {
 /** Not implemented and past its due date: the one state an owner must act on now. */
 export function isOverdue(item: RegisterItem, today: string): boolean {
   const due = item.assignment?.due_on;
-  const done = item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
-  return Boolean(due && due < today && !done);
+  return Boolean(due && due < today && !isSettled(item));
 }
 
 /** Open measures (applicable and not yet implemented) per owner id; null collects the unowned. */
 export function workload(items: RegisterItem[]): Map<string | null, number> {
   const counts = new Map<string | null, number>();
   for (const item of items) {
-    const done = item.assessment?.applicability === "not_applicable" || item.assessment?.implementation === "implemented";
-    if (done) continue;
+    if (isSettled(item)) continue;
     const owner = item.assignment?.owner_user_id ?? null;
     counts.set(owner, (counts.get(owner) ?? 0) + 1);
   }
@@ -163,9 +184,9 @@ export function workload(items: RegisterItem[]): Map<string | null, number> {
 export type MyWorkItem = components["schemas"]["MyWorkItem"];
 
 /** Mi trabajo: the measures assigned to the signed-in person, across frameworks (rbac spec). */
-export function useMyWork(orgId: string) {
+export function useMyWork(orgId: string, enabled = true) {
   return useQuery({
-    queryKey: ["my-work", orgId], retry: false,
+    queryKey: ["my-work", orgId], retry: false, enabled,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work", { params: { path: { org_id: orgId } } })),
   });
 }
@@ -176,13 +197,35 @@ export function isMyWorkOverdue(item: MyWorkItem, today: string): boolean {
   return Boolean(item.due_on && item.due_on < today && !done);
 }
 
-export type Readiness = components["schemas"]["FrameworkReadiness"];
+type OrganizationReadiness = components["schemas"]["OrganizationReadiness"];
+/** The counts everywhere; whether it is followed, its audit date, its groups and what lacks evidence on the home. */
+export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups" | "unevidenced">>;
 
 /** Self-assessment counts per framework for the dashboard cockpit (readiness-cockpit spec). */
 export function useReadiness(orgId: string) {
   return useQuery({
     queryKey: ["readiness", orgId], retry: false,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/readiness", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+export type RecordKey = components["schemas"]["RecordUse"]["key"];
+
+/** Which records a followed framework asks for, and which hold something (console-navigation spec). */
+export function useRecordUse(orgId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ["record-use", orgId], retry: false, enabled, staleTime: 60_000,
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/record-use", { params: { path: { org_id: orgId } } })),
+  });
+}
+
+/** Whether the organization follows a framework, and when its audit is (home-goals spec). */
+export function useSetGoal(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
+      unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
+    onSuccess: () => Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] }))),
   });
 }
 

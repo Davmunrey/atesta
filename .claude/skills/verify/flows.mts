@@ -51,6 +51,12 @@ await flow("assess a measure", async () => {
 
   await owner.goto(`${base}/app/framework?org=${org}&framework=${FRAMEWORK}`);
   const row = owner.locator("details.requirement-row").filter({ has: owner.getByText(target.code, { exact: true }) });
+  // A long register folds by group, and only the one with the next pending measure starts open.
+  const openGroups = async () => {
+    await row.waitFor({ state: "attached" });
+    if (!(await row.isVisible())) await owner.getByRole("button", { name: "Abrir todos los grupos" }).click();
+  };
+  await openGroups();
   await row.locator("summary").first().click();
   await row.getByRole("button", { name: "Evaluar esta medida" }).click();
   await row.getByRole("radio", { name: "No aplica" }).check();
@@ -58,6 +64,7 @@ await flow("assess a measure", async () => {
   await row.getByRole("button", { name: "Guardar", exact: true }).click();
   await row.locator("summary").first().getByText("No aplica").waitFor();
   await owner.reload();
+  await openGroups();
   await row.locator("summary").first().getByText("No aplica").waitFor();
 
   const after = await register();
@@ -78,6 +85,7 @@ await flow("assess a measure", async () => {
 await flow("a record reaches everything that reads it", async () => {
   const name = `Servicio ${crypto.randomUUID()}`;
   await owner.goto(`${base}/app/continuity?org=${org}`);
+  await owner.getByRole("button", { name: "Registrar un servicio" }).click();
   for (const [label, value] of [["Servicio", name], ["Para qué sirve", "Verificación"], ["Interrupción máxima tolerada", "24"], ["Tiempo de recuperación objetivo", "8"],
     ["Pérdida de datos máxima", "2"], ["Qué se hace si se detiene", "Restaurar la copia."], ["Quién dirige el plan", "Sistemas"]] as const) await owner.getByLabel(label, { exact: true }).fill(value);
   for (const label of ["A las 4 horas", "Al cabo de 1 día", "A los 3 días", "Tras 1 semana"]) await owner.getByLabel(label).selectOption("severe");

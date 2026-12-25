@@ -42,7 +42,7 @@ export function ChatMine({ org }: { org: Membership }) {
   if (!chat.data || (chat.data.channels.length === 0 && chat.data.mine.length === 0)) return null;
   // Incident clocks go to owners and admins, as the emails do.
   const kinds = PERSON_KINDS.filter((kind) => kind !== "incident_clock" || canReviewControls(org.role));
-  return <Panel title={t("mine")} description={t("mineHelp")}>
+  return <Panel title={t("mine")} help={t("mineHelp")}>
     {chat.data.mine.length === 0 ? <Empty>{t("noneMine")}</Empty> : <Destinations items={chat.data.mine} orgId={org.organization_id} name={t("mine")} kinds={kinds} />}
     <p className="text-sm text-muted">{t("ackMeans")}</p>
   </Panel>;

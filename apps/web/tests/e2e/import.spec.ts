@@ -1,14 +1,13 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { settled } from "@atesta/ui/e2e-polish";
+import { axeFaults } from "./fixtures";
 
 async function expectSound(page: Page, where: string) {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-    expect(violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id), `${where} ${width}`).toEqual([]);
+    expect(await axeFaults(page), `${where} ${width}`).toEqual([]);
   }
 }
 
@@ -30,6 +29,7 @@ test("a person brings suppliers from their own spreadsheet, through the real API
   // A company's own sheet: a title above the headings, its own words, and one row that lacks its name.
   const heading = "Proveedor;Servicio;Criticidad;Datos personales;Meses entre revisiones";
   await page.goto(`/app/suppliers?org=${org}`);
+  await page.getByRole("button", { name: "Nuevo proveedor" }).click();
   await page.getByRole("link", { name: "Importar desde Excel" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Importar proveedores");
   await file(page).setInputFiles(csv("proveedores.csv", [

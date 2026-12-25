@@ -33,8 +33,13 @@ from atesta_api.modules.compliance.register import (
     NOT_A_CERTIFICATION,
     ApplicabilityRow,
     AssessmentReviewOut,
+    GroupTitle,
+    _assessments,
+    _framework,
+    _groups,
     _review,
     applicability_statement,
+    evidenced_codes,
 )
 from atesta_api.modules.compliance.reviews import ReviewOut
 from atesta_api.modules.compliance.risk import AnalysisSummary, analyses
@@ -47,7 +52,7 @@ from atesta_api.modules.compliance.routines import (
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import SupplierSummary, list_suppliers
 from atesta_api.modules.compliance.training import CampaignOut, list_campaigns
-from atesta_api.modules.evidence.api import statements_by_control
+from atesta_api.modules.evidence.api import ScanStatus, evidence_by_control
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
@@ -95,11 +100,16 @@ class DossierSummary(BaseModel):
 
 
 class EvidenceItem(BaseModel):
+    """A written statement, or an uploaded document with its file name and hash."""
+
     title: str
-    statement: str
+    statement: str | None
     reference_url: str | None
     collected_at: datetime
     source_type: str
+    file_name: str | None
+    sha256: str | None
+    scan_status: ScanStatus | None
 
 
 class DossierControl(BaseModel):
@@ -109,7 +119,8 @@ class DossierControl(BaseModel):
     manual: bool
     observed_status: Observation | None
     review: ReviewOut | None
-    evidence: list[EvidenceItem]
+    evidence: list[EvidenceItem]  # the newest ones
+    evidence_total: int
 
 
 class DossierRequirement(BaseModel):
@@ -121,6 +132,7 @@ class DossierRequirement(BaseModel):
     implementation: str | None
     justification: str
     controls: list[DossierControl]
+    has_evidence: bool  # on one of its controls, or cited by the assessment
     expected_evidence: ExpectedEvidence | None  # the pack's candidate checklist, cited
 
 
@@ -152,6 +164,7 @@ class Dossier(BaseModel):
     signer: dict[str, str | None]
     summary: DossierSummary
     applicability: list[ApplicabilityRow]
+    groups_es: list[GroupTitle]  # the official headings, for the index
     requirements: list[DossierRequirement]
     routines: DossierRoutines
 
@@ -188,8 +201,11 @@ def dossier(
         1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
     )
     keys = {c.key for r in detail.requirements for c in r.controls}
-    evidence = statements_by_control(session, org, keys)
+    evidence = evidence_by_control(session, org, keys)
     rows = {row.code: row for row in statement.rows}
+    evidenced = evidenced_codes(
+        session, org, framework_key, _assessments(session, org, framework_key)
+    )
     requirements = [
         DossierRequirement(
             code=r.code,
@@ -207,10 +223,13 @@ def dossier(
                     manual=c.manual,
                     observed_status=c.observed_status,
                     review=c.review,
-                    evidence=[EvidenceItem(**asdict(e)) for e in evidence.get(c.key, [])],
+                    evidence=[EvidenceItem(**asdict(e)) for e in found.items] if found else [],
+                    evidence_total=found.total if found else 0,
                 )
                 for c in r.controls
+                for found in (evidence.get(c.key),)
             ],
+            has_evidence=r.code in evidenced,
             expected_evidence=r.guidance.expected_evidence if r.guidance else None,
         )
         for r in detail.requirements
@@ -263,6 +282,7 @@ def dossier(
             ),
         ),
         applicability=statement.rows,
+        groups_es=_groups(_framework(session, framework_key)),
         requirements=requirements,
         routines=DossierRoutines(
             policies=list_policies(member, session),
