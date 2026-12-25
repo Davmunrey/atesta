@@ -36,6 +36,8 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   expect((await ingest(`atesta_${"x".repeat(43)}`)).status()).toBe(401);
 
   await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Token de API")).toBeVisible(); // shown once: a stray key does not lose it
+  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page.getByRole("button", { name: "Revocar el token GitHub Actions" }).click();
   await expect(page.getByText(/^Revocado el /)).toBeVisible();
   const revoked = await ingest(token);
