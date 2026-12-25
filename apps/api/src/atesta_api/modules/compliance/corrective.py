@@ -265,8 +265,12 @@ def action_givers(
     session: Session, organization_id: uuid.UUID, action_ids: Iterable[uuid.UUID]
 ) -> dict[uuid.UUID, uuid.UUID]:
     """Who gave each action to the person who has it now; one that nobody has is not here."""
-    rows = session.scalars(
-        select(CorrectiveActionUpdate)
+    rows = session.execute(
+        select(
+            CorrectiveActionUpdate.action_id,
+            CorrectiveActionUpdate.owner_user_id,
+            CorrectiveActionUpdate.recorded_by,
+        )
         .where(
             CorrectiveActionUpdate.organization_id == organization_id,
             CorrectiveActionUpdate.action_id.in_(list(action_ids)),

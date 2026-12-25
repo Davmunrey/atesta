@@ -23,7 +23,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.control_access import control_is_visible
+from atesta_api.modules.compliance.control_access import visible_controls
 from atesta_api.modules.compliance.corrective import (
     ActionChangeIn,
     ActionCloseIn,
@@ -851,7 +851,8 @@ def _add_version(
 
 
 def _check_controls(session: Session, found: Iterable[str]) -> None:
-    if not all(control_is_visible(session, key) for key in found):
+    keys = set(found)
+    if visible_controls(session, keys) != keys:
         raise _error(422, "compliance.risk_invalid")
 
 
