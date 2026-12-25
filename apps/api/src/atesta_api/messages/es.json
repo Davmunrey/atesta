@@ -131,6 +131,10 @@
       "webhook": {
         "subject": "Atesta: avisos a otro sistema en pausa",
         "body": "{org}: Atesta ha dejado de enviar avisos (webhooks) a {host} porque esa dirección no los acepta. Los cambios que ocurran mientras tanto no se enviarán. Revisa la dirección y reactívala en Integraciones."
+      },
+      "chat": {
+        "subject": "Atesta: avisos en {platform} en pausa",
+        "body": "{org}: Atesta ha dejado de escribir en un canal de {platform} porque ya no existe o no tiene permiso. Los avisos por correo siguen llegando. Vuelve a conectar el canal en Integraciones."
       }
     },
     "evidence_malware": {
@@ -202,6 +206,30 @@
       "closure_started_by_operator": {
         "subject": "Atesta: se ha iniciado el cierre de {org}",
         "body": "Atesta ha iniciado el cierre de {org}. Los datos se borrarán a partir del {date}; hasta entonces puedes exportarlos en Ajustes. Si no esperabas este cierre, escribe a {email}."
+      }
+    },
+    "chat": {
+      "due": "{org}: vencimientos próximos ({count})",
+      "clock": "{org}: plazos de notificación de un incidente en marcha",
+      "assigned": "{org}: medidas asignadas a ti ({count})",
+      "assigned_line": "{title}: fecha límite el {date}",
+      "more": "Y {count} más en Atesta.",
+      "open": "Abrir en Atesta",
+      "ack": "Enterado",
+      "acknowledged": "Enterado: {names}",
+      "test": "{org}: mensaje de prueba",
+      "test_body": "Si lees esto, los avisos de Atesta llegan bien aquí.",
+      "connect": "Conectar con Atesta",
+      "link_first": "Para dejar constancia de que lo has visto, vincula primero tu cuenta con Atesta. El enlace es solo para ti y dura una hora.",
+      "link_button": "Vincular mi cuenta",
+      "connect_here": "Abre Atesta para terminar de conectar. El enlace es solo para ti y dura una hora.",
+      "unavailable": "Atesta no puede anotarlo: este aviso ya no está activo. Abre Atesta para ver el estado actual.",
+      "recorded": "Anotado en Atesta que lo has visto. La tarea sigue pendiente hasta que la cierres en Atesta.",
+      "welcome": {
+        "title": "Atesta",
+        "channel": "Escribiré aquí los vencimientos de cumplimiento y los plazos de notificación de incidentes. Para empezar, una persona propietaria o administradora de Atesta tiene que conectar este canal con su organización.",
+        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
+        "limits": "Solo envío avisos: no leo conversaciones, archivos ni la lista de personas."
       }
     }
   },

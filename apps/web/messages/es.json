@@ -31,8 +31,9 @@
       "signedOut": "Guarda la hora a la que cerraste sesión, para que la sesión anterior no pueda volver a abrirse en este navegador. Se crea al cerrar sesión."
     },
     "storage": {
-      "title": "Invitaciones",
-      "body": "Al abrir una invitación, su código se conserva en el almacenamiento de la pestaña con el nombre <key>invitación</key> para recuperarlo después del inicio de sesión. No es una cookie. Permanece durante la sesión de la pestaña y se elimina al aceptar la invitación."
+      "title": "Invitaciones y enlaces",
+      "body": "Al abrir una invitación, su código se conserva en el almacenamiento de la pestaña con el nombre <key>invitación</key> para recuperarlo después del inicio de sesión. No es una cookie. Permanece durante la sesión de la pestaña y se elimina al aceptar la invitación.",
+      "chat": "Al conectar Slack o Teams se guardan en la pestaña, del mismo modo, el enlace que abriste (<link>enlace</link>) y la organización para la que añades Slack (<org>organización</org>). Permanecen durante la sesión de la pestaña y se eliminan al terminar de conectar."
     },
     "signin": {
       "title": "Página de acceso",
@@ -386,7 +387,18 @@
       "webhook_limit": "Ya hay el máximo de direcciones. Quita una para añadir otra.",
       "webhook_rotating": "El secreto anterior aún es válido. Podrás cambiarlo de nuevo cuando caduque, 24 horas después del último cambio.",
       "webhook_paused": "Está en pausa. Reactívalo antes de enviar.",
-      "webhook_pending": "Ese aviso aún está pendiente. Espera a que termine."
+      "webhook_pending": "Ese aviso aún está pendiente. Espera a que termine.",
+      "chat_off": "Slack y Teams no están disponibles ahora mismo.",
+      "chat_link_invalid": "El enlace no es válido o ha caducado. Vuelve a pulsar el botón en Slack o Teams, o empieza de nuevo en Integraciones.",
+      "chat_refused": "Slack no ha aceptado la instalación. Vuelve a empezar desde Integraciones.",
+      "chat_unavailable": "Slack o Microsoft no responde. Inténtalo más tarde.",
+      "chat_limit": "Ya hay el máximo de canales. Quita uno para añadir otro.",
+      "chat_workspace_unknown": "Tu organización no tiene ningún canal conectado en ese espacio de Slack o Teams. Pide a quien administra Atesta que conecte uno.",
+      "chat_account_taken": "Esa cuenta ya está vinculada a otra persona de tu organización.",
+      "chat_not_found": "Ese canal o esa cuenta ya no está conectado. Recarga la página.",
+      "chat_pending": "Ya hay una prueba pendiente. Espera a que termine.",
+      "chat_signature": "La petición no viene de Slack ni de Microsoft.",
+      "chat_too_large": "La petición es demasiado grande."
     },
     "import": {
       "file_empty": "El fichero está vacío.",
@@ -1064,6 +1076,14 @@
       "continuity_updated": "Cambió la continuidad de un servicio",
       "continuity_approved": "Registró la aprobación de un plan de continuidad",
       "continuity_tested": "Registró una prueba de continuidad",
+      "chat_channel_connected": "Conectó un canal de Slack o Teams",
+      "chat_channel_removed": "Quitó un canal de Slack o Teams",
+      "chat_person_linked": "Vinculó su cuenta de Slack o Teams",
+      "chat_person_unlinked": "Cuenta de Slack o Teams desvinculada",
+      "chat_kinds_changed": "Cambió los avisos en Slack o Teams",
+      "chat_paused": "Canal de Slack o Teams en pausa: Atesta no puede escribir",
+      "chat_person_paused": "Avisos personales en Slack o Teams en pausa",
+      "notification_acknowledged": "Marcó un aviso como visto",
       "policy_text_saved": "Guardó el texto de una política",
       "policy_retired": "Retiró una política",
       "register_imported": "Importó una autoevaluación desde un fichero",
@@ -3172,6 +3192,90 @@
     "reopenNote": "Por qué se reabre",
     "history": "Historial: {count, plural, one {# cambio} other {# cambios}}",
     "change": "{status} · Responsable: {owner} · Fecha: {due} · Registrado por: {by}"
+  },
+  "chat": {
+    "channels": "Slack y Microsoft Teams",
+    "channelsHelp": "Atesta escribe en estos canales lo que vence y los plazos de notificación de incidentes. Solo envía sus propios mensajes: no lee conversaciones, archivos ni la lista de personas.",
+    "noChannels": "Aún no hay canales. Añade uno para que el equipo vea los vencimientos donde trabaja.",
+    "addSlack": "Añadir a Slack",
+    "addTeams": "Para Teams, añade la aplicación Atesta al canal desde Teams y pulsa «Conectar con Atesta» en el mensaje que deja.",
+    "addTeamsStore": "Para Teams, <link>añade la aplicación Atesta</link> al canal y pulsa «Conectar con Atesta» en el mensaje que deja.",
+    "full": "{limit, plural, one {Tu organización ya tiene # canal, el máximo.} other {Tu organización ya tiene # canales, el máximo.}} Quita uno para añadir otro.",
+    "shares": "Los mensajes llevan títulos, fechas y enlaces, y quedan en Slack o Teams con las condiciones que tu empresa tiene con ellos. El título de un incidente nunca se escribe en un canal.",
+    "mine": "En Slack y Teams",
+    "mineHelp": "Tus avisos, en un mensaje directo de Atesta que solo ves tú.",
+    "noneMine": "No tienes ninguna cuenta vinculada. Pulsa «Enterado» en un aviso de Atesta en Slack o Teams y sigue el enlace.",
+    "ackMeans": "«Enterado» deja constancia de que has visto un aviso. No evalúa la medida ni cierra la tarea: eso se hace en Atesta.",
+    "where": "Dónde",
+    "state": "Estado",
+    "actions": "Acciones",
+    "active": "Activo",
+    "paused": "En pausa",
+    "loading": "Cargando…",
+    "pausedHelp": {
+      "channel": "Desde el {date}, Atesta no puede escribir ahí. Comprueba que el canal existe y que la aplicación sigue instalada, y envía una prueba.",
+      "person": "Desde el {date}, Atesta no puede escribirte ahí. Comprueba que no has bloqueado la aplicación y envía una prueba."
+    },
+    "platform": {
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "kindsOf": "Avisos para {name}",
+    "kind": {
+      "due_digest": "Vencimientos próximos",
+      "incident_clock": "Plazos de incidentes",
+      "assignment": "Medidas que te asignan",
+      "test": "Mensaje de prueba"
+    },
+    "test": "Enviar una prueba",
+    "testNamed": "Enviar una prueba a {name}",
+    "remove": "Quitar",
+    "removeNamed": "Quitar {name}",
+    "removeAsk": {
+      "channel": "Dejará de recibir avisos. Si es el último canal de ese espacio, también se desvinculan sus cuentas. Para retirar la aplicación, desinstálala en Slack o Teams.",
+      "person": "Dejarás de recibir avisos ahí y no podrás marcar «Enterado»."
+    },
+    "removeConfirm": "Sí, quitar",
+    "cancel": "Cancelar",
+    "logOf": "Últimos mensajes de {name}",
+    "logEmpty": "Aún no se ha enviado nada.",
+    "delivery": {
+      "pending": "Pendiente",
+      "sent": "Enviado",
+      "failed": "Fallido",
+      "cancelled": "Cancelado"
+    },
+    "ackBy": "Enterado: {people}",
+    "ackNobody": "Nadie ha marcado «Enterado».",
+    "connect": {
+      "title": "Conectar Slack o Teams",
+      "finishing": "Terminando de conectar con Slack…",
+      "failed": "No se ha podido conectar",
+      "declined": "No se ha añadido Atesta a Slack",
+      "declinedHelp": "Has cancelado en Slack y nada ha cambiado. Puedes volver a intentarlo cuando quieras.",
+      "nothing": "No hay nada que conectar",
+      "nothingHelp": "Abre esta página desde un mensaje de Atesta en Slack o Teams, o pulsa «Añadir a Slack» en Integraciones.",
+      "org": "Organización",
+      "choose": "Elige una",
+      "for": "Organización: {org}",
+      "channel": {
+        "title": "Conectar el canal {label}",
+        "help": "Atesta escribirá en {label} ({workspace}, {platform}) lo que vence y los plazos de notificación de incidentes. Lo verá quien esté en ese canal.",
+        "confirm": "Conectar el canal",
+        "notAllowed": "Solo una persona propietaria o administradora de la organización puede conectar un canal. Pásale el mensaje de Atesta para que pulse el botón.",
+        "done": "Atesta ya puede escribir en {label} ({workspace}, {platform}). Envía una prueba desde Integraciones."
+      },
+      "person": {
+        "title": "Vincular tu cuenta de {platform}",
+        "help": "La cuenta «{label}» de {platform} quedará vinculada a tu usuario de Atesta. Recibirás ahí tus avisos y podrás marcar «Enterado». Comprueba que es tu cuenta.",
+        "confirm": "Vincular mi cuenta",
+        "notAllowed": "Tu usuario de Atesta no recibe avisos de esa organización. Entra con el usuario de esa organización o pide acceso a quien la administra.",
+        "done": "Tu cuenta «{label}» de {platform} está vinculada. Ya puedes volver al mensaje y pulsar «Enterado»."
+      },
+      "done": "Conectado",
+      "toIntegrations": "Ir a Integraciones",
+      "toNotifications": "Elegir mis avisos"
+    }
   },
   "risk": {
     "title": "Análisis de riesgos",

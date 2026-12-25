@@ -31,8 +31,9 @@
       "signedOut": "Keeps the time you signed out, so the previous session cannot open again in this browser. It is created when you sign out."
     },
     "storage": {
-      "title": "Invitations",
-      "body": "Opening an invitation keeps its code in tab storage under the name <key>invitation</key>, so it can be recovered after sign-in. This is not a cookie. It remains for the tab session and is removed when you accept the invitation."
+      "title": "Invitations and links",
+      "body": "Opening an invitation keeps its code in tab storage under the name <key>invitation</key>, so it can be recovered after sign-in. This is not a cookie. It remains for the tab session and is removed when you accept the invitation.",
+      "chat": "When you connect Slack or Teams, the link you opened (<link>link</link>) and the organization you add Slack for (<org>organization</org>) are kept in the tab in the same way. They stay for the tab's session and are removed when the connection is finished."
     },
     "signin": {
       "title": "Sign-in page",
@@ -386,7 +387,18 @@
       "webhook_limit": "You already have the maximum number of addresses. Remove one to add another.",
       "webhook_rotating": "The previous secret is still valid. You can change it again when it expires, 24 hours after the last change.",
       "webhook_paused": "It is paused. Turn it on before sending.",
-      "webhook_pending": "That notice is still pending. Wait for it to finish."
+      "webhook_pending": "That notice is still pending. Wait for it to finish.",
+      "chat_off": "Slack and Teams are not available right now.",
+      "chat_link_invalid": "The link is not valid or has expired. Press the button in Slack or Teams again, or start again in Integrations.",
+      "chat_refused": "Slack did not accept the install. Start again from Integrations.",
+      "chat_unavailable": "Slack or Microsoft does not answer. Try again later.",
+      "chat_limit": "There is already the maximum number of channels. Remove one to add another.",
+      "chat_workspace_unknown": "Your organization has no connected channel in that Slack or Teams workspace. Ask who manages Atesta to connect one.",
+      "chat_account_taken": "That account is already linked to another person in your organization.",
+      "chat_not_found": "That channel or account is no longer connected. Reload the page.",
+      "chat_pending": "A test is already pending. Wait for it to finish.",
+      "chat_signature": "The request does not come from Slack or Microsoft.",
+      "chat_too_large": "The request is too large."
     },
     "import": {
       "file_empty": "The file is empty.",
@@ -1064,6 +1076,14 @@
       "continuity_updated": "Changed the continuity of a service",
       "continuity_approved": "Recorded the approval of a continuity plan",
       "continuity_tested": "Recorded a continuity test",
+      "chat_channel_connected": "Connected a Slack or Teams channel",
+      "chat_channel_removed": "Removed a Slack or Teams channel",
+      "chat_person_linked": "Linked their Slack or Teams account",
+      "chat_person_unlinked": "Slack or Teams account unlinked",
+      "chat_kinds_changed": "Changed the notices in Slack or Teams",
+      "chat_paused": "Slack or Teams channel paused: Atesta cannot write",
+      "chat_person_paused": "Personal notices in Slack or Teams paused",
+      "notification_acknowledged": "Marked a notice as seen",
       "policy_text_saved": "Saved a policy text",
       "policy_retired": "Retired a policy",
       "register_imported": "Imported a self-assessment from a file",
@@ -3172,6 +3192,90 @@
     "reopenNote": "Why it is reopened",
     "history": "History: {count, plural, one {# change} other {# changes}}",
     "change": "{status} · Owner: {owner} · Date: {due} · Recorded by: {by}"
+  },
+  "chat": {
+    "channels": "Slack and Microsoft Teams",
+    "channelsHelp": "Atesta writes in these channels what falls due and the incident reporting deadlines. It only sends its own messages: it does not read conversations, files or the list of people.",
+    "noChannels": "No channels yet. Add one so the team sees what falls due where it works.",
+    "addSlack": "Add to Slack",
+    "addTeams": "For Teams, add the Atesta app to the channel from Teams and press “Connect to Atesta” in the message it leaves.",
+    "addTeamsStore": "For Teams, <link>add the Atesta app</link> to the channel and press “Connect to Atesta” in the message it leaves.",
+    "full": "{limit, plural, one {Your organization already has # channel, the maximum.} other {Your organization already has # channels, the maximum.}} Remove one to add another.",
+    "shares": "Messages hold titles, dates and links, and stay in Slack or Teams under the terms your company has with them. An incident's title is never written in a channel.",
+    "mine": "In Slack and Teams",
+    "mineHelp": "Your notices, in a direct message from Atesta that only you see.",
+    "noneMine": "You have no linked account. Press “Got it” on an Atesta notice in Slack or Teams and follow the link.",
+    "ackMeans": "“Got it” records that you have seen a notice. It does not assess the measure or close the task: that is done in Atesta.",
+    "where": "Where",
+    "state": "State",
+    "actions": "Actions",
+    "active": "Active",
+    "paused": "Paused",
+    "loading": "Loading…",
+    "pausedHelp": {
+      "channel": "Since {date}, Atesta cannot write there. Check that the channel exists and the app is still installed, then send a test.",
+      "person": "Since {date}, Atesta cannot write to you there. Check that you have not blocked the app, then send a test."
+    },
+    "platform": {
+      "slack": "Slack",
+      "teams": "Microsoft Teams"
+    },
+    "kindsOf": "Notices for {name}",
+    "kind": {
+      "due_digest": "Coming due",
+      "incident_clock": "Incident deadlines",
+      "assignment": "Measures assigned to you",
+      "test": "Test message"
+    },
+    "test": "Send a test",
+    "testNamed": "Send a test to {name}",
+    "remove": "Remove",
+    "removeNamed": "Remove {name}",
+    "removeAsk": {
+      "channel": "It will stop receiving notices. If it is the last channel of that workspace, its accounts are unlinked too. To take the app away, uninstall it in Slack or Teams.",
+      "person": "You will stop receiving notices there and will not be able to press “Got it”."
+    },
+    "removeConfirm": "Yes, remove",
+    "cancel": "Cancel",
+    "logOf": "Latest messages of {name}",
+    "logEmpty": "Nothing has been sent yet.",
+    "delivery": {
+      "pending": "Pending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "ackBy": "Seen by: {people}",
+    "ackNobody": "Nobody has pressed “Got it”.",
+    "connect": {
+      "title": "Connect Slack or Teams",
+      "finishing": "Finishing the connection with Slack…",
+      "failed": "It could not be connected",
+      "declined": "Atesta was not added to Slack",
+      "declinedHelp": "You cancelled in Slack and nothing has changed. You can try again at any time.",
+      "nothing": "There is nothing to connect",
+      "nothingHelp": "Open this page from an Atesta message in Slack or Teams, or press “Add to Slack” in Integrations.",
+      "org": "Organization",
+      "choose": "Choose one",
+      "for": "Organization: {org}",
+      "channel": {
+        "title": "Connect the channel {label}",
+        "help": "Atesta will write in {label} ({workspace}, {platform}) what falls due and the incident reporting deadlines. Everybody in that channel will see it.",
+        "confirm": "Connect the channel",
+        "notAllowed": "Only an owner or admin of the organization can connect a channel. Show them Atesta's message so they press the button.",
+        "done": "Atesta can now write in {label} ({workspace}, {platform}). Send a test from Integrations."
+      },
+      "person": {
+        "title": "Link your {platform} account",
+        "help": "The {platform} account “{label}” will be linked to your Atesta user. You will receive your notices there and will be able to press “Got it”. Check that it is your account.",
+        "confirm": "Link my account",
+        "notAllowed": "Your Atesta user does not receive notices from that organization. Sign in with that organization's user, or ask who manages it for access.",
+        "done": "Your {platform} account “{label}” is linked. You can go back to the message and press “Got it”."
+      },
+      "done": "Connected",
+      "toIntegrations": "Go to Integrations",
+      "toNotifications": "Choose my notices"
+    }
   },
   "risk": {
     "title": "Risk analysis",

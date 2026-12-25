@@ -47,6 +47,8 @@ WRITES_AFTER_TRIAL = {
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
     ("PUT", "/api/v1/orgs/{org_id}/notifications/preferences"),
+    ("PUT", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
+    ("DELETE", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
 }
 SUSPENDED = (403, "identity.organization_suspended")
 TRIAL_ENDED = (403, "billing.trial_ended")

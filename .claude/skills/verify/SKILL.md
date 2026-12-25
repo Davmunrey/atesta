@@ -30,6 +30,8 @@ and the account; any email signs in with code `123456`. Each `up` starts from em
 - **Docker Hub is not reachable:** set `ATESTA_VERIFY_POSTGRES_IMAGE` to a Postgres image you have.
 - **Playwright finds no browser:** set `PW_CHROMIUM_PATH` to a Chromium, in Claude Code on the
   web `/opt/pw-browsers/chromium`.
+- **Slack and Teams notices:** `up --chat` also starts the worker and a simulator of both platforms
+  (9100). Then `node .claude/skills/verify/chat.mts` connects, receives, links and acknowledges.
 - **Something fails to start:** the logs are in `.atesta-dev/verify/`.
 
 ## 2. The flows that must never break

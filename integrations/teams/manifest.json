@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "{app_id}",
+  "developer": {
+    "name": "Atesta",
+    "websiteUrl": "{base_url}/",
+    "privacyUrl": "{base_url}/privacidad",
+    "termsOfUseUrl": "{base_url}/aviso-legal"
+  },
+  "name": {
+    "short": "Atesta",
+    "full": "Atesta: vencimientos y plazos de cumplimiento"
+  },
+  "description": {
+    "short": "Vencimientos de cumplimiento y plazos de incidentes, en tu canal.",
+    "full": "Atesta escribe en el canal que elijas lo que vence (revisiones, políticas, proveedores y medidas asignadas) y los plazos legales para notificar un incidente. Cada persona puede vincular su cuenta para recibir sus propios avisos y marcar «Enterado».\n\nAtesta solo envía sus propios mensajes. No lee conversaciones ni archivos y no consulta la lista de personas. Marcar «Enterado» deja constancia de que alguien ha visto un aviso: no evalúa ninguna medida ni cierra ninguna tarea.\n\nNecesitas una cuenta de Atesta. Para empezar, añade la aplicación a un canal y pulsa «Conectar con Atesta» en el mensaje que deja. Lo confirma una persona propietaria o administradora de tu organización en Atesta."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#141414",
+  "localizationInfo": {
+    "defaultLanguageTag": "es",
+    "additionalLanguages": [{ "languageTag": "en", "file": "en.json" }]
+  },
+  "defaultInstallScope": "team",
+  "defaultGroupCapability": { "team": "bot" },
+  "supportsChannelFeatures": "tier1",
+  "bots": [
+    {
+      "botId": "{app_id}",
+      "scopes": ["team", "personal"],
+      "isNotificationOnly": true,
+      "needsChannelSelector": true,
+      "supportsFiles": false
+    }
+  ],
+  "validDomains": []
+}

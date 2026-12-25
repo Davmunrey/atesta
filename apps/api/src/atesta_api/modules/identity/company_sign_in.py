@@ -12,12 +12,12 @@ from typing import Any, Literal, Protocol
 import httpx
 
 from atesta_api.platform.devenv import DEV_ENVS
+from atesta_api.platform.entra_certificate import AppCertificate
 from atesta_api.platform.oidc import (
     CERTIFICATE_VARIABLE,
     MICROSOFT,
     GoogleOidc,
     MicrosoftOidc,
-    SigninCertificate,
 )
 
 Provider = Literal["microsoft", "google"]
@@ -146,7 +146,7 @@ def company_sign_ins(
             )
         microsoft = MicrosoftOidc(
             client_id,
-            SigninCertificate.from_pfx_base64(certificate),
+            AppCertificate.from_pfx_base64(certificate, CERTIFICATE_VARIABLE),
             client,
             authority=stand_in or MICROSOFT,
         )

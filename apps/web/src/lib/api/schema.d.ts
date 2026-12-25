@@ -99,6 +99,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Link
+         * @description What a link would connect; changes nothing.
+         */
+        post: operations["read_link_api_v1_chat_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/slack/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Slack Action
+         * @description A press of a button. Slack waits 3 seconds for this answer; the message changes after it.
+         */
+        post: operations["slack_action_api_v1_chat_slack_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/teams/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Teams Activity Received
+         * @description The bot's address: it was added somewhere, or somebody pressed a button.
+         */
+        post: operations["teams_activity_received_api_v1_chat_teams_activities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/controls/{control_key}/evidence/pages/{page}": {
         parameters: {
             query?: never;
@@ -610,6 +670,135 @@ export interface paths {
         get: operations["read_billing_profile_api_v1_orgs__org_id__billing_profile_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Chat */
+        get: operations["read_chat_api_v1_orgs__org_id__chat_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect Link */
+        post: operations["connect_link_api_v1_orgs__org_id__chat_links_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/slack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish Slack */
+        post: operations["finish_slack_api_v1_orgs__org_id__chat_slack_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/slack/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Authorize Slack
+         * @description Slack's own page, where the admin picks the workspace and the channel.
+         */
+        post: operations["authorize_slack_api_v1_orgs__org_id__chat_slack_authorize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/{destination_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Kinds */
+        put: operations["change_kinds_api_v1_orgs__org_id__chat__destination_id__put"];
+        post?: never;
+        /** Remove Destination */
+        delete: operations["remove_destination_api_v1_orgs__org_id__chat__destination_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/{destination_id}/deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Messages
+         * @description The latest 20, newest first, and who said they had seen each.
+         */
+        get: operations["list_messages_api_v1_orgs__org_id__chat__destination_id__deliveries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/chat/{destination_id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Test
+         * @description A test message; it also brings back a paused destination, which pauses again if it fails.
+         */
+        post: operations["send_test_api_v1_orgs__org_id__chat__destination_id__test_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4084,6 +4273,92 @@ export interface components {
             /** Unowned */
             unowned: number;
         };
+        /** ChatDeliveryOut */
+        ChatDeliveryOut: {
+            /** Acknowledged By */
+            acknowledged_by: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: components["schemas"]["ChatKind"] | "test";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "failed" | "cancelled";
+        };
+        /** ChatDestinationOut */
+        ChatDestinationOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kinds */
+            kinds: components["schemas"]["ChatKind"][];
+            /** Label */
+            label: string;
+            /** Paused At */
+            paused_at: string | null;
+            platform: components["schemas"]["Platform"];
+            scope: components["schemas"]["Scope-Output"];
+            /** Workspace Name */
+            workspace_name: string;
+        };
+        /** @enum {string} */
+        ChatKind: "due_digest" | "incident_clock" | "assignment";
+        /** ChatKindsIn */
+        ChatKindsIn: {
+            /** Kinds */
+            kinds: components["schemas"]["ChatKind"][];
+        };
+        /** ChatLinkIn */
+        ChatLinkIn: {
+            /** Link */
+            link: string;
+        };
+        /**
+         * ChatLinkOut
+         * @description What the page shows before anything is connected.
+         */
+        ChatLinkOut: {
+            /** Label */
+            label: string;
+            /** Organization Id */
+            organization_id: string | null;
+            platform: components["schemas"]["Platform"];
+            scope: components["schemas"]["Scope-Output"];
+            /** Workspace Name */
+            workspace_name: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Channels */
+            channels: components["schemas"]["ChatDestinationOut"][];
+            /** Limit */
+            limit: number;
+            /** Mine */
+            mine: components["schemas"]["ChatDestinationOut"][];
+            /** Slack */
+            slack: boolean;
+            /** Teams */
+            teams: boolean;
+            /** Teams Install Url */
+            teams_install_url: string | null;
+        };
         /** CheckDetail */
         CheckDetail: {
             /** Check Id */
@@ -5571,7 +5846,7 @@ export interface components {
              */
             rate_limit_per_minute: number;
             /** Scopes */
-            scopes: components["schemas"]["Scope"][];
+            scopes: components["schemas"]["Scope-Input"][];
         };
         /** GroupHeading */
         GroupHeading: {
@@ -6591,6 +6866,8 @@ export interface components {
             /** Token Prefix */
             token_prefix: string;
         };
+        /** @enum {string} */
+        Platform: "slack" | "teams";
         /** PolicyDetail */
         PolicyDetail: {
             /** Approvals */
@@ -7612,7 +7889,9 @@ export interface components {
             status: "queued" | "running" | "collected" | "succeeded" | "partial" | "failed" | "blocked";
         };
         /** @enum {string} */
-        Scope: "compliance:read" | "incidents:read" | "evidence:read" | "routines:read" | "reports:read" | "scans:read" | "activity:read" | "evidence:write" | "assessment:propose" | "routines:write";
+        "Scope-Input": "compliance:read" | "incidents:read" | "evidence:read" | "routines:read" | "reports:read" | "scans:read" | "activity:read" | "evidence:write" | "assessment:propose" | "routines:write";
+        /** @enum {string} */
+        "Scope-Output": "channel" | "person";
         /**
          * ScopeGuide
          * @description How to value the system before recording the scope (requirement-register spec, issue 225):
@@ -7761,6 +8040,18 @@ export interface components {
             level: string;
             /** Rule */
             rule: string;
+        };
+        /** SlackAuthorizeOut */
+        SlackAuthorizeOut: {
+            /** Url */
+            url: string;
+        };
+        /** SlackReturnIn */
+        SlackReturnIn: {
+            /** Code */
+            code: string;
+            /** State */
+            state: string;
         };
         /** SnapshotSummary */
         SnapshotSummary: {
@@ -8263,7 +8554,7 @@ export interface components {
              */
             rate_limit_per_minute: number;
             /** Scopes */
-            scopes: components["schemas"]["Scope"][];
+            scopes: components["schemas"]["Scope-Input"][];
         };
         /** TokenOut */
         TokenOut: {
@@ -8659,6 +8950,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_link_api_v1_chat_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    slack_action_api_v1_chat_slack_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    teams_activity_received_api_v1_chat_teams_activities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -9616,6 +9984,268 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BillingProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_chat_api_v1_orgs__org_id__chat_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_link_api_v1_orgs__org_id__chat_links_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDestinationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_slack_api_v1_orgs__org_id__chat_slack_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlackReturnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDestinationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    authorize_slack_api_v1_orgs__org_id__chat_slack_authorize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlackAuthorizeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_kinds_api_v1_orgs__org_id__chat__destination_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                destination_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatKindsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDestinationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_destination_api_v1_orgs__org_id__chat__destination_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                destination_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_messages_api_v1_orgs__org_id__chat__destination_id__deliveries_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                destination_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDeliveryOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_test_api_v1_orgs__org_id__chat__destination_id__test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                destination_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatDestinationOut"];
                 };
             };
             /** @description Validation Error */

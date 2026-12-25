@@ -137,7 +137,7 @@ def _url(path: str) -> str:
     return (config.web_base_url if config else "") + path
 
 
-def _item_line(item: DueItem, locale: Locale) -> str:
+def item_line(item: DueItem, locale: Locale) -> str:
     title = item.title_en if locale == "en" and item.title_en else item.title_es
     return text(locale, f"due_digest.{item.kind}", title=title, date=day(item.due_on, locale))
 
@@ -161,7 +161,7 @@ def send_due_digest(
         if not mine:
             continue
         lines = [text(locale, "due_digest.intro", org=profile.name), ""]
-        lines += [f"- {_item_line(i, locale)}" for i in mine]
+        lines += [f"- {item_line(i, locale)}" for i in mine]
         lines += ["", text(locale, "open", url=_url(f"/app/my-work?org={organization_id}"))]
         deliver(
             session,

@@ -1,7 +1,7 @@
 """Public interface of the compliance module."""
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from typing import TYPE_CHECKING
 
 from fastapi import FastAPI
@@ -26,7 +26,7 @@ from atesta_api.modules.compliance.scoring import (
 
 if TYPE_CHECKING:
     from atesta_api.modules.compliance.due import ComplianceWeek
-    from atesta_api.modules.notifications.api import DueItem, IncidentClocks
+    from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, IncidentClocks
 
 
 def incident_clocks(
@@ -45,6 +45,15 @@ def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> "list
     from atesta_api.modules.compliance.due import due_items as read  # noqa: PLC0415 - see above
 
     return read(session, org, dates)
+
+
+def assigned_measures(
+    session: Session, org: uuid.UUID, user_id: uuid.UUID, since: datetime, until: datetime
+) -> "list[AssignedMeasure]":
+    """What others assigned to this person in that time (chat-notices spec)."""
+    from atesta_api.modules.compliance.due import assigned_measures as read  # noqa: PLC0415 - lazy, see due_items
+
+    return read(session, org, user_id, since, until)
 
 
 def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> "ComplianceWeek":
@@ -129,6 +138,7 @@ __all__ = [
     "control_is_active",
     "control_is_visible",
     "include_drafts",
+    "assigned_measures",
     "due_items",
     "incident_clocks",
     "weekly_compliance",

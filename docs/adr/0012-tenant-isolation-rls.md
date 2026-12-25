@@ -337,3 +337,23 @@ accept the security rules already in use, among them what each API key may read 
   - `webhook_deliveries`: SELECT, INSERT and UPDATE. Ids, times and states, no customer content.
 - **No new named policy, setting or context reason.** The worker delivers in the organization's
   context, with the reason `job`, and its job arguments are ids.
+
+## Amendment 14 (accepted 2026-12-24, ADR-020, chat-notices spec, issues 629 and 630)
+
+Status: accepted. The owner was shown a table of the chat apps' permissions, one of them recording
+"Enterado" from the chat ("dejar constancia sin entrar en Atesta"), with a recommendation to accept
+it, and answered "Adelante" (project chat, 2026-12-24).
+
+- **New context reason `chat_action`.** A press of a button in Slack or Teams has no session. The
+  request enters an organization only after two checks: the platform's signature over the request,
+  and an AES-GCM value made by Atesta that names the organization and the message. It then writes one
+  acknowledgement and its audit event.
+- **New tenant tables, standard policy only:**
+  - `chat_destinations`: SELECT, INSERT and UPDATE. Slack's credentials are stored sealed under a key
+    that is not in the database, and are erased when the channel is removed;
+  - `chat_deliveries`: SELECT, INSERT and UPDATE. Ids, times and states, no text;
+  - `chat_acknowledgements`: append-only, SELECT and INSERT.
+- **No table from workspace to organization.** It would have to be read without a tenant context.
+  What arrives from a platform carries its organization sealed, or is not acted on.
+- **No new named policy or setting.** The worker sends in the organization's context, with the
+  reason `job`, and its job arguments are ids.

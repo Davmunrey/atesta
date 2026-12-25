@@ -1,0 +1,34 @@
+{
+  "display_information": {
+    "name": "Atesta",
+    "description": "Vencimientos de cumplimiento y plazos de notificación de incidentes, en tu canal.",
+    "background_color": "#141414",
+    "long_description": "Atesta escribe en el canal que elijas lo que vence (revisiones, políticas, proveedores y medidas asignadas) y los plazos legales para notificar un incidente. Cada persona puede vincular su cuenta para recibir sus propios avisos y marcar «Enterado».\n\nAtesta solo envía sus propios mensajes. No lee conversaciones ni archivos y no consulta la lista de personas. Marcar «Enterado» deja constancia de que alguien ha visto un aviso: no evalúa ninguna medida ni cierra ninguna tarea.\n\nNecesitas una cuenta de Atesta. Para empezar, abre Integraciones en Atesta y pulsa «Añadir a Slack»."
+  },
+  "features": {
+    "app_home": {
+      "home_tab_enabled": false,
+      "messages_tab_enabled": true,
+      "messages_tab_read_only_enabled": true
+    },
+    "bot_user": {
+      "display_name": "Atesta",
+      "always_online": false
+    }
+  },
+  "oauth_config": {
+    "redirect_urls": ["{base_url}/app/chat"],
+    "scopes": {
+      "bot": ["chat:write", "incoming-webhook"]
+    }
+  },
+  "settings": {
+    "interactivity": {
+      "is_enabled": true,
+      "request_url": "{base_url}/api/v1/chat/slack/actions"
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}

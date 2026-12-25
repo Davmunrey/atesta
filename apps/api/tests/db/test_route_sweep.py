@@ -197,6 +197,14 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/test"),
     ("GET", f"{ORG}/webhooks/{{webhook_id}}/deliveries"),
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/resend"),
+    ("GET", f"{ORG}/chat"),
+    ("POST", f"{ORG}/chat/slack/authorize"),
+    ("POST", f"{ORG}/chat/slack"),
+    ("POST", f"{ORG}/chat/links"),
+    ("PUT", f"{ORG}/chat/{{destination_id}}"),
+    ("DELETE", f"{ORG}/chat/{{destination_id}}"),
+    ("POST", f"{ORG}/chat/{{destination_id}}/test"),
+    ("GET", f"{ORG}/chat/{{destination_id}}/deliveries"),
     # customer systems
     ("GET", f"{ORG}/connections"),
     ("POST", f"{ORG}/connections"),
@@ -242,6 +250,9 @@ PUBLIC = {
     ("POST", "/api/v1/training/acknowledge"),
     # RFC 8058 one-click unsubscribe: a sealed token, ADR-012 amendment 7 (notifications spec).
     ("POST", "/api/v1/unsubscribe"),
+    # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).
+    ("POST", "/api/v1/chat/slack/actions"),
+    ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
 }
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}

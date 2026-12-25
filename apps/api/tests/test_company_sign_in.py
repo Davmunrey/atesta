@@ -18,10 +18,10 @@ from atesta_api.modules.identity.company_sign_in import (
     company_sign_ins,
     sign_in_method,
 )
+from atesta_api.platform.entra_certificate import AppCertificate
 from atesta_api.platform.oidc import (
     MICROSOFT,
     ProviderDownError,
-    SigninCertificate,
     SignInError,
     SigningKeys,
 )
@@ -230,7 +230,9 @@ def test_microsoft_gets_a_certificate_assertion_and_never_a_secret() -> None:
     signed_in("microsoft", provider)
     form = parse_qs(provider.requests[0].content.decode())
     assert "client_secret" not in form
-    certificate = SigninCertificate.from_pfx_base64(ENV["ATESTA_M365_SIGNIN_CERTIFICATE"])
+    certificate = AppCertificate.from_pfx_base64(
+        ENV["ATESTA_M365_SIGNIN_CERTIFICATE"], "ATESTA_M365_SIGNIN_CERTIFICATE"
+    )
     [assertion] = form["client_assertion"]
     claims = jwt.decode(
         assertion,
