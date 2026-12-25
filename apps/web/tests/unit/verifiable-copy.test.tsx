@@ -89,10 +89,10 @@ it("compares a document with the ones the copy lists", async () => {
   renderWithProviders(<VerifyCopy />);
   open("Verifiable copy", text(fixture.complete));
   await screen.findByText("Authentic");
-  open("Document you received", fixture.document, "renombrado.pdf");
+  open("Documents you received", fixture.document, "renombrado.pdf");
   expect(await screen.findByText("It is the same document")).toBeTruthy();
   expect(screen.getByText("It matches “politica.pdf” byte for byte, recorded with the date 22 November 2026 under measures op.acc.6 and org.1.")).toBeTruthy();
-  open("Document you received", `${fixture.document}.`, "otro.pdf");
+  open("Documents you received", `${fixture.document}.`, "otro.pdf");
   expect(await screen.findByText("Not in this copy")).toBeTruthy();
   expect(screen.queryByText("It is the same document")).toBeNull();
 });
@@ -187,4 +187,35 @@ it("lets an auditor read the list and says who issues, and says when there is no
   expect(asAuditor.queryByRole("button", { name: "Create and download" })).toBeNull();
   cleanup();
   expect(await panel().findByText("This installation cannot issue verifiable copies yet.")).toBeTruthy();
+});
+
+it("draws measures from the signed content, repeats a draw with its seed, and sends nothing (issue 824)", async () => {
+  const requests = stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Verifiable copy", text(fixture.complete));
+  const section = within(await screen.findByRole("region", { name: "Draw your own sample" }));
+  const drawn = async (seed: string) => {
+    fireEvent.change(section.getByLabelText("Seed (optional)"), { target: { value: seed } });
+    fireEvent.click(section.getByRole("button", { name: "Draw" }));
+    if (seed) await section.findByText(seed); else await section.findByText(/^[0-9a-f]{16}$/);
+    return section.getAllByRole("listitem").map((li) => li.textContent);
+  };
+  fireEvent.change(section.getByLabelText("How many measures"), { target: { value: "1" } });
+  const first = await drawn("ours");
+  expect(first).toHaveLength(1);
+  expect(first[0]).toMatch(/Read from a connected system|Only what people|Nothing recorded/);
+  await drawn("");
+  expect(await drawn("ours")).toEqual(first);
+  expect(document.querySelector(section.getAllByRole("link")[0]!.getAttribute("href")!.replaceAll(".", "\\."))).toBeTruthy(); // its record, below
+  expect(requests).toHaveLength(1); // the public keys
+});
+
+it("compares several documents at once", async () => {
+  stubApi({ [KEYS]: [200, { keys: fixture.keys }] });
+  renderWithProviders(<VerifyCopy />);
+  open("Verifiable copy", text(fixture.complete));
+  await screen.findByText("Authentic");
+  fireEvent.change(screen.getByLabelText("Documents you received"), { target: { files: [new File(["a"], "a.pdf"), new File(["b"], "b.pdf")] } });
+  expect(await screen.findByText(/matches “a\.pdf”/)).toBeTruthy();
+  expect(screen.getByText(/matches “b\.pdf”/)).toBeTruthy();
 });

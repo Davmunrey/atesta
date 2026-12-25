@@ -39,6 +39,15 @@ def test_the_draw_depends_only_on_the_seed() -> None:
     assert draw(GROUPS, 7, "seed") != draw(GROUPS, 7, "other")
 
 
+def test_the_draw_that_a_browser_repeats() -> None:
+    """`apps/web/tests/unit/draw.test.ts` holds the same example (#824): the page that checks a
+    verifiable copy draws like this, so neither changes alone."""
+    codes = ["op.acc.1", "op.acc.2", "op.exp.1", "op.exp.2", "op.exp.3", "mp.info.1"]
+    codes += ["org.1", "org.2"]
+    drawn = draw({c: c.rpartition(".")[0] or c for c in codes}, 5, "seed-1")
+    assert [p.code for p in drawn] == ["org.2", "op.acc.1", "mp.info.1", "op.exp.3", "org.1"]
+
+
 def test_repeating_covers_every_measure_before_any_comes_back() -> None:
     seen: frozenset[str] = frozenset()
     for turn in range(3):

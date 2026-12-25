@@ -86,6 +86,12 @@ export function useDossierText() {
     more: (c: Control) => c.evidence_total > c.evidence.length ? t("moreEvidence", { shown: c.evidence.length, total: c.evidence_total }) : null,
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
+    /** Of the measures that apply, what each rests on (issue 824). */
+    support: ({ requirements }: Pick<Dossier, "requirements">) => {
+      const all = requirements.filter((r) => r.decision === "applies").map(supportOf);
+      const of = (kind: Support) => all.filter((s) => s === kind).length;
+      return all.length > 0 ? t("support", { count: all.length, read: of("read"), recorded: of("recorded"), none: of("none") }) : null;
+    },
     /** Whether whoever recorded the security officer's review was reading their own work (issue 813). */
     overlap: ({ review_overlap: o }: Dossier["summary"]) => o && o.by_reviewer > 0 ? t("reviewOverlap", { own: o.by_reviewer, assessed: o.assessed }) : null,
     /** Every kind of record, in the page's order, with its entries, as they stood when the dossier was generated. */
@@ -144,6 +150,14 @@ export const outdated = (r: Requirement) => r.old_evidence === true;
 /** Implemented, with nobody but its author behind it: assessed, reviewed and proved by one person (issue 813). */
 export const alone = (r: Requirement) => r.one_person === true;
 
+export type Support = "read" | "recorded" | "none";
+/** What a measure rests on (issue 824): a check that Atesta read from a connected system, only what somebody
+ *  or another tool recorded, or nothing. A copy issued before says it too: it is all in its controls. */
+export function supportOf(r: Requirement): Support {
+  if (r.controls.some((c) => !c.manual && (c.observed_status === "pass" || c.observed_status === "fail"))) return "read";
+  return r.has_evidence || r.controls.some((c) => c.evidence.length > 0 || c.review !== null) ? "recorded" : "none";
+}
+
 /** What an auditor would ask about first, in order; only the kinds that have a measure. */
 export const doubts = (requirements: Requirement[]) => ([["contradicted", contradicted], ["unevidenced", unevidenced], ["oldEvidence", outdated], ["onePerson", alone]] as const)
   .map(([kind, test]) => ({ kind, requirements: requirements.filter(test) })).filter((d) => d.requirements.length > 0);
@@ -194,6 +208,7 @@ export function useDossierDocument() {
     const rows = new Map(d.applicability.map((r) => [r.code, r]));
     const reviewText = review ? [t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") }), text.overlap(d.summary), review.conclusions].filter(Boolean).join("\n") : t("noReview");
     const pending = text.pending(routines);
+    const support = text.support(d);
     const list = (items: Item[], none: string): Block => items.length > 0 ? { kind: "list", items } : { kind: "text", text: none };
 
     const requirement = (r: Requirement): Block[] => [
@@ -218,6 +233,7 @@ export function useDossierDocument() {
     const evidenceRows = (r: Requirement) => r.controls.length > 0 ? evidence(r) : [none];
     const summaryRows: Cell[][] = [
       ...(counts ? text.counts(counts).map(([label, n]): Cell[] => [label, n]) : []),
+      ...(support ? [[t("supportTitle"), support]] : []),
       [t("review"), reviewText], ...pending.map((p): Cell[] => [t("routinesState"), p]), ...doubted.map((x): Cell[] => [t("evidence"), x]),
       ...corrective_actions.map((a): Cell[] => [t("correctiveActions"), action(a)]),
     ];
@@ -230,6 +246,7 @@ export function useDossierDocument() {
         { kind: "heading", level: 1, text: t("summary") },
         { kind: "text", text: t("summaryHelp") },
         counts ? { kind: "facts", items: text.counts(counts) } : { kind: "text", text: t("noRequirements") },
+        ...(support ? [{ kind: "text", text: support }] satisfies Block[] : []),
         { kind: "heading", level: 2, text: t("review") }, { kind: "text", text: reviewText },
         ...(corrective_actions.length > 0 ? [{ kind: "heading", level: 2, text: t("correctiveActions") },
           { kind: "list", items: corrective_actions.map(action) }] satisfies Block[] : []),

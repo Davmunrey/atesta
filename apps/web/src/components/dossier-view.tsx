@@ -137,7 +137,9 @@ function Summary({ d }: { d: Dossier }) {
   const { review, corrective_actions, routines } = d.summary;
   const pending = text.pending(routines);
   const overlap = text.overlap(d.summary);
+  const support = text.support(d);
   return <Counts d={d}>
+    {support ? <p>{support}</p> : null}
     <h3>{t("review")}</h3>
     {review ? <p>{t("reviewBy", { name: review.reviewer_name, role: review.reviewer_role, date: text.day(review.reviewed_on, "long") })}<span className="block">{review.conclusions}</span>{overlap ? <span className="block">{overlap}</span> : null}</p>
       : <p className="text-muted">{t("noReview")}</p>}
@@ -177,7 +179,7 @@ function reveal(code: string) {
   return row;
 }
 
-function MeasureLink({ code, label }: { code: string; label?: string }) {
+export function MeasureLink({ code, label }: { code: string; label?: string }) {
   return <a href={`#${measureId(code)}`} className="text-link underline" aria-label={label} onClick={() => reveal(code)}>{code}</a>;
 }
 

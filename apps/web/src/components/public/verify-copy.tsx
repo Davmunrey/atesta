@@ -7,6 +7,7 @@ import { DossierDocument } from "@/components/dossier-view";
 import { LanguageSelect, type OutgoingLanguage } from "@/components/outgoing";
 import { copyKeys } from "@/lib/api/copies";
 import type { Dossier } from "@/lib/api/dossier";
+import { OwnSample } from "./own-sample";
 import { checkCopy, type CopyCheck, inGroups, type ListedDocument, listedDocuments, MAX_COPY_BYTES, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
 
 type Result = CopyCheck | { state: "unchecked" };
@@ -41,7 +42,7 @@ export function VerifyCopy() {
     <div className="policy-heading verify-heading"><h1 className="page-title">{t("title")}</h1><p>{t("sub")}</p></div>
     <div className="verify">
       <div className="verify-check">
-        <FileField label={t(result ? "another" : "choose")} help={t("chooseHelp")} onFile={(f) => void check(f)} />
+        <FileField label={t(result ? "another" : "choose")} help={t("chooseHelp")} onFiles={([f]) => void check(f!)} />
         <div role="status" className="verify-result" data-state={busy ? undefined : result?.state}>
           {busy ? <p>{t("checking")}</p> : result && checked ? <Answer result={result} name={checked.file.name} /> : null}</div>
         {!busy && result?.state === "unchecked" && checked ? <p className="screen-only"><button type="button" className="button-primary" onClick={() => void check(checked.file)}>{t("retry")}</button></p> : null}
@@ -52,11 +53,11 @@ export function VerifyCopy() {
   </>;
 }
 
-/** A file, chosen or dropped on it: the browser's own field takes both. */
-function FileField({ label, help, onFile }: { label: string; help: string; onFile: (file: File) => void }) {
+/** A file, or several, chosen or dropped on it: the browser's own field takes both. */
+function FileField({ label, help, multiple, onFiles }: { label: string; help: string; multiple?: boolean; onFiles: (files: File[]) => void }) {
   const id = useId();
   return <div className="verify-file screen-only"><label htmlFor={id}>{label}</label>
-    <input id={id} type="file" aria-describedby={`${id}-help`} onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
+    <input id={id} type="file" multiple={multiple} aria-describedby={`${id}-help`} onChange={(e) => { const files = [...(e.target.files ?? [])]; if (files.length > 0) onFiles(files); e.target.value = ""; }} />
     <p id={`${id}-help`} className="text-sm text-muted">{help}</p></div>;
 }
 
@@ -98,7 +99,7 @@ function Authentic({ copy, sha256 }: { copy: VerifiedCopy; sha256: string }) {
   const o = useTranslations("outgoing");
   const [language, setLanguage] = useState<OutgoingLanguage>("en");
   return <>
-    {copy.contents === "complete" ? <Documents dossier={copy.dossier} /> : null}
+    {copy.contents === "complete" ? <><OwnSample dossier={copy.dossier} organization={copy.organization} language={language} /><Documents dossier={copy.dossier} /></> : null}
     <section className="verify-dossier" aria-labelledby="copy-content">
       <div className="verify-dossier-head screen-only"><h2 id="copy-content">{t("content")}</h2>
         <LanguageSelect label={o("document")} value={language} onChange={setLanguage} />
@@ -114,27 +115,29 @@ function PreparedBy({ by }: { by: VerifiedCopy["prepared_by"] }) {
   return by ? <p><span className="text-sm text-muted">{t("preparedWith")}</span> <strong>{by.name}</strong>{by.contact ? <span className="block text-sm text-muted">{by.contact}</span> : null}</p> : null;
 }
 
-type Found = { name: string; listed: ListedDocument[] };
+type Found = { name: string; listed: ListedDocument[] | null }; // null: it could not be read
 
 /** The documents travel apart from the dossier: each is compared with the SHA-256 that the signed copy lists. */
 function Documents({ dossier }: { dossier: Dossier }) {
   const t = useTranslations("verify.document");
   const format = useFormatter();
-  const [found, setFound] = useState<Found | "unreadable" | null>(null);
+  const [found, setFound] = useState<Found[]>([]);
   const latest = useRef(0);
-  const compare = async (file: File) => {
+  const compare = async (files: File[]) => {
     const turn = ++latest.current;
-    let next: Found | "unreadable";
-    try { next = { name: file.name, listed: listedDocuments(dossier, await sha256Hex(await file.arrayBuffer())) }; } catch { next = "unreadable"; }
+    const next: Found[] = [];
+    for (const file of files) { // one at a time: each is held whole in memory
+      try { next.push({ name: file.name, listed: listedDocuments(dossier, await sha256Hex(await file.arrayBuffer())) }); } catch { next.push({ name: file.name, listed: null }); }
+    }
     if (turn === latest.current) setFound(next);
   };
   return <section className="verify-documents screen-only" aria-labelledby="verify-documents">
     <h2 id="verify-documents">{t("title")}</h2>
-    <FileField label={t("choose")} help={t("help")} onFile={(f) => void compare(f)} />
-    <div role="status">{found === null ? null : found === "unreadable" ? <p>{t("unreadable")}</p> : found.listed.length === 0
-      ? <><Badge severity="missing">{t("missing")}</Badge><p className="wrap-anywhere">{t("missingBody", { name: found.name })}</p></>
-      : found.listed.map((x) => <div key={`${x.name} ${x.collectedAt}`}><Badge severity={x.blocked ? "overdue" : "done"}>{t(x.blocked ? "blocked" : "same")}</Badge>
-        <p className="wrap-anywhere">{t("sameBody", { name: x.name, date: format.dateTime(new Date(x.collectedAt), { dateStyle: "long" }), count: x.measures.length, measures: format.list(x.measures, { type: "conjunction" }) })}</p></div>)}</div>
+    <FileField label={t("choose")} help={t("help")} multiple onFiles={(files) => void compare(files)} />
+    <div role="status">{found.map(({ name, listed }, i) => listed === null ? <p key={i} className="wrap-anywhere">{t("unreadable", { name })}</p> : listed.length === 0
+      ? <div key={i}><Badge severity="missing">{t("missing")}</Badge><p className="wrap-anywhere">{t("missingBody", { name })}</p></div>
+      : listed.map((x) => <div key={`${i} ${x.name} ${x.collectedAt}`}><Badge severity={x.blocked ? "overdue" : "done"}>{t(x.blocked ? "blocked" : "same")}</Badge>
+        <p className="wrap-anywhere">{t("sameBody", { name: x.name, date: format.dateTime(new Date(x.collectedAt), { dateStyle: "long" }), count: x.measures.length, measures: format.list(x.measures, { type: "conjunction" }) })}</p></div>))}</div>
   </section>;
 }
 

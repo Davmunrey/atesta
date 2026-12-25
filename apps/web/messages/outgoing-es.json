@@ -161,7 +161,9 @@
     "hideReasons": "Ocultar decisiones y justificaciones",
     "closing": "Firma y datos técnicos",
     "openEvidence": "Ver las evidencias de {code}",
-    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros."
+    "extract": "Es un extracto: solo los recuentos y la declaración de aplicabilidad. El dossier completo incluye además las evidencias y los registros.",
+    "supportTitle": "En qué se apoyan las medidas",
+    "support": "De {count, plural, one {# medida que aplica} other {las # medidas que aplican}}, {read} tienen un resultado que Grulla leyó de un sistema conectado, {recorded} se apoyan solo en lo que registraron personas u otras herramientas, y {none} no tienen ni lo uno ni lo otro."
   },
   "trainingLink": {
     "unavailable": "Formación no disponible",
@@ -486,6 +488,18 @@
     },
     "signer": "Auditor",
     "signature": "Firma y fecha"
+  },
+  "readerSample": {
+    "sheet": "Muestra para comprobar",
+    "supportColumn": "En qué se apoya",
+    "checked": "Qué he comprobado",
+    "enough": "¿Suficiente?",
+    "how": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplican, por quien comprobó la copia. Semilla: {seed}.",
+    "support": {
+      "read": "Leído de un sistema conectado",
+      "recorded": "Solo lo que registraron personas u otras herramientas",
+      "none": "Nada registrado"
+    }
   },
   "reportLink": {
     "title": "Avisar de algo raro",

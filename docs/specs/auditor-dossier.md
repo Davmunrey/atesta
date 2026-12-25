@@ -22,6 +22,8 @@ the pieces on separate pages, and assembling them by hand takes days.
 - [ ] **Management summary:**
   - measures to assess, which leave out the ones the scope excludes until a person confirms them (issue #621),
     as the monthly report does; assessed, implemented, partial, not implemented and not applicable;
+  - what the measures that apply rest on: a result read from a connected system, only what people or other
+    tools recorded, or nothing (issue #824);
   - overdue measures;
   - the latest security officer review (date, reviewer, conclusions), and how many of the measures assessed
     were assessed by whoever recorded it (issue #813). A fact for the reader, never a verdict;

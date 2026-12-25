@@ -3127,6 +3127,8 @@
     },
     "summary": "Management summary",
     "summaryHelp": "Recorded counts and dates; not a compliance score.",
+    "supportTitle": "What the measures rest on",
+    "support": "Of the {count, plural, one {# measure that applies} other {# measures that apply}}, {read} have a result that Grulla read from a connected system, {recorded} rest only on what people or other tools recorded, and {none} have neither.",
     "counts": {
       "total": "Measures to assess",
       "assessed": "Assessed",
@@ -7551,16 +7553,27 @@
     "content": "Signed content",
     "print": "Print or save as PDF",
     "fingerprint": "Fingerprint of the copy (SHA-256)",
+    "sample": {
+      "title": "Draw your own sample",
+      "help": "You say how many measures; chance says which, one from each group first. It happens in your browser, on the signed content: the organization did not choose them and does not know.",
+      "size": "How many measures",
+      "seedField": "Seed (optional)",
+      "seedHelp": "With the same copy and the same seed, anybody gets the same measures. Leave it empty for a new draw.",
+      "draw": "Draw",
+      "drawn": "{count, plural, one {# measure} other {# measures}} drawn from the {of} that apply.",
+      "seed": "Seed",
+      "save": "Save the list (Word)"
+    },
     "document": {
       "title": "Check the evidence too",
-      "choose": "Document you received",
-      "help": "A document sent to you separately. It is compared with the ones in the dossier, and it does not leave your browser either.",
+      "choose": "Documents you received",
+      "help": "One or several documents sent to you separately. They are compared with the ones in the dossier, and they do not leave your browser either.",
       "same": "It is the same document",
       "sameBody": "It matches “{name}” byte for byte, recorded with the date {date} under {count, plural, one {measure {measures}} other {measures {measures}}}.",
       "blocked": "Blocked by the malware scan",
       "missing": "Not in this copy",
       "missingBody": "No document in the copy matches “{name}”. It may be another version, or not among the 20 newest of its measure.",
-      "unreadable": "We could not read the document. Choose it again."
+      "unreadable": "We could not read “{name}”. Choose it again."
     }
   },
   "queue": {
@@ -7920,5 +7933,17 @@
     },
     "signer": "Auditor",
     "signature": "Signature and date"
+  },
+  "readerSample": {
+    "sheet": "Sample to check",
+    "supportColumn": "What it rests on",
+    "checked": "What I checked",
+    "enough": "Enough?",
+    "how": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that apply, by whoever checked the copy. Seed: {seed}.",
+    "support": {
+      "read": "Read from a connected system",
+      "recorded": "Only what people or other tools recorded",
+      "none": "Nothing recorded"
+    }
   }
 }
