@@ -42,3 +42,30 @@ it("is not for billing staff", () => {
   renderAs("billing", <ServiceStatus />);
   expect(requests).toHaveLength(0);
 });
+
+it("keeps what was written when a colleague had already opened one", async () => {
+  stubApi({ "GET /api/v1/service-status": [200, { parts, open: [], solved: [] }], "POST /api/v1/service-status/incidents": [409, { detail: { code: "operator.incident_open" } }] });
+  renderAs("support", <ServiceStatus />);
+  fireEvent.change(await screen.findByLabelText("Texto en español"), { target: { value: "No arrancan." } });
+  fireEvent.change(screen.getByLabelText("Texto en inglés"), { target: { value: "They do not start." } });
+  fireEvent.click(screen.getByRole("button", { name: "Publicar la incidencia" }));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Texto en español").value).toBe("No arrancan.");
+});
+
+it("keeps the update when the incident was already solved, and shows a milder one as such", async () => {
+  stubApi({ "GET /api/v1/service-status": [200, { parts, open: [{ ...incident, severity: "degraded" }], solved: [] }], "POST /api/v1/service-status/incidents/i1/updates": [409, { detail: { code: "operator.incident_solved" } }] });
+  renderAs("support", <ServiceStatus />);
+  const panel = within(await screen.findByRole("region", { name: "Escaneos de Microsoft 365 y Google Workspace" }));
+  fireEvent.change(panel.getByLabelText("Texto en español"), { target: { value: "Ya va." } });
+  fireEvent.change(panel.getByLabelText("Texto en inglés"), { target: { value: "It works." } });
+  fireEvent.click(panel.getByRole("button", { name: "Publicar la actualización" }));
+  expect(await panel.findByRole("alert")).toBeTruthy();
+  expect(panel.getByLabelText<HTMLTextAreaElement>("Texto en inglés").value).toBe("It works.");
+});
+
+it("says that it could not be read", async () => {
+  stubApi({ "GET /api/v1/service-status": [403, { detail: { code: "operator.forbidden" } }] });
+  renderAs("support", <ServiceStatus />);
+  expect(await screen.findByRole("alert")).toBeTruthy();
+});
