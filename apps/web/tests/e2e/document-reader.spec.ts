@@ -42,6 +42,7 @@ test("a certificate and a policy are read, checked and recorded, through the rea
   const org = new URL(page.url()).searchParams.get("org")!;
 
   await page.goto(`/app/suppliers?org=${org}`);
+  await expect(page.getByText(/^Prueba de 14 días/)).toBeVisible(); // it moves the page down: a click under way would miss
   await page.getByRole("button", { name: "Nuevo proveedor" }).click();
   await page.getByRole("link", { name: "Leer un contrato o certificado" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Leer un documento");

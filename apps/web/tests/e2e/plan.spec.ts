@@ -30,6 +30,22 @@ async function expectSound(page: Page, where: string) {
   }
 }
 
+// Apart from the journey below: Firefox needs over the minute a test has for both together.
+test("the plan and its side panel are accessible at every width, light and dark", async ({ browser }) => {
+  const id = crypto.randomUUID();
+  const owner = await signIn(browser, `plan-${id}@example.test`);
+  const org = (await post(owner, "/api/v1/orgs", { name: "Organización con plan" })).id as string;
+  await post(owner, `/api/v1/orgs/${org}/policies`, { title: "Uso aceptable", locale: "es" });
+  const due_on = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  await post(owner, `/api/v1/orgs/${org}/tasks`, { title: "Pedir el informe de copias", due_on });
+  await owner.goto(`/app/plan?org=${org}`);
+  await expect(owner.getByRole("button", { name: /Pedir el informe de copias/ })).toBeVisible();
+  await expectSound(owner, "plan");
+  await owner.getByRole("button", { name: /Uso aceptable/ }).click();
+  await expect(owner.getByRole("dialog", { name: "Política sin aprobar" })).toBeVisible();
+  await expectSound(owner, "panel");
+});
+
 test("a task goes from who gives it to who does it, by keyboard, through the real API", async ({ browser }) => {
   const id = crypto.randomUUID();
   const owner = await signIn(browser, `plan-${id}@example.test`);
@@ -55,13 +71,11 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
   await form.getByRole("button", { name: "Guardar" }).press("Enter");
   await expect(owner.getByRole("dialog")).toHaveCount(0);
   await expect(owner.getByRole("region", { name: emails.ana }).getByRole("button", { name: /Pedir el informe de copias/ })).toBeVisible();
-  await expectSound(owner, "plan");
 
   // And puts Leo in charge of the policy.
   await owner.getByRole("button", { name: /Uso aceptable/ }).click();
   const record = owner.getByRole("dialog", { name: "Política sin aprobar" });
   await record.getByLabel("Responsable").selectOption({ label: emails.leo });
-  await expectSound(owner, "panel");
   await record.getByRole("button", { name: "Guardar" }).click();
   await expect(owner.getByRole("region", { name: emails.leo }).getByRole("button", { name: /Uso aceptable/ })).toBeVisible();
 

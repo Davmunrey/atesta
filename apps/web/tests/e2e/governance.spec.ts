@@ -14,7 +14,8 @@ async function expectSound(page: Page, where: string) {
   }
 }
 
-test("an objective is set and measured, and a management review is held and approved, through the real API", async ({ page }) => {
+/** A new organization with its owner signed in, and today's date in Spain. */
+async function organization(page: Page) {
   await page.goto("/app");
   await page.waitForURL(/localhost:9000/);
   await page.locator("input[name=email]").fill(`governance-${crypto.randomUUID()}@example.test`);
@@ -24,8 +25,12 @@ test("an objective is set and measured, and a management review is held and appr
   await page.getByRole("button", { name: "Crear organización" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización gobernada");
   const org = new URL(page.url()).searchParams.get("org")!;
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
+  return { org, today: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()) };
+}
 
+// Two tests: Firefox needs over the minute a test has for all the accessibility checks together.
+test("an objective is set and measured, through the real API", async ({ page }) => {
+  const { org } = await organization(page);
   await page.goto(`/app/governance?org=${org}`);
   await expect(page.getByText("Aún no hay objetivos.")).toBeVisible();
   await page.getByRole("button", { name: "Fijar un objetivo" }).click();
@@ -43,7 +48,19 @@ test("an objective is set and measured, and a management review is held and appr
   await page.getByRole("button", { name: "Anotar valor" }).click();
   await expect(page.getByText("En la meta")).toBeVisible();
   await expectSound(page, "objective");
+});
 
+test("a management review is held and approved, and reaches the report, through the real API", async ({ page }) => {
+  const { org, today } = await organization(page);
+  const post = async (path: string, data: object) => {
+    const response = await page.request.post(`/api/v1/orgs/${org}${path}`, { data, headers: { Origin: "https://localhost:3000" } });
+    expect(response.status(), path).toBe(201);
+    return response.json();
+  };
+  const objective = await post("/objectives", {
+    title: "Contener antes los incidentes", indicator: "Horas hasta contener", unit: "horas", direction: "at_most", target: 8, due_on: "2099-06-30",
+  });
+  await post(`/objectives/${objective.id}/measurements`, { value: 6.5, measured_on: today });
   await page.goto(`/app/governance?org=${org}`);
   await page.getByRole("button", { name: "Preparar revisión por la dirección" }).click();
   await page.getByLabel("Fecha").fill(today);
