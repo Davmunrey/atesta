@@ -414,7 +414,8 @@ highlighter, with one motion language. Honest facts replace logos and testimonia
 - **Footer:** an ink band with the lockup, "Preparación de auditorías. No certifica
   cumplimiento.", four columns (Producto, Normas, Recursos, Legal) that reach every page of `content/pages.json`. No proof strip (owner, 24/11/2026).
 - **Links:** public pages link with plain anchors, so each navigation is a document load. That
-  lets cross-document View Transitions morph the lockup and the page title. Reduced motion or no
+  lets cross-document View Transitions morph the lockup and the page title, and nothing else: the rest
+  of the page takes a press from the start. The console runs none (issue 709). Reduced motion or no
   support: a normal load.
 
 **Honest proof**

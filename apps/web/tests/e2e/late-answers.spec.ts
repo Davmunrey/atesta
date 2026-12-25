@@ -64,6 +64,29 @@ test("the menu is shown once its entries are known, and the page does not wait f
   }
 });
 
+test("no change of page takes the first press: the console runs no transition, the public site's lets it through (#709)", async ({ page, browserName }) => {
+  const transitions = () => page.evaluate(() => [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule.cssText.startsWith("@view-transition")).length);
+  /** Through a link: a browser runs no transition for an address that is typed. */
+  const follow = async (href: string) => {
+    await page.evaluate((to) => { const link = Object.assign(document.createElement("a"), { href: to }); document.body.append(link); link.click(); }, href);
+    await page.waitForURL((url) => url.pathname === href.split("?")[0]);
+  };
+  const org = await organization(page);
+  await page.goto(`/app/report?org=${org}`);
+  await follow(`/app/suppliers?org=${org}`);
+  await expect(page.getByRole("button", { name: "Nuevo proveedor" })).toBeVisible();
+  expect(await transitions()).toBe(0);
+
+  // Chromium runs about two of every three, so three visits.
+  for (let visit = 0; visit < 3; visit += 1) {
+    await page.goto("/seguridad");
+    await follow("/ens");
+    if (browserName === "chromium") expect(await transitions()).toBe(1);
+    const reached = await page.locator("main a.landing-cta").first().evaluate((cta) => { const { x, y } = cta.getBoundingClientRect(); return cta.contains(document.elementFromPoint(x + 20, y + 10)); });
+    expect(reached, `visit ${visit}`).toBe(true);
+  }
+});
+
 test("an incident is drawn once the panels above its actions are known", async ({ page }) => {
   const org = await organization(page);
   const made = await page.request.post(`/api/v1/orgs/${org}/incidents`, { headers: { Origin: "https://localhost:3000" },

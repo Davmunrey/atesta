@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@/styles/page-transition.css";
 import { PublicHeader } from "@/components/public-header";
 import { PageTitle } from "@/components/public/page-title";
 import { PublicFooter } from "@/components/public/public-footer";
