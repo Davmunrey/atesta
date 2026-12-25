@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
+import { settled } from "@atesta/ui/e2e-polish";
 
 /** One name per region, nothing outside them and no skipped heading level (issue 664): axe calls these
  *  moderate best practices, so a suite that keeps only serious faults would let them through. */
@@ -7,6 +8,7 @@ const STRUCTURE = ["region", "landmark-unique", "heading-order"];
 
 /** The rules a console page breaks: the serious ones, and every fault in its structure. */
 export async function axeFaults(page: Page): Promise<string[]> {
+  await settled(page);
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "best-practice"]).analyze();
   return violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "") || STRUCTURE.includes(v.id)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
 }

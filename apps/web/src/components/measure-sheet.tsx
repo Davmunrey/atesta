@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { ReactNode, Ref } from "react";
+import { type ReactNode, type Ref, useState } from "react";
 import { CatalogReference } from "./catalog-reference";
 import { useGuideReference, type GuideReference } from "./expected-evidence";
 import { Icon } from "@atesta/ui/icons";
@@ -18,7 +18,7 @@ import { Icon } from "@atesta/ui/icons";
  */
 export function MeasureSheet({ code, title, titleLang, state, record, law, source, row, ref, children }: {
   code: string; title: string; titleLang?: string; state: ReactNode; record: ReactNode; law: ReactNode; source?: string | null;
-  row?: { id: string; open: boolean; page?: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
+  row?: { id: string; open: boolean; page?: boolean; ready?: boolean; onToggle?: (open: boolean) => void }; ref?: Ref<HTMLDetailsElement>; children?: ReactNode;
 }) {
   const t = useTranslations("framework");
   const body = <div className="measure-sheet-body">
@@ -27,22 +27,28 @@ export function MeasureSheet({ code, title, titleLang, state, record, law, sourc
   </div>;
   if (!row) return <article className="measure-sheet" aria-label={`${code} ${title}`}><div className="measure-sheet-head"><MeasureHeading code={code} title={title} titleLang={titleLang} />{state}</div>{body}</article>;
   if (row.page) return <article id={row.id} className="measure-sheet requirement-page" aria-label={`${code} ${title}`}><div className="requirement-body">{body}{children}</div></article>;
-  return <MeasureRow ref={ref} code={code} title={title} titleLang={titleLang} state={state} className="measure-sheet" id={row.id} open={row.open} onToggle={row.onToggle}>{body}{children}</MeasureRow>;
+  return <MeasureRow ref={ref} code={code} title={title} titleLang={titleLang} state={state} className="measure-sheet" id={row.id} open={row.open} ready={row.ready} onToggle={row.onToggle}>{body}{children}</MeasureRow>;
 }
 
 function MeasureHeading({ code, title, titleLang }: { code: string; title: string; titleLang?: string }) {
   return <span className="requirement-heading"><span className="requirement-code">{code}</span><strong lang={titleLang}>{title}</strong></span>;
 }
 
-/** A measure as a row that opens in place: its code and title, one state, and what the page says about it. */
-export function MeasureRow({ code, title, titleLang, state, id, open, onToggle, className, ref, children }: {
-  code: string; title: string; titleLang?: string; state: ReactNode; id?: string; open: boolean; onToggle?: (open: boolean) => void; className?: string; ref?: Ref<HTMLDetailsElement>; children: ReactNode;
+/** A measure as a row that opens in place: its code and title, one state, and what the page says about it.
+ *  A register has a hundred of them and a person opens a few, so there (`ready` is false) the body is drawn the
+ *  first time its row opens, and stays from then on with what was written in it. A page that opens the row
+ *  itself and scrolls to it makes it ready before. */
+export function MeasureRow({ code, title, titleLang, state, id, open, ready = true, onToggle, className, ref, children }: {
+  code: string; title: string; titleLang?: string; state: ReactNode; id?: string; open: boolean; ready?: boolean; onToggle?: (open: boolean) => void; className?: string; ref?: Ref<HTMLDetailsElement>; children: ReactNode;
 }) {
-  return <details ref={ref} id={id} className={className ? `${className} requirement-row` : "requirement-row"} open={open} onToggle={(e) => { if (e.target === e.currentTarget) onToggle?.(e.currentTarget.open); }}>
-    <summary><MeasureHeading code={code} title={title} titleLang={titleLang} />{state}
+  const [drawn, setDrawn] = useState(open);
+  return <details ref={ref} id={id} className={className ? `${className} requirement-row` : "requirement-row"} open={open}
+    onToggle={(e) => { if (e.target !== e.currentTarget) return; if (e.currentTarget.open) setDrawn(true); onToggle?.(e.currentTarget.open); }}>
+    {/* The click comes before the row opens, so it never opens empty. */}
+    <summary onClick={() => setDrawn(true)}><MeasureHeading code={code} title={title} titleLang={titleLang} />{state}
       <svg className="disclosure-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
     </summary>
-    <div className="requirement-body">{children}</div>
+    <div className="requirement-body">{drawn || open || ready ? children : null}</div>
   </details>;
 }
 

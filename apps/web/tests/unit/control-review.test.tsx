@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { FrameworkDetailView } from "@/components/framework-detail";
 import type { Role } from "@/lib/permissions";
 import { paperEvidence, passingReview, withManualControl } from "../fixtures/framework";
-import { renderWithProviders, stubApi } from "./render";
+import { openMeasures, renderWithProviders, stubApi } from "./render";
 
 const detailPath = "GET /api/v1/orgs/primary/frameworks/synthetic_alpha";
 const reviewsPath = "POST /api/v1/orgs/primary/controls/ctl.paper/reviews";
@@ -17,7 +17,10 @@ const members = [{ user_id: review.reviewed_by, email: "ana@example.com", displa
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const render = (role: Role = "member") =>
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role={role} />);
-const paperCard = async () => (await screen.findByText("Synthetic response plan")).closest("article")!;
+const paperCard = async () => {
+  await openMeasures();
+  return (await screen.findByText("Synthetic response plan")).closest("article")!;
+};
 
 it("shows the current review, its author and expiry to every member, without a form", async () => {
   stubApi({ [detailPath]: [200, withPaper(review)], [membersPath]: [200, members] });

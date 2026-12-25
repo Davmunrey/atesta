@@ -34,6 +34,16 @@ export function renderWithProviders(ui: ReactNode) {
 /** The buttons that do something: not the "?" that opens an explanation (less-text spec). */
 export const actions = () => screen.queryAllByRole("button").filter((b) => !b.classList.contains("help-button"));
 
+/** Opens every measure of a register, as a person does: its body is drawn the first time (volume-performance spec). */
+export async function openMeasures() {
+  const rows = await waitFor(() => {
+    const found = [...document.querySelectorAll<HTMLDetailsElement>("details.requirement-row")];
+    if (found.length === 0) throw new Error("no measures yet");
+    return found;
+  });
+  for (const row of rows) if (!row.open) fireEvent.click(row.querySelector("summary")!);
+}
+
 type Reply = [status: number, body: unknown];
 
 /**

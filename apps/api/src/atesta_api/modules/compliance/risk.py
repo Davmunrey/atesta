@@ -20,7 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.control_access import control_is_visible
+from atesta_api.modules.compliance.control_access import visible_controls
 from atesta_api.modules.compliance.models import (
     Control,
     RiskAnalysis,
@@ -432,13 +432,14 @@ def read_method(member: Reader, session: DbSession) -> MethodOut:
     del member  # any member may read the catalog content
     controls = session.scalars(
         select(Control).where(Control.retired_at.is_(None)).order_by(Control.key)
-    )
+    ).all()
+    visible = visible_controls(session, [c.key for c in controls])
     return MethodOut(
         **current_method().model_dump(),
         controls=[
             SafeguardControl(key=c.key, title_es=c.title_es, title_en=c.title_en)
             for c in controls
-            if control_is_visible(session, c.key)
+            if c.key in visible
         ],
     )
 
@@ -706,7 +707,7 @@ def record_threat(
     if body.revision != (now.revision if now else None):  # saving would undo another's change
         raise _error(409, "compliance.risk_analysis_changed")
     added = set(body.control_keys) - set(now.control_keys if now else [])
-    if not all(control_is_visible(session, k) for k in added):  # one since retired may stay named
+    if visible_controls(session, added) != set(added):  # one since retired may stay named
         raise _error(422, "compliance.risk_invalid")
     if now is None and len(threats) >= MAX_THREATS:
         raise _error(409, "compliance.risk_limit")

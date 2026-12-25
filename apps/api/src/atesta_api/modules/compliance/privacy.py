@@ -299,9 +299,11 @@ def _latest[T](
 
 
 def activity_rows(
-    session: Session, org: uuid.UUID, only: uuid.UUID | None = None
+    session: Session, org: uuid.UUID, only: uuid.UUID | None = None, *, processors: bool = True
 ) -> list[ActivityRow]:
-    """Activities with their current version, processors and impact assessment, by name."""
+    """Activities with their current version, processors and impact assessment, by name.
+
+    `processors=False` leaves them out: naming them reads every supplier with its papers."""
     query = select(ProcessingActivity).where(ProcessingActivity.organization_id == org)
     if only is not None:
         query = query.where(ProcessingActivity.id == only)
@@ -333,7 +335,7 @@ def activity_rows(
     decisions: dict[uuid.UUID, ImpactDecision] = {}
     for activity_id, decision in decided:
         decisions[activity_id] = decision  # the last one stays
-    used = {s for v in versions.values() for s in v.supplier_ids}
+    used = {s for v in versions.values() for s in v.supplier_ids} if processors else set()
     states = {s.supplier_id: s for s in processor_states(session, org, used)}
     rows = [
         ActivityRow(
@@ -682,7 +684,7 @@ class PrivacyDue:
 
 def privacy_dues(session: Session, org: uuid.UUID) -> list[PrivacyDue]:
     """Every date the record of processing holds; callers pick the window."""
-    rows = [r for r in activity_rows(session, org) if r.current]
+    rows = [r for r in activity_rows(session, org, processors=False) if r.current]
     if not rows:
         return []
     out = [PrivacyDue("privacy_register_review", org, "", next_register_review(session, org))]

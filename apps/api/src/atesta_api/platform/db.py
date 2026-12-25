@@ -98,7 +98,8 @@ def read_only_transaction() -> Iterator[Session]:
     """A separate transaction that cannot write and is always rolled back.
 
     For identity's member reads only (ADR-012 amendment 10): the caller must enter a context
-    before any query, as with every session.
+    before any query, as with every session. It takes a connection of its own, so a request that
+    still holds one commits first: requests that hold one and wait for another stop the pool.
     """
     if _factory is None:
         raise RuntimeError("database not configured")

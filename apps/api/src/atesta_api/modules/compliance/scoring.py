@@ -75,11 +75,18 @@ class FrameworkInfo:
 
 
 def active_frameworks(session: Session) -> list[FrameworkInfo]:
-    """Frameworks a customer may see, select or be scored on."""
-    rows = session.execute(select(Framework).where(_scoreable()).order_by(Framework.key))
-    return [
-        FrameworkInfo(f.key, f.name, f.version, f.status, f.catalog_version) for f in rows.scalars()
-    ]
+    """Frameworks a customer may see, select or be scored on.
+
+    Read several times in one request, so without the attributes, which hold whole texts."""
+    columns = (
+        Framework.key,
+        Framework.name,
+        Framework.version,
+        Framework.status,
+        Framework.catalog_version,
+    )
+    rows = session.execute(select(*columns).where(_scoreable()).order_by(Framework.key))
+    return [FrameworkInfo(*row) for row in rows]
 
 
 def _applies(requirement_scope: list[str], applicability: Mapping[str, Any]) -> bool:

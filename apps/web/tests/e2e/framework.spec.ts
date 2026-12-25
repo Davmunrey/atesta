@@ -32,7 +32,7 @@ test("evidence form supports keyboard submission and responsive themes", async (
   });
   await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
   const control = page.locator("article").filter({ hasText: "ctl.paper" });
-  const requirement = page.locator("details.requirement-row").filter({ hasText: "ctl.paper" });
+  const requirement = page.locator("details.requirement-row").filter({ hasText: "R2" });
   await requirement.locator("summary").click();
   await control.getByRole("button", { name: "View evidence" }).press("Enter");
   await control.getByRole("button", { name: "Record evidence" }).click();
@@ -216,7 +216,7 @@ test("a member uploads an evidence file, sees its malware scan and downloads it 
   const control = page.locator("article").filter({ hasText: "ctl.paper" });
   const openEvidence = async () => {
     await page.goto(`/app/framework?org=${org}&framework=synthetic_alpha`);
-    await page.locator("details.requirement-row").filter({ hasText: "ctl.paper" }).locator("summary").click();
+    await page.locator("details.requirement-row").filter({ hasText: "R2" }).locator("summary").click();
     await control.getByRole("button", { name: "View evidence" }).click();
   };
   await openEvidence();

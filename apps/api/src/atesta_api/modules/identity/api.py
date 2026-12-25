@@ -86,6 +86,7 @@ from atesta_api.modules.identity.deps import (
     require_member,
     require_member_in_dialogue,
     require_role,
+    without_connection,
 )
 from atesta_api.modules.identity.erasure import (
     ErasureRefusedError,
@@ -348,4 +349,5 @@ __all__ = [
     "token_labels",
     "via",
     "wire_identity",
+    "without_connection",
 ]

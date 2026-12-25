@@ -32,7 +32,13 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.scoring import active_frameworks
-from atesta_api.modules.identity.api import Member, Role, require_member, require_role
+from atesta_api.modules.identity.api import (
+    Member,
+    Role,
+    require_member,
+    require_role,
+    without_connection,
+)
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.limits import reads_up_to
@@ -450,6 +456,7 @@ async def fill_workbook(
     declared = request.headers.get("content-length", "")
     if not declared.isdigit() or int(declared) > MAX_BYTES:
         raise _error(413, "compliance.report_workbook_size")
-    content = await request.body()
+    async with without_connection(request):
+        content = await request.body()
     filled = await run_in_threadpool(_filled, session, member, framework_key, report_id, content)
     return Response(filled, media_type=XLSX)

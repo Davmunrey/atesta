@@ -1,13 +1,14 @@
 """Request authentication and membership checks (identity-auth spec, Request flow)."""
 
 import uuid
-from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import Row, Select, select
 from sqlalchemy.dialects.postgresql import insert
@@ -212,10 +213,47 @@ def require_member(
     at the end date, and an auditor never writes, whatever the route. So do suspension and the
     ended trial (operator-portal spec), through `enforce`.
     """
-    member = _enter_as_member(session, org_id, caller.user_id, writing=request.method in _WRITES)
-    owner = member.role == Role.OWNER
-    enforce(session, org_id, method=request.method, path=request.url.path, owner=owner)
+
+    def enter() -> Member:
+        writing = request.method in _WRITES
+        member = _enter_as_member(session, org_id, caller.user_id, writing=writing)
+        owner = member.role == Role.OWNER
+        enforce(session, org_id, method=request.method, path=request.url.path, owner=owner)
+        return member
+
+    member = enter()
+
+    def enter_again() -> None:
+        enter_user_context(session, caller.sub, caller.user_id)
+        if RANK[enter().role] < RANK[member.role]:  # the route goes on with the first answer
+            raise error(403, "identity.forbidden")
+
+    request.state.connection = _Held(session, enter_again)
     return member
+
+
+@dataclass(frozen=True, slots=True)
+class _Held:
+    """What `without_connection` needs of the request's membership check."""
+
+    session: Session
+    enter_again: Callable[[], None]
+
+
+@asynccontextmanager
+async def without_connection(request: Request) -> AsyncIterator[None]:
+    """Give the request's database connection back while a person's file arrives.
+
+    A request holds no connection while it waits for the client. What was done so far is
+    committed, and the same check runs again, in a new transaction, once the file is here.
+    A route without `require_member` keeps its connection."""
+    held: _Held | None = getattr(request.state, "connection", None)
+    if held is None:
+        yield
+        return
+    await run_in_threadpool(held.session.commit)
+    yield
+    await run_in_threadpool(held.enter_again)
 
 
 def require_member_in_dialogue(
@@ -310,19 +348,28 @@ def own_organizations(session: Session, user_id: uuid.UUID) -> list[OwnOrganizat
 
 @contextmanager
 def member_read(
-    subject: str, user_id: uuid.UUID, org_id: uuid.UUID
+    subject: str,
+    user_id: uuid.UUID,
+    org_id: uuid.UUID,
+    *,
+    path: str = "",
+    minimum: Role = Role.AUDITOR,
 ) -> Iterator[tuple[Session, Member]]:
     """One organization read as its member, in its own read-only transaction.
 
     ADR-012 amendment 10: the same check as `require_member`, in a transaction of its own, so
     a request can read the caller's organizations one after another and no query sees two.
-    Raises what `require_member` raises: 404 for a non-member, 403 once access has expired.
+    Raises what `require_member` raises: 404 for a non-member, 403 once access has expired, and
+    403 for a role below `minimum`. `path` is the request's, for what an owner may still read
+    while the organization is suspended.
     """
     with read_only_transaction() as session:
         enter_user_context(session, subject, user_id)
         member = _enter_as_member(session, org_id, user_id, writing=False)
-        # A suspended organization is not read for the portfolio either (operator-portal spec).
-        enforce(session, org_id, method="GET", path="", owner=False)
+        if RANK[member.role] < RANK[minimum]:
+            raise error(403, "identity.forbidden")
+        # Without a path nothing of a suspended organization is read (operator-portal spec).
+        enforce(session, org_id, method="GET", path=path, owner=member.role == Role.OWNER)
         yield session, member
 
 

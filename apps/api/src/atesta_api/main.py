@@ -52,7 +52,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine.dispose()
 
 
-def health() -> dict[str, str]:
+async def health() -> dict[str, str]:
+    """On the event loop: busy worker threads must not make the load balancer replace the task."""
     return {"status": "ok"}
 
 

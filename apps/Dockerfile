@@ -81,7 +81,9 @@ USER 10001
 
 FROM runtime AS api
 EXPOSE 8000
-CMD ["uvicorn", "atesta_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header", "--no-access-log"]
+# The proxy in front reuses an idle connection: a load balancer in AWS for up to 60 seconds, Caddy for up
+# to 120. Uvicorn would end it after 5, and a request sent at that moment is lost, so it waits longer (#764).
+CMD ["uvicorn", "atesta_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header", "--no-access-log", "--timeout-keep-alive", "150"]
 
 FROM runtime AS worker
 CMD ["atesta-worker"]
@@ -97,4 +99,4 @@ ENV PATH=/opt/venv/bin:$PATH \
 WORKDIR /app
 USER 10001
 EXPOSE 8001
-CMD ["uvicorn", "atesta_operator.main:app", "--host", "0.0.0.0", "--port", "8001", "--no-server-header", "--no-access-log"]
+CMD ["uvicorn", "atesta_operator.main:app", "--host", "0.0.0.0", "--port", "8001", "--no-server-header", "--no-access-log", "--timeout-keep-alive", "150"]

@@ -242,9 +242,11 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
   const title = titleOf(r) ?? t("historicalTitle");
   const row = useRef<HTMLDetailsElement>(null);
   const shown = usePageShown();
+  const [linked, setLinked] = useState(() => linkedTo(r.code));
   useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
     const show = () => {
-      if (!shown || window.location.hash !== `#req-${r.code}` || !row.current) return;
+      if (!shown || !linkedTo(r.code) || !row.current) return;
+      setLinked(true);
       openWithParents(row.current);
       row.current.scrollIntoView({ block: "start" });
       row.current.querySelector("summary")?.focus({ preventScroll: true });
@@ -263,7 +265,7 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
   // Recorded results explain the scan; with the register leading they sit with the configurations.
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;
-  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly(r) ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, page, onToggle: setOpened }} ref={row}
+  return <MeasureSheet code={r.code} title={title} titleLang={spanishOnly(r) ? "es" : undefined} source={r.source} row={{ id: `req-${r.code}`, open: initiallyOpen, page, ready: linked || assessing, onToggle: setOpened }} ref={row}
     state={<MeasureState requirement={r} item={item} recorded={recorded} unsaved={mayAssess ? <UnsavedTag of={{ user: review.userId ?? "", orgId: review.orgId, frameworkKey: review.frameworkKey, code: r.code }} /> : null} />}
     record={<>{item ? <AssessmentForm key={assessing ? "turn" : "own"} item={item} orgId={review.orgId} frameworkKey={review.frameworkKey} canEdit={review.canReview} canAssess={mayAssess} scale={review.scale} userId={review.userId}
         startOpen={assessing} onSavedNext={next && onNext ? () => { if (row.current) row.current.open = false; onNext(next); } : undefined} /> : status}
@@ -294,6 +296,9 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
     </Collapsible>
   </MeasureSheet>;
 }
+
+/** Whether the address names this measure (#req-<code>). */
+const linkedTo = (code: string) => window.location.hash === `#req-${code}`;
 
 function openWithParents(row: HTMLElement) {
   for (let node: HTMLElement | null = row; node; node = node.parentElement) {

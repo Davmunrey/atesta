@@ -30,6 +30,7 @@ from atesta_api.modules.identity.api import (
     enter_org_context,
     organization_profile,
     require_role,
+    without_connection,
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
@@ -143,10 +144,11 @@ async def _upload(request: Request) -> tuple[str, bytes, Kind | None]:
         raise _error(413, "documents.too_large")
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         raise _error(422, "documents.missing")
-    try:
-        form = await request.form(max_files=1, max_fields=1)
-    except StarletteHTTPException:
-        raise _error(422, "documents.missing") from None
+    async with without_connection(request):
+        try:
+            form = await request.form(max_files=1, max_fields=1)
+        except StarletteHTTPException:
+            raise _error(422, "documents.missing") from None
     try:
         upload, kind = form.get("file"), form.get("kind") or None
         if not isinstance(upload, UploadFile) or not (kind is None or kind in KINDS):

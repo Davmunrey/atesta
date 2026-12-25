@@ -14,9 +14,10 @@ from atesta_api.modules.evidence.api import (
     ObjectRefusedError,
     StoreUnavailableError,
 )
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from httpx import Response
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, TextClause, text
 
 from .conftest import auth
 from .test_control_workspace import workspace as workspace
@@ -212,3 +213,79 @@ def test_a_file_the_store_refuses_does_not_hold_back_the_others(
     gone = ""
     nothing = export(client, org, subs["owner"])
     assert (nothing.status_code, code(nothing)) == (503, "evidence.storage_unavailable")
+
+
+REMOVED = text(
+    "DELETE FROM memberships m USING users u"
+    " WHERE u.id = m.user_id AND m.organization_id = :o AND u.cognito_sub = :s"
+)
+DEMOTED = text(
+    "UPDATE memberships m SET role = 'admin' FROM users u"
+    " WHERE u.id = m.user_id AND m.organization_id = :o AND u.cognito_sub = :s"
+)
+
+
+@pytest.mark.parametrize("files", [1, 2])
+@pytest.mark.parametrize(
+    ("change", "status"),
+    [
+        (REMOVED, 404),
+        (DEMOTED, 403),
+    ],
+)
+def test_whoever_stops_being_an_owner_gets_no_further_file(
+    client: TestClient,
+    superuser: Engine,
+    workspace: str,
+    store: LocalEvidenceStore,
+    monkeypatch: pytest.MonkeyPatch,
+    change: TextClause,
+    status: int,
+    files: int,
+) -> None:
+    """Each file checks again, and so does the list that ends the ZIP."""
+    org, subs = org_with(client, superuser, eva="admin")
+    for _ in range(files):
+        upload(client, org, workspace, subs["owner"])
+    real, reads = store.read, 0
+
+    def then_changed(key: str, max_bytes: int, version: str | None = None) -> bytes:
+        nonlocal reads
+        reads += 1
+        with superuser.begin() as conn:
+            conn.execute(change, {"o": org, "s": subs["owner"]})
+        return real(key, max_bytes, version)
+
+    monkeypatch.setattr(store, "read", then_changed)
+    with pytest.raises(RuntimeError) as cut:
+        export(client, org, subs["owner"])
+    refused = cut.value.__cause__
+    assert isinstance(refused, HTTPException) and refused.status_code == status
+    assert reads == 1
+
+
+@pytest.mark.parametrize("files", [1, 2])
+def test_a_first_file_left_out_does_not_skip_the_check(
+    client: TestClient,
+    superuser: Engine,
+    workspace: str,
+    store: LocalEvidenceStore,
+    monkeypatch: pytest.MonkeyPatch,
+    files: int,
+) -> None:
+    """Nothing is sent yet, so whoever is no longer an owner gets an answer and no list."""
+    org, subs = org_with(client, superuser, eva="admin")
+    for _ in range(files):
+        upload(client, org, workspace, subs["owner"])
+    reads = 0
+
+    def tampered(key: str, max_bytes: int, version: str | None = None) -> bytes:
+        nonlocal reads
+        reads += 1
+        with superuser.begin() as conn:
+            conn.execute(REMOVED, {"o": org, "s": subs["owner"]})
+        return b"other bytes"
+
+    monkeypatch.setattr(store, "read", tampered)
+    refused = export(client, org, subs["owner"])
+    assert (refused.status_code, reads) == (404, 1)

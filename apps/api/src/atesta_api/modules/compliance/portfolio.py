@@ -106,6 +106,7 @@ def read_portfolio(
     end = offset + limit
     read = readable[offset:end]
     catalog = _Catalog(framework_shapes(session, active_frameworks(session)), clock_defs(session))
+    session.commit()  # one connection per request: each organization below takes its own
     found = [(org, _summary(caller.sub, caller.user_id, org, catalog)) for org in read]
     found.sort(key=lambda pair: urgency(pair[0].name, pair[1]))
     return PortfolioOut(

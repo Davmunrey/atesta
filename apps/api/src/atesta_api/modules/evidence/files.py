@@ -34,7 +34,7 @@ from atesta_api.modules.evidence.store import (
     ObjectMissingError,
     StoreUnavailableError,
 )
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.identity.api import Member, require_member, without_connection
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.limits import reads_up_to
@@ -292,10 +292,11 @@ async def upload_file(
         raise _error(503, "evidence.storage_unavailable")
     if not request.headers.get("content-type", "").startswith("multipart/form-data"):
         raise _invalid("body")
-    try:
-        form = await request.form(max_files=1, max_fields=2)
-    except StarletteHTTPException:
-        raise _invalid("body") from None
+    async with without_connection(request):
+        try:
+            form = await request.form(max_files=1, max_fields=2)
+        except StarletteHTTPException:
+            raise _invalid("body") from None
     try:
         title = form.get("title")
         upload = form.get("file")
