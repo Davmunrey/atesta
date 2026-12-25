@@ -69,3 +69,21 @@ def test_a_record_with_a_row_is_used_in_its_own_organization_only(
     assert _use(client, other, other_subs["owner"])["suppliers"][1] is False
     outsider = client.get(f"{url}/record-use", headers=auth(other_subs["owner"]))
     assert outsider.status_code in (403, 404)
+
+
+def test_any_table_of_a_record_counts_as_its_use(client: TestClient, superuser: Engine) -> None:
+    """Governance, privacy and risks are one menu entry over several tables."""
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+    before = _use(client, org, subs["owner"])
+    assert not any(used for _, used in before.values())
+    starts: dict[str, tuple[str, dict[str, object]]] = {
+        "governance": ("committees", {"name": "x", "purpose": "", "members": "y", "active": True}),
+        "risks": ("risk-analyses", {"title": "x", "scope": "", "copy_from": None}),
+    }
+    for key, (path, body) in starts.items():
+        response = client.post(f"/api/v1/orgs/{org}/{path}", json=body, headers=owner)
+        assert response.status_code == 201, response.text
+        after = _use(client, org, subs["owner"])
+        assert after[key][1] is True
+        assert after["privacy"][1] is False

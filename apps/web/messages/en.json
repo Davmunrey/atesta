@@ -5180,7 +5180,7 @@
     "panelHelp": "The laws behind your frameworks and what has changed in them.",
     "see": "See regulatory changes",
     "unknownAffected": "Atesta cannot tell which measures it affects. Check it in the BOE.",
-    "elsewhereAffected": "It affects measures of a framework your plan does not include.",
+    "elsewhereAffected": "It affects measures of a framework you do not follow or your plan does not include.",
     "provisionInForce": "from {date}",
     "limits": "Atesta reports the change: it does not interpret it, changes no assessment and does not replace legal advice."
   }

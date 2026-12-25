@@ -5180,7 +5180,7 @@
     "panelHelp": "Las normas que hay detrás de tus marcos y lo que ha cambiado en ellas.",
     "see": "Ver cambios normativos",
     "unknownAffected": "Atesta no puede decir a qué medidas afecta. Revísalo en el BOE.",
-    "elsewhereAffected": "Afecta a medidas de un marco que tu plan no incluye.",
+    "elsewhereAffected": "Afecta a medidas de un marco que no sigues o que tu plan no incluye.",
     "provisionInForce": "desde el {date}",
     "limits": "Atesta informa del cambio: no lo interpreta, no cambia ninguna evaluación y no sustituye el asesoramiento jurídico."
   }

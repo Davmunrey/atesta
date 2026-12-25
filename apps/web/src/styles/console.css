@@ -96,6 +96,7 @@
   /* Recorded routines (recorded-routines spec). */
   .routine-form { display: grid; gap: 1rem; }
   @media (min-width: 48rem) { .routine-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .routine-form-rest { grid-column: span 2; } .routine-form-wide, .routine-form > .form-actions, .routine-form > [role="alert"] { grid-column: 1 / -1; } }
+  .side-panel .routine-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); } /* two to a row: three cut what they say */
   .routine-form > span { display: grid; align-content: start; gap: 0.375rem; min-width: 0; }
   /* Console form controls look like the shared field (`.field`, packages/ui; DESIGN.md, fields). */
   .routine-form :is(input, textarea, select) { min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-fg); caret-color: var(--color-link); }

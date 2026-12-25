@@ -87,7 +87,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | MF-01 | One model of framework, requirement, common control, check and evidence, with nothing specific to a framework in tables or code | Must, v1 | Built, and a test guards it (`apps/api/tests/test_framework_guard.py`) |
 | MF-02 | One control and its evidence serve every requirement mapped to it | Must, v1 | Built |
 | MF-03 | Framework packs are versioned content; a new one needs no code | Must, v1 | Built |
-| MF-04 | Each organization chooses its frameworks, and each is scored from the same scan | Must, v1 | Partial. The plan decides which frameworks open; choosing is open (#578), and scoring is off (FR-08) |
+| MF-04 | Each organization chooses its frameworks, and each is scored from the same scan | Must, v1 | Partial. The plan decides which frameworks open; each organization follows the ones it needs ([home-goals](specs/home-goals.md)), and scoring is off (FR-08) |
 | MF-05 | Show what is shared and what is new when adding a framework | Should, v2 | Partial: ISO/IEC 27001 to ENS only ([framework-crosswalk](specs/framework-crosswalk.md)) |
 | MF-06 | Every mapping cites its source and its reviewer | Must, v1 | Partial. The source is always there; most mappings have no reviewer yet |
 | MF-07 | Move to a new version of a framework and keep the evidence history | Could, v3 | Not built |
@@ -115,6 +115,9 @@ have no requirement id; each has a spec and a row in
 - **Official exchange:** [the INES status report](specs/status-report-exchange.md),
   [the register of information of DORA](specs/official-forms.md) and
   [its incident reports](specs/incident-reports.md). Atesta sends nothing to an authority.
+- **The day to day:** [a home for each role](specs/home-roles.md), with the audit date and what is
+  still open ([home-goals](specs/home-goals.md)), and
+  [questions from the auditor on a measure](specs/auditor-questions.md).
 
 New work gets an issue and a spec, not a new id here, unless the owner adds a requirement.
 
