@@ -177,7 +177,8 @@ class ChatDestination(TenantMixin, Base):
         CheckConstraint("platform IN ('slack', 'teams')", name="platform"),
         CheckConstraint("scope IN ('channel', 'person')", name="scope"),
         CheckConstraint(
-            "kinds <@ ARRAY['due_digest', 'incident_clock', 'assignment']::text[]",
+            "kinds <@ ARRAY['due_digest', 'incident_clock', 'weekly_summary', 'assignment']"
+            "::text[]",
             name="kinds_known",
         ),
         CheckConstraint(
@@ -212,6 +213,12 @@ class ChatDestination(TenantMixin, Base):
             "workspace_id",
             "external_user_id",
             unique=True,
+            postgresql_where=text("scope = 'person' AND removed_at IS NULL"),
+        ),
+        Index(  # policy chat_account_read, before the organization is known
+            "ix_chat_destinations_account",
+            "workspace_id",
+            "external_user_id",
             postgresql_where=text("scope = 'person' AND removed_at IS NULL"),
         ),
     )
@@ -252,7 +259,8 @@ class ChatDelivery(TenantMixin, Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint(
-            "kind IN ('due_digest', 'incident_clock', 'assignment', 'test')", name="kind"
+            "kind IN ('due_digest', 'incident_clock', 'weekly_summary', 'assignment', 'test')",
+            name="kind",
         ),
         CheckConstraint("char_length(dedupe_key) BETWEEN 1 AND 2000", name="dedupe_key_length"),
         CheckConstraint("status IN ('pending', 'sent', 'failed', 'cancelled')", name="status"),

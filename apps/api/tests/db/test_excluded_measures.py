@@ -3,7 +3,7 @@
 import uuid
 from datetime import timedelta
 
-from atesta_api.modules.compliance.api import due_items
+from atesta_api.modules.compliance.api import due_items, weekly_compliance
 from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
@@ -11,10 +11,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .conftest import auth
 from .test_api_keys_v2 import bearer, make_key
+from .test_billing import _plan
 from .test_members import org_with
 from .test_notify_daily import in_org
 from .test_overview import overview_catalog as overview_catalog
-from .test_requirement_register import BASIC, _uid, base
+from .test_requirement_register import BASIC, _uid, assessment, base
 from .test_requirement_register import pack as pack
 
 
@@ -50,3 +51,58 @@ def test_an_excluded_measure_is_not_open_work_anywhere(
     assert open_work() == [{"m.cat", "m.dim"}] * 3
     client.post(base(org, pack) + "/scope", json={"axis_values": BASIC}, headers=owner)
     assert open_work() == [{"m.dim"}] * 3
+
+
+def test_a_finished_measure_raises_no_reminder_until_it_gets_worse(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], pack: str
+) -> None:
+    """Whatever its date, past ones included (issue 691)."""
+    org, subs = org_with(client, superuser)
+    owner = auth(subs["owner"])
+    due = local_today() - timedelta(days=3)
+    body = {
+        "requirement_codes": ["m.cat"],
+        "owner_user_id": _uid(client, subs["owner"]),
+        "due_on": due.isoformat(),
+    }
+    client.post(base(org, pack) + "/assignments", json=body, headers=owner)
+
+    def reminded() -> bool:
+        with in_org(db_commit, org) as session:
+            return bool(due_items(session, uuid.UUID(org), frozenset({due})))
+
+    assert reminded()
+    for change, expected in (
+        ({"implementation": "implemented"}, False),
+        ({"implementation": "not_implemented"}, True),
+        ({"applicability": "not_applicable", "justification": "No hay"}, False),
+    ):
+        url = base(org, pack) + "/register/m.cat"
+        made = client.post(url, json=assessment(**change), headers=owner)
+        assert made.status_code == 201, made.text
+        assert reminded() is expected
+
+
+def test_a_measure_outside_the_plan_raises_no_reminder(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], pack: str
+) -> None:
+    """Its framework no longer opens, so nobody could finish it or change its date (issue 670)."""
+    org, subs = org_with(client, superuser)
+    due = local_today() + timedelta(days=7)
+    body = {
+        "requirement_codes": ["m.cat"],
+        "owner_user_id": _uid(client, subs["owner"]),
+        "due_on": due.isoformat(),
+    }
+    made = client.post(base(org, pack) + "/assignments", json=body, headers=auth(subs["owner"]))
+    assert made.status_code == 201, made.text
+
+    def reminded() -> tuple[int, int]:
+        with in_org(db_commit, org) as session:
+            daily = due_items(session, uuid.UUID(org), frozenset({due}))
+            week = weekly_compliance(session, uuid.UUID(org), today=local_today())
+        return len(daily), week.due_soon
+
+    assert reminded() == (1, 1)
+    _plan(superuser, org, "starter")
+    assert reminded() == (0, 0)

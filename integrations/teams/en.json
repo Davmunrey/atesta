@@ -1,7 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.Localization.schema.json",
   "name.short": "Atesta",
-  "name.full": "Atesta: compliance due dates and deadlines",
-  "description.short": "Compliance due dates and incident reporting deadlines, in your channel.",
-  "description.full": "Atesta writes in the channel you choose what falls due (reviews, policies, suppliers and assigned measures) and the legal deadlines for reporting an incident. Each person can link their account to receive their own notices and press “Got it”.\n\nAtesta only sends its own messages. It does not read conversations or files and does not look up the list of people. Pressing “Got it” records that somebody has seen a notice: it assesses no measure and closes no task.\n\nYou need an Atesta account. To start, add the app to a channel and press “Connect to Atesta” in the message it leaves. An owner or admin of your organization in Atesta confirms it."
+  "name.full": "Atesta: compliance dates, measures and incidents",
+  "description.short": "Due dates, assigned measures and incidents, in your channel and in private.",
+  "description.full": "Atesta writes in the channel you choose what falls due (reviews, policies, suppliers and assigned measures), the legal deadlines for reporting an incident and a weekly summary.\n\nEach person links their account to see what is due by writing to Atesta in private, press “Got it” and report an incident, also from a message. Owners and admins can assign measures and change dates.\n\nAtesta does not read conversations or files and does not look up the list of people: it only receives what somebody sends to it on purpose. Assessing a measure, approving and signing are always done in Atesta.\n\nYou need an Atesta account. To start, add the app to a channel and press “Connect to Atesta” in the message it leaves. An owner or admin of your organization in Atesta confirms it.",
+  "bots[0].commandLists[0].commands[0].title": "What is due",
+  "bots[0].commandLists[0].commands[0].description": "What falls due and how each framework stands",
+  "bots[0].commandLists[0].commands[1].title": "Report incident",
+  "bots[0].commandLists[0].commands[1].description": "Report an incident and work out its deadlines",
+  "composeExtensions[0].commands[0].title": "Report an incident",
+  "composeExtensions[0].commands[0].description": "Report an incident in Atesta from this message"
 }

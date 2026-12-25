@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import Row, Select, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,7 @@ from atesta_api.modules.identity.cognito import (
 from atesta_api.modules.identity.company_sign_in import sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
+    enter_chat_account_context,
     enter_org_context,
     enter_user_context,
 )
@@ -247,6 +248,46 @@ def _enter_as_member(
         raise error(403, "identity.forbidden")
     enter_org_context(session, org_id, ContextReason.MEMBERSHIP)
     return Member(user_id=user_id, organization_id=org_id, role=role)
+
+
+def chat_member(
+    session: Session, org_id: uuid.UUID, user_id: uuid.UUID, *, writing: bool
+) -> Member:
+    """The person behind a linked Slack or Teams account, with what `require_member` checks for a
+    session: membership, end of access, suspension and the ended trial. An auditor has no chat."""
+    enter_org_context(session, org_id, ContextReason.CHAT_ACTION)
+    row = session.execute(
+        select(Membership.role, Membership.access_expires_at).where(
+            Membership.organization_id == org_id, Membership.user_id == user_id
+        )
+    ).first()
+    if row is None:
+        raise error(404, "identity.not_found")
+    if row.access_expires_at is not None and row.access_expires_at <= datetime.now(UTC):
+        raise error(403, "identity.access_expired")
+    if Role(row.role) == Role.AUDITOR:
+        raise error(403, "identity.forbidden")
+    enforce(session, org_id, method="POST" if writing else "GET", path="", owner=False)
+    return Member(user_id=user_id, organization_id=org_id, role=Role(row.role))
+
+
+def chat_account_read[*Ts](account: str, links: Select[*Ts]) -> list[Row[*Ts]]:
+    """The links of one Slack or Teams account, in a transaction of its own that reads nothing
+    else: the request's own transaction only ever sees the organization it enters."""
+    with read_only_transaction() as session:
+        enter_chat_account_context(session, account)
+        return list(session.execute(links))
+
+
+def chat_reads(org_id: uuid.UUID, user_id: uuid.UUID) -> bool:
+    """Whether `chat_member` lets this person read, in a transaction of its own: one transaction
+    never enters two organizations (ADR-012 amendment 10)."""
+    with read_only_transaction() as session:
+        try:
+            chat_member(session, org_id, user_id, writing=False)
+        except HTTPException:
+            return False
+        return True
 
 
 @dataclass(frozen=True, slots=True)

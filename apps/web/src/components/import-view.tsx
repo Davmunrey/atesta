@@ -8,7 +8,7 @@ import {
   importTemplateUrl, MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, useApplyImport, usePreviewImport,
 } from "@/lib/api/imports";
 import { useSingleMutate } from "@/lib/api/routines";
-import { type Membership, orgFramework, orgHome, orgSuppliers } from "@/lib/org";
+import { type Membership, orgFramework, orgHome, orgRiskAnalysis, orgSuppliers } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { ApiError } from "@atesta/ui/api-error";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -39,8 +39,8 @@ export function ImportView({ org, target }: { org: Membership; target: ImportTar
   const [result, setResult] = useState<{ done: ImportResult; errors: number } | null>(null);
   const [attempt, setAttempt] = useState(0); // a new file input after each import
   const fileId = useId();
-  const back = target.kind === "register" ? orgFramework(orgId, target.framework) : orgSuppliers(orgId);
-  const backLabel = t(target.kind === "register" ? "backRegister" : "backSuppliers");
+  const back = target.kind === "register" ? orgFramework(orgId, target.framework) : target.kind === "assets" ? orgRiskAnalysis(orgId, target.analysis) : orgSuppliers(orgId);
+  const backLabel = t(({ register: "backRegister", suppliers: "backSuppliers", assets: "backAssets" } as const)[target.kind]);
 
   const check = (chosen: File, next: ImportOptions) => { apply.reset(); setOptions(next); preview.mutate({ file: chosen, options: next }); };
   const choose = (chosen: File | null) => {

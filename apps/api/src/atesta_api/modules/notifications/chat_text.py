@@ -13,7 +13,7 @@ from typing import Any, Literal
 
 from atesta_api.modules.identity.api import OrganizationProfile
 from atesta_api.modules.notifications.clocks import IncidentClocks
-from atesta_api.modules.notifications.digest import DueItem, item_line
+from atesta_api.modules.notifications.digest import DueItem, WeeklyFacts, item_line, weekly_lines
 from atesta_api.modules.notifications.texts import day, text, when
 from atesta_api.platform.i18n import Locale
 
@@ -22,6 +22,7 @@ LINE = 300  # characters of one line; Slack allows 3,000 in a section
 ACK_ACTION = "atesta_ack"
 OPEN_ACTION = "atesta_open"
 CONNECT_VERB = "atesta_connect"
+ASSIGN_ACTION = "atesta_assign"
 ACK_BLOCK = "atesta_acknowledged"
 CARD = "application/vnd.microsoft.card.adaptive"
 
@@ -130,6 +131,16 @@ def assigned_notice(
     )
 
 
+def weekly_notice(facts: WeeklyFacts, profile: OrganizationProfile, org: uuid.UUID) -> ChatNotice:
+    lines = weekly_lines(facts, profile.locale)
+    return ChatNotice(
+        title=text(profile.locale, "chat.weekly", org=profile.name),
+        lines=tuple(Line(line.removeprefix("- ")) for line in lines),
+        path=f"/app/org?org={org}",
+        locale=profile.locale,
+    )
+
+
 def sample_notice(profile: OrganizationProfile, org: uuid.UUID, *, channel: bool) -> ChatNotice:
     page = "integrations" if channel else "notifications"
     return ChatNotice(
@@ -172,7 +183,9 @@ def _rich(value: str, url: str | None = None) -> dict[str, Any]:
     return {"type": "link", "url": url, "text": value}
 
 
-def slack_message(notice: ChatNotice, base_url: str, ack: str | None) -> dict[str, Any]:
+def slack_message(
+    notice: ChatNotice, base_url: str, ack: str | None, assign: uuid.UUID | None = None
+) -> dict[str, Any]:
     sections = [
         {
             "type": "rich_text_section",
@@ -199,6 +212,15 @@ def slack_message(notice: ChatNotice, base_url: str, ack: str | None) -> dict[st
             "url": base_url + notice.path,
         }
     ]
+    if assign is not None:
+        buttons.append(
+            {
+                "type": "button",
+                "action_id": ASSIGN_ACTION,
+                "text": _plain(text(notice.locale, "desk.assign")),
+                "value": str(assign),
+            }
+        )
     if ack is not None:
         buttons.append(
             {
@@ -295,6 +317,17 @@ def teams_with_ack(card: dict[str, Any], label: str, value: str) -> dict[str, An
         "verb": ACK_ACTION,
         "title": label,
         "data": {"ack": value},
+    }
+    return {**card, "actions": [*card.get("actions", []), button]}
+
+
+def teams_with_assign(card: dict[str, Any], locale: Locale, org: uuid.UUID) -> dict[str, Any]:
+    button = {
+        "type": "Action.Execute",
+        "verb": ASSIGN_ACTION,
+        "title": text(locale, "desk.assign"),
+        "associatedInputs": "none",
+        "data": {"org": str(org)},
     }
     return {**card, "actions": [*card.get("actions", []), button]}
 

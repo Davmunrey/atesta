@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
@@ -37,7 +38,7 @@ from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
-from atesta_api.modules.compliance.readiness import awaiting_confirmation
+from atesta_api.modules.compliance.readiness import awaiting_confirmation, finished
 from atesta_api.modules.compliance.record_owners import RecordRef, record_owners
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
@@ -178,7 +179,8 @@ def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAssignment]:
     """Who owns each measure now. A measure nobody owns is left out, and so is what asks for no
-    work: a framework not followed, or a measure the scope excludes and nobody has assessed."""
+    work: a framework not followed or outside the plan, or a measure the scope excludes and nobody
+    has assessed."""
     latest = session.scalars(
         select(RequirementAssignment)
         .where(RequirementAssignment.organization_id == org)
@@ -193,6 +195,10 @@ def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAss
     )
     hidden = not_followed(session, org)
     owned = [a for a in latest if a.owner_user_id is not None and a.framework_key not in hidden]
+    granted = {
+        key for key in {a.framework_key for a in owned} if grants_framework(session, org, key)
+    }
+    owned = [a for a in owned if a.framework_key in granted]
     if not owned:
         return []
     waiting = awaiting_confirmation(session, org, followed_frameworks(session, org))
@@ -225,7 +231,13 @@ def _titled(
 
 
 def _assignments(session: Session, org: uuid.UUID) -> list[DueItem]:
-    owned = [a for a in _latest_assignments(session, org) if a.due_on is not None]
+    """A finished measure is no longer due, whatever date it had (issue 691)."""
+    done = finished(session, org, followed_frameworks(session, org))
+    owned = [
+        a
+        for a in _latest_assignments(session, org)
+        if a.due_on is not None and a.requirement_code not in done.get(a.framework_key, ())
+    ]
     return [
         DueItem(
             kind="assignment",

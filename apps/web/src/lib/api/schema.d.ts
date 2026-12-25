@@ -130,9 +130,51 @@ export interface paths {
         put?: never;
         /**
          * Slack Action
-         * @description A press of a button. Slack waits 3 seconds for this answer; the message changes after it.
+         * @description A button, a form or an action on a message. Slack waits 3 seconds for this answer; the
+         *     message changes after it.
          */
         post: operations["slack_action_api_v1_chat_slack_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/slack/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Slack Command Received
+         * @description `/atesta`: only the person who typed it sees the answer.
+         */
+        post: operations["slack_command_received_api_v1_chat_slack_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/slack/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Slack Event
+         * @description Slack's check of this address, and somebody opening the app's Home tab. The app is
+         *     subscribed to nothing that people write.
+         */
+        post: operations["slack_event_api_v1_chat_slack_events_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -150,7 +192,7 @@ export interface paths {
         put?: never;
         /**
          * Teams Activity Received
-         * @description The bot's address: it was added somewhere, or somebody pressed a button.
+         * @description The bot's address: it was added somewhere, somebody wrote to it, or pressed a button.
          */
         post: operations["teams_activity_received_api_v1_chat_teams_activities_post"];
         delete?: never;
@@ -3197,6 +3239,57 @@ export interface paths {
         put?: never;
         /** Record Asset */
         post: operations["record_asset_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Assets */
+        post: operations["apply_assets_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Assets */
+        post: operations["preview_assets_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/template.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Asset Template */
+        get: operations["asset_template_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_template_xlsx_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6319,7 +6412,7 @@ export interface components {
             workspace_name: string;
         };
         /** @enum {string} */
-        ChatKind: "due_digest" | "incident_clock" | "assignment";
+        ChatKind: "due_digest" | "incident_clock" | "weekly_summary" | "assignment";
         /** ChatKindsIn */
         ChatKindsIn: {
             /** Kinds */
@@ -14046,6 +14139,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    slack_command_received_api_v1_chat_slack_commands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    slack_event_api_v1_chat_slack_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         [key: string]: string;
                     };
                 };
@@ -20833,6 +20968,120 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AnalysisOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_assets_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON: see the import spec */
+                    options?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_assets_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON: see the import spec */
+                    options?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    asset_template_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_import_template_xlsx_get: {
+        parameters: {
+            query?: {
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,6 +1,7 @@
 /**
- * Slack and Teams from start to end (chat-notices spec), against the simulator: connect a channel,
- * receive an incident's deadline, link an account from the message and press "Enterado".
+ * Slack and Teams from start to end (chat-notices and chat-desk specs), against the simulator: connect
+ * a channel, receive an incident's deadline, link an account, press "Enterado", then see what is due,
+ * assign a measure and report incidents from both.
  * Needs `stack.sh up --chat`. Usage: node .claude/skills/verify/chat.mts
  * It exits 1 at the first thing that is not as it should be.
  */
@@ -78,7 +79,7 @@ console.log("ok  Slack: channel connected and test message received");
 const add = await context.newPage();
 await add.goto(sim);
 await add.locator("section", { hasText: "Teams, canal Cumplimiento" }).getByRole("button", { name: "Añadir Atesta aquí" }).click();
-const welcome = await place("Teams, canal Cumplimiento", "Solo envío avisos");
+const welcome = await place("Teams, canal Cumplimiento", "No leo conversaciones");
 await welcome.message.getByRole("button", { name: "Conectar con Atesta" }).click();
 await follow(await place("Teams, canal Cumplimiento", "Solo tú ves esto"), "Conectar con Atesta", "Conectar el canal", /Atesta ya puede escribir en Cumplimiento/);
 console.log("ok  Teams: channel connected from the bot's message");
@@ -124,4 +125,58 @@ await other.goto(href!);
 await signIn(other);
 await other.getByText("La cuenta «Luis Gil» de Slack").waitFor();
 console.log("ok  a link opened signed out still works after signing in");
+
+// 7. Slack: what is due, in the answer to /atesta and in the Home tab; then a measure assigned.
+const chatPage = await context.newPage();
+const section = (name: string) => chatPage.locator("section", { has: chatPage.getByRole("heading", { name, exact: true }) });
+await chatPage.goto(`${sim}/?person=ana`);
+await chatPage.getByRole("button", { name: "Enviar /atesta" }).click();
+const panel = section("Slack #cumplimiento").locator("article", { hasText: "Estado de cada marco" }).last();
+assert.match(await panel.innerText(), /evaluadas \d+ de \d+ medidas/);
+await chatPage.getByRole("button", { name: "Abrir la pestaña Inicio" }).click();
+await section("Slack, pestaña Inicio").getByText("Estado de cada marco").waitFor();
+await section("Slack, pestaña Inicio").getByRole("button", { name: "Asignar o cambiar fecha" }).click();
+const form = section("Slack, ventana");
+const measure = form.getByLabel("Medida");
+const chosen = (await measure.locator("option").nth(1).getAttribute("value"))!;
+await measure.selectOption(chosen);
+await form.getByRole("button", { name: "Guardar" }).click();
+await form.getByText("Elige una persona responsable o una fecha.").waitFor(); // said on the field
+await form.getByLabel("Medida").selectOption(chosen);
+const day = new Date(Date.now() + 12 * 86_400_000).toISOString().slice(0, 10);
+await form.getByLabel("Responsable").selectOption({ index: 1 });
+await form.getByLabel("Fecha límite").fill(day);
+await picture(chatPage, "slack-form");
+await form.getByRole("button", { name: "Guardar" }).click();
+await form.getByText("Guardado.").waitFor();
+const [framework, code] = chosen.split("|");
+await section("Slack, pestaña Inicio").getByText(code!).first().waitFor(); // the Home tab is up to date
+const register = await (await app.request.get(`${web}/api/v1/orgs/${org}/frameworks/${framework}/register`)).text();
+assert(register.includes(day), "the date did not reach the register");
+await picture(chatPage, "slack-desk");
+console.log(`ok  Slack: ${code} assigned from the Home tab, and in the register`);
+
+// 8. An incident from a message in Slack, and one in Teams: only what is sent is kept.
+const count = async () => (await (await app.request.get(`${web}/api/v1/orgs/${org}/incidents`)).json()).length as number;
+const before = await count();
+await chatPage.getByLabel("Slack: Registrar un incidente").fill("Han cifrado el servidor de ficheros");
+await chatPage.getByRole("button", { name: "Slack: Registrar un incidente" }).click();
+assert.equal(await form.getByLabel("Qué ha pasado").inputValue(), "Han cifrado el servidor de ficheros");
+assert.equal(await count(), before, "opening the form stored an incident");
+await form.getByLabel("Es un incidente significativo").check();
+await picture(chatPage, "slack-incident");
+await form.getByRole("button", { name: "Registrar" }).click();
+await form.getByText("Incidente registrado.").waitFor();
+await chatPage.getByLabel("Teams: Registrar un incidente").fill("Correo sospechoso <b>abierto</b>");
+await chatPage.getByRole("button", { name: "Teams: Registrar un incidente" }).click();
+const dialog = section("Teams, ventana");
+assert.equal(await dialog.getByLabel("Qué ha pasado").inputValue(), "Correo sospechoso <b>abierto</b>");
+await picture(chatPage, "teams-dialog");
+await dialog.getByRole("button", { name: "Registrar" }).click();
+await dialog.getByText("Incidente registrado.").waitFor();
+assert.equal(await count(), before + 2);
+await chatPage.getByRole("button", { name: "Teams: enviar en privado" }).click();
+await section("Teams, chat de Atesta con Ana Pérez").getByText("Estado de cada marco").last().waitFor();
+await picture(chatPage, "teams-desk");
+console.log("ok  incidents reported from a message in Slack and in Teams; Teams answers in private");
 await browser.close();

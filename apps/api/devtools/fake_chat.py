@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
 
 import httpx
 import jwt
@@ -33,17 +34,18 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import NoEncryption, pkcs12
 from cryptography.x509.oid import NameOID
-from fastapi import FastAPI, Form, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Form, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 ORIGIN = "http://localhost:9100"
+MADRID = ZoneInfo("Europe/Madrid")
 KID = "local-bot-connector"
 ISSUER = "https://api.botframework.com"
 SLACK_TEAM = "T0ATESTA"
 TEAMS_TENANT = "7b0c5a52-3c0f-4a5e-9c0e-0d8c3f3c1a11"
 SLACK_CHANNELS = {"C0CUMPLE": "#cumplimiento", "C0SISTEMAS": "#sistemas"}
 TEAMS_CHANNELS = {"19:cumplimiento@thread.tacv2": "Cumplimiento"}
-SCOPES = "chat:write,incoming-webhook"
+SCOPES = "chat:write,commands,incoming-webhook"
 
 
 @dataclass(frozen=True)
@@ -106,6 +108,12 @@ class Simulator:
         self.hooks: dict[str, str] = {}
         self.responses: dict[str, tuple[Posted, str]] = {}
         self.fail: dict[str, tuple[int, str]] = {}
+        self.fail_once: dict[str, bool] = {}
+        self.triggers: dict[str, str] = {}  # who may see the form a trigger opens
+        self.homes: dict[str, dict[str, Any]] = {}  # the app's Home tab, by person
+        self.modals: dict[str, dict[str, Any]] = {}  # the form each person has open
+        self.errors: dict[str, dict[str, str]] = {}  # what a form answered, by field
+        self.dialogs: dict[str, dict[str, Any]] = {}  # what a message action opened in Teams
         self.sign_ins = 0  # how many times the bot asked Microsoft for a token
 
     def messages(self, platform: str, conversation: str, person: str | None = None) -> list[Posted]:
@@ -144,14 +152,86 @@ class Simulator:
             "message": {"type": "message", "ts": message.id, **message.body},
             "actions": [{**action, "action_ts": str(time.time())}],
             "response_url": f"{self.settings.origin}/slack/response/{answer}",
+            "trigger_id": self.trigger(person),
         }
-        body = urlencode({"payload": json.dumps(payload)}).encode()
-        response = self._api.post(
-            f"{self.settings.api}/api/v1/chat/slack/actions",
-            content=body,
-            headers=self.sign_slack(body),
+        return self.send_slack("actions", {"payload": json.dumps(payload)}).status_code
+
+    def trigger(self, person: str) -> str:
+        found = secrets.token_hex(8)
+        self.triggers[found] = person
+        return found
+
+    def send_slack(self, path: str, form: Mapping[str, str]) -> httpx.Response:
+        body = urlencode(form).encode()
+        address = f"{self.settings.api}/api/v1/chat/slack/{path}"
+        return self._api.post(address, content=body, headers=self.sign_slack(body))
+
+    def slash(self, person: str, text: str = "") -> httpx.Response:
+        """`/atesta`, typed in a channel. What answers is seen by this person only."""
+        who, channel = PEOPLE[person], next(iter(SLACK_CHANNELS))
+        form = {
+            "command": "/atesta",
+            "text": text,
+            "team_id": SLACK_TEAM,
+            "team_domain": "empresa-demo",
+            "channel_id": channel,
+            "user_id": who.slack,
+            "user_name": person,
+            "trigger_id": self.trigger(person),
+            "response_url": f"{self.settings.origin}/slack/response/unused",
+        }
+        answer = self.send_slack("commands", form)
+        if answer.status_code == 200 and answer.content:
+            self.posted.append(Posted("slack", channel, answer.json(), to=person))
+        return answer
+
+    def open_home(self, person: str) -> httpx.Response:
+        event = {"type": "app_home_opened", "user": PEOPLE[person].slack, "tab": "home"}
+        payload = {"type": "event_callback", "team_id": SLACK_TEAM, "event": event}
+        body = json.dumps(payload).encode()
+        headers = {**self.sign_slack(body), "content-type": "application/json"}
+        address = f"{self.settings.api}/api/v1/chat/slack/events"
+        return self._api.post(address, content=body, headers=headers)
+
+    def _interaction(self, person: str, **more: Any) -> httpx.Response:
+        who = PEOPLE[person]
+        payload = {
+            "user": {"id": who.slack, "username": person, "name": who.name},
+            "team": {"id": SLACK_TEAM, "domain": "empresa-demo"},
+            "trigger_id": self.trigger(person),
+            **more,
+        }
+        return self.send_slack("actions", {"payload": json.dumps(payload)})
+
+    def press_home(self, person: str, action: Mapping[str, Any]) -> httpx.Response:
+        view = {"id": "V0HOME", **self.homes[person]}
+        return self._interaction(person, type="block_actions", view=view, actions=[dict(action)])
+
+    def choose_slack(self, person: str, text: str) -> httpx.Response:
+        """ "Registrar un incidente", in the menu of a message somebody wrote."""
+        answer = secrets.token_hex(8)
+        channel = next(iter(SLACK_CHANNELS))
+        self.responses[answer] = (Posted("slack", channel, {}), person)
+        return self._interaction(
+            person,
+            type="message_action",
+            callback_id="atesta_incident",
+            channel={"id": channel, "name": "cumplimiento"},
+            message={"type": "message", "user": "U0OTHER", "ts": "1.2", "text": text},
+            response_url=f"{self.settings.origin}/slack/response/{answer}",
         )
-        return response.status_code
+
+    def submit_slack(self, person: str, values: Mapping[str, str]) -> dict[str, Any]:
+        """Send the open form. A value left out is an empty field."""
+        view = self.modals[person]
+        fields = {b["block_id"]: b["element"] for b in view["blocks"] if b["type"] == "input"}
+        state = {n: {n: _slack_answer(e, values.get(n, ""))} for n, e in fields.items()}
+        sent = {**view, "state": {"values": state}}
+        answer = self._interaction(person, type="view_submission", view=sent)
+        found: dict[str, Any] = answer.json() if answer.status_code == 200 else {}
+        if found.get("response_action") == "update":
+            self.modals[person] = found["view"]
+        return found
 
     # --- what Teams sends ----------------------------------------------------------------------
 
@@ -208,8 +288,41 @@ class Simulator:
         where = conversation or f"a:{person}"
         self.send_teams(self.activity(person, where, type="installationUpdate", action="add"))
 
+    def say_teams(self, person: str, text: str, conversation: str | None = None) -> httpx.Response:
+        """Write to the bot in private, or mention it in a channel."""
+        where = conversation or f"a:{person}"
+        return self.send_teams(self.activity(person, where, type="message", text=text))
+
+    def choose_teams(
+        self,
+        person: str,
+        content: str,
+        data: Mapping[str, Any] | None = None,
+        place: str | None = None,
+    ) -> dict[str, Any]:
+        """ "Registrar un incidente" on a message: its dialog, or with `data` what it sends."""
+        value: dict[str, Any] = {"commandId": "incident", "commandContext": "message"}
+        value["messagePayload"] = {
+            "id": "1",
+            "body": {"contentType": "html", "content": content},
+            "from": {"user": {"displayName": "Otra persona"}},
+        }
+        name = "composeExtension/fetchTask"
+        if data is not None:
+            name, value["data"] = "composeExtension/submitAction", dict(data)
+        place = place or next(iter(TEAMS_CHANNELS))
+        answer = self.send_teams(
+            self.activity(person, place, type="invoke", name=name, value=value)
+        )
+        found: dict[str, Any] = answer.json() if answer.status_code == 200 else {}
+        return found
+
     def press_teams(
-        self, message: Posted, action: Mapping[str, Any], person: str
+        self,
+        message: Posted,
+        action: Mapping[str, Any],
+        person: str,
+        values: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         """The card that answers is shown to who pressed; the bot updates it for the rest."""
         place = message.conversation
@@ -219,7 +332,10 @@ class Simulator:
             type="invoke",
             name="adaptiveCard/action",
             replyToId=message.id,
-            value={"action": dict(action), "trigger": "manual"},
+            value={
+                "action": {**action, "data": {**action.get("data", {}), **(values or {})}},
+                "trigger": "manual",
+            },
         )
         if place in TEAMS_CHANNELS:
             activity["conversation"]["id"] = f"{place};messageid={message.id}"
@@ -241,6 +357,22 @@ class Simulator:
             message.body = {k: v for k, v in body.items() if k != "replace_original"}
         else:
             self.posted.append(Posted("slack", message.conversation, body, to=person))
+
+
+def _slack_answer(element: Mapping[str, Any], value: str) -> dict[str, Any]:
+    """One field's state, as Slack writes it for each kind of input."""
+    kind = element["type"]
+    answer: dict[str, Any] = {"type": kind}
+    if kind == "static_select":
+        return {**answer, "selected_option": {"value": value} if value else None}
+    if kind == "datepicker":
+        return {**answer, "selected_date": value or None}
+    if kind == "datetimepicker":
+        moment = datetime.fromisoformat(value) if value else None
+        return {**answer, "selected_date_time": int(moment.timestamp()) if moment else None}
+    if kind == "checkboxes":
+        return {**answer, "selected_options": element["options"] if value == "true" else []}
+    return {**answer, "value": value or None}
 
 
 def buttons(message: Posted) -> list[dict[str, Any]]:
@@ -281,6 +413,27 @@ def create_app(sim: Simulator) -> FastAPI:
     _teams(app, sim)
     _page(app, sim)
     return app
+
+
+def _invalid_view(view: Mapping[str, Any]) -> list[str]:
+    """The documented limits that a form of Atesta could cross."""
+    wrong = []
+    if len(view["blocks"]) > 100:
+        wrong.append("blocks")
+    for part in ("title", "submit", "close"):
+        if len(view.get(part, {}).get("text", "")) > 24:
+            wrong.append(part)
+    for block in view["blocks"]:
+        element = block.get("element", {})
+        groups = element.get("option_groups", [{"options": element.get("options", [{}])}])
+        for group in groups:
+            texts = [o.get("text", {}).get("text", "") for o in group["options"]]
+            if not 1 <= len(texts) <= 100 or any(len(t) > 75 for t in texts):
+                wrong.append(f"options of {block.get('block_id')}")
+        ids = [e.get("action_id") for e in block.get("elements", []) if e["type"] == "button"]
+        if len(set(ids)) != len(ids) or len(ids) > 25:
+            wrong.append("action_id")
+    return wrong
 
 
 def _slack(app: FastAPI, sim: Simulator) -> None:
@@ -368,6 +521,34 @@ def _slack(app: FastAPI, sim: Simulator) -> None:
         sim.posted.append(Posted("slack", f"D{to}", body))
         return {"ok": True, "channel": f"D{to}", "ts": str(time.time())}
 
+    @app.post("/api/views.open")
+    async def open_view(
+        request: Request, authorization: Annotated[str, Header()] = ""
+    ) -> dict[str, Any]:
+        body = await request.json()
+        person = sim.triggers.pop(body.get("trigger_id", ""), None)
+        if authorization != f"Bearer {sim.slack_token}" or person is None:
+            return {"ok": False, "error": "expired_trigger_id"}
+        if wrong := _invalid_view(body["view"]):
+            return {"ok": False, "error": "invalid_arguments", "messages": wrong}
+        sim.modals[person] = {"id": f"V{secrets.token_hex(5).upper()}", **body["view"]}
+        return {"ok": True}
+
+    @app.post("/api/views.publish")
+    async def publish(
+        request: Request, authorization: Annotated[str, Header()] = ""
+    ) -> dict[str, Any]:
+        body = await request.json()
+        person = next((k for k, p in PEOPLE.items() if p.slack == body.get("user_id")), None)
+        if authorization != f"Bearer {sim.slack_token}" or person is None:
+            return {"ok": False, "error": "invalid_auth"}
+        if sim.fail_once.pop("slack_home", None):
+            raise HTTPException(429)
+        if wrong := _invalid_view(body["view"]):
+            return {"ok": False, "error": "invalid_arguments", "messages": wrong}
+        sim.homes[person] = body["view"]
+        return {"ok": True}
+
     @app.post("/slack/response/{answer}")
     async def respond(answer: str, request: Request) -> PlainTextResponse:
         if answer not in sim.responses:
@@ -449,6 +630,7 @@ h1{font-size:20px}h2{font-size:16px;margin-top:28px}article{border:1px solid #dd
 padding:12px 16px;margin:10px 0}article.only{border-style:dashed}.b,button{display:inline-block;
 border:1px solid #bbb;border-radius:4px;background:#fff;padding:4px 12px;margin:8px 8px 0 0;
 font:inherit;font-weight:600;color:inherit;text-decoration:none;cursor:pointer}form{display:inline}
+.f{display:block;margin:10px 0}.f input,.f select{font:inherit;padding:4px 8px;max-width:100%}
 p{margin:4px 0}small{color:#616061}"""
 
 
@@ -467,6 +649,7 @@ def _page(app: FastAPI, sim: Simulator) -> None:
             ("teams", f"a:{person}", f"Teams, chat de Atesta con {who.name}"),
         ]
         body = "".join(_place(sim, *place, person) for place in places)
+        body = _acts(person) + _slack_views(sim, person) + _dialog(sim, person) + body
         return (
             f"<!doctype html><html lang=es><title>Slack y Teams (simulador)</title>"
             f"<style>{STYLE}</style><h1>Slack y Teams (simulador)</h1>"
@@ -479,16 +662,168 @@ def _page(app: FastAPI, sim: Simulator) -> None:
         return home(person)
 
     @app.post("/press")
-    def press(
-        person: Annotated[str, Form()], message: Annotated[str, Form()], n: Annotated[int, Form()]
-    ) -> Response:
-        found = next(m for m in sim.posted if m.id == message)
-        action = buttons(found)[n]
+    def press(form: Typed) -> Response:
+        person = form.pop("person")
+        found = next(m for m in sim.posted if m.id == form["message"])
+        action = buttons(found)[int(form["n"])]
         if found.platform == "slack":
             sim.press_slack(found, action, person)
         else:
-            sim.press_teams(found, action, person)
+            typed = {k: v for k, v in form.items() if k not in ("message", "n")}
+            sim.press_teams(found, action, person, typed)
         return home(person)
+
+    @app.post("/act")
+    def act(form: Typed) -> Response:
+        """What a person does outside a message: type, open the Home tab, choose a message."""
+        person, written = form["person"], form.get("text", "")
+        what = form["what"]
+        if what == "slash":
+            sim.slash(person, written)
+        elif what == "home":
+            sim.open_home(person)
+        elif what == "say":
+            sim.say_teams(person, written)
+        elif what == "choose_slack":
+            sim.choose_slack(person, written)
+        else:
+            sim.dialogs[person] = sim.choose_teams(person, html.escape(written))
+        return home(person)
+
+    @app.post("/tab")
+    def tab(form: Typed) -> Response:
+        person = form["person"]
+        actions = [b for b in sim.homes[person]["blocks"] if b["type"] == "actions"]
+        sim.press_home(person, actions[0]["elements"][int(form["n"])])
+        return home(person)
+
+    @app.post("/view")
+    def view(form: Typed) -> Response:
+        person = form.pop("person")
+        if form.pop("close", None):
+            sim.modals.pop(person, None)
+            return home(person)
+        if moment := form.get("aware_at"):
+            form["aware_at"] = datetime.fromisoformat(moment).replace(tzinfo=MADRID).isoformat()
+        sim.errors[person] = sim.submit_slack(person, form).get("errors", {})
+        return home(person)
+
+    @app.post("/dialog")
+    def dialog(form: Typed) -> Response:
+        person = form.pop("person")
+        card = sim.dialogs[person]["task"]["value"]["card"]["content"]
+        sim.dialogs[person] = sim.choose_teams(person, "", {**card["actions"][0]["data"], **form})
+        return home(person)
+
+
+async def _typed(request: Request) -> dict[str, str]:
+    return {k: v for k, v in (await request.form()).items() if isinstance(v, str)}
+
+
+Typed = Annotated[dict[str, str], Depends(_typed)]
+
+
+def _acts(person: str) -> str:
+    """The places where a person writes."""
+    acts = (
+        ("slash", "/atesta", "Enviar /atesta"),
+        ("home", None, "Abrir la pestaña Inicio"),
+        ("choose_slack", "Un mensaje de otra persona", "Slack: Registrar un incidente"),
+        ("say", "Escribe a Atesta en Teams", "Teams: enviar en privado"),
+        ("choose_teams", "Un mensaje de otra persona", "Teams: Registrar un incidente"),
+    )
+    shown = "".join(
+        f'<form method="post" action="/act" class="f"><input type="hidden" name="person" value="'
+        f'{person}"><input type="hidden" name="what" value="{what}">'
+        + (f'<input name="text" aria-label="{label}" placeholder="{hint}">' if hint else "")
+        + f"<button>{label}</button></form>"
+        for what, hint, label in acts
+    )
+    return f"<section><h2>Escribir</h2>{shown}</section>"
+
+
+def _slack_views(sim: Simulator, person: str) -> str:
+    out = ""
+    if tab := sim.homes.get(person):
+        shown = Posted("slack", "", tab)
+        out += f"<section><h2>Slack, pestaña Inicio</h2>{_message(shown, person, '/tab')}</section>"
+    if view := sim.modals.get(person):
+        wrong = sim.errors.get(person, {})
+        fields = "".join(
+            _field(b["block_id"], b["label"]["text"], b["element"], wrong.get(b["block_id"]))
+            if b["type"] == "input"
+            else f"<p>{_inline(b)}</p>"
+            for b in view["blocks"]
+        )
+        send = f"<button>{html.escape(view['submit']['text'])}</button>" if "submit" in view else ""
+        close = f'<button name="close" value="1" formnovalidate>{view["close"]["text"]}</button>'
+        out += (
+            f"<section><h2>Slack, ventana</h2><article><h3>{html.escape(view['title']['text'])}"
+            f'</h3><form method="post" action="/view"><input type="hidden" name="person" value="'
+            f'{person}">{fields}{send}{close}</form></article></section>'
+        )
+    return out
+
+
+def _dialog(sim: Simulator, person: str) -> str:
+    task = sim.dialogs.get(person, {}).get("task")
+    if not task:
+        return ""
+    if task["type"] == "message":
+        shown = f"<p>{html.escape(task['value'])}</p>"
+    else:
+        card = task["value"]["card"]["content"]
+        shown = (
+            f'<form method="post" action="/dialog"><input type="hidden" name="person" value="'
+            f'{person}">{_card_body(card["body"])}<button>{card["actions"][0]["title"]}</button>'
+            "</form>"
+        )
+    return f"<section><h2>Teams, ventana</h2><article>{shown}</article></section>"
+
+
+def _card_body(body: list[dict[str, Any]]) -> str:
+    return "".join(
+        _field(b["id"], b.get("label") or b["title"], b)
+        if b["type"].startswith("Input.")
+        else f"<p>{_inline(b)}</p>"
+        for b in body
+    )
+
+
+def _field(name: str, label: str, element: Mapping[str, Any], wrong: str | None = None) -> str:
+    """One input of a Slack view or of a card, as a browser's own."""
+    kind, value = element["type"], element.get("value") or element.get("initial_value") or ""
+    if kind in ("static_select", "Input.ChoiceSet"):
+        groups = element.get("option_groups") or [
+            {"options": element.get("options") or element.get("choices")}
+        ]
+        control = f'<select name="{name}"><option value=""></option>'
+        for group in groups:
+            for o in group["options"]:
+                text = o["text"]["text"] if "text" in o else o["title"]
+                chosen = " selected" if o["value"] == value else ""
+                control += (
+                    f'<option value="{html.escape(o["value"])}"{chosen}>{html.escape(text)}'
+                    "</option>"
+                )
+        control += "</select>"
+    elif kind in ("checkboxes", "Input.Toggle"):
+        control = f'<input type="checkbox" name="{name}" value="true">'
+    else:
+        types = {
+            "datepicker": "date",
+            "datetimepicker": "datetime-local",
+            "Input.Date": "date",
+            "Input.Time": "time",
+        }
+        if kind == "datetimepicker":
+            moment = datetime.fromtimestamp(element.get("initial_date_time", 0), MADRID)
+            value = f"{moment:%Y-%m-%dT%H:%M}"
+        control = (
+            f'<input type="{types.get(kind, "text")}" name="{name}" value="{html.escape(value)}">'
+        )
+    said = f"<br><strong>{html.escape(wrong)}</strong>" if wrong else ""
+    return f'<label class="f">{html.escape(label)}<br>{control}{said}</label>'
 
 
 def _place(sim: Simulator, platform: str, conversation: str, name: str, person: str) -> str:
@@ -508,7 +843,7 @@ def _form(action: str, label: str, **values: object) -> str:
     return f'<form method="post" action="{action}">{fields}{button}</form>'
 
 
-def _message(message: Posted, person: str) -> str:
+def _message(message: Posted, person: str, action: str = "/press") -> str:
     only = "<small>Solo tú ves esto</small>" if message.to else ""
     out = []
     for n, b in enumerate(buttons(message)):
@@ -519,17 +854,26 @@ def _message(message: Posted, person: str) -> str:
             )
             out.append(link)
         else:
-            out.append(_form("/press", label, person=person, message=message.id, n=n))
+            named = f'<button name="n" value="{n}">{html.escape(label)}</button>'
+            out.append(named)
     lines = _shown(message)
     kind = "only" if message.to else ""
-    return f'<article class="{kind}">{only}{lines}{"".join(out)}</article>'
+    hidden = "".join(
+        f'<input type="hidden" name="{k}" value="{v}">'
+        for k, v in (("person", person), ("message", message.id))
+    )
+    pressed = f'<form method="post" action="{action}">{hidden}{lines}{"".join(out)}</form>'
+    return f'<article class="{kind}">{only}{pressed}</article>'
 
 
 def _shown(message: Posted) -> str:
     if message.platform == "slack":
         parts = [b for b in message.body.get("blocks", []) if b["type"] != "actions"]
     else:
-        parts = _teams_content(message)["body"]
+        body = _teams_content(message)["body"]
+        if any(b["type"].startswith("Input.") for b in body):
+            return _card_body(body)
+        parts = body
     first, *rest = [_inline(p) for p in parts]
     return f"<p><b>{first}</b></p>" + "".join(f"<div>{r}</div>" for r in rest)
 

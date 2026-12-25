@@ -1,6 +1,6 @@
 """The self-assessment from a spreadsheet (spreadsheet-import spec), for any framework (rule 9)."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Annotated, Any, cast
 
@@ -180,6 +180,9 @@ class RegisterTarget:
             detail = cast(dict[str, str], refused.detail)
             raise RefusedError(_REFUSED.get(detail["code"], Refusal("invalid"))) from None
         return body, differs
+
+    def together(self, items: Mapping[str, Values]) -> dict[str, Refusal]:
+        return {}  # no row names another one
 
     def write(self, identity: str, checked: object, current: Values | None) -> None:
         body, differs = cast(tuple[register.AssessmentIn, bool], checked)

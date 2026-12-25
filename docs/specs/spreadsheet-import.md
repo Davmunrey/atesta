@@ -57,8 +57,13 @@ spreadsheet. Atesta asks for them again, one form at a time: 73 measures for the
 - [x] Criticality, cloud, personal data and review period are required: never assumed, asked once for the empty cells.
 
 **Assets (#587)**
-- [ ] Name, type, owner, a value per dimension and the assets it depends on (by name, separated by
-  semicolons), into an analysis that is not accepted. Unknown names, a cycle and the asset limit are refused.
+- [x] Name, type, owner, a value per dimension and the assets it depends on (by name, separated by
+  semicolons), into an analysis that is not accepted. Types, dimensions and levels come from its method.
+- [x] An asset may depend on another row of the file. Unknown names, a cycle, the asset limit and a row
+  that depends on a refused one are errors, and so is a text that can be read as one asset or as several.
+  Symbols in a name count ("App C++" is not "App C#"). A dash names nothing. A refused row takes no place under the limit.
+  A ticked row that needs an unticked one is refused (422 `import.rows_needed`).
+- [x] Two recorded assets of the same name are never told apart by name; links to them stay as they are.
 
 ## Out of scope
 

@@ -4,6 +4,7 @@ Only to hosts on the platform's closed list, over HTTPS, following no redirect. 
 an address, a token or a body (rule 2).
 """
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Literal
@@ -84,3 +85,15 @@ def json_body(response: httpx.Response) -> dict[str, Any]:
     except ValueError:
         return {}
     return body if isinstance(body, dict) else {}
+
+
+def mapping(value: object) -> Mapping[str, Any]:
+    """A part of a request, or nothing when it is not what the platform documents."""
+    return value if isinstance(value, dict) else {}
+
+
+def json_object(raw: str | bytes) -> Mapping[str, Any]:
+    try:
+        return mapping(json.loads(raw))
+    except ValueError:
+        return {}

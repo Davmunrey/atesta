@@ -1,7 +1,7 @@
 """The supplier list from a spreadsheet (spreadsheet-import spec)."""
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date
 from typing import Annotated, Any, cast
 
@@ -109,6 +109,9 @@ class SupplierTarget:
         except ValidationError as refused:
             named = {str(e["loc"][0]) for e in refused.errors() if e["loc"]}
             raise RefusedError(*(Refusal("invalid", n) for n in sorted(named))) from None
+
+    def together(self, items: Mapping[str, Values]) -> dict[str, Refusal]:
+        return {}  # no row names another one
 
     def write(self, identity: str, checked: object, current: Values | None) -> None:
         body = cast(suppliers.SupplierIn, checked)

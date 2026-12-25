@@ -61,6 +61,7 @@ Start with the question you have.
 - [auditor-questions](specs/auditor-questions.md)
 - [billing-entitlements](specs/billing-entitlements.md)
 - [business-continuity](specs/business-continuity.md)
+- [chat-desk](specs/chat-desk.md)
 - [chat-notices](specs/chat-notices.md)
 - [claims-honesty](specs/claims-honesty.md)
 - [company-sign-in](specs/company-sign-in.md)

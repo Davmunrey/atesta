@@ -1,7 +1,7 @@
 # Runbook: the Slack and Microsoft Teams apps
 
-The owner's steps to register, try and publish Atesta's two apps (#629, #630;
-[spec](../specs/chat-notices.md), [ADR-020](../adr/0020-chat-apps.md)). They need accounts only the
+The owner's steps to register, try and publish Atesta's two apps (#629, #630, #670;
+[notices](../specs/chat-notices.md), [what people can do](../specs/chat-desk.md), [ADR-020](../adr/0020-chat-apps.md)). They need accounts only the
 owner has. The platforms' pages listed in the spec were read on 2026-12-24. **Candidate** marks what
 nobody has tried yet with a real account: treat it as a question to answer, not as a fact.
 
@@ -17,8 +17,8 @@ Until the settings in step 3 exist, both apps are off and the console says so.
 
 ## 0. Before starting
 
-1. The line that ADR-020 needs in rule 1 of AGENTS.md is approved by the owner. ADR-020 and ADR-012
-   amendment 14 are accepted (2026-12-24).
+1. The decisions are accepted by the owner: ADR-020, its line in rule 1 of AGENTS.md and ADR-012
+   amendment 14 (2026-12-24), and ADR-012 amendment 16 (2026-12-25).
 2. An address with HTTPS that serves the web app and the API on the same host. Slack and Microsoft
    call it from the internet, so a laptop is not enough.
 3. The packages, with the Teams application id from step 2:
@@ -33,8 +33,9 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
 ## 1. Slack
 
 1. At <https://api.slack.com/apps>, create an app **from a manifest**, in a workspace of Atesta's
-   own. Paste `slack-manifest.json`. The scopes shown must be `chat:write` and `incoming-webhook`,
-   and nothing else.
+   own. Paste `slack-manifest.json`. The scopes shown must be `chat:write`, `commands` and
+   `incoming-webhook`, and nothing else. Slack checks the events address when the app is saved, so the
+   API must already answer there.
 2. Add the icon under Display Information: `apps/web/src/app/icon.svg`, exported as PNG at the size
    Slack asks for.
 3. Under Basic Information are the client id, the client secret and the signing secret, for step 3.
@@ -79,19 +80,22 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
 The code was checked against a simulator that follows the published documentation. These are the
 places where the platforms may behave differently, the most doubtful first. All are **candidates**.
 
-1. **Teams:** the button in a card of a notification-only bot reaches the API. Only a community
-   answer says so. If it does not, set `isNotificationOnly` to `false`; people could then write to
-   the bot, which ignores it.
-2. **Teams:** pressing "Conectar" shows the link to the person who pressed and to nobody else.
-3. **Teams:** the bot posts and answers in a customer's tenant, not only in Atesta's.
-4. **Teams:** added to a team, the app writes in the channel that was chosen; repeat with a private
+1. **Slack:** the form opens within 3 seconds of pressing a button or choosing "Registrar un
+   incidente", also when the API has been idle. Slack drops it after that.
+2. **Slack:** `/atesta` answers only to who typed it, and the Home tab fills when it is opened.
+3. **Teams:** "Registrar un incidente" appears in a message's menu, opens the form with its text and
+   answers after sending it.
+4. **Teams:** a form in the personal chat can be sent, and a mistake is shown on the same card.
+5. **Teams:** pressing "Conectar" shows the link to the person who pressed and to nobody else.
+6. **Teams:** the bot posts and answers in a customer's tenant, not only in Atesta's.
+7. **Teams:** added to a team, the app writes in the channel that was chosen; repeat with a private
    and a shared channel.
-5. **Slack:** a private channel can be chosen and receives messages.
-6. **Slack:** the direct message arrives for a person who linked their account.
-7. **Both:** "Enterado" adds the name to the message in place, within the platform's time limit.
-8. **Both:** remove the app. The next message pauses the channel, the page says why and owners and
+8. **Slack:** a private channel can be chosen and receives messages.
+9. **Slack:** the direct message arrives for a person who linked their account.
+10. **Both:** "Enterado" adds the name to the message in place, within the platform's time limit.
+11. **Both:** remove the app. The next message pauses the channel, the page says why and owners and
    admins get an email.
-9. **Both:** the message reads well on a phone and in dark mode.
+12. **Both:** the message reads well on a phone and in dark mode.
 
 To repeat it without accounts: `.claude/skills/verify/stack.sh up --chat`, then
 `node .claude/skills/verify/chat.mts`.

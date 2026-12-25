@@ -41,6 +41,7 @@ from atesta_api.modules.notifications.api import (
     queue_assigned_chat,
     queue_clock_chat,
     queue_due_chat,
+    queue_weekly_chat,
     read_clock_key,
     reported_month,
     retry_daily_mail,
@@ -54,6 +55,8 @@ from atesta_api.modules.notifications.api import (
     send_webhook,
     send_weekly_summary,
     take_delivery,
+    week_key,
+    weekly_notice,
 )
 from atesta_api.modules.scanning.api import (
     ScanNotFoundError,
@@ -191,6 +194,17 @@ def notify_clock(organization_id: str, incident_id: str) -> None:
             send_clock_notices(session, uuid.UUID(organization_id), view, now=now)
 
 
+def _weekly_facts(session: Session, org: uuid.UUID, now: datetime) -> WeeklyFacts:
+    week = weekly_compliance(session, org, today=local_day(now))
+    return WeeklyFacts(
+        frameworks=week.frameworks,
+        scans=scan_counts(session, org, since=now - timedelta(days=7)),
+        inactive_connections=inactive_connection_count(session),
+        due_soon=week.due_soon,
+        overdue=week.overdue,
+    )
+
+
 def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
     """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
     the report on the one that ended. Whatever mail could not take is tried again: an amendment
@@ -202,15 +216,8 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
     amendments = law_notices(session, org)
     send_law_notices(session, org, amendments, now=now)
     if today.weekday() == 0:
-        week = weekly_compliance(session, org, today=today)
-        facts = WeeklyFacts(
-            frameworks=week.frameworks,
-            scans=scan_counts(session, org, since=now - timedelta(days=7)),
-            inactive_connections=inactive_connection_count(session),
-            due_soon=week.due_soon,
-            overdue=week.overdue,
-        )
-        send_weekly_summary(session, org, facts, now=now)
+        queue_weekly_chat(session, org, now=now)
+        send_weekly_summary(session, org, _weekly_facts(session, org, now), now=now)
     if is_report_day(today):
         report = monthly_facts(session, org, reported_month(today))
         if report is not None:
@@ -286,6 +293,10 @@ def _chat_notice(session: Session, work: ChatWork, now: datetime) -> ChatNotice 
             return None
         items = due_items(session, org, notice_days(today))
         return due_notice(due_for(items, work.user_id, work.role), profile, org)
+    if work.kind == "weekly_summary":
+        if work.key != week_key(local_day(now)):
+            return None
+        return weekly_notice(_weekly_facts(session, org, now), profile, org)
     if work.kind == "incident_clock":
         incident_id, told = read_clock_key(work.key)
         view = incident_clocks(session, org, incident_id)

@@ -91,9 +91,9 @@ def test_the_simulators_address_is_refused_outside_development(
         client.from_env(httpx.Client(), ENV)
 
 
-def test_the_app_asks_slack_only_to_write() -> None:
+def test_the_app_asks_slack_only_to_write_and_answer() -> None:
     """ADR-020: a scope that reads is a decision, not a change."""
-    assert SCOPES == ("chat:write", "incoming-webhook")
+    assert SCOPES == ("chat:write", "commands", "incoming-webhook")
 
 
 @pytest.mark.parametrize(

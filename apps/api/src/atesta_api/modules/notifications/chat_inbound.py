@@ -2,10 +2,10 @@
 
 No session: the platform's signature says who sends it, and a value Atesta sealed says which
 organization and message it is about. Pressing "Enterado" records that a person saw a message and
-changes nothing else (ADR-005). Nothing here logs a body, a name or an address (rule 2).
+changes nothing else (ADR-005). What a linked person can do besides is in chat_slack_desk.py and
+chat_teams_desk.py. Nothing here logs a body, a name or an address (rule 2).
 """
 
-import json
 import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 from urllib.parse import parse_qs
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
@@ -27,12 +27,28 @@ from atesta_api.modules.identity.api import (
 )
 from atesta_api.modules.notifications.chat import CONTRIBUTORS
 from atesta_api.modules.notifications.chat_config import ChatConfig, chat_config
+from atesta_api.modules.notifications.chat_http import json_object, mapping
 from atesta_api.modules.notifications.chat_links import ChatLink, Platform, seal_link, tidy
 from atesta_api.modules.notifications.chat_seal import SealError
+from atesta_api.modules.notifications.chat_slack_desk import (
+    slack_command,
+    slack_home_opened,
+    slack_interaction,
+    slack_link_button,
+)
 from atesta_api.modules.notifications.chat_teams import (
     TeamsClient,
     TeamsRequestError,
     TeamsUnavailableError,
+)
+from atesta_api.modules.notifications.chat_teams_desk import (
+    MESSAGE_ACTIONS,
+    conversation_of,
+    locale_of,
+    teams_desk_press,
+    teams_message,
+    teams_message_action,
+    teams_person,
 )
 from atesta_api.modules.notifications.chat_text import (
     ACK_ACTION,
@@ -186,45 +202,44 @@ def _names(
     )
 
 
-def _mapping(value: object) -> Mapping[str, Any]:
-    return value if isinstance(value, dict) else {}
-
-
-def _object(raw: str | bytes) -> Mapping[str, Any]:
-    try:
-        return _mapping(json.loads(raw))
-    except ValueError:
-        return {}
-
-
 # --- Slack ----------------------------------------------------------------------------------------
+
+
+def _slack_request(request: Request, body: bytes, now: datetime) -> ChatConfig:
+    config = chat_config()
+    if config is None or config.slack_app is None:
+        raise _error(503, "notifications.chat_off")
+    if not config.slack_app.signed(request.headers, body, now):
+        raise _error(401, "notifications.chat_signature")
+    return config
+
+
+def _form(body: bytes) -> dict[str, str]:
+    return {k: v[0] for k, v in parse_qs(body.decode("utf-8", "replace")).items()}
 
 
 @router.post("/slack/actions")
 def slack_action(
     request: Request, body: Body, session: DbSession, tasks: BackgroundTasks
-) -> dict[str, str]:
-    """A press of a button. Slack waits 3 seconds for this answer; the message changes after it."""
-    config, now = chat_config(), datetime.now(UTC)
-    if config is None or config.slack_app is None:
-        raise _error(503, "notifications.chat_off")
-    if not config.slack_app.signed(request.headers, body, now):
-        raise _error(401, "notifications.chat_signature")
-    form = parse_qs(body.decode("utf-8", "replace"))
-    payload = _object(form.get("payload", ["{}"])[0])
+) -> dict[str, Any]:
+    """A button, a form or an action on a message. Slack waits 3 seconds for this answer; the
+    message changes after it."""
+    now = datetime.now(UTC)
+    config = _slack_request(request, body, now)
+    payload = json_object(_form(body).get("payload", "{}"))
     actions = payload.get("actions")
     pressed = [
         a
-        for a in map(_mapping, actions if isinstance(actions, list) else [])
+        for a in map(mapping, actions if isinstance(actions, list) else [])
         if a.get("action_id") == ACK_ACTION
     ]
     if payload.get("type") != "block_actions" or not pressed:
-        return {}  # the "Abrir" button is a link: Slack tells us and nothing is needed
-    user, team = _mapping(payload.get("user")), _mapping(payload.get("team"))
+        return slack_interaction(session, config, payload, tasks, now=now)
+    user, team = mapping(payload.get("user")), mapping(payload.get("team"))
     press = Press(
         platform="slack",
         workspace_id=str(team.get("id", "")),
-        conversation_id=str(_mapping(payload.get("channel")).get("id", "")),
+        conversation_id=str(mapping(payload.get("channel")).get("id", "")),
         external_user_id=str(user.get("id", "")),
         value=str(pressed[0].get("value", "")),
     )
@@ -234,26 +249,44 @@ def slack_action(
     return {}
 
 
+@router.post("/slack/commands", response_model=None)
+def slack_command_received(
+    request: Request, body: Body, session: DbSession, tasks: BackgroundTasks
+) -> Response | dict[str, Any]:
+    """`/atesta`: only the person who typed it sees the answer."""
+    now = datetime.now(UTC)
+    config = _slack_request(request, body, now)
+    answer = slack_command(session, config, _form(body), tasks, now=now)
+    return Response(status_code=200) if answer is None else answer
+
+
+@router.post("/slack/events")
+def slack_event(
+    request: Request, body: Body, session: DbSession, tasks: BackgroundTasks
+) -> dict[str, str]:
+    """Slack's check of this address, and somebody opening the app's Home tab. The app is
+    subscribed to nothing that people write."""
+    now = datetime.now(UTC)
+    config = _slack_request(request, body, now)
+    payload = json_object(body)
+    if payload.get("type") == "url_verification":
+        return {"challenge": str(payload.get("challenge", ""))[:200]}
+    slack_home_opened(session, config, payload, tasks, now=now)
+    return {}
+
+
 def _slack_answer(
     config: ChatConfig, press: Press, answer: Answer, payload: Mapping[str, Any], now: datetime
 ) -> dict[str, Any]:
     locale = answer.locale
     if answer.unlinked_in is not None:
-        user, team = _mapping(payload.get("user")), _mapping(payload.get("team"))
-        link = ChatLink(
-            platform="slack",
-            scope="person",
-            workspace_id=press.workspace_id,
-            workspace_name=tidy(team.get("domain"), "Slack"),
-            label=tidy(user.get("name") or user.get("username"), press.external_user_id),
-            external_user_id=press.external_user_id,
-            organization_id=str(answer.unlinked_in),
+        button = slack_link_button(
+            config, payload, locale, now=now, organization_id=str(answer.unlinked_in)
         )
-        button = (text(locale, "chat.link_button"), seal_link(config, link, now=now))
         return slack_private(text(locale, "chat.link_first"), button)
     if not answer.names:
         return slack_private(text(locale, "chat.unavailable"))
-    message = _mapping(payload.get("message"))
+    message = mapping(payload.get("message"))
     blocks = message.get("blocks")
     if not isinstance(blocks, list) or not blocks:  # not in Slack's documentation of the payload
         return slack_private(text(locale, "chat.recorded"))
@@ -271,44 +304,38 @@ def _slack_answer(
 def teams_activity_received(
     request: Request, body: Body, session: DbSession, tasks: BackgroundTasks
 ) -> dict[str, Any]:
-    """The bot's address: it was added somewhere, or somebody pressed a button."""
+    """The bot's address: it was added somewhere, somebody wrote to it, or pressed a button."""
     config, now = chat_config(), datetime.now(UTC)
     if config is None or config.teams is None:
         raise _error(503, "notifications.chat_off")
-    activity = _object(body)
+    activity = json_object(body)
     try:
         config.teams.verify(request.headers.get("authorization"), activity)
     except TeamsRequestError:
         raise _error(403, "notifications.chat_signature") from None
     except TeamsUnavailableError:
         raise _error(503, "notifications.chat_unavailable") from None
-    kind = activity.get("type")
+    kind, name = activity.get("type"), activity.get("name")
     if kind == "installationUpdate" and str(activity.get("action")).lower() == "add":
         tasks.add_task(_welcome, config.teams, activity)
-    elif kind == "invoke" and activity.get("name") == "adaptiveCard/action":
+    elif kind == "message":
+        teams_message(session, config, config.teams, activity, tasks, now=now)
+    elif kind == "invoke" and name in MESSAGE_ACTIONS:
+        return teams_message_action(session, config, activity, now=now)
+    elif kind == "invoke" and name == "adaptiveCard/action":
         card = _teams_press(config, config.teams, activity, session, tasks, now)
         return {"statusCode": 200, "type": CARD, "value": card}
     return {}
 
 
-def _locale_of(activity: Mapping[str, Any]) -> Locale:
-    return "en" if str(activity.get("locale", "")).lower().startswith("en") else "es"
-
-
-def _conversation(activity: Mapping[str, Any]) -> tuple[str, bool]:
-    """Its id without the message it was pressed in, and whether it is one person's chat."""
-    found = _mapping(activity.get("conversation"))
-    return str(found.get("id", "")).split(";", 1)[0], found.get("conversationType") == "personal"
-
-
 def _welcome(teams: TeamsClient, activity: Mapping[str, Any]) -> None:
-    conversation, personal = _conversation(activity)
-    data = _mapping(activity.get("channelData"))
+    conversation, personal = conversation_of(activity)
+    data = mapping(activity.get("channelData"))
     names = {
-        "team": tidy(_mapping(data.get("team")).get("name"), ""),
-        "channel": tidy(_mapping(data.get("channel")).get("name"), ""),
+        "team": tidy(mapping(data.get("team")).get("name"), ""),
+        "channel": tidy(mapping(data.get("channel")).get("name"), ""),
     }
-    locale = _locale_of(activity)
+    locale = locale_of(activity)
     card = teams_welcome(locale, personal=personal, names=names)
     summary = text(locale, "chat.welcome.title")
     teams.post(str(activity["serviceUrl"]), conversation, teams_activity(card, summary))
@@ -322,34 +349,24 @@ def _teams_press(  # noqa: PLR0913 - one press: where it came from and what answ
     tasks: BackgroundTasks,
     now: datetime,
 ) -> dict[str, Any]:
-    action = _mapping(_mapping(activity.get("value")).get("action"))
-    data = _mapping(action.get("data"))
-    sender = _mapping(activity.get("from"))
-    conversation, personal = _conversation(activity)
-    tenant = _mapping(_mapping(activity.get("channelData")).get("tenant")).get("id")
-    account = str(sender.get("aadObjectId", ""))
+    action = mapping(mapping(activity.get("value")).get("action"))
+    data = mapping(action.get("data"))
+    conversation, personal = conversation_of(activity)
     service = str(activity["serviceUrl"])
-    if not (tenant and account and conversation):
-        return teams_private(text(_locale_of(activity), "chat.unavailable"))
-    person = ChatLink(
-        platform="teams",
-        scope="person",
-        workspace_id=str(tenant),
-        workspace_name="Microsoft Teams",
-        label=tidy(sender.get("name"), account),
-        conversation_id=conversation if personal else None,
-        external_user_id=account,
-        external_address=str(sender.get("id", "")),
-        service_url=service,
-    )
+    person = teams_person(activity)
+    if person is None or not conversation:
+        return teams_private(text(locale_of(activity), "chat.unavailable"))
+    if (card := teams_desk_press(session, config, activity, person, now=now)) is not None:
+        return card
+    tenant, account = person.workspace_id, str(person.external_user_id)
     if action.get("verb") == CONNECT_VERB:
-        locale = _locale_of(activity)
+        locale = locale_of(activity)
         link = person
         if not personal:
             link = ChatLink(
                 platform="teams",
                 scope="channel",
-                workspace_id=str(tenant),
+                workspace_id=tenant,
                 workspace_name=tidy(data.get("team"), "Microsoft Teams"),
                 label=tidy(data.get("channel"), tidy(data.get("team"), "Microsoft Teams")),
                 conversation_id=conversation,
@@ -358,7 +375,7 @@ def _teams_press(  # noqa: PLR0913 - one press: where it came from and what answ
         button = (text(locale, "chat.connect"), seal_link(config, link, now=now))
         return teams_private(text(locale, "chat.connect_here"), button)
     value = str(data.get("ack", ""))
-    press = Press("teams", str(tenant), conversation, account, value)
+    press = Press("teams", tenant, conversation, account, value)
     answer = acknowledge(session, config, press, now=now)
     locale = answer.locale
     if answer.unlinked_in is not None:

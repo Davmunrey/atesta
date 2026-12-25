@@ -232,9 +232,61 @@
       "welcome": {
         "title": "Atesta",
         "channel": "Escribiré aquí los vencimientos de cumplimiento y los plazos de notificación de incidentes. Para empezar, una persona propietaria o administradora de Atesta tiene que conectar este canal con su organización.",
-        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
-        "limits": "Solo envío avisos: no leo conversaciones, archivos ni la lista de personas."
-      }
+        "personal": "Te escribiré aquí lo que vence, los plazos y las medidas que te asignen, y podrás registrar un incidente. Para empezar, vincula tu cuenta de Atesta. Antes, tu organización tiene que haber conectado un canal de este espacio de Teams.",
+        "limits": "No leo conversaciones, archivos ni la lista de personas: solo lo que me escribís en privado, al mencionarme o al elegir un mensaje."
+      },
+      "weekly": "{org}: resumen de la semana"
+    },
+    "desk": {
+      "link_first": "Vincula primero tu cuenta con Atesta. El enlace es solo para ti y dura una hora.",
+      "suspended": "Tu organización está suspendida en Atesta. Habla con quien la administra.",
+      "trial_ended": "La prueba de Atesta ha terminado y tu organización solo puede consultar. No se ha guardado nada.",
+      "managers_only": "Asignar medidas y cambiar fechas es cosa de quien administra la organización en Atesta.",
+      "no_access": "Esta cuenta ya no tiene acceso a esa organización en Atesta. No se ha guardado nada.",
+      "no_measures": "No queda ninguna medida por asignar. Si aún no has definido el alcance de un marco, hazlo en Atesta.",
+      "write_me": "Escríbeme en privado y te enseño tus pendientes. Aquí los vería todo el canal.",
+      "due_all": "Vence en los próximos 30 días",
+      "due_mine": "Tus pendientes de los próximos 30 días",
+      "nothing_due": "Nada vence en los próximos 30 días.",
+      "frameworks": "Estado de cada marco",
+      "unscoped": "Aún no hay ningún marco empezado.",
+      "framework": "{name}: evaluadas {assessed} de {total} medidas; implantadas, {implemented}",
+      "assign": "Asignar o cambiar fecha",
+      "incident": "Registrar un incidente",
+      "evidence": "Añadir evidencias en Atesta",
+      "other_org": "Cambiar de organización",
+      "assign_title": "Asignar una medida",
+      "assign_intro": "{org}: lo que dejes vacío no cambia.",
+      "shortened": "Aquí no caben todas las opciones. Las que faltan se asignan en Atesta.",
+      "save": "Guardar",
+      "report": "Registrar",
+      "cancel": "Cancelar",
+      "close": "Cerrar",
+      "yes": "Sí",
+      "required": "Este dato es obligatorio.",
+      "field": {
+        "measure": "Medida",
+        "owner": "Responsable",
+        "due_on": "Fecha límite",
+        "title": "Qué ha pasado",
+        "aware_at": "Cuándo lo supisteis",
+        "time": "Hora (Madrid)",
+        "significant": "Es un incidente significativo",
+        "personal_data": "Afecta a datos personales"
+      },
+      "wrong": {
+        "nothing": "Elige una persona responsable o una fecha.",
+        "unknown": "Ya no está disponible. Elige otra opción.",
+        "date": "La fecha no es válida.",
+        "title": "Escribe entre 1 y 200 caracteres.",
+        "future": "Tiene que ser un momento ya pasado.",
+        "nobody": "Esta medida aún no tiene responsable. Elige a una persona junto con la fecha."
+      },
+      "assigned": "Guardado. La persona responsable lo verá en Mi trabajo.",
+      "incident_title": "Registrar un incidente",
+      "incident_intro": "{org}: al registrarlo, Atesta calcula los plazos legales de notificación. No escribas datos personales en el título.",
+      "reported": "Incidente registrado. Ningún marco activo fija un plazo de notificación con lo que has indicado.",
+      "reported_due": "Incidente registrado. Primer plazo de notificación: {due} (hora de Madrid)."
     },
     "monthly": {
       "subject": "Atesta: informe de {month}",
@@ -448,7 +500,12 @@
       "contradiction": "La aplicabilidad y el nivel de implantación se contradicen.",
       "maturity_not_applicable": "Una medida que no aplica no tiene nivel de madurez.",
       "supplier_ambiguous": "Hay varios proveedores registrados con este nombre. Cámbialo en su ficha.",
-      "evidence_gone": "Una evidencia enlazada a esta medida ya no existe. Actualiza la medida en su ficha."
+      "evidence_gone": "Una evidencia enlazada a esta medida ya no existe. Actualiza la medida en su ficha.",
+      "asset_ambiguous": "Hay varios activos con el nombre «{name}» en el análisis. Cambia uno en su ficha.",
+      "dependency_unknown": "Depende de «{name}», que no está en el análisis ni entre las filas que se pueden importar. Separa los nombres con punto y coma.",
+      "dependency_unclear": "«{name}» puede leerse como un activo o como varios, porque hay un nombre con punto y coma. Cambia ese nombre en el análisis.",
+      "dependency_cycle": "Sus dependencias forman un círculo: el activo acaba dependiendo de sí mismo.",
+      "asset_limit": "Un análisis admite {max} activos como máximo."
     },
     "template": {
       "sheet": "Datos",
@@ -461,7 +518,18 @@
       "empty_cells": "Una celda vacía no borra lo que ya está registrado en Atesta.",
       "title": "Medida (título oficial)",
       "register_file": "autoevaluacion",
-      "supplier_file": "proveedores"
+      "supplier_file": "proveedores",
+      "asset_file": "activos"
+    },
+    "asset": {
+      "name": "Nombre del activo",
+      "name_names": "Activo|Nombre|Denominación|Elemento",
+      "asset_type": "Tipo de activo",
+      "asset_type_names": "Tipo|Categoría|Clase|Clase de activo",
+      "owner": "Propietario",
+      "owner_names": "Responsable|Dueño|Propietario del activo|Responsable del activo",
+      "depends_on": "Depende de",
+      "depends_on_names": "Dependencias|Activos de los que depende|Depende de los activos|Activos inferiores"
     }
   },
   "privacy": {

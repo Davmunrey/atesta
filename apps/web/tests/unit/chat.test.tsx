@@ -60,7 +60,7 @@ it("changes what a channel is told, one choice at a time", async () => {
   const requests = stubApi({ [`GET ${base}`]: chat({ channels: [channel()] }), [`PUT ${base}/c1`]: [200, channel({ kinds: ["due_digest"] })] });
   renderWithProviders(<ChatChannels orgId="primary" />);
   const kinds = within(await screen.findByRole("group", { name: "Avisos para #cumplimiento" }));
-  expect(kinds.getAllByRole("checkbox")).toHaveLength(2); // assignments never go to a channel
+  expect(kinds.getAllByRole("checkbox")).toHaveLength(3); // assignments never go to a channel
   fireEvent.click(kinds.getByRole("checkbox", { name: "Plazos de incidentes" }));
   expect(await (await sent(requests, "PUT", "/c1")).clone().json()).toEqual({ kinds: ["due_digest"] });
 });
@@ -100,7 +100,7 @@ it("explains how to link an account, and what «Enterado» is not", async () => 
   stubApi({ [`GET ${base}`]: chat({ channels: [channel()] }) });
   renderWithProviders(<ChatMine org={member("member")} />);
   expect(await screen.findByText(/No tienes ninguna cuenta vinculada/)).toBeTruthy();
-  expect(screen.getByText(/No evalúa la medida ni cierra la tarea/)).toBeTruthy();
+  expect(screen.getByText(/Evaluar, aprobar y firmar se hace en Atesta/)).toBeTruthy();
 });
 
 it("offers incident clocks only to those who receive them", async () => {

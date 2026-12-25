@@ -172,6 +172,9 @@ def chat(
     context.configure(app_engine)
     sim, config = simulated(client)
     configure_chat(config)
+    with superuser.begin() as conn:
+        # Every test has the same simulated people: a link left behind would be theirs too.
+        conn.execute(text("TRUNCATE chat_destinations CASCADE"))
     org, subs = org_with(client, superuser, adm="admin", mem="member", other="member")
     yield Chat(client, superuser, db_commit, sim, config, org, subs)
     configure_chat(None)
@@ -215,7 +218,7 @@ def test_an_admin_adds_slack_and_its_credentials_are_stored_sealed(chat: Chat) -
         "scope": "channel",
         "label": "#cumplimiento",
         "workspace_name": "Empresa Demo",
-        "kinds": ["due_digest", "incident_clock"],
+        "kinds": ["due_digest", "incident_clock", "weekly_summary"],
     }
     kept = json.dumps(
         [
@@ -264,7 +267,7 @@ def test_slacks_answer_counts_only_for_who_left_and_once(chat: Chat) -> None:
 def test_teams_is_connected_from_the_message_the_bot_leaves(chat: Chat) -> None:
     chat.sim.add_teams("ana", TEAMS_CHANNEL)
     (welcome,) = chat.shown("teams", TEAMS_CHANNEL)
-    assert "no leo conversaciones" in fake_chat.words(welcome)
+    assert "No leo conversaciones" in fake_chat.words(welcome)
     press(chat.sim, welcome, "Conectar con Atesta", "ana")
     private = chat.sim.messages("teams", TEAMS_CHANNEL, "ana")[-1]
     link = {"link": link_in(private)}

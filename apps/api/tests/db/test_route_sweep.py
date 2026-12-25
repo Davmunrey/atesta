@@ -275,6 +275,9 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/start/answers"),
     ("POST", f"{ORG}/start/frameworks"),
     ("PUT", f"{ORG}/brand"),
+    ("GET", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/template.xlsx"),
+    ("POST", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/preview"),
+    ("POST", f"{ORG}/risk-analyses/{{analysis_id}}/assets/import/apply"),
     # access
     ("GET", f"{ORG}/members"),
     ("PATCH", f"{ORG}/members/{{user_id}}"),
@@ -359,6 +362,8 @@ PUBLIC = {
     ("POST", "/api/v1/unsubscribe"),
     # Signed by Slack or Microsoft, with a value Atesta sealed (chat-notices spec, amendment 14).
     ("POST", "/api/v1/chat/slack/actions"),
+    ("POST", "/api/v1/chat/slack/commands"),
+    ("POST", "/api/v1/chat/slack/events"),
     ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
 }
