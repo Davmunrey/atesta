@@ -94,7 +94,7 @@ def upgrade() -> None:
             "chat_destinations",
             ["organization_id", "platform", *columns],
             unique=True,
-            postgresql_where=sa.column("removed_at").is_(None) & (sa.column("scope") == scope),
+            postgresql_where=(sa.column("scope") == scope) & sa.column("removed_at").is_(None),
         )
     op.create_index(
         "uq_chat_destinations_account",
