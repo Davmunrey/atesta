@@ -90,6 +90,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.assessments import public_router as assessment_link_router
     from atesta_api.modules.compliance.assessments import router as assessments_router
     from atesta_api.modules.compliance.asset_import import router as asset_import_router
+    from atesta_api.modules.compliance.assets import router as assets_router
     from atesta_api.modules.compliance.audit_questions import router as audit_questions_router
     from atesta_api.modules.compliance.audits import router as audits_router
     from atesta_api.modules.compliance.authority_reports import org_router as org_reports_router
@@ -130,6 +131,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
     from atesta_api.modules.compliance.questionnaires import router as questionnaires_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
+    from atesta_api.modules.compliance.record_links import router as record_links_router
     from atesta_api.modules.compliance.record_owners import router as record_owners_router
     from atesta_api.modules.compliance.records import router as records_router
     from atesta_api.modules.compliance.register import router as register_router
@@ -145,6 +147,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.supplier_followups import router as followups_router
     from atesta_api.modules.compliance.supplier_import import router as supplier_import_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
+    from atesta_api.modules.compliance.task_proposals import router as task_proposals_router
     from atesta_api.modules.compliance.tasks import router as tasks_router
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
@@ -165,7 +168,9 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(corrective_router)
     app.include_router(my_actions_router)
     app.include_router(tasks_router)
+    app.include_router(task_proposals_router)
     app.include_router(record_owners_router)
+    app.include_router(record_links_router)
     app.include_router(plan_router)
     app.include_router(audit_questions_router)
     app.include_router(readiness_router)
@@ -197,6 +202,7 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(assessment_link_router)
     app.include_router(followups_router)
     app.include_router(maturity_router)
+    app.include_router(assets_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
     app.include_router(forms_router)

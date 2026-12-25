@@ -3,13 +3,15 @@
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Fragment, useState } from "react";
-import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskThreat, riskCsvUrl, useRemoveAsset, useRemoveThreat, useRiskAnalysis, useRiskMethod } from "@/lib/api/risk";
-import { type Membership, orgHome, orgImport, orgRiskAnalyses, orgRisks } from "@/lib/org";
+import { useAssets } from "@/lib/api/assets";
+import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskThreat, riskCsvUrl, useRemoveAsset, useRemoveThreat, useRiskAnalysis, useRiskMethod, useTakeAssets } from "@/lib/api/risk";
+import { type Membership, orgAssets, orgHome, orgImport, orgRiskAnalyses, orgRisks } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Fact, Facts } from "@atesta/ui/facts";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { AcceptanceForm, AssetForm, ThreatForm, useTerm } from "./risk-forms";
 import { RiskState } from "./risk-analyses-view";
 
@@ -75,6 +77,7 @@ function Assets(section: Section) {
   const t = useTranslations("risk.asset");
   const term = useTerm();
   const remove = useRemoveAsset(orgId, analysis.id);
+  const taking = useCreatePanel();
   const [open, setOpen] = useState<string | null>(null); // an asset id, "new", or nothing
   const names = new Map(analysis.asset_rows.map((a) => [a.asset_id, a.name]));
   const values = (a: RiskAsset) => method.dimensions.filter((d) => a.accumulated[d.key]);
@@ -97,8 +100,31 @@ function Assets(section: Section) {
     {remove.isError ? <ErrorMessage error={remove.error} /> : null}
     {canEdit ? open === "new" ? <AssetForm {...section} onDone={() => setOpen(null)} />
       : <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => setOpen("new")}>{t("add")}</button>
+        <CreateButton panel={taking} secondary>{t("take")}</CreateButton>
         <Link className="dashboard-button" href={orgImport(orgId, { analysis: analysis.id })}>{t("import")}</Link></div> : null}
+    {canEdit ? <CreatePanel panel={taking} title={t("take")} description={t("takeHelp")}><TakeAssets {...section} close={taking.close} /></CreatePanel> : null}
   </Panel>;
+}
+
+/** Assets of the inventory that this draft does not have (linked-records spec). */
+function TakeAssets({ orgId, analysis, method, close }: Section & { close: () => void }) {
+  const t = useTranslations("risk.asset");
+  const term = useTerm();
+  const query = useAssets(orgId);
+  const take = useTakeAssets(orgId, analysis.id);
+  const [chosen, setChosen] = useState<string[]>([]);
+  if (!query.data) return query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <Loading />;
+  const here = new Set(analysis.asset_rows.flatMap((a) => [a.asset_id, a.name.toLocaleLowerCase()]));
+  const others = query.data.assets.filter((a) => !a.ended_on && !here.has(a.id) && !here.has(a.name.toLocaleLowerCase()));
+  if (others.length === 0) return <p>{t("takeNone")} <Link href={orgAssets(orgId)} className="text-link underline">{t("takeOpen")}</Link></p>;
+  const all = chosen.length === others.length;
+  return <form className="register-form" aria-label={t("take")} onSubmit={(e) => { e.preventDefault(); take.mutate(chosen, { onSuccess: close }); }}>
+    <button type="button" className="dashboard-button justify-self-start" onClick={() => setChosen(all ? [] : others.map((a) => a.id))}>{t(all ? "takeClear" : "takeAll", { count: others.length })}</button>
+    <fieldset><legend className="sr-only">{t("title")}</legend><div className="risk-choices">{others.map((a) => <label key={a.id} className="checkbox-row"><input type="checkbox" checked={chosen.includes(a.id)}
+      onChange={(e) => setChosen(e.target.checked ? [...chosen, a.id] : chosen.filter((c) => c !== a.id))} /><span>{a.name}<span className="block text-muted">{term(method.asset_types, a.asset_type)}</span></span></label>)}</div></fieldset>
+    {take.isError ? <ErrorMessage error={take.error} /> : null}
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={take.isPending || chosen.length === 0}>{t("takeChosen", { count: chosen.length })}</button></div>
+  </form>;
 }
 
 function Threats(section: Section) {

@@ -18,6 +18,7 @@ from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.corrective import (
     action_givers,
+    corrects,
     manages,
     open_actions,
     risk_titles,
@@ -155,7 +156,7 @@ def _actions(session: Session, member: Member) -> list[PlanItem]:
     risks = risk_titles(session, org, [a.risk_id for a, _ in found if a.risk_id])
     return [
         PlanItem(
-            kind="risk_task" if a.risk_id else "corrective_action" if a.framework_key else "task",
+            kind="risk_task" if a.risk_id else "corrective_action" if corrects(a) else "task",
             title_es=a.title,
             owner_user_id=state.owner_user_id,
             given_by=givers.get(a.id),

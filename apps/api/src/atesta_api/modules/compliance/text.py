@@ -1,10 +1,18 @@
 """Text input shared by the recorded routines: whitespace collapsed, required fields non-empty."""
 
 import re
+import unicodedata
 
 
 def collapse(value: str) -> str:
     return " ".join(value.split())
+
+
+def same_name(name: str) -> str:
+    """What two spellings of one name share: no case, accents or extra spaces. Symbols count:
+    "App C++" is not "App C#"."""
+    plain = unicodedata.normalize("NFKD", name.casefold())
+    return " ".join("".join(c for c in plain if not unicodedata.combining(c)).split()) or name
 
 
 def filled(value: str) -> str:

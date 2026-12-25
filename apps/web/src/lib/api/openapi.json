@@ -2599,6 +2599,38 @@
         "title": "AssessmentSummary",
         "type": "object"
       },
+      "AssetAnalysis": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "accepted"
+        ],
+        "title": "AssetAnalysis",
+        "type": "object"
+      },
+      "AssetCriticality": {
+        "enum": [
+          "low",
+          "important",
+          "critical"
+        ],
+        "type": "string"
+      },
       "AssetIn": {
         "properties": {
           "asset_id": {
@@ -2666,6 +2698,35 @@
         "title": "AssetIn",
         "type": "object"
       },
+      "AssetInventory": {
+        "properties": {
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryAsset"
+            },
+            "title": "Assets",
+            "type": "array"
+          },
+          "missing": {
+            "title": "Missing",
+            "type": "integer"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/AssetReviewOut"
+            },
+            "title": "Reviews",
+            "type": "array"
+          }
+        },
+        "required": [
+          "assets",
+          "missing",
+          "reviews"
+        ],
+        "title": "AssetInventory",
+        "type": "object"
+      },
       "AssetOut": {
         "properties": {
           "accumulated": {
@@ -2723,6 +2784,98 @@
           "depends_on"
         ],
         "title": "AssetOut",
+        "type": "object"
+      },
+      "AssetReviewIn": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          },
+          "reviewer_name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reviewer Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reviewer_name",
+          "reviewed_on"
+        ],
+        "title": "AssetReviewIn",
+        "type": "object"
+      },
+      "AssetReviewOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "in_use": {
+            "title": "In Use",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "reviewed_on": {
+            "format": "date",
+            "title": "Reviewed On",
+            "type": "string"
+          },
+          "reviewer_name": {
+            "title": "Reviewer Name",
+            "type": "string"
+          },
+          "unowned": {
+            "title": "Unowned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "reviewer_name",
+          "reviewed_on",
+          "note",
+          "in_use",
+          "unowned",
+          "recorded_at"
+        ],
+        "title": "AssetReviewOut",
+        "type": "object"
+      },
+      "AssetsFromInventoryIn": {
+        "properties": {
+          "asset_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Asset Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "asset_ids"
+        ],
+        "title": "AssetsFromInventoryIn",
         "type": "object"
       },
       "AssignmentIn": {
@@ -8414,6 +8567,47 @@
         ],
         "type": "string"
       },
+      "DismissIn": {
+        "properties": {
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "note"
+        ],
+        "title": "DismissIn",
+        "type": "object"
+      },
       "DocumentKind": {
         "enum": [
           "contract",
@@ -13096,6 +13290,367 @@
         "title": "InternalAuditSummary",
         "type": "object"
       },
+      "InventoryAsset": {
+        "properties": {
+          "analyses": {
+            "title": "Analyses",
+            "type": "integer"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetCriticality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type",
+          "description",
+          "owner",
+          "location",
+          "criticality",
+          "ended_on",
+          "id",
+          "version_id",
+          "analyses"
+        ],
+        "title": "InventoryAsset",
+        "type": "object"
+      },
+      "InventoryAssetChangeIn": {
+        "properties": {
+          "asset_type": {
+            "maxLength": 20,
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetCriticality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type",
+          "version_id"
+        ],
+        "title": "InventoryAssetChangeIn",
+        "type": "object"
+      },
+      "InventoryAssetDetail": {
+        "properties": {
+          "analyses": {
+            "title": "Analyses",
+            "type": "integer"
+          },
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetCriticality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "used_in": {
+            "items": {
+              "$ref": "#/components/schemas/AssetAnalysis"
+            },
+            "title": "Used In",
+            "type": "array"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/InventoryAssetVersion"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type",
+          "description",
+          "owner",
+          "location",
+          "criticality",
+          "ended_on",
+          "id",
+          "version_id",
+          "analyses",
+          "versions",
+          "used_in"
+        ],
+        "title": "InventoryAssetDetail",
+        "type": "object"
+      },
+      "InventoryAssetIn": {
+        "properties": {
+          "asset_type": {
+            "maxLength": 20,
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetCriticality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Owner",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type"
+        ],
+        "title": "InventoryAssetIn",
+        "type": "object"
+      },
+      "InventoryAssetVersion": {
+        "properties": {
+          "asset_type": {
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "criticality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssetCriticality"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "asset_type",
+          "description",
+          "owner",
+          "location",
+          "criticality",
+          "ended_on",
+          "id",
+          "recorded_at"
+        ],
+        "title": "InventoryAssetVersion",
+        "type": "object"
+      },
       "InvitationIn": {
         "properties": {
           "access_expires_on": {
@@ -13542,6 +14097,44 @@
           "sent_to"
         ],
         "title": "LinkPreview",
+        "type": "object"
+      },
+      "LinkedKind": {
+        "enum": [
+          "supplier",
+          "asset",
+          "continuity",
+          "incident",
+          "risk"
+        ],
+        "type": "string"
+      },
+      "LinkedRecord": {
+        "properties": {
+          "ended": {
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LinkedKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "ended"
+        ],
+        "title": "LinkedRecord",
         "type": "object"
       },
       "Listing": {
@@ -15329,6 +15922,10 @@
             ],
             "title": "Framework Name"
           },
+          "from_failure": {
+            "title": "From Failure",
+            "type": "boolean"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -15380,6 +15977,7 @@
           "risk_id",
           "risk_title",
           "requirement_code",
+          "from_failure",
           "title",
           "due_on"
         ],
@@ -20337,6 +20935,79 @@
         "title": "Reason",
         "type": "object"
       },
+      "RecordLinkIn": {
+        "properties": {
+          "from_id": {
+            "format": "uuid",
+            "title": "From Id",
+            "type": "string"
+          },
+          "from_kind": {
+            "$ref": "#/components/schemas/LinkedKind"
+          },
+          "linked": {
+            "title": "Linked",
+            "type": "boolean"
+          },
+          "to_id": {
+            "format": "uuid",
+            "title": "To Id",
+            "type": "string"
+          },
+          "to_kind": {
+            "$ref": "#/components/schemas/LinkedKind"
+          }
+        },
+        "required": [
+          "from_kind",
+          "from_id",
+          "to_kind",
+          "to_id",
+          "linked"
+        ],
+        "title": "RecordLinkIn",
+        "type": "object"
+      },
+      "RecordLinks": {
+        "properties": {
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "linked_from": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            },
+            "title": "Linked From",
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/LinkedRecord"
+            },
+            "title": "Links",
+            "type": "array"
+          },
+          "stops": {
+            "items": {
+              "$ref": "#/components/schemas/StoppedService"
+            },
+            "title": "Stops",
+            "type": "array"
+          }
+        },
+        "required": [
+          "links",
+          "linked_from",
+          "choices",
+          "stops"
+        ],
+        "title": "RecordLinks",
+        "type": "object"
+      },
       "RecordOwnerIn": {
         "properties": {
           "kind": {
@@ -20388,6 +21059,7 @@
           "key": {
             "enum": [
               "access_reviews",
+              "assets",
               "audits",
               "continuity",
               "governance",
@@ -24682,6 +25354,59 @@
         "title": "StatusUpdateOut",
         "type": "object"
       },
+      "StoppedService": {
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContinuityTestOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rto_minutes": {
+            "title": "Rto Minutes",
+            "type": "integer"
+          },
+          "through": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Through",
+            "type": "array"
+          },
+          "tolerated_minutes": {
+            "title": "Tolerated Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tolerated_minutes",
+          "rto_minutes",
+          "approved",
+          "last_test",
+          "through"
+        ],
+        "title": "StoppedService",
+        "type": "object"
+      },
       "Subcontracting": {
         "enum": [
           "specific",
@@ -26238,6 +26963,76 @@
       "TaskDetail": {
         "description": "A task or an action, with what it belongs to: the plan opens any of them.",
         "properties": {
+          "control_framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Framework Key"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "control_now": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fails",
+                  "passes"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Now"
+          },
+          "control_requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Requirement Code"
+          },
+          "control_title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Title En"
+          },
+          "control_title_es": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Title Es"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -26344,6 +27139,29 @@
             ],
             "title": "Risk Title"
           },
+          "service_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "service_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Name"
+          },
           "starts_on": {
             "anyOf": [
               {
@@ -26436,6 +27254,132 @@
           "title"
         ],
         "title": "TaskIn",
+        "type": "object"
+      },
+      "TaskProposal": {
+        "properties": {
+          "again": {
+            "default": false,
+            "title": "Again",
+            "type": "boolean"
+          },
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "improvements": {
+            "default": "",
+            "title": "Improvements",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "control",
+              "continuity_test"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "with_problems",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "requirement_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Code"
+          },
+          "service_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Id"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          },
+          "worsened": {
+            "default": false,
+            "title": "Worsened",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "title_es",
+          "since"
+        ],
+        "title": "TaskProposal",
         "type": "object"
       },
       "Term": {
@@ -27863,6 +28807,84 @@
           "not_acceptable"
         ],
         "type": "string"
+      },
+      "atesta_api__modules__compliance__task_proposals__AcceptIn": {
+        "description": "The task as the person leaves it.",
+        "properties": {
+          "continuity_test_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Continuity Test Id"
+          },
+          "control_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Control Key"
+          },
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
       },
       "atesta_api__modules__identity__invitations__AcceptIn": {
         "properties": {
@@ -29964,6 +30986,343 @@
         "summary": "Token Usage",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/assets": {
+      "get": {
+        "operationId": "read_inventory_api_v1_orgs__org_id__assets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetInventory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Inventory",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "create_inventory_asset_api_v1_orgs__org_id__assets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryAssetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryAssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Inventory Asset",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/assets/bring-in": {
+      "post": {
+        "description": "The assets the analyses had before the inventory existed, each with the id it has there.",
+        "operationId": "bring_in_assets_api_v1_orgs__org_id__assets_bring_in_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetInventory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bring In Assets",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/assets/reviews": {
+      "post": {
+        "description": "A person says the inventory is right; Grulla writes down how many assets it had.",
+        "operationId": "review_inventory_api_v1_orgs__org_id__assets_reviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetInventory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Inventory",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/assets/{asset_id}": {
+      "get": {
+        "operationId": "read_inventory_asset_api_v1_orgs__org_id__assets__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryAssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Inventory Asset",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "put": {
+        "description": "The whole asset as a new version; saving without a change records nothing.",
+        "operationId": "change_inventory_asset_api_v1_orgs__org_id__assets__asset_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventoryAssetChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryAssetDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Inventory Asset",
+        "tags": [
+          "compliance"
         ]
       }
     },
@@ -41097,6 +42456,139 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/record-links": {
+      "post": {
+        "description": "Adds the link or takes it away; asking for what already is records nothing. A closed\nincident can still change: its cause is often known later.",
+        "operationId": "set_record_link_api_v1_orgs__org_id__record_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordLinks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Record Link",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/record-links/{kind}/{record_id}": {
+      "get": {
+        "operationId": "read_record_links_api_v1_orgs__org_id__record_links__kind___record_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "supplier",
+                "asset",
+                "continuity",
+                "incident",
+                "risk"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordLinks"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Record Links",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/record-owners": {
       "post": {
         "description": "An admin puts anyone who contributes in charge; whoever is in charge hands it on.",
@@ -41621,6 +43113,75 @@
           }
         ],
         "summary": "Record Asset",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/from-inventory": {
+      "post": {
+        "description": "Each with the values it was last given elsewhere, for the person to confirm. One that is\nalready there, by its id or its name, stays as it is.",
+        "operationId": "take_from_inventory_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_from_inventory_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "analysis_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Analysis Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetsFromInventoryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take From Inventory",
         "tags": [
           "compliance"
         ]
@@ -45669,6 +47230,173 @@
         "summary": "Solve Support",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/task-proposals": {
+      "get": {
+        "operationId": "list_task_proposals_api_v1_orgs__org_id__task_proposals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TaskProposal"
+                  },
+                  "title": "Response List Task Proposals Api V1 Orgs  Org Id  Task Proposals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Task Proposals",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "accept_task_proposal_api_v1_orgs__org_id__task_proposals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/atesta_api__modules__compliance__task_proposals__AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Task Proposal",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/task-proposals/dismissals": {
+      "post": {
+        "description": "There is nothing to do about it: an action closed as dropped keeps the reason.",
+        "operationId": "dismiss_task_proposal_api_v1_orgs__org_id__task_proposals_dismissals_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CorrectiveActionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Task Proposal",
+        "tags": [
+          "compliance"
         ]
       }
     },

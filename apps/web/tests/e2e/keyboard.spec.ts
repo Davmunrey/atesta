@@ -102,8 +102,8 @@ test("a saved measure that leaves the list, a link to one and a new page all kee
   await expect(page).toHaveTitle("Frameworks and more · Grulla");
   await page.evaluate(() => { document.querySelector("h1")!.textContent = "Frameworks"; });
   await expect(page).toHaveTitle("Frameworks · Grulla");
-  // What a screen reader says on arrival.
-  expect(await page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Frameworks · Grulla");
+  // What a screen reader says on arrival. It is written a moment after the title.
+  await expect.poll(() => page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Frameworks · Grulla");
 });
 
 test("axe finds nothing on the journey with every rule on", async ({ page }) => {

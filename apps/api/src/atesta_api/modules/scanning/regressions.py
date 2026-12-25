@@ -34,6 +34,12 @@ class OpenRegression:
     detected_at: datetime
 
 
+@dataclass(frozen=True, slots=True)
+class MeasuredControl:
+    fails: bool
+    failed_at: datetime | None  # when the latest scan that found it failing was read
+
+
 def _conclusive(session: Session, org: uuid.UUID) -> Results:
     """What each check last said on each live connection.
 
@@ -195,6 +201,41 @@ class Comparison:
                 continue  # no scan could look
             row.outcome, row.ended_scan_id, row.ended_at = outcome, self.scan.id, func.now()
         self.session.flush()
+
+
+def measured_controls(session: Session, organization_id: uuid.UUID) -> dict[str, MeasuredControl]:
+    """The controls that the live connections pass or fail, by what their checks last said. One
+    left to a person is not here (linked-records spec)."""
+    results = _conclusive(session, organization_id)
+    if not results:
+        return {}
+    failing = {key for key, status in results.items() if status == Status.FAIL}
+    # The scan that found the failure, which a later one that could not look does not renew.
+    result = ScanCheckResult
+    read_at = session.execute(
+        select(Scan.connection_id, result.engine, result.check_id, func.max(Scan.ingested_at))
+        .join(Scan, Scan.id == result.scan_id)
+        .where(
+            Scan.organization_id == organization_id,
+            Scan.ingested_at.is_not(None),
+            result.check_id.in_({check for _, _, check in failing}),
+            result.status == Status.FAIL,
+        )
+        .group_by(Scan.connection_id, result.engine, result.check_id)
+    )
+    checks = active_control_checks(session)
+    failed_at: dict[CheckKey, datetime] = {}
+    for connection, engine, check, at in read_at:
+        if at is not None and (connection, engine, check) in failing:
+            failed_at[engine, check] = max(at, failed_at.get((engine, check), at))
+    return {
+        key: MeasuredControl(
+            fails=status == Status.FAIL,
+            failed_at=max((failed_at[c] for c in checks[key] if c in failed_at), default=None),
+        )
+        for key, status in _controls(checks, results).items()
+        if status in (Status.PASS, Status.FAIL)
+    }
 
 
 def open_regressions(session: Session, organization_id: uuid.UUID) -> list[OpenRegression]:

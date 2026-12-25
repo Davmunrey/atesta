@@ -83,11 +83,12 @@ await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note",
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 const supplierIds: Record<string, string> = {};
+const named: Record<string, string> = { [`incident:${inc.title}`]: incident.id }; // what the links below name
 const { title, intro, questions } = starter;
 const questionnaire = await call(api, "POST", `${o}/supplier-questionnaires`, { title, intro, questions });
 for (const s of demo.suppliers) {
   const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);
-  supplierIds[s.profile.name] = supplier.id;
+  supplierIds[s.profile.name] = named[`supplier:${s.profile.name}`] = supplier.id;
   for (const { starts_days_ago, ends_in_days, ...document } of s.documents) {
     const added = await call(api, "POST", `${o}/suppliers/${supplier.id}/documents`, { ...document, starts_on: daysFromNow(-starts_days_ago), expires_on: daysFromNow(ends_in_days) });
     if (document.kind === "contract") {
@@ -117,8 +118,15 @@ for (const a of demo.audits) {
 
 for (const c of demo.continuity) {
   const service = await call(api, "POST", `${o}/continuity`, c.service);
+  named[`continuity:${c.service.name}`] = service.id;
   if (c.approval) await call(api, "POST", `${o}/continuity/${service.id}/approvals`, { ...c.approval, version_id: service.version_id, approved_on: today });
   for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
+}
+
+for (const a of demo.assets) named[`asset:${a.name}`] = (await call(api, "POST", `${o}/assets`, a)).id;
+await call(api, "POST", `${o}/assets/reviews`, { ...demo.asset_review, reviewed_on: today });
+for (const [from_kind, from, to_kind, to] of demo.links) {
+  await call(api, "POST", `${o}/record-links`, { from_kind, from_id: named[`${from_kind}:${from}`], to_kind, to_id: named[`${to_kind}:${to}`], linked: true });
 }
 
 for (const { due_in_days, value, ...goal } of demo.objectives) {

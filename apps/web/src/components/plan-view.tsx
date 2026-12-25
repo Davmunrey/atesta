@@ -15,6 +15,7 @@ import { AddAction } from "./corrective-actions";
 import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { type Opened, PlanPanel } from "./plan-panel";
 import { useDay, usePerson } from "./risks-view";
+import { TaskProposals } from "./task-proposals";
 
 const RANGES = [3, 6, 12] as const;
 /** Lines of a group in view; the rest are one click away. */
@@ -36,9 +37,10 @@ export function PlanView({ org, task }: { org: Membership; task: string | null }
   };
   const pageShown = usePageShown();
   const auditor = org.role === "auditor";
-  return <>
+  return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(id) }, { label: t("title") }]} title={t("title")} help={t("help")}
       actions={auditor ? undefined : <CreateButton panel={create}>{t("add")}</CreateButton>} />
+    {auditor ? null : <TaskProposals orgId={id} />}
     {!query.data ? query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} /> : <Loading label={t("loading")} />
       : query.data.items.length === 0 ? <Panel>
         <Empty><strong className="empty-title">{t("emptyTitle")}</strong> {t("empty")}</Empty></Panel>
@@ -46,7 +48,7 @@ export function PlanView({ org, task }: { org: Membership; task: string | null }
     <CreatePanel panel={create} title={t("add")}>
       <AddAction orgId={id} parent={{ task: true }} label={t("add")} whatLabel={t("what")} close={create.close} /></CreatePanel>
     {opened && pageShown ? <PlanPanel key={"task" in opened ? opened.task : opened.line.key} org={org} opened={opened} close={close} /> : null}
-  </>;
+  </div>;
 }
 
 type Schedule = { items: PlanItem[]; milestones: Milestone[]; today: string };

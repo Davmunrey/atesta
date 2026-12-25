@@ -122,6 +122,8 @@ have no requirement id; each has a spec and a row in
   still open ([home-goals](specs/home-goals.md)),
   [tasks for people and a plan with dates](specs/work-plan.md), and
   [questions from the auditor on a measure](specs/auditor-questions.md).
+- **Records that know each other:** [a failure proposes its task, one asset inventory, and what stops if a
+  supplier fails](specs/linked-records.md), as people linked them.
 - **From joining to leaving:** [invitations by email, help from the team, a pause, the end of the trial and a
   certificate of erasure](specs/customer-experience.md).
 

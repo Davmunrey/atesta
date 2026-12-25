@@ -21,7 +21,7 @@ from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
-from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.corrective import corrects, open_actions
 from atesta_api.modules.compliance.goals import followed_frameworks, not_followed
 from atesta_api.modules.compliance.law_catalog import law_watch
 from atesta_api.modules.compliance.law_changes import pending_law_changes
@@ -279,7 +279,7 @@ def assigned_measures(
 def _corrective_actions(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         DueItem(
-            kind="corrective_action" if action.framework_key or action.risk_id else "task",
+            kind="corrective_action" if corrects(action) else "task",
             title_es=action.title,
             title_en=None,
             due_on=state.due_on,

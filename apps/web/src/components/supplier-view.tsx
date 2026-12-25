@@ -14,6 +14,7 @@ import { ReadDocumentLink } from "./document-reader";
 import { SupplierAssessments } from "./supplier-assessments";
 import { SupplierFollowups } from "./supplier-followups";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
+import { RecordLinkPanels } from "./record-links";
 import { SupplierForm } from "./supplier-form";
 import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
@@ -41,6 +42,7 @@ export function SupplierView({ org, supplierId }: { org: Membership; supplierId:
   return <div className="panel-grid">
     <PageHeader crumbs={[...crumbs, { label: s.name }]} title={s.name} description={s.service} actions={<SupplierStatus supplier={s} />} />
     <Profile supplier={s} orgId={orgId} canEdit={isContributor(org.role)} />
+    <RecordLinkPanels org={org} kind="supplier" id={s.id} />
     <SupplierAssessments supplier={s} org={org} />
     <SupplierFollowups supplierId={s.id} org={org} open={open} />
     <Panel title={t("documents")} help={t("documentsHelp")} actions={canAdd ? <CreateButton panel={adding} secondary>{t("addDocument")}</CreateButton> : null}>

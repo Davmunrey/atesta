@@ -144,3 +144,17 @@ it("leads the register with what needs action and starts a copy", async () => {
   expect(await (await post(requests)).clone().json()).toEqual({ title: "ERP 2027", scope: "", copy_from: "r0" });
   await waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/risk-analysis?org=primary&id=r2"));
 });
+
+it("takes assets from the inventory, without those the analysis has", async () => {
+  const requests = stubApi({
+    [`GET ${api}/risk-method`]: [200, method], [`GET ${base}/r1`]: [200, analysis], [`POST ${base}/r1/assets/from-inventory`]: [201, analysis],
+    [`GET ${api}/assets`]: [200, { assets: [{ id: "srv", name: "Another name" }, { id: "x", name: "PORTAL" }, { id: "gone", name: "Fax", ended_on: "2026-01-01" }, { id: "mail", name: "Mail", asset_type: "S" }], missing: 0, reviews: [] }],
+  });
+  renderWithProviders(<RiskAnalysisView org={owner} analysisId="r1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Take from the inventory" }));
+  const form = within(await screen.findByRole("form", { name: "Take from the inventory" }));
+  expect(form.getAllByRole("checkbox")).toHaveLength(1);
+  fireEvent.click(form.getByLabelText(/Mail/));
+  fireEvent.click(form.getByRole("button", { name: "Add 1 asset" }));
+  expect(await (await post(requests)).clone().json()).toEqual({ asset_ids: ["mail"] });
+});

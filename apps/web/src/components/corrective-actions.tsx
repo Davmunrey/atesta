@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
-import { type ActionChange, type ActionParent, type CorrectiveAction, useChangeCorrectiveAction, useCorrectiveActions, useCreateCorrectiveAction } from "@/lib/api/corrective-actions";
+import { type ActionChange, type ActionParent, type CorrectiveAction, type TaskProposal, useChangeCorrectiveAction, useCorrectiveActions, useCreateCorrectiveAction } from "@/lib/api/corrective-actions";
 import { useMembers } from "@/lib/api/hooks";
 import { type Role, canAssess, isContributor } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
@@ -72,18 +72,21 @@ export function PlanFields({ orgId, owner, start, due, id }: Field & { orgId: st
 export const planOf = (form: HTMLFormElement) => ({ owner_user_id: text(form, "owner") || null, ...(form.elements.namedItem("start") ? { starts_on: text(form, "start") || null } : {}), due_on: text(form, "due") || null });
 
 /** The form of a new action or task, wherever it opens. */
-export function AddAction({ orgId, parent, label, whatLabel, codes = [], close }: { orgId: string; parent: ActionParent; label: string; whatLabel: string; codes?: string[]; close: () => void }) {
+export function AddAction({ orgId, parent, label, whatLabel, codes = [], failure, title = "", detail = "", close }: {
+  orgId: string; parent: ActionParent; label: string; whatLabel: string; codes?: string[]; close: () => void;
+  failure?: TaskProposal; title?: string; detail?: string; // what a failure proposes, for the person to change
+}) {
   const t = useTranslations("correctiveActions");
   const id = useId();
-  const create = useCreateCorrectiveAction(orgId, parent);
+  const create = useCreateCorrectiveAction(orgId, parent, failure);
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     create.mutate({ title: text(form, "title"), detail: text(form, "detail"), requirement_code: text(form, "code") || null, ...planOf(form) }, { onSuccess: close });
   };
   return <form onSubmit={submit} className="register-form" aria-label={label}>
-    <label htmlFor={`${id}-title`}>{whatLabel}</label><input id={`${id}-title`} name="title" required maxLength={200} autoFocus />
-    <label htmlFor={`${id}-detail`}>{t("detail")}</label><textarea id={`${id}-detail`} name="detail" maxLength={2000} rows={3} />
+    <label htmlFor={`${id}-title`}>{whatLabel}</label><input id={`${id}-title`} name="title" required maxLength={200} defaultValue={title} autoFocus />
+    <label htmlFor={`${id}-detail`}>{t("detail")}</label><textarea id={`${id}-detail`} name="detail" maxLength={2000} rows={3} defaultValue={detail} />
     {codes.length > 0 ? <><label htmlFor={`${id}-code`}>{t("measure")}</label>
       <select id={`${id}-code`} name="code" defaultValue=""><option value="">{t("noMeasure")}</option>{codes.map((c) => <option key={c}>{c}</option>)}</select></> : null}
     <PlanFields orgId={orgId} id={id} owner="" start="" due="" />

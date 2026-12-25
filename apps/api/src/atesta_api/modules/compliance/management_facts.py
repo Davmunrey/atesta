@@ -120,7 +120,7 @@ def action_facts(
         .where(
             u.organization_id == org,
             u.recorded_at < end,
-            a.framework_key.is_not(None) | a.risk_id.is_not(None),
+            func.num_nonnulls(a.framework_key, a.risk_id, a.control_key, a.continuity_test_id) > 0,
         )
         .ext(distinct_on(u.action_id))
         .order_by(u.action_id, u.recorded_at.desc(), u.id.desc())

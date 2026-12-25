@@ -111,6 +111,7 @@ Start with the question you have.
 - [landing-legal](specs/landing-legal.md)
 - [law-watch](specs/law-watch.md)
 - [less-text](specs/less-text.md)
+- [linked-records](specs/linked-records.md)
 - [local-dev-auth](specs/local-dev-auth.md)
 - [log-redaction](specs/log-redaction.md)
 - [management-report](specs/management-report.md)

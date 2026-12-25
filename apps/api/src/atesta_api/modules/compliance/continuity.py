@@ -352,6 +352,11 @@ def _summary(row: _Row) -> ContinuitySummary:
     )
 
 
+def continuity_summaries(session: Session, org: uuid.UUID) -> list[ContinuitySummary]:
+    """Every service, those that ended included, by name."""
+    return [_summary(row) for row in _rows(session, org)]
+
+
 def _out(session: Session, org: uuid.UUID, service_id: uuid.UUID) -> ContinuityOut:
     row = _row(session, org, service_id)
     return ContinuityOut(
@@ -396,6 +401,44 @@ def continuity_dues(session: Session, org: uuid.UUID) -> list[ContinuityDue]:
     return out
 
 
+@dataclass(frozen=True, slots=True)
+class ContinuityFailure:
+    test_id: uuid.UUID
+    service_id: uuid.UUID
+    name: str
+    tested_on: date
+    outcome: ContinuityTestOutcome
+    improvements: str
+
+
+def continuity_failures(session: Session, org: uuid.UUID) -> list[ContinuityFailure]:
+    """The services in use whose last test did not work (linked-records spec)."""
+    return [
+        ContinuityFailure(
+            test_id=row.tests[0].id,
+            service_id=row.service.id,
+            name=row.now.name,
+            tested_on=row.tests[0].tested_on,
+            outcome=cast(ContinuityTestOutcome, row.tests[0].outcome),
+            improvements=row.tests[0].improvements,
+        )
+        for row in _rows(session, org)
+        if row.now.ended_on is None and row.tests and row.tests[0].outcome != "worked"
+    ]
+
+
+def tested_service(
+    session: Session, org: uuid.UUID, test_id: uuid.UUID
+) -> tuple[uuid.UUID, str] | tuple[None, None]:
+    """The service a test was of, with the name it has now."""
+    service_id = session.scalar(
+        select(ContinuityTest.service_id).where(
+            ContinuityTest.organization_id == org, ContinuityTest.id == test_id
+        )
+    )
+    return (service_id, _row(session, org, service_id).now.name) if service_id else (None, None)
+
+
 # --- routes --------------------------------------------------------------------------------
 
 
@@ -403,7 +446,7 @@ def continuity_dues(session: Session, org: uuid.UUID) -> list[ContinuityDue]:
 def list_continuity(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[ContinuitySummary]:
-    return [_summary(row) for row in _rows(session, member.organization_id)]
+    return continuity_summaries(session, member.organization_id)
 
 
 @router.get("/{service_id}")

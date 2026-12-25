@@ -14,6 +14,7 @@ import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { usePageShown } from "@/lib/late-answers";
 import { useMe } from "./auth-gate";
 import { ActionList } from "./corrective-actions";
+import { RecordLinkPanels } from "./record-links";
 import { useTerm } from "./risk-forms";
 import { EvaluationForm, RiskForm } from "./risk-register-forms";
 import { RiskStatus, useDay, usePerson } from "./risks-view";
@@ -38,6 +39,7 @@ export function RiskView({ org, riskId }: { org: Membership; riskId: string }) {
     <Evaluation {...section} canEdit={open && isContributor(org.role)} admin={admin} />
     <Tasks {...section} canEdit={open && admin} org={org} />
     <Profile {...section} canEdit={open && isContributor(org.role)} />
+    <RecordLinkPanels org={org} kind="risk" id={riskId} />
     <History {...section} />
     {admin ? <Closing {...section} /> : null}
   </div>;

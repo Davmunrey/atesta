@@ -39,6 +39,7 @@ function useRiskMutation<I>(orgId: string, fn: (input: I) => Promise<RiskAnalysi
     onSettled: () => Promise.all([
       client.invalidateQueries({ queryKey: ["risk-analyses", orgId] }),
       client.invalidateQueries({ queryKey: ["risks", orgId] }), // it lists the accepted ones
+      client.invalidateQueries({ queryKey: ["assets", orgId] }), // an asset new to an analysis joins them
       client.invalidateQueries({ queryKey: ["routines-due", orgId] }),
     ]),
   });
@@ -50,6 +51,10 @@ export function useCreateRiskAnalysis(orgId: string) {
 
 export function useRecordAsset(orgId: string, id: string) {
   return useRiskMutation(orgId, (body: components["schemas"]["AssetIn"]) => unwrap(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets", { ...at(orgId, id), body })));
+}
+
+export function useTakeAssets(orgId: string, id: string) {
+  return useRiskMutation(orgId, (asset_ids: string[]) => unwrap(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/from-inventory", { ...at(orgId, id), body: { asset_ids } })));
 }
 
 export function useRemoveAsset(orgId: string, id: string) {

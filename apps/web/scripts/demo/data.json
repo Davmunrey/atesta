@@ -493,6 +493,22 @@
       "tests": []
     }
   ],
+  "assets": [
+    { "name": "Office server", "asset_type": "HW", "owner": "IT manager", "location": "Server room, Madrid", "criticality": "critical" },
+    { "name": "Daily cloud backup", "asset_type": "Media", "owner": "IT manager", "location": "European Union", "criticality": "important" },
+    { "name": "Business software (ERP)", "asset_type": "SW", "owner": "Administration", "criticality": "critical" },
+    { "name": "Site laptops", "asset_type": "HW" }
+  ],
+  "asset_review": { "reviewer_name": "IT manager", "note": "Still to decide who answers for the site laptops." },
+  "links": [
+    ["asset", "Daily cloud backup", "supplier", "Example Cloud"],
+    ["asset", "Business software (ERP)", "asset", "Office server"],
+    ["asset", "Business software (ERP)", "asset", "Daily cloud backup"],
+    ["continuity", "ERP", "asset", "Business software (ERP)"],
+    ["continuity", "Email", "supplier", "Example Cloud"],
+    ["incident", "Phishing email with a clicked link", "supplier", "Example Cloud"],
+    ["incident", "Phishing email with a clicked link", "continuity", "Email"]
+  ],
   "objectives": [
     {
       "title": "Have the ENS measures implemented",

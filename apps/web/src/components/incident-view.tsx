@@ -7,6 +7,7 @@ import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/ro
 import { BreachPanel } from "./breach-panel";
 import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentRatings } from "./incident-exchange";
+import { RecordLinkPanels } from "./record-links";
 import { localInput } from "./incidents-view";
 import { type Membership, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
@@ -99,6 +100,7 @@ export function IncidentView({ org, incidentId }: { org: Membership; incidentId:
       </div> : null}
       {classifying && incident.classified_at === null ? <SidePanel title={t("classifyTitle")} onClose={() => setClassifying(false)}>{classification}{update.isError ? <ErrorMessage error={update.error} /> : null}</SidePanel> : null}
     </Panel>
+    <RecordLinkPanels org={org} kind="incident" id={incidentId} />
     <BreachPanel org={org} incident={incident} />
     <IncidentRatings org={org} incident={incident} />
     <AuthorityReportsPanel org={org} incidentId={incidentId} />
