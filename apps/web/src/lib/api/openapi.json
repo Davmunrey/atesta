@@ -25926,11 +25926,26 @@
               }
             ],
             "title": "Ends At"
+          },
+          "extendable": {
+            "title": "Extendable",
+            "type": "boolean"
+          },
+          "extended": {
+            "title": "Extended",
+            "type": "boolean"
+          },
+          "near": {
+            "title": "Near",
+            "type": "boolean"
           }
         },
         "required": [
           "ends_at",
-          "ended"
+          "ended",
+          "near",
+          "extended",
+          "extendable"
         ],
         "title": "TrialOut",
         "type": "object"
@@ -44015,7 +44030,55 @@
         ],
         "summary": "Read Trial",
         "tags": [
-          "identity",
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/trial/extension": {
+      "post": {
+        "description": "Seven more days, once, from 3 days before the end until 30 days after it.",
+        "operationId": "extend_trial_api_v1_orgs__org_id__trial_extension_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Extend Trial",
+        "tags": [
           "identity"
         ]
       }

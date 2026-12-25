@@ -119,6 +119,7 @@ from atesta_api.modules.notifications.support import (
 )
 from atesta_api.modules.notifications.support import router as support_router
 from atesta_api.modules.notifications.tokens import TokenError, Unsubscribe, UnsubscribeTokens
+from atesta_api.modules.notifications.trial import remind_trial
 from atesta_api.modules.notifications.webhook_routes import router as webhook_router
 from atesta_api.modules.notifications.webhook_send import (
     WebhookKeys,
@@ -148,6 +149,7 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "remind_trial",
     "email_closure",
     "remind_closure",
     "send_certificate",

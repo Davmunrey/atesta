@@ -365,11 +365,24 @@
       "backups": "Las copias de seguridad no se modifican: caducan en el plazo del contrato.",
       "keep": "Guarda este correo: es lo que puedes enseñar si alguien pregunta por estos datos.",
       "why": "Recibes este correo porque eras propietario de {org} en Atesta. Guardamos tu dirección solo para enviártelo. Si tienes dudas, escribe a {email} con el número de comprobante."
+    },
+    "trial": {
+      "ending": {
+        "subject": "Atesta: la prueba de {org} termina el {date}",
+        "body": "La prueba de {org} termina el {date}. Después la organización queda en solo lectura."
+      },
+      "ended": {
+        "subject": "Atesta: la prueba de {org} ha terminado",
+        "body": "La prueba de {org} terminó el {date}. La organización está en solo lectura."
+      },
+      "go_on": "Para seguir, escríbenos desde «Ayuda» o a {email} y activamos tu plan.",
+      "more_time": "Si necesitas más tiempo, una persona propietaria puede añadir 7 días desde el inicio, una sola vez.",
+      "nothing": "Si no haces nada, no se borra nada: puedes consultarlo y descargarlo todo."
     }
   },
   "standing": {
     "organization_suspended": "Esta organización está suspendida.",
-    "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
+    "trial_ended": "La prueba ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
     "organization_paused": "Esta organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude."
   },
   "internal_audits": {

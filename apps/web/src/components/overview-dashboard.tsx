@@ -15,6 +15,7 @@ import { LoadError, PageHeader } from "@atesta/ui/page-frame";
 import { RecordsGlance } from "./records-glance";
 import { MyStart } from "./my-start";
 import { AttentionList, AuditorStart, started, useAttention } from "./readiness";
+import { TrialEnd } from "./trial-end";
 
 const onHash = (changed: () => void) => { window.addEventListener("hashchange", changed); return () => window.removeEventListener("hashchange", changed); };
 const useHash = () => useSyncExternalStore(onHash, () => window.location.hash, () => "");
@@ -63,7 +64,8 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
     <p>{t("loading")}</p><div className="dashboard-skeleton" aria-hidden="true" /><div className="dashboard-skeleton" aria-hidden="true" />
   </div></>;
   if (query.isError) return <>{header()}<LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
-  if (mayStart && start.data && (asked || start.data.pending)) return <div className="dashboard panel-grid">{header()}
+  const trialEnd = org && canReviewControls(org.role) ? <TrialEnd org={org} readiness={readiness} evidence={query.data.evidence_count} /> : null;
+  if (mayStart && start.data && (asked || start.data.pending)) return <div className="dashboard panel-grid">{header()}{trialEnd}
     <GuidedStart orgId={orgId} start={start.data} frameworks={query.data.frameworks} underway={readiness.filter(started).map((r) => r.key)}
       onLater={() => { sayLater(orgId); leave(); }} onDone={leave} /></div>;
   const frameworks = query.data.frameworks.filter((f) => !hidden.has(f.key));
@@ -76,6 +78,7 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   const first = underway || !admin ? null : <FirstSteps orgId={orgId} frameworks={frameworks} readiness={readiness} />;
   return <div className="dashboard panel-grid">
     {header(refresh)}
+    {trialEnd}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
     {lead && !contributor ? <PhoneFigure r={lead} orgId={orgId} /> : null}
     <div className="home-grid">

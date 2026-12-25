@@ -238,7 +238,8 @@ Amended 2026-11-24 where the text above was ambiguous or did not fit the code:
   - training-link confirmations, which are the employees' records, not the organization's
     members' writes. Invitation acceptance is not an organization route and is unchanged.
 - **Trial state:** `GET /api/v1/orgs/{org}/trial` returns `{ends_at, ended}` to every member,
-  `ends_at` null once a plan is set. `/me` cannot carry it, because `subscriptions` is read only
+  `ends_at` null once a plan is set. Since #720 the end includes an owner's 7 more days
+  (customer-experience spec), here and in the portal. `/me` cannot carry it, because `subscriptions` is read only
   in the organization's own context.
 - **API keys and MCP:** the remote MCP endpoint calls the key routes in-process, so the key
   check covers it. A key's refusal carries `message` in the caller's language, as the other key
@@ -656,7 +657,7 @@ or did not fit DESIGN.md:
   `suspended.billing` ("Ver los datos de facturación") is not used. The closure link opens
   Ajustes, which a suspended organization's owner can still reach (without the language panel,
   whose save would be refused).
-- **Trial notices** use the console's notice row: owners and admins see "Prueba de 14 días:
+- **Trial notices** use the console's notice row: owners and admins see "La prueba
   termina el {date}." while it runs; everyone sees the read-only notice, in the overdue style,
   once it has ended (`org.trialEnds`, `org.trialEnded`).
 - **Operator closure in Ajustes:** no cancel button; "El cierre lo inició Atesta. Para

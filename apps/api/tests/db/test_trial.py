@@ -1,0 +1,140 @@
+"""The end of the trial (customer-experience spec, #720): 7 more days, once, and two emails."""
+
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+
+import pytest
+from atesta_api.modules.notifications.api import MemoryMailer, remind_trial
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+from sqlalchemy.orm import Session, sessionmaker
+
+from .conftest import auth
+from .test_members import events, org_with
+from .test_notify_daily import in_org, mailer
+
+__all__ = ["mailer"]  # the fixture
+
+
+def ends_in(superuser: Engine, org: str, days: float) -> None:
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE organizations SET created_at = now() - interval '90 days',"
+                " trial_ends_at = now() + make_interval(secs => :s) WHERE id = :o"
+            ),
+            {"o": org, "s": days * 86400},
+        )
+
+
+def extend(client: TestClient, org: str, sub: str) -> tuple[int, str | None]:
+    response = client.post(f"/api/v1/orgs/{org}/trial/extension", headers=auth(sub))
+    code = response.json()["detail"]["code"] if response.status_code >= 400 else None
+    return response.status_code, code
+
+
+@pytest.mark.parametrize(
+    ("days", "expected"),
+    [
+        (4, (409, "identity.trial_extension_closed")),
+        (2.9, (200, None)),
+        (-29, (200, None)),
+        (-31, (409, "identity.trial_extension_closed")),
+    ],
+)
+def test_the_extension_is_open_from_3_days_before_until_30_after(
+    client: TestClient, superuser: Engine, days: float, expected: tuple[int, str | None]
+) -> None:
+    org, subs = org_with(client, superuser)
+    ends_in(superuser, org, days)
+    offered = client.get(f"/api/v1/orgs/{org}/trial", headers=auth(subs["owner"])).json()
+    assert offered["extendable"] is (expected[0] == 200)
+    assert extend(client, org, subs["owner"]) == expected
+
+
+@pytest.mark.parametrize("days", [2, -20])
+def test_an_owner_adds_seven_days_once(client: TestClient, superuser: Engine, days: int) -> None:
+    org, subs = org_with(client, superuser, adm="admin")
+    ends_in(superuser, org, days)
+    assert extend(client, org, subs["adm"])[0] == 403
+    assert extend(client, org, subs["owner"]) == (200, None)
+    trial = client.get(f"/api/v1/orgs/{org}/trial", headers=auth(subs["adm"])).json()
+    left = datetime.fromisoformat(trial["ends_at"]) - datetime.now(UTC)
+    # From the end while it runs; from today once it has ended.
+    assert abs(left - timedelta(days=max(days, 0) + 7)) < timedelta(minutes=1)
+    assert (trial["ended"], trial["extended"], trial["extendable"]) == (False, True, False)
+    assert extend(client, org, subs["owner"]) == (409, "identity.trial_already_extended")
+    assert events(superuser, org, "organization.trial_extended") == 1
+    write = client.put(
+        f"/api/v1/orgs/{org}/locale", json={"locale": "en"}, headers=auth(subs["owner"])
+    )
+    assert write.status_code == 200, write.text
+
+
+def test_an_organization_with_a_plan_has_no_trial_to_extend(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    ends_in(superuser, org, 1)
+    with superuser.begin() as conn:
+        conn.execute(
+            text("INSERT INTO subscriptions (organization_id, plan) VALUES (:o, 'pro')"), {"o": org}
+        )
+    assert extend(client, org, subs["owner"]) == (409, "identity.trial_extension_closed")
+
+
+def _morning(db: sessionmaker[Session], org: str, now: datetime) -> None:
+    with in_org(db, org) as session:
+        remind_trial(session, UUID(org), now=now)
+        session.commit()
+
+
+def test_owners_and_admins_are_told_3_days_before_and_once_it_ended(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    org, _ = org_with(client, superuser, adm="admin", mem="member")
+    ends_in(superuser, org, 10.01)
+    now = datetime.now(UTC)
+    told = []
+    for day in range(30):
+        before = len(mailer.sent)
+        _morning(db_commit, org, now + timedelta(days=day))
+        told += [(day, m.subject.split(" termina el")[0]) for m in mailer.sent[before:]]
+    assert (
+        told
+        == [(7, "Atesta: la prueba de Org")] * 2
+        + [(11, "Atesta: la prueba de Org ha terminado")] * 2
+    )
+    first, last = mailer.sent[0].body, mailer.sent[-1].body
+    assert "añadir 7 días" in first and "no se borra nada" in first and "solo lectura" in last
+
+
+def test_an_extension_is_announced_again_without_offering_another(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    org, subs = org_with(client, superuser)
+    ends_in(superuser, org, 1)
+    now = datetime.now(UTC)
+    _morning(db_commit, org, now)
+    assert extend(client, org, subs["owner"]) == (200, None)
+    _morning(db_commit, org, now + timedelta(days=1))
+    assert len(mailer.sent) == 1
+    _morning(db_commit, org, now + timedelta(days=5))
+    assert len(mailer.sent) == 2 and "añadir 7 días" not in mailer.sent[1].body
+
+
+def test_an_end_long_past_or_a_closing_organization_is_no_news(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    old, _ = org_with(client, superuser)
+    ends_in(superuser, old, -40)
+    closing, _ = org_with(client, superuser)
+    ends_in(superuser, closing, 1)
+    with superuser.begin() as conn:
+        conn.execute(
+            text("UPDATE organizations SET closure_requested_at = now() WHERE id = :o"),
+            {"o": closing},
+        )
+    for org in (old, closing):
+        _morning(db_commit, org, datetime.now(UTC))
+    assert mailer.sent == []

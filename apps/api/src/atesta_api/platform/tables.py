@@ -216,7 +216,8 @@ OPERATOR_APPEND_ONLY = frozenset({"erasure_receipts", "operator_audit_events"})
 OPERATOR_READ: dict[str, frozenset[str]] = {
     name: frozenset(columns.split())
     for name, columns in {
-        "organizations": "id name locale created_at trial_ends_at closure_requested_at"
+        "organizations": "id name locale created_at trial_ends_at trial_extended_at"
+        " closure_requested_at"
         " closure_origin suspended_at suspension_reason",
         "subscriptions": "organization_id plan addons note updated_at",
         "billing_profiles": "organization_id legal_name tax_id address_line1 address_line2"

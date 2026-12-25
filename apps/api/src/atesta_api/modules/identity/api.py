@@ -152,6 +152,7 @@ from atesta_api.modules.identity.staff import (
     staff_list,
 )
 from atesta_api.modules.identity.standing import is_stopped, is_suspended
+from atesta_api.modules.identity.trial import Trial, trial
 
 
 def wire_identity(app: FastAPI, client: httpx.Client) -> None:
@@ -230,6 +231,8 @@ def install_identity(app: FastAPI) -> None:
 
 
 __all__ = [
+    "Trial",
+    "trial",
     "CLOSURE_TASK",
     "Certificate",
     "certificate_sent",

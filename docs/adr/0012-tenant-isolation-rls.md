@@ -434,3 +434,9 @@ Status: proposed. The owner approved the screens this serves ("Adelante implemen
   deletes what is left 30 days after the erasure.
 - **The erasure command sends email:** its task role may call `ses:SendEmail` as the notices address, and nothing else is added.
 - **Outbox:** `service_notices` gains the kind `closure_cancelled_by_operator`.
+
+**The end of the trial (#720)**
+
+- **`organizations.trial_extended_at`:** `atesta_app` may update it and `atesta_operator` reads it. The end is computed from it
+  and `trial_ends_at`, which still no role but the migration role writes. The API writes it once, with the
+  time of the request; the column itself would accept another date.

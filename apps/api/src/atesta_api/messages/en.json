@@ -365,11 +365,24 @@
       "backups": "Backups are not edited: they expire within the period stated in the contract.",
       "keep": "Keep this email: it is what you can show if anyone asks about this data.",
       "why": "You receive this email because you were an owner of {org} in Atesta. We kept your address only to send it. If you have questions, write to {email} with the receipt number."
+    },
+    "trial": {
+      "ending": {
+        "subject": "Atesta: {org}'s trial ends on {date}",
+        "body": "{org}'s trial ends on {date}. After that the organization is read-only."
+      },
+      "ended": {
+        "subject": "Atesta: {org}'s trial has ended",
+        "body": "{org}'s trial ended on {date}. The organization is read-only."
+      },
+      "go_on": "To go on, write to us from “Help” or at {email} and we set up your plan.",
+      "more_time": "If you need more time, an owner can add 7 days from the home page, once.",
+      "nothing": "If you do nothing, nothing is deleted: you can read and download everything."
     }
   },
   "standing": {
     "organization_suspended": "This organization is suspended.",
-    "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan.",
+    "trial_ended": "The trial has ended: the organization is read-only until Atesta sets a plan.",
     "organization_paused": "This organization is paused: it is read-only until an owner resumes it."
   },
   "internal_audits": {

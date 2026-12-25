@@ -27,6 +27,7 @@ from atesta_api.modules.identity.invitations import router as invitations_router
 from atesta_api.modules.identity.members import router as members_router
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.org_profile import router as org_profile_router
+from atesta_api.modules.identity.trial import router as trial_router
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.queue import defer
@@ -41,6 +42,7 @@ router.include_router(invitations_router)
 router.include_router(accept_router)
 router.include_router(api_tokens_router)
 router.include_router(org_profile_router)
+router.include_router(trial_router)
 router.include_router(brand_router)
 
 

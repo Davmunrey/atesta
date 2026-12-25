@@ -47,6 +47,7 @@ from atesta_api.modules.notifications.api import (
     queue_weekly_chat,
     read_clock_key,
     remind_closure,
+    remind_trial,
     reported_month,
     retry_daily_mail,
     sample_notice,
@@ -236,10 +237,12 @@ def _weekly_facts(session: Session, org: uuid.UUID, now: datetime) -> WeeklyFact
 
 
 def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
-    """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
-    the report on the one that ended. Whatever mail could not take is tried again: an amendment
+    """What the service owes first (a closure, the trial's end); then the due digest, new
+    amendments, on Monday the weekly summary and, at the start of a month, the report on the one
+    that ended. Whatever mail could not take is tried again: an amendment
     every day until someone reviews it, the rest later the same day."""
     remind_closure(session, org, now=now)
+    remind_trial(session, org, now=now)
     today = local_day(now)
     items = due_items(session, org, notice_days(today))
     queue_due_chat(session, org, items, now=now)

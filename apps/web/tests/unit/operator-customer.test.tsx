@@ -72,19 +72,19 @@ it("lets a suspended owner reach Ajustes, without the language they could not sa
 
 it("tells owners and admins when the trial ends", async () => {
   shell(membership("admin"), { "GET /api/v1/orgs/primary/trial": [200, { ends_at: "2026-12-01T10:00:00Z", ended: false }] });
-  expect(await screen.findByText("Prueba de 14 días: termina el 1 de diciembre de 2026. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.")).toBeTruthy();
+  expect(await screen.findByText("La prueba termina el 1 de diciembre de 2026. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.")).toBeTruthy();
 });
 
 it("does not show the trial date to members while it runs", async () => {
   shell(membership("member"), { "GET /api/v1/orgs/primary/trial": [200, { ends_at: "2026-12-01T10:00:00Z", ended: false }] });
   await screen.findByRole("navigation", { name: "Secciones de la organización" });
   await new Promise((r) => setTimeout(r, 0));
-  expect(screen.queryByText(/Prueba de 14 días/)).toBeNull();
+  expect(screen.queryByText(/La prueba termina/)).toBeNull();
 });
 
 it("tells everyone the organization is read-only once the trial has ended", async () => {
   shell(membership("member"), { "GET /api/v1/orgs/primary/trial": [200, { ends_at: "2026-11-10T10:00:00Z", ended: true }] });
-  const note = await screen.findByText(/La prueba de 14 días terminó el 10 de noviembre de 2026\. La organización es de solo lectura/);
+  const note = await screen.findByText(/La prueba terminó el 10 de noviembre de 2026\. La organización es de solo lectura/);
   expect(note.closest(".notice")?.getAttribute("data-severity")).toBe("overdue");
   expect(note.textContent).toContain("hello@atesta.cloud");
 });
@@ -93,7 +93,7 @@ it("says nothing about a trial once a plan is set", async () => {
   shell(membership("owner"), { "GET /api/v1/orgs/primary/trial": [200, { ends_at: null, ended: false }] });
   await screen.findByRole("navigation", { name: "Secciones de la organización" });
   await new Promise((r) => setTimeout(r, 0));
-  expect(screen.queryByText(/prueba de 14 días/i)).toBeNull();
+  expect(screen.queryByText(/la prueba (termina|terminó)/i)).toBeNull();
 });
 
 // --- Ajustes: billing details and the operator closure ---------------------------------------

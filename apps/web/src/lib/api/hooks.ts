@@ -245,6 +245,15 @@ export function useSetOrganizationLocale(orgId: string) {
 }
 
 /** An owner's pause (customer-experience spec): read-only for everybody until an owner ends it. */
+/** Seven more days of trial (customer-experience spec): the answer is the new trial. */
+export function useExtendTrial(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/orgs/{org_id}/trial/extension", { params: { path: { org_id: orgId } } })),
+    onSuccess: (trial) => client.setQueryData(["trial", orgId], trial),
+  });
+}
+
 export function usePause(orgId: string) {
   const client = useQueryClient();
   return useMutation({

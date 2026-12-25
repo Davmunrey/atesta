@@ -197,9 +197,11 @@ function Notices({ org }: { org: Membership }) {
   const format = useFormatter();
   const trial = useTrial(org.organization_id, !org.suspended).data;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
-  // The trial's end date is for owners and admins; the read-only state is for everyone.
-  const trialRunning = trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
-  const trialEnded = trial?.ended && trial.ends_at ? trial.ends_at : null;
+  // The trial's end date is for owners and admins; the read-only state is for everyone. On the home, near the end,
+  // their panel says both (customer-experience spec).
+  const told = usePathname() === "/app/org" && trial?.near === true && canReviewControls(org.role) && !org.closure_erase_after;
+  const trialRunning = !told && trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
+  const trialEnded = !told && trial?.ended && trial.ends_at ? trial.ends_at : null;
   if (!org.access_expires_on && !org.closure_erase_after && !org.paused_at && !trialRunning && !trialEnded) return null;
   return <aside className="notices" aria-label={t("notices")}>
     <PausedNotice org={org} />

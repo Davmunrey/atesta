@@ -537,7 +537,7 @@
     },
     "billing": {
       "plan_limit": "Tu plan no incluye esto. Para ampliarlo, escribe a tu contacto en Atesta.",
-      "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
+      "trial_ended": "La prueba ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
       "no_profile": "Atesta aún no ha registrado tus datos de facturación."
     },
     "connections": {
@@ -576,7 +576,9 @@
       "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
       "activity_event_not_found": "Esa acción no existe o ya no se conserva.",
       "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo.",
-      "organization_paused": "La organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude."
+      "organization_paused": "La organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude.",
+      "trial_already_extended": "La prueba ya se amplió 7 días una vez.",
+      "trial_extension_closed": "La prueba solo se puede ampliar desde 3 días antes de que termine hasta 30 días después, y sin un plan activo."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -705,8 +707,8 @@
     "auditorUntil": "Acceso de auditor, para leer y preguntar, hasta el {date}",
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos y archivos se borrarán el {date}. Exporta lo que necesites antes.",
-    "trialEnds": "Prueba de 14 días: termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
-    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}.",
+    "trialEnds": "La prueba termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
+    "trialEnded": "La prueba terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}.",
     "paused": "La organización está en pausa desde el {date}: puedes consultar y descargar, y no se puede cambiar nada. La reanuda una persona propietaria.",
     "pausedOwner": "La organización está en pausa desde el {date}: solo lectura, sin escaneos ni avisos."
   },
@@ -1485,7 +1487,8 @@
       "support_asked": "Escribió al equipo de Atesta",
       "support_solved": "Dio por resuelta una conversación con Atesta",
       "organization_paused": "Pausó la organización",
-      "organization_pause_ended": "Reanudó la organización"
+      "organization_pause_ended": "Reanudó la organización",
+      "organization_trial_extended": "Amplió la prueba 7 días"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -6348,5 +6351,18 @@
       "title": "Cookies y almacenamiento · Atesta",
       "description": "Las cookies que usa Atesta, para qué sirven y cuánto duran."
     }
+  },
+  "trialEnd": {
+    "ending": "La prueba termina el {date}",
+    "ended": "La prueba terminó el {date}",
+    "measures": "Medidas evaluadas",
+    "measuresOf": "{count, number} de {total, number}",
+    "evidence": "Evidencias guardadas",
+    "people": "Personas dentro",
+    "goOn": "Seguir con Atesta",
+    "extend": "Añadir 7 días",
+    "nothing": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo.",
+    "nothingAdmin": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo. Una persona propietaria puede añadir 7 días.",
+    "take": "Qué llevarte"
   }
 }

@@ -537,7 +537,7 @@
     },
     "billing": {
       "plan_limit": "Your plan does not include this. To extend it, write to your Atesta contact.",
-      "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan.",
+      "trial_ended": "The trial has ended: the organization is read-only until Atesta sets a plan.",
       "no_profile": "Atesta has not recorded your billing details yet."
     },
     "connections": {
@@ -576,7 +576,9 @@
       "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
       "activity_event_not_found": "That action does not exist or is no longer kept.",
       "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels.",
-      "organization_paused": "The organization is paused: it is read-only until an owner resumes it."
+      "organization_paused": "The organization is paused: it is read-only until an owner resumes it.",
+      "trial_already_extended": "The trial was already extended by 7 days once.",
+      "trial_extension_closed": "The trial can only be extended from 3 days before it ends until 30 days after, and with no plan set."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -705,8 +707,8 @@
     "auditorUntil": "Auditor access, to read and ask, until {date}",
     "settings": "Settings",
     "closing": "This organization will close and its data and files will be erased on {date}. Export what you need before then.",
-    "trialEnds": "14-day trial: it ends on {date}. After that the organization is read only: nothing is deleted and you can export everything.",
-    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}.",
+    "trialEnds": "The trial ends on {date}. After that the organization is read-only: nothing is deleted and you can export everything.",
+    "trialEnded": "The trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}.",
     "paused": "The organization has been paused since {date}: you can read and download, and nothing can be changed. An owner resumes it.",
     "pausedOwner": "The organization has been paused since {date}: read-only, with no scans or notices."
   },
@@ -1485,7 +1487,8 @@
       "support_asked": "Wrote to the Atesta team",
       "support_solved": "Marked a conversation with Atesta as solved",
       "organization_paused": "Paused the organization",
-      "organization_pause_ended": "Resumed the organization"
+      "organization_pause_ended": "Resumed the organization",
+      "organization_trial_extended": "Extended the trial by 7 days"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -6348,5 +6351,18 @@
       "title": "Cookies and storage · Atesta",
       "description": "The cookies Atesta uses, what they are for and how long they last."
     }
+  },
+  "trialEnd": {
+    "ending": "The trial ends on {date}",
+    "ended": "The trial ended on {date}",
+    "measures": "Measures assessed",
+    "measuresOf": "{count, number} of {total, number}",
+    "evidence": "Evidence saved",
+    "people": "People inside",
+    "goOn": "Go on with Atesta",
+    "extend": "Add 7 days",
+    "nothing": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything.",
+    "nothingAdmin": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything. An owner can add 7 days.",
+    "take": "What to take with you"
   }
 }

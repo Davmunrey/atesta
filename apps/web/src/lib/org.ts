@@ -41,6 +41,8 @@ export const orgInvitations = (orgId: string): string =>
 
 export const orgSettings = (orgId: string): string => `/app/settings?org=${encodeURIComponent(orgId)}`;
 
+/** The home with the help panel open where the team is written to. */
+export const orgHelp = (orgId: string): string => `${orgHome(orgId)}&help=team`;
 export const orgAccessReviews = (orgId: string): string => `/app/access-reviews?org=${encodeURIComponent(orgId)}`;
 
 export const orgAccessReview = (orgId: string, id: string): string =>

@@ -9,8 +9,8 @@ API-key check call it after entering the organization's context, so no route can
 - **Paused by its owner (#719):** read-only, as after the trial: every other write answers 403
   `identity.organization_paused`. An owner can also end the pause, whatever else holds.
 - **Trial ended without a plan:** the organization is read-only. Every write answers 403
-  `billing.trial_ended`; owners can still close, and anyone keeps their notification choices and
-  can write to Atesta.
+  `billing.trial_ended`; owners can still close or ask for 7 more days (#720), and anyone keeps
+  their notification choices and can write to Atesta.
 """
 
 import re
@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import has_plan
 from atesta_api.platform.i18n import Locale, message
-from atesta_api.platform.tenancy import Organization
+from atesta_api.platform.tenancy import Organization, trial_end
 
 ORG = "/api/v1/orgs/{org_id}"
 CLOSURE = (("POST", f"{ORG}/closure"), ("DELETE", f"{ORG}/closure"))
@@ -44,7 +44,8 @@ OWNERS_WHILE_SUSPENDED = frozenset(
     }
 )
 END_PAUSE = ("DELETE", f"{ORG}/pause")
-OWNER_WRITES_WHEN_READ_ONLY = frozenset({*CLOSURE, END_PAUSE})
+EXTEND_TRIAL = ("POST", f"{ORG}/trial/extension")
+OWNER_WRITES_WHEN_READ_ONLY = frozenset({*CLOSURE, END_PAUSE, EXTEND_TRIAL})
 DESTINATION = "/chat/{destination_id}"  # notices in Slack or Teams
 WRITES_WHEN_READ_ONLY = frozenset(  # what each person is told, and where
     {
@@ -74,9 +75,9 @@ def standing(session: Session, org_id: uuid.UUID) -> Standing:
     """In the organization's own context: one primary-key read, and the plan only once the
     trial date has passed."""
     row = session.execute(
-        select(Organization.suspended_at, Organization.trial_ends_at, Organization.paused_at).where(
-            Organization.id == org_id
-        )
+        select(
+            Organization.suspended_at, trial_end().label("trial_ends_at"), Organization.paused_at
+        ).where(Organization.id == org_id)
     ).one()
     ended = row.trial_ends_at <= datetime.now(UTC) and not has_plan(session, org_id)
     return Standing(

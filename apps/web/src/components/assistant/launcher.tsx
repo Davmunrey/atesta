@@ -37,7 +37,7 @@ export function AssistantLauncher({ surface, orgId, invite, unread = 0, openTeam
         {unread > 0 ? <i className="support-unread" aria-hidden="true" /> : null}
       </button>
       <dialog ref={dialog} id={`assistant-${id}`} popover="auto" className="assistant-dialog" aria-labelledby={`assistant-${id}-title`}
-        onToggle={(event) => { if ((event.nativeEvent as ToggleEvent).newState === "open") setOpens((n) => n + 1); }}>
+        onToggle={(event) => { if ((event.nativeEvent as ToggleEvent).newState === "open") setOpens((n) => n + 1); else if (openTeam) forgetHelp(); }}>
         <div className="assistant-head">
           <h2 id={`assistant-${id}-title`} className="assistant-title">{t(app ? "help" : "title")}</h2>
           <button type="button" className="assistant-button" popoverTarget={`assistant-${id}`} popoverTargetAction="hide">{t("close")}</button>
@@ -46,6 +46,13 @@ export function AssistantLauncher({ surface, orgId, invite, unread = 0, openTeam
       </dialog>
     </>
   );
+}
+
+/** Closed, the address stops asking for the panel: a second press of the same link opens it again. */
+function forgetHelp() {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("help");
+  window.history.replaceState(null, "", url);
 }
 
 /** The signed-in help: answers link to the measure in the organization on screen, and the team reads what is written here. */

@@ -59,6 +59,7 @@ WRITES_AFTER_TRIAL = {
     ("POST", CLOSURE),
     ("DELETE", CLOSURE),
     ("DELETE", PAUSE),
+    ("POST", "/api/v1/orgs/{org_id}/trial/extension"),
     ("PUT", "/api/v1/orgs/{org_id}/notifications/preferences"),
     ("PUT", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
     ("DELETE", "/api/v1/orgs/{org_id}/chat/{destination_id}"),
@@ -248,6 +249,9 @@ def test_a_plan_set_by_the_operator_ends_the_read_only_state(
     assert client.get(f"/api/v1/orgs/{org}/trial", headers=owner).json() == {
         "ends_at": None,
         "ended": False,
+        "near": False,
+        "extended": False,
+        "extendable": False,
     }
 
 

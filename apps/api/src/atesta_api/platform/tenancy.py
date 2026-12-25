@@ -6,7 +6,19 @@ Only the identity module may import this module (ADR-012, import-linter).
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, Computed, DateTime, Text, func, select, text
+from sqlalchemy import (
+    CheckConstraint,
+    ColumnElement,
+    Computed,
+    DateTime,
+    Interval,
+    Text,
+    case,
+    func,
+    literal_column,
+    select,
+    text,
+)
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from atesta_api.platform.context import SETTING_NAMES, TenantContext
@@ -58,6 +70,17 @@ class Organization(Base):
     # Owner answer 1 (2026-11-24): a 14-day full trial, then read-only until a plan is set.
     trial_ends_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=text("now() + interval '14 days'")
+    )
+    # Customer-experience spec (#720): the owner's 7 more days, once. `trial_end` adds them.
+    trial_extended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+def trial_end() -> ColumnElement[datetime]:
+    """When the trial ends. An extension asked for after the end counts from when it was asked."""
+    extended = func.greatest(Organization.trial_ends_at, Organization.trial_extended_at)
+    return case(
+        (Organization.trial_extended_at.is_(None), Organization.trial_ends_at),
+        else_=extended + literal_column("interval '7 days'", Interval),
     )
 
 

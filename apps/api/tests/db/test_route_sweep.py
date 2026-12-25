@@ -86,6 +86,7 @@ PERSON_ONLY = {
     # an owner's pause (#719)
     ("POST", f"{ORG}/pause"),
     ("DELETE", f"{ORG}/pause"),
+    ("POST", f"{ORG}/trial/extension"),  # an owner's 7 more days (#720)
     # a person's conversation with the Atesta team (#718)
     ("GET", f"{ORG}/support"),
     ("POST", f"{ORG}/support"),
