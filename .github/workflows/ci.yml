@@ -381,6 +381,7 @@ jobs:
           docker build -f infra/egress/Dockerfile -t atesta-egress:ci .
           locked=(--read-only --tmpfs /tmp --user 10001 --cap-drop ALL --security-opt no-new-privileges)
           docker run --rm "${locked[@]}" atesta-egress:ci --mode validate -c /etc/envoy/envoy.yaml
+          docker run --rm "${locked[@]}" atesta-egress:ci --mode validate -c /etc/envoy/consented.yaml
           docker run -d --name egress "${locked[@]}" -p 127.0.0.1:3128:3128 atesta-egress:ci
           trap 'docker logs egress; docker rm -f egress' EXIT
           for _ in $(seq 30); do curl -s -o /dev/null http://127.0.0.1:3128/ && break; sleep 1; done
@@ -449,4 +450,20 @@ jobs:
         run: |
           tofu init -backend=false -input=false
           tofu validate
+      - name: Validate and test OVHcloud
+        working-directory: infra/ovh
+        env:
+          TF_VAR_state_passphrase: for-validation-only-no-state-is-read-here
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+          tofu test
+      - name: Validate and test sign-in, email and alarms for OVHcloud
+        working-directory: infra/ovh/identity
+        env:
+          TF_VAR_state_passphrase: for-validation-only-no-state-is-read-here
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+          tofu test
       # Plan with the OIDC plan role is added once the dev AWS account exists (AWS postponed).

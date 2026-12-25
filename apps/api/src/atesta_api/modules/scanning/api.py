@@ -26,6 +26,7 @@ from atesta_api.modules.scanning.ingest import (
     ingest_collected,
     ingest_scan,
 )
+from atesta_api.modules.scanning.launcher import LauncherRunner
 from atesta_api.modules.scanning.lifecycle import (
     MANUAL_SCANS_PER_DAY,
     RUN_QUEUE,
@@ -100,6 +101,7 @@ __all__ = [
     "FargateRunner",
     "FargateSettings",
     "FixtureRunner",
+    "LauncherRunner",
     "LocalCredentialStore",
     "LocalDockerRunner",
     "LocalScanStore",

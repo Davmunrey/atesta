@@ -258,6 +258,27 @@ def test_the_s3_store_needs_its_bucket() -> None:
     assert isinstance(store, S3EvidenceStore)
 
 
+def test_the_bucket_is_scanned_by_the_cloud_unless_our_own_antivirus_is_named() -> None:
+    env = {
+        "ATESTA_EVIDENCE_STORE": "s3",
+        "ATESTA_EVIDENCE_BUCKET": BUCKET,
+        "AWS_DEFAULT_REGION": "eu-south-2",
+    }
+    cloud = store_from_env(env)
+    ours = store_from_env({**env, "ATESTA_EVIDENCE_SCANNER": "clamd"})
+    assert cloud is not None and cloud.scanned and not cloud.scan_queued
+    assert ours is not None and ours.scanned and ours.scan_queued
+    with pytest.raises(ValueError, match="ATESTA_EVIDENCE_SCANNER"):
+        store_from_env({**env, "ATESTA_EVIDENCE_SCANNER": "none"})
+
+
+def test_the_newest_version_comes_with_its_id(s3: Any) -> None:
+    with Stubber(s3) as stub:
+        answer = {"Body": io.BytesIO(DATA), "VersionId": "v7"}
+        stub.add_response("get_object", answer, {"Bucket": BUCKET, "Key": KEY})
+        assert S3EvidenceStore(BUCKET, s3).read_latest(KEY, 1000) == (DATA, "v7")
+
+
 @pytest.mark.parametrize("value", ["S3", "disk", "", "none"])
 def test_an_unknown_store_stops_the_start(value: str) -> None:
     with pytest.raises(ValueError, match="ATESTA_EVIDENCE_STORE"):

@@ -26,7 +26,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from atesta_api.modules.compliance.api import control_is_visible
 from atesta_api.modules.evidence.api import storage_key_for
-from atesta_api.modules.evidence.malware import NOT_SCANNED, PENDING, mark_not_scanned
+from atesta_api.modules.evidence.malware import (
+    NOT_SCANNED,
+    PENDING,
+    mark_not_scanned,
+    queue_file_scan,
+)
 from atesta_api.modules.evidence.models import Evidence, EvidenceControl, EvidenceFileScan
 from atesta_api.modules.evidence.schemas import EvidenceOut, FileOut, FileUploads, ScanStatus
 from atesta_api.modules.evidence.store import (
@@ -228,6 +233,8 @@ def _record_upload(
         raise _error(503, "evidence.storage_unavailable") from None
     if not store.scanned:
         mark_not_scanned(session, row)
+    elif store.scan_queued:
+        queue_file_scan(session, row)
     session.add(
         EvidenceControl(organization_id=org, evidence_id=evidence_id, control_key=control_key)
     )

@@ -136,7 +136,7 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 | NFR-01 | Access | Read-only credentials; a write permission fails the connection | Built: checked before every scan |
 | NFR-02 | Tenant isolation | Row-level security on every tenant table (global tables: closed list in ADR-012); one container per scan | Built; the containers have run only locally |
 | NFR-03 | Encryption | TLS 1.2 or later, KMS at rest, credentials in Secrets Manager and never in logs | Written in `infra/`, not applied |
-| NFR-04 | Residency | Customer data in the EU, with AWS eu-south-2 as the main region | Decided, with its exceptions listed in ADR-007; not applied |
+| NFR-04 | Residency | Customer data in the EU: OVHcloud in France, Germany or Poland, with sign-in and email in AWS regions of the EU | Decided (ADR-022); not applied |
 | NFR-05 | Evidence integrity | SHA-256 per file, a manifest, S3 Object Lock | Partial. Hashes are checked before each download; scan manifests are hashed but not signed; a [verifiable copy](specs/verifiable-dossier.md) of a dossier is signed and lists the SHA-256 of each document; Object Lock is not applied |
 | NFR-06 | Availability | 99.5% a month for the web; scans retried three times | Retries built; the team publishes incidents on a status page ([customer-experience](specs/customer-experience.md)), and availability cannot be measured before hosting |
 | NFR-07 | Performance | First report within 15 minutes of connecting; dashboard p95 under 1.5 s | Local timings and load only ([volume-performance](specs/volume-performance.md)); no p95 of a real server exists |

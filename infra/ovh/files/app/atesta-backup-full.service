@@ -1,0 +1,11 @@
+[Unit]
+Description=Copy the database to another region (full)
+After=postgresql@18-main.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=postgres
+ExecStart=/usr/bin/pgbackrest --stanza=atesta --type=full backup
+TimeoutStartSec=6h
+Nice=10

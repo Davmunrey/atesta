@@ -52,6 +52,7 @@ Start with the question you have.
 | [ADR-020: The Slack and Teams apps write their own messages and read nothing](adr/0020-chat-apps.md) | accepted (2026-12-24) |
 | [ADR-021: Verifiable copies of a dossier are signed files, checked in the reader's browser](adr/0021-verifiable-copies.md) | accepted (2026-12-25) |
 | [ADR-023: Connectors are data, and the API can write a credential it cannot read](adr/0023-connector-definitions.md) | accepted (2026-12-25) |
+| [ADR-022: Production on OVHcloud, inside the EU](adr/0022-eu-hosting-ovhcloud.md) | accepted (2026-12-25) |
 
 ## Feature specs
 
@@ -91,6 +92,7 @@ Start with the question you have.
 - [document-reading](specs/document-reading.md)
 - [dora-technical-standards](specs/dora-technical-standards.md)
 - [english-only](specs/english-only.md)
+- [eu-hosting](specs/eu-hosting.md)
 - [evidence-file-uploads](specs/evidence-file-uploads.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
 - [evidence-malware-scanning](specs/evidence-malware-scanning.md)
@@ -175,6 +177,7 @@ Start with the question you have.
 - [deploy](runbooks/deploy.md): from no AWS account to a running environment, rollback, and the
   monthly cost estimate.
 - [restore](runbooks/restore.md): bring the database back to a moment, check it, switch to it.
+- [deploy-ovh](runbooks/deploy-ovh.md): the owner's steps for production on OVHcloud, not run yet.
 - [company-sign-in](runbooks/company-sign-in.md): register Grulla with Microsoft and Google and turn
   on their sign-in buttons.
 - [real-account](runbooks/real-account.md): running a connector against a real account for the

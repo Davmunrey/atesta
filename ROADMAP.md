@@ -21,7 +21,8 @@ self-assessment and keep it current.
    the responsable de la seguridad.
 4. **Applicability.** The reviewed ENS selection tables filter the measures by category, with
    a manual "No aplica" and its justification as the fallback.
-5. **Production workspace in AWS eu-south-2.** Network, RDS, KMS, ECS for API and worker,
+5. **Production workspace**, on OVHcloud in the EU since ADR-022 (2026-12-25). As first planned, in
+   AWS eu-south-2: network, RDS, KMS, ECS for API and worker,
    ECR, secrets, SES, static web, monitoring, CloudTrail and GuardDuty; hosted sign-in with MFA;
    a deploy pipeline with migrations and manual approval. No scanner tasks yet.
 6. **Public legal and trust pages.** Aviso legal, privacidad, cookies, `/security`,

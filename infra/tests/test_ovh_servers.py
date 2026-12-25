@@ -1,0 +1,152 @@
+"""What the servers on OVHcloud run and who may reach it (infra/ovh/files, eu-hosting spec).
+
+It reads the files; docs/runbooks/deploy-ovh.md says what was tried on a real Debian 13."""
+
+import ipaddress
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+FILES = Path(__file__).parents[1] / "ovh" / "files"
+SETUP = (FILES / "setup.sh").read_text()
+ROLES = ("app", "jobs")
+
+
+def compose(role: str) -> dict[str, Any]:
+    return dict(yaml.safe_load((FILES / role / "compose.yaml").read_text()))
+
+
+SERVICES = [
+    pytest.param(role, name, service, id=f"{role}-{name}")
+    for role in ROLES
+    for name, service in compose(role)["services"].items()
+]
+
+
+def sources(service: dict[str, Any]) -> list[str]:
+    volumes = service.get("volumes", [])
+    return [v["source"] if isinstance(v, dict) else v.split(":")[0] for v in volumes]
+
+
+@pytest.mark.parametrize(("role", "name", "service"), SERVICES)
+def test_every_container_is_locked_down(role: str, name: str, service: dict[str, Any]) -> None:
+    assert service["read_only"] is True
+    assert service["cap_drop"] == ["ALL"]
+    assert service.get("cap_add", []) == (["NET_BIND_SERVICE"] if name == "web" else [])
+    assert service["security_opt"] == ["no-new-privileges:true"]
+    assert not service.keys() & {"privileged", "pid", "network_mode", "devices", "user"}
+    assert service["restart"] == ("no" if "once" in service.get("profiles", []) else "always")
+    image = "API" if name in ("migrate", "erasure") else name.upper()
+    assert service["image"] == f"${{ATESTA_{image}_IMAGE:?}}"  # from the digest-pinned file
+
+
+@pytest.mark.parametrize(("role", "name", "service"), SERVICES)
+def test_no_container_reaches_docker_or_the_connectors_credentials(
+    role: str, name: str, service: dict[str, Any]
+) -> None:
+    for source in sources(service):
+        assert "docker" not in source and "scan-credentials" not in source
+        assert source in {
+            "/etc/atesta/db-ca.pem",
+            "/run/atesta-scan",
+            "/run/atesta-antivirus",
+            "certificates",
+            "caddy",
+            "kept",
+        }
+
+
+def test_only_the_web_is_open_to_the_internet() -> None:
+    open_ports = {
+        name: service["ports"]
+        for role in ROLES
+        for name, service in compose(role)["services"].items()
+        if "ports" in service
+    }
+    assert open_ports == {"web": ["80:80", "443:443"]}
+
+
+def test_each_process_has_its_own_database_login_and_storage_key() -> None:
+    def files(role: str, name: str) -> set[str]:
+        listed = compose(role)["services"][name].get("env_file", [])
+        return {Path(f).name for f in listed} - {"shared.env"}
+
+    assert files("app", "web") == files("jobs", "egress") == set()
+    assert files("app", "api") == {"database-app.env", "api.env"}
+    assert files("app", "operator") == {"database-operator.env", "operator.env"}
+    assert files("app", "migrate") == {"database-owner.env"}
+    assert files("app", "erasure") == {"database-owner.env", "erasure.env"}
+    assert files("jobs", "worker") == {"database-app.env", "worker.env"}
+
+
+def test_a_scan_can_only_go_out_through_the_proxy() -> None:
+    jobs = compose("jobs")
+    scan = jobs["networks"]["scan"]
+    assert scan["name"] == "atesta-scan"  # infra/scan-launcher/launcher.py joins it by this name
+    assert scan["internal"] is True
+    isolated = {"com.docker.network.bridge.gateway_mode_ipv4": "isolated"}
+    assert scan["driver_opts"] == isolated
+    on_it = [name for name, s in jobs["services"].items() if "scan" in s["networks"]]
+    assert on_it == ["egress"]
+
+
+def test_the_database_lets_in_each_role_from_its_own_place_only() -> None:
+    lines = (FILES / "app" / "pg_hba.conf").read_text().splitlines()
+    rules = [line.split() for line in lines if line and not line.startswith("#")]
+    assert [r for r in rules if r[0] == "local"] == [["local", "all", "postgres", "peer"]]
+    remote = {r[3]: (r[0], r[1], r[2], r[4]) for r in rules if r[0] != "local"}
+    containers = compose("app")["networks"]["public"]["ipam"]["config"][0]["subnet"]
+    assert remote == {
+        containers: (
+            "hostssl",
+            "atesta",
+            "atesta_owner,atesta_app,atesta_operator",
+            "scram-sha-256",
+        ),
+        "10.20.0.20/32": ("hostssl", "atesta", "atesta_app", "scram-sha-256"),
+    }
+    servers = (FILES.parent / "servers.tf").read_text() + (
+        FILES.parent / "variables.tf"
+    ).read_text()
+    for address in ("10.20.0.10", "10.20.0.20"):
+        assert f'"{address}"' in servers
+        assert ipaddress.ip_address(address) not in ipaddress.ip_network(containers)
+
+
+def test_the_groups_of_the_two_sockets_match_everywhere() -> None:
+    made = dict(re.findall(r"groupadd --gid (\d+) (atesta-[a-z]+)", SETUP))
+    assert compose("jobs")["services"]["worker"]["group_add"] == list(made)
+    launcher = (FILES / "jobs" / "atesta-launcher.service").read_text()
+    [group] = re.findall(r"ATESTA_SCAN_SOCKET_GROUP=(\d+)", launcher)
+    assert made[group] == "atesta-scan"
+
+
+def test_setup_installs_every_file_there_is() -> None:
+    for path in sorted(p for p in FILES.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
+        relative = str(path.relative_to(FILES))
+        by_name = relative in SETUP or relative.replace(path.parts[-2] + "/", "$ROLE/") in SETUP
+        by_hand = relative in ("setup.sh", "app/restore.sh")
+        by_kind = path.parts[-2] == "app" and path.suffix in (".service", ".timer")
+        assert by_name or by_hand or by_kind, f"{relative} reaches no server"
+
+
+def test_the_watch_knows_every_service() -> None:
+    watch = (FILES / "both" / "watch.py").read_text()
+    for role in ROLES:
+        [names] = re.findall(rf'CONTAINERS = .*"{role}": \(([^)]*)\)', watch)
+        always = {
+            name
+            for name, s in compose(role)["services"].items()
+            if "once" not in s.get("profiles", [])
+        }
+        assert set(re.findall(r'"([a-z]+)"', names)) == always
+
+
+def test_the_copies_are_encrypted_before_they_leave_and_kept_35_days() -> None:
+    conf = (FILES / "app" / "pgbackrest.conf").read_text()
+    assert "repo1-cipher-type=aes-256-cbc" in conf
+    assert "repo1-retention-full=5" in conf  # one a week
+    assert "key" not in "".join(line for line in conf.splitlines() if not line.startswith("#"))

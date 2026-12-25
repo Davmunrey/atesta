@@ -35,9 +35,11 @@ STATUSES = (
     "disconnected",
 )
 _GUID = "'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'"
+# `file:` names a file on the scan server, which only the launcher reads (eu-hosting spec).
+# `local:` is the same on a developer's machine and is refused in production.
 _REF = (
     "'^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+"
-    "|local:[a-z0-9][a-z0-9-]{0,62})$'"
+    "|(file|local):[a-z0-9][a-z0-9-]{0,62})$'"
 )
 
 
@@ -46,7 +48,7 @@ def _google_ref(column: str, name: str) -> str:
     return (
         f"provider <> 'google_workspace' OR {column} IS NULL OR {column} ~ ("
         "'^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:atesta/[a-z0-9-]+/"
-        f"{name}/' || organization_id::text || '-[A-Za-z0-9]{{6}}|local:{name}-'"
+        f"{name}/' || organization_id::text || '-[A-Za-z0-9]{{6}}|(file:|local:){name}-'"
         " || organization_id::text || ')$')"
     )
 

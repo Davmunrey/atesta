@@ -22,8 +22,9 @@ Anything not yet tried against a real Google organization is marked **candidate*
 - **Where keys are stored.**
   - For now keys go to the local credential store: dev only, a folder outside any repository,
     mode 700, files mode 0600. Grulla does not encrypt it; on a Mac, FileVault protects it at rest.
-  - Production keys go to AWS Secrets Manager under a KMS key. That path is added in the infra
-    session (owner, 2026-11-24).
+  - In production on OVHcloud keys go to files on the scan server that only the launcher reads:
+    `docs/runbooks/deploy-ovh.md`, "A Google customer". In AWS they go to Secrets Manager under a KMS
+    key: `docs/runbooks/deploy.md`.
 - **One pair per organization.** Each Grulla organization gets its own scan and verifier service
   accounts (D7). One shared client would let one customer's admin authorize another customer's
   reads.

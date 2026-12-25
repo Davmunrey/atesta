@@ -54,8 +54,8 @@ D12 (Microsoft Partner Program account and a verified domain).
       composite FKs and unique keys leading with `organization_id`. Onboarding state lives in a
       sealed cookie, not in a table.
 - [ ] No connector secret in Postgres. `connections.credential_ref` and `verifier_credential_ref`
-      hold references only; CHECKs accept only `aws-sm:<secret ARN in eu-south-2>` or
-      `local:<name>`, and a Google reference must name that org's own secret, so a key, a PEM or
+      hold references only; CHECKs accept only `aws-sm:<secret ARN in eu-south-2>`,
+      `file:<name>` (a file on the scan server, `eu-hosting.md`) or `local:<name>` (development), and a Google reference must name that org's own secret, so a key, a PEM or
       another org's secret is rejected by the database.
 - [ ] No API or worker process ever reads a connector secret. Secrets are resolved only inside the
       scanner container. `connections.api.get_credentials` is dropped from the planned interface.
@@ -268,11 +268,11 @@ allowlist.
   `active`, `over_privileged`, `revoked`, `disconnected`; scans `queued`, `running`, `collected`,
   `succeeded`, `partial`, `failed`, `blocked`. `text` plus CHECK (data-layer conventions).
 - CHECKs: both refs match
-  `^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]{1,512}|local:[a-z0-9][a-z0-9-]{0,62})$`;
+  `^(aws-sm:arn:aws:secretsmanager:eu-south-2:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]{1,512}|(file|local):[a-z0-9][a-z0-9-]{0,62})$`;
   on Google rows `credential_ref` names `atesta/<env>/google/<organization_id>-??????` or
-  `local:google-<organization_id>`, and `verifier_credential_ref` names
+  `file:` or `local:google-<organization_id>`, and `verifier_credential_ref` names
   `atesta/<env>/google-verifier/<organization_id>-??????` or
-  `local:google-verifier-<organization_id>` (Secrets Manager appends six random characters);
+  `file:` or `local:google-verifier-<organization_id>` (Secrets Manager appends six random characters);
   `status <> 'active' OR external_tenant_id IS NOT NULL`; an active Google connection has both
   refs, both client ids, both `uniqueId`s and `google_subject_email`; M365 rows have both refs NULL (the platform
   credential is not per connection).
@@ -770,7 +770,7 @@ proxy (issue 454).
     Google secrets are merged.
   - **Outputs:** it writes them write-once under `out/`.
   - **Errors:** a secret it may not read is exit 11. No error names a value.
-- **job.json.** It gains `credential_ref`, and for Google `verifier_credential_ref`: `aws-sm:` or
+- **job.json.** It gains `credential_ref`, and for Google `verifier_credential_ref`: `aws-sm:`, `file:` or
   `local:` refs, never a secret. For M365 the ref is the platform's, from the worker's settings.
   The local runner ignores them, because it reads its own store.
 - **Limits.** How long ECS honours a `clientToken` after a worker restart is a candidate until
@@ -1229,7 +1229,7 @@ not, unless the row says so.
 |---|---|
 | Migrations up; schema linter passes with `connections`, `scans`, `scan_check_results`, `findings` as tenant tables and the four Procrastinate tables as queue tables | ADR-012 with the amendment |
 | Org A cannot see or reference org B connections, scans, findings; single-column FK absent; `atesta_app` UPDATE or DELETE on `findings`, `scan_check_results` denied | Isolation, append-only |
-| Ref CHECKs reject a PEM, a JSON key, an ARN outside eu-south-2, free text and a Google ref naming another org's secret; accept the `aws-sm:` and `local:` forms of the org's own | No secrets in the DB |
+| Ref CHECKs reject a PEM, a JSON key, an ARN outside eu-south-2, free text and a Google ref naming another org's secret; accept the `aws-sm:`, `file:` and `local:` forms of the org's own | No secrets in the DB |
 | `atesta_core.connectors.readonly`: the expected set passes; one extra app role (including an allowed-but-not-expected one such as `Directory.Read.All`), a write-named role, an unexpected directory role, a delegated grant, an Exchange pointer or role assignment, an extra Google scope, a Google role assignment each give `over_privileged`; a missing one gives `incomplete`; every allowlisted Graph name passes the second gate; no `ReadWrite` name; the exported registration equals the expected set | Rule 1 logic |
 | M365 onboarding with a fake identity provider: missing, expired or other-org cookie; wrong `state`; ID token without `oid`; `admin_consent` not `True`; `error` present; `tenant` different from the signed-in `tid`: each rejected with its code; happy path reaches verification | Tenant binding |
 | Verifier against recorded Graph and Google responses (httpx mock): each verdict; `roles` claim pre-check never overrides step 3; binding fails for a non-admin `oid`; a recorded `roleAssignments` page containing the org service account's `uniqueId` gives `over_privileged`; the report lists the verifier limits | Fail closed |

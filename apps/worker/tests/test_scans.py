@@ -3,7 +3,12 @@
 from pathlib import Path
 
 import pytest
-from atesta_api.modules.scanning.api import FixtureRunner, LocalDockerRunner
+from atesta_api.modules.scanning.api import (
+    FixtureRunner,
+    LauncherRunner,
+    LocalDockerRunner,
+    S3ScanStore,
+)
 from atesta_worker.scans import config_from_env, configure_scans, scan_config, timeout_seconds
 
 
@@ -36,7 +41,7 @@ def test_only_dev_runners_exist_and_only_in_development(
         "ATESTA_SCAN_CREDENTIALS_DIR": str(tmp_path / "secrets"),
         "ATESTA_SCAN_IMAGE": "atesta-scanner:dev",
     }
-    with pytest.raises(ValueError, match="must be 'fixture', 'docker' or 'fargate'"):
+    with pytest.raises(ValueError, match="must be 'fixture', 'docker', 'fargate' or 'launcher'"):
         config_from_env({**env, "ATESTA_SCAN_RUNNER": "ec2"})
     monkeypatch.setenv("ATESTA_ENV", "prod")
     with pytest.raises(RuntimeError, match="ATESTA_ENV"):
@@ -90,3 +95,36 @@ def test_a_missing_fargate_setting_is_named(missing: str) -> None:
 def test_the_platform_certificate_ref_must_be_a_secrets_manager_ref() -> None:
     with pytest.raises(ValueError, match="ATESTA_M365_CREDENTIAL_REF"):
         config_from_env({**FARGATE, "ATESTA_M365_CREDENTIAL_REF": "local:m365-scanner"})
+
+
+LAUNCHER = {
+    "ATESTA_ENV": "production",
+    "ATESTA_SCAN_RUNNER": "launcher",
+    "ATESTA_SCAN_BUCKET": "atesta-prod-evidence",
+    "ATESTA_SCAN_SOCKET": "/run/atesta-scan/launcher.sock",
+    "ATESTA_SCANNER_EXPECTED": "/app/scanner/expected",
+    "ATESTA_S3_ENDPOINT": "https://s3.gra.io.cloud.ovh.net",
+    "ATESTA_S3_REGION": "gra",
+    "ATESTA_S3_ACCESS_KEY_ID": "id",
+    "ATESTA_S3_SECRET_ACCESS_KEY": "secret",
+}
+
+
+def test_the_launcher_runner_runs_in_production_and_names_no_credential(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ATESTA_ENV", "production")
+    config = config_from_env(LAUNCHER)
+    assert config is not None
+    assert isinstance(config.runner, LauncherRunner)
+    assert isinstance(config.store, S3ScanStore)
+    assert config.store._client.meta.endpoint_url == "https://s3.gra.io.cloud.ovh.net"
+    assert config.m365_credential_ref is None
+
+
+@pytest.mark.parametrize(
+    "missing", ["ATESTA_SCAN_BUCKET", "ATESTA_SCAN_SOCKET", "ATESTA_SCANNER_EXPECTED"]
+)
+def test_a_missing_launcher_setting_is_named(missing: str) -> None:
+    with pytest.raises(ValueError, match=missing):
+        config_from_env({**LAUNCHER, missing: ""})

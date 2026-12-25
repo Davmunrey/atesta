@@ -118,6 +118,14 @@ REJECTED = {
         google(ref=f"local:google-{ORG_B}"),
         "ck_connections_google_ref_in_tenant",
     ),
+    "another org's file on the scan server": (
+        google(ref=f"file:google-{ORG_B}"),
+        "ck_connections_google_ref_in_tenant",
+    ),
+    "a path instead of a file name": (
+        google(ref="file:/etc/atesta/scan-credentials/m365-scanner.json"),
+        "ck_connections_credential_ref_format",
+    ),
     "another org's Secrets Manager secret": (
         google(ref=f"{ARN}/google/{ORG_B}-AbC123"),
         "ck_connections_google_ref_in_tenant",
@@ -166,6 +174,13 @@ def test_invalid_connections_are_rejected(tx: Session, name: str) -> None:
     row, constraint = REJECTED[name]
     with pytest.raises(DBAPIError, match=constraint):
         tx.execute(INSERT, row)
+
+
+def test_a_google_connection_names_its_files_on_the_scan_server(tx: Session) -> None:
+    tx.execute(  # eu-hosting spec: the launcher finds them by the organization's id
+        INSERT,
+        google(ref=f"file:google-{ORG_A}", verifier_ref=f"file:google-verifier-{ORG_A}"),
+    )
 
 
 def test_one_live_connection_per_tenant(tx: Session) -> None:

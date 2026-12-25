@@ -1,0 +1,27 @@
+[Unit]
+Description=Starts one scan container per request (scan-launcher)
+After=docker.service
+Requires=docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/atesta/launcher.py
+EnvironmentFile=/etc/atesta/launcher.env
+Environment=ATESTA_SCAN_CREDENTIALS_DIR=/etc/atesta/scan-credentials
+Environment=ATESTA_SCAN_SPOOL_DIR=/run/atesta-spool
+Environment=ATESTA_SCAN_SOCKET=/run/atesta-scan/launcher.sock
+Environment=ATESTA_SCAN_SOCKET_GROUP=10010
+Environment=ATESTA_SCANS_AT_ONCE=1
+Restart=always
+RestartSec=5
+# It controls Docker, so it is as powerful as root whatever is written here: what protects it is how
+# little it accepts. These only keep mistakes small.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/run/atesta-scan /run/atesta-spool
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

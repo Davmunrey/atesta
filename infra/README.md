@@ -12,6 +12,10 @@ infra/
   envs/prod/
 ```
 
+`ovh/` is production on OVHcloud, inside the EU (ADR-022; docs/specs/eu-hosting.md).
+`ovh/files` is what runs on its two servers, `ovh/web` the web server, and `ovh/identity` what stays in
+AWS: sign-in, email and alarms. Everything below is the AWS code, kept for a customer that needs data in Spain.
+
 Accounts: management, prod, dev (log archive from month 6). Deploys from GitHub Actions via
 OIDC, no long-lived keys. Budget alerts at 150, 250 and 400 EUR/month.
 

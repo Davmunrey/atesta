@@ -1,6 +1,7 @@
 # ADR-007: AWS Spain region only
 
-- Status: accepted (2026-11-12)
+- Status: accepted (2026-11-12). For production, ADR-022 (2026-12-25) puts data and compute on
+  OVHcloud in the EU; this one still governs the AWS code and what stays there.
 
 ## Decision
 All customer data stored and processed in AWS eu-south-2, using services within AWS's ENS High

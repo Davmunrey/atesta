@@ -49,6 +49,8 @@ def test_the_files_are_what_the_definitions_ask_for() -> None:
     """A definition cannot ship without its hosts, nor leave them behind when it goes."""
     remedy = "run: uv run python infra/egress/build.py"
     assert (ROOT / "infra/egress/envoy.yaml").read_text() == build.envoy(HOSTS), remedy
+    short = (ROOT / "infra/egress/consented.yaml").read_text()
+    assert short == build.envoy(sorted(build.CONSENTED)), remedy
     names = json.loads((ROOT / "infra/egress/dns.json").read_text())
     assert names == build.dns_names(HOSTS), remedy
 

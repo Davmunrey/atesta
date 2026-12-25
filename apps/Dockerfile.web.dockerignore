@@ -1,0 +1,7 @@
+# Only the two built apps, their policies and the settings.
+*
+!apps/web/out/**
+!apps/web/csp-policy.json
+!apps/operator-web/out/**
+!apps/operator-web/csp-policy.json
+!infra/ovh/web/Caddyfile

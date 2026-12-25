@@ -1,0 +1,9 @@
+[Unit]
+Description=What changed since the full copy, the other days
+
+[Timer]
+OnCalendar=Mon..Sat *-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

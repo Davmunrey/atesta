@@ -1,0 +1,93 @@
+variable "state_passphrase" {
+  description = "Encrypts the state and plan files. TF_VAR_state_passphrase, never a file."
+  type        = string
+  sensitive   = true
+  validation {
+    condition     = length(var.state_passphrase) >= 40
+    error_message = "Use at least 40 random characters."
+  }
+}
+
+variable "name" {
+  description = "Environment prefix of every resource."
+  type        = string
+  default     = "atesta-prod"
+}
+
+variable "project_id" {
+  description = "Public Cloud project id (OVH calls it service name)."
+  type        = string
+}
+
+variable "compute_region" {
+  description = "Region of the servers. Only the countries the ENS certificate covers and the EU: France, Germany, Poland."
+  type        = string
+  default     = "GRA11"
+  validation {
+    condition     = can(regex("^(GRA|SBG|RBX|EU-WEST-PAR|DE|WAW)[0-9]*$", var.compute_region))
+    error_message = "Use a region in France, Germany or Poland."
+  }
+}
+
+variable "storage_region" {
+  description = "Region of the evidence bucket."
+  type        = string
+  default     = "GRA"
+  validation {
+    condition     = contains(["GRA", "SBG", "RBX", "EU-WEST-PAR", "DE", "WAW"], var.storage_region)
+    error_message = "Use a region in France, Germany or Poland."
+  }
+}
+
+variable "backup_region" {
+  description = "Region of the database backups: another site than the servers'."
+  type        = string
+  default     = "DE"
+  validation {
+    condition     = contains(["GRA", "SBG", "RBX", "EU-WEST-PAR", "DE", "WAW"], var.backup_region)
+    error_message = "Use a region in France, Germany or Poland."
+  }
+  validation {
+    condition     = var.backup_region != var.storage_region && !startswith(var.compute_region, var.backup_region)
+    error_message = "Backups must be in another region than the servers and the evidence."
+  }
+}
+
+variable "admin_cidrs" {
+  description = "Addresses that may open SSH. No default: never the whole internet."
+  type        = list(string)
+  validation {
+    condition     = length(var.admin_cidrs) > 0 && alltrue([for c in var.admin_cidrs : can(cidrhost(c, 0)) && tonumber(split("/", c)[1]) >= 24])
+    error_message = "Give at least one IPv4 range, /24 or smaller."
+  }
+}
+
+variable "ssh_public_key" {
+  type = string
+}
+
+variable "image" {
+  type    = string
+  default = "Debian 13"
+}
+
+variable "flavor" {
+  description = "Per server. app: web, API, portal and database. jobs: worker, scans and antivirus."
+  type        = object({ app = string, jobs = string })
+  default     = { app = "b3-8", jobs = "b3-8" }
+}
+
+variable "database_gb" {
+  type    = number
+  default = 30
+}
+
+variable "volume_type" {
+  description = "Encrypted at rest (LUKS), with a key managed by OVHcloud."
+  type        = string
+  default     = "high-speed-luks"
+  validation {
+    condition     = endswith(var.volume_type, "-luks")
+    error_message = "The database volume must be an encrypted (-luks) type."
+  }
+}

@@ -1,0 +1,53 @@
+# What runs on `jobs` in containers: the worker, and the proxy every scan goes out through. The scan
+# launcher and the antivirus are the server's own services (eu-hosting spec).
+name: atesta
+
+x-locked: &locked
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: always
+  logging: { driver: journald, options: { tag: "{{.Name}}" } }
+
+services:
+  worker:
+    <<: *locked
+    image: ${ATESTA_WORKER_IMAGE:?}
+    env_file: [/etc/atesta/shared.env, /etc/atesta/database-app.env, /etc/atesta/worker.env]
+    environment:
+      ATESTA_SCAN_RUNNER: launcher
+      ATESTA_SCAN_SOCKET: /run/atesta-scan/launcher.sock
+      ATESTA_CLAMD_SOCKET: /run/atesta-antivirus/clamd.sock
+      ATESTA_SCANS_AT_ONCE: "1"
+    # The two sockets' groups, made by setup.sh with these numbers. No Docker socket, ever.
+    group_add: ["10010", "10011"]
+    extra_hosts: ["db.atesta.internal:10.20.0.10"]
+    volumes:
+      - type: bind
+        source: /etc/atesta/db-ca.pem
+        target: /opt/venv/lib/python3.13/site-packages/atesta_api/platform/certs/rds-eu-south-2-bundle.pem
+        read_only: true
+        bind: { create_host_path: false }
+      - { type: bind, source: /run/atesta-scan, target: /run/atesta-scan, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: /run/atesta-antivirus, target: /run/atesta-antivirus, read_only: true, bind: { create_host_path: false } }
+    # A Google scan is two runs of up to an hour (LauncherRunner): a deployment waits for it.
+    stop_grace_period: 125m
+    mem_limit: 1g
+    networks: [out]
+
+  egress:
+    <<: *locked
+    image: ${ATESTA_EGRESS_IMAGE:?}
+    mem_limit: 256m
+    networks: [out, scan]
+
+networks:
+  out:
+    ipam: { config: [{ subnet: 172.30.1.0/24 }] }
+  # Scan containers are on this one only. `isolated` leaves the server itself without an address on
+  # it, so the proxy is all a scan can reach.
+  scan:
+    name: atesta-scan
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }

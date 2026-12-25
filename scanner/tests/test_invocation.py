@@ -82,6 +82,15 @@ def test_the_child_gets_only_the_listed_variables(monkeypatch: pytest.MonkeyPatc
     assert child_env("google_workspace", GOOGLE_SECRET, "C0abc", SUBJECT) == delegated
 
 
+def test_the_child_goes_out_through_the_proxy_of_the_container(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HTTPS_PROXY", "http://egress:3128")  # the only way out of its network
+    assert child_env("m365", M365_SECRET, TENANT)["HTTPS_PROXY"] == "http://egress:3128"
+    monkeypatch.delenv("HTTPS_PROXY")
+    assert "HTTPS_PROXY" not in child_env("m365", M365_SECRET, TENANT)
+
+
 def test_a_google_child_needs_the_jobs_subject_and_never_names_it() -> None:
     for subject in (None, ""):
         with pytest.raises(ValueError, match="subject"):

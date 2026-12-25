@@ -4,7 +4,7 @@ Configured once at worker start from the environment (scanner-connectors spec, R
 local development). The fixture and docker runners are dev-only: LocalScanStore, FixtureRunner,
 LocalDockerRunner and LocalCredentialStore refuse to start outside a development ATESTA_ENV, so a
 production worker cannot be configured with them. The Fargate runner and the S3 store (issue
-444) run anywhere.
+444) run anywhere, and so does the launcher's client (ADR-022).
 Without ATESTA_SCAN_RUNNER the worker starts, and a scan job fails its scan instead of leaving
 it active.
 """
@@ -19,6 +19,7 @@ from atesta_api.modules.scanning.api import (
     FargateRunner,
     FargateSettings,
     FixtureRunner,
+    LauncherRunner,
     LocalCredentialStore,
     LocalDockerRunner,
     LocalScanStore,
@@ -26,6 +27,7 @@ from atesta_api.modules.scanning.api import (
     ScanRunner,
     ScanStore,
 )
+from atesta_api.platform.object_storage import s3_client
 
 DEFAULT_TIMEOUT_SECONDS = 3600
 _TIMEOUT_RANGE = range(60, 86_401)
@@ -83,8 +85,10 @@ def config_from_env(env: Mapping[str, str]) -> ScanConfig | None:
         return None
     if kind == "fargate":
         return _fargate(env)
+    if kind == "launcher":
+        return _launcher(env)
     if kind not in ("fixture", "docker"):
-        raise ValueError("ATESTA_SCAN_RUNNER must be 'fixture', 'docker' or 'fargate'")
+        raise ValueError("ATESTA_SCAN_RUNNER must be 'fixture', 'docker', 'fargate' or 'launcher'")
     store = LocalScanStore(Path(env["ATESTA_SCAN_STORE_DIR"]))
     timeout = timeout_seconds(env)
     runner: ScanRunner
@@ -131,4 +135,21 @@ def _fargate(env: Mapping[str, str]) -> ScanConfig:
         expected_root=Path(env["ATESTA_SCANNER_EXPECTED"]),
         timeout_seconds=timeout,
         m365_credential_ref=ref,
+    )
+
+
+def _launcher(env: Mapping[str, str]) -> ScanConfig:
+    """Outside AWS (ADR-022): the launcher starts the container and holds the credentials, so no
+    job file names one. Outputs go to the evidence bucket, wherever it is."""
+    needed = ("ATESTA_SCAN_BUCKET", "ATESTA_SCAN_SOCKET", "ATESTA_SCANNER_EXPECTED")
+    missing = [name for name in needed if not env.get(name)]
+    if missing:
+        raise ValueError(f"the launcher runner needs {', '.join(missing)}")
+    timeout = timeout_seconds(env)
+    store = S3ScanStore(env["ATESTA_SCAN_BUCKET"], s3_client(env))
+    return ScanConfig(
+        store=store,
+        runner=LauncherRunner(Path(env["ATESTA_SCAN_SOCKET"]), store, timeout_seconds=timeout),
+        expected_root=Path(env["ATESTA_SCANNER_EXPECTED"]),
+        timeout_seconds=timeout,
     )
