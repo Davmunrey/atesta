@@ -90,6 +90,7 @@ test("framework register supports navigation, guidance, filters, locales and res
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic Alpha");
   await expect(page.getByRole("navigation", { name: "Secciones de la organización" }).getByRole("link", { name: "Marcos" })).toHaveAttribute("aria-current", "page");
   const row = page.locator("details.requirement-row").filter({ hasText: "R1" });
+  await expect(row).toBeVisible(); // a key press does not wait for the page to be shown (issue 723)
   await row.locator("summary").press("Enter");
   await expect(row).toHaveJSProperty("open", false);
   await row.locator("summary").press("Enter");
