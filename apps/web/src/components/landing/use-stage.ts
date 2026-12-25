@@ -7,6 +7,8 @@ import { type Box, type Stage, staggered, type Viewport } from "./stage-layout";
 export const LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)";
 const FOLLOW_MS = 90;
 const INTRO_MS = 1100;
+/** The last `data-tight` step landing.css knows. */
+const TIGHTEST = 3;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -81,6 +83,11 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
       for (const { el: card, box, fit } of cards) {
         const { x, y, width, height } = { ...stage.region, ...box(stage) };
         Object.assign(card.style, { left: `${x}px`, top: `${fit === "centre" ? y + height / 2 : y}px`, width: `${width}px`, [fit ? "maxHeight" : "height"]: `${height}px` });
+        // A card that does not fit its room drops its details, one step at a time (landing.css); it is never cut.
+        for (let step = 0; step <= TIGHTEST; step += 1) {
+          card.dataset.tight = String(step);
+          if (card.scrollHeight <= card.clientHeight + 1) break;
+        }
       }
     };
 

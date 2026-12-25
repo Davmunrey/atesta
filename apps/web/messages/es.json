@@ -124,8 +124,8 @@
       "map": {
         "caption": "Control común: {control}",
         "framework": "Marco",
-        "requirement": "Requisito en el texto oficial",
-        "note": "Relación en borrador, pendiente de revisión cualificada. Cada referencia enlaza a su fuente.",
+        "requirement": "Requisito",
+        "note": "Relación en borrador, pendiente de revisión cualificada. Las referencias a una ley enlazan a su fuente; los títulos de ISO 27001 los escribe Atesta.",
         "names": {
           "ens_rd311_2022": "ENS",
           "nis2": "NIS2",

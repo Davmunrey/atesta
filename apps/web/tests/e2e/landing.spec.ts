@@ -136,6 +136,31 @@ test("the sample is drawn, questioned and answered at each scene, on a phone and
   }
 });
 
+test("a card over the stage is never cut on a short screen, in either language (#706)", async ({ page }) => {
+  const cards = { "/": [["question", ".rehearsal-asks"], ["answer", ".rehearsal-answers"], ["repeat", ".rehearsal-again"]], "/ens": [["measure", ".story-card"]] } as const;
+  test.setTimeout(120_000);
+  await page.goto("/");
+  for (const locale of ["Español", "English"]) {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.getByRole("button", { name: locale }).first().click();
+    for (const [width, height] of [[320, 568], [360, 640], [375, 553], [1024, 600], [1280, 600]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const [path, scenes] of Object.entries(cards)) {
+        await page.goto(path);
+        for (const [scene, selector] of scenes) {
+          await readScene(page, scene);
+          const card = page.locator(`.story-stage ${selector}`);
+          const where = `${path} ${locale} ${width}x${height} ${scene}`;
+          await expect(card, where).toBeVisible();
+          expect.soft(await card.evaluate((el) => el.scrollHeight - el.clientHeight), `${where} cut`).toBeLessThanOrEqual(1);
+          const box = (await card.boundingBox())!;
+          expect.soft(box.y >= 0 && box.y + box.height <= height, `${where} on screen`).toBe(true);
+        }
+      }
+    }
+  }
+});
+
 test("the 73 measures follow their story on /ens, on a phone and on a desktop (#706)", async ({ page }) => {
   for (const [width, height] of [[390, 664], [1280, 800]] as const) {
     await page.setViewportSize({ width, height });

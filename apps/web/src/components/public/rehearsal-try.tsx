@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Icon } from "@atesta/ui/icons";
 import { ASKED, type Asked, useQuestions } from "@/components/landing/rehearsal-story";
 
@@ -15,9 +15,12 @@ export function RehearsalTry() {
   const r = useTranslations("rehearsals");
   const { text, tasks } = useQuestions();
   const [answers, setAnswers] = useState<Partial<Record<Asked, Answer>>>({});
+  const root = useRef<HTMLDivElement>(null);
   const missing = ASKED.filter((code) => answers[code] === "missing");
   const answered = ASKED.filter((code) => answers[code]).length;
-  return <div className="rehearsal-try">
+  /** The button leaves with the answers, so the keyboard goes back to the first question. */
+  const restart = () => { setAnswers({}); root.current?.querySelector("input")?.focus(); };
+  return <div ref={root} className="rehearsal-try">
     {ASKED.map((code) => <fieldset key={code} className="story-choice">
       <legend><span className="lv-code">{code}</span> {text[code]}</legend>
       <div>{(["shown", "missing"] as const).map((answer) => <label key={answer}>
@@ -29,6 +32,6 @@ export function RehearsalTry() {
         <ul>{missing.map((code) => <li key={code}><Icon name="plan" size={18} />{tasks[code]}</li>)}</ul></>
         : answered === ASKED.length ? <p>{t("clear")}</p> : null}
     </div>
-    {answered > 0 ? <button type="button" className="landing-signin" onClick={() => setAnswers({})}>{t("again")}</button> : null}
+    {answered > 0 ? <button type="button" className="landing-signin" onClick={restart}>{t("again")}</button> : null}
   </div>;
 }

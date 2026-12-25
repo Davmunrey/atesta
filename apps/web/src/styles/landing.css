@@ -233,6 +233,19 @@
     .story-stage .story-tile[data-tone="yours"] { border-color: var(--color-fg); background: var(--color-accent); color: var(--color-accent-fg); }
     .story-stage .story-tile[data-tone="focus"] { z-index: 1; border-color: var(--color-cta); background: var(--color-cta); color: var(--color-ink); }
     .story-stage .story-card { overflow: hidden; }
+    /* A card short of room, by steps: use-stage.ts sets the first one that fits. */
+    .story-stage .rehearsal-asks:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) :is(.story-note, .rehearsal-wants li + li) { display: none; }
+    .story-stage .rehearsal-asks:is([data-tight="2"], [data-tight="3"]) .story-card-record { display: none; }
+    .story-stage .rehearsal-answers:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) li + li { display: none; }
+    .story-stage .rehearsal-answers:is([data-tight="2"], [data-tight="3"]) .rehearsal-task > :not(strong) { display: none; }
+    .story-stage .rehearsal-again:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) .story-card-record { display: none; }
+    .story-stage .rehearsal-again:is([data-tight="2"], [data-tight="3"]) li + li { display: none; }
+    .story-stage .story-card:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) .story-card-owner { display: none; }
+    /* Without its record, which carries the sample tag, the measure keeps no state either. */
+    .story-stage .story-card[data-tight="3"]:not([class*="rehearsal-"]) :is(.story-card-record, .story-card-head > :not(p)) { display: none; }
+    .story-stage .story-card[data-tight="3"] { gap: 0.25rem; padding: 0.5rem 0.75rem; font-size: 0.8125rem; }
+    .story-stage .story-card:is([data-tight="2"], [data-tight="3"]) blockquote.official-text { font-size: 1rem; }
+    .story-stage .story-card[data-tight="3"] .rehearsal-objection { font-size: 0.875rem; }
 
     .story-hero { min-height: calc(100svh - 5.375rem); align-content: start; padding-block: clamp(1.75rem, 7svh, 5.5rem) 0; }
     .story-tender { position: relative; z-index: 3; min-height: 140svh; padding-block: 12svh 60svh; }

@@ -308,7 +308,7 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 **Stories (landing-legal A6 and A8, #588, #706).** Two, on the public content column, light only: the home tells an audit rehearsal with 80 sheets of five frameworks, and `/ens` tells the 73 measures.
 - **Stage:** one sticky stage behind the scenes. The sheets never change identity. The home: loose, ten drawn, asked, answered, repeated, sorted by framework. `/ens`: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
 - **Code:** the geometry is pure (`stage-layout.ts`, with `rehearsal-layout.ts` and `story-layout.ts` for each story); one engine (`use-stage.ts`) runs both from a script of scenes, follows the page's own scroll and writes only transform and opacity.
-- **Cards:** a card over the stage is never cut. On a phone it shows less, never a part of a line.
+- **Cards:** a card over the stage is never cut. On a phone, and on any screen short of room, it drops its details in steps (`data-tight`), never a part of a line.
 - **Still version:** without motion, scripting or 30rem of height, each scene shows its own static figure. The stage is hidden from assistive technology.
 - **Then, on the home:** a row per framework, the other registers, why Atesta for each reader, the questions, and the close on the CTA yellow, the one place the page is all colour. On `/ens`: the audit cycle, the categories, the questions and the list.
 - **`/marcos/<slug>` (A8, #707):** one component for every framework but the ENS, fed by its pack: what Atesta does, the requirements by group, one shared record, scope and limits. The draft notice stands beside the request.

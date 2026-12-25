@@ -142,6 +142,11 @@ test("a visitor answers a sample rehearsal by keyboard, on a phone and a laptop 
     await questions.nth(3).getByRole("radio", { name: "Lo puedo enseñar" }).check({ force: true });
     await expect(page.locator("#probar").getByRole("status")).toContainText("Respondidas 2 de 4. Te falta 1.");
     await expectPolished(page, `/simulacro answered ${width}`);
+    // The button leaves with the answers: the keyboard goes back to the first question.
+    await page.getByRole("button", { name: "Empezar de nuevo" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(questions.nth(0).getByRole("radio").first()).toBeFocused();
+    await expect(page.locator("#probar").getByRole("radio", { checked: true })).toHaveCount(0);
   }
   expect(writes).toEqual([]);
 });
