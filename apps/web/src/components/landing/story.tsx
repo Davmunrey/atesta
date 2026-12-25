@@ -1,31 +1,62 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { type ReactNode, useId, useRef } from "react";
+import { type ReactNode, useId, useMemo, useRef } from "react";
 import article from "@/content/ens-article-2.json";
-import type { LandingCatalog } from "@/lib/catalog/landing";
+import type { EnsStoryCatalog, StoryCatalog } from "@/lib/catalog/ens-story";
 import { OfficialText } from "../measure-sheet";
-import type { Scene } from "./story-layout";
+import { between, ramp } from "./stage-layout";
+import { layoutStage, type Scene, SCENES } from "./story-layout";
 import { CATEGORIES, type CategoryIndex, DossierCard, MeasureCard, MeasureMap, sampleStatus } from "./story-parts";
-import { useStory } from "./use-story";
+import { type StageScript, useStage } from "./use-stage";
+
+const MEASURE = SCENES.indexOf("measure");
+const RECORD = SCENES.indexOf("progress");
+
+/** What the stage shows at each point: the category's measures marked, one opened, the sample record filling in. */
+function ensScript(story: StoryCatalog, focus: string, category: CategoryIndex): StageScript<Scene> {
+  const kinds = story.measures.map((m) => ({ group: m.group, focus: m.code === focus }));
+  const status = story.measures.map(sampleStatus);
+  const recorded = (i: number, p: number, filled: number) => p > RECORD - 0.35 && filled >= (i + 1) / kinds.length;
+  const assessed = status.flatMap((s, i) => s === "pending" ? [] : [i]);
+  return {
+    scenes: SCENES, count: kinds.length, layout: (view) => layoutStage(kinds, view), fills: "progress",
+    dress: (i, p, filled) => {
+      const picking = p > 2.45 && p < RECORD - 0.6;
+      const applies = story.measures[i]!.applies[category];
+      return {
+        tone: p > 0.2 && p < 1.35 ? "ink" : p > MEASURE - 0.96 && p < MEASURE + 0.4 && kinds[i]!.focus ? "focus" : picking && applies ? "yours" : "paper",
+        off: String(picking && !applies),
+        status: recorded(i, p, filled) ? status[i]! : "pending",
+      };
+    },
+    figure: { at: (p, filled) => assessed.filter((i) => recorded(i, p, filled)).length, rest: assessed.length },
+    labels: (p) => Math.max(between(p, 1.6, 2, 3, 3.3), between(p, 4.6, 5, 5.05, 5.35)),
+    cards: [
+      { selector: ".story-card", box: () => ({}), fit: "centre", rise: 28, shown: (p) => between(p, 3.55, 3.97, 4.05, 4.4) },
+      { selector: ".story-dossier", box: () => ({}), rise: 40, shown: (p) => ramp(p, 5.45, 6) },
+    ],
+  };
+}
 
 /**
- * The landing's story (landing-legal amendment A6, issue 588): the 73 measures of the ENS go from
+ * The ENS story (landing-legal amendment A6, issue 588; on /ens since A8): the 73 measures of the ENS go from
  * loose sheets to a dossier as the reader scrolls. One stage stays in place behind the scenes; it
  * is decorative for assistive technology, because each scene's copy carries its meaning. With
  * reduced motion, on a very short screen or without scripting there is no stage: every scene shows
  * its own still figure (landing.css).
  */
 export function Story({ catalog, category, onCategory, mail }: {
-  catalog: LandingCatalog; category: CategoryIndex; onCategory: (category: CategoryIndex) => void; mail: string;
+  catalog: EnsStoryCatalog; category: CategoryIndex; onCategory: (category: CategoryIndex) => void; mail: string;
 }) {
   const t = useTranslations("landing");
-  const s = useTranslations("landing.story");
+  const e = useTranslations("ens");
+  const s = useTranslations("ens.story");
   const format = useFormatter();
   const root = useRef<HTMLDivElement>(null);
   const field = useId();
   const { story, measure } = catalog;
-  useStory(root, story, measure.code, category);
+  useStage(root, useMemo(() => ensScript(story, measure.code, category), [story, measure.code, category]));
 
   const total = story.measures.length;
   const size = (prefix: string) => story.measures.filter((m) => m.group === prefix).length;
@@ -51,11 +82,11 @@ export function Story({ catalog, category, onCategory, mail }: {
     </div></div>
 
     <div className="story-ink">
-      <section className="landing-hero story-hero" data-scene="hero" aria-labelledby="landing-title">
+      <section className="landing-hero story-hero" data-scene="hero" aria-labelledby="ens-title">
         <div className="story-hero-copy">
-          <h1 id="landing-title" className="landing-title">{t.rich("headline", { total, hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
-          <p className="landing-sub">{t("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/diagnostico" className="landing-signin">{t("more")}</a></div>
+          <h1 id="ens-title" className="landing-title">{e.rich("title", { total, hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
+          <p className="landing-sub">{e("sub")}</p>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/diagnostico" className="landing-signin">{e("more")}</a></div>
         </div>
         <MeasureMap story={story} />
       </section>
@@ -75,11 +106,11 @@ export function Story({ catalog, category, onCategory, mail }: {
 
     <div className="story-light">
       <div className="story-ground" aria-hidden="true" />
-      {scene("order", "como-funciona",
+      {scene("order", "las-medidas",
         <p className="story-body">{s("order.body", { total, org: size("org"), op: size("op"), mp: size("mp") })}</p>,
         <MeasureMap story={story} />)}
 
-      {scene("category", "categoria", <>
+      {scene("category", "tu-categoria", <>
         <fieldset className="story-choice">
           <legend>{s("category.legend")}</legend>
           <div>{CATEGORIES.map((name, i) => <label key={name}>

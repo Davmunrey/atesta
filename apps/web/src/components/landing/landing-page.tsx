@@ -1,54 +1,44 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { AssistantLauncher } from "@/components/assistant/launcher";
-import { FrameworkMappingTable } from "@/components/framework-mapping";
 import { legalEntity } from "@/content/legal-entity";
-import type { LandingCatalog } from "@/lib/catalog/landing";
+import type { HomeCatalog } from "@/lib/catalog/frameworks";
 import { Breadth } from "./breadth";
-import { IncidentView, RecordsView } from "./moment-views";
-import { Story } from "./story";
-import { CATEGORIES, type CategoryIndex } from "./story-parts";
-import { SampleLabelled } from "./view-frame";
+import { RehearsalStory } from "./rehearsal-story";
 
-const QUESTIONS = ["certify", "category", "decide", "connect", "excel", "review", "cost", "today"] as const;
+const QUESTIONS = ["rehearsal", "certify", "several", "decide", "connect", "excel", "review", "cost", "today"] as const;
 const READERS = ["company", "consultancy", "auditor"] as const;
 
 /**
- * The public landing (landing-legal spec; amendment A6, issue 588): the story of the 73 measures,
- * then what keeps the record alive between audits, the other registers and frameworks, why Atesta for
- * each reader (A7, issue 685), the doubts a buyer has before writing, and the request. The request carries the category the visitor picked.
+ * The public home (landing-legal spec; amendment A8, issue 706): an audit rehearsal told by the page's
+ * scroll, a page for each framework, the registers (A7), why Atesta for each reader, the doubts a
+ * buyer has before writing, and the request. The ENS has its own story on /ens.
  */
-export function LandingPage({ catalog }: { catalog: LandingCatalog }) {
+export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
   const t = useTranslations("landing");
-  const [category, setCategory] = useState<CategoryIndex | null>(null);
-  const subject = category === null ? t("mail.subject") : t("mail.subjectCategory", { category: CATEGORIES[category] });
-  const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(subject)}`;
+  const names = useTranslations("landing.view.map.names");
+  const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(t("mail.subject"))}`;
   return (
     <main id="content" tabIndex={-1} className="landing landing-story">
-      <Story catalog={catalog} category={category ?? 1} onCategory={setCategory} mail={mail} />
+      <RehearsalStory catalog={catalog} mail={mail} />
 
-      <section className="landing-band landing-cycle" aria-labelledby="cycle-title">
+      <section className="landing-band landing-split" id="normas" aria-labelledby="frameworks-list-title">
         <div className="landing-band-copy">
-          <h2 id="cycle-title" className="landing-h2">{t("cycle.title")}</h2>
-          <div>
-            <p className="landing-statement">{t("cycle.body")}</p>
-            <p className="story-source"><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#a3-3">{t("cycle.source")}</a> <span className="story-sample">{t("sample")}</span></p>
-          </div>
+          <h2 id="frameworks-list-title" className="landing-h2">{t("frameworks.title")}</h2>
+          <p className="landing-statement">{t("frameworks.body")}</p>
         </div>
-        <SampleLabelled.Provider value><div className="landing-cycle-views"><RecordsView /><IncidentView /></div></SampleLabelled.Provider>
+        <div>
+          <ul className="framework-links">{catalog.frameworks.map((f) => <li key={f.key}><a href={f.href}>
+            <strong>{names(f.pack as "nis2")}</strong>
+            <span>{t(`frameworks.lines.${f.pack as "nis2"}`)}</span>
+            <small>{t("frameworks.count", { count: f.count })}</small>
+          </a></li>)}</ul>
+          <p className="story-note framework-links-note">{t("frameworks.note")}</p>
+        </div>
       </section>
 
       <Breadth />
-
-      <section className="landing-band landing-split" aria-labelledby="frameworks-title">
-        <div className="landing-band-copy">
-          <h2 id="frameworks-title" className="landing-h2">{t("frameworks.title")}</h2>
-          <p className="landing-statement">{t("frameworks.body")}</p>
-        </div>
-        <FrameworkMappingTable mapping={catalog.mapping} />
-      </section>
 
       <section className="landing-band landing-why" aria-labelledby="why-title">
         <h2 id="why-title" className="landing-h2">{t("why.title")}</h2>

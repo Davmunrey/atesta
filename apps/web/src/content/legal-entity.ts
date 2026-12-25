@@ -10,3 +10,6 @@ export const legalEntity = {
   registry: "[PENDIENTE] Datos registrales",
   email: "hello@atesta.cloud", // the owner's contact address (23/11/2026)
 };
+
+/** Where a security flaw is reported: the mailbox SECURITY.md and security.txt name. */
+export const SECURITY_EMAIL = "security@atesta.cloud";

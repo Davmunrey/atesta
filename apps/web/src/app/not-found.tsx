@@ -25,7 +25,7 @@ export default function NotFound() {
           <ul className="public-card-links">
             <li><a href="/">{t("home")}</a></li>
             <li><a href="/producto">{nav("product")}</a></li>
-            <li><a href="/ens">{nav("ens")}</a></li>
+            <li><a href="/ens">{nav("names.ens")}</a></li>
           </ul>
           {/* eslint-enable @next/next/no-html-link-for-pages */}
         </PublicCard>

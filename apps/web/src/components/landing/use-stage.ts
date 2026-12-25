@@ -1,53 +1,66 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import type { StoryCatalog } from "@/lib/catalog/landing";
-import { layoutStage, SCENES, type Stage, staggered } from "./story-layout";
-import { type CategoryIndex, sampleStatus } from "./story-parts";
+import { type Box, type Stage, staggered, type Viewport } from "./stage-layout";
 
 /** The same condition as the live layout in landing.css: motion allowed and a screen tall enough. */
 export const LIVE = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)";
 const FOLLOW_MS = 90;
 const INTRO_MS = 1100;
+/** The last `data-tight` step landing.css knows. */
+const TIGHTEST = 3;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-/** 0 to 1 as `p` goes from `a` to `b`. */
-const ramp = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-const between = (p: number, a: number, b: number, c: number, d: number) => Math.min(ramp(p, a, b), 1 - ramp(p, c, d));
+
+/** What a tile shows at a point of the story, written to its `data-*` attributes. */
+export type Dress = { tone: string; off: string; status: string };
+export type StageScript<Scene extends string = string> = {
+  scenes: readonly Scene[];
+  count: number;
+  layout: (view: Viewport) => Stage<Scene>;
+  /** Tile `i` at position `p`; `filled` goes from 0 to 1 while the reader stays in the `fills` scene. */
+  dress: (i: number, p: number, filled: number) => Dress;
+  fills?: Scene;
+  /** The figure in `[data-count]`: while it fills, and at rest without motion. */
+  figure?: { at: (p: number, filled: number) => number; rest: number };
+  /** How visible the groups' labels are. */
+  labels: (p: number) => number;
+  /** The cards over the tiles: where they sit, when they show and how far they rise. */
+  cards: { selector: string; box: (stage: Stage<Scene>) => Partial<Box>; /** Its own height, up to the box's: from the top, or centred. */ fit?: "top" | "centre"; shown: (p: number) => number; rise: number }[];
+};
 
 /**
- * The story's engine (landing-legal amendment A6). The page scrolls natively; this only reads the
- * scroll position and places the tiles for it, with a short follow so that a wheel's steps do not
+ * The stories' engine (landing-legal amendments A6 and A8). The page scrolls natively; this only reads
+ * the scroll position and places the tiles for it, with a short follow so that a wheel's steps do not
  * show. One frame loop, which stops when the tiles arrive. It writes `transform` and `opacity`
  * through the CSSOM, so the strict CSP holds and nothing lays out while scrolling. The stage says
  * whether it moves in `data-moving`, because no browser API lists motion that a script drives.
+ * A new script repaints what is on screen; its scenes and tiles never change while mounted.
  */
-export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalog, focus: string, category: CategoryIndex) {
-  const chosen = useRef(category);
+export function useStage<Scene extends string>(root: RefObject<HTMLElement | null>, given: StageScript<Scene>) {
+  const script = useRef(given);
   const repaint = useRef<() => void>(() => undefined);
-  useEffect(() => { chosen.current = category; repaint.current(); }, [category]);
+  useEffect(() => { script.current = given; repaint.current(); }, [given]);
 
   useEffect(() => {
     const el = root.current;
     if (!el || typeof window.matchMedia !== "function") return;
+    const { scenes, count, layout, fills, figure: total } = script.current;
     const query = window.matchMedia(LIVE);
     const find = <T extends HTMLElement>(selector: string) => [...el.querySelectorAll<T>(selector)];
     const [stageEl] = find(".story-stage");
     const tiles = find(".story-stage .story-tile");
     const labels = find(".story-stage .story-group");
-    const sections = SCENES.map((scene) => el.querySelector<HTMLElement>(`[data-scene="${scene}"]`)!);
-    const [card] = find(".story-stage .story-card");
-    const [dossier] = find(".story-stage .story-dossier");
+    const sections = scenes.map((scene) => el.querySelector<HTMLElement>(`[data-scene="${scene}"]`)!);
+    const cards = script.current.cards.map((card) => ({ ...card, el: find(`.story-stage ${card.selector}`)[0]! }));
     const [figure] = find("[data-count]");
     const heroCopy = el.querySelector<HTMLElement>(".story-hero-copy");
-    if (!stageEl || !card || !dossier || !heroCopy) return;
-    const kinds = story.measures.map((m) => ({ group: m.group, focus: m.code === focus }));
-    const status = story.measures.map(sampleStatus);
-    const count = tiles.length;
+    if (!stageEl || !heroCopy) return;
+    const filling = fills ? scenes.indexOf(fills) : -1;
 
     /** What each tile already shows, so that a still tile costs nothing. */
     const written: string[] = [];
-    let stage: Stage | null = null;
+    let stage: Stage<Scene> | null = null;
     let tops: number[] = [];
     let holds: number[] = [];
     let view = { width: 0, height: 0 };
@@ -64,12 +77,18 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
       const heroBottom = heroCopy.getBoundingClientRect().bottom + scroll;
       tops = sections.map((s) => s.getBoundingClientRect().top + scroll);
       holds = sections.map((s) => s.offsetHeight);
-      stage = layoutStage(kinds, { ...view, heroBottom });
+      stage = layout({ ...view, heroBottom });
       stageEl.dataset.codes = String(stage.tile.width >= 78);
       for (const tile of tiles) { tile.style.width = `${stage.tile.width}px`; tile.style.height = `${stage.tile.height}px`; }
-      const { x, y, width, height } = stage.region;
-      Object.assign(card.style, { left: `${x}px`, top: `${y + height / 2}px`, width: `${width}px`, maxHeight: `${height}px` });
-      Object.assign(dossier.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
+      for (const { el: card, box, fit } of cards) {
+        const { x, y, width, height } = { ...stage.region, ...box(stage) };
+        Object.assign(card.style, { left: `${x}px`, top: `${fit === "centre" ? y + height / 2 : y}px`, width: `${width}px`, [fit ? "maxHeight" : "height"]: `${height}px` });
+        // A card that does not fit its room drops its details, one step at a time (landing.css); it is never cut.
+        for (let step = 0; step <= TIGHTEST; step += 1) {
+          card.dataset.tight = String(step);
+          if (card.scrollHeight <= card.clientHeight + 1) break;
+        }
+      }
     };
 
     /** The story's position: 0 in the hero, n once scene n has arrived. */
@@ -87,13 +106,11 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
 
     const paint = (p: number, intro: number) => {
       if (!stage) return;
-      const at = Math.min(SCENES.length - 2, Math.floor(p));
-      const from = stage.scenes[SCENES[at]!];
-      const to = stage.scenes[SCENES[at + 1]!];
-      const recorded = SCENES.indexOf("progress");
-      // The sample record fills in while the reader stays in its scene.
-      const filled = p < recorded - 0.35 ? 0 : clamp((window.scrollY - tops[recorded]! + view.height * 0.55) / (holds[recorded]! - view.height * 0.7));
-      let assessed = 0;
+      const { dress, labels: named, figure: counted } = script.current;
+      const at = Math.min(scenes.length - 2, Math.floor(p));
+      const from = stage.scenes[scenes[at]!];
+      const to = stage.scenes[scenes[at + 1]!];
+      const filled = filling < 0 || p < filling - 0.35 ? 0 : clamp((window.scrollY - tops[filling]! + view.height * 0.55) / (holds[filling]! - view.height * 0.7));
       for (let i = 0; i < count; i += 1) {
         const tile = tiles[i]!;
         const a = from[i]!;
@@ -108,28 +125,24 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
           tile.style.transform = transform;
           tile.style.opacity = opacity;
         }
-        const picking = p > 2.45 && p < recorded - 0.6;
-        const applies = story.measures[i]!.applies[chosen.current];
-        const tone = p > 0.2 && p < 1.35 ? "ink" : p > 3.04 && p < 4.4 && kinds[i]!.focus ? "focus" : picking && applies ? "yours" : "paper";
-        if (tile.dataset.tone !== tone) tile.dataset.tone = tone;
-        const off = String(picking && !applies);
-        if (tile.dataset.off !== off) tile.dataset.off = off;
-        const done = p > recorded - 0.35 && filled >= (i + 1) / count;
-        if (done && status[i] !== "pending") assessed += 1;
-        const state = done ? status[i]! : "pending";
-        if (tile.dataset.status !== state) tile.dataset.status = state;
+        const shows = dress(i, p, filled);
+        for (const key of ["tone", "off", "status"] as const) if (tile.dataset[key] !== shows[key]) tile.dataset[key] = shows[key];
       }
-      if (figure && figure.textContent !== String(assessed)) figure.textContent = String(assessed);
-      const named = Math.max(between(p, 1.6, 2, 3, 3.3), between(p, 4.6, 5, 5.05, 5.35));
+      if (figure && counted) {
+        const value = String(counted.at(p, filled));
+        if (figure.textContent !== value) figure.textContent = value;
+      }
+      const naming = String(named(p));
       labels.forEach((labelEl, i) => {
         const { x, y } = stage!.labels[i]!;
         labelEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-        labelEl.style.opacity = String(named);
+        labelEl.style.opacity = naming;
       });
-      const cardIn = between(p, 3.55, 3.97, 4.05, 4.4);
-      place(card, cardIn, `calc(-50% + ${(1 - cardIn) * 28}px)`);
-      const dossierIn = ramp(p, 5.45, 6);
-      place(dossier, dossierIn, `${(1 - dossierIn) * 40}px`);
+      for (const { el: card, shown: visible, rise, fit } of cards) {
+        const showing = visible(p);
+        const by = (1 - showing) * rise;
+        place(card, showing, fit === "centre" ? `calc(-50% + ${by}px)` : `${by}px`);
+      }
     };
 
     const tick = (now: number) => {
@@ -154,7 +167,7 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
       frame = 0;
       stage = null;
       if (!query.matches) {
-        if (figure) figure.textContent = String(status.filter((s) => s !== "pending").length);
+        if (figure && total) figure.textContent = String(total.rest);
         return;
       }
       measure();
@@ -174,13 +187,16 @@ export function useStory(root: RefObject<HTMLElement | null>, story: StoryCatalo
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(settle);
     observer?.observe(heroCopy);
     observer?.observe(el);
+    // A font that arrives late can also rewrap a card, which neither of the two shows.
+    document.fonts?.addEventListener("loadingdone", settle);
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", settle);
       query.removeEventListener("change", start);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", resize);
       repaint.current = () => undefined;
     };
-  }, [root, story, focus]);
+  }, [root]);
 }

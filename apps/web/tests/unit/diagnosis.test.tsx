@@ -6,8 +6,10 @@ import { load } from "js-yaml";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DiagnosisPage } from "@/components/public/diagnosis-page";
 import { EnsPage } from "@/components/public/ens-page";
-import { LINKS } from "@/components/public/site-map";
+import { PublicHeader } from "@/components/public-header";
+import { PublicFooter } from "@/components/public/public-footer";
 import { loadEnsCatalog } from "@/lib/catalog/ens";
+import { loadEnsStory } from "@/lib/catalog/ens-story";
 import { applicableGroups, asSheet, fromFragment } from "@/lib/diagnosis";
 import { buildIndex } from "../../scripts/assistant-index";
 import faq from "@/content/assistant-faq.json";
@@ -93,8 +95,10 @@ it("reads the scale of harm as the guide's note does", () => {
 });
 
 it("is in the site's menu and linked from /ens", async () => {
-  expect(LINKS.map((l) => l.href)).toContain("/diagnostico");
-  renderWithProviders(<EnsPage catalog={catalog} />);
+  const site = renderWithProviders(<><PublicHeader /><PublicFooter /></>);
+  expect(site.container.querySelectorAll("a[href=\"/diagnostico\"]").length).toBeGreaterThan(1);
+  cleanup();
+  renderWithProviders(<EnsPage catalog={catalog} story={loadEnsStory(CATALOG)} />);
   await answer("BAJO");
   const href = screen.getByRole("link", { name: "Ver las medidas que te tocan" }).getAttribute("href")!;
   expect(href).toBe("/diagnostico#C=BAJO&I=BAJO&T=BAJO&A=BAJO&D=BAJO");

@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { BrandMark } from "@atesta/ui/brand-mark";
 import fixture from "@/content/landing-fixture.json";
-import type { HeroMeasure, StoryCatalog, StoryMeasure } from "@/lib/catalog/landing";
+import type { HeroMeasure, StoryCatalog, StoryMeasure } from "@/lib/catalog/ens-story";
 import { AssessmentState, OfficialText } from "../measure-sheet";
 
 /** The pieces the story shows (landing-legal amendment A6), shared by the moving stage and by the

@@ -2,17 +2,27 @@
 import { join } from "node:path";
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { EnsPage } from "@/components/public/ens-page";
 import { LandingPage } from "@/components/landing/landing-page";
+import { REHEARSAL_SCENES } from "@/components/landing/rehearsal-layout";
+import { SCENES } from "@/components/landing/story-layout";
+import fixture from "@/content/landing-fixture.json";
 import { sampleStatus } from "@/components/landing/story-parts";
-import { loadLandingCatalog } from "@/lib/catalog/landing";
+import { loadEnsCatalog } from "@/lib/catalog/ens";
+import { loadHome } from "@/lib/catalog/frameworks";
+import { loadEnsStory } from "@/lib/catalog/ens-story";
 import { renderWithProviders } from "./render";
 
 // The story's engine (landing-legal A6, issue 588) on a page of known geometry: every scene is
 // 2,000 px tall in a 1280 by 800 window, and the test steps the frames.
-const catalog = loadLandingCatalog(join(import.meta.dirname, "../../../../catalog"));
+const CATALOG = join(import.meta.dirname, "../../../../catalog");
+const catalog = loadEnsStory(CATALOG);
+const list = loadEnsCatalog(CATALOG);
+const home = loadHome(CATALOG);
+const Page = () => <EnsPage catalog={list} story={catalog} />;
 const { measures } = catalog.story;
 const SCENE = 2000;
-const ORDER = ["hero", "tender", "order", "category", "measure", "progress", "dossier"];
+let ORDER: readonly string[] = SCENES;
 let frames: Map<number, FrameRequestCallback>;
 let clock: number;
 let live: boolean;
@@ -20,6 +30,7 @@ let changed: () => void;
 
 beforeEach(() => {
   frames = new Map();
+  ORDER = SCENES;
   clock = 1000;
   live = true;
   let id = 0;
@@ -61,7 +72,7 @@ const figure = () => document.querySelector("[data-count]")!.textContent;
 const assessed = measures.map(sampleStatus).filter((s) => s !== "pending").length;
 
 it("drops the sheets in, then rests with every tile in view and nothing assessed", () => {
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   expect(stage().dataset.moving).toBe("true");
   settle();
   expect(stage().dataset.moving, "the stage says it rests").toBe("false");
@@ -71,7 +82,7 @@ it("drops the sheets in, then rests with every tile in view and nothing assessed
 });
 
 it("marks the measures of the chosen category, and repaints when the choice changes", () => {
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   readAt("category");
   const yours = () => tiles().map((t) => t.dataset.tone === "yours");
   for (const [index, name] of ["BÁSICA", "MEDIA", "ALTA"].entries()) {
@@ -82,7 +93,7 @@ it("marks the measures of the chosen category, and repaints when the choice chan
 });
 
 it("opens the measure's sheet in its scene and closes it before the next", () => {
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   const card = stage().querySelector<HTMLElement>(".story-card")!;
   readAt("order");
   expect(card.style.visibility).toBe("hidden");
@@ -93,7 +104,7 @@ it("opens the measure's sheet in its scene and closes it before the next", () =>
 });
 
 it("fills the sample record to its real count, takes it back on the way up, and ends in the dossier", () => {
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   readAt("progress", 1100);
   expect(figure()).toBe(String(assessed));
   expect(tiles().map((t) => t.dataset.status)).toEqual(measures.map(sampleStatus));
@@ -104,7 +115,7 @@ it("fills the sample record to its real count, takes it back on the way up, and 
 });
 
 it("lays the stage out again for a new width, and ignores a phone's browser bars", () => {
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   settle();
   const width = () => tiles()[0]!.style.width;
   const wide = width();
@@ -120,7 +131,7 @@ it("lays the stage out again for a new width, and ignores a phone's browser bars
 
 it("moves nothing under reduced motion, shows the final count, and starts if the setting changes", () => {
   live = false;
-  renderWithProviders(<LandingPage catalog={catalog} />);
+  renderWithProviders(<Page />);
   fireEvent.scroll(window);
   fireEvent(window, new Event("resize"));
   expect(frames.size).toBe(0);
@@ -133,9 +144,37 @@ it("moves nothing under reduced motion, shows the final count, and starts if the
 });
 
 it("stops listening and cancels its frame when the page goes away", () => {
-  const { unmount } = renderWithProviders(<LandingPage catalog={catalog} />);
+  const { unmount } = renderWithProviders(<Page />);
   expect(frames.size).toBe(1);
   unmount();
   fireEvent.scroll(window);
   expect(frames.size).toBe(0);
+});
+
+it("draws the home's sample, asks, answers, asks again, and lights up what one control shares (A8)", () => {
+  ORDER = REHEARSAL_SCENES;
+  renderWithProviders(<LandingPage catalog={home} />);
+  settle();
+  expect(tiles()).toHaveLength(80);
+  const being = (key: "tone" | "status", value: string) => home.sheets.filter((_, i) => tiles()[i]!.dataset[key] === value).map((s) => s.code).sort();
+  const { sample, focus, solved } = fixture.rehearsal;
+  const open = (...cards: string[]) => expect([...stage().querySelectorAll<HTMLElement>(".story-card")].filter((c) => c.style.visibility === "visible").map((c) => c.classList[1])).toEqual(cards);
+  readAt("sample");
+  expect(being("tone", "focus")).toEqual([...sample].sort());
+  open();
+  readAt("question");
+  expect(being("tone", "focus")).toEqual([focus]);
+  expect(tiles().filter((x) => Number(x.style.opacity) > 0)).toHaveLength(sample.length);
+  open("rehearsal-asks");
+  readAt("answer");
+  expect(being("status", "missing")).toEqual([focus, ...solved].sort());
+  open("rehearsal-answers");
+  readAt("repeat");
+  expect(being("status", "missing")).toEqual([]);
+  expect(being("status", "partial")).toEqual([focus]);
+  open("rehearsal-again");
+  readAt("frameworks");
+  expect(being("tone", "yours")).toEqual(home.sheets.filter((s) => s.shared).map((s) => s.code).sort());
+  expect(being("status", "pending")).toHaveLength(80);
+  open();
 });

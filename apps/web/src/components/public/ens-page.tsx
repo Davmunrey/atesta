@@ -4,32 +4,43 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { BrandMark } from "@atesta/ui/brand-mark";
+import { IncidentView, RecordsView } from "@/components/landing/moment-views";
+import { Story } from "@/components/landing/story";
+import { CATEGORIES, type CategoryIndex } from "@/components/landing/story-parts";
+import { SampleLabelled } from "@/components/landing/view-frame";
 import { CategoryQuestions } from "@/components/public/category-questions";
-import { PageIndex } from "@/components/public/page-index";
 import { legalEntity } from "@/content/legal-entity";
 import type { EnsCatalog } from "@/lib/catalog/ens";
+import type { EnsStoryCatalog } from "@/lib/catalog/ens-story";
 import { toFragment } from "@/lib/diagnosis";
 
 const rule = (value: string) => (value === "aplica" ? "applies" : value === "n.a." ? "none" : "reinforced");
 
-/** /ens (landing-legal amendment A3): the ENS, its categories and its 73 measures, every official
- *  word read from the catalog pack at build time (CLAUDE.md rule 10). */
-export function EnsPage({ catalog }: { catalog: EnsCatalog }) {
+/** /ens (landing-legal amendments A3 and A8): the story of the 73 measures (A6), the audit cycle, then the
+ *  categories, the questions and the whole list, every official word read from the catalog pack at build
+ *  time (CLAUDE.md rule 10). The request carries the category the visitor picked. */
+export function EnsPage({ catalog, story }: { catalog: EnsCatalog; story: EnsStoryCatalog }) {
   const t = useTranslations("ens");
   const landing = useTranslations("landing");
   const [levels, setLevels] = useState("");
-  const mail = `mailto:${legalEntity.email}`;
+  const [category, setCategory] = useState<CategoryIndex | null>(null);
+  const subject = category === null ? landing("mail.subject") : landing("mail.subjectCategory", { category: CATEGORIES[category] });
+  const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(subject)}`;
   const total = catalog.frameworks.reduce((n, f) => n + f.groups.reduce((m, g) => m + g.measures.length, 0), 0);
   const es = (chunks: ReactNode) => <strong lang="es">{chunks}</strong>;
   return (
-    <main id="content" tabIndex={-1} className="landing ens-page">
-      <section className="page-hero" aria-labelledby="ens-title">
-        <div className="page-hero-copy">
-          <h1 id="ens-title" className="landing-title">{t.rich("title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
-          <p className="landing-sub">{t("sub")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href={catalog.source} className="landing-signin">{t("source")}</a></div>
+    <main id="content" tabIndex={-1} className="landing landing-story ens-page">
+      <Story catalog={story} category={category ?? 1} onCategory={setCategory} mail={mail} />
+
+      <section className="landing-band landing-cycle" aria-labelledby="cycle-title">
+        <div className="landing-band-copy">
+          <h2 id="cycle-title" className="landing-h2">{t("cycle.title")}</h2>
+          <div>
+            <p className="landing-statement">{t("cycle.body")}</p>
+            <p className="story-source"><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191#a3-3">{t("cycle.source")}</a> <span className="story-sample">{landing("sample")}</span></p>
+          </div>
         </div>
-        <PageIndex items={[{ id: "categorias", label: t("categories.title") }, { id: "categoria", label: t("chooser.title") }, { id: "medidas", label: t("measures.title", { count: total }) }]} />
+        <SampleLabelled.Provider value><div className="landing-cycle-views"><RecordsView /><IncidentView /></div></SampleLabelled.Provider>
       </section>
 
       <section id="categorias" className="page-band ens-categories" aria-labelledby="categories-title">
@@ -55,7 +66,7 @@ export function EnsPage({ catalog }: { catalog: EnsCatalog }) {
       <section id="medidas" className="page-band ens-measures" aria-labelledby="measures-title">
         <div className="page-band-copy">
           <h2 id="measures-title" className="landing-h2">{t("measures.title", { count: total })}</h2>
-          <p className="product-body">{t("measures.body")}</p>
+          <p className="product-body">{t("measures.body")} <a href={catalog.source} className="text-link underline">{t("source")}</a></p>
         </div>
         <div className="ens-frameworks">{catalog.frameworks.map((framework, f) => (
           <div key={framework.prefix} className="ens-framework">

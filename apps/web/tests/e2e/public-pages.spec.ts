@@ -7,7 +7,7 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  * laptop width, under light and dark emulation. Public pages are light only (landing-legal spec,
  * L4), so dark emulation must still render the light theme. Each page shares one header.
  */
-const PAGES = ["/", "/producto", "/ens", "/seguridad", "/consultoras", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
+const PAGES = ["/", "/producto", "/ens", "/marcos/iso-27001", "/marcos/nis2", "/marcos/dora", "/marcos/rgpd", "/seguridad", "/consultoras", "/simulacro", "/auditores", "/ayuda", "/contacto", "/diagnostico", "/cookies", "/aviso-legal", "/privacidad", "/invite", "/training", "/supplier-questionnaire", "/training#token=not-a-real-token", "/unsubscribe", "/signin", "/signin?error=mfa_required", "/no-such-page"];
 
 // One test per width and theme, side by side: together they are the longest check of the suite.
 test.describe.configure({ mode: "parallel" });
@@ -92,7 +92,7 @@ test("the header steps aside on scroll down and returns on scroll up, never unde
 test("the self-diagnosis goes from five answers to a list, on a phone and a laptop (A7, #686)", async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    await page.goto("/ens");
     await page.getByRole("link", { name: "Ver cuáles me tocan" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Qué medidas del ENS te tocan?");
     const questions = page.getByRole("radiogroup");
@@ -114,16 +114,50 @@ test("the self-diagnosis goes from five answers to a list, on a phone and a lapt
   }
 });
 
-test("each register of the landing is polished on a phone and a laptop (A7, #685)", async ({ page }) => {
+// One test per width: fifteen registers with an axe pass each take WebKit about half a minute.
+for (const width of [375, 1280]) test(`each register of the landing is polished at ${width} px (A7, #685)`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto("/");
+  for (const tab of await page.locator(".breadth").getByRole("tab").all()) {
+    await tab.click();
+    await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
+    await expectPolished(page, `${await tab.textContent()} ${width}`);
+  }
+});
+
+test("a visitor answers a sample rehearsal by keyboard, on a phone and a laptop (A9, #722)", async ({ page }) => {
+  const writes: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") writes.push(request.url()); });
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 });
+    await page.goto("/simulacro");
+    await page.getByRole("link", { name: "Probar un simulacro" }).click();
+    const questions = page.locator("#probar").getByRole("group");
+    await expect(questions).toHaveCount(4);
+    await questions.nth(0).getByRole("radio", { name: "Lo puedo enseñar" }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(questions.nth(0).getByRole("radio", { name: "Me falta" })).toBeChecked();
+    await questions.nth(3).getByRole("radio", { name: "Lo puedo enseñar" }).check({ force: true });
+    await expect(page.locator("#probar").getByRole("status")).toContainText("Respondidas 2 de 4. Te falta 1.");
+    await expectPolished(page, `/simulacro answered ${width}`);
+    // The button leaves with the answers: the keyboard goes back to the first question.
+    await page.getByRole("button", { name: "Empezar de nuevo" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(questions.nth(0).getByRole("radio").first()).toBeFocused();
+    await expect(page.locator("#probar").getByRole("radio", { checked: true })).toHaveCount(0);
+  }
+  expect(writes).toEqual([]);
+});
+
+test("a visitor reaches each framework's page from the menu, by keyboard (A8, #707)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const [name, heading] of [["ENS", /73 medidas/], ["ISO 27001", /ISO.27001/], ["NIS2", /NIS2/], ["DORA", /DORA/], ["RGPD", /RGPD/]] as const) {
     await page.goto("/");
-    for (const tab of await page.locator(".breadth").getByRole("tab").all()) {
-      await tab.click();
-      await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
-      await expectPolished(page, `${await tab.textContent()} ${width}`);
-    }
+    await page.getByRole("button", { name: "Normas" }).focus();
+    await page.keyboard.press("Enter");
+    await page.locator(".public-site-header").getByRole("link", { name: new RegExp(`^${name.replace(" ", ".")}`) }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   }
 });
 

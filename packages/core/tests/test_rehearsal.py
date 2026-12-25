@@ -1,8 +1,11 @@
 """The draw and the rules of an audit rehearsal (audit-rehearsal spec)."""
 
+import json
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
+import yaml
 from atesta_core.rehearsal import (
     ControlFacts,
     MeasureFacts,
@@ -103,3 +106,17 @@ def test_a_new_record_never_reorders_the_ones_already_there() -> None:
     assert len(before) == 5
     assert after - {"new"} <= before
     assert chosen(5, reversed(names), "seed", "suppliers") == before
+
+
+def test_the_sample_on_the_public_home_is_a_real_draw() -> None:
+    """The home says a draw picks the sample (landing-legal A8), so its example is one."""
+    root = Path(__file__).parents[3]
+    fixture = json.loads((root / "apps/web/src/content/landing-fixture.json").read_text("utf-8"))
+    pack = (root / "catalog/frameworks/ens_rd311_2022/requirements.yaml").read_text("utf-8")
+    shown = fixture["rehearsal"]
+    group_of = {
+        r["id"]: r["id"].rpartition(".")[0]
+        for r in yaml.safe_load(pack)["requirements"]
+        if r["attributes"]["selection_rules"][1]["rule"] != "n.a."  # BÁSICA, MEDIA, ALTA
+    }
+    assert shown["sample"] == [p.code for p in draw(group_of, 10, shown["seed"])]
