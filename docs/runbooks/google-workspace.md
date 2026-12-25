@@ -125,7 +125,7 @@ gcloud services enable admin.googleapis.com cloudidentity.googleapis.com --proje
 
 ## 3. Each customer
 
-1. **The customer creates the connection** in Atesta. It starts as "Pendiente de preparación"
+1. **The customer creates the connection** in Atesta. It starts as "Waiting for preparation"
    (`pending_provisioning`). Copy the organization id and the connection id from the connection page.
 2. **You create the two service accounts and their keys:**
 
@@ -153,7 +153,7 @@ gcloud services enable admin.googleapis.com cloudidentity.googleapis.com --proje
    recommendation (owner, 2026-11-24). The primary domain comes from that email. This step needs
    the onboarding screen, which comes after the console unification pass.
 5. **The customer selects Verificar.** Google says a delegation can take up to 24 hours to reach
-   every user. Until then the connection stays "Verificando" and Atesta tries again every hour.
+   every user. Until then the connection stays "Verifying" and Atesta tries again every hour.
 
 ## 4. Every 90 days: rotate the keys (D9)
 

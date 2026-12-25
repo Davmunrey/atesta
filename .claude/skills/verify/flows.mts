@@ -18,7 +18,7 @@ const FRAMEWORK = "ens_rd311_2022";
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 
 async function signIn(email: string) {
-  const page = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  const page = await (await browser.newContext({ locale: "en-GB" })).newPage();
   page.setDefaultTimeout(10_000);
   await page.goto(`${base}/auth/login?via=email&return_to=/app`);
   await page.locator("input[name=email]").fill(email);
@@ -38,7 +38,7 @@ async function flow(name: string, run: () => Promise<string>) {
   }
 }
 
-const owner = await signIn("demo.responsable@example.test");
+const owner = await signIn("demo.owner@example.test");
 const me = await (await owner.request.get(`${base}/api/v1/me`)).json();
 const org: string = me.memberships[0].organization_id;
 const f = `${base}/api/v1/orgs/${org}/frameworks/${FRAMEWORK}`;
@@ -49,25 +49,25 @@ await flow("assess a measure", async () => {
   const before = await register();
   const target = before.find((i) => i.assessment === null);
   assert.ok(target, "every measure is assessed: restart the stack for fresh data");
-  const reason = `Verificación ${crypto.randomUUID()}`;
+  const reason = `Verification ${crypto.randomUUID()}`;
 
   await owner.goto(`${base}/app/framework?org=${org}&framework=${FRAMEWORK}`);
   const row = owner.locator("details.requirement-row").filter({ has: owner.getByText(target.code, { exact: true }) });
   // A long register folds by group, and only the one with the next pending measure starts open.
   const openGroups = async () => {
     await row.waitFor({ state: "attached" });
-    if (!(await row.isVisible())) await owner.getByRole("button", { name: "Abrir todos los grupos" }).click();
+    if (!(await row.isVisible())) await owner.getByRole("button", { name: "Open all groups" }).click();
   };
   await openGroups();
   await row.locator("summary").first().click();
-  await row.getByRole("button", { name: "Evaluar esta medida" }).click();
-  await row.getByRole("radio", { name: "No aplica" }).check();
-  await row.getByLabel("Justificación (obligatoria)").fill(reason);
-  await row.getByRole("button", { name: "Guardar", exact: true }).click();
-  await row.locator("summary").first().getByText("No aplica").waitFor();
+  await row.getByRole("button", { name: "Assess this measure" }).click();
+  await row.getByRole("radio", { name: "Not applicable" }).check();
+  await row.getByLabel("Justification (required)").fill(reason);
+  await row.getByRole("button", { name: "Save", exact: true }).click();
+  await row.locator("summary").first().getByText("Not applicable").waitFor();
   await owner.reload();
   await openGroups();
-  await row.locator("summary").first().getByText("No aplica").waitFor();
+  await row.locator("summary").first().getByText("Not applicable").waitFor();
 
   const after = await register();
   assert.equal(after.filter((i) => i.assessment).length, before.filter((i) => i.assessment).length + 1, "assessed count");
@@ -85,13 +85,13 @@ await flow("assess a measure", async () => {
 });
 
 await flow("a record reaches everything that reads it", async () => {
-  const name = `Servicio ${crypto.randomUUID()}`;
+  const name = `Service ${crypto.randomUUID()}`;
   await owner.goto(`${base}/app/continuity?org=${org}`);
-  await owner.getByRole("button", { name: "Registrar un servicio" }).click();
-  for (const [label, value] of [["Servicio", name], ["Para qué sirve", "Verificación"], ["Interrupción máxima tolerada", "24"], ["Tiempo de recuperación objetivo", "8"],
-    ["Pérdida de datos máxima", "2"], ["Qué se hace si se detiene", "Restaurar la copia."], ["Quién dirige el plan", "Sistemas"]] as const) await owner.getByLabel(label, { exact: true }).fill(value);
-  for (const label of ["A las 4 horas", "Al cabo de 1 día", "A los 3 días", "Tras 1 semana"]) await owner.getByLabel(label).selectOption("severe");
-  await owner.getByRole("button", { name: "Registrar servicio" }).click();
+  await owner.getByRole("button", { name: "Record a service" }).click();
+  for (const [label, value] of [["Service", name], ["What it is for", "Verification"], ["Longest tolerable interruption", "24"], ["Recovery time objective", "8"],
+    ["Maximum data loss", "2"], ["What to do if it stops", "Restore the copy."], ["Who leads the plan", "Systems"]] as const) await owner.getByLabel(label, { exact: true }).fill(value);
+  for (const label of ["After 4 hours", "After 1 day", "After 3 days", "After 1 week"]) await owner.getByLabel(label).selectOption("severe");
+  await owner.getByRole("button", { name: "Record service" }).click();
   await owner.getByRole("heading", { level: 1, name }).waitFor();
   const service = owner.url();
 
@@ -106,32 +106,32 @@ await flow("a record reaches everything that reads it", async () => {
   assert.ok(listed.some((s) => s.name === name), "the dossier does not list it");
 
   await owner.goto(service);
-  await owner.getByLabel("Quién lo aprueba").fill("Dirección");
-  await owner.getByRole("button", { name: "Registrar aprobación" }).click();
-  await owner.getByText(/^Aprobado por Dirección/).waitFor();
+  await owner.getByLabel("Who approves it").fill("Address");
+  await owner.getByRole("button", { name: "Record approval" }).click();
+  await owner.getByText(/^Approved by Address/).waitFor();
   assert.equal(kinds(await read(`${o}/routines/due`)), "continuity_untested", "what falls due once approved");
   return "due, in the report and in the dossier, and the approval settles it";
 });
 
 await flow("a third party checks a copy of the dossier", async () => {
   await owner.goto(`${base}/app/dossier?org=${org}&framework=${FRAMEWORK}`);
-  await owner.getByRole("button", { name: "Copia verificable" }).click();
-  await owner.getByRole("radio", { name: /Dossier completo/ }).check();
-  const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Crear y descargar" }).click()]);
+  await owner.getByRole("button", { name: "Verifiable copy" }).click();
+  await owner.getByRole("radio", { name: /Complete dossier/ }).check();
+  const [download] = await Promise.all([owner.waitForEvent("download"), owner.getByRole("button", { name: "Create and download" }).click()]);
   const file = JSON.parse(await readFile(await download.path(), "utf8")) as { payload: string };
-  const reader = await (await browser.newContext({ locale: "es-ES" })).newPage();
+  const reader = await (await browser.newContext({ locale: "en-GB" })).newPage();
   reader.setDefaultTimeout(10_000);
-  await reader.goto(`${base}/verificar`);
+  await reader.goto(`${base}/verify`);
   const check = (copy: object) => reader.locator("input[type=file]").first().setInputFiles({ name: "copia.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(copy)) });
   await check(file);
-  await reader.getByText("Auténtica", { exact: true }).waitFor();
-  await reader.getByRole("heading", { name: "Evidencias por requisito" }).waitFor();
+  await reader.getByText("Authentic", { exact: true }).waitFor();
+  await reader.getByRole("heading", { name: "Evidence by requirement" }).waitFor();
   const content = Buffer.from(file.payload, "base64url").toString();
   const changed = content.replace('"implementation":"not_implemented"', '"implementation":"implemented"');
   assert.notEqual(changed, content, "nothing to change in the copy");
   await check({ ...file, payload: Buffer.from(changed).toString("base64url") });
-  await reader.getByText("Modificada", { exact: true }).waitFor();
-  assert.equal(await reader.getByRole("heading", { name: "Evidencias por requisito" }).count(), 0, "a changed copy is shown");
+  await reader.getByText("Changed", { exact: true }).waitFor();
+  assert.equal(await reader.getByRole("heading", { name: "Evidence by requirement" }).count(), 0, "a changed copy is shown");
   await reader.context().close();
   return "authentic with no account; one measure changed to implemented is caught";
 });
@@ -143,44 +143,44 @@ await flow("a new company starts", async () => {
   let actions = 0;
   const act = async (step: Promise<unknown>) => { actions += 1; await step; };
   const button = (name: string | RegExp) => page.getByRole("button", { name });
-  await act(page.getByLabel("Nombre de la organización").fill("Clínica Nueva"));
-  await act(button("Crear organización").click());
-  await act(page.getByRole("radio", { name: "Le vendemos servicios o soluciones" }).check());
-  await act(button("Siguiente").click());
-  await act(page.getByRole("checkbox", { name: "Sanidad" }).check());
-  await act(button("Siguiente").click());
-  await act(page.getByRole("radio", { name: "Sí" }).check());
-  await act(button("Siguiente").click());
-  await act(page.getByRole("checkbox", { name: "Ninguno" }).check());
-  await act(button("Siguiente").click());
-  await page.getByRole("heading", { name: /^Por lo que dices/ }).waitFor(); // the last question lists "ENS" too
+  await act(page.getByLabel("Organization name").fill("Clínica Nueva"));
+  await act(button("Create organization").click());
+  await act(page.getByRole("radio", { name: "We sell services or solutions to it" }).check());
+  await act(button("Next").click());
+  await act(page.getByRole("checkbox", { name: "Health" }).check());
+  await act(button("Next").click());
+  await act(page.getByRole("radio", { name: "Yes" }).check());
+  await act(button("Next").click());
+  await act(page.getByRole("checkbox", { name: "None" }).check());
+  await act(button("Next").click());
+  await page.getByRole("heading", { name: /^Based on your answers/ }).waitFor(); // the last question lists "ENS" too
   assert.ok(await page.getByRole("checkbox", { name: /^ENS/ }).isChecked(), "ENS is not proposed to who sells to the public sector");
-  await act(button(/^Empezar con/).click());
-  await act(page.getByRole("link", { name: /^Empezar: Define el alcance/ }).click());
-  for (const type of ["Información 1", "Servicio 1"]) {
+  await act(button(/^Start with/).click());
+  await act(page.getByRole("link", { name: /^Start: Define the scope/ }).click());
+  for (const type of ["Information 1", "Service 1"]) {
     const selects = page.getByRole("group", { name: type }).getByRole("combobox");
     await selects.first().waitFor();
     for (let i = 0; i < await selects.count(); i += 1) await act(selects.nth(i).selectOption({ index: 1 }));
   }
-  await act(button("Usar estos niveles").click());
-  await act(button("Guardar alcance").click());
+  await act(button("Use these levels").click());
+  await act(button("Save scope").click());
   await page.locator(".self-assessment[data-scoped=true]").waitFor();
   const row = page.locator("details.requirement-row").first();
   await row.waitFor({ state: "attached" });
   if (!await row.isVisible()) await act(page.locator("details", { has: row }).first().locator("> summary").click());
   await act(row.locator("summary").first().click());
-  await act(row.getByRole("button", { name: "Evaluar esta medida" }).click());
-  await act(row.getByRole("radio", { name: "Aplica", exact: true }).check());
+  await act(row.getByRole("button", { name: "Assess this measure" }).click());
+  await act(row.getByRole("radio", { name: "Applies", exact: true }).check());
   await act(row.locator(".register-form select").first().selectOption("implemented"));
-  await act(row.getByRole("button", { name: "Guardar", exact: true }).click());
-  await page.getByText(/^1 de \d+ medidas/).waitFor();
+  await act(row.getByRole("button", { name: "Save", exact: true }).click());
+  await page.getByText(/^1 of \d+ measures/).waitFor();
   assert.ok(actions <= 25, `${actions} actions, the limit is 25`);
   return `first measure assessed after ${actions} actions`;
 });
 
 await flow("another organization reads nothing", async () => {
   const outsider = await signIn(`outsider-${crypto.randomUUID()}@example.test`);
-  const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Otra organización" }, headers: { Origin: base } });
+  const created = await outsider.request.post(`${base}/api/v1/orgs`, { data: { name: "Another organization" }, headers: { Origin: base } });
   assert.equal(created.status(), 201);
   const o = `${base}/api/v1/orgs/${org}`;
   const paths = [`${o}/overview`, `${o}/members`, `${o}/activity`, `${o}/policies`, `${o}/access-reviews`, `${o}/training-campaigns`, `${o}/incidents`, `${o}/suppliers`, `${o}/supplier-questionnaires`, `${o}/authority-reports`, `${o}/internal-audits`, `${o}/audit-rehearsals`, `${o}/client-questionnaires`, `${o}/continuity`, `${o}/objectives`, `${o}/committees`, `${o}/meetings`, `${o}/law-changes`, `${o}/privacy/register`, `${o}/privacy/register.csv`, `${o}/privacy/requests`, `${o}/risk-analyses`, `${o}/risks`, `${o}/risk-appetite`, `${o}/routines/due`, `${o}/plan`, `${o}/tasks`, `${o}/support`, `${o}/report`, `${o}/export`, `${o}/export/files`, `${f}/register`, `${f}/dossier`, `${f}/dossier/copies`, `${f}/applicability.csv`];
@@ -196,7 +196,7 @@ await flow("another organization reads nothing", async () => {
 });
 
 await flow("a write from another origin is refused", async () => {
-  const data = { title: "Origen ajeno", location_url: "https://example.test/p.pdf", review_months: 12 };
+  const data = { title: "Another origin", location_url: "https://example.test/p.pdf", review_months: 12 };
   const count = async () => JSON.stringify(await (await owner.request.get(`${base}/api/v1/orgs/${org}/policies`)).json());
   const before = await count();
   const answer = await owner.request.post(`${base}/api/v1/orgs/${org}/policies`, { data, headers: { Origin: "https://evil.example" } });

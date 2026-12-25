@@ -36,10 +36,10 @@ from atesta_api.modules.compliance.register import _cell
 from atesta_api.modules.compliance.suppliers import _not_future
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/privacy", tags=["compliance"])
 
@@ -565,11 +565,10 @@ def confirm_processing_register(
         raise _error(409, "compliance.privacy_register_empty")
     session.add(PrivacyReview(organization_id=org, recorded_by=member.user_id, **body.model_dump()))
     session.flush()
-    email, locale = person(session, member.user_id)
-    lang: Locale = "en" if locale == "en" else "es"
+    email, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, **values: object) -> str:
-        return message(lang, f"privacy.{key}").format(**values)
+        return words(lang, f"privacy.{key}").format(**values)
 
     parts = [
         say(
@@ -629,24 +628,19 @@ CSV_COLUMNS = (
 def processing_register_csv(
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-    lang: Locale = "es",
 ) -> Response:
-    """The record in the reader's language, ended activities included."""
+    """The record, ended activities included."""
     org = member.organization_id
     rules = privacy_rules()
 
     def say(key: str) -> str:
-        return message(lang, f"privacy.csv.{key}")
+        return message(f"privacy.csv.{key}")
 
     def option(options: list[Rule], key: str | None) -> str:
         rule = find(options, key)
         if rule is None:
             return ""
-        return (
-            f"{rule.title_en} ({rule.cite_en})"
-            if lang == "en"
-            else f"{rule.title_es} ({rule.cite_es})"
-        )
+        return f"{rule.title_en} ({rule.cite_en})"
 
     buffer = io.StringIO()
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly

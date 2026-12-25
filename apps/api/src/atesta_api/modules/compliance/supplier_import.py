@@ -33,7 +33,7 @@ from atesta_api.modules.compliance.imports import (
 )
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/suppliers/import", tags=["compliance"])
 
@@ -49,25 +49,25 @@ class SupplierTarget:
     kind = "suppliers"
     key_field = "name"
 
-    def __init__(self, session: Session, member: Member, lang: Locale) -> None:
+    def __init__(self, session: Session, member: Member) -> None:
         self._session, self._member = session, member
         self._recorded: dict[str, list[suppliers._Row]] = defaultdict(list)
         for row in suppliers._rows(session, member.organization_id):
             self._recorded[_identity(row.profile.name)].append(row)
-        levels = tuple(choice(lang, k, k) for k in ("low", "important", "critical"))
+        levels = tuple(choice(k, k) for k in ("low", "important", "critical"))
         periods = tuple(
             Choice(str(months), str(months), names_of("values", key))
             for key, months in _PERIODS.items()
         )
 
         def spec(key: str, **more: Any) -> ImportField:
-            return labelled(lang, "supplier", key, **more)
+            return labelled("supplier", key, **more)
 
         self.fields: list[ImportField] = [
             spec("name"),
             spec("service", required=True, max_length=500),
             spec("criticality", kind="choice", choices=levels, required=True),
-            *(spec(k, kind="choice", choices=yes_no(lang), required=True) for k in _YES_NO),
+            *(spec(k, kind="choice", choices=yes_no(), required=True) for k in _YES_NO),
             spec("data_location"),
             spec("subcontractors", max_length=1000),
             spec("security_contact", max_length=320),
@@ -131,11 +131,11 @@ type Contributor = Annotated[Member, Depends(require_role(Role.MEMBER))]
 
 @router.get("/template.xlsx", response_class=Response)
 def supplier_template(
-    member: Annotated[Member, Depends(require_member)], session: DbSession, lang: Locale = "es"
+    member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> Response:
-    name = message(lang, "import.template.supplier_file")
+    name = message("import.template.supplier_file")
     return Response(
-        template(SupplierTarget(session, member, lang), lang),
+        template(SupplierTarget(session, member)),
         media_type=XLSX,
         headers={"content-disposition": f'attachment; filename="{name}.xlsx"'},
     )
@@ -145,8 +145,8 @@ def supplier_template(
 async def preview_suppliers(
     request: Request, member: Contributor, session: DbSession
 ) -> ImportPreview:
-    def target(lang: Locale) -> Target:
-        return SupplierTarget(session, member, lang)
+    def target() -> Target:
+        return SupplierTarget(session, member)
 
     return await preview_import(request, target)
 
@@ -155,8 +155,8 @@ async def preview_suppliers(
 async def apply_suppliers(
     request: Request, member: Contributor, session: DbSession
 ) -> ImportResult:
-    def target(lang: Locale) -> Target:
-        return SupplierTarget(session, member, lang)
+    def target() -> Target:
+        return SupplierTarget(session, member)
 
     return await apply_import(
         request,

@@ -25,7 +25,7 @@ export function useDossierText() {
   const span = useSpan();
   const management = useManagementText();
   const format = useFormatter();
-  const english = useLocale() === "en";
+  const english = useLocale() !== "es";
   const day = (v: string, dateStyle: "medium" | "long" = "medium") =>
     format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle, ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
   const next = (on: string | null) => on ? ` · ${t("nextReview", { date: day(on) })}` : "";
@@ -156,7 +156,7 @@ export function useDossierDocument() {
   const cite = useGuideReference();
   const text = useDossierText();
   const zone = useTimeZone();
-  const lang = useLocale() === "en" ? "en" : "es";
+  const lang = useLocale() === "es" ? "es" : "en";
   return (d: Dossier, orgName: string): DocumentFile => {
     const { counts, review, corrective_actions, routines } = d.summary;
     const records = text.records(d.routines, d.generated_at);

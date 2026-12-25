@@ -2,7 +2,7 @@
 
 Claim the delivery first, so a retried job never sends twice. A notice that mail could not take
 (throttled or down) stays queued for a later job. After the claim, apply the person's choice,
-compose in the organization's language and send. Nothing here logs an address, a token or a
+compose and send. Nothing here logs an address, a token or a
 body (rule 2): a failure is logged by type only.
 """
 
@@ -22,6 +22,7 @@ from atesta_api.modules.notifications.deliveries import claim_delivery, give_up_
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, UNTIL_DONE, Kind
 from atesta_api.modules.notifications.mail import MailSendError, UnsubscribeLinks, compose
 from atesta_api.modules.notifications.models import NotificationDelivery, NotificationPreference
+from atesta_api.platform.i18n import Language
 
 SEND_ATTEMPTS = 5  # waits of 1, 2, 4 and 8 seconds, plus up to a second each
 _log = logging.getLogger("atesta.notifications")
@@ -90,6 +91,7 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
     subject: str,
     lines: list[str],
     today: date,
+    language: Language = "en",
 ) -> str:
     """`sent`, `suppressed`, `failed`, `queued` when mail was down and a later job must try again,
     or `duplicate` when this one already ended.
@@ -117,11 +119,11 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
         to=recipient.email,
         sender=sender(profile, config.sender_address),
         kind=kind,
-        locale=profile.locale,
         subject=subject,
         lines=lines,
         unsubscribe=links,
         prepared_with=profile.prepared_with,
+        language=language,
     )
     outage = False  # the last error is one that a later attempt may not meet
     # Mail was down the last time: one attempt tells whether it is back, and the worker moves on.

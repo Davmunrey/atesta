@@ -51,17 +51,13 @@ class User(Base):
     """
 
     __tablename__ = "users"
-    __table_args__ = (
-        CheckConstraint("locale IN ('es', 'en')", name="locale"),
-        Index("ix_users_lower_email", text("lower(email)")),
-    )
+    __table_args__ = (Index("ix_users_lower_email", text("lower(email)")),)
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     cognito_sub: Mapped[str] = mapped_column(Text, unique=True)
     email: Mapped[str] = mapped_column(Text)
     email_verified: Mapped[bool] = mapped_column(Boolean)
     display_name: Mapped[str | None] = mapped_column(Text)
-    locale: Mapped[str] = mapped_column(Text, server_default="es")
     # Microsoft and Google sessions that started before this are over (sign-out).
     sessions_ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
@@ -334,11 +330,9 @@ class ErasureCertificate(Base):
     the row goes once everybody has been emailed, or 30 days after the erasure."""
 
     __tablename__ = "erasure_certificates"
-    __table_args__ = (CheckConstraint("locale IN ('es', 'en')", name="locale"),)
 
     request_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("erasure_requests.id", ondelete="RESTRICT"), primary_key=True
     )
     organization_name: Mapped[str] = mapped_column(Text)
-    locale: Mapped[str] = mapped_column(Text)
     recipients: Mapped[list[str]] = mapped_column(ARRAY(Text))

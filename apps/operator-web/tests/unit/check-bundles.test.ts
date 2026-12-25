@@ -6,14 +6,14 @@ it("lists an export's routes without the root and error pages", () => {
 });
 
 it("keeps only long texts that the other app does not have", () => {
-  const mine = { portal: { name: "Portal de operaciones de Atesta", short: "Equipo" }, shared: { retry: "Reintentar la solicitud ahora" } };
-  const theirs = { app: { retry: "Reintentar la solicitud ahora" } };
-  expect(ownTexts([mine], [theirs])).toEqual(["Portal de operaciones de Atesta"]);
+  const mine = { portal: { name: "Atesta operations portal", short: "Team" }, shared: { retry: "Try the request again now" } };
+  const theirs = { app: { retry: "Try the request again now" } };
+  expect(ownTexts([mine], [theirs])).toEqual(["Atesta operations portal"]);
 });
 
 it("catches a planted route and a planted text", () => {
-  const files = { "index.html": "<p>hola</p>", "team.html": "", "_next/static/chunks/a.js": 'x="Portal de operaciones de Atesta"' };
-  expect(leaks(files, ["/team", "/log"], ["Portal de operaciones de Atesta"])).toEqual([
-    "route /team", '_next/static/chunks/a.js: "Portal de operaciones de Atesta"']);
-  expect(leaks({ "index.html": "" }, ["/team"], ["Portal de operaciones de Atesta"])).toEqual([]);
+  const files = { "index.html": "<p>hello</p>", "team.html": "", "_next/static/chunks/a.js": 'x="Atesta operations portal"' };
+  expect(leaks(files, ["/team", "/log"], ["Atesta operations portal"])).toEqual([
+    "route /team", '_next/static/chunks/a.js: "Atesta operations portal"']);
+  expect(leaks({ "index.html": "" }, ["/team"], ["Atesta operations portal"])).toEqual([]);
 });

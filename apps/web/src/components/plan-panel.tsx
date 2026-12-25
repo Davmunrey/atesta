@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type FormEvent, useId } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ActionParent } from "@/lib/api/corrective-actions";
 import { type Handover, useHandover, useTask } from "@/lib/api/plan";
 import { type Membership, orgMeasure } from "@/lib/org";
@@ -47,7 +47,6 @@ function TaskPanel({ org, id, close }: { org: Membership; id: string; close: () 
 
 function LinePanel({ org, line, close }: { org: Membership; line: PlanLine; close: () => void }) {
   const t = useTranslations("plan");
-  const english = useLocale() === "en";
   const orgId = org.organization_id;
   const nameOf = usePerson(orgId);
   const dates = useDates();
@@ -63,7 +62,7 @@ function LinePanel({ org, line, close }: { org: Membership; line: PlanLine; clos
       {item.framework_name ? <Fact label={t("framework")}>{item.framework_name}</Fact> : null}
     </Facts>
     {many ? <ul className="plan-measures" aria-label={kind}>{line.items.map((i) => {
-      const { text, lang } = titleOf(i, english);
+      const { text, lang } = titleOf(i);
       return <li key={i.code}><Link href={orgMeasure(orgId, i.framework_key!, i.code!)} className="text-link underline"><span className="requirement-code">{i.code}</span> <span lang={lang}>{text}</span></Link></li>;
     })}</ul> : place ? <p><Link href={place} className="text-link underline">{t(item.kind === "measure" ? "openMeasure" : "openRecord")}</Link></p> : null}
     {item.may ? <Give orgId={orgId} items={line.items} close={close} />

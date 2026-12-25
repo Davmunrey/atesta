@@ -52,7 +52,6 @@ class OperatorError(Exception):
 class OrganizationMetadata:
     id: uuid.UUID
     name: str
-    locale: str
     created_at: datetime
     trial_ends_at: datetime  # with the owner's 7 more days, when they asked for them
     suspended_at: datetime | None
@@ -98,7 +97,6 @@ class ApiKeyCounts:
 _META = (
     Organization.id,
     Organization.name,
-    Organization.locale,
     Organization.created_at,
     trial_end(),
     Organization.suspended_at,
@@ -162,7 +160,7 @@ def organization_rows(
     ).all()
     total = session.scalar(select(func.count()).select_from(Organization).where(*where)) or 0
     return OrganizationPage(
-        [OrganizationMetadata(*r[:9], last_activity=r[9]) for r in rows], int(total)
+        [OrganizationMetadata(*r[:8], last_activity=r[8]) for r in rows], int(total)
     )
 
 

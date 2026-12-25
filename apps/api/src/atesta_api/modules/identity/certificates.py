@@ -1,7 +1,7 @@
 """Certificates of finished erasures (customer-experience spec, #719), for the erasure command.
 
 `keep_certificate` runs in the transaction that erases an organization's rows, before they go: it
-keeps its name, its language and its owners' addresses. Once the erasure is complete the command
+keeps its name and its owners' addresses. Once the erasure is complete the command
 emails each owner and `certificate_sent` drops their address; the last one takes the row with it.
 Everything here runs as atesta_owner, the only role that can read the table.
 """
@@ -21,7 +21,6 @@ from atesta_api.modules.identity.models import (
     Role,
     User,
 )
-from atesta_api.platform.i18n import Locale
 from atesta_api.platform.tenancy import Organization
 
 KEEP_FOR = timedelta(days=30)  # the addresses go then, sent or not
@@ -32,7 +31,6 @@ class Certificate:
     request_id: uuid.UUID
     receipt_id: uuid.UUID
     organization_name: str
-    locale: Locale
     recipients: tuple[str, ...]
     closure_requested_at: datetime
     erased_at: datetime
@@ -42,9 +40,7 @@ class Certificate:
 
 
 def keep_certificate(conn: Connection, request_id: uuid.UUID, org_id: uuid.UUID) -> None:
-    organization = conn.execute(
-        select(Organization.name, Organization.locale).where(Organization.id == org_id)
-    ).one()
+    organization = conn.execute(select(Organization.name).where(Organization.id == org_id)).one()
     owners = conn.scalars(
         select(User.email)
         .join(Membership, Membership.user_id == User.id)
@@ -56,7 +52,6 @@ def keep_certificate(conn: Connection, request_id: uuid.UUID, org_id: uuid.UUID)
             insert(ErasureCertificate).values(
                 request_id=request_id,
                 organization_name=organization.name,
-                locale=organization.locale,
                 recipients=list(owners),
             )
         )
@@ -69,7 +64,6 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             ErasureCertificate.request_id,
             ErasureReceipt.id,
             ErasureCertificate.organization_name,
-            ErasureCertificate.locale,
             ErasureCertificate.recipients,
             ErasureReceipt.closure_requested_at,
             ErasureReceipt.erased_at,
@@ -86,7 +80,6 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             request_id=request,
             receipt_id=receipt,
             organization_name=name,
-            locale="en" if locale == "en" else "es",
             recipients=tuple(recipients),
             closure_requested_at=closed,
             erased_at=erased,
@@ -94,7 +87,7 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             rows=sum(int(n) for table, n in counts.items() if table not in FILE_COUNTS),
             files=int(counts.get("files_erased") or 0),
         )
-        for request, receipt, name, locale, recipients, closed, erased, confirmed, counts in rows
+        for request, receipt, name, recipients, closed, erased, confirmed, counts in rows
         if confirmed is not None
     ]
 

@@ -20,7 +20,6 @@
     "./i18n/provider": "./src/i18n/provider.tsx",
     "./icons": "./src/icons.tsx",
     "./lists": "./src/lists.tsx",
-    "./locale-switcher": "./src/locale-switcher.tsx",
     "./overlay": "./src/overlay.tsx",
     "./page-frame": "./src/page-frame.tsx",
     "./severity": "./src/severity.ts",

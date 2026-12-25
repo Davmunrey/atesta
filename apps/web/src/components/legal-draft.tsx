@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { legalEntity } from "@/content/legal-entity";
 
@@ -22,18 +22,16 @@ function Clause({ id, title, body, fields = [], extra }: { id: string; title: st
 
 /**
  * The draft legal pages (landing-legal spec, issue 316): one clause per item the law lists, each
- * marked as a draft, identity only from legal-entity.ts. Spanish is binding; check-legal blocks a
+ * marked as a draft, identity only from legal-entity.ts. check-legal blocks a
  * release until the owner completes the identity and a lawyer reviews the text.
  */
 export function LegalDraft({ page, clauses }: { page: "notice" | "privacy"; clauses: { id: string; fields?: Field[]; extra?: ReactNode }[] }) {
   const t = useTranslations("legal");
-  const english = useLocale() === "en";
   return <main id="content" tabIndex={-1} className="policy-page">
     <div className="policy-heading">
       <h1 className="page-title">{t(`${page}.title`)}</h1>
       <p role="note" className="legal-draft-notice">{t("draft")}</p>
       <p>{t(`${page}.intro`)}</p>
-      {english ? <p className="text-sm text-muted">{t("binding")}</p> : null}
     </div>
     <div className="policy-layout">
       <nav aria-label={t("index")} className="policy-index">

@@ -2,7 +2,7 @@
 
 In the personal chat, whatever they write is answered with their panel: the text is not read beyond
 finding the word that asks for the incident form, and it is never kept. In a channel the bot only
-receives what mentions it, and answers without anybody's data. "Registrar un incidente" on a message
+receives what mentions it, and answers without anybody's data. "Report an incident" on a message
 brings that one message, which becomes a title to correct.
 """
 
@@ -40,15 +40,10 @@ from atesta_api.modules.notifications.chat_links import ChatLink, seal_link, tid
 from atesta_api.modules.notifications.chat_teams import TeamsClient
 from atesta_api.modules.notifications.chat_text import CARD, teams_activity, teams_private
 from atesta_api.modules.notifications.texts import text
-from atesta_api.platform.i18n import Locale
 
 FETCH, SUBMIT = "composeExtension/fetchTask", "composeExtension/submitAction"
 MESSAGE_ACTIONS = frozenset({FETCH, SUBMIT})
 INCIDENT_WORDS = ("incidente", "incident")
-
-
-def locale_of(activity: Mapping[str, Any]) -> Locale:
-    return "en" if str(activity.get("locale", "")).lower().startswith("en") else "es"
 
 
 def conversation_of(activity: Mapping[str, Any]) -> tuple[str, bool]:
@@ -89,15 +84,14 @@ def _card(
     config: ChatConfig,
     reply: Reply,
     person: ChatLink,
-    locale: Locale,
     now: datetime,
     *,
     dialog: bool = False,
 ) -> dict[str, Any]:
     if isinstance(reply, Unlinked):
         link = replace(person, organization_id=reply.organization_id)
-        button = (text(locale, "chat.link_button"), seal_link(config, link, now=now))
-        return teams_private(text(locale, "desk.link_first"), button)
+        button = (text("chat.link_button"), seal_link(config, link, now=now))
+        return teams_private(text("desk.link_first"), button)
     if isinstance(reply, Refused):
         return teams_private(reply.line)
     if isinstance(reply, Panel):
@@ -119,7 +113,7 @@ def teams_desk_press(
     if verb not in VERBS:
         return None
     ask = Ask(verb, str(data.get("org", "")), str(data.get("key", "")), teams_values(data))
-    return _card(config, _ask(session, person, ask, now), person, locale_of(activity), now)
+    return _card(config, _ask(session, person, ask, now), person, now)
 
 
 def teams_message(
@@ -132,15 +126,15 @@ def teams_message(
     now: datetime,
 ) -> None:
     conversation, personal = conversation_of(activity)
-    person, locale = teams_person(activity), locale_of(activity)
+    person = teams_person(activity)
     if person is None or not conversation:
         return
     if personal:
         written = plain_words(activity.get("text")).casefold()
         verb = INCIDENT if any(w in written for w in INCIDENT_WORDS) else PANEL
-        card = _card(config, _ask(session, person, Ask(verb), now), person, locale, now)
+        card = _card(config, _ask(session, person, Ask(verb), now), person, now)
     else:
-        card = teams_private(text(locale, "desk.write_me"))
+        card = teams_private(text("desk.write_me"))
     message = teams_activity(card, "Atesta")
     tasks.add_task(teams.post, str(activity["serviceUrl"]), conversation, message)
 
@@ -148,11 +142,11 @@ def teams_message(
 def teams_message_action(
     session: Session, config: ChatConfig, activity: Mapping[str, Any], *, now: datetime
 ) -> dict[str, Any]:
-    """The dialog of "Registrar un incidente" on a message, and what it sends."""
-    value, locale = mapping(activity.get("value")), locale_of(activity)
+    """The dialog of "Report an incident" on a message, and what it sends."""
+    value = mapping(activity.get("value"))
     person = teams_person(activity)
     if person is None:
-        return {"task": {"type": "message", "value": text(locale, "desk.no_access")}}
+        return {"task": {"type": "message", "value": text("desk.no_access")}}
     if activity.get("name") == SUBMIT:
         data = mapping(value.get("data"))
         ask = Ask(
@@ -165,7 +159,7 @@ def teams_message_action(
     if isinstance(reply, Panel) and reply.done is not None:
         return {"task": {"type": "message", "value": reply.done}}
     title = reply.title if isinstance(reply, Form) else "Atesta"
-    card = _card(config, reply, person, locale, now, dialog=True)
+    card = _card(config, reply, person, now, dialog=True)
     shown = {
         "title": title,
         "height": "medium",

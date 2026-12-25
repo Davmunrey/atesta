@@ -5,13 +5,13 @@ import { expectPolished } from "@atesta/ui/e2e-polish";
  *  seeds admin@, second-admin@, billing@ and support@atesta.test. */
 export async function signIn(page: Page, email: string, path = "/") {
   await page.goto(path);
-  await page.getByRole("link", { name: "Iniciar sesión" }).click();
+  await page.getByRole("link", { name: "Sign in" }).click();
   await page.waitForURL(/localhost:9001/);
   await page.locator("input[name=email]").fill(email);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
   await page.waitForURL((url) => url.port === "3001" && !url.pathname.startsWith("/auth"));
-  await expect(page.getByRole("button", { name: "Cuenta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Account" })).toBeVisible();
 }
 
 /** The polish bar at the spec's sizes (1280 and 375 px, light and dark), with axe. */

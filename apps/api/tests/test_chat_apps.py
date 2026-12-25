@@ -452,8 +452,8 @@ def test_a_long_list_shows_ten_and_counts_the_rest() -> None:
     notice = texts.due_notice(_items(14), PROFILE, ORG)
     assert notice is not None and (len(notice.lines), notice.more) == (10, 4)
     for message in (texts.slack_message(notice, WEB, "v"), texts.teams_card(notice, WEB)):
-        assert "Y 4 más en Atesta." in json.dumps(message, ensure_ascii=False)
-    assert notice.title == "Empresa Demo: vencimientos próximos (14)"
+        assert "And 4 more in Atesta." in json.dumps(message, ensure_ascii=False)
+    assert notice.title == "Empresa Demo: due soon (14)"
     assert texts.due_notice([], PROFILE, ORG) is None
     assert texts.assigned_notice([], PROFILE, ORG) is None
 
@@ -465,7 +465,7 @@ def test_a_message_stays_inside_the_platforms_limits() -> None:
     org = OrganizationProfile("Ñ" * 200, "es")
     long = [
         texts.AssignedMeasure(
-            "Medida " + "ñ" * 900, None, date(2027, 1, 1), "/app/framework?" + "x" * 200
+            "Measure " + "ñ" * 900, None, date(2027, 1, 1), "/app/framework?" + "x" * 200
         )
         for _ in range(30)
     ]
@@ -477,15 +477,15 @@ def test_a_message_stays_inside_the_platforms_limits() -> None:
     assert all(len(str(b.get("value", ""))) <= 2000 for b in slack["blocks"][-1]["elements"])
     card = texts.teams_card(notice, WEB)
     value = config.seal.seal(texts.ACK_ACTION, {**ids, "card": card})
-    sent = texts.teams_activity(texts.teams_with_ack(card, "Enterado", value), notice.title)
+    sent = texts.teams_activity(texts.teams_with_ack(card, "Got it", value), notice.title)
     assert len(json.dumps(sent, ensure_ascii=False).encode()) < 28_000
 
 
 def test_acknowledging_adds_one_line_with_every_name() -> None:
     notice = texts.sample_notice(PROFILE, ORG, channel=True)
     blocks = texts.slack_message(notice, WEB, "v")["blocks"]
-    once = texts.slack_acknowledged(blocks, "Enterado: Ana")
-    twice = texts.slack_acknowledged(once, "Enterado: Ana, Luis")
+    once = texts.slack_acknowledged(blocks, "Seen by: Ana")
+    twice = texts.slack_acknowledged(once, "Seen by: Ana, Luis")
     assert len(once) == len(twice) == len(blocks) + 1
     assert "Ana, Luis" in json.dumps(twice[-1], ensure_ascii=False)
 

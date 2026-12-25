@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type AuditQuestion, useAskQuestion, useAuditQuestions, useQuestionTurn } from "@/lib/api/audit-questions";
 import { useMembers } from "@/lib/api/hooks";
@@ -67,8 +67,7 @@ function QuestionList({ questions, onOpen, bare = false }: { questions: AuditQue
 
 /** The measure's title in the reader's language; a title published only in Spanish is marked as such. */
 function MeasureTitle({ question: q }: { question: AuditQuestion }) {
-  const english = useLocale() === "en";
-  return <span lang={english && !q.title_en ? "es" : undefined}>{english ? q.title_en ?? q.title_es : q.title_es}</span>;
+  return <span lang={!q.title_en ? "es" : undefined}>{q.title_en ?? q.title_es}</span>;
 }
 
 /** One question at the side: what was said, and the reader's turn when they have one. */

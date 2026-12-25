@@ -22,37 +22,37 @@ it("marks each step from the organization's own records and links to where it is
     [`GET ${base}/api-tokens`]: [200, []],
   });
   renderWithProviders(<GettingStarted org={admin} readiness={[ens]} />);
-  expect(await screen.findByText("3 de 6 pasos hechos. Cada paso se marca solo cuando lo registras.")).toBeTruthy();
-  const scope = screen.getByRole("link", { name: "Define el alcance de ENS" });
+  expect(await screen.findByText("3 of 6 steps done. Each step is ticked off automatically when you record it.")).toBeTruthy();
+  const scope = screen.getByRole("link", { name: "Define the scope of ENS" });
   expect(scope.closest("li")?.getAttribute("data-done")).toBe("true");
-  expect(screen.getByRole("link", { name: "Evalúa tus primeras medidas (10 de 10)" }).closest("li")?.getAttribute("data-done")).toBe("true");
-  const team = screen.getByRole("link", { name: "Invita a tu equipo" });
+  expect(screen.getByRole("link", { name: "Assess your first measures (10 of 10)" }).closest("li")?.getAttribute("data-done")).toBe("true");
+  const team = screen.getByRole("link", { name: "Invite your team" });
   expect(team.closest("li")?.getAttribute("data-done")).toBe("false");
   expect(team.getAttribute("href")).toBe("/app/invitations?org=primary");
   // The technical step is optional: it does not count, and somebody else can be invited to do it.
-  const tool = screen.getByRole("link", { name: /Conecta una herramienta/ }).closest("li")!;
-  expect(tool.textContent).toContain("Quién suele hacerlo: Persona técnica.");
-  expect(tool.textContent).toContain("Opcional");
-  expect(within(tool).getByRole("link", { name: "Invitar a esa persona" }).getAttribute("href")).toBe("/app/invitations?org=primary");
-  expect(screen.getByRole("link", { name: "Registra la revisión y abre el dossier de ENS" }).getAttribute("href")).toBe("/app/dossier?org=primary&framework=ens");
+  const tool = screen.getByRole("link", { name: /Connect a tool that records evidence for you/ }).closest("li")!;
+  expect(tool.textContent).toContain("Who usually does it: Technical person.");
+  expect(tool.textContent).toContain("Optional");
+  expect(within(tool).getByRole("link", { name: "Invite that person" }).getAttribute("href")).toBe("/app/invitations?org=primary");
+  expect(screen.getByRole("link", { name: "Record the review and open the ENS dossier" }).getAttribute("href")).toBe("/app/dossier?org=primary&framework=ens");
 });
 
 it("can be hidden, and is never shown to auditors", async () => {
   stubApi({ [`GET ${base}/policies`]: [200, []], [`GET ${base}/access-reviews`]: [200, []], [`GET ${base}/training-campaigns`]: [200, []], [`GET ${base}/members`]: [200, []], [`GET ${base}/api-tokens`]: [200, []] });
-  renderWithProviders(<GettingStarted org={admin} readiness={[ens]} />, "en");
+  renderWithProviders(<GettingStarted org={admin} readiness={[ens]} />);
   fireEvent.click(await screen.findByRole("button", { name: "Hide" }));
   expect(screen.queryByText("Getting started")).toBeNull();
   cleanup(); window.localStorage.clear();
   renderWithProviders(<GettingStarted org={{ ...admin, role: "auditor", access_expires_on: "2027-01-01" }} readiness={[ens]} />);
-  expect(screen.queryByText("Puesta en marcha")).toBeNull();
+  expect(screen.queryByText("Getting started")).toBeNull();
 });
 
 it("gives Mi trabajo the same next step as the home, in one line", async () => {
   stubApi({ [`GET ${base}/policies`]: [200, []], [`GET ${base}/access-reviews`]: [200, []], [`GET ${base}/training-campaigns`]: [200, []], [`GET ${base}/members`]: [200, []], [`GET ${base}/api-tokens`]: [200, []],
     [`GET ${base}/my-work`]: [200, []], [`GET ${base}/readiness`]: [200, [{ ...ens, scope_defined: false, assessed: 0 }]] });
   renderWithProviders(<MyWorkView org={admin} />);
-  const next = await screen.findByRole("link", { name: "Define el alcance de ENS" });
+  const next = await screen.findByRole("link", { name: "Define the scope of ENS" });
   expect(next.getAttribute("href")).toBe("/app/framework?org=primary&framework=ens");
-  expect(next.closest("p")!.textContent).toContain("0 de 6");
-  expect(screen.queryByText("Invita a tu equipo")).toBeNull();
+  expect(next.closest("p")!.textContent).toContain("0 of 6");
+  expect(screen.queryByText("Invite your team")).toBeNull();
 });

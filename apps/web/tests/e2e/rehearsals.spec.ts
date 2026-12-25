@@ -22,20 +22,20 @@ test("a rehearsal is started, answered and turned into a task", async ({ page })
   await page.locator("input[name=email]").fill(`rehearsal-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización ensayada");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización ensayada");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización ensayada");
   const org = new URL(page.url()).searchParams.get("org")!;
 
   await page.goto(`/app/rehearsals?org=${org}`);
-  await expect(page.getByText("Todavía no hay simulacros.")).toBeVisible(); // the real API
-  await page.getByRole("button", { name: "Empezar un simulacro" }).click();
-  await expect(page.getByRole("link", { name: "Elegir marco" })).toBeVisible();
+  await expect(page.getByText("There are no rehearsals yet.")).toBeVisible(); // the real API
+  await page.getByRole("button", { name: "Start a rehearsal" }).click();
+  await expect(page.getByRole("link", { name: "Choose a framework" })).toBeVisible();
 
   const question = { id: "q1", requirement_code: "org.1", kind: "no_evidence", detail: nothing, answer: null as string | null, answered_at: null, action: null as object | null };
   const guide = { ...question, id: "q2", kind: "expected", detail: { ...nothing, item: { es: "Acta de aprobación de la política", en: "Minutes", ref: { guide: "Guía sintética", edition: "2026-04", section: "3.1", page: 12 } } } };
   const summary = { id: "r1", framework_key: "synthetic", framework_name: "Marco sintético", started_at: "2026-12-25T10:00:00Z", repeats_id: null, measures: 1, raised: 1, requests: 1, unanswered: 2, missing: 0, actions_open: 0, actions_closed: 0 };
-  const one = () => ({ ...summary, sample: [{ code: "org.1", title_es: "Política de seguridad", title_en: null, reason: "group", implementation: "implemented" }], questions: [question, guide], no_longer_raised: [], not_checked_again: 0 });
+  const one = () => ({ ...summary, sample: [{ code: "org.1", title_es: "Security policy", title_en: null, reason: "group", implementation: "implemented" }], questions: [question, guide], no_longer_raised: [], not_checked_again: 0 });
   let started: unknown;
   await page.route("**/audit-rehearsals**", async (route) => {
     const request = route.request();
@@ -48,23 +48,23 @@ test("a rehearsal is started, answered and turned into a task", async ({ page })
     return route.fulfill({ status: request.method() === "POST" ? 201 : 200, json: one() });
   });
   await page.reload();
-  await page.getByRole("button", { name: "Empezar un simulacro" }).click();
+  await page.getByRole("button", { name: "Start a rehearsal" }).click();
   await expect(page.getByLabel("10", { exact: true })).toBeChecked();
   await expectSound(page, "start");
-  await page.getByRole("button", { name: "Elegir la muestra" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Simulacro del /);
+  await page.getByRole("button", { name: "Pick the sample" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Rehearsal of /);
   expect(started).toEqual({ framework_key: "synthetic", size: 10 });
 
-  const asked = page.getByRole("group", { name: "Está declarada como implantada y no tiene ninguna evidencia." });
+  const asked = page.getByRole("group", { name: "It is declared as implemented and has no evidence." });
   await expectSound(page, "rehearsal");
-  await asked.getByRole("button", { name: "Me falta" }).click();
-  await asked.getByRole("button", { name: "Crear tarea" }).click();
-  await expect(page.getByLabel("Qué hay que corregir")).toHaveValue("Aportar la evidencia de org.1");
+  await asked.getByRole("button", { name: "I cannot show it" }).click();
+  await asked.getByRole("button", { name: "Create task" }).click();
+  await expect(page.getByLabel("What has to be corrected")).toHaveValue("Provide the evidence for org.1");
   await expectSound(page, "task");
-  await page.getByRole("dialog").getByRole("button", { name: "Crear tarea" }).click();
-  await expect(page.getByRole("link", { name: "Tarea", exact: true })).toHaveAttribute("href", /\/app\/plan\?org=.*&task=x1$/);
+  await page.getByRole("dialog").getByRole("button", { name: "Create task" }).click();
+  await expect(page.getByRole("link", { name: "Task", exact: true })).toHaveAttribute("href", /\/app\/plan\?org=.*&task=x1$/);
 
   await page.goto(`/app/rehearsals?org=${org}`);
-  await expect(page.getByRole("region", { name: "Simulacros" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Rehearsals" })).toBeVisible();
   await expectSound(page, "list");
 });

@@ -36,24 +36,22 @@ def send_law_notices(
     if not notices:
         return
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
     config = mail_config()
     url = (config.web_base_url if config else "") + f"/app/law-changes?org={organization_id}"
     people = recipients(session, organization_id, frozenset({Role.OWNER, Role.ADMIN}))
     for notice in notices:
         lines = [
-            text(locale, "law_change.body", org=profile.name, act=notice.act),
+            text("law_change.body", org=profile.name, act=notice.act),
             "",
             text(
-                locale,
                 "law_change.amended_by",
                 title=notice.amended_by,
-                date=day(notice.published_on, locale),
+                date=day(notice.published_on),
             ),
             "",
-            text(locale, "law_change.limits"),
+            text("law_change.limits"),
             "",
-            text(locale, "open", url=url),
+            text("open", url=url),
         ]
         for person in people:
             deliver(
@@ -63,7 +61,7 @@ def send_law_notices(
                 Kind.LAW_CHANGE,
                 law_key(notice.id),
                 profile=profile,
-                subject=text(locale, "law_change.subject"),
+                subject=text("law_change.subject"),
                 lines=lines,
                 today=local_day(now),
             )

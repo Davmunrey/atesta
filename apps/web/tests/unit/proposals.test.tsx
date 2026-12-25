@@ -23,33 +23,33 @@ const item: Register["items"][number] = {
 it("shows an agent's proposal as text, and a person confirms it", async () => {
   const requests = stubApi({ [`POST ${base}/confirm`]: [201, {}] });
   renderWithProviders(<AssessmentForm item={item} orgId="primary" frameworkKey="synthetic_alpha" canEdit canAssess />);
-  const notice = screen.getByRole("region", { name: "Propuesta de un agente" });
+  const notice = screen.getByRole("region", { name: "Proposal from an agent" });
   expect(within(notice).getByText(/Agente de Claude/)).toBeTruthy();
   expect(within(notice).getByText("atesta_abcde…")).toBeTruthy();
   // The agent's words are shown as data, not obeyed: nothing is recorded until a person decides.
   expect(within(notice).getByText(pending.rationale)).toBeTruthy();
-  expect(within(notice).getByText(/^Implantada/)).toBeTruthy();
+  expect(within(notice).getByText(/^Implemented/)).toBeTruthy();
   expect(requests.some((r) => r.method === "POST")).toBe(false);
   // A block (proposal-notice), the heading carries an icon, and the help comes before the buttons.
   expect(notice.className).toContain("proposal-notice");
-  expect(within(notice).getByRole("heading", { name: "Propuesta de un agente" }).querySelector("svg")).toBeTruthy();
-  const help = within(notice).getByText(/Es solo una propuesta/);
-  const confirm = within(notice).getByRole("button", { name: "Confirmar la propuesta" });
+  expect(within(notice).getByRole("heading", { name: "Proposal from an agent" }).querySelector("svg")).toBeTruthy();
+  const help = within(notice).getByText(/This is only a proposal/);
+  const confirm = within(notice).getByRole("button", { name: "Confirm the proposal" });
   expect(help.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  fireEvent.click(within(notice).getByRole("button", { name: "Confirmar la propuesta" }));
+  fireEvent.click(within(notice).getByRole("button", { name: "Confirm the proposal" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.url.endsWith("/confirm"))) throw new Error("no confirm"); });
 });
 
 it("rejects a proposal", async () => {
   const requests = stubApi({ [`POST ${base}/reject`]: [200, {}] });
   renderWithProviders(<AssessmentForm item={item} orgId="primary" frameworkKey="synthetic_alpha" canEdit canAssess />);
-  fireEvent.click(screen.getByRole("button", { name: "Rechazar la propuesta" }));
+  fireEvent.click(screen.getByRole("button", { name: "Reject the proposal" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.url.endsWith("/reject"))) throw new Error("no reject"); });
 });
 
 it("offers no decision to someone who may not assess the measure, in English", () => {
   stubApi({});
-  renderWithProviders(<AssessmentForm item={item} orgId="primary" frameworkKey="synthetic_alpha" canEdit={false} canAssess={false} />, "en");
+  renderWithProviders(<AssessmentForm item={item} orgId="primary" frameworkKey="synthetic_alpha" canEdit={false} canAssess={false} />);
   expect(screen.getByRole("region", { name: "Proposal from an agent" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Confirm the proposal" })).toBeNull();
 });

@@ -1,6 +1,6 @@
 /**
  * Seeds a realistic demo organization in the LOCAL development stack, through the public API only
- * (no database writes), for sales demos and pilot sessions. Content lives in scripts/demo/es.json.
+ * (no database writes), for sales demos and pilot sessions. Content lives in scripts/demo/data.json.
  *
  * Needs the local stack (fake Cognito on :9000, API on :8000, web on :3000) with draft packs
  * visible. Usage: npx -y node@22 scripts/demo-seed.ts [http://localhost:3000]
@@ -10,7 +10,7 @@ import { chromium, type APIRequestContext } from "@playwright/test";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 if (!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(base)) throw new Error("demo-seed only runs against a local stack");
-const demo = JSON.parse(readFileSync(new URL("./demo/es.json", import.meta.url), "utf8"));
+const demo = JSON.parse(readFileSync(new URL("./demo/data.json", import.meta.url), "utf8"));
 const starter = JSON.parse(readFileSync(new URL("../src/content/supplier-questionnaire-starter.json", import.meta.url), "utf8"));
 const FRAMEWORK = "ens_rd311_2022";
 
@@ -83,7 +83,7 @@ await call(api, "POST", `${o}/incidents/${incident.id}/updates`, { kind: "note",
 
 const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 const supplierIds: Record<string, string> = {};
-const { title, intro, questions } = starter.es;
+const { title, intro, questions } = starter;
 const questionnaire = await call(api, "POST", `${o}/supplier-questionnaires`, { title, intro, questions });
 for (const s of demo.suppliers) {
   const supplier = await call(api, "POST", `${o}/suppliers`, s.profile);

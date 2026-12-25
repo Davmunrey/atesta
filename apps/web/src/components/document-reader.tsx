@@ -86,7 +86,6 @@ function Read({ org, seen, supplierId, onKind, onDone }: {
   org: Membership; seen: DocumentReading; supplierId: string | undefined; onKind: (kind: DocumentKind) => void; onDone: (done: Done) => void;
 }) {
   const t = useTranslations("documentReader");
-  const locale = useLocale();
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { box.current?.focus(); }, []);
@@ -101,7 +100,7 @@ function Read({ org, seen, supplierId, onKind, onDone }: {
         {seen.pages > seen.pages_read && seen.pages_read > 0 ? <p>{t("partial", { read: seen.pages_read, pages: seen.pages })}</p> : seen.truncated ? <p>{t("truncated")}</p> : null}
         <div role="group" aria-labelledby={id} className="reader-kinds"><span id={id} className="text-sm">{t(seen.kind ? "otherKind" : "chooseKind")}</span>
           {KINDS.filter((k) => k !== seen.kind).map((k) => <button key={k} type="button" className="dashboard-button" onClick={() => onKind(k)}>{t(`kinds.${k}`)}</button>)}</div>
-        {seen.control ? <p className="text-sm text-muted">{t("measure", { control: locale === "es" ? seen.control.title_es : seen.control.title_en })}</p> : null}
+        {seen.control ? <p className="text-sm text-muted">{t("measure", { control: seen.control.title_en })}</p> : null}
         {seen.ours ? <p>{t("ours", { name: org.organization_name })}</p> : null}
       </div>
     </Panel>
@@ -278,7 +277,7 @@ function PolicyForm({ org, seen, onDone }: { org: Membership; seen: DocumentRead
     void confirming(async () => {
       let target = policyId;
       if (!target) {
-        const made = await create.mutateAsync({ title: values.title, location_url: String(data.get("location_url") ?? ""), locale: "es", review_months: Number(data.get("review_months") ?? 12) });
+        const made = await create.mutateAsync({ title: values.title, location_url: String(data.get("location_url") ?? ""), review_months: Number(data.get("review_months") ?? 12) });
         target = made.id;
         setPicked(made.id); // a second try approves this one instead of adding it again
       }

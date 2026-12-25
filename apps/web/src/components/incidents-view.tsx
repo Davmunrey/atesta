@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type IncidentCriterion, useCreateIncident, useIncidentCriteria, useIncidents } from "@/lib/api/routines";
 import { goTo } from "@/lib/navigation";
@@ -93,14 +93,13 @@ function CreateIncident({ orgId, panel }: { orgId: string; panel: CreateState })
 /** The official text behind a flag, grouped by framework; never a verdict (ADR-005). */
 function Criteria({ items }: { items: IncidentCriterion[] }) {
   const t = useTranslations("routines.incidents");
-  const english = useLocale() === "en";
   if (items.length === 0) return null;
   const groups = new Map<string, [IncidentCriterion, ...IncidentCriterion[]]>();
   for (const c of items) {
     const group = groups.get(c.framework_key);
     if (group) group.push(c); else groups.set(c.framework_key, [c]);
   }
-  const titleOf = (c: IncidentCriterion) => (english && c.title_en ? c.title_en : c.title_es);
+  const titleOf = (c: IncidentCriterion) => c.title_en ?? c.title_es;
   return <span className="criteria">{[...groups.entries()].map(([key, [first, ...rest]]) => rest.length === 0
     ? <Criterion key={key} item={first} summary={t("criteria", { framework: first.framework_name, title: titleOf(first) })} />
     : <details key={key}>
@@ -111,7 +110,7 @@ function Criteria({ items }: { items: IncidentCriterion[] }) {
 
 function Criterion({ item, summary }: { item: IncidentCriterion; summary: string }) {
   const t = useTranslations("routines.incidents");
-  const official = useLocale() === "en" && item.text_en ? item.text_en : null;
+  const official = item.text_en;
   return <details>
     <summary>{summary}</summary>
     <div lang={official ? undefined : "es"} className="criteria-text">{(official ?? item.text_es).split("\n\n").map((p, i) => <p key={i}>{p}</p>)}</div>

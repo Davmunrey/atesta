@@ -57,7 +57,7 @@ from atesta_api.modules.notifications.api import queue_event
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, message, words
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}",
@@ -66,10 +66,7 @@ router = APIRouter(
 )
 
 _CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")  # tab and line feed allowed
-NOT_A_CERTIFICATION = (
-    f"{message('en', 'statement.not_a_certification')} / "
-    f"{message('es', 'statement.not_a_certification')}"
-)
+NOT_A_CERTIFICATION = message("statement.not_a_certification")
 
 type Applicability = Literal["applies", "not_applicable"]
 type Implementation = Literal["not_implemented", "partially_implemented", "implemented"]
@@ -1082,18 +1079,18 @@ def applicability_csv(
     framework_key: str,
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-    lang: Locale = "es",
+    lang: Language = "en",
 ) -> Response:
-    """The statement in the reader's language (i18n-complete spec). Official titles stay Spanish."""
+    """The statement, in the language asked for. Official titles stay as published."""
     statement = _statement(session, member, framework_key)
 
     def say(key: str) -> str:
-        return message(lang, f"applicability.{key}")
+        return words(lang, f"applicability.{key}")
 
     buffer = io.StringIO()
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly
     writer = csv.writer(buffer)
-    writer.writerow(["# " + message(lang, "statement.not_a_certification")])
+    writer.writerow(["# " + words(lang, "statement.not_a_certification")])
     writer.writerow(
         ["# " + say("framework"), statement.framework_name, statement.framework_version]
     )

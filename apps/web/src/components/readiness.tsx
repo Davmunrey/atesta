@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
+import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
@@ -67,7 +67,6 @@ const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplie
 export function useRoutineTasks(id: string): Attention[] {
   const t = useTranslations("cockpit.attention");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const due = useRoutinesDue(id);
   const items: Attention[] = [];
   const hrefs = {
@@ -96,7 +95,7 @@ export function useRoutineTasks(id: string): Attention[] {
     privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients" } as const satisfies Record<keyof typeof hrefs, Area>;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {
-      const title = english ? d.title_en ?? d.title : d.title;
+      const title = d.title_en ?? d.title;
       const place = d.framework_key && d.requirement_code ? orgMeasure(id, d.framework_key, d.requirement_code) : orgFrameworks(id);
       items.push({ key: `due:${d.kind}:${d.id}`, severity: "overdue", label: t("worsened"), group: 1, due: LATER, href: place,
         text: t("due.control_worsened", { title, date: d.detected_on ? format.dateTime(new Date(`${d.detected_on}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) : "" }) });
@@ -108,7 +107,7 @@ export function useRoutineTasks(id: string): Attention[] {
       const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
       items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, owner: d.owner_user_id, severity: d.overdue ? "overdue" : "clock", group: 0,
         due: new Date(d.due_at).getTime(), dueAt: d.due_at, href,
-        text: t("due.incident_clock", { clock: english ? d.clock.en : d.clock.es, framework: d.clock.framework, title: d.title, when }) });
+        text: t("due.incident_clock", { clock: d.clock.en, framework: d.clock.framework, title: d.title, when }) });
       continue;
     }
     const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
@@ -128,7 +127,6 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
   const t = useTranslations("cockpit.attention");
   const format = useFormatter();
   const now = useNow();
-  const english = useLocale() === "en";
   const id = org.organization_id;
   const admin = canReviewControls(org.role);
   const members = useMembers(id, admin);
@@ -148,10 +146,10 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     if (!i.due_on) continue;
     const overdue = isMyWorkOverdue(i, today);
     if (!overdue && dayStart(i.due_on) > weekEnd) continue; // later work lives in Mi trabajo
-    const title = english ? i.title_en ?? i.title_es : i.title_es;
+    const title = i.title_en ?? i.title_es;
     items.push({ key: `mine:${i.framework_key}:${i.code}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(i.due_on),
       label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
-      text: <><span className="requirement-code">{i.code}</span> <span lang={english && !i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
+      text: <><span className="requirement-code">{i.code}</span> <span lang={!i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
   }
   for (const a of contributor ? tasks.data ?? [] : []) {
     if (!a.due_on) continue;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type PolicyDetail, type PolicyText, usePolicy, usePolicyText, useRetirePolicy, useSingleMutate } from "@/lib/api/routines";
 import { type Membership, orgHome, orgPolicies } from "@/lib/org";
@@ -47,7 +47,6 @@ function saveFile(title: string, text: PolicyText) {
 function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail; crumbs: { label: string; href?: string }[] }) {
   const t = useTranslations("routines.policy");
   const l = useTranslations("routines.policies");
-  const locale = useLocale();
   const format = useFormatter();
   const day = useDay();
   const orgId = org.organization_id;
@@ -65,7 +64,7 @@ function Policy({ org, policy, crumbs }: { org: Membership; policy: PolicyDetail
   const approval = shown ? policy.approvals.find((a) => a.text_number === shown.number) : undefined;
   const who = (email: string | null) => email ?? t("someone");
   const read = (number: number) => { setEditing(false); setComparing(false); setReading(number === policy.text_number ? null : number); document.getElementById("policy-text")?.scrollIntoView({ block: "start" }); };
-  const controls = policy.controls.map((c) => (locale === "en" && c.title_en) || c.title_es);
+  const controls = policy.controls.map((c) => c.title_en || c.title_es);
   return <div className="panel-grid written-policy">
     <PageHeader crumbs={[...crumbs, { label: policy.title }]} title={policy.title}
       description={<>{t("months", { count: policy.review_months })}{controls.length > 0 ? <> · {t("controls")}: {format.list(controls, { type: "conjunction" })}</> : null}</>}

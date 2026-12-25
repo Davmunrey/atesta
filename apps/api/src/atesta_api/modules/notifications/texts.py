@@ -1,76 +1,51 @@
-"""Words and dates of a notice, in the organization's language (i18n-complete spec)."""
+"""Words and dates of a notification."""
 
 from datetime import date, datetime
 
 from atesta_core.dates import MADRID
 
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
-_MONTHS: dict[Locale, tuple[str, ...]] = {
-    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"),
-    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-}
-_FULL_MONTHS: dict[Locale, tuple[str, ...]] = {
-    "es": (
-        "enero",
-        "febrero",
-        "marzo",
-        "abril",
-        "mayo",
-        "junio",
-        "julio",
-        "agosto",
-        "septiembre",
-        "octubre",
-        "noviembre",
-        "diciembre",
-    ),
-    "en": (
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ),
-}
+_MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 PROVIDERS = {"m365": "Microsoft 365", "google_workspace": "Google Workspace"}
 
 
-def when(moment: datetime, locale: Locale) -> str:
-    """A date and time in Madrid: "25 nov 2026, 13:00" or "Nov 25, 2026, 13:00"."""
+def when(moment: datetime) -> str:
+    """A date and time in Madrid: "25 November 2026, 13:00"."""
     local = moment.astimezone(MADRID)
-    month = _MONTHS[locale][local.month - 1]
-    clock = f"{local.hour:02d}:{local.minute:02d}"
-    if locale == "es":
-        return f"{local.day} {month} {local.year}, {clock}"
-    return f"{month} {local.day}, {local.year}, {clock}"
+    return f"{day(local.date())}, {local.hour:02d}:{local.minute:02d}"
 
 
-def day(value: date, locale: Locale) -> str:
-    """A date alone: "23 dic 2026" or "Dec 23, 2026"."""
-    month = _MONTHS[locale][value.month - 1]
-    return (
-        f"{value.day} {month} {value.year}"
-        if locale == "es"
-        else f"{month} {value.day}, {value.year}"
-    )
+def day(value: date) -> str:
+    """A date alone: "23 December 2026". The month in words reads the same everywhere."""
+    return f"{value.day} {month_name(value)}"
 
 
-def month_name(value: date, locale: Locale) -> str:
-    """ "diciembre de 2026" or "December 2026"."""
-    name = _FULL_MONTHS[locale][value.month - 1]
-    return f"{name} de {value.year}" if locale == "es" else f"{name} {value.year}"
+def month_name(value: date) -> str:
+    """ "December 2026"."""
+    return f"{_MONTHS[value.month - 1]} {value.year}"
 
 
-def text(locale: Locale, key: str, **values: str) -> str:
-    return message(locale, f"notifications.{key}").format(**values)
+def text(key: str, **values: str) -> str:
+    return text_in("en", key, **values)
+
+
+def text_in(language: Language, key: str, **values: str) -> str:
+    """For what an employee gets, in the organization's language (english-only spec)."""
+    return words(language, f"notifications.{key}").format(**values)
 
 
 def provider(name: object) -> str:

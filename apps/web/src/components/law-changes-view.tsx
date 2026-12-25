@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { LAW_OUTCOMES, type LawChange, type LawChangeReviewInput, type LawChanges, useLawChanges, useReviewLawChange } from "@/lib/api/law-changes";
 import { type Membership, orgFramework, orgFrameworks, orgHome, orgLawChanges } from "@/lib/org";
@@ -97,13 +97,12 @@ const AFFECTED = { listed: "noneAffected", none: "noneAffected", unknown: "unkno
 
 function Affected({ change, orgId }: { change: LawChange; orgId: string }) {
   const t = useTranslations("lawChanges");
-  const english = useLocale() === "en";
   const frameworks = change.frameworks.filter((f) => f.requirements.length > 0);
   if (frameworks.length === 0) return <p className="text-sm">{t(AFFECTED[change.affected])}</p>;
   return frameworks.map((f) => <details key={f.framework_key} className="row-section crosswalk-row">
     <summary>{t("affected", { count: f.requirements.length, framework: f.framework_name })}</summary>
     <ul>{f.requirements.map((r) => <li key={r.code}>
-      <span><span className="requirement-code">{r.code}</span> <span lang={english && !r.title_en ? "es" : undefined}>{english && r.title_en ? r.title_en : r.title_es}</span></span>
+      <span><span className="requirement-code">{r.code}</span> <span lang={!r.title_en ? "es" : undefined}>{r.title_en ?? r.title_es}</span></span>
       {r.state ? <AssessmentState state={r.state} /> : <span className="text-sm text-muted">{t("unrecorded")}</span>}
     </li>)}</ul>
     <p className="text-sm"><Link href={orgFramework(orgId, f.framework_key)} className="text-link underline">{t("openFramework", { framework: f.framework_name })}</Link></p>

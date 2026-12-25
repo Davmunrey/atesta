@@ -1,9 +1,9 @@
 {
   "display_information": {
     "name": "Atesta",
-    "description": "Vencimientos, medidas asignadas e incidentes de cumplimiento, en tu canal y en privado.",
+    "description": "Compliance due dates, assigned measures and incidents, in your channel and in private.",
     "background_color": "#141414",
-    "long_description": "Atesta escribe en el canal que elijas lo que vence (revisiones, políticas, proveedores y medidas asignadas), los plazos legales para notificar un incidente y un resumen semanal.\n\nCada persona vincula su cuenta para ver sus pendientes con /atesta o en la pestaña Inicio, marcar «Enterado» y registrar un incidente, también desde un mensaje. Quien administra la organización puede asignar medidas y cambiar fechas.\n\nAtesta no lee conversaciones ni archivos y no consulta la lista de personas: solo recibe lo que alguien le envía a propósito. Evaluar una medida, aprobar o firmar se hace siempre en Atesta.\n\nNecesitas una cuenta de Atesta. Para empezar, abre Integraciones en Atesta y pulsa «Añadir a Slack»."
+    "long_description": "Atesta posts in the channel you choose what is coming due (reviews, policies, suppliers and assigned measures), the legal deadlines for reporting an incident and a weekly summary.\n\nEach person links their account to see what is due with /atesta or in the Home tab, press “Got it” and report an incident, also from a message. Owners and administrators can assign measures and change dates.\n\nAtesta does not read conversations or files and does not look up the list of people: it only receives what someone sends to it on purpose. Assessing a measure, approving and signing always happen in Atesta.\n\nYou need an Atesta account. To start, open Integrations in Atesta and press “Add to Slack”."
   },
   "features": {
     "app_home": {
@@ -17,18 +17,18 @@
     },
     "shortcuts": [
       {
-        "name": "Registrar un incidente",
+        "name": "Report an incident",
         "type": "message",
         "callback_id": "atesta_incident",
-        "description": "Registra en Atesta un incidente a partir de este mensaje"
+        "description": "Report an incident in Atesta from this message"
       }
     ],
     "slash_commands": [
       {
         "command": "/atesta",
         "url": "{base_url}/api/v1/chat/slack/commands",
-        "description": "Tus pendientes y el estado de cada marco",
-        "usage_hint": "[incidente]",
+        "description": "What is due and where each framework stands",
+        "usage_hint": "[incident]",
         "should_escape": false
       }
     ]

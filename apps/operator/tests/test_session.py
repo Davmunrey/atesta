@@ -40,9 +40,9 @@ class FakeStaffOAuth:
     def __init__(self, pool: Issuer) -> None:
         self.pool, self.nonce, self.revoked, self.refreshed = pool, "", [], []
 
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str:
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str:
         self.nonce = nonce
-        return f"https://staff-auth.example.test/oauth2/authorize?state={state}&lang={lang}"
+        return f"https://staff-auth.example.test/oauth2/authorize?state={state}"
 
     def exchange_code(self, code: str, verifier: str) -> TokenSet:
         sub = code.removeprefix("code-")

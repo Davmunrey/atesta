@@ -25,11 +25,11 @@ export type ImportOptions = {
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 2000;
 
-export function usePreviewImport(orgId: string, target: ImportTarget, lang: string) {
+export function usePreviewImport(orgId: string, target: ImportTarget) {
   return useMutation({
     retry: false,
     mutationFn: ({ file, options }: { file: File; options: ImportOptions }): Promise<ImportPreview> => {
-      const sent = multipart(file, { ...options, lang });
+      const sent = multipart(file, options);
       return target.kind === "register"
         ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/preview", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
         : target.kind === "assets"
@@ -39,12 +39,12 @@ export function usePreviewImport(orgId: string, target: ImportTarget, lang: stri
   });
 }
 
-export function useApplyImport(orgId: string, target: ImportTarget, lang: string) {
+export function useApplyImport(orgId: string, target: ImportTarget) {
   const client = useQueryClient();
   return useMutation({
     retry: false,
     mutationFn: ({ file, options }: { file: File; options: ImportOptions & { fingerprint: string; rows: number[] } }): Promise<ImportResult> => {
-      const sent = multipart(file, { ...options, lang });
+      const sent = multipart(file, options);
       return target.kind === "register"
         ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/apply", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
         : target.kind === "assets"
@@ -56,8 +56,8 @@ export function useApplyImport(orgId: string, target: ImportTarget, lang: string
 }
 
 /** A same-origin link; the session cookie authenticates it. */
-export function importTemplateUrl(orgId: string, target: ImportTarget, lang: string): string {
+export function importTemplateUrl(orgId: string, target: ImportTarget): string {
   const org = `/api/v1/orgs/${encodeURIComponent(orgId)}`;
   const base = target.kind === "register" ? `${org}/frameworks/${encodeURIComponent(target.framework)}` : target.kind === "assets" ? `${org}/risk-analyses/${encodeURIComponent(target.analysis)}/assets` : `${org}/suppliers`;
-  return `${base}/import/template.xlsx?lang=${encodeURIComponent(lang)}`;
+  return `${base}/import/template.xlsx`;
 }

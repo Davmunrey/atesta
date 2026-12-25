@@ -21,8 +21,8 @@ async function organization(page: Page) {
   await page.locator("input[name=email]").fill(`governance-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización gobernada");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización gobernada");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización gobernada");
   const org = new URL(page.url()).searchParams.get("org")!;
   return { org, today: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date()) };
@@ -32,21 +32,21 @@ async function organization(page: Page) {
 test("an objective is set and measured, through the real API", async ({ page }) => {
   const { org } = await organization(page);
   await page.goto(`/app/governance?org=${org}`);
-  await expect(page.getByText("Aún no hay objetivos.")).toBeVisible();
-  await page.getByRole("button", { name: "Fijar un objetivo" }).click();
-  await page.getByLabel("Qué quieres conseguir").fill("Contener antes los incidentes");
-  await page.getByLabel("Indicador").fill("Horas hasta contener");
-  await page.getByLabel("La meta es").selectOption("at_most");
-  await page.getByLabel("Meta", { exact: true }).fill("8");
-  await page.getByLabel("Unidad").fill("horas");
-  await page.getByLabel("Fecha").fill("2099-06-30");
+  await expect(page.getByText("No objectives yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Set an objective" }).click();
+  await page.getByLabel("What you want to achieve").fill("Contain incidents sooner");
+  await page.getByLabel("Indicator").fill("Horas hasta contener");
+  await page.getByLabel("The target is").selectOption("at_most");
+  await page.getByLabel("Target", { exact: true }).fill("8");
+  await page.getByLabel("Unit").fill("hours");
+  await page.getByLabel("Date").fill("2099-06-30");
   await expectSound(page, "governance");
-  await page.getByRole("button", { name: "Guardar objetivo" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contener antes los incidentes");
-  await page.getByRole("button", { name: "Anotar valor" }).click();
-  await page.getByLabel("Valor (horas)").fill("6.5");
-  await page.getByRole("button", { name: "Anotar valor" }).click();
-  await expect(page.getByText("En la meta")).toBeVisible();
+  await page.getByRole("button", { name: "Save objective" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contain incidents sooner");
+  await page.getByRole("button", { name: "Record value" }).click();
+  await page.getByLabel("Value (hours)").fill("6.5");
+  await page.getByRole("button", { name: "Record value" }).click();
+  await expect(page.getByText("On target")).toBeVisible();
   await expectSound(page, "objective");
 });
 
@@ -58,35 +58,35 @@ test("a management review is held and approved, and reaches the report, through 
     return response.json();
   };
   const objective = await post("/objectives", {
-    title: "Contener antes los incidentes", indicator: "Horas hasta contener", unit: "horas", direction: "at_most", target: 8, due_on: "2099-06-30",
+    title: "Contain incidents sooner", indicator: "Horas hasta contener", unit: "hours", direction: "at_most", target: 8, due_on: "2099-06-30",
   });
   await post(`/objectives/${objective.id}/measurements`, { value: 6.5, measured_on: today });
   await page.goto(`/app/governance?org=${org}`);
-  await page.getByRole("button", { name: "Preparar revisión por la dirección" }).click();
-  await page.getByLabel("Fecha").fill(today);
-  await page.getByRole("button", { name: "Crear", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Revisión por la dirección \d{4}$/);
-  await expect(page.getByText("6,5 horas")).toBeVisible(); // the figures come from the records
-  await expect(page.getByText("Antes escribe los asistentes y qué se trató.")).toBeVisible();
-  await page.getByRole("button", { name: "Escribir el acta" }).click();
-  await page.getByLabel("Asistentes").fill("Marta Ejemplo\nLuis Ejemplo");
-  await page.getByLabel("Qué se trató").fill("Se revisan las cifras.");
+  await page.getByRole("button", { name: "Prepare a management review" }).click();
+  await page.getByLabel("Date").fill(today);
+  await page.getByRole("button", { name: "Create", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Management review \d{4}$/);
+  await expect(page.getByText("6.5 hours")).toBeVisible(); // the figures come from the records
+  await expect(page.getByText("First write the attendees and what was discussed.")).toBeVisible();
+  await page.getByRole("button", { name: "Write the minutes" }).click();
+  await page.getByLabel("Attendees").fill("Marta Ejemplo\nLuis Ejemplo");
+  await page.getByLabel("What was discussed").fill("Se revisan las cifras.");
   await expectSound(page, "minutes form");
-  await page.getByRole("button", { name: "Guardar acta" }).click();
-  await expect(page.getByRole("button", { name: "Editar el acta" })).toBeVisible(); // saved: its form closes and what is below moves up
-  await page.getByRole("button", { name: "Anotar decisión" }).click();
-  await page.getByLabel("Decisión", { exact: true }).fill("Contratar una prueba de restauración");
-  await page.getByRole("button", { name: "Anotar decisión" }).click();
-  await expect(page.getByRole("button", { name: "Abrir acción correctora «Contratar una prueba de restauración»" })).toBeVisible();
-  await page.getByLabel("Quién la aprueba").fill("Marta Ejemplo");
-  await page.getByRole("button", { name: "Aprobar el acta" }).click();
-  await expect(page.getByText(/^Aprobada el /)).toBeVisible();
-  await expect(page.getByText(/Cifras fijadas al aprobar el acta/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Editar el acta" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Save minutes" }).click();
+  await expect(page.getByRole("button", { name: "Edit the minutes" })).toBeVisible(); // saved: its form closes and what is below moves up
+  await page.getByRole("button", { name: "Record decision" }).click();
+  await page.getByLabel("Decision", { exact: true }).fill("Contratar una prueba de restauración");
+  await page.getByRole("button", { name: "Record decision" }).click();
+  await expect(page.getByRole("button", { name: "Open corrective action “Contratar una prueba de restauración”" })).toBeVisible();
+  await page.getByLabel("Who approves it").fill("Marta Ejemplo");
+  await page.getByRole("button", { name: "Approve the minutes" }).click();
+  await expect(page.getByText(/^Approved on /)).toBeVisible();
+  await expect(page.getByText(/Figures fixed when the minutes were approved/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit the minutes" })).toHaveCount(0);
   await expectSound(page, "approved review");
 
   await page.goto(`/app/report?org=${org}`);
-  await expect(page.getByText("Actas aprobadas")).toBeVisible();
-  await expect(page.getByText("6,5 horas")).toBeVisible();
+  await expect(page.getByText("Minutes approved")).toBeVisible();
+  await expect(page.getByText("6.5 hours")).toBeVisible();
   await expectSound(page, "report");
 });

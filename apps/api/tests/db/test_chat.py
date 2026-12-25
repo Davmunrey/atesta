@@ -87,14 +87,14 @@ class Chat:
     def teams(self, who: str = "owner") -> Any:
         self.sim.add_teams("ana", TEAMS_CHANNEL)
         welcome = self.sim.messages("teams", TEAMS_CHANNEL)[-1]
-        press(self.sim, welcome, "Conectar con Atesta", "ana")
+        press(self.sim, welcome, "Connect to Atesta", "ana")
         private = self.sim.messages("teams", TEAMS_CHANNEL, "ana")[-1]
         return self.call("POST", "/links", who, {"link": link_in(private)})
 
     def link(self, who: str, person: str, platform: str = "slack") -> Any:
         """Press "Enterado" on a channel's message without being linked, then follow the link."""
         place = SLACK_CHANNEL if platform == "slack" else TEAMS_CHANNEL
-        press(self.sim, self.shown(platform, place)[-1], "Enterado", person)
+        press(self.sim, self.shown(platform, place)[-1], "Got it", person)
         private = self.sim.messages(platform, place, person)[-1]
         assert private.to == person
         return self.call("POST", "/links", who, {"link": link_in(private)})
@@ -216,7 +216,7 @@ def test_an_admin_adds_slack_and_its_credentials_are_stored_sealed(chat: Chat) -
     assert seen == {
         "platform": "slack",
         "scope": "channel",
-        "label": "#cumplimiento",
+        "label": "#compliance",
         "workspace_name": "Empresa Demo",
         "kinds": ["due_digest", "incident_clock", "weekly_summary"],
     }
@@ -267,8 +267,8 @@ def test_slacks_answer_counts_only_for_who_left_and_once(chat: Chat) -> None:
 def test_teams_is_connected_from_the_message_the_bot_leaves(chat: Chat) -> None:
     chat.sim.add_teams("ana", TEAMS_CHANNEL)
     (welcome,) = chat.shown("teams", TEAMS_CHANNEL)
-    assert "No leo conversaciones" in fake_chat.words(welcome)
-    press(chat.sim, welcome, "Conectar con Atesta", "ana")
+    assert "I do not read conversations" in fake_chat.words(welcome)
+    press(chat.sim, welcome, "Connect to Atesta", "ana")
     private = chat.sim.messages("teams", TEAMS_CHANNEL, "ana")[-1]
     link = {"link": link_in(private)}
     assert chat.sim.messages("teams", TEAMS_CHANNEL, "luis") == [welcome]  # only who pressed
@@ -276,14 +276,14 @@ def test_teams_is_connected_from_the_message_the_bot_leaves(chat: Chat) -> None:
     assert opened.json() == {
         "platform": "teams",
         "scope": "channel",
-        "workspace_name": "Dirección",
-        "label": "Cumplimiento",
+        "workspace_name": "Management",
+        "label": "Compliance",
         "organization_id": None,
     }
     assert chat.call("GET", "", "owner").json()["channels"] == []  # looking connects nothing
     assert chat.call("POST", "/links", "mem", link).status_code == 403
     assert chat.call("POST", "/links", "owner", link).status_code == 201
-    assert chat.call("GET", "", "owner").json()["channels"][0]["label"] == "Cumplimiento"
+    assert chat.call("GET", "", "owner").json()["channels"][0]["label"] == "Compliance"
 
 
 def test_a_channel_connected_again_is_renewed_and_there_is_a_limit(chat: Chat) -> None:
@@ -312,12 +312,12 @@ def test_a_person_is_linked_only_where_their_organization_has_a_channel(chat: Ch
     # A link made by a message of this organization is not good for another.
     other, subs = org_with(chat.client, chat.superuser)
     chat.subs["stranger"] = subs["owner"]
-    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Enterado", "ana")
+    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Got it", "ana")
     link = {"link": link_in(chat.sim.messages("slack", SLACK_CHANNEL, "ana")[-1])}
     assert chat.call("POST", "/links", "stranger", link, org=other).status_code == 400
     # In Teams the personal chat offers a link with no organization: this one has no channel there.
     chat.sim.add_teams("ana")
-    press(chat.sim, chat.shown("teams", "a:ana")[-1], "Conectar con Atesta", "ana")
+    press(chat.sim, chat.shown("teams", "a:ana")[-1], "Connect to Atesta", "ana")
     link = {"link": link_in(chat.sim.messages("teams", "a:ana", "ana")[-1])}
     refused = chat.call("POST", "/links", "adm", link)
     assert (refused.status_code, refused.json()["detail"]["code"]) == (
@@ -331,7 +331,7 @@ def test_an_account_belongs_to_one_person_and_each_manages_their_own(chat: Chat)
     chat.slack()
     chat.due()
     chat.work()
-    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Enterado", "luis")
+    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Got it", "luis")
     link = {"link": link_in(chat.sim.messages("slack", SLACK_CHANNEL, "luis")[-1])}
     mine = chat.call("POST", "/links", "mem", link).json()["id"]
     taken = chat.call("POST", "/links", "other", link)
@@ -494,7 +494,7 @@ def test_measures_assigned_together_are_one_message_to_their_owner(chat: Chat, p
     told(chat)
     chat.work()
     (message,) = chat.said("DU0LUIS")
-    assert "medidas asignadas a ti (1)" in message
+    assert "measures assigned to you (1)" in message
     told(chat)  # nothing new
     assert chat.work() == 0
 
@@ -541,15 +541,15 @@ def test_somebody_who_left_is_told_nothing_more(chat: Chat) -> None:
     chat.due()
     chat.work()
     assert chat.said("DU0LUIS") == [] and len(chat.said("DU0ANA")) == 1
-    press(chat.sim, message, "Enterado", "luis")
+    press(chat.sim, message, "Got it", "luis")
     # The account is free: whoever uses it now, if they belong to the organization, can link it.
-    assert "vincula primero" in fake_chat.words(
+    assert "link your account" in fake_chat.words(
         chat.sim.messages("slack", SLACK_CHANNEL, "luis")[-1]
     )
     assert events(chat.superuser, chat.org, "notification.acknowledged") == 0
 
 
-# --- pressing "Enterado" --------------------------------------------------------------------------
+# --- pressing "Got it" --------------------------------------------------------------------------
 
 
 STATE = (
@@ -571,9 +571,9 @@ def test_a_press_records_that_a_person_saw_it_and_nothing_else(chat: Chat, platf
     chat.link("mem", "luis", platform)
     before = chat.rows(STATE)
     for person in ("ana", "luis", "ana"):
-        press(chat.sim, chat.shown(platform, place)[-1], "Enterado", person)
+        press(chat.sim, chat.shown(platform, place)[-1], "Got it", person)
     everybody = fake_chat.words(chat.shown(platform, place)[-1])
-    assert everybody.count("Enterado: Ana Pérez, Luis Gil") == 1
+    assert everybody.count("Seen by: Ana Pérez, Luis Gil") == 1
     assert "Accesos Q4" in everybody
     assert events(chat.superuser, chat.org, "notification.acknowledged") == 2
     assert chat.rows(STATE) == before
@@ -662,7 +662,7 @@ def test_a_channel_that_is_gone_is_paused_and_its_admins_are_emailed(
     assert chat.call("POST", f"/{channel}/test", "owner").status_code == 202
     assert chat.call("POST", f"/{channel}/test", "owner").status_code == 409  # one at a time
     chat.work()
-    assert "mensaje de prueba" in chat.said()[-1]
+    assert "test message" in chat.said()[-1]
     assert chat.call("GET", "", "owner").json()["channels"][0]["paused_at"] is None
 
 
@@ -680,7 +680,7 @@ def test_removing_the_last_channel_erases_the_credential_and_unlinks_its_people(
         "SELECT credential, removed_at FROM chat_destinations WHERE organization_id = :o"
     )
     assert len(left) == 2 and all(r.credential is None and r.removed_at for r in left)
-    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Enterado", "luis")
+    press(chat.sim, chat.shown("slack", SLACK_CHANNEL)[-1], "Got it", "luis")
     assert events(chat.superuser, chat.org, "notification.acknowledged") == 0
 
 
@@ -808,7 +808,7 @@ def test_a_changed_key_pauses_what_it_cannot_open_and_connecting_works(chat: Cha
         )
     assert chat.slack().status_code == 201
     paused = {c["label"]: c["paused_at"] for c in chat.call("GET", "", "owner").json()["channels"]}
-    assert paused["#cumplimiento"] is None and paused["#sistemas"] is not None
+    assert paused["#compliance"] is None and paused["#systems"] is not None
     with chat.superuser.begin() as conn:
         conn.execute(
             text("UPDATE chat_destinations SET credential = 'x' WHERE organization_id = :o"),

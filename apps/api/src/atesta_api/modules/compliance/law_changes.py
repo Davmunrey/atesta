@@ -31,13 +31,13 @@ from atesta_api.modules.identity.api import (
     Member,
     Role,
     organization_created_at,
-    organization_profile,
+    outgoing_language,
     require_member,
     require_role,
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import message
+from atesta_api.platform.i18n import words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/law-changes", tags=["compliance"])
 
@@ -307,8 +307,8 @@ def _open_action(
     act = next(a for a in law_catalog.law_watch().acts if a.id == change.act)
     key = next(k for k in (*(change.requirements or {}), *act.frameworks) if k in frameworks)
     codes = (change.requirements or {}).get(key, [])
-    locale = organization_profile(session, member.organization_id).locale
-    title = message(locale, "law_changes.action").format(title=change.title)
+    language = outgoing_language(session, member.organization_id)
+    title = words(language, "law_changes.action").format(title=change.title)
     if len(title) > ACTION_TITLE:
         title = title[: ACTION_TITLE - 1].rstrip() + "…"
     code = codes[0] if len(codes) == 1 else None

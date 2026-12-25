@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { useMembers } from "@/lib/api/hooks";
 import { type RiskMethod, useRiskMethod } from "@/lib/api/risk";
@@ -39,7 +39,6 @@ export function usePerson(orgId: string) {
  *  system analyses add, and the limit management accepts. */
 export function RisksView({ org }: { org: Membership }) {
   const t = useTranslations("risks");
-  const locale = useLocale();
   const id = org.organization_id;
   const query = useRiskRegister(id);
   const method = useRiskMethod(id);
@@ -55,7 +54,7 @@ export function RisksView({ org }: { org: Membership }) {
   const some = Boolean(query.data && query.data.risks.length + query.data.analyses.length > 0);
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
-      actions={<>{query.data?.risks.length ? <a className="dashboard-button" href={risksCsvUrl(id, locale)} download>{t("csv")}</a> : null}
+      actions={<>{query.data?.risks.length ? <a className="dashboard-button" href={risksCsvUrl(id)} download>{t("csv")}</a> : null}
         {writes && method.data ? <CreateButton panel={form}>{t("create")}</CreateButton> : null}</>} />
     {writes && method.data ? <CreateRisk orgId={id} method={method.data} supplier={chosen} panel={form} /> : null}
     {query.data && some ? <RecordSummary state={states.register(query.data)} /> : null}

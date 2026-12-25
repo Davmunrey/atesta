@@ -65,7 +65,7 @@ from atesta_api.modules.identity.api import (
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import message
+from atesta_api.platform.i18n import words
 
 MAX_BODY_BYTES = 512 * 1024
 MAX_DAYS = 90
@@ -468,9 +468,9 @@ def evaluate_assessment(
     row = _active_row(session, org, state.assessment.supplier_id)
     risk = _risk(row, state, body.corrections)
     _, lang = author(session, member)
-    text = message(lang, "suppliers.risk").format(
+    text = words(lang, "suppliers.risk").format(
         questionnaire=state.version.title,
-        level=message(lang, f"suppliers.risk_level.{risk.level}"),
+        level=words(lang, f"suppliers.risk_level.{risk.level}"),
         score=risk.score,
         exposure=risk.exposure,
         gap_level=risk.gap_level,

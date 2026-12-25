@@ -15,7 +15,7 @@ from . import seed
 from .conftest import Issuer, MakeStaff, bearer
 
 URL = "/api/v1/service-status"
-SAID = {"body_es": "Los escaneos tardan más.", "body_en": "Scans are slow."}
+SAID = {"body": "Scans are slow."}
 OPEN = {"part": "scans", "severity": "degraded", **SAID}
 
 
@@ -86,13 +86,13 @@ def test_a_double_click_opens_one_incident(
 @pytest.mark.parametrize(
     "body",
     [
-        {**OPEN, "body_en": " "},
-        {**OPEN, "body_es": "x" * 1001},
+        {**OPEN, "body": " "},
+        {**OPEN, "body": "x" * 1001},
         {**OPEN, "part": "billing"},
-        {k: v for k, v in OPEN.items() if k != "body_en"},
+        {k: v for k, v in OPEN.items() if k != "body"},
     ],
 )
-def test_half_a_text_or_an_unknown_part_is_refused(
+def test_no_text_or_an_unknown_part_is_refused(
     client: TestClient, support: dict[str, str], body: dict[str, str]
 ) -> None:
     assert client.post(f"{URL}/incidents", json=body, headers=support).status_code == 422
@@ -108,4 +108,4 @@ def test_neither_role_rewrites_what_was_published(superuser: Engine) -> None:
     for role in ("SET LOCAL ROLE atesta_app", "SET LOCAL ROLE atesta_operator"):
         with pytest.raises(DBAPIError, match="permission denied"), superuser.begin() as conn:
             conn.execute(text(role))
-            conn.execute(text("UPDATE service_incident_updates SET body_es = 'x'"))
+            conn.execute(text("UPDATE service_incident_updates SET body = 'x'"))

@@ -13,7 +13,7 @@ test("the landing calls no third party and sets no cookie before the visitor act
   const hosts = new Set<string>();
   page.on("request", (request) => hosts.add(new URL(request.url()).host));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Llega a la auditoría sabiendo qué te van a preguntar.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Walk into the audit knowing what you will be asked.");
   await page.waitForLoadState("networkidle");
   expect([...hosts]).toEqual(["localhost:3000"]);
   expect(await context.cookies()).toEqual([]);
@@ -131,31 +131,28 @@ test("the sample is drawn, questioned and answered at each scene, on a phone and
       expect(left >= 0 && right <= width && top >= 0 && bottom <= height, `${width}px sheet on screen`).toBe(true);
       expect(right <= copy.x || left >= copy.x + copy.width || bottom <= copy.y || top >= copy.y + copy.height, `${width}px sheet over the copy`).toBe(true);
     }
-    await page.locator("#normas").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
+    await page.locator("#frameworks").evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY));
     expect(await stage.evaluate((el) => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(1);
   }
 });
 
-test("a card over the stage is never cut on a short screen, in either language (#706)", async ({ page }) => {
+test("a card over the stage is never cut on a short screen (#706)", async ({ page }) => {
   const cards = { "/": [["question", ".rehearsal-asks"], ["answer", ".rehearsal-answers"], ["repeat", ".rehearsal-again"]], "/ens": [["measure", ".story-card"]] } as const;
   test.setTimeout(120_000);
   await page.goto("/");
-  for (const locale of ["Español", "English"]) {
-    await page.setViewportSize({ width: 1440, height: 800 });
-    await page.getByRole("button", { name: locale }).first().click();
-    for (const [width, height] of [[320, 568], [360, 640], [375, 553], [1024, 600], [1280, 600]] as const) {
-      await page.setViewportSize({ width, height });
-      for (const [path, scenes] of Object.entries(cards)) {
-        await page.goto(path);
-        for (const [scene, selector] of scenes) {
-          await readScene(page, scene);
-          const card = page.locator(`.story-stage ${selector}`);
-          const where = `${path} ${locale} ${width}x${height} ${scene}`;
-          await expect(card, where).toBeVisible();
-          expect.soft(await card.evaluate((el) => el.scrollHeight - el.clientHeight), `${where} cut`).toBeLessThanOrEqual(1);
-          const box = (await card.boundingBox())!;
-          expect.soft(box.y >= 0 && box.y + box.height <= height, `${where} on screen`).toBe(true);
-        }
+  await page.setViewportSize({ width: 1440, height: 800 });
+  for (const [width, height] of [[320, 568], [360, 640], [375, 553], [1024, 600], [1280, 600]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const [path, scenes] of Object.entries(cards)) {
+      await page.goto(path);
+      for (const [scene, selector] of scenes) {
+        await readScene(page, scene);
+        const card = page.locator(`.story-stage ${selector}`);
+        const where = `${path} ${width}x${height} ${scene}`;
+        await expect(card, where).toBeVisible();
+        expect.soft(await card.evaluate((el) => el.scrollHeight - el.clientHeight), `${where} cut`).toBeLessThanOrEqual(1);
+        const box = (await card.boundingBox())!;
+        expect.soft(box.y >= 0 && box.y + box.height <= height, `${where} on screen`).toBe(true);
       }
     }
   }
@@ -227,7 +224,7 @@ test("reduced motion, a very short screen and no scripting get both stories whol
     const cut = await target.locator(".story-static .story-tile").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent));
     expect(cut, `${where} codes cut`).toEqual([]);
   };
-  const context = await browser.newContext({ javaScriptEnabled: false, locale: "es-ES" });
+  const context = await browser.newContext({ javaScriptEnabled: false, locale: "en-GB" });
   const plain = await context.newPage();
   for (const path of ["/", "/ens"] as const) {
     await page.emulateMedia({ reducedMotion: "reduce" });

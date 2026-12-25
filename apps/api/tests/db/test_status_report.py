@@ -138,14 +138,13 @@ def test_the_maturity_csv_is_written_for_its_reader(
     org, subs = _scoped(client, superuser, reporting)
     url, owner = base(org, reporting), subs["owner"]
     _assess(client, url, "m.cat", owner, maturity="L2")
-    spanish = client.get(url + "/maturity.csv", headers=auth(owner))
-    assert spanish.status_code == 200, spanish.text
-    rows = list(csv.reader(io.StringIO(spanish.text.removeprefix("\ufeff"))))
-    assert ["# Índice de cumplimiento", "62,5", "1 de 2 medidas con nivel"] in rows
-    assert ["m.cat", "Medida sintética", "Sí", "Sí", "L2", "50", "62,5"] in rows
-    english = client.get(url + "/maturity.csv?lang=en", headers=auth(owner)).text
-    assert "Maturity level" in english and "62.5" in english
-    assert events(superuser, org, "framework.maturity_exported") == 2
+    report = client.get(url + "/maturity.csv", headers=auth(owner))
+    assert report.status_code == 200, report.text
+    rows = list(csv.reader(io.StringIO(report.text.removeprefix("\ufeff"))))
+    assert ["# Compliance index", "62.5", "1 of 2 measures with a level"] in rows
+    assert ["m.cat", "Medida sintética", "Yes", "Yes", "L2", "50", "62.5"] in rows
+    assert "Maturity level" in report.text
+    assert events(superuser, org, "framework.maturity_exported") == 1
 
 
 # --- incident file ---------------------------------------------------------------------------

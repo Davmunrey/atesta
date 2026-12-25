@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Activity, type PrivacyRequestSummary, type PrivacyRules, type ProcessingRegister, registerCsvUrl, useConfirmRegister, useCreatePrivacyRequest, usePrivacyRequests, usePrivacyRules, useProcessingRegister, useSavePrivacyProfile } from "@/lib/api/privacy";
 import { useIncidents } from "@/lib/api/routines";
@@ -20,7 +20,6 @@ import { isoToday } from "@/lib/today";
  *  processors and breaches that live in their own registers. */
 export function PrivacyView({ org }: { org: Membership }) {
   const t = useTranslations("privacy");
-  const locale = useLocale();
   const orgId = org.organization_id;
   const rules = usePrivacyRules(orgId);
   const register = useProcessingRegister(orgId);
@@ -35,7 +34,7 @@ export function PrivacyView({ org }: { org: Membership }) {
     <LegalNotice rules={rules.data} />
     <Panel title={t("activities")} help={t("activitiesHelp")} actions={register.data?.activities.length ? <>
       <Link href={orgPrivacyRegister(orgId)} className="dashboard-button">{t("printable")}</Link>
-      <a href={registerCsvUrl(orgId, locale)} className="dashboard-button" download>{t("csv")}</a></> : null}>
+      <a href={registerCsvUrl(orgId)} className="dashboard-button" download>{t("csv")}</a></> : null}>
       {register.isPending ? <Loading /> : register.isError ? <LoadError error={register.error} onRetry={() => void register.refetch()} />
         : register.data.activities.length === 0 ? <Empty>{t("noActivities")}</Empty> : <Activities activities={register.data.activities} orgId={orgId} />}
     </Panel>

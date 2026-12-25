@@ -34,7 +34,7 @@ describe("normalisation", () => {
   });
 
   it("joins singular and plural, ES and EN", () => {
-    expect(stem("incidentes")).toBe(stem("incidente"));
+    expect(stem("incidents")).toBe(stem("incident"));
     expect(stem("copias")).toBe(stem("copia"));
     expect(stem("categorías")).toBe(stem("categoría"));
     expect(stem("policies")).toBe(stem("policy"));
@@ -61,8 +61,8 @@ describe("scoring", () => {
   const small = createEngine([
     doc("a", "Copias de seguridad", "Se harán copias de seguridad.", "mp.info.6"),
     doc("b", "Mecanismo de autenticación", "Copias de mp.info.6 y otras cosas.", "op.acc.6"),
-    doc("c", "Otra medida", "Texto sobre seguridad y copias de documentos en papel."),
-    ...Array.from({ length: 20 }, (_, n) => doc(`filler${n}`, `Medida ${n}`, "Texto de relleno sobre la organización.")),
+    doc("c", "Otra measure", "Text sobre seguridad y copias de documentos en papel."),
+    ...Array.from({ length: 20 }, (_, n) => doc(`filler${n}`, `Measure ${n}`, "Text de relleno sobre la organización.")),
   ], table);
 
   it("ranks an exact code match first, even over a text mention", () => {
@@ -94,11 +94,11 @@ describe("golden queries on the real catalog", () => {
   });
 
   it("plazo NIS2 24 horas finds the early warning, Article 23(4)(a)", () => {
-    expect(first("plazo NIS2 24 horas")).toMatchObject({ framework: "nis2", code: "art23.4a" });
+    expect(first("plazo NIS2 24 hours")).toMatchObject({ framework: "nis2", code: "art23.4a" });
   });
 
-  it("categoría MEDIA finds the CCN-STIC 803 rule on categories", () => {
-    const hit = first("categoría MEDIA");
+  it("category MEDIA finds the CCN-STIC 803 rule on categories", () => {
+    const hit = first("category MEDIA");
     expect(hit?.kind).toBe("valuation");
     expect(hit?.cite[0]).toMatchObject({ kind: "guide", guide: "CCN-STIC 803", section: "4.1" });
   });
@@ -113,7 +113,7 @@ describe("golden queries on the real catalog", () => {
   });
 
   it("¿Qué cubre Atesta? finds the product FAQ", () => {
-    expect(first("¿Qué cubre Atesta?")?.kind).toBe("faq");
+    expect(first("What does Atesta cover?")?.kind).toBe("faq");
   });
 
   it("an English question finds the FAQ", () => {

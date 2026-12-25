@@ -1,6 +1,5 @@
 /** Guided-flow logic and helpers (assistant spec). Pure; nothing here judges compliance (ADR-005). */
 import { orgMeasure } from "@/lib/org";
-import type { Locale } from "@atesta/ui/i18n/locale";
 import type { Doc, FlowData, Index, Text } from "./types";
 
 export const INDEX_URL = "/assistant/index.json";
@@ -24,10 +23,9 @@ export function categoryFor(flow: NonNullable<FlowData["valuation"]>, picked: Re
 }
 
 /** The text to show and its language: Spanish-only text stays Spanish, marked so, never translated. */
-export function pick(text: Text, locale: Locale): { value: string; lang: "es" | undefined } | null {
-  if (locale === "en" && text.en) return { value: text.en, lang: undefined };
-  if (text.es) return { value: text.es, lang: locale === "en" ? "es" : undefined };
-  return text.en ? { value: text.en, lang: undefined } : null;
+export function pick(text: Text): { value: string; lang: "es" | undefined } | null {
+  if (text.en) return { value: text.en, lang: undefined };
+  return text.es ? { value: text.es, lang: "es" } : null;
 }
 
 const LINKED = new Set<Doc["kind"]>(["requirement", "evidence", "clock"]);

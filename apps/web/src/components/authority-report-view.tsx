@@ -138,7 +138,7 @@ function Field({ field, set, answer, stage, missing }: { field: ReportField; set
     {hint ? <span id={`${id}-hint`} className={missing ? "form-hint report-missing" : "form-hint"}>{hint}</span> : null}{children}</fieldset>;
   if (field.type === "choices") return several(<div className={optionsOf(set, field).some((o) => o.es) ? "report-options" : "report-options report-options-short"}>{optionsOf(set, field).map((o) => {
     const name = optionName(o);
-    return <span key={o.code} className="checkbox-row"><input id={`${id}-${o.code}`} name={field.code} value={o.code} type="checkbox" defaultChecked={answer?.includes(o.code)} /><label htmlFor={`${id}-${o.code}`} lang={name.lang}>{name.text}</label></span>;
+    return <span key={o.code} className="checkbox-row"><input id={`${id}-${o.code}`} name={field.code} value={o.code} type="checkbox" defaultChecked={answer?.includes(o.code)} /><label htmlFor={`${id}-${o.code}`}>{name.text}</label></span>;
   })}</div>);
   if (field.type === "duration") {
     const parts = held ? held.split(":").map(Number) : [];
@@ -147,7 +147,7 @@ function Field({ field, set, answer, stage, missing }: { field: ReportField; set
   }
   const control = () => {
     switch (field.type) {
-      case "choice": return <select {...shared}><option value="">{t("choose")}</option>{optionsOf(set, field).map((o) => { const name = optionName(o); return <option key={o.code} value={o.code} lang={name.lang}>{name.text}</option>; })}</select>;
+      case "choice": return <select {...shared}><option value="">{t("choose")}</option>{optionsOf(set, field).map((o) => { const name = optionName(o); return <option key={o.code} value={o.code}>{name.text}</option>; })}</select>;
       case "long_text": return <textarea {...shared} rows={4} maxLength={10_000} />;
       case "datetime": return <input {...shared} type="datetime-local" max="9999-12-31T23:59" defaultValue={held ? localInput(new Date(held)) : ""} />;
       case "integer": return <input {...shared} type="number" inputMode="numeric" min={0} step={1} />;

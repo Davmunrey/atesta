@@ -22,15 +22,15 @@ test("a consultancy puts its logo on two clients, and one of them removes it", a
   await page.getByRole("button").click();
   for (const name of ["Cliente Uno S.L.", "Cliente Dos S.L."]) {
     if (name === "Cliente Dos S.L.") await page.goto("/app/new");
-    await page.getByLabel("Nombre de la organización").fill(name);
-    await page.getByRole("button", { name: "Crear organización" }).click();
+    await page.getByLabel("Organization name").fill(name);
+    await page.getByRole("button", { name: "Create organization" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   }
   await page.goto("/app");
-  await page.getByRole("link", { name: "Tu marca en tus clientes" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu marca en tus clientes");
-  await page.getByLabel("Nombre", { exact: true }).fill("Consultora Norte");
-  await page.getByLabel("Contacto (opcional)").fill("norte@example.test");
+  await page.getByRole("link", { name: "Your brand for your clients" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your brand for your clients");
+  await page.getByLabel("Name", { exact: true }).fill("Consultora Norte");
+  await page.getByLabel("Contact (optional)").fill("norte@example.test");
   // A picture larger than the limits: the browser has to fit it.
   const picture = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -39,26 +39,26 @@ test("a consultancy puts its logo on two clients, and one of them removes it", a
     c.fillStyle = "#123a6b"; c.fillRect(0, 0, 1600, 500); c.fillStyle = "#fff"; c.font = "200px sans-serif"; c.fillText("NORTE", 200, 320);
     return canvas.toDataURL("image/jpeg").split(",")[1]!;
   });
-  await page.getByLabel("Logo (opcional)").setInputFiles({ name: "logo.jpg", mimeType: "image/jpeg", buffer: Buffer.from(picture, "base64") });
-  await expect(page.getByRole("button", { name: "Quitar el logo" })).toBeVisible();
-  await page.getByRole("button", { name: "Marcar todos" }).click();
+  await page.getByLabel("Logo (optional)").setInputFiles({ name: "logo.jpg", mimeType: "image/jpeg", buffer: Buffer.from(picture, "base64") });
+  await expect(page.getByRole("button", { name: "Remove the logo" })).toBeVisible();
+  await page.getByRole("button", { name: "Select all" }).click();
   await check(page, "brand form");
-  await page.getByRole("button", { name: "Aplicar a 2 clientes" }).click();
-  await expect(page.getByText("Guardado en 2 clientes.")).toBeVisible();
+  await page.getByRole("button", { name: "Apply to 2 clients" }).click();
+  await expect(page.getByText("Saved for 2 clients.")).toBeVisible();
 
   await page.goto("/app");
   await page.getByRole("table").getByRole("link", { name: "Cliente Uno S.L." }).click();
-  await page.getByRole("link", { name: "Informe mensual" }).click();
+  await page.getByRole("link", { name: "Monthly report" }).click();
   const cover = page.getByRole("region", { name: /Cliente Uno S\.L\. ·/ });
   await expect(cover.getByText("Consultora Norte")).toBeVisible();
   const logo = cover.locator("img");
   expect(await logo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([800, 250]);
-  await expect(page.getByRole("banner").getByText("Preparado con Consultora Norte")).toBeAttached();
+  await expect(page.getByRole("banner").getByText("Prepared with Consultora Norte")).toBeAttached();
   await check(page, "report");
 
-  await page.getByRole("link", { name: "Ajustes" }).click();
+  await page.getByRole("link", { name: "Settings" }).click();
   await check(page, "settings");
-  await page.getByRole("button", { name: "Quitar a Consultora Norte" }).click();
-  await expect(page.getByText("Nadie: los documentos salen solo con el nombre de Atesta.")).toBeVisible();
-  await expect(page.getByRole("banner").getByText(/Preparado con/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove Consultora Norte" }).click();
+  await expect(page.getByText("Nobody: the documents carry only the Atesta name.")).toBeVisible();
+  await expect(page.getByRole("banner").getByText(/Prepared with/)).toHaveCount(0);
 });

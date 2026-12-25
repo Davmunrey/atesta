@@ -11,7 +11,7 @@ import yaml
 from atesta_core.policy_text import normalize
 from pydantic import BaseModel, ConfigDict, Field
 
-from atesta_api.platform.i18n import Locale
+from atesta_api.platform.i18n import Language
 
 ORGANIZATION = "{{organization}}"
 _DIR = Path(__file__).resolve().parent / "policy_templates"
@@ -36,7 +36,7 @@ class PolicyTemplate(BaseModel):
     es: TemplateText
     en: TemplateText
 
-    def text(self, locale: Locale) -> TemplateText:
+    def text(self, locale: Language) -> TemplateText:
         return self.en if locale == "en" else self.es
 
 
@@ -49,7 +49,7 @@ def policy_templates() -> dict[str, PolicyTemplate]:
     return {t.key: t for t in sorted(found, key=lambda t: t.order)}
 
 
-def body_for(template: PolicyTemplate, locale: Locale, organization: str) -> str:
+def body_for(template: PolicyTemplate, locale: Language, organization: str) -> str:
     # The name fills in the text only: brackets in it must not read as a gap or a placeholder.
     name = organization.replace("[[", "[").replace("]]", "]")
     return normalize(template.text(locale).body.replace(ORGANIZATION, name))

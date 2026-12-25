@@ -26,7 +26,7 @@ export function ClientQuestionnairesView({ org }: { org: Membership }) {
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title") }]} title={t("title")} help={t("intro")} description={t("lead")}
       actions={<CreateButton panel={form}>{t("bring")}</CreateButton>} />
-    <CreatePanel panel={form} title={t("bring")} description={t("bringHelp")}><NewClientQuestionnaire orgId={orgId} /></CreatePanel>
+    <CreatePanel panel={form} title={t("bring")} description={t("bringHelp")}><NewClientQuestionnaire orgId={orgId} spoken={org.organization_locale} /></CreatePanel>
     <Panel>
       {query.isPending ? <Loading label={t("loading")} /> : query.isError ? <LoadError error={query.error} onRetry={() => void query.refetch()} />
         : query.data.length === 0 ? <Empty><strong className="empty-title">{t("empty")}</strong> {t("emptyHelp")}</Empty>

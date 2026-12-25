@@ -21,7 +21,7 @@ async function open(page: Page) {
   await page.locator("input[name=email]").fill(`keyboard-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.keyboard.press("Enter");
-  await page.getByLabel("Nombre de la organización").fill("Organización de ejemplo");
+  await page.getByLabel("Organization name").fill("Organización de ejemplo");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización de ejemplo");
   await page.route(base, (route) => route.fulfill({ json: detail }));
@@ -51,28 +51,28 @@ test("assessing a measure never loses the place, and says it was saved", async (
   const code = requirements[0]!.code;
   const row = page.locator(`details[id="req-${code}"]`);
   await enter(page, row.locator("summary").first());
-  await enter(page, row.getByRole("button", { name: "Evaluar esta medida" }));
-  await expect(row.getByRole("radio", { name: "Aplica", exact: true })).toBeFocused();
-  await enter(page, row.getByRole("button", { name: "Cancelar" }));
-  await expect(row.getByRole("button", { name: "Evaluar esta medida" })).toBeFocused();
+  await enter(page, row.getByRole("button", { name: "Assess this measure" }));
+  await expect(row.getByRole("radio", { name: "Applies", exact: true })).toBeFocused();
+  await enter(page, row.getByRole("button", { name: "Cancel" }));
+  await expect(row.getByRole("button", { name: "Assess this measure" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await row.getByLabel("Implantación", { exact: true }).selectOption("implemented");
-  await enter(page, row.getByRole("button", { name: "Guardar", exact: true }));
-  await expect(page.locator("[data-announcer]")).toHaveText(`${code}: evaluación guardada.`);
+  await row.getByLabel("Implementation", { exact: true }).selectOption("implemented");
+  await enter(page, row.getByRole("button", { name: "Save", exact: true }));
+  await expect(page.locator("[data-announcer]")).toHaveText(`${code}: assessment saved.`);
   await expect(row.locator(".assessment-card > div > [data-opens-form]")).toBeFocused();
 
   // The owner of the measure and the scope keep the place too.
-  await enter(page, row.getByRole("button", { name: "Cambiar", exact: true }));
-  await expect(row.getByLabel("Responsable")).toBeFocused();
-  await enter(page, row.getByRole("button", { name: "Cancelar" }));
-  await expect(row.getByRole("button", { name: "Cambiar", exact: true })).toBeFocused();
-  const scope = page.getByRole("button", { name: /^Alcance/ });
+  await enter(page, row.getByRole("button", { name: "Change", exact: true }));
+  await expect(row.getByLabel("Owner")).toBeFocused();
+  await enter(page, row.getByRole("button", { name: "Cancel" }));
+  await expect(row.getByRole("button", { name: "Change", exact: true })).toBeFocused();
+  const scope = page.getByRole("button", { name: /^Scope/ });
   await enter(page, scope); // its detail opens at the side (less-text spec)
-  await enter(page, page.getByRole("button", { name: "Cambiar alcance" }));
+  await enter(page, page.getByRole("button", { name: "Change scope" }));
   await expect(page.getByLabel("tier")).toBeFocused();
-  await enter(page, page.getByRole("button", { name: "Guardar alcance" }));
-  await expect(page.locator("[data-announcer]")).toHaveText("Alcance guardado.");
-  await expect(page.getByRole("button", { name: "Cambiar alcance" })).toBeFocused();
+  await enter(page, page.getByRole("button", { name: "Save scope" }));
+  await expect(page.locator("[data-announcer]")).toHaveText("Scope saved.");
+  await expect(page.getByRole("button", { name: "Change scope" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(scope).toBeFocused();
 });
@@ -81,11 +81,11 @@ test("a saved measure that leaves the list, a link to one and a new page all kee
   const org = await open(page);
   const code = requirements[0]!.code;
   const row = page.locator(`details[id="req-${code}"]`);
-  await enter(page, page.getByRole("button", { name: /^Pendientes/ }));
+  await enter(page, page.getByRole("button", { name: /^Pending/ }));
   await enter(page, row.locator("summary").first());
-  await enter(page, row.getByRole("button", { name: "Evaluar esta medida" }));
-  await row.getByLabel("Implantación", { exact: true }).selectOption("implemented");
-  await enter(page, row.getByRole("button", { name: "Guardar", exact: true }));
+  await enter(page, row.getByRole("button", { name: "Assess this measure" }));
+  await row.getByLabel("Implementation", { exact: true }).selectOption("implemented");
+  await enter(page, row.getByRole("button", { name: "Save", exact: true }));
   await expect(row).toHaveCount(0);
   await expect(page.locator("#requirements-heading")).toBeFocused();
 
@@ -93,17 +93,17 @@ test("a saved measure that leaves the list, a link to one and a new page all kee
   await page.reload();
   await expect(page.locator(`details[id="req-${requirements[1]!.code}"] > summary`)).toBeFocused();
 
-  await enter(page, page.getByRole("main").getByRole("link", { name: "Marcos", exact: true }));
+  await enter(page, page.getByRole("main").getByRole("link", { name: "Frameworks", exact: true }));
   await page.waitForURL(/\/app\/frameworks/);
   await expect(page.getByRole("main")).toBeFocused();
-  await expect(page).toHaveTitle("Marcos · Atesta");
+  await expect(page).toHaveTitle("Frameworks · Atesta");
   // A heading with two spaces together: the browser reads its title back with one, and the page must not hang on it.
-  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Marcos  y  más"; });
-  await expect(page).toHaveTitle("Marcos y más · Atesta");
-  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Marcos"; });
-  await expect(page).toHaveTitle("Marcos · Atesta");
+  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Frameworks  and  more"; });
+  await expect(page).toHaveTitle("Frameworks and more · Atesta");
+  await page.evaluate(() => { document.querySelector("h1")!.textContent = "Frameworks"; });
+  await expect(page).toHaveTitle("Frameworks · Atesta");
   // What a screen reader says on arrival.
-  expect(await page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Marcos · Atesta");
+  expect(await page.evaluate(() => document.querySelector("next-route-announcer")?.shadowRoot?.textContent)).toBe("Frameworks · Atesta");
 });
 
 test("axe finds nothing on the journey with every rule on", async ({ page }) => {

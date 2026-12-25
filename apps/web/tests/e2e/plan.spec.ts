@@ -35,14 +35,14 @@ test("the plan and its side panel are accessible at every width, light and dark"
   const id = crypto.randomUUID();
   const owner = await signIn(browser, `plan-${id}@example.test`);
   const org = (await post(owner, "/api/v1/orgs", { name: "Organización con plan" })).id as string;
-  await post(owner, `/api/v1/orgs/${org}/policies`, { title: "Uso aceptable", locale: "es" });
+  await post(owner, `/api/v1/orgs/${org}/policies`, { title: "Uso aceptable" });
   const due_on = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
   await post(owner, `/api/v1/orgs/${org}/tasks`, { title: "Pedir el informe de copias", due_on });
   await owner.goto(`/app/plan?org=${org}`);
   await expect(owner.getByRole("button", { name: /Pedir el informe de copias/ })).toBeVisible();
   await expectSound(owner, "plan");
   await owner.getByRole("button", { name: /Uso aceptable/ }).click();
-  await expect(owner.getByRole("dialog", { name: "Política sin aprobar" })).toBeVisible();
+  await expect(owner.getByRole("dialog", { name: "Unapproved policy" })).toBeVisible();
   await expectSound(owner, "panel");
 });
 
@@ -57,26 +57,26 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
     people[name] = await signIn(browser, email);
     await post(people[name]!, "/api/v1/invitations/accept", { token: accept_link.split("token=")[1] });
   }
-  await post(owner, `/api/v1/orgs/${org}/policies`, { title: "Uso aceptable", locale: "es" });
+  await post(owner, `/api/v1/orgs/${org}/policies`, { title: "Uso aceptable" });
 
   // The owner gives Ana a task, with the keyboard alone.
   await owner.goto(`/app/plan?org=${org}`);
   await expect(owner.getByRole("button", { name: /Uso aceptable/ })).toBeVisible();
-  await owner.getByRole("button", { name: "Nueva tarea" }).press("Enter");
+  await owner.getByRole("button", { name: "New task" }).press("Enter");
   await owner.keyboard.type("Pedir el informe de copias");
-  const form = owner.getByRole("form", { name: "Nueva tarea" });
-  await form.getByLabel("Responsable").selectOption({ label: emails.ana });
+  const form = owner.getByRole("form", { name: "New task" });
+  await form.getByLabel("Owner", { exact: true }).selectOption({ label: emails.ana });
   const due = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
-  await form.getByLabel("Fecha límite").fill(due);
-  await form.getByRole("button", { name: "Guardar" }).press("Enter");
+  await form.getByLabel("Due date").fill(due);
+  await form.getByRole("button", { name: "Save" }).press("Enter");
   await expect(owner.getByRole("dialog")).toHaveCount(0);
   await expect(owner.getByRole("region", { name: emails.ana }).getByRole("button", { name: /Pedir el informe de copias/ })).toBeVisible();
 
   // And puts Leo in charge of the policy.
   await owner.getByRole("button", { name: /Uso aceptable/ }).click();
-  const record = owner.getByRole("dialog", { name: "Política sin aprobar" });
-  await record.getByLabel("Responsable").selectOption({ label: emails.leo });
-  await record.getByRole("button", { name: "Guardar" }).click();
+  const record = owner.getByRole("dialog", { name: "Unapproved policy" });
+  await record.getByLabel("Owner", { exact: true }).selectOption({ label: emails.leo });
+  await record.getByRole("button", { name: "Save" }).click();
   await expect(owner.getByRole("region", { name: emails.leo }).getByRole("button", { name: /Uso aceptable/ })).toBeVisible();
 
   // Ana finds it in her work and hands it to Leo.
@@ -84,12 +84,12 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
   await ana.goto(`/app/my-work?org=${org}`);
   await expect(ana.getByRole("link", { name: /Uso aceptable/ })).toHaveCount(0); // it is Leo's now
   await ana.getByRole("link", { name: "Pedir el informe de copias" }).click();
-  await ana.getByRole("button", { name: /^Pasar a otra persona/ }).click();
-  await ana.getByLabel("Responsable", { exact: true }).selectOption({ label: emails.leo });
-  await ana.getByLabel("Nota (opcional)").fill("Lo lleva sistemas");
-  await ana.getByRole("button", { name: "Pasar a otra persona" }).click();
+  await ana.getByRole("button", { name: /^Hand over/ }).click();
+  await ana.getByLabel("Owner", { exact: true }).selectOption({ label: emails.leo });
+  await ana.getByLabel("Note (optional)").fill("Lo lleva sistemas");
+  await ana.getByRole("button", { name: "Hand over" }).click();
   await expect(ana.getByText("Lo lleva sistemas").first()).toBeVisible();
-  await expect(ana.getByRole("button", { name: /^Terminar/ })).toHaveCount(0);
+  await expect(ana.getByRole("button", { name: /^Finish/ })).toHaveCount(0);
 
   // Leo finishes it, and it leaves everybody's plan.
   const leo = people.leo!;
@@ -97,10 +97,10 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
   await expect(leo.getByRole("link", { name: /Uso aceptable/ })).toBeVisible();
   await leo.getByRole("link", { name: "Pedir el informe de copias" }).click();
   await expect(leo.getByText("Lo lleva sistemas").first()).toBeVisible(); // why it is his now
-  await leo.getByRole("button", { name: /^Terminar/ }).click();
-  await leo.getByLabel("Qué se hizo, o por qué se descarta").fill("Recibido");
-  await leo.getByRole("button", { name: "Terminar" }).click();
-  await expect(leo.getByText("Hecha", { exact: true })).toBeVisible();
+  await leo.getByRole("button", { name: /^Finish/ }).click();
+  await leo.getByLabel("What was done, or why it was dropped").fill("Recibido");
+  await leo.getByRole("button", { name: "Finish" }).click();
+  await expect(leo.getByText("Done", { exact: true })).toBeVisible();
   await owner.goto(`/app/plan?org=${org}`);
   await expect(owner.getByRole("button", { name: /Uso aceptable/ })).toBeVisible();
   await expect(owner.getByRole("button", { name: /Pedir el informe/ })).toHaveCount(0);

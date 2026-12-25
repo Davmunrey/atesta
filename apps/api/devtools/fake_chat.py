@@ -43,8 +43,8 @@ KID = "local-bot-connector"
 ISSUER = "https://api.botframework.com"
 SLACK_TEAM = "T0ATESTA"
 TEAMS_TENANT = "7b0c5a52-3c0f-4a5e-9c0e-0d8c3f3c1a11"
-SLACK_CHANNELS = {"C0CUMPLE": "#cumplimiento", "C0SISTEMAS": "#sistemas"}
-TEAMS_CHANNELS = {"19:cumplimiento@thread.tacv2": "Cumplimiento"}
+SLACK_CHANNELS = {"C0CUMPLE": "#compliance", "C0SISTEMAS": "#systems"}
+TEAMS_CHANNELS = {"19:cumplimiento@thread.tacv2": "Compliance"}
 SCOPES = "chat:write,commands,incoming-webhook"
 
 
@@ -147,7 +147,7 @@ class Simulator:
         payload = {
             "type": "block_actions",
             "user": {"id": who.slack, "username": person, "name": who.name},
-            "team": {"id": SLACK_TEAM, "domain": "empresa-demo"},
+            "team": {"id": SLACK_TEAM, "domain": "demo-company"},
             "channel": {"id": message.conversation, "name": "directmessage"},
             "message": {"type": "message", "ts": message.id, **message.body},
             "actions": [{**action, "action_ts": str(time.time())}],
@@ -173,7 +173,7 @@ class Simulator:
             "command": "/atesta",
             "text": text,
             "team_id": SLACK_TEAM,
-            "team_domain": "empresa-demo",
+            "team_domain": "demo-company",
             "channel_id": channel,
             "user_id": who.slack,
             "user_name": person,
@@ -197,7 +197,7 @@ class Simulator:
         who = PEOPLE[person]
         payload = {
             "user": {"id": who.slack, "username": person, "name": who.name},
-            "team": {"id": SLACK_TEAM, "domain": "empresa-demo"},
+            "team": {"id": SLACK_TEAM, "domain": "demo-company"},
             "trigger_id": self.trigger(person),
             **more,
         }
@@ -208,7 +208,7 @@ class Simulator:
         return self._interaction(person, type="block_actions", view=view, actions=[dict(action)])
 
     def choose_slack(self, person: str, text: str) -> httpx.Response:
-        """ "Registrar un incidente", in the menu of a message somebody wrote."""
+        """ "Record an incident", in the menu of a message somebody wrote."""
         answer = secrets.token_hex(8)
         channel = next(iter(SLACK_CHANNELS))
         self.responses[answer] = (Posted("slack", channel, {}), person)
@@ -258,7 +258,7 @@ class Simulator:
         who, personal = PEOPLE[person], conversation not in TEAMS_CHANNELS
         data: dict[str, Any] = {"tenant": {"id": TEAMS_TENANT}}
         if not personal:
-            data["team"] = {"id": conversation, "name": "Dirección"}
+            data["team"] = {"id": conversation, "name": "Management"}
             data["channel"] = {"id": conversation, "name": TEAMS_CHANNELS[conversation]}
         return {
             "id": secrets.token_hex(6),
@@ -300,12 +300,12 @@ class Simulator:
         data: Mapping[str, Any] | None = None,
         place: str | None = None,
     ) -> dict[str, Any]:
-        """ "Registrar un incidente" on a message: its dialog, or with `data` what it sends."""
+        """ "Record an incident" on a message: its dialog, or with `data` what it sends."""
         value: dict[str, Any] = {"commandId": "incident", "commandContext": "message"}
         value["messagePayload"] = {
             "id": "1",
             "body": {"contentType": "html", "content": content},
-            "from": {"user": {"displayName": "Otra persona"}},
+            "from": {"user": {"displayName": "Somebody else"}},
         }
         name = "composeExtension/fetchTask"
         if data is not None:
@@ -450,11 +450,11 @@ def _slack(app: FastAPI, sim: Simulator) -> None:
             for n, v in (("redirect_uri", redirect_uri), ("state", state))
         )
         return (
-            "<!doctype html><title>Slack (simulador)</title><h1>Slack (simulador)</h1>"
-            f"<p>Atesta pide: {html.escape(scope)}</p>"
+            "<!doctype html><title>Slack (simulator)</title><h1>Slack (simulator)</h1>"
+            f"<p>Atesta asks for: {html.escape(scope)}</p>"
             f'<form method="post" action="/slack/allow">{hidden}'
-            f"<label>¿Dónde debe publicar Atesta? <select name=channel>{options}</select></label>"
-            "<button>Permitir</button></form>"
+            f"<label>Where should Atesta post? <select name=channel>{options}</select></label>"
+            "<button>Allow</button></form>"
         )
 
     @app.post("/slack/allow")
@@ -645,15 +645,15 @@ def _page(app: FastAPI, sim: Simulator) -> None:
         places = [
             *(("slack", c, f"Slack {name}") for c, name in SLACK_CHANNELS.items()),
             ("slack", f"D{who.slack}", f"Slack, mensajes de Atesta a {who.name}"),
-            *(("teams", c, f"Teams, canal {name}") for c, name in TEAMS_CHANNELS.items()),
-            ("teams", f"a:{person}", f"Teams, chat de Atesta con {who.name}"),
+            *(("teams", c, f"Teams, channel {name}") for c, name in TEAMS_CHANNELS.items()),
+            ("teams", f"a:{person}", f"Teams, chat of Atesta with {who.name}"),
         ]
         body = "".join(_place(sim, *place, person) for place in places)
         body = _acts(person) + _slack_views(sim, person) + _dialog(sim, person) + body
         return (
-            f"<!doctype html><html lang=es><title>Slack y Teams (simulador)</title>"
-            f"<style>{STYLE}</style><h1>Slack y Teams (simulador)</h1>"
-            f"<p>Eres <b>{who.name}</b>. Cambiar: {others}</p>{body}</html>"
+            f"<!doctype html><html lang=en><title>Slack and Teams (simulator)</title>"
+            f"<style>{STYLE}</style><h1>Slack and Teams (simulator)</h1>"
+            f"<p>You are <b>{who.name}</b>. Switch: {others}</p>{body}</html>"
         )
 
     @app.post("/add")
@@ -726,11 +726,11 @@ Typed = Annotated[dict[str, str], Depends(_typed)]
 def _acts(person: str) -> str:
     """The places where a person writes."""
     acts = (
-        ("slash", "/atesta", "Enviar /atesta"),
-        ("home", None, "Abrir la pestaña Inicio"),
-        ("choose_slack", "Un mensaje de otra persona", "Slack: Registrar un incidente"),
-        ("say", "Escribe a Atesta en Teams", "Teams: enviar en privado"),
-        ("choose_teams", "Un mensaje de otra persona", "Teams: Registrar un incidente"),
+        ("slash", "/atesta", "Send /atesta"),
+        ("home", None, "Open the Home tab"),
+        ("choose_slack", "A message from somebody else", "Slack: Record an incident"),
+        ("say", "Write to Atesta in Teams", "Teams: send in private"),
+        ("choose_teams", "A message from somebody else", "Teams: Record an incident"),
     )
     shown = "".join(
         f'<form method="post" action="/act" class="f"><input type="hidden" name="person" value="'
@@ -739,14 +739,14 @@ def _acts(person: str) -> str:
         + f"<button>{label}</button></form>"
         for what, hint, label in acts
     )
-    return f"<section><h2>Escribir</h2>{shown}</section>"
+    return f"<section><h2>Write</h2>{shown}</section>"
 
 
 def _slack_views(sim: Simulator, person: str) -> str:
     out = ""
     if tab := sim.homes.get(person):
         shown = Posted("slack", "", tab)
-        out += f"<section><h2>Slack, pestaña Inicio</h2>{_message(shown, person, '/tab')}</section>"
+        out += f"<section><h2>Slack, Home tab</h2>{_message(shown, person, '/tab')}</section>"
     if view := sim.modals.get(person):
         wrong = sim.errors.get(person, {})
         fields = "".join(
@@ -758,7 +758,7 @@ def _slack_views(sim: Simulator, person: str) -> str:
         send = f"<button>{html.escape(view['submit']['text'])}</button>" if "submit" in view else ""
         close = f'<button name="close" value="1" formnovalidate>{view["close"]["text"]}</button>'
         out += (
-            f"<section><h2>Slack, ventana</h2><article><h3>{html.escape(view['title']['text'])}"
+            f"<section><h2>Slack, window</h2><article><h3>{html.escape(view['title']['text'])}"
             f'</h3><form method="post" action="/view"><input type="hidden" name="person" value="'
             f'{person}">{fields}{send}{close}</form></article></section>'
         )
@@ -778,7 +778,7 @@ def _dialog(sim: Simulator, person: str) -> str:
             f'{person}">{_card_body(card["body"])}<button>{card["actions"][0]["title"]}</button>'
             "</form>"
         )
-    return f"<section><h2>Teams, ventana</h2><article>{shown}</article></section>"
+    return f"<section><h2>Teams, window</h2><article>{shown}</article></section>"
 
 
 def _card_body(body: list[dict[str, Any]]) -> str:
@@ -830,8 +830,8 @@ def _place(sim: Simulator, platform: str, conversation: str, name: str, person: 
     shown = "".join(_message(m, person) for m in sim.messages(platform, conversation, person))
     add = ""
     if platform == "teams":
-        add = _form("/add", "Añadir Atesta aquí", person=person, conversation=conversation)
-    shown = shown or "<p><small>Vacío</small></p>"
+        add = _form("/add", "Add Atesta here", person=person, conversation=conversation)
+    shown = shown or "<p><small>Empty</small></p>"
     return f"<section><h2>{html.escape(name)}</h2>{add}{shown}</section>"
 
 
@@ -844,7 +844,7 @@ def _form(action: str, label: str, **values: object) -> str:
 
 
 def _message(message: Posted, person: str, action: str = "/press") -> str:
-    only = "<small>Solo tú ves esto</small>" if message.to else ""
+    only = "<small>Only you see this</small>" if message.to else ""
     out = []
     for n, b in enumerate(buttons(message)):
         label = b["text"]["text"] if message.platform == "slack" else b["title"]

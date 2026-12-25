@@ -1,23 +1,24 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { COLUMNS, type QuestionnaireNames, type ReadSheet, type SheetChoice, useCreateClientQuestionnaire, useReadClientFile } from "@/lib/api/client-questionnaires";
 import { MAX_IMPORT_BYTES } from "@/lib/api/imports";
+import type { OutgoingLanguage } from "./outgoing";
 import { refusedSheet } from "@/lib/import-file";
 import { goTo } from "@/lib/navigation";
 import { orgClientQuestionnaire } from "@/lib/org";
 import type { ApiError } from "@atesta/ui/api-error";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { fileSize } from "@atesta/ui/format";
+import { LOCALE } from "@atesta/ui/i18n/locale";
 import { Loading } from "@atesta/ui/page-frame";
 
 const text = (form: HTMLFormElement, name: string) => String(new FormData(form).get(name) ?? "").trim();
 
 /** Who asks, how it is called, by when, and the language Atesta proposes the texts in. */
-export function NamesFields({ id, names }: { id: string; names?: QuestionnaireNames }) {
+export function NamesFields({ id, names, spoken = "en" }: { id: string; names?: QuestionnaireNames; spoken?: OutgoingLanguage }) {
   const t = useTranslations("clientQuestionnaires");
-  const locale = useLocale();
   return <>
     <span><label htmlFor={`${id}-client`}>{t("client")}</label>
       <input id={`${id}-client`} name="client" required maxLength={200} autoComplete="off" defaultValue={names?.client} /></span>
@@ -26,7 +27,7 @@ export function NamesFields({ id, names }: { id: string; names?: QuestionnaireNa
     <div className="form-row client-names">
       <span><label htmlFor={`${id}-due`}>{t("dueOptional")}</label><input id={`${id}-due`} name="due" type="date" defaultValue={names?.due_on ?? ""} /></span>
       <span><label htmlFor={`${id}-lang`}>{t("lang")}</label>
-        <select id={`${id}-lang`} name="lang" defaultValue={names?.lang ?? locale}>{(["es", "en"] as const).map((l) => <option key={l} value={l}>{t(`langs.${l}`)}</option>)}</select></span>
+        <select id={`${id}-lang`} name="lang" defaultValue={names?.lang ?? spoken}>{(["en", "es"] as const).map((l) => <option key={l} value={l}>{t(`langs.${l}`)}</option>)}</select></span>
     </div>
   </>;
 }
@@ -36,9 +37,8 @@ export const namesOf = (form: HTMLFormElement): QuestionnaireNames => ({
 });
 
 /** A client's questionnaire comes in as its file, read before anything is recorded, or pasted. */
-export function NewClientQuestionnaire({ orgId }: { orgId: string }) {
+export function NewClientQuestionnaire({ orgId, spoken }: { orgId: string; spoken?: OutgoingLanguage }) {
   const t = useTranslations("clientQuestionnaires");
-  const locale = useLocale();
   const id = useId();
   const [way, setWay] = useState<"file" | "paste">("file");
   const [file, setFile] = useState<File | null>(null);
@@ -75,7 +75,7 @@ export function NewClientQuestionnaire({ orgId }: { orgId: string }) {
       { onSuccess: (made) => goTo(orgClientQuestionnaire(orgId, made.id)) });
   };
   return <form onSubmit={submit} className="register-form client-form">
-    <NamesFields id={id} />
+    <NamesFields id={id} spoken={spoken} />
     <fieldset><legend>{t("way")}</legend>
       {(["file", "paste"] as const).map((w) => <label key={w} className="radio"><input type="radio" name="way" value={w} checked={way === w} onChange={() => { setWay(w); create.reset(); }} />{t(`ways.${w}`)}</label>)}</fieldset>
     {way === "paste" ? <span><label htmlFor={`${id}-questions`}>{t("questions")}</label>
@@ -84,7 +84,7 @@ export function NewClientQuestionnaire({ orgId }: { orgId: string }) {
       : <>
         <span><label htmlFor={`${id}-file`}>{t("file")}</label>
           <input id={`${id}-file`} type="file" accept=".xlsx,.csv" required={!file} aria-describedby={`${id}-file-help`} disabled={create.isPending} onChange={(e) => choose(e.target.files?.[0] ?? null)} />
-          <span id={`${id}-file-help`} className="text-sm text-muted">{t("fileHelp", { size: fileSize(locale, MAX_IMPORT_BYTES) })}</span></span>
+          <span id={`${id}-file-help`} className="text-sm text-muted">{t("fileHelp", { size: fileSize(LOCALE, MAX_IMPORT_BYTES) })}</span></span>
         {refused ? <ErrorMessage error={refused} /> : null}
         {read.isPending ? <Loading label={t("reading")} /> : null}
         {read.isError ? <ErrorMessage error={read.error} /> : null}

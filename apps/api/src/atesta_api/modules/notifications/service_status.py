@@ -6,7 +6,6 @@ any customer. The operator service opens an incident and adds updates; nobody ed
 
 import uuid
 from collections.abc import Sequence
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal, get_args
 
@@ -48,13 +47,13 @@ class ServiceIncident(Base):
 
 
 class ServiceIncidentUpdate(Base):
-    """What the team wrote about it, in both languages. The latest one is its state."""
+    """What the team wrote about it. The latest one is its state."""
 
     __tablename__ = "service_incident_updates"
     __table_args__ = (
         CheckConstraint("state IN ('investigating', 'fixing', 'solved')", name="state"),
         CheckConstraint(
-            "char_length(body_es) BETWEEN 1 AND 1000 AND char_length(body_en) BETWEEN 1 AND 1000",
+            "char_length(body) BETWEEN 1 AND 1000",
             name="body",
         ),
     )
@@ -62,8 +61,7 @@ class ServiceIncidentUpdate(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     incident_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("service_incidents.id"), index=True)
     state: Mapped[str] = mapped_column(Text)
-    body_es: Mapped[str] = mapped_column(Text)
-    body_en: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text)
     written_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.clock_timestamp()
     )
@@ -71,8 +69,7 @@ class ServiceIncidentUpdate(Base):
 
 class StatusUpdateOut(BaseModel):
     state: UpdateState
-    body_es: str
-    body_en: str
+    body: str
     written_at: datetime
 
 
@@ -132,14 +129,6 @@ def read_status(session: DbSession) -> StatusOut:
     return service_status(session, now=datetime.now(UTC))
 
 
-@dataclass(frozen=True, slots=True)
-class Said:
-    """One text in both languages: the page never shows half of it."""
-
-    es: str
-    en: str
-
-
 def _one_at_a_time(session: Session) -> None:
     session.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('service_status', 0))"))
 
@@ -153,18 +142,12 @@ def _state(session: Session, incident_id: uuid.UUID) -> str | None:
     ).one_or_none()
 
 
-def _say(session: Session, incident_id: uuid.UUID, state: UpdateState, said: Said) -> None:
-    session.add(
-        ServiceIncidentUpdate(
-            incident_id=incident_id, state=state, body_es=said.es, body_en=said.en
-        )
-    )
+def _say(session: Session, incident_id: uuid.UUID, state: UpdateState, body: str) -> None:
+    session.add(ServiceIncidentUpdate(incident_id=incident_id, state=state, body=body))
     session.flush()
 
 
-def open_service_incident(
-    session: Session, part: Part, severity: Severity, said: Said
-) -> uuid.UUID:
+def open_service_incident(session: Session, part: Part, severity: Severity, body: str) -> uuid.UUID:
     """One open incident for each part at most: more news about it is an update."""
     _one_at_a_time(session)
     same = session.scalars(select(ServiceIncident.id).where(ServiceIncident.part == part))
@@ -173,12 +156,12 @@ def open_service_incident(
     incident = ServiceIncident(part=part, severity=severity)
     session.add(incident)
     session.flush()
-    _say(session, incident.id, "investigating", said)
+    _say(session, incident.id, "investigating", body)
     return incident.id
 
 
 def update_service_incident(
-    session: Session, incident_id: uuid.UUID, state: UpdateState, said: Said
+    session: Session, incident_id: uuid.UUID, state: UpdateState, body: str
 ) -> None:
     _one_at_a_time(session)
     current = _state(session, incident_id)
@@ -186,4 +169,4 @@ def update_service_incident(
         raise OperatorError("not_found")
     if current == "solved":
         raise OperatorError("incident_solved")
-    _say(session, incident_id, state, said)
+    _say(session, incident_id, state, body)

@@ -32,17 +32,17 @@ function framed(maturity: object, over: object = {}) {
 it("says an index is partial while measures lack a level", async () => {
   framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  fireEvent.click(await screen.findByRole("button", { name: /^Madurez/ }));
-  expect((await screen.findByText(/Parcial: 1 de 2 medidas con nivel/)).textContent).toContain("Objetivo: 50");
-  expect(screen.getByText(/^1 medida con nivel/)).toBeTruthy();
-  expect(screen.getByText(/Queda 1 medida sin decidir/)).toBeTruthy();
-  expect(screen.getByText(/pendiente de revisión cualificada/)).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Descargar niveles en CSV" }).getAttribute("href")).toBe(`${base}/maturity.csv?lang=es`);
+  fireEvent.click(await screen.findByRole("button", { name: /^Maturity/ }));
+  expect((await screen.findByText(/Partial: 1 of 2 measures with a level/)).textContent).toContain("Target: 50");
+  expect(screen.getByText(/^1 measure with a level/)).toBeTruthy();
+  expect(screen.getByText(/1 measure has no decision/)).toBeTruthy();
+  expect(screen.getByText(/pending qualified review/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Download levels as CSV" }).getAttribute("href")).toBe(`${base}/maturity.csv`);
 });
 
 it("asks for the category before it shows an index", async () => {
   framed({ ...report, category: null, maturity: null, compliance: null });
-  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />, "en");
+  renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
   fireEvent.click(await screen.findByRole("button", { name: /^Maturity/ }));
   expect(await screen.findByText("Define the system category in the scope to work out the indices.")).toBeTruthy();
 });
@@ -50,8 +50,8 @@ it("asks for the category before it shows an index", async () => {
 it("records the level a person chooses, and none when the measure does not apply", async () => {
   const requests = framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Evaluar esta medida", hidden: true }));
-  const level = screen.getByLabelText("Nivel de madurez") as HTMLSelectElement;
+  fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
+  const level = screen.getByLabelText("Maturity level") as HTMLSelectElement;
   expect(level.value).toBe(""); // Atesta proposes none
   fireEvent.change(level, { target: { value: "L1" } });
   fireEvent.submit(level.closest("form")!);
@@ -59,10 +59,10 @@ it("records the level a person chooses, and none when the measure does not apply
   cleanup();
   const again = framed(report);
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Evaluar esta medida", hidden: true }));
-  const form = screen.getByLabelText("Nivel de madurez").closest("form")!;
-  fireEvent.change(screen.getByLabelText("Nivel de madurez"), { target: { value: "L1" } });
-  fireEvent.click(within(form).getByLabelText("No aplica"));
+  fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
+  const form = screen.getByLabelText("Maturity level").closest("form")!;
+  fireEvent.change(screen.getByLabelText("Maturity level"), { target: { value: "L1" } });
+  fireEvent.click(within(form).getByLabelText("Not applicable"));
   fireEvent.submit(form);
   expect(await (await post(again)).clone().json()).toMatchObject({ applicability: "not_applicable", maturity: null });
 });
@@ -70,9 +70,9 @@ it("records the level a person chooses, and none when the measure does not apply
 it("shows no maturity for a framework without a scale", async () => {
   framed(report, { maturity_scale: null });
   renderWithProviders(<FrameworkDetailView orgId="primary" frameworkKey="synthetic_alpha" role="admin" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Evaluar esta medida", hidden: true }));
-  expect(screen.queryByLabelText("Nivel de madurez")).toBeNull();
-  expect(screen.queryByText("Madurez para el informe anual")).toBeNull();
+  fireEvent.click(await screen.findByRole("button", { name: "Assess this measure", hidden: true }));
+  expect(screen.queryByLabelText("Maturity level")).toBeNull();
+  expect(screen.queryByText("Maturity for the yearly report")).toBeNull();
 });
 
 const exchange = { framework_key: "synthetic_alpha", framework_name: "Marco sintético", platform: "PLATAFORMA", classification_guide: "Guía 2", classes: ["Código dañino", "Otros"], impacts: ["I0 – Irrelevante", "I4 - Muy Alto"], refused_names: [], refs,
@@ -86,17 +86,17 @@ const incident = { id: "i1", title: "Correo caído", aware_at: "2026-11-20T09:30
 it("offers the file only for years whose incidents are all rated", async () => {
   stubApi({ [`GET ${org}/incidents`]: [200, []], [`GET ${org}/incidents/exchanges`]: [200, [exchange]], [`GET ${org}/incidents/criteria`]: [200, []] });
   renderWithProviders(<IncidentsView org={owner} />);
-  expect(await screen.findByText("Falta 1 incidente por valorar")).toBeTruthy();
-  expect(screen.queryByRole("link", { name: "Descargar el XML de 2026" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Descargar el XML de 2025" }).getAttribute("href")).toBe(`${base}/incidents.xml?year=2025`);
+  expect(await screen.findByText("1 incident still to rate")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Download the 2026 XML" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Download the 2025 XML" }).getAttribute("href")).toBe(`${base}/incidents.xml?year=2025`);
 });
 
 it("rates a closed incident with the guide's words, starting from the latest rating", async () => {
   const requests = stubApi({ [`GET ${org}/incidents/i1`]: [200, incident], [`GET ${org}/incidents/exchanges`]: [200, [exchange]], [`POST ${org}/incidents/i1/ratings`]: [201, incident] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  const kind = await screen.findByLabelText("Clase de incidente") as HTMLSelectElement;
+  const kind = await screen.findByLabelText("Incident class") as HTMLSelectElement;
   expect(kind.value).toBe("Código dañino");
-  fireEvent.change(screen.getByLabelText("Impacto"), { target: { value: "I4 - Muy Alto" } });
+  fireEvent.change(screen.getByLabelText("Impact"), { target: { value: "I4 - Muy Alto" } });
   fireEvent.submit(kind.closest("form")!);
   expect(await (await post(requests)).clone().json()).toEqual({ framework_key: "synthetic_alpha", incident_class: "Código dañino", impact: "I4 - Muy Alto" });
 });
@@ -104,7 +104,7 @@ it("rates a closed incident with the guide's words, starting from the latest rat
 it("lets an auditor read a rating but not change it", async () => {
   stubApi({ [`GET ${org}/incidents/i1`]: [200, incident], [`GET ${org}/incidents/exchanges`]: [200, [exchange]] });
   renderWithProviders(<IncidentView org={auditor} incidentId="i1" />);
-  expect(await screen.findByRole("heading", { name: "Clase e impacto: Marco sintético" })).toBeTruthy();
-  expect(screen.getByText(/^Registrado:/).textContent).toBe("Registrado: Código dañino, I0 – Irrelevante.");
-  expect(screen.queryByLabelText("Impacto")).toBeNull();
+  expect(await screen.findByRole("heading", { name: "Class and impact: Marco sintético" })).toBeTruthy();
+  expect(screen.getByText(/^Recorded:/).textContent).toBe("Recorded: Código dañino, I0 – Irrelevante.");
+  expect(screen.queryByLabelText("Impact")).toBeNull();
 });

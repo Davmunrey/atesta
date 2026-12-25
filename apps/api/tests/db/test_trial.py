@@ -100,14 +100,10 @@ def test_owners_and_admins_are_told_3_days_before_and_once_it_ended(
     for day in range(30):
         before = len(mailer.sent)
         _morning(db_commit, org, now + timedelta(days=day))
-        told += [(day, m.subject.split(" termina el")[0]) for m in mailer.sent[before:]]
-    assert (
-        told
-        == [(7, "Atesta: la prueba de Org")] * 2
-        + [(11, "Atesta: la prueba de Org ha terminado")] * 2
-    )
+        told += [(day, m.subject.split(" ends on")[0]) for m in mailer.sent[before:]]
+    assert told == [(7, "Atesta: Org's trial")] * 2 + [(11, "Atesta: Org's trial has ended")] * 2
     first, last = mailer.sent[0].body, mailer.sent[-1].body
-    assert "añadir 7 días" in first and "no se borra nada" in first and "solo lectura" in last
+    assert "add 7 days" in first and "nothing is deleted" in first and "read-only" in last
 
 
 def test_an_extension_is_announced_again_without_offering_another(

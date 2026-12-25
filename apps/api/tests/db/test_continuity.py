@@ -151,7 +151,7 @@ def test_a_test_recorded_late_keeps_the_objectives_of_its_day(
             text("SELECT statement FROM evidence_statements WHERE organization_id = :o"),
             {"o": org},
         ).all()
-    assert sorted(s.count("(objetivo: 12 h)") for s in statements) == [0, 1, 1]
+    assert sorted(s.count("(objective: 12 h)") for s in statements) == [0, 1, 1]
 
 
 def test_who_may_do_what(client: TestClient, superuser: Engine) -> None:
@@ -270,13 +270,13 @@ def test_approvals_and_tests_leave_evidence(client: TestClient, superuser: Engin
             ),
             {"o": org},
         ).all()
-    [approved] = [s for s in statements if "aprobados por Dirección" in s]
-    objectives = "Tiempo de recuperación objetivo: 8 h. Pérdida de datos máxima: 90 min."
-    assert f"{objectives} Dirige el plan: Marta Ejemplo." in approved
-    [tested] = [s for s in statements if s.startswith("Prueba del plan")]
-    assert "Tipo: restauración de una copia. Resultado: funcionó con problemas." in tested
-    assert "Tiempo de recuperación medido: 10 h (objetivo: 8 h)." in tested
-    assert "Qué hay que mejorar: Automatizar el arranque." in tested
+    [approved] = [s for s in statements if "approved by Dirección" in s]
+    objectives = "Recovery time objective: 8 h. Maximum data loss: 90 min."
+    assert f"{objectives} Plan led by: Marta Ejemplo." in approved
+    [tested] = [s for s in statements if s.startswith("Test of the continuity plan")]
+    assert "Kind: restore of a backup. Outcome: worked with problems." in tested
+    assert "Recovery time measured: 10 h (objective: 8 h)." in tested
+    assert "What needs to improve: Automatizar el arranque." in tested
     assert len(details) == 3
     assert not any("Marta" in d or "ienda" in d or "copia" in d for d in details)
 

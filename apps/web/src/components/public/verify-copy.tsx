@@ -4,6 +4,7 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Component, type ReactNode, useId, useRef, useState } from "react";
 import { Badge } from "@atesta/ui/badge";
 import { DossierDocument } from "@/components/dossier-view";
+import { LanguageSelect, type OutgoingLanguage } from "@/components/outgoing";
 import { copyKeys } from "@/lib/api/copies";
 import type { Dossier } from "@/lib/api/dossier";
 import { checkCopy, type CopyCheck, inGroups, type ListedDocument, listedDocuments, MAX_COPY_BYTES, sha256Hex, type VerifiedCopy } from "@/lib/verifiable-copy";
@@ -12,7 +13,7 @@ type Result = CopyCheck | { state: "unchecked" };
 const PROVES = ["origin", "whole", "date"] as const;
 const NOT = ["truth", "identity", "current", "legal"] as const;
 
-/** /verificar (verifiable-dossier spec): someone with no account checks a copy they were sent. The file is read here,
+/** /verify (verifiable-dossier spec): someone with no account checks a copy they were sent. The file is read here,
  *  and only the public keys come from Atesta: nothing about the file leaves the browser. */
 export function VerifyCopy() {
   const t = useTranslations("verify");
@@ -94,18 +95,23 @@ function Limits() {
 
 function Authentic({ copy, sha256 }: { copy: VerifiedCopy; sha256: string }) {
   const t = useTranslations("verify");
-  const brand = useTranslations("consultancyBrand");
-  const by = copy.prepared_by;
+  const o = useTranslations("outgoing");
+  const [language, setLanguage] = useState<OutgoingLanguage>("en");
   return <>
     {copy.contents === "complete" ? <Documents dossier={copy.dossier} /> : null}
     <section className="verify-dossier" aria-labelledby="copy-content">
       <div className="verify-dossier-head screen-only"><h2 id="copy-content">{t("content")}</h2>
+        <LanguageSelect label={o("document")} value={language} onChange={setLanguage} />
         <button type="button" className="dashboard-button" onClick={() => window.print()}>{t("print")}</button></div>
-      <DossierDocument d={copy.dossier} organization={copy.organization}
-        prepared={by ? <p><span className="text-sm text-muted">{brand("preparedWith")}</span> <strong>{by.name}</strong>{by.contact ? <span className="block text-sm text-muted">{by.contact}</span> : null}</p> : null}
-        fingerprint={<div className="verify-fingerprint"><dt>{t("fingerprint")}</dt><dd className="copy-fingerprint">{inGroups(sha256)}</dd></div>} />
+      <DossierDocument d={copy.dossier} language={language} organization={copy.organization} prepared={<PreparedBy by={copy.prepared_by} />}
+        fingerprint={<div className="verify-fingerprint"><dt lang="en">{t("fingerprint")}</dt><dd className="copy-fingerprint">{inGroups(sha256)}</dd></div>} />
     </section>
   </>;
+}
+
+function PreparedBy({ by }: { by: VerifiedCopy["prepared_by"] }) {
+  const t = useTranslations("consultancyBrand");
+  return by ? <p><span className="text-sm text-muted">{t("preparedWith")}</span> <strong>{by.name}</strong>{by.contact ? <span className="block text-sm text-muted">{by.contact}</span> : null}</p> : null;
 }
 
 type Found = { name: string; listed: ListedDocument[] };

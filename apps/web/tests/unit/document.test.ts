@@ -23,11 +23,11 @@ function unzip(bytes: Uint8Array<ArrayBuffer>): Map<string, string> {
 }
 
 const hostile = "=HYPERLINK(\"http://x\") <b>&amp;</b> | [a](b)\n# no\u0000 \uD800 ñ";
-const table = { name: "Datos: uno/dos", columns: ["Código", "Texto", "Fecha", "Total"], rows: [["a.1", hostile, { date: "2026-12-24" }, 3], ["a.2", null, null, 0]] };
+const table = { name: "Datos: uno/dos", columns: ["Code", "Text", "Date", "Total"], rows: [["a.1", hostile, { date: "2026-12-24" }, 3], ["a.2", null, null, 0]] };
 const doc: DocumentFile = {
-  name: "Informe de Señales", stamp: "2026-12-24", title: "Título & más", subtitle: "Equipo", notice: "No es una certificación.", notes: ["Estado actual."], lang: "es",
-  blocks: [{ kind: "heading", level: 1, text: "Uno" }, { kind: "text", text: hostile }, { kind: "facts", items: [["Medidas", 73]] }, { kind: "list", items: ["1. uno", "- dos", { text: "tres", link: "https://x.test/run_1/<a>" }] },
-    { kind: "table", table }, { kind: "signature", labels: ["Nombre"] }],
+  name: "Informe de Señales", stamp: "2026-12-24", title: "Título & más", subtitle: "Team", notice: "It is not a certification.", notes: ["Current state."], lang: "en",
+  blocks: [{ kind: "heading", level: 1, text: "Uno" }, { kind: "text", text: hostile }, { kind: "facts", items: [["Measures", 73]] }, { kind: "list", items: ["1. uno", "- dos", { text: "tres", link: "https://x.test/run_1/<a>" }] },
+    { kind: "table", table }, { kind: "signature", labels: ["Name"] }],
   sheets: [table, { ...table, rows: [] }], flat: table,
 };
 
@@ -66,7 +66,7 @@ it("names sheets as Excel allows", () => {
 
 it("writes Markdown in which what a person typed stays text (#635)", () => {
   const text = markdown(doc);
-  expect(text).toContain("# Título & más\n\nEquipo\n\n> No es una certificación.\n\n## Uno");
+  expect(text).toContain("# Título & más\n\nTeam\n\n> It is not a certification.\n\n## Uno");
   expect(text).toContain("\\<b\\>\\&amp;\\</b\\> \\| \\[a\\](b)  \n\\# no");
   expect(text).toContain("- 1\\. uno\n- \\- dos\n- tres  \n  <https://x.test/run_1/%3Ca%3E>");
   expect(text).toContain("| a.2 |  |  | 0 |");
@@ -75,7 +75,7 @@ it("writes Markdown in which what a person typed stays text (#635)", () => {
 
 it("writes a CSV a spreadsheet opens with its accents and no formula (#635)", () => {
   const text = csv(doc);
-  expect(text.startsWith("\uFEFF# Título & más\r\n# Equipo\r\n# No es una certificación.\r\n# Estado actual.\r\nCódigo,Texto,Fecha,Total\r\n")).toBe(true);
+  expect(text.startsWith("\uFEFF# Título & más\r\n# Team\r\n# It is not a certification.\r\n# Current state.\r\nCode,Text,Date,Total\r\n")).toBe(true);
   expect(text).toContain("a.1,\"'=HYPERLINK(\"\"http://x\"\")");
   expect(text).toContain("2026-12-24,3\r\n");
 });

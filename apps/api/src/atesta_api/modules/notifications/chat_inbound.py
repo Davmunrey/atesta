@@ -22,7 +22,6 @@ from atesta_api.modules.identity.api import (
     ContextReason,
     enter_org_context,
     is_stopped,
-    organization_profile,
     recipients,
 )
 from atesta_api.modules.notifications.chat import CONTRIBUTORS
@@ -44,7 +43,6 @@ from atesta_api.modules.notifications.chat_teams import (
 from atesta_api.modules.notifications.chat_teams_desk import (
     MESSAGE_ACTIONS,
     conversation_of,
-    locale_of,
     teams_desk_press,
     teams_message,
     teams_message_action,
@@ -71,7 +69,6 @@ from atesta_api.modules.notifications.models import (
 from atesta_api.modules.notifications.texts import text
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale
 
 MAX_BODY = 256 * 1024
 
@@ -106,7 +103,6 @@ class Press:
 
 @dataclass(frozen=True, slots=True)
 class Answer:
-    locale: Locale
     names: tuple[str, ...] = ()  # who has acknowledged it, when it was recorded
     unlinked_in: uuid.UUID | None = None  # the organization a link would be for
     card: dict[str, Any] | None = None
@@ -114,7 +110,7 @@ class Answer:
 
 def acknowledge(session: Session, config: ChatConfig, press: Press, *, now: datetime) -> Answer:
     """Record it, or say why not: with neither names nor an organization, it cannot be recorded."""
-    refused = Answer("es")
+    refused = Answer()
     try:
         data = config.seal.open(ACK_ACTION, press.value)
         organization_id, delivery_id = uuid.UUID(data["o"]), uuid.UUID(data["d"])
@@ -135,8 +131,7 @@ def acknowledge(session: Session, config: ChatConfig, press: Press, *, now: date
     )
     if destination is None or is_stopped(session, organization_id):
         return refused
-    locale = organization_profile(session, organization_id).locale
-    refused = Answer(locale)
+    refused = Answer()
     if destination.scope == "channel":
         if destination.conversation_id != press.conversation_id:
             return refused
@@ -154,7 +149,7 @@ def acknowledge(session: Session, config: ChatConfig, press: Press, *, now: date
     )
     members = {p.user_id for p in recipients(session, organization_id, CONTRIBUTORS)}
     if user_id not in members:  # nobody linked it, or whoever did has left: it can be linked
-        return Answer(locale, unlinked_in=organization_id)
+        return Answer(unlinked_in=organization_id)
     new = session.scalar(
         pg_insert(ChatAcknowledgement)
         .values(
@@ -178,7 +173,7 @@ def acknowledge(session: Session, config: ChatConfig, press: Press, *, now: date
             metadata={"platform": press.platform},
         )
     names = _names(session, organization_id, delivery_id, press.platform)
-    return Answer(locale, names=names, card=data.get("card"))
+    return Answer(names=names, card=data.get("card"))
 
 
 def _names(
@@ -278,22 +273,21 @@ def slack_event(
 def _slack_answer(
     config: ChatConfig, press: Press, answer: Answer, payload: Mapping[str, Any], now: datetime
 ) -> dict[str, Any]:
-    locale = answer.locale
     if answer.unlinked_in is not None:
         button = slack_link_button(
-            config, payload, locale, now=now, organization_id=str(answer.unlinked_in)
+            config, payload, now=now, organization_id=str(answer.unlinked_in)
         )
-        return slack_private(text(locale, "chat.link_first"), button)
+        return slack_private(text("chat.link_first"), button)
     if not answer.names:
-        return slack_private(text(locale, "chat.unavailable"))
+        return slack_private(text("chat.unavailable"))
     message = mapping(payload.get("message"))
     blocks = message.get("blocks")
     if not isinstance(blocks, list) or not blocks:  # not in Slack's documentation of the payload
-        return slack_private(text(locale, "chat.recorded"))
+        return slack_private(text("chat.recorded"))
     return {
         "replace_original": True,
         "text": str(message.get("text", "")),
-        "blocks": slack_acknowledged(blocks, acknowledged_line(locale, answer.names)),
+        "blocks": slack_acknowledged(blocks, acknowledged_line(answer.names)),
     }
 
 
@@ -335,9 +329,8 @@ def _welcome(teams: TeamsClient, activity: Mapping[str, Any]) -> None:
         "team": tidy(mapping(data.get("team")).get("name"), ""),
         "channel": tidy(mapping(data.get("channel")).get("name"), ""),
     }
-    locale = locale_of(activity)
-    card = teams_welcome(locale, personal=personal, names=names)
-    summary = text(locale, "chat.welcome.title")
+    card = teams_welcome(personal=personal, names=names)
+    summary = text("chat.welcome.title")
     teams.post(str(activity["serviceUrl"]), conversation, teams_activity(card, summary))
 
 
@@ -355,12 +348,11 @@ def _teams_press(  # noqa: PLR0913 - one press: where it came from and what answ
     service = str(activity["serviceUrl"])
     person = teams_person(activity)
     if person is None or not conversation:
-        return teams_private(text(locale_of(activity), "chat.unavailable"))
+        return teams_private(text("chat.unavailable"))
     if (card := teams_desk_press(session, config, activity, person, now=now)) is not None:
         return card
     tenant, account = person.workspace_id, str(person.external_user_id)
     if action.get("verb") == CONNECT_VERB:
-        locale = locale_of(activity)
         link = person
         if not personal:
             link = ChatLink(
@@ -372,20 +364,19 @@ def _teams_press(  # noqa: PLR0913 - one press: where it came from and what answ
                 conversation_id=conversation,
                 service_url=service,
             )
-        button = (text(locale, "chat.connect"), seal_link(config, link, now=now))
-        return teams_private(text(locale, "chat.connect_here"), button)
+        button = (text("chat.connect"), seal_link(config, link, now=now))
+        return teams_private(text("chat.connect_here"), button)
     value = str(data.get("ack", ""))
     press = Press("teams", tenant, conversation, account, value)
     answer = acknowledge(session, config, press, now=now)
-    locale = answer.locale
     if answer.unlinked_in is not None:
         person = replace(person, organization_id=str(answer.unlinked_in))
-        button = (text(locale, "chat.link_button"), seal_link(config, person, now=now))
-        return teams_private(text(locale, "chat.link_first"), button)
+        button = (text("chat.link_button"), seal_link(config, person, now=now))
+        return teams_private(text("chat.link_first"), button)
     if not answer.names or answer.card is None:
-        return teams_private(text(locale, "chat.unavailable"))
-    line = acknowledged_line(locale, answer.names)
-    updated = teams_acknowledged(teams_with_ack(answer.card, text(locale, "chat.ack"), value), line)
+        return teams_private(text("chat.unavailable"))
+    line = acknowledged_line(answer.names)
+    updated = teams_acknowledged(teams_with_ack(answer.card, text("chat.ack"), value), line)
     message_id = activity.get("replyToId")
     if isinstance(message_id, str) and message_id:  # everybody else sees it once it is updated
         changed = teams_activity(updated, line)

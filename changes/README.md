@@ -20,7 +20,7 @@ using or auditing Atesta, then `(#<issue>)`, then at most a few sentences more.
 
 `uv run python -m apps.api.devtools.changes release --version vYYYY.MM.N` checks every fragment,
 writes them into `CHANGELOG.md` under the version, grouped by kind, and deletes them. Then add the version to
-`apps/web/src/content/news.json` with what a customer will notice, in the words of `news.items` in both languages: the help
+`apps/web/src/content/news.json` with what a customer will notice, in the words of `news.items`: the help
 panel shows it, and a test fails while the newest version is missing. The owner
 chooses the version and merges the release pull request (GOVERNANCE.md).
 

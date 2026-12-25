@@ -333,8 +333,8 @@ def test_an_evaluation_is_a_review_with_an_explained_risk(
             {"o": org},
         ).scalars()
         (statement,) = statements
-    assert "Riesgo alto: 8 de 16" in statement
-    assert "16,7 % sin cubrir" in statement
+    assert "Risk high: 8 of 16" in statement
+    assert "16.7% not covered" in statement
     with in_org(db_commit, org) as session:
         (risk,) = supplier_risks(session, uuid.UUID(org))
     assert (risk.name, risk.level, risk.score, risk.outdated) == ("Nube Ejemplo", "high", 8, False)

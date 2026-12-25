@@ -6,7 +6,7 @@
   only insert id, organization and kind: it cannot read, change or delete the outbox.
 - **Send:** the worker reads the pending rows (ids and kinds only, no tenant context needed, as
   for the queue tables) and sends each in its organization's context (`send_service_notice`):
-  owners, and admins for suspension and reactivation, in the organization's language. Each person
+  owners, and admins for suspension and reactivation. Each person
   is claimed once (`service:<notice id>`), and the row is marked sent in the same transaction.
 - **Always:** nobody can turn these off, and they reach a suspended organization.
 """
@@ -106,16 +106,16 @@ def _lines(
     session: Session, org: OrganizationMetadata, notice: PendingNotice, base_url: str
 ) -> tuple[str, list[str]]:
     profile = organization_profile(session, notice.organization_id)
-    locale, key = profile.locale, f"service.{notice.kind.value}"
+    key = f"service.{notice.kind.value}"
     values = {"org": profile.name, "email": SUPPORT_ADDRESS}
     moment = _date(org, notice.kind)
     if moment is not None:
-        values["date"] = day(local_day(moment), locale)
+        values["date"] = day(local_day(moment))
     asked = notice.kind is ServiceNoticeKind.SUPPORT_ANSWERED
     place = "org" if asked else "settings"
     link = f"{base_url}/app/{place}?org={notice.organization_id}{'&help=team' if asked else ''}"
-    body = text(locale, f"{key}.body", **values)
-    return text(locale, f"{key}.subject", **values), [body, "", text(locale, "open", url=link)]
+    body = text(f"{key}.body", **values)
+    return text(f"{key}.subject", **values), [body, "", text("open", url=link)]
 
 
 def _audience(session: Session, notice: PendingNotice) -> list[Recipient]:

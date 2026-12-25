@@ -11,7 +11,7 @@ Start with the question you have.
   what is missing per framework.
 - [ROADMAP.md](../ROADMAP.md): the engineering order of work and its gates.
 - [prd.md](prd.md): product requirements: who it is for, every requirement id and its state.
-- [glossary.md](glossary.md): the terms used here, with the Spanish a user sees.
+- [glossary.md](glossary.md): the terms used here, with their Spanish.
 
 ## How it is built
 
@@ -85,6 +85,7 @@ Start with the question you have.
 - [document-downloads](specs/document-downloads.md)
 - [document-reading](specs/document-reading.md)
 - [dora-technical-standards](specs/dora-technical-standards.md)
+- [english-only](specs/english-only.md)
 - [evidence-file-uploads](specs/evidence-file-uploads.md)
 - [evidence-ingestion-api](specs/evidence-ingestion-api.md)
 - [evidence-malware-scanning](specs/evidence-malware-scanning.md)

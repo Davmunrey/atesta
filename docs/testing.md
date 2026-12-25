@@ -24,7 +24,7 @@ What each kind of test proves, where a new one goes and what none of them covers
 | Infrastructure code | `infra/tests` | Security settings in the OpenTofu files, without applying them | `python` |
 | Scanner wrapper | `scanner/tests` | Read-only verification, secret scrubbing, exit codes | `python` |
 | Scanner image | `scanner/golden.sh` | The real image runs offline and gives the expected output | `scanner` |
-| Web components | `apps/web/tests/unit`, `apps/operator-web/tests/unit` | Screens, permissions, both languages | `web` |
+| Web components | `apps/web/tests/unit`, `apps/operator-web/tests/unit` | Screens, permissions, the Spanish of what leaves Atesta | `web` |
 | Browser | `apps/web/tests/e2e`, `apps/operator-web/tests/e2e` | Whole journeys on the built site, with accessibility checks | `e2e` (Chromium), `web` (WebKit), `images` (Firefox) |
 | Container images | `ci.yml` | API, worker and operator start with a read-only disk and no privileges | `images` |
 | Product in use | [`verify` skill](../.claude/skills/verify/SKILL.md) | A person's path with nothing simulated between web, API and database | By hand, before calling a change done |

@@ -7,7 +7,7 @@ import { goTo } from "@/lib/navigation";
 import { renderWithProviders, stubApi } from "./render";
 
 vi.mock("@/lib/navigation", () => ({ goTo: vi.fn() }));
-const ME = { id: "u", email: "eva@example.com", email_verified: true, locale: "es", memberships: [] };
+const ME = { id: "u", email: "eva@example.com", email_verified: true, memberships: [] };
 const TOKEN = "secret-token-value-1234567890";
 const PREVIEW = "POST /api/v1/invitations/preview";
 const OFFER = { organization_name: "Acme Demo", invited_by: "Ana Prueba", role: "auditor", access_expires_on: "2027-02-28" };
@@ -28,9 +28,9 @@ const OUT = { "GET /api/v1/me": [401, { detail: { code: "auth.invalid_token" } }
 it("a signed-out visitor reads who invites before signing in, and the token waits (issue 716)", async () => {
   const requests = stubApi({ ...OUT, [LINK]: [200, { ...OFFER, sent_to: "e***@example.com" }] });
   renderWithProviders(<AcceptInvite />);
-  expect(await screen.findByRole("heading", { name: "Únete a Acme Demo" })).toBeTruthy();
-  expect(screen.getByText(/se envió a e\*\*\*@example.com/)).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Entrar para aceptar" }).getAttribute("href")).toBe("/auth/login?lang=es&return_to=%2Finvite");
+  expect(await screen.findByRole("heading", { name: "Join Acme Demo" })).toBeTruthy();
+  expect(screen.getByText(/The invitation was sent to e\*\*\*@example.com/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Sign in to accept" }).getAttribute("href")).toBe("/auth/login?return_to=%2Finvite");
   expect(await requests.find((r) => r.url.endsWith("/link"))!.json()).toEqual({ token: TOKEN });
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
   expect(window.location.hash).toBe("");
@@ -39,13 +39,13 @@ it("a signed-out visitor reads who invites before signing in, and the token wait
 it("a signed-out visitor with a spent link is told, and one the server failed can still sign in", async () => {
   stubApi({ ...OUT, [LINK]: [410, { detail: { code: "identity.invitation_invalid" } }] });
   renderWithProviders(<AcceptInvite />);
-  expect((await screen.findByRole("alert")).textContent).toMatch(/no es válido/);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/is not valid/);
   await vi.waitFor(() => expect(sessionStorage.getItem(INVITE_KEY)).toBeNull());
   cleanup();
   window.history.replaceState(null, "", `/invite#token=${TOKEN}`);
   stubApi({ ...OUT, [LINK]: [502, {}] });
   renderWithProviders(<AcceptInvite />);
-  expect(await screen.findByRole("link", { name: "Entrar para aceptar" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "Sign in to accept" })).toBeTruthy();
 });
 
 it("saves the person's name before accepting, only when they gave one", async () => {
@@ -54,8 +54,8 @@ it("saves the person's name before accepting, only when they gave one", async ()
     "POST /api/v1/invitations/accept": [200, { organization_id: "org-9", role: "member" }],
   });
   renderWithProviders(<AcceptInvite />);
-  fireEvent.change(await screen.findByLabelText("Tu nombre (opcional)"), { target: { value: " Eva " } });
-  fireEvent.click(screen.getByRole("button", { name: "Aceptar invitación" }));
+  fireEvent.change(await screen.findByLabelText("Your name (optional)"), { target: { value: " Eva " } });
+  fireEvent.click(screen.getByRole("button", { name: "Accept invitation" }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalled());
   const writes = requests.filter((r) => r.method === "PATCH" || r.url.endsWith("/accept"));
   expect(writes.map((r) => r.method)).toEqual(["PATCH", "POST"]);
@@ -68,7 +68,7 @@ it("accepting posts the token in the body, then forgets it and opens the org", a
     "POST /api/v1/invitations/accept": [200, { organization_id: "org-9", role: "member" }],
   });
   renderWithProviders(<AcceptInvite />);
-  fireEvent.click(await screen.findByRole("button", { name: "Aceptar invitación" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
   await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/app/org?org=org-9"));
   const post = requests.find((r) => r.url.endsWith("/accept"))!;
   expect(new URL(post.url).search).toBe("");
@@ -82,8 +82,8 @@ it("a wrong account keeps the token so another sign-in can use it", async () => 
     "POST /api/v1/invitations/accept": [403, { detail: { code: "identity.email_mismatch" } }],
   });
   renderWithProviders(<AcceptInvite />);
-  fireEvent.click(await screen.findByRole("button", { name: "Aceptar invitación" }));
-  expect((await screen.findByRole("alert")).textContent).toMatch(/otro correo/);
+  fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/a different email/);
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
 });
 
@@ -93,7 +93,7 @@ it("a dead invitation is forgotten", async () => {
     "POST /api/v1/invitations/accept": [410, { detail: { code: "identity.invitation_invalid" } }],
   });
   renderWithProviders(<AcceptInvite />);
-  fireEvent.click(await screen.findByRole("button", { name: "Aceptar invitación" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Accept invitation" }));
   await screen.findByRole("alert");
   expect(sessionStorage.getItem(INVITE_KEY)).toBeNull();
 });
@@ -102,17 +102,17 @@ it("without a token it says so", async () => {
   window.history.replaceState(null, "", "/invite");
   stubApi({ "GET /api/v1/me": [200, ME] });
   renderWithProviders(<AcceptInvite />);
-  expect((await screen.findByRole("alert")).textContent).toMatch(/no es válido/);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/is not valid/);
 });
 
 it("says who invites, to what and until when before accepting (#622)", async () => {
   const requests = stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER] });
   renderWithProviders(<AcceptInvite />);
-  expect(await screen.findByRole("heading", { name: "Únete a Acme Demo" })).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Join Acme Demo" })).toBeTruthy();
   expect(screen.getByText("Ana Prueba")).toBeTruthy();
-  expect(screen.getByText("Auditor externo")).toBeTruthy();
-  expect(screen.getByText(/preguntar sobre sus medidas/)).toBeTruthy();
-  expect(screen.getByText("28 de febrero de 2027")).toBeTruthy();
+  expect(screen.getByText("External auditor")).toBeTruthy();
+  expect(screen.getByText(/ask about its measures/)).toBeTruthy();
+  expect(screen.getByText("28 February 2027")).toBeTruthy();
   const read = requests.find((r) => r.url.endsWith("/preview"))!;
   expect(new URL(read.url).search).toBe("");
   expect(await read.json()).toEqual({ token: TOKEN });
@@ -121,16 +121,16 @@ it("says who invites, to what and until when before accepting (#622)", async () 
 it("offers nothing to accept when the invitation is not for this account, and keeps the token (#622)", async () => {
   stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [403, { detail: { code: "identity.email_mismatch" } }] });
   renderWithProviders(<AcceptInvite />);
-  expect((await screen.findByRole("alert")).textContent).toMatch(/otro correo/);
-  expect(screen.queryByRole("button", { name: "Aceptar invitación" })).toBeNull();
+  expect((await screen.findByRole("alert")).textContent).toMatch(/a different email/);
+  expect(screen.queryByRole("button", { name: "Accept invitation" })).toBeNull();
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
 });
 
 it("a failure of the server says nothing about the link: the person can try again (#622)", async () => {
   stubApi({ "GET /api/v1/me": [200, ME], [PREVIEW]: [[502, {}], [200, OFFER]] });
   renderWithProviders(<AcceptInvite />);
-  fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
-  expect(await screen.findByRole("button", { name: "Aceptar invitación" })).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+  expect(await screen.findByRole("button", { name: "Accept invitation" })).toBeTruthy();
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
 });
 

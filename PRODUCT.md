@@ -38,7 +38,8 @@ One product, one look. Every screen uses the tokens, typography and components t
 and the shared components define; a new screen refines what exists and never brings its own
 styles (AGENTS.md, "Interface work"; owner rule of 2026-11-24).
 
-Spanish is the default language, with complete English translations. Copy describes the user's
+The product and the public site are in English. What an organization sends out (dossier, policies,
+employees' tasks and answers to questionnaires) can also be in Spanish. Copy describes the user's
 task in direct, specific language. Respect role-based visibility and tenant boundaries. Keep
 keyboard navigation, readable small-screen layouts and WCAG AA contrast.
 

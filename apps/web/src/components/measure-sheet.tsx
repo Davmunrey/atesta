@@ -65,7 +65,7 @@ export function AssessmentState({ state, hint }: { state: keyof typeof STATE_ICO
     {hint && hint !== "undecided" ? <span className="proposal-hint"> · {t(`proposal.${hint}`)}</span> : null}</span>;
 }
 
-/** "Tu autoevaluación", then the proposal from the official tables (or a cited profile). A heading
+/** "Your self-assessment", then the proposal from the official tables (or a cited profile). A heading
  *  in the console; a label in the sample, whose frame keeps the page outline. */
 export function AssessmentIntro({ proposal, heading = true }: {
   proposal: { decision: Decision; rule?: string | null; level?: string | null; source?: GuideReference | null; criterion?: GuideReference | null }; heading?: boolean;

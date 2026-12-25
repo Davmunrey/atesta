@@ -30,15 +30,16 @@ from atesta_api.modules.identity.api import (
     enter_training_link_context,
     is_stopped,
     normalize_email,
-    person,
+    outgoing_language,
     require_member,
     require_role,
+    signer,
     token_hash,
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 public_router = APIRouter(
@@ -240,15 +241,14 @@ def close_campaign(
         .values(closed_at=now, closed_by=member.user_id)
     )
     people = _acknowledgements(session, org, campaign_id)
-    email, locale = person(session, member.user_id)
-    lang: Locale = "en" if locale == "en" else "es"
+    email, lang = signer(session, member.organization_id, member.user_id)
     record_attestation(
         session,
         organization_id=org,
         author=member.user_id,
         control_key=TRAINING_CONTROL,
-        title=message(lang, "routines.training_title").format(title=campaign.title),
-        statement=message(lang, "routines.training_closed").format(
+        title=words(lang, "routines.training_title").format(title=campaign.title),
+        statement=words(lang, "routines.training_closed").format(
             title=campaign.title, count=len(people), date=local_day(now).isoformat(), email=email
         ),
         reference_url=campaign.material_url,
@@ -289,6 +289,7 @@ class AcknowledgeIn(LinkIn):
 
 
 class PublicCampaign(BaseModel):
+    lang: Language  # what the organization's employees read
     title: str
     material_url: str
     closes_on: date
@@ -317,7 +318,10 @@ def _open_by_token(session: Session, token: str) -> TrainingCampaign:
 def read_link(body: LinkIn, session: DbSession) -> PublicCampaign:
     campaign = _open_by_token(session, body.token)
     return PublicCampaign(
-        title=campaign.title, material_url=campaign.material_url, closes_on=campaign.closes_on
+        lang=outgoing_language(session, campaign.organization_id),
+        title=campaign.title,
+        material_url=campaign.material_url,
+        closes_on=campaign.closes_on,
     )
 
 

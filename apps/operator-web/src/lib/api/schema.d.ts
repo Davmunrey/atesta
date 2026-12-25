@@ -687,10 +687,8 @@ export interface components {
         Health: "none" | "ok" | "attention" | "pending";
         /** IncidentIn */
         IncidentIn: {
-            /** Body En */
-            body_en: string;
-            /** Body Es */
-            body_es: string;
+            /** Body */
+            body: string;
             part: components["schemas"]["Part"];
             severity: components["schemas"]["Severity"];
         };
@@ -723,8 +721,6 @@ export interface components {
             id: string;
             /** Last Activity */
             last_activity: string | null;
-            /** Locale */
-            locale: string;
             /** Members */
             members: {
                 [key: string]: number;
@@ -942,10 +938,8 @@ export interface components {
         };
         /** StatusUpdateOut */
         StatusUpdateOut: {
-            /** Body En */
-            body_en: string;
-            /** Body Es */
-            body_es: string;
+            /** Body */
+            body: string;
             state: components["schemas"]["UpdateState"];
             /**
              * Written At
@@ -1062,10 +1056,8 @@ export interface components {
         };
         /** UpdateIn */
         UpdateIn: {
-            /** Body En */
-            body_en: string;
-            /** Body Es */
-            body_es: string;
+            /** Body */
+            body: string;
             state: components["schemas"]["UpdateState"];
         };
         /** @enum {string} */
@@ -1928,7 +1920,6 @@ export interface operations {
     login_auth_login_get: {
         parameters: {
             query?: {
-                lang?: string;
                 return_to?: string | null;
             };
             header?: never;

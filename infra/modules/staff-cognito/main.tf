@@ -64,8 +64,7 @@ variable "from_email_address" {
 }
 
 locals {
-  es = jsondecode(file("${path.module}/../../i18n/cognito.es.json"))
-  en = jsondecode(file("${path.module}/../../i18n/cognito.en.json"))
+  text = jsondecode(file("${path.module}/../../i18n/cognito.en.json"))
 }
 
 resource "aws_cognito_user_pool" "this" {
@@ -103,8 +102,8 @@ resource "aws_cognito_user_pool" "this" {
   admin_create_user_config {
     allow_admin_create_user_only = true
     invite_message_template {
-      email_subject = "${local.es.staff_invite_subject} / ${local.en.staff_invite_subject}"
-      email_message = "${local.es.staff_invite_message}\n\n${local.en.staff_invite_message}"
+      email_subject = local.text.staff_invite_subject
+      email_message = local.text.staff_invite_message
     }
   }
 

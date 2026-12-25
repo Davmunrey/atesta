@@ -43,8 +43,7 @@ a key did, and nothing stops a runaway script from hammering the API.
 - [ ] **Counting:** the limit counts the key's accepted requests in the last 60 seconds,
   stored in Postgres. No new infrastructure.
 - [ ] **Over the limit:** 429 with code `identity.api_token_rate_limited` and a `Retry-After`
-  header (whole seconds, at least 1). The body carries the message in Spanish or English,
-  following `Accept-Language` (Spanish by default).
+  header (whole seconds, at least 1). The body carries the message in English.
 - [ ] **A refused request** (401, 403, 429) is not counted.
 
 **Usage log**

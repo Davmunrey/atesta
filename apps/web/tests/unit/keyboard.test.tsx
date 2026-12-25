@@ -54,8 +54,8 @@ it("announces from a region that is already there, repeats, and then leaves (#62
 });
 
 it("names the tab after the page's heading, also when Next writes its static title again (#626)", async () => {
-  renderWithProviders(<AppShell home="/app" nav={null} navLabel="Secciones" end={null}><PageHeader title="Marcos" /></AppShell>);
-  expect(document.title).toBe("Marcos · Atesta");
+  renderWithProviders(<AppShell home="/app" nav={null} navLabel="Secciones" end={null}><PageHeader title="Frameworks" /></AppShell>);
+  expect(document.title).toBe("Frameworks · Atesta");
   document.title = "Atesta";
-  await waitFor(() => expect(document.title).toBe("Marcos · Atesta"));
+  await waitFor(() => expect(document.title).toBe("Frameworks · Atesta"));
 });

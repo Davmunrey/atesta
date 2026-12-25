@@ -59,7 +59,6 @@ function Overview({ org }: Props) {
   const date = useDate();
   return <Panel title={t("overview")}><Facts>
     <Fact label={t("id")}><span className="font-mono">{org.id}</span></Fact>
-    <Fact label={t("language")}>{t(`languages.${org.locale === "en" ? "en" : "es"}`)}</Fact>
     <Fact label={t("created")}>{date(org.created_at)}</Fact>
     <Fact label={t("trial")}>{org.plan.default ? t(org.trial_ended ? "trialEnded" : "trialEnds", { date: date(org.trial_ends_at) }) : t("trialOver")}</Fact>
     <Fact label={t("lastActivity")}>{org.last_activity ? date(org.last_activity) : t("never")}</Fact>

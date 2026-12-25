@@ -23,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import has_plan
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 from atesta_api.platform.tenancy import Organization, trial_end
 
 ORG = "/api/v1/orgs/{org_id}"
@@ -107,18 +107,18 @@ def enforce(
     method: str,
     path: str,
     owner: bool,
-    language: Locale | None = None,
+    explained: bool = False,
 ) -> None:
     """Refuse what the organization's standing does not allow. `path` is the request's own path,
     matched exactly against the allowlists filled with this organization: anything else is
-    refused. `language` adds the message an API key's caller reads (api-keys-v2 spec)."""
+    refused. `explained` adds the message an API key's caller reads (api-keys-v2 spec)."""
     state = standing(session, org_id)
     named = path.replace(str(org_id), "{org_id}")
     for pattern, template in _NAMED:
         named = pattern.sub(template, named)
     call = (method, named)
     if state.suspended and not (owner and call in OWNERS_WHILE_SUSPENDED):
-        raise _refused({"code": "identity.organization_suspended"}, language)
+        raise _refused({"code": "identity.organization_suspended"}, explained)
     if (
         method not in WRITES
         or call in WRITES_WHEN_READ_ONLY
@@ -126,12 +126,12 @@ def enforce(
     ):
         return
     if state.trial_ended:
-        raise _refused({"code": "billing.trial_ended"}, language)
+        raise _refused({"code": "billing.trial_ended"}, explained)
     if state.paused:
-        raise _refused({"code": "identity.organization_paused"}, language)
+        raise _refused({"code": "identity.organization_paused"}, explained)
 
 
-def _refused(detail: dict[str, str], language: Locale | None) -> HTTPException:
-    if language is not None:
-        detail["message"] = message(language, f"standing.{detail['code'].split('.')[1]}")
+def _refused(detail: dict[str, str], explained: bool) -> HTTPException:
+    if explained:
+        detail["message"] = message(f"standing.{detail['code'].split('.')[1]}")
     return HTTPException(status_code=403, detail=detail)

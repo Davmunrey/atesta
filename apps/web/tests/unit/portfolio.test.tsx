@@ -24,24 +24,24 @@ it("shows the server's rows in the server's order, from one request, and summari
   renderWithProviders(<Portfolio memberships={[m("calm", "Calma S.L."), m("urgent", "Urgente S.A."), m("fresh", "Nueva S.L.", "auditor")]} />);
   const table = await screen.findByRole("table");
   expect(names(table)).toEqual(["Calma S.L.", "Urgente S.A.", "Nueva S.L."]); // what the session knows, while loading
-  expect(within(table).getAllByText("Cargando…")).toHaveLength(3);
+  expect(within(table).getAllByText("Loading…")).toHaveLength(3);
   // Nobody has counted yet, so no count is shown: only how far the reading is (issue 634).
-  expect(screen.getByText("Leyendo: 0 de 3")).toBeTruthy();
-  expect(screen.queryByText(/con algo vencido/)).toBeNull();
+  expect(screen.getByText("Reading: 0 of 3")).toBeTruthy();
+  expect(screen.queryByText(/with something overdue/)).toBeNull();
   await vi.waitFor(() => { if (names(table)[0] !== "Urgente S.A.") throw new Error(String(names(table))); });
   const rows = within(table).getAllByRole("row").slice(1);
   expect(names(table)).toEqual(["Urgente S.A.", "Calma S.L.", "Nueva S.L."]);
-  expect(within(rows[0]!).getByText("10 de 73")).toBeTruthy();
+  expect(within(rows[0]!).getByText("10 of 73")).toBeTruthy();
   expect(within(rows[0]!).getByText("3")).toBeTruthy();
-  expect(within(rows[0]!).getByText("2 (1 vencida)")).toBeTruthy();
-  expect(within(rows[0]!).getByText(/1 marco en curso/)).toBeTruthy();
-  expect(within(rows[2]!).getByText("Sin empezar")).toBeTruthy();
-  expect(within(rows[2]!).getByText(/Auditor/)).toBeTruthy();
-  const list = screen.getByRole("list", { name: "Resumen de la cartera" });
-  expect(within(list).getByText("3 organizaciones")).toBeTruthy();
-  expect(within(list).getByText("1 con algo vencido")).toBeTruthy();
-  expect(within(list).getByText("1 sin empezar")).toBeTruthy();
-  expect(within(list).queryByText(/sin mostrar/)).toBeNull();
+  expect(within(rows[0]!).getByText("2 (1 overdue)")).toBeTruthy();
+  expect(within(rows[0]!).getByText(/1 framework in progress/)).toBeTruthy();
+  expect(within(rows[2]!).getByText("Not started")).toBeTruthy();
+  expect(within(rows[2]!).getByText(/auditor/)).toBeTruthy();
+  const list = screen.getByRole("list", { name: "Portfolio summary" });
+  expect(within(list).getByText("3 organizations")).toBeTruthy();
+  expect(within(list).getByText("1 with something overdue")).toBeTruthy();
+  expect(within(list).getByText("1 not started")).toBeTruthy();
+  expect(within(list).queryByText(/more organization not shown/)).toBeNull();
   expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/api/v1/portfolio"]); // one request, whatever the number of organizations
 });
 
@@ -52,7 +52,7 @@ it("keeps the other rows when one organization could not be read, in English", a
       row("broken", "Broken Ltd", "owner", null),
     ] }],
   });
-  renderWithProviders(<Portfolio memberships={[m("ok", "Fine Ltd"), m("broken", "Broken Ltd")]} />, "en");
+  renderWithProviders(<Portfolio memberships={[m("ok", "Fine Ltd"), m("broken", "Broken Ltd")]} />);
   expect(await screen.findByText("5 of 10")).toBeTruthy();
   expect(await screen.findByText("Could not load")).toBeTruthy();
 });
@@ -60,14 +60,14 @@ it("keeps the other rows when one organization could not be read, in English", a
 it("says how many organizations the server left out, and counts them", async () => {
   stubApi({ "GET /api/v1/portfolio": [200, { not_shown: 2, next_offset: null, rows: [row("a", "Alfa", "owner", summary(0, 0, 0, 0))] }] });
   renderWithProviders(<Portfolio memberships={[m("a", "Alfa"), m("b", "Beta"), m("c", "Gamma")]} />);
-  expect(await screen.findByText("2 organizaciones más sin mostrar")).toBeTruthy();
-  expect(screen.getByText("3 organizaciones")).toBeTruthy();
+  expect(await screen.findByText("2 more organizations not shown")).toBeTruthy();
+  expect(screen.getByText("3 organizations")).toBeTruthy();
 });
 
 it("says every row could not be loaded when the request fails", async () => {
   stubApi({ "GET /api/v1/portfolio": [500, {}] });
   renderWithProviders(<Portfolio memberships={[m("a", "Alfa"), m("b", "Beta")]} />);
-  expect(await screen.findAllByText("No se ha podido cargar")).toHaveLength(2);
+  expect(await screen.findAllByText("Could not load")).toHaveLength(2);
   expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual(["Alfa", "Beta"]);
 });
 
@@ -81,28 +81,28 @@ it("fills in the first figures where each organization is, and orders by urgency
     : new Promise<Response>((resolve) => { answer = resolve; })));
   renderWithProviders(<Portfolio memberships={three} />);
   const table = await screen.findByRole("table");
-  expect(await screen.findByText("Leyendo: 2 de 3")).toBeTruthy();
+  expect(await screen.findByText("Reading: 2 of 3")).toBeTruthy();
   expect(names(table)).toEqual(["Alfa", "Beta", "Gamma"]); // nothing moves under the reader
-  expect(within(table).getByText("5 de 10")).toBeTruthy();
-  expect(within(table).getAllByText("Cargando…")).toHaveLength(1);
+  expect(within(table).getByText("5 of 10")).toBeTruthy();
+  expect(within(table).getAllByText("Loading…")).toHaveLength(1);
   answer(Response.json(part(null, row("c", "Gamma", "owner", summary(1, 1, 10, 4)))));
   await waitFor(() => expect(names(table)).toEqual(["Gamma", "Beta", "Alfa"]));
-  expect(screen.getByText("2 con algo vencido")).toBeTruthy();
-  expect(screen.queryByText(/Leyendo/)).toBeNull();
+  expect(screen.getByText("2 with something overdue")).toBeTruthy();
+  expect(screen.queryByText(/Reading/)).toBeNull();
 });
 
 it("keeps what it read when a later part fails (#634)", async () => {
   stubApi({ "GET /api/v1/portfolio": [[200, part(25, row("a", "Alfa", "owner", summary(1, 5, 10, 0)))], [500, {}]] });
   renderWithProviders(<Portfolio memberships={three} />);
-  expect(await screen.findAllByText("No se ha podido cargar")).toHaveLength(2);
-  expect(screen.getByText("5 de 10")).toBeTruthy();
-  expect(screen.queryByText(/con algo vencido/)).toBeNull(); // still not all counted
+  expect(await screen.findAllByText("Could not load")).toHaveLength(2);
+  expect(screen.getByText("5 of 10")).toBeTruthy();
+  expect(screen.queryByText(/with something overdue/)).toBeNull(); // still not all counted
 });
 
 it("asks for a small first part and larger ones after it when there are many (#634)", async () => {
   const many = Array.from({ length: 30 }, (_, i) => m(`o${i}`, `Org ${i}`));
   const calls = stubApi({ "GET /api/v1/portfolio": [[200, part(10, row("o0", "Org 0", "owner", summary(1, 5, 10, 0)))], [200, part(null, row("o1", "Org 1", "owner", summary(1, 6, 10, 0)))]] });
   renderWithProviders(<Portfolio memberships={many} />);
-  await screen.findByText("6 de 10");
+  await screen.findByText("6 of 10");
   expect(calls.map((c) => new URL(c.url).search)).toEqual(["?offset=0&limit=10", "?offset=10&limit=50"]);
 });

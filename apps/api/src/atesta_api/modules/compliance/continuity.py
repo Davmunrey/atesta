@@ -29,11 +29,11 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.text import collapse_lines, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/continuity", tags=["compliance"])
 
@@ -483,16 +483,15 @@ def _attest(
     parts: list[tuple[str, dict[str, object]]],
     reference_url: str | None = None,
 ) -> None:
-    """An evidence statement in the language of the person who records it."""
-    email, locale = person(session, member.user_id)
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
+    """An evidence statement in the language of what the organization shows."""
+    email, lang = signer(session, member.organization_id, member.user_id)
 
     def say(key: str, values: dict[str, object]) -> str:
         named = {  # what a person chose reads as words
-            k: message(lang, f"continuity.{v}") if k in ("kind", "outcome") else v
+            k: words(lang, f"continuity.{v}") if k in ("kind", "outcome") else v
             for k, v in values.items()
         }
-        return message(lang, f"continuity.{key}").format(name=name, email=email, **named)
+        return words(lang, f"continuity.{key}").format(name=name, email=email, **named)
 
     record_attestation(
         session,

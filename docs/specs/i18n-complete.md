@@ -1,7 +1,9 @@
 # Spec: complete internationalization (ES and EN)
 
 - Issue: #146. Builds on `web-shell.md` (locale cookie) and `requirement-register.md` (export).
-- Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
+- Status: superseded by [english-only](english-only.md) (2026-12-25): the interface is in English only. What this spec says
+  about plurals, percentages, text in code and official Spanish text still holds.
+- Before that: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 
 Every word a person reads in Atesta exists in Spanish and English. The one exception is official
 framework text that exists only in Spanish (rule 10): it is never translated from memory. It is

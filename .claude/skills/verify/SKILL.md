@@ -57,7 +57,7 @@ use it. Then try to break it. Pick what fits:
 - empty, 2,000 characters, accents, `<script>`, a date in the past
 - a double click on the save button, a reload halfway, the back button
 - the role that must not be able to do it: member, auditor, someone from another organization
-- English, and an organization with no data (sign in with a new email)
+- an organization whose documents are in Spanish (Settings), and one with no data (sign in with a new email)
 
 For anything visible, look at it:
 

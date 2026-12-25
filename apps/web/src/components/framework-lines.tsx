@@ -103,14 +103,13 @@ const AREAS = 3;
 /** The pack's own groups with the most measures still open, each with its count and its place. */
 function WeakestAreas({ r, orgId }: { r: Readiness; orgId: string }) {
   const t = useTranslations("cockpit");
-  const english = useLocale() === "en";
   const id = useId();
   const areas = [...(r.groups ?? [])].filter((g) => g.open > 0).sort((a, b) => b.open - a.open || b.open / b.total - a.open / a.total).slice(0, AREAS);
   if (areas.length === 0) return null;
   return <section className="weakest-areas" aria-labelledby={id}>
     <h4 id={id}>{t("areas.title")}</h4>
     <ul>{areas.map((g) => <li key={g.prefix}>
-      <Link className="text-link" href={`${orgFramework(orgId, r.key)}${GROUP_HASH}${encodeURIComponent(g.prefix)}`} lang={english && !g.title_en ? "es" : undefined}>{english ? g.title_en ?? g.title_es : g.title_es}</Link>
+      <Link className="text-link" href={`${orgFramework(orgId, r.key)}${GROUP_HASH}${encodeURIComponent(g.prefix)}`} lang={!g.title_en ? "es" : undefined}>{g.title_en ?? g.title_es}</Link>
       <span>{t("areas.open", { open: g.open, total: g.total })}</span>
     </li>)}</ul>
   </section>;

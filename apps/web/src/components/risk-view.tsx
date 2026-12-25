@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { type RiskMethod, useRiskMethod } from "@/lib/api/risk";
 import { type RiskDetail, type RiskEvaluation, useCloseRisk, useReopenRisk, useRisk, useUpdateRisk } from "@/lib/api/risk-register";
@@ -88,11 +88,10 @@ function Tasks({ orgId, risk, canEdit, org }: Section & { canEdit: boolean; org:
 
 function Profile({ orgId, risk, method, canEdit }: Section & { canEdit: boolean }) {
   const t = useTranslations("risks");
-  const english = useLocale() === "en";
   const person = usePerson(orgId);
   const update = useUpdateRisk(orgId, risk.id);
   const [editing, setEditing] = useState<string | null>(null); // the version the form was opened on
-  const controls = method.controls.filter((c) => risk.control_keys.includes(c.key)).map((c) => english ? c.title_en : c.title_es);
+  const controls = method.controls.filter((c) => risk.control_keys.includes(c.key)).map((c) => c.title_en);
   return <Panel title={t("profile")} actions={canEdit && !editing ? <button type="button" className="dashboard-button" onClick={() => setEditing(risk.version_id)}>{t("edit")}</button> : null}>
     {editing ? <RiskForm orgId={orgId} method={method} risk={risk} pending={update.isPending} error={update.error} submitLabel={t("save")}
       onSubmit={(body) => update.mutate({ ...body, version_id: editing }, { onSuccess: () => setEditing(null) })}

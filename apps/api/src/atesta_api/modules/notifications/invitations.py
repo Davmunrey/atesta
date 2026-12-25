@@ -43,25 +43,24 @@ def send_invitation(
     if config is None or found is None:
         return False
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
-    org = plain_name(profile.name) or text(locale, "invitation.some_organization")
+    org = plain_name(profile.name) or text("invitation.some_organization")
     # Without a name fit to show, their own address, which is verified.
     who = plain_name(found.invited_by or "") or found.invited_by_email
     values = {"org": org, "who": who}
     lines = [
-        text(locale, "invitation.body", **values),
-        text(locale, f"invitation.role.{found.role.value}"),
+        text("invitation.body", **values),
+        text(f"invitation.role.{found.role.value}"),
         "",
-        text(locale, "invitation.how", email=found.to, url=f"{config.web_base_url}/app"),
-        text(locale, "invitation.until", date=day(local_day(found.expires_at), locale)),
+        text("invitation.how", email=found.to, url=f"{config.web_base_url}/app"),
+        text("invitation.until", date=day(local_day(found.expires_at))),
     ]
     config.mailer.send(
         compose_to_outsider(
             to=found.to,
             sender=str(Address(display_name="Atesta", addr_spec=config.sender_address)),
-            subject=text(locale, "invitation.subject", org=org),
+            subject=text("invitation.subject", org=org),
             lines=lines,
-            why=text(locale, "invitation.why"),
+            why=text("invitation.why"),
         )
     )
     invitation_emailed(session, organization_id, invitation_id, now)

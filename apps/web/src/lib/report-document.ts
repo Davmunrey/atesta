@@ -1,4 +1,4 @@
-import { useFormatter, useLocale, useTimeZone, useTranslations } from "next-intl";
+import { useFormatter, useTimeZone, useTranslations } from "next-intl";
 import { leadFramework } from "@/components/getting-started";
 import type { Report } from "@/lib/api/report";
 import type { Block, Cell, DocumentFile, Table } from "@/lib/document";
@@ -26,7 +26,6 @@ export function useReportText() {
   const t = useTranslations("report");
   const due = useTranslations("cockpit.attention.due");
   const format = useFormatter();
-  const english = useLocale() === "en";
   const day = (iso: string, dateStyle: "medium" | "long") => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle, timeZone: "UTC" });
   const month = (value: string, short = false) => format.dateTime(new Date(`${value}-01T12:00:00Z`), short ? { month: "short", year: "2-digit", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" });
   /** How the measures implemented moved since the end of the month before. */
@@ -91,9 +90,9 @@ export function useReportText() {
     unevidenced: (f: Framework) => latest(f).unevidenced > 0 ? t("unevidenced", { value: latest(f).unevidenced }) : null,
     review: (f: Framework) => f.review_on ? day(f.review_on, "medium") : t("noReview"),
     due: (i: Report["due"][number]) => i.kind === "incident_clock" && i.clock && i.due_at
-      ? due("incident_clock", { clock: english ? i.clock.en : i.clock.es, framework: i.clock.framework, title: i.title,
+      ? due("incident_clock", { clock: i.clock.en, framework: i.clock.framework, title: i.title,
         when: due(i.overdue ? "clockOverdue" : "clockRunning", { time: format.dateTime(new Date(i.due_at), { dateStyle: "medium", timeStyle: "short" }) }) })
-      : i.kind === "control_worsened" ? due("control_worsened", { title: english ? i.title_en ?? i.title : i.title, date: i.detected_on ? day(i.detected_on, "long") : "" })
+      : i.kind === "control_worsened" ? due("control_worsened", { title: i.title_en ?? i.title, date: i.detected_on ? day(i.detected_on, "long") : "" })
       : due(i.kind === "privacy_register_review" && !i.due_on ? "privacy_register_unconfirmed" : i.kind as "policy_review", { title: i.title, date: i.due_on ? day(i.due_on, "long") : "" }),
   };
 }
@@ -109,7 +108,6 @@ export function useReportDocument() {
   const text = useReportText();
   const management = useManagementText();
   const zone = useTimeZone();
-  const lang = useLocale() === "en" ? "en" : "es";
   return (report: Report, orgName: string, short = false): DocumentFile => {
     const month = text.month(report.month);
     const opening = text.opening(report);
@@ -143,7 +141,7 @@ export function useReportDocument() {
     const pairs = [f("item"), f("value")];
     const sheet = (rows: readonly unknown[], table: Table) => rows.length > 0 ? [table] : [];
     return {
-      name: `${t("title")} ${orgName}`, stamp: report.month, lang, title,
+      name: `${t("title")} ${orgName}`, stamp: report.month, lang: "en", title,
       subtitle: `${orgName} · ${f("generated", { date: format.dateTime(new Date(report.generated_at), { dateStyle: "long" }) })}`,
       notice: t("notCertification"), notes: [`${t("status")}: ${statusHelp}`],
       blocks: [

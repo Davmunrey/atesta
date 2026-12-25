@@ -50,13 +50,12 @@ def test_every_code_the_source_raises_is_listed() -> None:
     assert found and found <= set(STATUS)
 
 
-def test_every_operator_code_has_spanish_and_english_text() -> None:
+def test_every_operator_code_has_a_text() -> None:
     codes = {c.split(".", 1)[1] for c in STATUS}
-    for language in ("es", "en"):
-        texts = json.loads((CONTRACT / "messages" / f"{language}.json").read_text())
-        operator = texts["errors"]["operator"]
-        assert set(operator) == codes, language
-        assert all(isinstance(t, str) and t.strip() for t in operator.values())
+    texts = json.loads((CONTRACT / "messages" / "en.json").read_text())
+    operator = texts["errors"]["operator"]
+    assert set(operator) == codes
+    assert all(isinstance(text, str) and text.strip() for text in operator.values())
 
 
 def test_every_code_the_session_returns_is_listed() -> None:

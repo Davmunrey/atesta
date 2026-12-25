@@ -25,8 +25,8 @@ test("an incident's report is prepared, filled in and returned in the authority'
   await page.locator("input[name=email]").fill(`report-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización con incidente");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización con incidente");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con incidente");
   const org = new URL(page.url()).searchParams.get("org")!;
 
@@ -49,26 +49,24 @@ test("an incident's report is prepared, filled in and returned in the authority'
   await page.route(`${base}/records/rep1/workbook`, (route) => route.fulfill({ contentType: "application/octet-stream", body: "filled" }));
 
   await page.goto(`/app/incidents?org=${org}`);
-  await page.getByRole("button", { name: "Registrar un incidente" }).click();
-  await page.getByLabel("Descripción breve").fill("Caída del portal");
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
-  await page.getByRole("button", { name: "Preparar el informe" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Informe sintético");
-  await page.getByLabel("1.1 Tipo de informe").selectOption({ label: "Informe final" });
+  await page.getByRole("button", { name: "Record an incident" }).click();
+  await page.getByLabel("Short description").fill("Caída del portal");
+  await page.getByRole("button", { name: "Record", exact: true }).click();
+  await page.getByRole("button", { name: "Prepare the report" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic report");
+  await page.getByLabel("1.1 Type of report").selectOption({ label: "Final report" });
   await expectSound(page, "report");
 
-  await page.getByLabel("1.2 Nombre").fill("Banco Sintético");
-  await page.getByLabel("Ataque").check();
-  await page.getByRole("button", { name: /^Guardar/ }).last().click();
-  await expect(page.getByText("Guardado.").first()).toBeVisible();
-  await page.getByLabel("Plantilla sin rellenar").setInputFiles({ name: "Plantilla.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("blank") });
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Rellenar y descargar" }).click()]);
+  await page.getByLabel("1.2 Name").fill("Banco Sintético");
+  await page.getByLabel("Attack").check();
+  await page.getByRole("button", { name: /^Save/ }).last().click();
+  await expect(page.getByText("Saved.").first()).toBeVisible();
+  await page.getByLabel("Blank template").setInputFiles({ name: "Plantilla.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from("blank") });
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Fill in and download" }).click()]);
   expect(download.suggestedFilename()).toBe("Plantilla_first.xlsx");
 
   await page.reload();
-  await expect(page.getByLabel("1.2 Nombre")).toHaveValue("Banco Sintético");
+  await expect(page.getByLabel("1.2 Name")).toHaveValue("Banco Sintético");
   await page.getByRole("link", { name: "Caída del portal" }).click();
-  await expect(page.getByRole("link", { name: "Abrir el informe" })).toBeVisible();
-  await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("link", { name: "Open the report" })).toBeVisible();
 });

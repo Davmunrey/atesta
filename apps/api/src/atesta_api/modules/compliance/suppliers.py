@@ -36,11 +36,11 @@ from atesta_api.modules.compliance.supplier_state import (
 )
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/suppliers", tags=["compliance"])
 
@@ -716,9 +716,9 @@ def withdraw_document(
     return _out(session, member.organization_id, supplier_id)
 
 
-def _statement(lang: Locale, summary: SupplierSummary, body: SupplierReviewIn, email: str) -> str:
+def _statement(lang: Language, summary: SupplierSummary, body: SupplierReviewIn, email: str) -> str:
     def say(key: str, **values: object) -> str:
-        return message(lang, f"suppliers.{key}").format(**values)
+        return words(lang, f"suppliers.{key}").format(**values)
 
     parts = [
         say(
@@ -765,7 +765,7 @@ def record_review(
         organization_id=org,
         author=member.user_id,
         control_key=SUPPLIER_CONTROL,
-        title=message(lang, "suppliers.title").format(name=row.profile.name),
+        title=words(lang, "suppliers.title").format(name=row.profile.name),
         statement=f"{statement} {risk}".strip(),
     )
     record(
@@ -780,9 +780,8 @@ def record_review(
     return review
 
 
-def author(session: Session, member: Member) -> tuple[str, Locale]:
-    email, locale = person(session, member.user_id)
-    return email, "en" if locale == "en" else "es"
+def author(session: Session, member: Member) -> tuple[str, Language]:
+    return signer(session, member.organization_id, member.user_id)
 
 
 @router.post("/{supplier_id}/reviews", status_code=201)

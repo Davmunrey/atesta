@@ -106,9 +106,9 @@ def test_an_optional_message_carries_one_click_unsubscribe() -> None:
         to="ana@example.com",
         sender="Atesta <avisos@example.com>",
         kind=Kind.DUE_DIGEST,
-        locale="es",
+        language="es",
         subject="Vencimientos próximos",
-        lines=["Política de copias: revisión el 23 dic 2026"],
+        lines=["Política de copias: revisión el 23 Dec 2026"],
         unsubscribe=LINKS,
     )
     assert message.headers["List-Unsubscribe"] == (
@@ -122,12 +122,12 @@ def test_an_optional_message_carries_one_click_unsubscribe() -> None:
 
 
 def test_a_critical_message_has_no_unsubscribe_and_says_why() -> None:
-    for locale in ("es", "en"):
+    for language in ("en", "es"):
         message = compose(
             to="ana@example.com",
             sender="Atesta <avisos@example.com>",
             kind=Kind.CONNECTION_ALERT,
-            locale=locale,
+            language=language,
             subject="x",
             lines=["y"],
             unsubscribe=None,
@@ -139,7 +139,7 @@ def test_a_critical_message_has_no_unsubscribe_and_says_why() -> None:
             to="a@example.com",
             sender="s@example.com",
             kind=Kind.DUE_DIGEST,
-            locale="es",
+            language="es",
             subject="x",
             lines=[],
             unsubscribe=None,  # an optional type must offer the way out
@@ -151,7 +151,7 @@ def test_the_body_is_plain_text_so_a_title_cannot_inject_markup() -> None:
         to="ana@example.com",
         sender="s@example.com",
         kind=Kind.SCAN_PROBLEM,
-        locale="en",
+        language="en",
         subject="Scan failed",
         lines=['<a href="https://evil.example">Policy</a>'],
         unsubscribe=LINKS,
@@ -168,7 +168,7 @@ def test_a_header_injection_in_the_subject_is_refused() -> None:
             to="ana@example.com",
             sender="s@example.com",
             kind=Kind.SCAN_PROBLEM,
-            locale="en",
+            language="en",
             subject="Hello\r\nBcc: victim@example.com",
             lines=[],
             unsubscribe=LINKS,
@@ -181,7 +181,7 @@ def test_the_file_mailer_writes_one_eml_per_message(tmp_path: Path) -> None:
         to="ana@example.com",
         sender="s@example.com",
         kind=Kind.WEEKLY_SUMMARY,
-        locale="es",
+        language="es",
         subject="Resumen semanal",
         lines=["Hola"],
         unsubscribe=LINKS,
@@ -198,7 +198,7 @@ def test_the_memory_mailer_keeps_what_it_sent() -> None:
         to="ana@example.com",
         sender="s@example.com",
         kind=Kind.INCIDENT_CLOCK,
-        locale="en",
+        language="en",
         subject="Clock",
         lines=["Due"],
         unsubscribe=None,
@@ -232,7 +232,7 @@ def ses_message(name: str = "Clínica Núñez") -> Message:
         to="ana@example.com",
         sender=str(Address(display_name=f"Atesta · {name}", addr_spec="avisos@example.com")),
         kind=Kind.DUE_DIGEST,
-        locale="es",
+        language="es",
         subject="Esto vence en los próximos días",
         lines=["Política de copias"],
         unsubscribe=UnsubscribeLinks.for_token("https://app.example.com", token),

@@ -18,7 +18,6 @@ ATESTA_API_URL=https://app.example.com ATESTA_API_KEY=atesta_… uv run atesta-m
 
 - `ATESTA_API_URL` must be `https://`; `http://localhost` and `http://127.0.0.1` are allowed for
   development.
-- `ATESTA_LANGUAGE` (`es` or `en`, default `es`) sets the language of the API's messages.
 - The key is read from the environment and never printed.
 
 ## Hosted (Streamable HTTP)

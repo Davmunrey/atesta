@@ -1,9 +1,8 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { forgetOnSignOut, keepDraftsOf } from "@/lib/measure-draft";
 import { type ReactNode, createContext, use, useEffect } from "react";
-import { isLocale } from "@atesta/ui/i18n/locale";
 import { ApiError } from "@atesta/ui/api-error";
 import { useMeQuery } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
@@ -25,7 +24,6 @@ export function useMe(): Me {
 /** GET /api/v1/me decides signed-in state (web-shell spec); 401 goes to sign-in and back. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const t = useTranslations("app");
-  const locale = useLocale();
   const me = useMeQuery();
   const typeface = useTypefaceReady();
   const signedOut = me.error instanceof ApiError && me.error.status === 401;
@@ -33,9 +31,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (signedOut) {
       keepChatLink(); // the way back from sign-in has no fragment
-      goTo(loginUrl(isLocale(locale) ? locale : "es", window.location.pathname + window.location.search));
+      goTo(loginUrl(window.location.pathname + window.location.search));
     }
-  }, [signedOut, locale]);
+  }, [signedOut]);
 
   const userId = me.data?.id;
   useEffect(() => { if (userId) keepDraftsOf(userId); }, [userId]);

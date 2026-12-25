@@ -275,10 +275,10 @@ def test_scan_activity_counts_the_window_and_the_last_finish(
 
 
 def test_metadata_holds_the_listed_fields_only(seed: Session) -> None:
-    target = org(seed, "Meta", locale="en")
+    target = org(seed, "Target")
     meta = organization_metadata(as_operator(seed), target)
     assert meta is not None
-    assert (meta.id, meta.name, meta.locale, meta.state) == (target, "Meta", "en", "active")
+    assert (meta.id, meta.name, meta.state) == (target, "Target", "active")
     assert meta.trial_ends_at - meta.created_at == timedelta(days=14)
     assert (meta.suspended_at, meta.closure_origin, meta.erase_after) == (None, None, None)
     assert organization_metadata(seed, uuid.uuid4()) is None

@@ -27,7 +27,7 @@ export function NationalTransposition({ record }: { record: Transposition }) {
   return <Panel title={t("heading")} description={t("caveat")} actions={record.reviewed_by ? null : <Badge severity="pending">{t("unreviewed")}</Badge>}>
     {reader ? <StateLine state={reader} name={countryName(READER, locale)} pulledOn={record.pulled_on} /> : null}
     {context ? <details className="catalog-disclosure"><summary>{t("context", { country: countryName(READER, locale) })}</summary>
-      <p>{locale === "en" ? context.summary_en : context.summary_es}</p>
+      <p>{context.summary_en}</p>
       {context.references?.length ? <><h3>{t("references")}</h3>
         <ul>{context.references.map((ref) => <li key={ref.id}><p lang={titleLang(READER)}>{ref.title}</p>
           <p className="text-sm text-muted"><span lang={titleLang(READER)}>{ref.section}</span> · <CatalogReference value={ref.url} /></p>

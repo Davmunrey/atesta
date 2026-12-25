@@ -44,12 +44,12 @@ describe("roles and access (rbac spec)", () => {
 });
 
 describe("loginUrl", () => {
-  it("carries the language and a same-site return path", () => {
-    expect(loginUrl("en", "/app/org?org=1")).toBe("/auth/login?lang=en&return_to=%2Fapp%2Forg%3Forg%3D1");
+  it("carries a same-site return path", () => {
+    expect(loginUrl("/app/org?org=1")).toBe("/auth/login?return_to=%2Fapp%2Forg%3Forg%3D1");
   });
 
   it.each(["//evil.example/app", "https://evil.example/", "/\\evil.example", "app"])("drops %s", (target) => {
-    expect(loginUrl("es", target)).toBe("/auth/login?lang=es");
+    expect(loginUrl(target)).toBe("/auth/login");
   });
 });
 

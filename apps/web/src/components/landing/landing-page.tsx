@@ -23,7 +23,7 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
     <main id="content" tabIndex={-1} className="landing landing-story">
       <RehearsalStory catalog={catalog} mail={mail} />
 
-      <section className="landing-band landing-split" id="normas" aria-labelledby="frameworks-list-title">
+      <section className="landing-band landing-split" id="frameworks" aria-labelledby="frameworks-list-title">
         <div className="landing-band-copy">
           <h2 id="frameworks-list-title" className="landing-h2">{t("frameworks.title")}</h2>
           <p className="landing-statement">{t("frameworks.body")}</p>
@@ -46,7 +46,7 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
           <p className="why-who">{t(`why.${key}.who`)}</p>
           <div>
             <h3 className="why-claim">{t(`why.${key}.claim`)}</h3>
-            <p className="why-body">{t(`why.${key}.body`)}{key === "consultancy" ? <> <a href="/consultoras">{t("why.consultancy.link")}</a></> : null}</p>
+            <p className="why-body">{t(`why.${key}.body`)}{key === "consultancy" ? <> <a href="/consultancies">{t("why.consultancy.link")}</a></> : null}</p>
           </div>
         </li>)}</ul>
       </section>
@@ -63,7 +63,7 @@ export function LandingPage({ catalog }: { catalog: HomeCatalog }) {
         <h2 id="landing-close" className="landing-close-title">{t("close.title")}</h2>
         <div>
           <p className="landing-close-body">{t("close.body")}</p>
-          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/diagnostico" className="landing-signin">{t("close.diagnosis")}</a></div>
+          <div className="landing-actions"><a href={mail} className="landing-cta">{t("requestAccess")}</a><a href="/ens-check" className="landing-signin">{t("close.diagnosis")}</a></div>
           <p className="landing-close-mail">{legalEntity.email}</p>
         </div>
       </section>

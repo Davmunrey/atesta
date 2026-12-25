@@ -41,15 +41,15 @@ ATESTA_UPDATE_API_CONTRACT=1 uv run pytest apps/api/tests/test_api_contract.py  
 pnpm gen:api                                                                       # apps/web
 ```
 
-Every error code needs a message under `errors.<code>` in both message files (tested); an
+Every error code needs a message under `errors.<code>` in `messages/en.json` (tested); an
 unknown code shows `errors.unknown`, never the raw code.
 
-- Spanish first: `messages/es.json`, then `messages/en.json`, same keys (tested). The choice
-  lives in the `atesta_locale` cookie; the export is prerendered in Spanish.
+- One language: `messages/en.json`. The Spanish of what leaves Atesta is `messages/outgoing-es.json`,
+  drawn with `src/components/outgoing.tsx` (`docs/specs/english-only.md`).
 - Design tokens: `packages/ui/src/styles/tokens.css` is the only file with color, font or radius
   values (tested).
 - Shared UI (ADR-017, `docs/specs/ui-package.md`): tokens, fonts, base styles, page frame, badges,
-  icons, the error message, the locale switcher, `format`, the API error envelope and the CSP
+  icons, the error message, `format`, the API error envelope and the CSP
   script come from `@atesta/ui` (`packages/ui`). A component another app could need goes there,
   never into a copy here (tested).
 - Frontend skills: `.claude/skills/frontend-design` and `.claude/skills/react-best-practices`.

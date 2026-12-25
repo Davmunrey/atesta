@@ -54,7 +54,7 @@ __all__ = ["ACCESS_COOKIE", "AUTH_COOKIE", "REFRESH_COOKIE", "SessionCrypto", "T
 
 
 class OAuthClient(Protocol):
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str: ...
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str: ...
     def exchange_code(self, code: str, verifier: str) -> TokenSet: ...
     def id_token_nonce(self, id_token: str) -> str: ...
     def refresh(self, refresh_token: str) -> TokenSet: ...
@@ -197,7 +197,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.get("/login")
 def login(
-    request: Request, lang: str = "es", return_to: str | None = None, via: str | None = None
+    request: Request, return_to: str | None = None, via: str | None = None
 ) -> RedirectResponse:
     """Start a sign-in: with email (Cognito), Microsoft or Google. Without `via`, the page that
     offers them, or straight to Cognito where there is nothing to choose."""
@@ -209,7 +209,6 @@ def login(
     verifier = secrets.token_urlsafe(64)
     digest = hashlib.sha256(verifier.encode()).digest()
     challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
-    language = "en" if lang == "en" else "es"
     start: OAuthClient | CompanySignIn
     if via in (None, "email"):
         provider, start = "email", request.app.state.oauth
@@ -217,7 +216,7 @@ def login(
         provider, start = via, offered[via]
     else:
         raise _error(404, "auth.unknown_provider")
-    url = start.authorize_url(state=state, nonce=nonce, challenge=challenge, lang=language)
+    url = start.authorize_url(state=state, nonce=nonce, challenge=challenge)
     pending = json.dumps(
         {
             "provider": provider,

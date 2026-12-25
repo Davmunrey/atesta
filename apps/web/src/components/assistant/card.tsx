@@ -1,8 +1,7 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { orgLink, pick } from "@/lib/assistant/flows";
-import type { Locale } from "@atesta/ui/i18n/locale";
 import type { Citation, Doc, Text } from "@/lib/assistant/types";
 
 /** One cited source line (assistant spec): official text links to BOE or EUR-Lex. */
@@ -32,7 +31,7 @@ export function Cites({ cites }: { cites: Citation[] }) {
 
 /** Verbatim text; Spanish-only text in the English interface carries lang="es". */
 export function Quote({ text, as = "blockquote" }: { text: Text; as?: "blockquote" | "p" | "span" }) {
-  const shown = pick(text, useLocale() as Locale);
+  const shown = pick(text);
   if (!shown) return null;
   const Tag = as;
   return <Tag lang={shown.lang} className={as === "blockquote" ? "assistant-quote" : undefined}>{shown.value}</Tag>;
@@ -43,9 +42,8 @@ const LONG = 600;
 /** An answer card: what kind of content, the quote, its items and every citation. */
 export function AnswerCard({ doc, orgId, open = false }: { doc: Doc; orgId?: string | null; open?: boolean }) {
   const t = useTranslations("assistant");
-  const locale = useLocale() as Locale;
-  const title = pick(doc.title, locale);
-  const body = pick(doc.text, locale);
+  const title = pick(doc.title);
+  const body = pick(doc.text);
   const link = orgLink(doc, orgId);
   return (
     <article className="assistant-card" aria-labelledby={`card-${doc.id}`}>

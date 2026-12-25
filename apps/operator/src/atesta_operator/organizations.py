@@ -220,7 +220,6 @@ def _erasure(session: DbSession, org_id: uuid.UUID, staff_id: uuid.UUID) -> Eras
 class OrganizationDetail(BaseModel):
     id: uuid.UUID
     name: str
-    locale: str
     created_at: datetime
     trial_ends_at: datetime
     trial_ended: bool
@@ -282,7 +281,6 @@ def organization_detail(
     return OrganizationDetail(
         id=org.id,
         name=org.name,
-        locale=org.locale,
         created_at=org.created_at,
         trial_ends_at=org.trial_ends_at,
         trial_ended=subscription is None and org.trial_ends_at <= now,

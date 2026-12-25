@@ -38,11 +38,11 @@ from atesta_api.modules.compliance.risk_method import (
 )
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -785,8 +785,7 @@ def accept_residual_risk(
     analysis.approved_by = member.user_id
     analysis.approved_at = datetime.now(UTC)
     session.flush()
-    email, locale = person(session, member.user_id)
-    lang: Locale = "en" if locale == "en" else "es"
+    email, lang = signer(session, member.organization_id, member.user_id)
     method = methods()[analysis.method]
     levels = ", ".join(
         f"{(term.en if lang == 'en' else term.es).lower()} {before.residual[term.key]}"
@@ -798,8 +797,8 @@ def accept_residual_risk(
         organization_id=org,
         author=member.user_id,
         control_key=RISK_CONTROL,
-        title=message(lang, "risk.title").format(title=analysis.title),
-        statement=message(lang, "risk.accepted").format(
+        title=words(lang, "risk.title").format(title=analysis.title),
+        statement=words(lang, "risk.accepted").format(
             title=analysis.title,
             method=method.name,
             assets=before.assets,
@@ -819,9 +818,7 @@ def accept_residual_risk(
 
 
 @router.get("/risk-analyses/{analysis_id}/export.csv", response_class=Response)
-def export_analysis(
-    analysis_id: uuid.UUID, member: Reader, session: DbSession, lang: Locale = "es"
-) -> Response:
+def export_analysis(analysis_id: uuid.UUID, member: Reader, session: DbSession) -> Response:
     org = member.organization_id
     found = _read(session, org, _analysis(session, org, analysis_id))
     method = methods()[found.method]
@@ -830,7 +827,7 @@ def export_analysis(
 
     def label(scale: list[ScaleTerm], key: str | None) -> str:
         term = next((t for t in scale if t.key == key), None)
-        return "" if term is None else term.en if lang == "en" else term.es
+        return "" if term is None else term.en
 
     def by_dimension(scale: list[ScaleTerm], levels: Mapping[str, str] | None) -> str:
         cells = (f"{d.key}: {label(scale, levels[d.key])}" for d in method.dimensions
@@ -840,7 +837,7 @@ def export_analysis(
     buffer = io.StringIO()
     buffer.write("\ufeff")  # UTF-8 byte order mark: Excel then reads accents correctly
     writer = csv.writer(buffer)
-    writer.writerow(message(lang, f"risk.columns.{c}") for c in COLUMNS)
+    writer.writerow(message(f"risk.columns.{c}") for c in COLUMNS)
     for row in found.threat_rows:
         asset = assets[row.asset_id]
         cells = [
@@ -858,7 +855,7 @@ def export_analysis(
             label(method.likelihoods, row.residual_likelihood),
             by_dimension(method.degradations, row.residual_degradation),
             label(method.risks, row.residual.risk if row.residual else None),
-            message(lang, f"risk.treatments.{row.treatment}") if row.treatment else "",
+            message(f"risk.treatments.{row.treatment}") if row.treatment else "",
             row.action,
             row.responsible,
             row.due_on.isoformat() if row.due_on else "",

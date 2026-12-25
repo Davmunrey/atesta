@@ -213,7 +213,7 @@ function TableRow({ org, frameworkKey, form, record, table, row }: Context & { t
           const shown = value === undefined ? null : show(column, value);
           const problem = findings.find((f) => f.column === column.code);
           return <Fact key={column.code} label={title(column)}>
-            {shown ? <span lang={shown.lang}>{shown.text}</span> : problem ? null : <span className="text-muted">{t("blank")}</span>}
+            {shown ? <span>{shown.text}</span> : problem ? null : <span className="text-muted">{t("blank")}</span>}
             {problem ? <span className="form-error block"><Problem finding={problem} table={table} /></span> : null}
           </Fact>;
         })}</Facts>
@@ -269,7 +269,7 @@ function Control({ id, column, value, form, record, table, rowId, describedBy, i
   const rowName = useRowName(form);
   const shared = { id, name: column.code, className: "field", defaultValue: value, "aria-describedby": describedBy, "aria-invalid": invalid || undefined };
   if (column.type === "choice") return <select {...shared}><option value="">{t("choose")}</option>
-    {form.options[column.options!]!.map((o) => { const name = optionName(o); return <option key={o.code} value={o.code} lang={name.lang}>{name.text}</option>; })}</select>;
+    {form.options[column.options!]!.map((o) => { const name = optionName(o); return <option key={o.code} value={o.code}>{name.text}</option>; })}</select>;
   if (column.type === "reference") return <select {...shared} defaultValue={value === rowId ? "self" : value}><option value="">{t("choose")}</option>
     {column.table === table.code ? <option value="self">{t("itself")}</option> : null}
     {record.rows.filter((r) => r.table === column.table && r.id !== rowId).map((r) => <option key={r.id} value={r.id}>{rowName(r)}</option>)}</select>;

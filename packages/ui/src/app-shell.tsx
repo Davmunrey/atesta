@@ -8,7 +8,6 @@ import { Announcer } from "./announcer";
 import { BrandMark } from "./brand-mark";
 import { focusIsLost } from "./focus";
 import { Icon, type IconName } from "./icons";
-import { LocaleSwitcher } from "./locale-switcher";
 
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
 /** `group` empty: entries with no heading. `folded`: behind a disclosure that says how many it holds. */
@@ -142,8 +141,6 @@ export function AccountMenu({ email, signOutHref, onSignOut, children }: {
     <div id={id} popover="auto" className="account-menu" aria-label={t("account")}>
       <p className="account-email"><span className="text-muted">{t("signedInLabel")}</span> <strong>{email}</strong></p>
       {children}
-      {/* On a phone the bar has no room for the language switch (console-redesign spec). */}
-      <div className="account-locale"><LocaleSwitcher /></div>
       <a href={signOutHref} onClick={onSignOut} onAuxClick={(e) => { if (e.button === 1) onSignOut?.(); }} className="account-signout">{t("signOut")}</a>
     </div>
   </>;

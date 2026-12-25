@@ -20,7 +20,10 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
-from atesta_api.modules.compliance.client_topics import ClientTopic, names_topic
+from atesta_api.modules.compliance.client_topics import (
+    ClientTopic,
+    names_topic,
+)
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import RequirementDetail
 from atesta_api.modules.compliance.goals import followed_frameworks
@@ -33,7 +36,7 @@ from atesta_api.modules.compliance.policies import policies
 from atesta_api.modules.compliance.text import sentences
 from atesta_api.modules.identity.api import Member
 from atesta_api.platform.clock import local_today
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 SHOWN_CODES = 6  # a client reads the first ones; the rest are counted
 MAX_TEXT = 4000
@@ -83,15 +86,15 @@ def as_records(found: Iterable[TopicRecords]) -> Records:
 # --- the text ------------------------------------------------------------------------------
 
 
-def _day(on: date, lang: Locale) -> str:
-    return on.strftime("%d/%m/%Y") if lang == "es" else on.isoformat()
+def _day(on: date, lang: Language) -> str:
+    return on.strftime("%d/%m/%Y") if lang == "es" else f"{on.day} {on:%B %Y}"
 
 
-def _say(lang: Locale, key: str, **values: object) -> str:
-    return message(lang, f"client_answers.{key}").format(**values)
+def _say(lang: Language, key: str, **values: object) -> str:
+    return words(lang, f"client_answers.{key}").format(**values)
 
 
-def _named(measures: Iterable[CitedMeasure], lang: Locale) -> str:
+def _named(measures: Iterable[CitedMeasure], lang: Language) -> str:
     """Each framework with its codes, so the client can find every one in it."""
     by_framework: dict[str, list[str]] = defaultdict(list)
     for m in measures:
@@ -112,7 +115,7 @@ def _oldest(dates: Iterable[date | None]) -> date | None:
     return min(held) if held and len(held) == len(known) else None
 
 
-def drafted(found: Iterable[TopicRecords], lang: Locale) -> str:
+def drafted(found: Iterable[TopicRecords], lang: Language) -> str:
     """What the records say, as a text a person can start from. Empty when they do not agree or
     somebody has yet to assess a measure: there is nothing to say to a client."""
     topics = list(found)

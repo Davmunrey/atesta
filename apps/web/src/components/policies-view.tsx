@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Policy, type PolicyTemplate, useCreatePolicy, usePolicies, usePolicyTemplates, useRetiredPolicies, useSingleMutate } from "@/lib/api/routines";
 import { type Membership, orgHome, orgPolicy, orgReadDocument } from "@/lib/org";
@@ -12,6 +12,7 @@ import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { ReadDocumentLink } from "./document-reader";
+import { LanguageSelect, type OutgoingLanguage } from "./outgoing";
 import { ApproveForm } from "./policy-approval";
 import { PolicyDocument } from "./policy-document";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
@@ -36,7 +37,7 @@ export function PoliciesView({ org }: { org: Membership }) {
         : <ul className="policy-list">{list.data.map((p) => <PolicyRow key={p.id} policy={p} orgId={org.organization_id} admin={admin} />)}</ul>}
       <Retired orgId={org.organization_id} />
     </Panel>
-    {admin ? <Templates orgId={org.organization_id} used={list.data ?? []} /> : null}
+    {admin ? <Templates orgId={org.organization_id} spoken={org.organization_locale ?? "en"} used={list.data ?? []} /> : null}
   </div>;
 }
 
@@ -86,30 +87,28 @@ function Retired({ orgId }: { orgId: string }) {
   </details>;
 }
 
-function Templates({ orgId, used }: { orgId: string; used: Policy[] }) {
+function Templates({ orgId, spoken, used }: { orgId: string; spoken: OutgoingLanguage; used: Policy[] }) {
   const t = useTranslations("routines.policies");
-  const interfaceLocale = useLocale() === "en" ? "en" : "es";
-  const [locale, setLocale] = useState<"es" | "en">(interfaceLocale);
-  const templates = usePolicyTemplates(orgId, locale);
+  const o = useTranslations("outgoing");
+  const [language, setLanguage] = useState(spoken);
+  const templates = usePolicyTemplates(orgId, language);
   const router = useRouter();
   const create = useCreatePolicy(orgId);
   const send = useSingleMutate(create);
-  const id = useId();
-  const start = (template: PolicyTemplate) => send({ template_key: template.key, locale, review_months: template.review_months },
+  const start = (template: PolicyTemplate) => send({ template_key: template.key, locale: language, review_months: template.review_months },
     { onSuccess: (policy) => router.push(orgPolicy(orgId, policy.id)) });
   const unreviewed = !templates.data || templates.data.some((x) => !x.reviewed_by);
   return <Panel title={t("templates")} description={unreviewed ? t("templatesHelp") : undefined} help={unreviewed ? undefined : t("templatesReviewedHelp")}
-    actions={<span className="template-language"><label htmlFor={id}>{t("templateLanguage")}</label>
-      <select id={id} className="field" value={locale} onChange={(e) => setLocale(e.target.value === "en" ? "en" : "es")}><option value="es">{t("langEs")}</option><option value="en">{t("langEn")}</option></select></span>}>
+    actions={<LanguageSelect label={o("template")} value={language} onChange={setLanguage} />}>
     {create.isError ? <ErrorMessage error={create.error} /> : null}
     {templates.isPending ? <Loading label={t("loading")} /> : templates.isError ? <LoadError error={templates.error} onRetry={() => void templates.refetch()} />
-      : <ul className="policy-list" lang={locale === interfaceLocale ? undefined : locale}>{templates.data.map((x) => <li key={x.key}>
+      : <ul className="policy-list">{templates.data.map((x) => <li key={x.key}>
         <div className="policy-row template-row">
-          <div className="min-w-0"><h3>{x.title}</h3><p className="text-sm text-muted">{x.purpose}</p></div>
-          {used.some((p) => p.template_key === x.key) ? <span className="text-sm text-muted" lang={interfaceLocale}>{t("templateUsed")}</span> : <span />}
-          <button type="button" className="dashboard-button" lang={interfaceLocale} disabled={create.isPending || create.isSuccess} onClick={() => start(x)}>{t("useTemplate")}<span className="sr-only">{t("useTemplateWhich", { title: x.title })}</span></button>
+          <div className="min-w-0" lang={language}><h3>{x.title}</h3><p className="text-sm text-muted">{x.purpose}</p></div>
+          {used.some((p) => p.template_key === x.key) ? <span className="text-sm text-muted">{t("templateUsed")}</span> : <span />}
+          <button type="button" className="dashboard-button" disabled={create.isPending || create.isSuccess} onClick={() => start(x)}>{t("useTemplate")}<span className="sr-only">{t("useTemplateWhich", { title: x.title })}</span></button>
         </div>
-        <details className="policy-texts"><summary lang={interfaceLocale}>{t("preview")}<span className="sr-only">{t("useTemplateWhich", { title: x.title })}</span></summary><PolicyDocument body={x.body} /></details>
+        <details className="policy-texts"><summary>{t("preview")}<span className="sr-only">{t("useTemplateWhich", { title: x.title })}</span></summary><div lang={language}><PolicyDocument body={x.body} /></div></details>
       </li>)}</ul>}
   </Panel>;
 }
@@ -124,7 +123,7 @@ function CreatePolicy({ orgId, panel }: { orgId: string; panel: CreateState }) {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    send({ title: String(data.get("title") ?? ""), location_url: link ? String(data.get("location_url") ?? "") : null, locale: "es", review_months: Number(data.get("review_months") ?? 12) },
+    send({ title: String(data.get("title") ?? ""), location_url: link ? String(data.get("location_url") ?? "") : null, review_months: Number(data.get("review_months") ?? 12) },
       { onSuccess: (policy) => { if (link) panel.close(); else router.push(orgPolicy(orgId, policy.id)); } });
   }
   return <CreatePanel panel={panel} title={t("create")} description={t("createHelp")}>

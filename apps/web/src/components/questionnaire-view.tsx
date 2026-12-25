@@ -92,9 +92,8 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
     setOpen(null);
     setFocus(rest[Math.min(index, rest.length - 1)]!.key); // the keyboard goes to the question that takes its place
   }
-  function start(locale: "es" | "en") {
-    const s = starter[locale];
-    change(() => { setTitle(s.title); setIntro(s.intro); setQuestions(keyed(s.questions.map((q) => ({ ...EMPTY, ...q }) as Question))); setOpen(null); });
+  function start() {
+    change(() => { setTitle(starter.title); setIntro(starter.intro); setQuestions(keyed(starter.questions.map((q) => ({ ...EMPTY, ...q }) as Question))); setOpen(null); });
   }
   function write(retired: boolean) {
     const body = { version: version.current, title, intro, retired,
@@ -109,8 +108,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
   }
   return <form onSubmit={submit} className="panel-grid" aria-label={t(saved ? "edit" : "new")}>
     {!saved && !dirty ? <Panel title={t("starter")} help={t("starterHelp")}>
-      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => start("es")}>{t("starterEs")}</button>
-        <button type="button" className="dashboard-button" onClick={() => start("en")}>{t("starterEn")}</button></div>
+      <div className="form-actions"><button type="button" className="dashboard-button" onClick={start}>{t("starterUse")}</button></div>
     </Panel> : null}
     <Panel title={t("presentation")}>
       <div className="register-form">

@@ -31,7 +31,7 @@ from atesta_api.modules.compliance.register import (
 from atesta_api.modules.identity.api import Member, require_member
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/frameworks/{framework_key}",
@@ -130,18 +130,17 @@ def maturity_csv(
     framework_key: str,
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-    lang: Locale = "es",
 ) -> Response:
-    """The rows in the reader's language, for typing into the report. Official titles stay
+    """The rows for typing into the report. Official titles stay
     Spanish."""
     report = maturity_report(session, member.organization_id, framework_key)
 
     def say(key: str) -> str:
-        return message(lang, f"maturity.{key}")
+        return message(f"maturity.{key}")
 
     def number(value: float | None) -> str:
         text = "" if value is None else f"{value:g}"
-        return text.replace(".", ",") if lang == "es" else text
+        return text
 
     def yes_no(value: bool | None) -> str:
         return "" if value is None else say("yes" if value else "no")

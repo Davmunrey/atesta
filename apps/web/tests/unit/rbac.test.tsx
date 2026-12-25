@@ -11,7 +11,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const org = { organization_id: "primary", organization_name: "Synthetic Team", role: "member" as const, access_expires_on: null };
 const work = (code: string, over: Partial<MyWorkItem> = {}): MyWorkItem => ({
-  framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code, title_es: `Medida ${code}`, title_en: null,
+  framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code, title_es: `Measure ${code}`, title_en: null,
   due_on: null, applicability: null, implementation: null, ...over,
 });
 
@@ -30,18 +30,18 @@ it("lists my measures with their framework, due date, state and a link to each",
   ]] });
   renderWithProviders(<MyWorkView org={org} />);
   const rows = within(await screen.findByRole("table")).getAllByRole("row").slice(1);
-  expect(within(rows[0]!).getByText("Vencida")).toBeTruthy();
-  expect(within(rows[0]!).getByText("Sin evaluar")).toBeTruthy();
-  expect(within(rows[0]!).getByRole("link", { name: "Abrir op.acc.1" }).getAttribute("href"))
+  expect(within(rows[0]!).getByText("Overdue")).toBeTruthy();
+  expect(within(rows[0]!).getByText("Not assessed")).toBeTruthy();
+  expect(within(rows[0]!).getByRole("link", { name: "Open op.acc.1" }).getAttribute("href"))
     .toBe("/app/framework?org=primary&framework=synthetic_alpha&measure=op.acc.1");
-  expect(within(rows[1]!).getByText("Sin fecha")).toBeTruthy();
-  expect(within(rows[1]!).getByText("Implantada en parte")).toBeTruthy();
+  expect(within(rows[1]!).getByText("No date")).toBeTruthy();
+  expect(within(rows[1]!).getByText("Partially implemented")).toBeTruthy();
 });
 
 it("says what to do when nothing is assigned", async () => {
   stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []] });
   renderWithProviders(<MyWorkView org={org} />);
-  expect(await screen.findByText(/No tienes medidas pendientes/)).toBeTruthy();
+  expect(await screen.findByText(/You have no pending measures/)).toBeTruthy();
 });
 
 const item: Register["items"][number] = {
@@ -53,7 +53,7 @@ const item: Register["items"][number] = {
 it.each([[true, 1], [false, 0]] as const)("a contributor sees the assess button only on a measure they own (%s)", (owns, buttons) => {
   stubApi({});
   renderWithProviders(<AssessmentForm item={item} orgId="primary" frameworkKey="synthetic_alpha" canEdit={false} canAssess={owns} />);
-  expect(screen.queryAllByRole("button", { name: "Evaluar esta medida" })).toHaveLength(buttons);
+  expect(screen.queryAllByRole("button", { name: "Assess this measure" })).toHaveLength(buttons);
 });
 
 it("does not ask an auditor's browser for the people list", () => {
@@ -61,7 +61,7 @@ it("does not ask an auditor's browser for the people list", () => {
   const register = { items: [item] } as Register;
   renderWithProviders(<OwnerInsights orgId="primary" register={register} showPeople={false} />);
   expect(requests.some((r) => r.url.includes("/members"))).toBe(false);
-  expect(screen.queryByText("Medidas abiertas por responsable")).toBeNull();
+  expect(screen.queryByText("Open measures by owner")).toBeNull();
 });
 
 it("keys owner bars by person, so two former members never collide", async () => {
@@ -69,7 +69,7 @@ it("keys owner bars by person, so two former members never collide", async () =>
   const errors = vi.spyOn(console, "error").mockImplementation(() => {});
   const owned = (code: string, owner: string) => ({ ...item, code, assignment: { owner_user_id: owner, due_on: null, assigned_at: "2026-11-20T10:00:00Z" } });
   renderWithProviders(<OwnerInsights orgId="primary" register={{ items: [owned("a", "u-1"), owned("b", "u-2")] } as Register} />);
-  expect(await screen.findAllByText("Antiguo miembro")).toHaveLength(2);
+  expect(await screen.findAllByText("Former member")).toHaveLength(2);
   expect(errors.mock.calls.some((call) => String(call[0]).includes("same key"))).toBe(false);
   errors.mockRestore();
 });

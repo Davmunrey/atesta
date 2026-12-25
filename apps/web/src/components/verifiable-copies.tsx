@@ -3,6 +3,7 @@
 import { useFormatter, useTimeZone, useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
+import { outgoing, type OutgoingLanguage } from "@/components/outgoing";
 import { type CopyContents, type IssuedCopy, useCopies, useIssueCopy } from "@/lib/api/copies";
 import { fileName } from "@/lib/document";
 import { localDay } from "@/lib/document/dates";
@@ -14,7 +15,7 @@ import { SidePanel } from "@atesta/ui/overlay";
 import { LoadError, Loading } from "@atesta/ui/page-frame";
 
 const CONTENTS: CopyContents[] = ["complete", "applicability"];
-type Props = { org: Membership; frameworkKey: string; frameworkName: string };
+type Props = { org: Membership; language: OutgoingLanguage; frameworkKey: string; frameworkName: string };
 
 /** On the dossier: a signed copy that whoever receives it can check without an account (verifiable-dossier spec). */
 export function VerifiableCopies(props: Props) {
@@ -26,7 +27,7 @@ export function VerifiableCopies(props: Props) {
   </>;
 }
 
-function Copies({ org, frameworkKey, frameworkName }: Props) {
+function Copies({ org, language, frameworkKey, frameworkName }: Props) {
   const t = useTranslations("verifiable");
   const format = useFormatter();
   const query = useCopies(org.organization_id, frameworkKey);
@@ -36,7 +37,7 @@ function Copies({ org, frameworkKey, frameworkName }: Props) {
   const { available, copies } = query.data;
   const issues = org.role === "owner" || org.role === "admin";
   return <>
-    {!available ? <p className="notice">{t("unavailable")}</p> : issues ? <Issue org={org} frameworkKey={frameworkKey} frameworkName={frameworkName} /> : <p className="notice">{t("adminsOnly")}</p>}
+    {!available ? <p className="notice">{t("unavailable")}</p> : issues ? <Issue org={org} language={language} frameworkKey={frameworkKey} frameworkName={frameworkName} /> : <p className="notice">{t("adminsOnly")}</p>}
     <section className="copies-issued" aria-labelledby="copies-issued"><h3 id="copies-issued">{t("issued")}</h3>
       {copies.length === 0 ? <p className="text-muted">{t("noneIssued")}</p>
         : <ul>{copies.map((c) => <li key={c.sha256}>
@@ -46,11 +47,12 @@ function Copies({ org, frameworkKey, frameworkName }: Props) {
   </>;
 }
 
-function Issue({ org, frameworkKey, frameworkName }: Props) {
+function Issue({ org, language, frameworkKey, frameworkName }: Props) {
   const t = useTranslations("verifiable");
+  const words = outgoing(language); // the file and its message go to someone else
   const zone = useTimeZone();
   const [contents, setContents] = useState<CopyContents>("complete");
-  const nameOf = (copy: IssuedCopy) => fileName({ name: `${t(`fileName.${copy.contents}`)} ${frameworkName} ${org.organization_name}`, stamp: localDay(copy.issued_at, zone) }, "json");
+  const nameOf = (copy: IssuedCopy) => fileName({ name: `${words(`verifiable.fileName.${copy.contents}`)} ${frameworkName} ${org.organization_name}`, stamp: localDay(copy.issued_at, zone) }, "json");
   const save = (copy: IssuedCopy) => saveFile(new Blob([JSON.stringify(copy.file)], { type: "application/json" }), nameOf(copy));
   const issue = useIssueCopy(org.organization_id, frameworkKey, save);
   // What was pressed goes away, so the focus follows to what took its place.
@@ -60,10 +62,10 @@ function Issue({ org, frameworkKey, frameworkName }: Props) {
   useEffect(() => { if (pressed.current) place.current?.querySelector<HTMLElement>(done ? ".copy-ready" : "input:checked")?.focus(); }, [done]);
   const submit = (e: FormEvent) => { e.preventDefault(); pressed.current = true; issue.mutate(contents); };
   if (issue.data) {
-    const message = t(`message.${issue.data.contents}`, { framework: frameworkName, organization: org.organization_name, address: new URL("/verificar", window.location.origin).href });
+    const message = words(`verifiable.message.${issue.data.contents}`, { framework: frameworkName, organization: org.organization_name, address: new URL("/verify", window.location.origin).href });
     return <div ref={place}><div className="copy-ready" role="group" aria-labelledby="copy-ready" tabIndex={-1}>
       <p id="copy-ready"><strong>{t("ready")}</strong> {t("readyHelp", { file: nameOf(issue.data) })}</p>
-      <p className="copy-message">{message}</p>
+      <p className="copy-message" lang={language}>{message}</p>
       <CopyButton text={message} label={t("copyMessage")} />
       <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => save(issue.data)}>{t("saveAgain")}</button>
         <button type="button" className="dashboard-button" onClick={() => issue.reset()}>{t("another")}</button></div>

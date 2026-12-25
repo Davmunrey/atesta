@@ -72,7 +72,7 @@ def test_a_question_is_answered_followed_up_and_resolved(
     asked = api.ask(auditor, " ¿Quién aprobó la política? ")
     assert (asked["status"], asked["requirement_code"]) == ("waiting_organization", "m.cat")
     assert asked["title_es"]
-    answered = api.reply(subs["owner"], asked, "El comité, el 3 de marzo.")
+    answered = api.reply(subs["owner"], asked, "El comité, el 3 March.")
     assert answered["status"] == "waiting_auditor"
     more = api.reply(subs["owner"], asked, "El acta está en la evidencia.")
     assert (
@@ -88,7 +88,7 @@ def test_a_question_is_answered_followed_up_and_resolved(
     turns = [(m["turn"], m["body"]) for m in again["messages"]]
     assert turns == [
         ("question", "¿Quién aprobó la política?"),
-        ("answer", "El comité, el 3 de marzo."),
+        ("answer", "El comité, el 3 March."),
         ("answer", "El acta está en la evidencia."),
         ("question", "¿Y el acta?"),
         ("accepted", ""),
@@ -253,7 +253,7 @@ def test_admins_get_one_email_a_day_without_the_text(
     api = Questions(client, org, pack)
     asked = api.ask(auditor, "Texto reservado")
     api.ask(auditor, "Otra")
-    api.reply(subs["owner"], asked, "Respuesta")
+    api.reply(subs["owner"], asked, "Answer")
     with superuser.connect() as conn:
         jobs = conn.execute(
             text(
@@ -271,6 +271,6 @@ def test_admins_get_one_email_a_day_without_the_text(
             session.commit()
     assert len(mailer.sent) == 1  # the owner: not the contributor, not the auditor
     message = mailer.sent[0]
-    assert message.subject == "Atesta: el auditor ha preguntado"
+    assert message.subject == "Atesta: the auditor has a question"
     assert f"/app/audit-questions?org={org}" in message.body
     assert "Texto reservado" not in message.body

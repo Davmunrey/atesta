@@ -34,11 +34,11 @@ from atesta_api.modules.compliance.models import (
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.text import collapse, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/internal-audits", tags=["compliance"])
 
@@ -512,9 +512,11 @@ def open_finding_action(
     return _out(session, org, audit_id)
 
 
-def _statement(lang: Locale, summary: InternalAuditSummary, body: AuditReportIn, email: str) -> str:
+def _statement(
+    lang: Language, summary: InternalAuditSummary, body: AuditReportIn, email: str
+) -> str:
     def say(key: str, **values: object) -> str:
-        return message(lang, f"internal_audits.{key}").format(**values)
+        return words(lang, f"internal_audits.{key}").format(**values)
 
     return sentences(
         [
@@ -556,15 +558,14 @@ def conclude_internal_audit(
         )
     )
     session.flush()
-    email, locale = person(session, member.user_id)
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
+    email, lang = signer(session, member.organization_id, member.user_id)
     summary = _summary(row)
     record_attestation(
         session,
         organization_id=org,
         author=member.user_id,
         control_key=AUDIT_CONTROL,
-        title=message(lang, "internal_audits.title").format(title=summary.title),
+        title=words(lang, "internal_audits.title").format(title=summary.title),
         statement=_statement(lang, summary, body, email),
         reference_url=body.report_url,
     )

@@ -24,7 +24,6 @@ from atesta_api.modules.notifications.chat_text import (
     slack_escape,
 )
 from atesta_api.modules.notifications.texts import text
-from atesta_api.platform.i18n import Locale
 
 SLACK_TITLE = 24  # characters of a modal's title and buttons
 SLACK_OPTION = 75
@@ -97,20 +96,20 @@ def slack_modal(form: Form) -> dict[str, Any]:
         "private_metadata": str(form.org),
         "title": _plain(form.title[:SLACK_TITLE]),
         "submit": _plain(form.submit[:SLACK_TITLE]),
-        "close": _plain(text(form.locale, "desk.cancel")[:SLACK_TITLE]),
+        "close": _plain(text("desk.cancel")[:SLACK_TITLE]),
         "blocks": [
             {"type": "section", "text": _plain(form.intro)},
-            *(_slack_input(f, form.locale) for f in form.fields),
+            *(_slack_input(f) for f in form.fields),
         ],
     }
 
 
-def slack_said(locale: Locale, line: str) -> dict[str, Any]:
+def slack_said(line: str) -> dict[str, Any]:
     """A modal that only says something: Slack has no other private answer to a view."""
     return {
         "type": "modal",
         "title": _plain("Atesta"),
-        "close": _plain(text(locale, "desk.close")),
+        "close": _plain(text("desk.close")),
         "blocks": [{"type": "section", "text": _plain(_cut(line, 2000))}],
     }
 
@@ -119,7 +118,7 @@ def slack_errors(form: Form) -> dict[str, str]:
     return {f.name: f.error for f in form.fields if f.error is not None}
 
 
-def _slack_input(f: Field, locale: Locale) -> dict[str, Any]:
+def _slack_input(f: Field) -> dict[str, Any]:
     element: dict[str, Any] = {"action_id": f.name}
     if f.kind == "text":
         element |= {"type": "plain_text_input", "max_length": 200}
@@ -132,7 +131,7 @@ def _slack_input(f: Field, locale: Locale) -> dict[str, Any]:
         if f.value:
             element["initial_date_time"] = int(datetime.fromisoformat(f.value).timestamp())
     elif f.kind == "yes":
-        yes = {"text": _plain(text(locale, "desk.yes")), "value": "true"}
+        yes = {"text": _plain(text("desk.yes")), "value": "true"}
         element |= {"type": "checkboxes", "options": [yes]}
     else:
         element |= {"type": "static_select", **_slack_options(f)}
@@ -224,9 +223,9 @@ def teams_form(form: Form, *, dialog: bool = False) -> dict[str, Any]:
 def _teams_form(form: Form, limit: int, *, dialog: bool) -> dict[str, Any]:
     body = [_title(form.title), _run(form.intro)]
     for f in form.fields:
-        body += _teams_input(f, form.locale, limit)
+        body += _teams_input(f, limit)
     if any(len(f.options) > limit for f in form.fields):
-        body.append(_run(text(form.locale, "desk.shortened")))
+        body.append(_run(text("desk.shortened")))
     data = {"verb": form.verb, "org": str(form.org), "key": form.key}
     send: dict[str, Any] = {"title": form.submit, "style": "positive", "data": data}
     if dialog:
@@ -234,17 +233,17 @@ def _teams_form(form: Form, limit: int, *, dialog: bool) -> dict[str, Any]:
     cancel = {
         "type": "Action.Execute",
         "verb": PANEL,
-        "title": text(form.locale, "desk.cancel"),
+        "title": text("desk.cancel"),
         "associatedInputs": "none",
         "data": {"org": str(form.org)},
     }
     return _card(body, [{"type": "Action.Execute", "verb": form.verb, **send}, cancel])
 
 
-def _teams_input(f: Field, locale: Locale, limit: int) -> list[dict[str, Any]]:
+def _teams_input(f: Field, limit: int) -> list[dict[str, Any]]:
     common: dict[str, Any] = {"id": f.name, "label": f.label, "isRequired": f.required}
     if f.required:
-        common["errorMessage"] = text(locale, "desk.required")
+        common["errorMessage"] = text("desk.required")
     if f.kind == "moment":
         local = datetime.fromisoformat(f.value).astimezone(MADRID) if f.value else None
         inputs = [
@@ -252,7 +251,7 @@ def _teams_input(f: Field, locale: Locale, limit: int) -> list[dict[str, Any]]:
             {
                 **common,
                 "id": f"{f.name}_time",
-                "label": text(locale, "desk.field.time"),
+                "label": text("desk.field.time"),
                 "type": "Input.Time",
                 "value": f"{local:%H:%M}" if local else "",
             },

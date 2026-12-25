@@ -24,7 +24,7 @@ export default function NotFound() {
           {/* eslint-disable @next/next/no-html-link-for-pages -- document loads let View Transitions morph the page (A3) */}
           <ul className="public-card-links">
             <li><a href="/">{t("home")}</a></li>
-            <li><a href="/producto">{nav("product")}</a></li>
+            <li><a href="/product">{nav("product")}</a></li>
             <li><a href="/ens">{nav("names.ens")}</a></li>
           </ul>
           {/* eslint-enable @next/next/no-html-link-for-pages */}

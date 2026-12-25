@@ -166,7 +166,7 @@ def test_an_admin_reviews_and_nobody_else(
             {"o": org},
         ).all()
     ((title, detail, code),) = actions  # only the review that asks for one opens it
-    assert title.startswith("Cambio normativo: ") and len(title) <= 200
+    assert title.startswith("Regulatory change: ") and len(title) <= 200
     assert (detail, code) == ("Revisar el procedimiento", None)
     assert read(client, other, other_subs["owner"])["changes"][0]["reviews"] == []
     assert events(superuser, org, "law_change.reviewed") == 2

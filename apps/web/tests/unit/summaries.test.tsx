@@ -5,7 +5,7 @@ import { incidentSummary, policySummary, reviewSummary, tokenSummary, trainingSu
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const today = "2026-11-23";
-const approval = (on: string) => ({ version: "1.0", approver_name: "Comité", approved_on: on, sha256: null, text_number: null, recorded_at: `${on}T00:00:00Z` });
+const approval = (on: string) => ({ version: "1.0", approver_name: "Committee", approved_on: on, sha256: null, text_number: null, recorded_at: `${on}T00:00:00Z` });
 const policy = (id: string, latest: string | null, next: string | null) => ({ id, title: id, location_url: "https://example.com/p", review_months: 12, created_at: "2026-01-01T00:00:00Z", template_key: null, text_number: null, retired: null, latest: latest ? approval(latest) : null, next_review_on: next });
 
 // Executive summary (#240): figures come from the list the page already loads.

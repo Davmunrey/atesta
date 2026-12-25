@@ -234,7 +234,7 @@ export function useRequestClosure(orgId: string) {
   });
 }
 
-/** The organization's email language (notifications spec PR 2); owner only. */
+/** The language of what employees, auditors and clients read (english-only spec); owner only. */
 export function useSetOrganizationLocale(orgId: string) {
   const client = useQueryClient();
   return useMutation({

@@ -80,10 +80,9 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
 The code was checked against a simulator that follows the published documentation. These are the
 places where the platforms may behave differently, the most doubtful first. All are **candidates**.
 
-1. **Slack:** the form opens within 3 seconds of pressing a button or choosing "Registrar un
-   incidente", also when the API has been idle. Slack drops it after that.
+1. **Slack:** the form opens within 3 seconds of pressing a button or choosing "Report an incident", also when the API has been idle. Slack drops it after that.
 2. **Slack:** `/atesta` answers only to who typed it, and the Home tab fills when it is opened.
-3. **Teams:** "Registrar un incidente" appears in a message's menu, opens the form with its text and
+3. **Teams:** "Report an incident" appears in a message's menu, opens the form with its text and
    answers after sending it.
 4. **Teams:** a form in the personal chat can be sent, and a mistake is shown on the same card.
 5. **Teams:** pressing "Conectar" shows the link to the person who pressed and to nobody else.
@@ -92,7 +91,7 @@ places where the platforms may behave differently, the most doubtful first. All 
    and a shared channel.
 8. **Slack:** a private channel can be chosen and receives messages.
 9. **Slack:** the direct message arrives for a person who linked their account.
-10. **Both:** "Enterado" adds the name to the message in place, within the platform's time limit.
+10. **Both:** "Got it" adds the name to the message in place, within the platform's time limit.
 11. **Both:** remove the app. The next message pauses the channel, the page says why and owners and
    admins get an email.
 12. **Both:** the message reads well on a phone and in dark mode.
@@ -109,11 +108,11 @@ upload the Teams package.
 | --- | --- | --- |
 | Account | The owner's, in the workspace that holds the app | Partner Center, verified for the company |
 | Requires | At least 10 installations in active workspaces (since 2026-09-01), a public page about the app, a privacy policy, and support that answers within 2 business days | Pages for privacy and terms of use, support contact, a test account and instructions for the reviewers |
-| Texts | In the manifest; the listing asks for screenshots | In the manifest, Spanish with English; the listing asks for screenshots |
+| Texts | In the manifest; the listing asks for screenshots | In the manifest; the listing asks for screenshots |
 
 Before sending either one:
 
-- [ ] The privacy policy and the legal notice have no "[PENDIENTE]" left. Both manifests' listings
+- [ ] The privacy policy and the legal notice have no "[PENDING]" left. Both manifests' listings
       point to them.
 - [ ] The privacy policy says that the app stores workspace, channel and account identifiers.
 - [ ] A test organization with example data, for the reviewers. Never a customer's.

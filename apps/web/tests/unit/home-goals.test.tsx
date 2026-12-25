@@ -31,22 +31,22 @@ it.each([
 it("shows the days left and the pace, says when the date has passed, and lets only an admin change it", () => {
   stubApi({});
   const { unmount } = renderWithProviders(<AuditDate r={r({ audit_on: inDays(14) })} orgId="primary" canEdit={false} />);
-  expect(screen.getByText(/^Quedan 14 días para la auditoría/)).toBeTruthy();
-  expect(screen.getByText("Quedan 5 medidas abiertas: a 3 por semana llegas a tiempo.")).toBeTruthy();
+  expect(screen.getByText(/^14 days left until the audit/)).toBeTruthy();
+  expect(screen.getByText("5 measures still open: at 3 a week you will finish on time.")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
   unmount();
   renderWithProviders(<AuditDate r={r({ audit_on: inDays(-3) })} orgId="primary" canEdit />);
-  expect(screen.getByText(/^La fecha de auditoría pasó el/)).toBeTruthy();
-  expect(screen.queryByText(/por semana/)).toBeNull();
+  expect(screen.getByText(/^The audit date passed on/)).toBeTruthy();
+  expect(screen.queryByText(/a week you will finish on time/)).toBeNull();
 });
 
 it("records the audit date", async () => {
   const requests = stubApi({ "POST /api/v1/orgs/primary/frameworks/synthetic_alpha/goal": [200, {}] });
   renderWithProviders(<AuditDate r={r()} orgId="primary" canEdit />);
-  fireEvent.click(screen.getByRole("button", { name: "Poner la fecha de la auditoría" }));
-  fireEvent.change(screen.getByLabelText("Fecha de la auditoría"), { target: { value: inDays(30) } });
-  fireEvent.click(screen.getByRole("button", { name: "Guardar fecha" }));
-  await waitFor(() => expect(screen.queryByLabelText("Fecha de la auditoría")).toBeNull());
+  fireEvent.click(screen.getByRole("button", { name: "Set the audit date" }));
+  fireEvent.change(screen.getByLabelText("Audit date"), { target: { value: inDays(30) } });
+  fireEvent.click(screen.getByRole("button", { name: "Save date" }));
+  await waitFor(() => expect(screen.queryByLabelText("Audit date")).toBeNull());
   expect(await requests.find((q) => q.method === "POST")!.clone().json()).toEqual({ followed: true, audit_on: inDays(30) });
 });
 
@@ -55,8 +55,8 @@ it("lists the three groups with most open measures, each with its place in the f
   const group = (prefix: string, open: number, total = 10) => ({ prefix, title_es: `Grupo ${prefix}`, title_en: null, total, assessed: 0, open });
   renderWithProviders(<FrameworkLines frameworks={overview.frameworks} orgId="primary"
     readiness={[r({ groups: [group("a", 1), group("b", 0), group("c", 7), group("d", 4), group("e", 4, 5)] })]} />);
-  const areas = within(screen.getByRole("region", { name: "Donde más queda por hacer" }));
-  expect(areas.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Grupo c7 de 10 abiertas", "Grupo e4 de 5 abiertas", "Grupo d4 de 10 abiertas"]);
+  const areas = within(screen.getByRole("region", { name: "Where most of the work is left" }));
+  expect(areas.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Grupo c7 of 10 open", "Grupo e4 of 5 open", "Grupo d4 of 10 open"]);
   expect(areas.getByRole("link", { name: "Grupo c" }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha#group-c");
 });
 
@@ -65,40 +65,40 @@ it("stops following a framework, keeps its date, and never leaves the organizati
   const two = overview.frameworks.slice(0, 2).map((f, i) => ({ ...f, key: ["synthetic_alpha", "synthetic_beta"][i]!, name: ["Alpha", "Beta"][i]! }));
   const { unmount } = renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ audit_on: "2027-03-01" }), r({ key: "synthetic_beta" })]} />);
   expect(screen.queryByRole("checkbox")).toBeNull(); // behind the page's button (issue 663)
-  fireEvent.click(screen.getByRole("button", { name: "Elegir marcos" }));
-  expect(screen.getByText("Sigues 2 marcos de 2.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Choose frameworks" }));
+  expect(screen.getByText("You follow 2 frameworks of 2.")).toBeTruthy();
   fireEvent.click(screen.getByLabelText("Alpha"));
   await waitFor(() => expect(requests.some((q) => q.method === "POST")).toBe(true));
   expect(await requests.find((q) => q.method === "POST")!.clone().json()).toEqual({ followed: false, audit_on: "2027-03-01" });
   unmount();
   renderWithProviders(<FrameworkChoice frameworks={two} orgId="primary" readiness={[r({ followed: false }), r({ key: "synthetic_beta" })]} />);
-  fireEvent.click(screen.getByRole("button", { name: "Elegir marcos" }));
+  fireEvent.click(screen.getByRole("button", { name: "Choose frameworks" }));
   expect((screen.getByLabelText("Beta") as HTMLInputElement).disabled).toBe(true);
   expect((screen.getByLabelText("Alpha") as HTMLInputElement).disabled).toBe(false);
 });
 
 it("Mi trabajo drops finished measures and shows the organization's routines apart", async () => {
   const work = (code: string, over: Partial<MyWorkItem> = {}): MyWorkItem => ({ framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code,
-    title_es: `Medida ${code}`, title_en: null, due_on: null, applicability: null, implementation: null, ...over } as MyWorkItem);
+    title_es: `Measure ${code}`, title_en: null, due_on: null, applicability: null, implementation: null, ...over } as MyWorkItem);
   stubApi({
     "GET /api/v1/orgs/primary/my-work": [200, [work("R1"), work("R2", { applicability: "applies", implementation: "implemented" }), work("R3", { applicability: "not_applicable" })]],
     "GET /api/v1/orgs/primary/routines/due": [200, [{ kind: "policy_unapproved", id: "p1", title: "Política sintética", due_on: null, overdue: false, owner_user_id: null },
-      { kind: "policy_unapproved", id: "p2", title: "Política de otra persona", due_on: null, overdue: false, owner_user_id: "u-leo" }]],
+      { kind: "policy_unapproved", id: "p2", title: "Política de otra person", due_on: null, overdue: false, owner_user_id: "u-leo" }]],
   });
   renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
-  const measures = within(screen.getByRole("region", { name: "Medidas asignadas a ti" }));
-  expect(await measures.findByText(/Medida R1/)).toBeTruthy();
+  const measures = within(screen.getByRole("region", { name: "Measures assigned to you" }));
+  expect(await measures.findByText(/Measure R1/)).toBeTruthy();
   expect(measures.queryByText(/Medida R[23]/)).toBeNull();
-  const routines = within(screen.getByRole("region", { name: "Registros con algo pendiente" }));
+  const routines = within(screen.getByRole("region", { name: "Records with something pending" }));
   expect(await routines.findByRole("link", { name: /Política sintética/ })).toBeTruthy();
-  expect(routines.queryByText(/otra persona»/)).toBeNull(); // somebody else is in charge of it (work-plan spec)
-  expect(routines.getByText(/los que no tienen responsable/)).toBeTruthy();
+  expect(routines.queryByText(/someone else”/)).toBeNull(); // somebody else is in charge of it (work-plan spec)
+  expect(routines.getByText(/the ones you own, and the ones with no owner, which anyone on the team with permission can deal with/)).toBeTruthy();
 });
 
 it("does not say that nothing is pending when the registers' tasks could not be read", async () => {
   stubApi({ "GET /api/v1/orgs/primary/my-work": [200, []], "GET /api/v1/orgs/primary/routines/due": [500, {}] });
   renderWithProviders(<MyWorkView org={{ organization_id: "primary", organization_name: "Synthetic Team", role: "member", access_expires_on: null, closure_erase_after: null }} />);
-  const tasks = within((await screen.findByRole("heading", { name: "Registros con algo pendiente" })).closest("section")!);
-  expect(await tasks.findByRole("button", { name: /Reintentar|Volver a/ })).toBeTruthy();
-  expect(tasks.queryByText("No hay tareas pendientes en los registros.")).toBeNull();
+  const tasks = within((await screen.findByRole("heading", { name: "Records with something pending" })).closest("section")!);
+  expect(await tasks.findByRole("button", { name: /Try again|Retry/ })).toBeTruthy();
+  expect(tasks.queryByText("Nothing is pending in the records.")).toBeNull();
 });

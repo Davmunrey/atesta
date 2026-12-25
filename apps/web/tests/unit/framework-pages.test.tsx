@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** /marcos/<slug> (landing-legal amendment A8, issue 707). */
+/** /frameworks/<slug> (landing-legal amendment A8, issue 707). */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, screen, within } from "@testing-library/react";
@@ -11,13 +11,12 @@ import { PublicFooter } from "@/components/public/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { frameworkSlugs, loadFrameworkPage } from "@/lib/catalog/frameworks";
 import en from "../../messages/en.json";
-import es from "../../messages/es.json";
 import { renderWithProviders } from "./render";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/marcos/nis2" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/frameworks/nis2" }));
 afterEach(cleanup);
 const CATALOG = join(import.meta.dirname, "../../../../catalog");
-type Requirement = { id: string; title_es: string; source: string; attributes: { official_text_es?: string } };
+type Requirement = { id: string; title_es: string; title_en?: string | null; source: string; attributes: { official_text_es?: string } };
 const pack = (key: string) => (load(readFileSync(join(CATALOG, `frameworks/${key}/requirements.yaml`), "utf8")) as { requirements: Requirement[] }).requirements;
 
 function words(value: unknown): number {
@@ -25,47 +24,48 @@ function words(value: unknown): number {
   return Object.values(value as object).reduce((n: number, v) => n + words(v), 0);
 }
 
-it.each([["es", es], ["en", en]])("keeps each page's own %s copy within 200 words, and claims no certification", (_, messages) => {
+it("keeps each page's own copy within 200 words, and claims no certification", () => {
+  const messages = en;
   for (const page of Object.values(messages.frameworkPages.pages)) expect(words(page)).toBeLessThanOrEqual(200);
   expect(JSON.stringify(messages.frameworkPages)).not.toMatch(/garantiza|guarantee|certificad[oa]s? por|cumples|compliant|pasar(?:ás)? la auditoría/i);
 });
 
 it("has a page for each framework but the ENS, which has its own", () => {
-  expect(frameworkSlugs()).toEqual(["iso-27001", "nis2", "dora", "rgpd"]);
+  expect(frameworkSlugs()).toEqual(["iso-27001", "nis2", "dora", "gdpr"]);
   expect(() => loadFrameworkPage("ens", CATALOG)).toThrow();
 });
 
-it.each(["iso-27001", "nis2", "dora", "rgpd"])("/marcos/%s lists every requirement of its pack once, and says it is a draft", (slug) => {
+it.each(["iso-27001", "nis2", "dora", "gdpr"])("/frameworks/%s lists every requirement of its pack once, and says it is a draft", (slug) => {
   const catalog = loadFrameworkPage(slug, CATALOG);
   const requirements = pack(catalog.pack);
   renderWithProviders(<FrameworkPage catalog={catalog} />);
   const main = screen.getByRole("main");
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  expect(within(main).getByText(/^Marco en borrador/)).toBeTruthy();
-  expect(within(main).getByText(/existen hoy solo para el ENS/)).toBeTruthy();
+  expect(within(main).getByText(/^Draft framework/)).toBeTruthy();
+  expect(within(main).getByText(/Evidence requests taken from an official guide exist only for the ENS today/)).toBeTruthy();
   const items = [...main.querySelectorAll(".framework-items li")];
   expect(items).toHaveLength(requirements.length);
   expect(catalog.groups.flatMap((g) => g.items.map((r) => r.id)).sort()).toEqual(requirements.map((r) => r.id).sort());
-  for (const r of requirements) expect(items.some((li) => li.textContent!.includes(r.title_es)), r.id).toBe(true);
+  for (const r of requirements) expect(items.some((li) => li.textContent!.includes(r.title_en ?? r.title_es)), r.id).toBe(true);
   // Every link of the index of the page has somewhere to go.
   for (const a of main.querySelectorAll('a[href^="#"]')) expect(document.querySelector(a.getAttribute("href")!)).toBeTruthy();
   expect(within(main).getByRole("table").querySelectorAll("tbody tr")).toHaveLength(5);
-  expect(main.textContent).toContain(es.landing.view.map.note);
+  expect(main.textContent).toContain(en.landing.view.map.note);
   expect(main.textContent).not.toMatch(/Muñoz/);
 });
 
 it("says whose words the titles are: the law's, or Atesta's where the standard is copyrighted", () => {
   expect(loadFrameworkPage("iso-27001", CATALOG).official).toBe(false);
-  for (const slug of ["nis2", "dora", "rgpd"]) expect(loadFrameworkPage(slug, CATALOG).official, slug).toBe(true);
-  renderWithProviders(<FrameworkPage catalog={loadFrameworkPage("iso-27001", CATALOG)} />, "en");
+  for (const slug of ["nis2", "dora", "gdpr"]) expect(loadFrameworkPage(slug, CATALOG).official, slug).toBe(true);
+  renderWithProviders(<FrameworkPage catalog={loadFrameworkPage("iso-27001", CATALOG)} />);
   expect(screen.getByText(/The standard's text is copyrighted/)).toBeTruthy();
   expect(document.querySelectorAll('.framework-items [lang="es"]')).toHaveLength(0);
 });
 
 it("lists the five frameworks in the menu and the footer", () => {
-  expect(FRAMEWORKS.map((f) => f.href)).toEqual(["/ens", "/marcos/iso-27001", "/marcos/nis2", "/marcos/dora", "/marcos/rgpd"]);
+  expect(FRAMEWORKS.map((f) => f.href)).toEqual(["/ens", "/frameworks/iso-27001", "/frameworks/nis2", "/frameworks/dora", "/frameworks/gdpr"]);
   renderWithProviders(<><PublicHeader /><PublicFooter /></>);
-  const button = screen.getByRole("button", { name: "Normas" });
+  const button = screen.getByRole("button", { name: "Frameworks" });
   const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
   for (const { href } of FRAMEWORKS) {
     expect(panel.querySelector(`a[href="${href}"]`), href).toBeTruthy();

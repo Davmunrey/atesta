@@ -53,7 +53,12 @@ def org(client: TestClient, superuser: Engine, pack: str) -> Iterator[Org]:
 
 
 def paste(org: Org, *questions: str, **names: Any) -> Any:
-    body = {"client": "Cliente SA", "title": "Seguridad 2026", "questions": "\n".join(questions)}
+    body = {
+        "client": "Cliente SA",
+        "title": "Seguridad 2026",
+        "lang": "es",
+        "questions": "\n".join(questions),
+    }
     return org.ok(f"{URL}/pasted", {**body, **names})
 
 

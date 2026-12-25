@@ -1,13 +1,12 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { ApiError } from "@atesta/ui/api-error";
 import { Notice } from "@atesta/ui/app-shell";
 import { loginUrl } from "@atesta/ui/auth";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField, TypedName } from "@atesta/ui/form";
-import { isLocale } from "@atesta/ui/i18n/locale";
 import { REASON_CODES, type ReasonCode } from "@/lib/api/actions";
 
 export type ActionValues = { reason: string; confirm_name: string; reason_code: ReasonCode };
@@ -15,7 +14,7 @@ type Mutation = { isPending: boolean; error: unknown; reset: () => void };
 
 /**
  * One admin action as DESIGN.md asks for destructive ones: a bordered button that opens the form
- * in place, then the action and "Cancelar". `confirmName` asks for the organization's exact name;
+ * in place, then the action and "Cancel". `confirmName` asks for the organization's exact name;
  * `codes` for a suspension reason code; `children` are the action's own fields. Every action takes
  * the internal reason.
  */
@@ -53,9 +52,8 @@ export function ActionForm({ label, submit, danger, confirmName, codes, mutation
 /** A refusal; for an action that needs a recent sign-in, the way to sign in again and come back. */
 export function ActionError({ error }: { error: unknown }): ReactNode {
   const t = useTranslations("actions");
-  const locale = useLocale();
   if (!(error instanceof ApiError && error.code === "operator.recent_auth_required")) return <ErrorMessage error={error} />;
   const back = window.location.pathname + window.location.search;
   return <div role="alert" className="form-wide"><Notice severity="overdue">{t("recentAuth")}{" "}
-    <a href={loginUrl(isLocale(locale) ? locale : "es", back)} className="text-link underline">{t("signInAgain")}</a></Notice></div>;
+    <a href={loginUrl(back)} className="text-link underline">{t("signInAgain")}</a></Notice></div>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Register, toConfirm, useConfirmExclusions } from "@/lib/api/register-hooks";
 import { useGuideReference } from "./expected-evidence";
@@ -22,7 +22,6 @@ const LISTED = 8;
  */
 export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { register: Register; orgId: string; frameworkKey: string; canEdit: boolean }) {
   const t = useTranslations("register.exclusions");
-  const english = useLocale() === "en";
   const save = useConfirmExclusions(orgId, frameworkKey);
   const [reason, setReason] = useState<string | null>(null);
   const id = useId();
@@ -46,8 +45,8 @@ export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { 
       <p className="text-sm text-muted">{t("help")}{profile ? <> {t("profile", { reference: cite(profile) })}</> : null}</p>
       <details className="exclusion-list" open={count <= LISTED}><summary>{t("list", { count })}</summary>
         <ul>{items.map((i) => {
-          const translated = english && i.title_en;
-          return <li key={i.code}><span className="requirement-code">{i.code}</span> <span lang={english && !translated ? "es" : undefined}>{translated || i.title_es}</span>
+          const translated = i.title_en;
+          return <li key={i.code}><span className="requirement-code">{i.code}</span> <span lang={!translated ? "es" : undefined}>{translated || i.title_es}</span>
             <span className="text-sm text-muted"> · <span lang="es">{[profile ? null : i.proposal.level, i.proposal.rule].filter(Boolean).join(": ")}</span></span></li>;
         })}</ul></details>
       {canEdit ? <form onSubmit={submit} className="register-form" aria-label={t("title", { count })}>

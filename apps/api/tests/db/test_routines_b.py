@@ -102,7 +102,7 @@ def test_people_confirm_through_the_link_and_closing_leaves_evidence(
     assert late.json()["detail"]["code"] == "compliance.training_closed"  # type: ignore[attr-defined]
     statements = _statements(superuser, org, "ctl.people_awareness")
     assert len(statements) == 1
-    assert "Formación «Phishing 2026». Confirmaciones de lectura: 1." in statements[0]
+    assert "Training course “Phishing 2026”. Read confirmations: 1." in statements[0]
     assert events(superuser, org, "training.acknowledged") == 1
     assert events(superuser, org, "training.closed") == 1
 
@@ -252,10 +252,10 @@ def test_incident_clocks_run_from_pack_content_and_closing_leaves_evidence(
     assert after.json()["detail"]["code"] == "compliance.incident_closed"
     statements = _statements(superuser, org, "ctl.incident_response")
     assert len(statements) == 1
-    assert "Incidente «Ransomware en el servidor de ficheros»." in statements[0]
-    assert "Notificación (Synthetic): registrado el " in statements[0]
-    assert "dentro de plazo." in statements[0]
-    assert "Alerta temprana (Synthetic): sin registrar." in statements[0]
+    assert "Incident “Ransomware en el servidor de ficheros”." in statements[0]
+    assert "Notification (Synthetic): recorded on " in statements[0]
+    assert "on time." in statements[0]
+    assert "Early warning (Synthetic): not recorded." in statements[0]
     due = client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(subs["ana"])).json()
     assert [d for d in due if d["kind"] == "incident_clock"] == []
     assert events(superuser, org, "incident.clock_met") == 1

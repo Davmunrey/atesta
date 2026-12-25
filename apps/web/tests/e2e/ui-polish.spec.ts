@@ -12,8 +12,8 @@ async function seed(page: Page) {
   await page.locator("input[name=email]").fill(`polish-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización de pulido");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización de pulido");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización de pulido");
   const org = new URL(page.url()).searchParams.get("org")!;
   const o = `/api/v1/orgs/${org}`;
@@ -35,7 +35,7 @@ async function seed(page: Page) {
   await call(`${o}/api-tokens`, { name: "Copias nocturnas", expires_in_days: 90, scopes: ["evidence:write"] });
   const supplier = await call(`${o}/suppliers`, { name: "Proveedor de nube con un nombre bastante largo", service: "Correo y archivos", criticality: "critical", cloud: true, personal_data: true, review_months: 12 });
   const questionnaire = await call(`${o}/supplier-questionnaires`, { title: "Seguridad del servicio", questions: [
-    { kind: "control", text: "¿El acceso exige un segundo factor de autenticación?", topic: "Accesos", weight: 3, help: "Incluye el acceso remoto." }, { kind: "open", text: "¿En qué países están los datos?" }] });
+    { kind: "control", text: "¿El acceso exige un segundo factor de autenticación?", topic: "Access", weight: 3, help: "Incluye el acceso remoto." }, { kind: "open", text: "¿En qué países están los datos?" }] });
   const send = () => call(`${o}/suppliers/${supplier.id}/assessments`, { questionnaire_id: questionnaire.id, answer_by: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10) });
   const answered = await send();
   await call("/api/v1/supplier-assessment/answers", { token: new URL(answered.link).hash.replace("#token=", ""), full_name: "Luis Gil", email: "luis@example.test", answers: [
@@ -67,7 +67,7 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
     for (const path of pages) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-      await expect(page.locator("[aria-busy=true], main [role=status]:text-matches('Cargando')")).toHaveCount(0);
+      await expect(page.locator("[aria-busy=true], main [role=status]:text-matches('Loading')")).toHaveCount(0);
       await expectPolished(page, `${path} ${width} ${colorScheme}`);
     }
     expect(csp).toEqual([]);
@@ -77,8 +77,8 @@ for (const colorScheme of ["light", "dark"] as const) for (const width of [375, 
 test("activity reads as sentences for management, never as codes or ids", async ({ page }) => {
   const { org } = await seed(page);
   await page.goto(`/app/activity?org=${org}`);
-  const table = page.getByRole("region", { name: "Últimas acciones" });
-  await expect(table.getByText("Creó un token de integración")).toBeVisible();
+  const table = page.getByRole("region", { name: "Latest actions" });
+  await expect(table.getByText("Created an integration token")).toBeVisible();
   // The action column: a label, then only readable identifiers (framework keys, requirement codes).
   const what = await table.locator("tbody td:nth-child(3)").allTextContents();
   expect(what.length).toBeGreaterThan(5);

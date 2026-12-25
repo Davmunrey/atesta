@@ -223,9 +223,7 @@ class GoogleOidc:
             (stand_in,) if stand_in else ("https://accounts.google.com", "accounts.google.com")
         )
 
-    def authorize_url(
-        self, *, redirect_uri: str, state: str, nonce: str, challenge: str, lang: str
-    ) -> str:
+    def authorize_url(self, *, redirect_uri: str, state: str, nonce: str, challenge: str) -> str:
         query = {
             "client_id": self._client_id,
             "response_type": "code",
@@ -236,7 +234,7 @@ class GoogleOidc:
             "code_challenge": challenge,
             "code_challenge_method": "S256",
             "prompt": "select_account",
-            "hl": lang,
+            "hl": "en",
             # Without this request Google leaves `amr` out (Security bundle, read 2026-12-24).
             "claims": json.dumps({"id_token": {"amr": {"essential": True}}}),
         }

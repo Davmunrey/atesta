@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import fixture from "@/content/landing-fixture.json";
 import type { HeroMeasure } from "@/lib/catalog/ens-story";
 import { Icon } from "@atesta/ui/icons";
@@ -75,14 +75,13 @@ export function IncidentView() {
  *  expected evidence with the guide it comes from; a test keeps the fixture equal to the catalog. */
 export function AssistantView() {
   const t = useTranslations("landing.view.assistant");
-  const locale = useLocale();
   const a = fixture.assistant;
   return <ViewFrame label={t("label")}>
     <div className="lv-body la-chat">
       <p className="la-question">{t("question", { code: a.code })}</p>
       <div className="la-answer">
         <p className="lv-title"><span className="lv-code">{a.code}</span> <strong lang="es">{a.title_es}</strong></p>
-        <ul className="la-items">{a.items.map((item) => <li key={item.es}>{locale === "es" ? item.es : item.en}</li>)}</ul>
+        <ul className="la-items">{a.items.map((item) => <li key={item}>{item}</li>)}</ul>
         <p className="li-source">{t("cite")} {a.cite}</p>
       </div>
     </div>

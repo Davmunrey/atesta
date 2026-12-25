@@ -213,7 +213,7 @@ def test_only_the_identity_is_asked_for_and_each_provider_has_its_own_callback()
     offered = Provider({}).offered()
 
     def start(name: Any) -> dict[str, str]:
-        url = offered[name].authorize_url(state="s", nonce="n", challenge="c", lang="es")
+        url = offered[name].authorize_url(state="s", nonce="n", challenge="c")
         return _query(url)
 
     microsoft, google = start("microsoft"), start("google")

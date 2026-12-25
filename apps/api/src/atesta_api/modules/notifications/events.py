@@ -18,8 +18,9 @@ from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import provider, text
+from atesta_api.modules.notifications.texts import provider, text, text_in
 from atesta_api.platform.audit import AuditEvent
+from atesta_api.platform.i18n import Language
 from atesta_api.platform.queue import defer
 
 TASK = "atesta:notify_event"
@@ -79,16 +80,15 @@ def handle_event(
         return
     details = event.details or {}
     profile = organization_profile(session, organization_id)
-    locale = profile.locale
+    language: Language = "en"
     base = f"/app/connections?org={organization_id}"
     only: str | None = None  # the one person it is for
     if event.action in CONNECTION_ALERTS:
         kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
         reason = CONNECTION_ALERTS[event.action]
         link = f"{base}&connection={event.target_id}"
-        subject = text(locale, f"connection_alert.{reason}.subject")
+        subject = text(f"connection_alert.{reason}.subject")
         body = text(
-            locale,
             f"connection_alert.{reason}.body",
             org=profile.name,
             provider=provider(details.get("provider")),
@@ -96,14 +96,13 @@ def handle_event(
     elif event.action == EVIDENCE_MALWARE:  # no file name or title: rule 2
         kind, key = Kind.EVIDENCE_MALWARE, f"event:{event.id}"
         link = f"/app/activity?org={organization_id}"
-        subject = text(locale, "evidence_malware.subject")
-        body = text(locale, "evidence_malware.body", org=profile.name)
+        subject = text("evidence_malware.subject")
+        body = text("evidence_malware.body", org=profile.name)
     elif event.action == WEBHOOK_PAUSED:
         kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
         link = f"/app/integrations?org={organization_id}"
-        subject = text(locale, "connection_alert.webhook.subject")
+        subject = text("connection_alert.webhook.subject")
         body = text(
-            locale,
             "connection_alert.webhook.body",
             org=profile.name,
             host=str(details.get("host")),
@@ -113,21 +112,21 @@ def handle_event(
         day = local_day(event.occurred_at)
         kind, key = Kind.WORK_ASSIGNED, f"work_assigned:{day.isoformat()}"
         link = f"/app/plan?org={organization_id}"  # it lists all of it, however far its date
-        subject = text(locale, "work_assigned.subject")
-        body = text(locale, "work_assigned.body", org=profile.name)
+        language = profile.locale  # the one an employee gets: in what the organization speaks
+        subject = text_in(language, "work_assigned.subject")
+        body = text_in(language, "work_assigned.body", org=profile.name)
     elif event.action == AUDITOR_QUESTION:  # one a day however many they ask, without the text
         day = local_day(event.occurred_at)
         kind, key = Kind.AUDITOR_QUESTION, f"auditor_question:{day.isoformat()}"
         link = f"/app/audit-questions?org={organization_id}"
-        subject = text(locale, "auditor_question.subject")
-        body = text(locale, "auditor_question.body", org=profile.name)
+        subject = text("auditor_question.subject")
+        body = text("auditor_question.body", org=profile.name)
     elif event.action == CONTROLS_WORSENED:  # a count, never which ones: it says where to attack
         kind, key = Kind.CONTROL_WORSENED, f"event:{event.id}"
         link = f"/app/org?org={organization_id}"
         many = "one" if details.get("controls") == 1 else "many"
-        subject = text(locale, "control_worsened.subject")
+        subject = text("control_worsened.subject")
         body = text(
-            locale,
             f"control_worsened.body.{many}",
             org=profile.name,
             provider=provider(details.get("provider")),
@@ -137,8 +136,8 @@ def handle_event(
         kind, key = Kind.CONNECTION_ALERT, f"event:{event.id}"
         link = f"/app/integrations?org={organization_id}"
         platform = CHAT_NAMES.get(str(details.get("platform")), "")
-        subject = text(locale, "connection_alert.chat.subject", platform=platform)
-        body = text(locale, "connection_alert.chat.body", org=profile.name, platform=platform)
+        subject = text("connection_alert.chat.subject", platform=platform)
+        body = text("connection_alert.chat.body", org=profile.name, platform=platform)
     else:
         if details.get("trigger") == "activation":
             return  # the admin is on the connections page, verifying
@@ -146,9 +145,8 @@ def handle_event(
         day = local_day(event.occurred_at)  # the event's day, so a retry keeps its key
         kind, key = Kind.SCAN_PROBLEM, f"scan:{connection}:{day.isoformat()}"
         link = base
-        subject = text(locale, "scan_problem.subject")
+        subject = text("scan_problem.subject")
         body = text(
-            locale,
             "scan_problem.body",
             org=profile.name,
             provider=provider(details.get("provider")),
@@ -166,8 +164,9 @@ def handle_event(
             key,
             profile=profile,
             subject=subject,
-            lines=[body, "", text(locale, "open", url=url)],
+            lines=[body, "", text_in(language, "open", url=url)],
             today=local_day(now),
+            language=language,
         )
     wait = retry_in(session, organization_id, kind, {key}, now=now)
     if wait is not None:

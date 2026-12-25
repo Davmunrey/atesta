@@ -28,23 +28,23 @@ it("stacks tables by their own width, with the column name before each value", (
 });
 
 it.each([
-  ["line", () => <LineChart title="Implantadas" valueLabel="Implantadas" periodLabel="Día" tableLabel="Ver tabla" points={[{ label: "1 nov", value: 1 }, { label: "2 nov", value: 3 }]} />],
-  ["column", () => <ColumnChart title="Acciones" valueLabel="Acciones" periodLabel="Día" tableLabel="Ver tabla" points={[{ label: "1 nov", value: 2 }]} />],
+  ["line", () => <LineChart title="Implemented" valueLabel="Implemented" periodLabel="Day" tableLabel="Ver tabla" points={[{ label: "1 Nov", value: 1 }, { label: "2 Nov", value: 3 }]} />],
+  ["column", () => <ColumnChart title="Actions" valueLabel="Actions" periodLabel="Day" tableLabel="Ver tabla" points={[{ label: "1 Nov", value: 2 }]} />],
 ])("the %s chart's table names both columns", (_kind, chart) => {
   renderWithProviders(chart());
   const headers = within(screen.getByRole("table")).getAllByRole("columnheader").map((th) => th.textContent);
-  expect(headers).toEqual(["Día", expect.stringMatching(/^(Implantadas|Acciones)$/)]);
+  expect(headers).toEqual(["Day", expect.stringMatching(/^(Implemented|Actions)$/)]);
 });
 
 it("draws charts at their real width, so axis text keeps its size on a phone", () => {
   let report: (entries: { contentRect: { width: number } }[]) => void = () => {};
   vi.stubGlobal("ResizeObserver", class { constructor(cb: typeof report) { report = cb; } observe() {} disconnect() {} });
-  renderWithProviders(<ColumnChart title="Acciones" valueLabel="Acciones" periodLabel="Día" tableLabel="Ver tabla" points={[{ label: "1 nov", value: 2 }]} />);
+  renderWithProviders(<ColumnChart title="Actions" valueLabel="Actions" periodLabel="Day" tableLabel="Ver tabla" points={[{ label: "1 Nov", value: 2 }]} />);
   report([{ contentRect: { width: 320 } }]);
-  return vi.waitFor(() => expect(screen.getByRole("img", { name: "Acciones" }).getAttribute("viewBox")).toBe("0 0 320 220"));
+  return vi.waitFor(() => expect(screen.getByRole("img", { name: "Actions" }).getAttribute("viewBox")).toBe("0 0 320 220"));
 });
 
-// Readable activity (#239): every action the API records has a label in both languages.
+// Readable activity (#239): every action the API records has a label.
 const API = join(__dirname, "../../../api/src/atesta_api");
 function apiFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? apiFiles(join(dir, e.name)) : e.name.endsWith(".py") ? [join(dir, e.name)] : []);
@@ -64,8 +64,8 @@ const recorded = () => {
   return [...new Set([...literal, ...built])].sort();
 };
 
-it.each(["es", "en"] as const)("labels every audit action the API records in %s", async (locale) => {
-  const messages = (await import(`../../messages/${locale}.json`)).default as { activity: { actions: Record<string, string> } };
+it("labels every audit action the API records", async () => {
+  const messages = (await import("../../messages/en.json")).default as { activity: { actions: Record<string, string> } };
   const missing = recorded().filter((action) => !(action.replaceAll(".", "_") in messages.activity.actions));
   expect(recorded().length).toBeGreaterThan(40);
   expect(missing).toEqual([]);
@@ -73,9 +73,9 @@ it.each(["es", "en"] as const)("labels every audit action the API records in %s"
 
 it("never shows an action code or a UUID: unknown actions get a generic label, ids are dropped", async () => {
   const { activityLabel, activityTarget, foldRepeated } = await import("@/lib/activity");
-  const t = Object.assign((key: string) => ({ "actions.org_created": "Creó la organización", unknown: "Otra acción" })[key] ?? key, { has: (key: string) => key === "actions.org_created" });
-  expect(activityLabel(t, "org.created")).toBe("Creó la organización");
-  expect(activityLabel(t, "future.thing")).toBe("Otra acción");
+  const t = Object.assign((key: string) => ({ "actions.org_created": "Created the organization", unknown: "Other action" })[key] ?? key, { has: (key: string) => key === "actions.org_created" });
+  expect(activityLabel(t, "org.created")).toBe("Created the organization");
+  expect(activityLabel(t, "future.thing")).toBe("Other action");
   const names = new Map([["ens_rd311_2022", "ENS"]]);
   expect(activityTarget("4f09a132-912e-4d79-ab3b-03c0e3a3e38a", names)).toBeNull();
   expect(activityTarget("ens_rd311_2022:mp.s.4", names)).toBe("mp.s.4 · ENS");
@@ -98,7 +98,7 @@ it("shows every self-assessment state with a drawn icon beside its label", async
     { ...base, assessment: assessed("not_implemented") }, { ...base, assessment: assessed("not_implemented", "not_applicable") }];
   renderWithProviders(<>{items.map((item, i) => <StateBadge key={i} item={item} />)}</>);
   const badges = [...document.querySelectorAll(".requirement-state")];
-  expect(badges.map((b) => b.textContent)).toEqual(["Pendiente", "Implantada", "Implantada en parte", "No implantada", "No aplica"]);
+  expect(badges.map((b) => b.textContent)).toEqual(["Pending", "Implemented", "Partially implemented", "Not implemented", "Not applicable"]);
   for (const badge of badges) expect(badge.querySelector("svg[aria-hidden=true]")).not.toBeNull();
   expect(new Set(badges.map((b) => b.querySelector("svg")!.innerHTML)).size).toBe(5);
 });

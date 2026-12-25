@@ -20,21 +20,21 @@ it("shows a new token once, with a curl example, and never lists it again", asyn
     [`POST ${base}`]: [201, { ...row({}), token: TOKEN }],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Nuevo token" }));
-  fireEvent.change(await screen.findByLabelText("Nombre"), { target: { value: "GitHub Actions" } });
-  fireEvent.click(screen.getByRole("checkbox", { name: "Registrar evidencias" }));
-  fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
+  fireEvent.click(await screen.findByRole("button", { name: "New token" }));
+  fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "GitHub Actions" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: "Record evidence" }));
+  fireEvent.click(screen.getByRole("button", { name: "Create the token" }));
   expect(await screen.findByDisplayValue(TOKEN)).toBeTruthy();
-  expect((screen.getByLabelText("Ejemplo de uso") as HTMLTextAreaElement).value).toContain(`Authorization: Bearer ${TOKEN}`);
+  expect((screen.getByLabelText("Example") as HTMLTextAreaElement).value).toContain(`Authorization: Bearer ${TOKEN}`);
   const post = requests.find((r) => r.method === "POST")!;
   expect(await post.clone().json()).toEqual({ name: "GitHub Actions", expires_in_days: 90, scopes: ["evidence:write"], rate_limit_per_minute: 60 });
   const table = await screen.findByRole("table");
   expect(within(table).queryByText(TOKEN)).toBeNull();
   expect(within(table).getByText("atesta_kkkkk…")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
-  fireEvent.click(screen.getByRole("button", { name: "Nuevo token" }));
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByRole("button", { name: "New token" }));
   expect(screen.queryByDisplayValue(TOKEN)).toBeNull(); // forgotten once closed
-  expect((screen.getByLabelText("Nombre") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText("Name") as HTMLInputElement).value).toBe("");
 });
 
 it("shows revoked and expired tokens, and revokes an active one", async () => {
@@ -47,17 +47,17 @@ it("shows revoked and expired tokens, and revokes an active one", async () => {
     [`DELETE ${base}/t1`]: [204, null],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
-  expect(await screen.findByText("Revocado el 10 nov 2026")).toBeTruthy();
-  expect(screen.getByText("Caducó el 2 nov 2026")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: /^Revocar el token/ })).toHaveLength(2);
-  fireEvent.click(screen.getByRole("button", { name: "Revocar el token GitHub Actions" }));
+  expect(await screen.findByText("Revoked on 10 Nov 2026")).toBeTruthy();
+  expect(screen.getByText("Expired on 2 Nov 2026")).toBeTruthy();
+  expect(screen.getAllByRole("button", { name: /^Revoke the token/ })).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Revoke the token GitHub Actions" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE")) throw new Error("no DELETE"); });
 });
 
 it("reads in English", async () => {
   stubApi({ [`GET ${base}`]: [200, [row({})]] });
-  renderWithProviders(<IntegrationsView org={owner} />, "en");
-  expect(await screen.findByText("Active until Jan 30, 2099")).toBeTruthy();
+  renderWithProviders(<IntegrationsView org={owner} />);
+  expect(await screen.findByText("Active until 30 Jan 2099")).toBeTruthy();
   // Only in the token's row: the last use is not a headline figure (console-unification spec).
   expect(screen.getAllByText("Never")).toHaveLength(1);
   expect(screen.getByText("At least one token is active.")).toBeTruthy();
@@ -69,21 +69,21 @@ it("asks for at least one permission and offers a read-only preset", async () =>
     [`POST ${base}`]: [201, { ...row({ scopes: ["compliance:read", "incidents:read"], read_only: true, rate_limit_per_minute: 30 }), token: TOKEN }],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Nuevo token" }));
-  fireEvent.change(await screen.findByLabelText("Nombre"), { target: { value: "Agente" } });
+  fireEvent.click(await screen.findByRole("button", { name: "New token" }));
+  fireEvent.change(await screen.findByLabelText("Name"), { target: { value: "Agent" } });
   for (const box of screen.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
-  expect(await screen.findByText("Elige al menos un permiso.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Create the token" }));
+  expect(await screen.findByText("Choose at least one permission.")).toBeTruthy();
   expect(requests.some((r) => r.method === "POST")).toBe(false);
-  fireEvent.click(screen.getByRole("button", { name: "Marcar solo lectura" }));
-  expect(screen.getByRole("group", { name: "Leer" })).toBeTruthy();
-  const write = within(screen.getByRole("group", { name: "Escribir" })).getAllByRole("checkbox") as HTMLInputElement[];
+  fireEvent.click(screen.getByRole("button", { name: "Tick read-only" }));
+  expect(screen.getByRole("group", { name: "Read" })).toBeTruthy();
+  const write = within(screen.getByRole("group", { name: "Write" })).getAllByRole("checkbox") as HTMLInputElement[];
   expect(write.every((box) => !box.checked)).toBe(true);
-  fireEvent.change(screen.getByLabelText("Límite de peticiones"), { target: { value: "30" } });
-  fireEvent.click(screen.getByRole("button", { name: "Crear el token" }));
+  fireEvent.change(screen.getByLabelText("Request limit"), { target: { value: "30" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create the token" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("no POST"); });
   const post = requests.find((r) => r.method === "POST")!;
-  expect(await post.clone().json()).toEqual({ name: "Agente", expires_in_days: 90, scopes: [...SCOPES.read], rate_limit_per_minute: 30 });
+  expect(await post.clone().json()).toEqual({ name: "Agent", expires_in_days: 90, scopes: [...SCOPES.read], rate_limit_per_minute: 30 });
 });
 
 it("lists each token's permissions and limit, and shows its usage on demand", async () => {
@@ -95,21 +95,21 @@ it("lists each token's permissions and limit, and shows its usage on demand", as
     ] }],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
-  expect(await screen.findByText("Solo lectura")).toBeTruthy();
-  expect(screen.getByText(/Leer el cumplimiento · Leer los incidentes · 30 por minuto/)).toBeTruthy();
+  expect(await screen.findByText("Read-only")).toBeTruthy();
+  expect(screen.getByText(/Read compliance · Read incidents · 30 per minute/)).toBeTruthy();
   expect(requests.some((r) => r.url.endsWith("/usage"))).toBe(false);
-  fireEvent.click(screen.getByText("Ver el uso de GitHub Actions"));
-  expect(await screen.findByText("2 peticiones en las últimas 24 horas")).toBeTruthy();
+  fireEvent.click(screen.getByText("Show the usage of GitHub Actions"));
+  expect(await screen.findByText("2 requests in the last 24 hours")).toBeTruthy();
   expect(screen.getByText("GET /api/v1/frameworks")).toBeTruthy();
   const log = screen.getByText("GET /api/v1/frameworks").closest("ol")!;
   const [first, second] = within(log).getAllByRole("listitem").map((item) => item.textContent ?? "");
-  expect(first).toContain("Leer el cumplimiento");
-  expect(second).toMatch(/GET \/api\/v1\/key · Ninguno$/);
+  expect(first).toContain("Read compliance");
+  expect(second).toMatch(/GET \/api\/v1\/key · None$/);
 });
 
 it("names permissions in English", async () => {
   stubApi({ [`GET ${base}`]: [200, [row({ scopes: ["evidence:write", "assessment:propose"] })]] });
-  renderWithProviders(<IntegrationsView org={owner} />, "en");
+  renderWithProviders(<IntegrationsView org={owner} />);
   expect(await screen.findByText(/Record evidence · Propose self-assessments · 60 per minute/)).toBeTruthy();
 });
 
@@ -120,8 +120,8 @@ const grant = row({ id: "g1", kind: "oauth", client_id: "client-1", name: "Synth
 it("offers to authorize an agent only when a client is approved", async () => {
   stubApi({ [`GET ${base}`]: [200, []], [`GET ${clients}`]: [200, []] });
   renderWithProviders(<IntegrationsView org={owner} />);
-  expect(await screen.findByText("Aún no hay tokens.")).toBeTruthy();
-  expect(screen.queryByText(/[Aa]utorizar un agente/)).toBeNull();
+  expect(await screen.findByText("No tokens yet.")).toBeTruthy();
+  expect(screen.queryByText(/[Aa]uthorize an agent/)).toBeNull();
 });
 
 it("authorizes an agent for the person signed in and lists it apart from keys", async () => {
@@ -132,32 +132,32 @@ it("authorizes an agent for the person signed in and lists it apart from keys", 
     [`DELETE ${base}/g1`]: [204, null],
   });
   renderWithProviders(<IntegrationsView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Autorizar un agente de IA" }));
-  const panel = within(await screen.findByRole("dialog", { name: "Autorizar un agente de IA" }));
-  expect(panel.getByText(/solo para ti.*dejas de ser administrador/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Authorize an AI agent" }));
+  const panel = within(await screen.findByRole("dialog", { name: "Authorize an AI agent" }));
+  expect(panel.getByText(/for you alone.*stop being an admin/)).toBeTruthy();
   for (const box of panel.getAllByRole("checkbox")) expect((box as HTMLInputElement).checked).toBe(false);
-  fireEvent.click(panel.getByRole("button", { name: "Autorizar el agente" }));
-  expect(await panel.findByText("Elige al menos un permiso.")).toBeTruthy();
+  fireEvent.click(panel.getByRole("button", { name: "Authorize the agent" }));
+  expect(await panel.findByText("Choose at least one permission.")).toBeTruthy();
   expect(requests.some((r) => r.method === "POST")).toBe(false);
-  fireEvent.click(panel.getByRole("checkbox", { name: /^Leer el estado del cumplimiento/ }));
-  fireEvent.click(panel.getByRole("button", { name: "Autorizar el agente" }));
-  expect(await panel.findByText(/^Agente autorizado/)).toBeTruthy();
+  fireEvent.click(panel.getByRole("checkbox", { name: /^Read the compliance status/ }));
+  fireEvent.click(panel.getByRole("button", { name: "Authorize the agent" }));
+  expect(await panel.findByText(/^Agent authorized/)).toBeTruthy();
   const post = requests.find((r) => r.method === "POST")!;
   expect(await post.clone().json()).toEqual({ client_id: "client-1", expires_in_days: 90, scopes: ["compliance:read"], rate_limit_per_minute: 60 });
-  const line = (await screen.findByRole("button", { name: "Revocar la autorización de Synthetic Agent" })).closest("tr")!;
-  expect(within(line).getByText("Agente con inicio de sesión")).toBeTruthy();
-  expect(within(line).getByText(/Autorizado por ana@example.com/)).toBeTruthy();
-  expect(screen.getAllByText("Agente con inicio de sesión")).toHaveLength(1); // the key is not marked
-  fireEvent.click(within(line).getByRole("button", { name: "Revocar la autorización de Synthetic Agent" }));
+  const line = (await screen.findByRole("button", { name: "Revoke the authorization of Synthetic Agent" })).closest("tr")!;
+  expect(within(line).getByText("Agent with sign-in")).toBeTruthy();
+  expect(within(line).getByText(/Authorized by ana@example.com/)).toBeTruthy();
+  expect(screen.getAllByText("Agent with sign-in")).toHaveLength(1); // the key is not marked
+  fireEvent.click(within(line).getByRole("button", { name: "Revoke the authorization of Synthetic Agent" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "DELETE" && r.url.endsWith("/g1"))) throw new Error("no DELETE"); });
 });
 
 it.each([
-  ["es", 409, "identity.agent_grant_exists", /Ya tienes una autorización activa/],
+  ["es", 409, "identity.agent_grant_exists", /You already have an active authorization/],
   ["en", 409, "identity.agent_grant_exists", /You already have an active authorization/],
-  ["es", 422, "identity.agent_client_unknown", /no está en la lista de agentes aprobados/],
+  ["es", 422, "identity.agent_client_unknown", /That agent is not on the list of approved agents/],
   ["en", 422, "identity.agent_client_unknown", /not on the list of approved agents/],
-  ["es", 409, "identity.agent_oauth_off", /todavía no está disponible/],
+  ["es", 409, "identity.agent_oauth_off", /Connecting agents with sign-in is not available yet/],
   ["en", 409, "identity.agent_oauth_off", /not available yet/],
 ] as const)("explains a refused authorization (%s, %s %s)", async (locale, status, code, text) => {
   stubApi({
@@ -165,10 +165,10 @@ it.each([
     [`GET ${clients}`]: [200, [{ client_id: "client-1", name: "Synthetic Agent" }]],
     [`POST ${grants}`]: [status, { detail: { code } }],
   });
-  renderWithProviders(<IntegrationsView org={owner} />, locale);
-  fireEvent.click(await screen.findByRole("button", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
-  const panel = within(await screen.findByRole("dialog", { name: locale === "es" ? "Autorizar un agente de IA" : "Authorize an AI agent" }));
+  renderWithProviders(<IntegrationsView org={owner} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Authorize an AI agent" }));
+  const panel = within(await screen.findByRole("dialog", { name: "Authorize an AI agent" }));
   fireEvent.click(panel.getAllByRole("checkbox")[0]!);
-  fireEvent.click(panel.getByRole("button", { name: locale === "es" ? "Autorizar el agente" : "Authorize the agent" }));
+  fireEvent.click(panel.getByRole("button", { name: "Authorize the agent" }));
   expect(await panel.findByText(text)).toBeTruthy();
 });

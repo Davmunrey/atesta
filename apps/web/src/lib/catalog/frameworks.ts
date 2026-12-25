@@ -13,12 +13,11 @@ import type { Evidence } from "./ens-story";
 export type Item = { id: string; label: string; title_es: string; title_en: string | null; source: string | null };
 export type Group = { prefix: string; title_es: string; title_en: string | null; items: Item[] };
 export type Related = { pack: string; name: string; count: number };
-type Bilingual = { es: string; en: string };
 export type MappingRow = { framework: string; items: Item[] };
 export type FrameworkMapping = { control: { id: string; title_es: string; title_en: string }; rows: MappingRow[] };
 export type FrameworkPageCatalog = {
   key: string; pack: string; source: string; count: number; groups: Group[]; related: Related[];
-  scope: Bilingual; limits: Bilingual; /** The pack holds the official text, and not only references to it. */ official: boolean; mapping: FrameworkMapping;
+  scope: string; limits: string; /** The pack holds the official text, and not only references to it. */ official: boolean; mapping: FrameworkMapping;
 };
 export type FrameworkRow = { key: string; pack: string; href: string; count: number };
 /** A sheet of the home's story: a real requirement, whether the sample draws it and whether the shared control answers it. */
@@ -29,7 +28,7 @@ export type HomeCatalog = {
 };
 
 type Requirement = { id: string; title_es: string; title_en: string | null; source: string; attributes: { official_text_es?: string; expected_evidence?: { reviewed_by?: string | null; items: Evidence[] } } };
-type Pack = { name: string; status: string; source: string; attributes: { groups_es: { prefix: string; title: string; title_en?: string }[]; scope_es: string; scope_en: string; limitations_es: string; limitations_en: string } };
+type Pack = { name: string; status: string; source: string; attributes: { groups_es: { prefix: string; title: string; title_en?: string }[]; scope_en: string; limitations_en: string } };
 type Mapping = { requirement_id: string; control_id: string };
 
 const CATALOG = join(process.cwd(), "../../catalog");
@@ -60,10 +59,10 @@ function mapping(catalog: string, id: string): FrameworkMapping {
 }
 
 export const slugOf = (href: string) => href.split("/").at(-1)!;
-export const frameworkSlugs = () => pages.filter((p) => p.href.startsWith("/marcos/")).map((p) => slugOf(p.href));
+export const frameworkSlugs = () => pages.filter((p) => p.href.startsWith("/frameworks/")).map((p) => slugOf(p.href));
 
 export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPageCatalog {
-  const page = pages.find((p) => p.href === `/marcos/${slug}`);
+  const page = pages.find((p) => p.href === `/frameworks/${slug}`);
   if (!page) throw new Error(`No framework page is called ${slug}`);
   const pack = packOf(catalog, page.pack);
   if (pack.status !== "draft") throw new Error(`${page.pack} is no longer a draft: its page says that it is`);
@@ -77,7 +76,7 @@ export function loadFrameworkPage(slug: string, catalog = CATALOG): FrameworkPag
     key: page.key, pack: page.pack, source: pack.source, count: requirements.length,
     groups: groups.map((g) => ({ prefix: /^c\d/.test(g.prefix) ? "" : labelOf(g.prefix), title_es: g.title, title_en: g.title_en ?? null, items: requirements.filter((r) => groupOf(r.id) === g.prefix).map((r) => item(r, pack.source)) })).filter((g) => g.items.length > 0),
     related: page.related.map((key) => ({ pack: key, name: packOf(catalog, key).name, count: requirementsOf(catalog, key).length })),
-    scope: { es: pack.attributes.scope_es, en: pack.attributes.scope_en }, limits: { es: pack.attributes.limitations_es, en: pack.attributes.limitations_en },
+    scope: pack.attributes.scope_en, limits: pack.attributes.limitations_en,
     official: requirements.every((r) => r.attributes.official_text_es), mapping: mapping(catalog, fixture.rehearsal.control),
   };
 }

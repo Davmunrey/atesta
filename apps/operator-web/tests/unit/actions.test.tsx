@@ -9,7 +9,7 @@ beforeEach(() => window.history.replaceState(null, "", "/organization?id=o-1"));
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const org = {
-  id: "o-1", name: "Clínica Norte S.L.", locale: "es", created_at: "2026-10-01T10:00:00Z", trial_ends_at: "2026-12-01T10:00:00Z", trial_ended: false,
+  id: "o-1", name: "Clínica Norte S.L.", created_at: "2026-10-01T10:00:00Z", trial_ends_at: "2026-12-01T10:00:00Z", trial_ended: false,
   last_activity: null, state: "active", suspended_at: null, suspension_reason: null, closure: null, erasure: null,
   plan: { plan: "business", default: true, addons: [], note: "", updated_at: null }, billing: null,
   members: {}, pending_invitations: 0, connections: { by_provider: {}, health: "none", in_use: 0, limit: null },
@@ -23,7 +23,7 @@ it("only admins see the actions", async () => {
     stubApi({ [GET]: [200, org] });
     renderAs(role, <OrganizationDetailPage />);
     await screen.findByRole("heading", { level: 1, name: "Clínica Norte S.L." });
-    expect(screen.queryByRole("region", { name: "Suspensión" }), role).toBeNull();
+    expect(screen.queryByRole("region", { name: "Suspension" }), role).toBeNull();
     cleanup();
   }
 });
@@ -31,47 +31,47 @@ it("only admins see the actions", async () => {
 it("suspends only with a reason, a code and the exact name typed", async () => {
   const requests = stubApi({ [GET]: [200, org], "POST /api/v1/organizations/o-1/suspension": [200, { suspended_at: "2026-11-25T10:00:00Z" }] });
   renderAs("admin", <OrganizationDetailPage />);
-  const panel = within(await screen.findByRole("region", { name: "Suspensión" }));
-  fireEvent.click(panel.getByRole("button", { name: "Suspender la organización" }));
-  const form = within(panel.getByRole("form", { name: "Suspender la organización" }));
-  const submit = form.getByRole("button", { name: "Suspender la organización" }) as HTMLButtonElement;
-  fireEvent.change(form.getByLabelText("Motivo que verá la organización"), { target: { value: "contract_ended" } });
-  fireEvent.change(form.getByLabelText("Motivo interno"), { target: { value: "Contrato terminado en octubre" } });
-  fireEvent.change(form.getByLabelText("Escribe «Clínica Norte S.L.» para confirmar"), { target: { value: "clínica norte s.l." } });
+  const panel = within(await screen.findByRole("region", { name: "Suspension" }));
+  fireEvent.click(panel.getByRole("button", { name: "Suspend the organization" }));
+  const form = within(panel.getByRole("form", { name: "Suspend the organization" }));
+  const submit = form.getByRole("button", { name: "Suspend the organization" }) as HTMLButtonElement;
+  fireEvent.change(form.getByLabelText("Reason the organization will see"), { target: { value: "contract_ended" } });
+  fireEvent.change(form.getByLabelText("Internal reason"), { target: { value: "Contract ended in October" } });
+  fireEvent.change(form.getByLabelText("Type “Clínica Norte S.L.” to confirm"), { target: { value: "clínica norte s.l." } });
   expect(submit.disabled).toBe(true);
-  fireEvent.change(form.getByLabelText("Escribe «Clínica Norte S.L.» para confirmar"), { target: { value: "Clínica Norte S.L." } });
+  fireEvent.change(form.getByLabelText("Type “Clínica Norte S.L.” to confirm"), { target: { value: "Clínica Norte S.L." } });
   expect(submit.disabled).toBe(false);
   fireEvent.click(submit);
   await vi.waitFor(() => expect(panel.queryByRole("form")).toBeNull());
   expect(await requests.find((r) => r.method === "POST")!.json()).toEqual(
-    { reason_code: "contract_ended", reason: "Contrato terminado en octubre", confirm_name: "Clínica Norte S.L." });
+    { reason_code: "contract_ended", reason: "Contract ended in October", confirm_name: "Clínica Norte S.L." });
 });
 
 it("asks to sign in again, and come back, when the API wants a recent sign-in", async () => {
   stubApi({ [GET]: [200, org], "POST /api/v1/organizations/o-1/closure": [401, { detail: { code: "operator.recent_auth_required" } }] });
   renderAs("admin", <OrganizationDetailPage />);
-  const panel = within(await screen.findByRole("region", { name: "Exportación y cierre" }));
-  fireEvent.click(panel.getByRole("button", { name: "Iniciar el cierre" }));
-  fireEvent.change(panel.getByLabelText("Motivo interno"), { target: { value: "Baja" } });
-  fireEvent.change(panel.getByLabelText(/para confirmar/), { target: { value: "Clínica Norte S.L." } });
-  fireEvent.click(panel.getByRole("button", { name: "Iniciar el cierre" }));
+  const panel = within(await screen.findByRole("region", { name: "Export and closure" }));
+  fireEvent.click(panel.getByRole("button", { name: "Start the closure" }));
+  fireEvent.change(panel.getByLabelText("Internal reason"), { target: { value: "Low" } });
+  fireEvent.change(panel.getByLabelText(/to confirm/), { target: { value: "Clínica Norte S.L." } });
+  fireEvent.click(panel.getByRole("button", { name: "Start the closure" }));
   const alert = await panel.findByRole("alert");
-  expect(alert.textContent).toContain("inicio de sesión de los últimos 15 minutos");
-  expect(within(alert).getByRole("link", { name: "Volver a iniciar sesión" }).getAttribute("href"))
-    .toBe("/auth/login?lang=es&return_to=%2Forganization%3Fid%3Do-1");
+  expect(alert.textContent).toContain("a sign-in from the last 15 minutes");
+  expect(within(alert).getByRole("link", { name: "Sign in again" }).getAttribute("href"))
+    .toBe("/auth/login?return_to=%2Forganization%3Fid%3Do-1");
 });
 
 it("an owner's closure cannot be cancelled here; an operator closure can, and erasure can be requested", async () => {
   stubApi({ [GET]: [200, { ...org, state: "closing", closure: { ...closure, origin: "owner" } }] });
   renderAs("admin", <OrganizationDetailPage />);
-  const closurePanel = within(await screen.findByRole("region", { name: "Exportación y cierre" }));
-  expect(closurePanel.getByText(/solo ella puede cancelarlo/)).toBeTruthy();
-  expect(closurePanel.queryByRole("button", { name: "Cancelar el cierre" })).toBeNull();
-  expect(within(screen.getByRole("region", { name: "Borrado" })).getByRole("button", { name: "Pedir el borrado" })).toBeTruthy();
+  const closurePanel = within(await screen.findByRole("region", { name: "Export and closure" }));
+  expect(closurePanel.getByText(/only they can cancel it/)).toBeTruthy();
+  expect(closurePanel.queryByRole("button", { name: "Cancel the closure" })).toBeNull();
+  expect(within(screen.getByRole("region", { name: "Erasure" })).getByRole("button", { name: "Request erasure" })).toBeTruthy();
   cleanup();
   stubApi({ [GET]: [200, { ...org, state: "closing", closure }] });
   renderAs("admin", <OrganizationDetailPage />);
-  expect(await screen.findByRole("button", { name: "Cancelar el cierre" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Cancel the closure" })).toBeTruthy();
 });
 
 it("shows a pending erasure and lets another admin approve it with the name typed again", async () => {
@@ -79,23 +79,23 @@ it("shows a pending erasure and lets another admin approve it with the name type
   const requests = stubApi({ [GET]: [200, { ...org, state: "closing", closure, erasure }],
     "POST /api/v1/erasure-requests/e-1/approval": [409, { detail: { code: "operator.erasure_expired" } }] });
   renderAs("admin", <OrganizationDetailPage />);
-  const panel = within(await screen.findByRole("region", { name: "Borrado" }));
-  expect(panel.getByText("Pendiente de aprobación")).toBeTruthy();
-  expect(panel.getByText(/por otra persona administradora/)).toBeTruthy();
-  fireEvent.click(panel.getByRole("button", { name: "Aprobar el borrado" }));
-  fireEvent.change(panel.getByLabelText("Motivo interno"), { target: { value: "Revisado" } });
-  fireEvent.change(panel.getByLabelText(/para confirmar/), { target: { value: "Clínica Norte S.L." } });
-  fireEvent.click(panel.getByRole("button", { name: "Aprobar el borrado" }));
-  expect((await panel.findByRole("alert")).textContent).toContain("ha caducado");
-  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ confirm_name: "Clínica Norte S.L.", reason: "Revisado" });
-  expect(panel.getByRole("button", { name: "Cancelar la solicitud de borrado" })).toBeTruthy();
+  const panel = within(await screen.findByRole("region", { name: "Erasure" }));
+  expect(panel.getByText("Waiting for approval")).toBeTruthy();
+  expect(panel.getByText(/by another admin/)).toBeTruthy();
+  fireEvent.click(panel.getByRole("button", { name: "Approve the erasure" }));
+  fireEvent.change(panel.getByLabelText("Internal reason"), { target: { value: "Reviewed" } });
+  fireEvent.change(panel.getByLabelText(/to confirm/), { target: { value: "Clínica Norte S.L." } });
+  fireEvent.click(panel.getByRole("button", { name: "Approve the erasure" }));
+  expect((await panel.findByRole("alert")).textContent).toContain("has expired");
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ confirm_name: "Clínica Norte S.L.", reason: "Reviewed" });
+  expect(panel.getByRole("button", { name: "Cancel the erasure request" })).toBeTruthy();
 });
 
 it("an executed erasure names its receipt and offers nothing more", async () => {
   const erasure = { id: "e-1", state: "executed", requested_at: "2026-10-01T10:00:00Z", requested_by_me: true, approved_at: "2026-10-02T10:00:00Z", receipt_id: "r-9" };
   stubApi({ [GET]: [200, { ...org, state: "closing", closure, erasure }] });
   renderAs("admin", <OrganizationDetailPage />);
-  const panel = within(await screen.findByRole("region", { name: "Borrado" }));
-  expect(panel.getByText("Los datos se borraron. Recibo: r-9")).toBeTruthy();
+  const panel = within(await screen.findByRole("region", { name: "Erasure" }));
+  expect(panel.getByText("The data was erased. Receipt: r-9")).toBeTruthy();
   expect(panel.queryByRole("button")).toBeNull();
 });

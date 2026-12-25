@@ -44,7 +44,7 @@ from atesta_api.modules.identity.models import (
 from atesta_api.modules.identity.standing import enforce
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import accepted_locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter()  # mounted under /v1 by routes.py
 
@@ -389,11 +389,10 @@ class ApiCaller:
 
 
 def _error(
-    status: int, code: str, request: Request, headers: dict[str, str] | None = None, **values: str
+    status: int, code: str, headers: dict[str, str] | None = None, **values: str
 ) -> HTTPException:
-    """A key's 401, 403 and 429 carry the reason in the caller's language (api-keys-v2 spec)."""
-    locale = accepted_locale(request.headers.get("accept-language"))
-    text = message(locale, f"api_token.{code.removeprefix('identity.api_token_')}")
+    """A key's 401, 403 and 429 carry the reason in words (api-keys-v2 spec)."""
+    text = message(f"api_token.{code.removeprefix('identity.api_token_')}")
     detail = {"code": code, "message": text.format(**values), **values}
     return HTTPException(status, detail=detail, headers=headers)
 
@@ -424,7 +423,7 @@ def _grant(request: Request, session: DbSession, digest: str) -> ApiToken:
         )
     ).all()
     if len(found) != 1:  # none, or the same person and client in two organizations
-        raise _error(401, "identity.api_token_invalid", request)
+        raise _error(401, "identity.api_token_invalid")
     row = found[0]
     enter_org_context(session, row.organization_id, ContextReason.API_TOKEN)
     standing = session.execute(
@@ -438,7 +437,7 @@ def _grant(request: Request, session: DbSession, digest: str) -> ApiToken:
         or Role(standing.role) not in (Role.OWNER, Role.ADMIN)
         or (standing.access_expires_at is not None and standing.access_expires_at <= now)
     ):
-        raise _error(401, "identity.api_token_invalid", request)
+        raise _error(401, "identity.api_token_invalid")
     return row
 
 
@@ -451,24 +450,23 @@ def require_api_token(request: Request, session: DbSession) -> ApiCaller:
     else:
         scheme, _, token = request.headers.get("authorization", "").partition(" ")
         if scheme.lower() != "bearer" or not token.startswith(TOKEN_PREFIX) or len(token) > 200:
-            raise _error(401, "identity.api_token_invalid", request)
+            raise _error(401, "identity.api_token_invalid")
         digest = token_hash(token)
         enter_api_token_context(session, digest)
         found = session.scalar(
             select(ApiToken).where(ApiToken.token_sha256 == digest, ApiToken.kind == "key")
         )
         if found is None or found.revoked_at is not None or found.expires_at <= now:
-            raise _error(401, "identity.api_token_invalid", request)
+            raise _error(401, "identity.api_token_invalid")
         row = found
         enter_org_context(session, row.organization_id, ContextReason.API_TOKEN)
-    language = accepted_locale(request.headers.get("accept-language"))
     enforce(
         session,
         row.organization_id,
         method=request.method,
         path=request.url.path,
         owner=False,
-        language=language,
+        explained=True,
     )
     # Taking the row lock serializes this key's requests: idempotency and rate counts hold.
     session.execute(
@@ -502,7 +500,6 @@ def _within_limit(request: Request, session: DbSession, caller: ApiCaller) -> No
         raise _error(
             429,
             "identity.api_token_rate_limited",
-            request,
             headers={"Retry-After": str(wait)},
             seconds=str(wait),
         )
@@ -522,7 +519,7 @@ def require_scope(scope: str | None) -> Callable[..., ApiCaller]:
         caller: Annotated[ApiCaller, Depends(require_api_token)],
     ) -> ApiCaller:
         if scope is not None and scope not in caller.scopes:
-            raise _error(403, "identity.api_token_scope", request, scope=scope)
+            raise _error(403, "identity.api_token_scope", scope=scope)
         _within_limit(request, session, caller)
         route = getattr(request.scope.get("route"), "path", request.url.path)
         session.add(

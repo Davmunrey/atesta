@@ -24,7 +24,7 @@ from botocore.exceptions import (  # type: ignore[import-untyped]  # untyped as 
 )
 
 from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, Kind
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 # RFC 5322's limit. At the default 78, Python folds a long List-Unsubscribe URL into RFC 2047
 # encoded words, which no mail provider can follow.
@@ -76,30 +76,30 @@ def compose(  # noqa: PLR0913 - one call site per notification type, each field 
     to: str,
     sender: str,
     kind: Kind,
-    locale: Locale,
     subject: str,
     lines: list[str],
     unsubscribe: UnsubscribeLinks | None,
     prepared_with: str = "",
+    language: Language = "en",
 ) -> Message:
-    """A message in the recipient's language; optional types must offer the way out."""
+    """A message; optional types must offer the way out."""
     if kind in OPTIONAL and unsubscribe is None:
         raise ValueError(f"{kind} is optional and needs an unsubscribe link")
     headers: dict[str, str] = {}
-    footer = [message(locale, "notifications.footer.why")]
+    footer = [words(language, "notifications.footer.why")]
     if prepared_with:
         who = _one_line(prepared_with, "who prepares the work")
-        footer.append(message(locale, "notifications.footer.prepared_with").format(who=who))
+        footer.append(words(language, "notifications.footer.prepared_with").format(who=who))
     if unsubscribe is not None and kind in OPTIONAL:
         one_click = _one_line(unsubscribe.one_click, "the one-click URL")
         headers["List-Unsubscribe"] = f"<{one_click}>"
         headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
         page = _one_line(unsubscribe.page, "the unsubscribe page")
-        footer.append(message(locale, "notifications.footer.optional").format(url=page))
+        footer.append(words(language, "notifications.footer.optional").format(url=page))
     elif kind in SERVICE:
-        footer.append(message(locale, "notifications.footer.service"))
+        footer.append(words(language, "notifications.footer.service"))
     else:
-        footer.append(message(locale, "notifications.footer.critical"))
+        footer.append(words(language, "notifications.footer.critical"))
     body = "\n".join([*lines, "", "--", *footer]) + "\n"
     return Message(
         to=_one_line(to, "the recipient"),

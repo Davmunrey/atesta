@@ -79,12 +79,11 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
 
 function ExportStep({ orgId, frameworkKey }: Ctx) {
   const t = useTranslations("register");
-  const locale = useLocale();
   return <>
     <p className="text-sm text-muted">{t("exportHelp")}</p>
     <p className="export-links">
       <Link className="button-primary" href={orgDossier(orgId, frameworkKey)}>{t("exportDossier")}</Link>
-      <a className="dashboard-button" href={applicabilityUrl(orgId, frameworkKey, "csv", locale)} download>{t("exportCsv")}</a>
+      <a className="dashboard-button" href={applicabilityUrl(orgId, frameworkKey, "csv")} download>{t("exportCsv")}</a>
       <a className="text-link underline" href={applicabilityUrl(orgId, frameworkKey, "json")} target="_blank" rel="noopener">{t("exportJson")}</a>
     </p>
   </>;
@@ -92,8 +91,7 @@ function ExportStep({ orgId, frameworkKey }: Ctx) {
 
 /** The pack's readable label for an official scope term; the bare term (Spanish) when it has none. */
 function useTermLabel(register: Register) {
-  const english = useLocale() === "en";
-  const labels = new Map(register.term_labels.map((l) => [l.term, english ? l.en : l.es]));
+  const labels = new Map(register.term_labels.map((l) => [l.term, l.en]));
   return (term: string) => ({ text: labels.get(term) ?? term, lang: labels.has(term) ? undefined : "es" });
 }
 
@@ -101,7 +99,6 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
   const t = useTranslations("register");
   const format = useFormatter();
   const term = useTermLabel(register);
-  const english = useLocale() === "en";
   const save = useRecordScope(orgId, frameworkKey);
   const axes = Object.entries(register.axes).map(([axis, def]) => [axis, { keys: def.keys ?? [], levels: def.levels ?? [] }] as const);
   const current = (register.scope?.axis_values ?? {}) as Record<string, unknown>;
@@ -141,7 +138,7 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
   return <div ref={scope}>
     {register.scope && !editing ? <>
       <p lang={register.term_labels.length ? undefined : "es"}>{summary}</p>
-      {adopted ? <p>{t("profileAdopted", { title: english ? adopted.title_en : adopted.title_es })}</p> : null}
+      {adopted ? <p>{t("profileAdopted", { title: adopted.title_en })}</p> : null}
       <p className="text-sm text-muted">{t("scopeRecorded", { date: format.dateTime(new Date(register.scope.decided_at), { dateStyle: "medium" }) })}</p>
       {canEdit ? <button className="dashboard-button" data-opens-form onClick={() => setEditing(true)}>{t("changeScope")}</button> : null}
     </> : canEdit ? <form onSubmit={submit} className="scope-form">
@@ -163,7 +160,6 @@ type Profile = Register["profiles"][number];
 /** A published compliance profile as a scope option (issue 227); proposals then come from it. */
 function ProfileChoice({ profiles, value, onChange }: { profiles: Profile[]; value: string; onChange: (v: string) => void }) {
   const t = useTranslations("register");
-  const english = useLocale() === "en";
   const cite = useGuideReference();
   const id = useId();
   const chosen = profiles.find((p) => p.key === value);
@@ -171,9 +167,9 @@ function ProfileChoice({ profiles, value, onChange }: { profiles: Profile[]; val
     <span className="axis-select"><label htmlFor={id}>{t("profile")}</label>
       <select id={id} value={value} aria-describedby={`${id}-help`} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t("profileNone")}</option>
-        {profiles.map((p) => <option key={p.key} value={p.key}>{english ? p.title_en : p.title_es}</option>)}
+        {profiles.map((p) => <option key={p.key} value={p.key}>{p.title_en}</option>)}
       </select></span>
-    <p id={`${id}-help`} className="text-sm text-muted">{chosen ? english ? chosen.summary_en : chosen.summary_es : t("profileHelp")}</p>
+    <p id={`${id}-help`} className="text-sm text-muted">{chosen ? chosen.summary_en : t("profileHelp")}</p>
     {chosen ? <p className="text-sm text-muted">{t("profileSources", { refs: chosen.refs.map(cite).join("; ") })} {chosen.reviewed_by ? null : t("profileCandidate")}</p> : null}
   </div>;
 }

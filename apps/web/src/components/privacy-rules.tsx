@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import type { PrivacyRules, Rule } from "@/lib/api/privacy";
 
@@ -13,10 +13,9 @@ export function useDay() {
 /** A rule in the reader's language: Atesta's label, its citation and the official text. A text that
  *  exists only in Spanish stays in Spanish and says so (`lang`). */
 export function useRule() {
-  const english = useLocale() === "en";
   return (rule: Rule) => {
-    const official = english ? rule.text_en ?? null : null;
-    return { title: english ? rule.title_en : rule.title_es, cite: english ? rule.cite_en : rule.cite_es, text: official ?? rule.text_es, lang: english && !official ? "es" : undefined };
+    const official = rule.text_en ?? null;
+    return { title: rule.title_en, cite: rule.cite_en, text: official ?? rule.text_es, lang: !official ? "es" : undefined };
   };
 }
 
@@ -53,12 +52,11 @@ export function RuleSelect({ label, name, rules, value, required, empty, onChang
 /** What these pages are and are not: official texts, Atesta's own explanation, no legal review yet. */
 export function LegalNotice({ rules }: { rules: PrivacyRules | undefined }) {
   const t = useTranslations("privacy");
-  const english = useLocale() === "en";
   if (!rules) return null;
   return <div className="legal-notice" role="note">
     <p>{rules.reviewed_by ? t("reviewedBy", { name: rules.reviewed_by }) : t("pendingReview")}</p>
     <details><summary>{t("sources")}</summary>
-      <ul className="dossier-list">{rules.sources.map((s) => <li key={s.url}><a href={s.url} className="text-link underline" rel="noopener noreferrer" target="_blank">{english ? s.name_en : s.name_es}</a></li>)}</ul>
+      <ul className="dossier-list">{rules.sources.map((s) => <li key={s.url}><a href={s.url} className="text-link underline" rel="noopener noreferrer" target="_blank">{s.name_en}</a></li>)}</ul>
     </details>
   </div>;
 }

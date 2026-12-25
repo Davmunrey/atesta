@@ -13,7 +13,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const decided: RegisterItem["assessment"] = { applicability: "not_applicable", implementation: "not_implemented", regularly_reviewed: false, justification: "x", performed_by: "", performed_on: null,
   evidence_statement_ids: [], notes: "", recorded_by: "u", recorded_at: "2026-12-24T10:00:00Z" };
-const item = (code: string, decision: "applies" | "not_applicable", assessment: RegisterItem["assessment"] = null): RegisterItem => ({ code, title_es: `Medida sintética ${code}`, title_en: null,
+const item = (code: string, decision: "applies" | "not_applicable", assessment: RegisterItem["assessment"] = null): RegisterItem => ({ code, title_es: `Measure sintética ${code}`, title_en: null,
   selection_basis: "tier · Todas", proposal: { decision, rule: decision === "applies" ? "aplica" : "n.a.", level: "LOW" }, assessment, assignment: null, has_evidence: false });
 const register = (items: RegisterItem[]): Register => ({ framework_key: "synthetic_alpha", framework_version: "2", catalog_version: "synthetic-2", axes: {}, review: null,
   scope: { axis_values: { tier: "LOW" }, decided_by: "u", decided_at: "2026-12-24T09:00:00Z" }, groups_es: [{ prefix: "R", title: "Requisitos sintéticos" }], term_labels: [], profiles: [], scope_guide: null, items });
@@ -24,29 +24,29 @@ const render = (role: "admin" | "member" = "admin") => renderWithProviders(<Fram
 it("counts only what applies, and an admin confirms the rest in one step (#621)", async () => {
   const requests = stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [[200, before], [200, after]], [`POST ${base}/exclusions`]: [201, { confirmed: 2 }] });
   render();
-  expect(await screen.findByText("0 de 1 medida")).toBeTruthy();
-  expect(screen.getByRole("button", { name: /^Pendientes/ }).textContent).toContain("1");
-  fireEvent.click(screen.getByRole("button", { name: "Revisar y confirmar" }));
-  const panel = screen.getByRole("dialog", { name: "2 medidas no te aplican según tu alcance" });
+  expect(await screen.findByText("0 of 1 measure")).toBeTruthy();
+  expect(screen.getByRole("button", { name: /^Pending/ }).textContent).toContain("1");
+  fireEvent.click(screen.getByRole("button", { name: "Review and confirm" }));
+  const panel = screen.getByRole("dialog", { name: "2 measures do not apply to you under your scope" });
   expect(within(panel).getAllByText(/LOW: n\.a\./)).toHaveLength(2);
   const form = within(panel).getByRole("form");
-  const reason = within(form).getByLabelText("Justificación, igual para todas") as HTMLTextAreaElement;
-  expect(reason.value).toMatch(/alcance registrado/);
+  const reason = within(form).getByLabelText("Justification, the same for all") as HTMLTextAreaElement;
+  expect(reason.value).toMatch(/recorded scope/);
   fireEvent.change(reason, { target: { value: "Sistema de categoría baja." } });
-  fireEvent.click(within(form).getByRole("button", { name: "Confirmar que las 2 no aplican" }));
-  await waitFor(() => expect(screen.getByText("2 medidas confirmadas como no aplicables.")).toBeTruthy());
+  fireEvent.click(within(form).getByRole("button", { name: "Confirm the 2 do not apply" }));
+  await waitFor(() => expect(screen.getByText("2 measures confirmed as not applicable.")).toBeTruthy());
   const post = requests.find((r) => r.method === "POST")!;
   expect(await post.json()).toMatchObject({ requirement_codes: ["R2", "R3"], justification: "Sistema de categoría baja." });
-  expect(await screen.findByText("2 de 3 medidas")).toBeTruthy();
+  expect(await screen.findByText("2 of 3 measures")).toBeTruthy();
 });
 
 it("reads the register again when it changed meanwhile, so the next try can work", async () => {
   const less = register([item("R1", "applies"), item("R2", "not_applicable", decided), item("R3", "not_applicable")]);
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [[200, before], [200, less]], [`POST ${base}/exclusions`]: [409, { detail: { code: "compliance.exclusion_changed" } }] });
   render();
-  fireEvent.click(await screen.findByRole("button", { name: "Revisar y confirmar" }));
-  fireEvent.click(screen.getByRole("button", { name: "Confirmar que las 2 no aplican" }));
-  expect(await screen.findByRole("dialog", { name: /^1 medida / })).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Review and confirm" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirm the 2 do not apply" }));
+  expect(await screen.findByRole("dialog", { name: /^1 measure / })).toBeTruthy();
   expect(screen.getByRole("alert")).toBeTruthy();
 });
 
@@ -54,17 +54,17 @@ it("opens the review when the home links to it (#621)", async () => {
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
   window.location.hash = "#exclusions";
   render();
-  expect(await screen.findByRole("dialog", { name: "2 medidas no te aplican según tu alcance" })).toBeTruthy();
+  expect(await screen.findByRole("dialog", { name: "2 measures do not apply to you under your scope" })).toBeTruthy();
   window.location.hash = "";
 });
 
 it("shows them to a contributor without the button (#621)", async () => {
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, before] });
   render("member");
-  fireEvent.click(await screen.findByRole("button", { name: "Ver cuáles" }));
-  const form = screen.getByRole("dialog", { name: /no te aplican/ });
-  expect(within(form).queryByRole("button", { name: /Confirmar/ })).toBeNull();
-  expect(within(form).getByText("Las confirma una persona administradora.")).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "See which ones" }));
+  const form = screen.getByRole("dialog", { name: /do not apply to you/ });
+  expect(within(form).queryByRole("button", { name: /Confirm/ })).toBeNull();
+  expect(within(form).getByText("An administrator confirms them.")).toBeTruthy();
 });
 
 it("after the last assessment, the next step is confirming what does not apply (#621)", () => {
@@ -89,8 +89,8 @@ it("names the adopted profile's guide once instead of its key (#621)", async () 
   const profiled = register([{ ...item("R2", "not_applicable"), proposal: { decision: "not_applicable", rule: "n.a.", level: "small_it", source } }]);
   stubApi({ [`GET ${base}`]: [200, { ...framework, snapshot: null }], [`GET ${base}/register`]: [200, profiled] });
   render();
-  fireEvent.click(await screen.findByRole("button", { name: "Revisar y confirmar" }));
-  const form = screen.getByRole("dialog", { name: "1 medida no te aplica según tu alcance" });
+  fireEvent.click(await screen.findByRole("button", { name: "Review and confirm" }));
+  const form = screen.getByRole("dialog", { name: "1 measure does not apply to you under your scope" });
   expect(form.textContent).toContain("Guía sintética");
   expect(form.textContent).not.toContain("small_it");
 });

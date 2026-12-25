@@ -33,7 +33,6 @@ from atesta_api.modules.notifications.api import (
     DueItem,
     due_for,
 )
-from atesta_api.platform.i18n import Locale
 
 AHEAD = timedelta(days=30)
 SEPARATOR = "|"  # in no framework key and no code of the catalog
@@ -69,7 +68,7 @@ class ComplianceDesk:
             found.append(DeskFramework(framework.name, len(codes), len(current), len(done)))
         return found
 
-    def measures(self, session: Session, member: Member, locale: Locale) -> list[DeskMeasure]:
+    def measures(self, session: Session, member: Member) -> list[DeskMeasure]:
         """What is left to do in each framework followed: not implemented yet, and not ruled out by
         an assessment or by the scope."""
         org, found = member.organization_id, []
@@ -88,7 +87,7 @@ class ComplianceDesk:
                     continue
                 if r.code in excluded.get(framework.key, ()):
                     continue
-                title = r.title_en if locale == "en" and r.title_en else r.title_es
+                title = r.title_en or r.title_es
                 ref = f"{framework.key}{SEPARATOR}{r.code}"
                 found.append(DeskMeasure(ref, framework.name, f"{r.code} {title}"))
         return found

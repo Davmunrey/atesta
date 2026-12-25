@@ -162,6 +162,8 @@ export function useCloseTraining(orgId: string, campaignId: string) {
 }
 
 /** The public training link (no account): the token goes in the body, never in a URL. */
+export type TrainingLink = components["schemas"]["PublicCampaign"];
+
 export function useTrainingLink(token: string | null) {
   return useQuery({
     queryKey: ["training-link", token], retry: false, enabled: token !== null,

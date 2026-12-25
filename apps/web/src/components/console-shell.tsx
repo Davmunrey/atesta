@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { FOR_FRAME, PageShownProvider, usePagePhase, useWaitOver } from "@/lib/late-answers";
 import { signOutDrafts } from "@/lib/measure-draft";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -18,7 +18,6 @@ import { canInvite, canReviewControls, isContributor } from "@/lib/permissions";
 import { TopbarBrand } from "./brand";
 import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
-import { LocaleSwitcher } from "@atesta/ui/locale-switcher";
 import { SiteFooter } from "./site-footer";
 import { PausedNotice } from "./leaving";
 import { SuspendedView } from "./suspended-view";
@@ -158,7 +157,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
-    end={<><LocaleSwitcher compact /><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
+    end={<><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
       {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
@@ -209,7 +208,7 @@ function Notices({ org }: { org: Membership }) {
   const trialEnded = !told && trial?.ended && trial.ends_at ? trial.ends_at : null;
   if (!org.access_expires_on && !org.closure_erase_after && !org.paused_at && troubled.length === 0 && !trialRunning && !trialEnded) return null;
   return <aside className="notices" aria-label={t("notices")}>
-    {troubled.length > 0 ? <Notice severity="overdue"><span>{service("notice", { parts: format.list(troubled.map((i) => service(`part.${i.part}`)), { type: "conjunction" }) })} <a href="/estado" className="text-link underline">{service("link")}</a></span></Notice> : null}
+    {troubled.length > 0 ? <Notice severity="overdue"><span>{service("notice", { parts: format.list(troubled.map((i) => service(`part.${i.part}`)), { type: "conjunction" }) })} <a href="/status" className="text-link underline">{service("link")}</a></span></Notice> : null}
     <PausedNotice org={org} />
     {trialRunning ? <Notice>{t("trialEnds", { date: day(trialRunning) })}</Notice> : null}
     {trialEnded ? <Notice severity="overdue">{t("trialEnded", { date: day(trialEnded), email: legalEntity.email })}</Notice> : null}
@@ -226,7 +225,6 @@ type Result = { id: string; group: "pages" | "frameworks" | "measures"; label: s
 function GlobalSearch({ org }: { org: Membership }) {
   const c = useTranslations("console");
   const t = useTranslations("org");
-  const english = useLocale() === "en";
   const router = useRouter();
   const sections = [...useSections(org).flatMap((g) => g.items),
     ...(canInvite(org.role) ? [{ key: "/app/invitations", label: t("invitations"), href: orgInvitations(org.organization_id) }] : [])];
@@ -251,8 +249,8 @@ function GlobalSearch({ org }: { org: Membership }) {
     ...(overview.data?.frameworks ?? []).filter((f) => f.name.toLocaleLowerCase().includes(needle))
       .map((f) => ({ id: `f:${f.key}`, group: "frameworks" as const, label: f.name, href: orgFramework(org.organization_id, f.key) })),
     ...(measures.data ?? []).map((m) => ({
-      id: `m:${m.framework_key}:${m.code}`, group: "measures" as const, label: english ? m.title_en ?? m.title_es : m.title_es,
-      lang: english && !m.title_en ? "es" : undefined, detail: `${m.code} · ${m.framework_name}`,
+      id: `m:${m.framework_key}:${m.code}`, group: "measures" as const, label: m.title_en ?? m.title_es,
+      lang: !m.title_en ? "es" : undefined, detail: `${m.code} · ${m.framework_name}`,
       href: orgMeasure(org.organization_id, m.framework_key, m.code),
     })),
   ];

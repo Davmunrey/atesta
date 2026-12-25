@@ -1,0 +1,572 @@
+{
+  "organization": "Atesta Demo Construction Ltd",
+  "owner": "demo.owner@example.test",
+  "assessed": 40,
+  "assessor": "IT manager",
+  "justification": "Not applicable: the system does not have this component.",
+  "notes": "Reviewed in the security committee.",
+  "review": {
+    "reviewer_name": "Laura Martin",
+    "reviewer_role": "Security officer",
+    "conclusions": "Progress is adequate; the continuity measures are still open.",
+    "corrective_actions": "Complete the continuity plan before the audit."
+  },
+  "policies": [
+    {
+      "title": "Information security policy",
+      "location_url": "https://intranet.example.test/policies/security.pdf",
+      "review_months": 12,
+      "version": "2.0",
+      "approver_name": "Management committee"
+    },
+    {
+      "title": "Backup policy",
+      "location_url": "https://intranet.example.test/policies/backups.pdf",
+      "review_months": 12,
+      "version": "1.1",
+      "approver_name": "Security committee"
+    },
+    {
+      "title": "Acceptable use policy",
+      "location_url": "https://intranet.example.test/policies/acceptable-use.pdf",
+      "review_months": 24
+    }
+  ],
+  "access_review": {
+    "title": "Microsoft 365 administrators · Q4",
+    "system": "Microsoft 365",
+    "accounts": [
+      [
+        "it.admin@example.test",
+        "Global administrator"
+      ],
+      [
+        "backup.admin@example.test",
+        "Exchange administrator"
+      ],
+      [
+        "former.intern@example.test",
+        "User administrator"
+      ]
+    ],
+    "revoke": [
+      "former.intern@example.test"
+    ]
+  },
+  "training": {
+    "title": "Phishing awareness 2026",
+    "material_url": "https://intranet.example.test/training/phishing.pdf",
+    "people": [
+      [
+        "Anna Garcia",
+        "anna.garcia@example.test"
+      ],
+      [
+        "Louis Perez",
+        "louis.perez@example.test"
+      ],
+      [
+        "Martha Reed",
+        "martha.reed@example.test"
+      ]
+    ]
+  },
+  "incident": {
+    "title": "Phishing email with a clicked link",
+    "hours_ago": 30,
+    "note": "Password changed and sessions revoked."
+  },
+  "evidence": {
+    "control": "ctl.continuity_restore",
+    "title": "Verified backup",
+    "statement": "The nightly backup and its restore test finished without errors.",
+    "source": "demo-seed"
+  },
+  "justification_applies": "Applies to the system under the declared scope.",
+  "api_token": {
+    "name": "Nightly backups",
+    "expires_in_days": 90,
+    "scopes": [
+      "evidence:write"
+    ]
+  },
+  "suppliers": [
+    {
+      "profile": {
+        "name": "Example Cloud",
+        "service": "Cloud email and files",
+        "criticality": "critical",
+        "cloud": true,
+        "personal_data": true,
+        "data_location": "European Union",
+        "subcontractors": "Data centres in Ireland and the Netherlands",
+        "security_contact": "security@cloud.example.test",
+        "review_months": 12
+      },
+      "documents": [
+        {
+          "kind": "contract",
+          "title": "Service contract 2026",
+          "scope": "Email, files and support",
+          "location_url": "https://intranet.example.test/contracts/cloud.pdf",
+          "terms": [
+            "service_levels",
+            "responsibilities",
+            "security_requirements",
+            "incident_notice",
+            "exit"
+          ],
+          "starts_days_ago": 200,
+          "ends_in_days": 165
+        },
+        {
+          "kind": "certificate",
+          "title": "ENS certificate, category MEDIA",
+          "issuer": "Example Certification Body",
+          "starts_days_ago": 700,
+          "ends_in_days": 20
+        }
+      ],
+      "review": {
+        "outcome": "with_measures",
+        "impact": "Staff lose email and shared files.",
+        "measures": "Weekly copy kept outside the supplier and an emergency phone contact."
+      },
+      "assessment": {
+        "answer_in_days": 14,
+        "respondent": {
+          "full_name": "Lucy Ferrer",
+          "email": "lucy.ferrer@cloud.example.test"
+        },
+        "answers": [
+          {
+            "question": 1,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 2,
+            "value": "partial",
+            "comment": "This year's training is still due for the support team.",
+            "document_url": null
+          },
+          {
+            "question": 3,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 4,
+            "value": "yes",
+            "comment": "",
+            "document_url": "https://cloud.example.test/security/report.pdf"
+          },
+          {
+            "question": 5,
+            "value": "partial",
+            "comment": "Encrypted in transit. Encryption at rest reaches the mailboxes in March.",
+            "document_url": null
+          },
+          {
+            "question": 6,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 7,
+            "value": null,
+            "comment": "Spain and Ireland. Backups are in the Netherlands.",
+            "document_url": null
+          },
+          {
+            "question": 8,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 9,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 10,
+            "value": "no",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 11,
+            "value": "yes",
+            "comment": "Within 24 hours, by email and phone.",
+            "document_url": null
+          },
+          {
+            "question": 12,
+            "value": "partial",
+            "comment": "There is a daily backup. The last restore test was 18 months ago.",
+            "document_url": null
+          },
+          {
+            "question": 13,
+            "value": "no",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 14,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 15,
+            "value": "yes",
+            "comment": "",
+            "document_url": null
+          },
+          {
+            "question": 16,
+            "value": null,
+            "comment": "security@cloud.example.test, or the on-call number in the contract.",
+            "document_url": null
+          }
+        ],
+        "evaluation": {
+          "outcome": "with_measures",
+          "impact": "Staff lose email and shared files.",
+          "measures": "Weekly copy kept outside the supplier until the restore is tested.",
+          "corrections": [
+            {
+              "question": 13,
+              "value": "partial",
+              "reason": "They showed the plan in the meeting; the test is still missing."
+            }
+          ]
+        },
+        "followup": {
+          "title": "Result of the restore test",
+          "question": 12,
+          "due_in_days": 25
+        }
+      }
+    },
+    {
+      "profile": {
+        "name": "Example Payroll",
+        "service": "Payroll and accounting",
+        "criticality": "important",
+        "cloud": false,
+        "personal_data": true,
+        "review_months": 12
+      },
+      "documents": [],
+      "assessment": {
+        "answer_in_days": 10
+      }
+    }
+  ],
+  "privacy": {
+    "profile": {
+      "controller": "Atesta Demo Construction Ltd",
+      "contact": "1 Example Street, Madrid. privacy@demo.example.test",
+      "officer": "",
+      "officer_contact": "",
+      "review_months": 12
+    },
+    "processing": {
+      "role": "processor",
+      "terms": [
+        "art28_3a",
+        "art28_3b",
+        "art28_3c",
+        "art28_3e",
+        "art28_3f",
+        "art28_3g",
+        "art28_3h"
+      ],
+      "subcontracting": "general"
+    },
+    "activities": [
+      {
+        "name": "Customers and quotes",
+        "role": "controller",
+        "purpose": "Prepare quotes, carry out the works and invoice them.",
+        "people": "Customers and contact people",
+        "data": "Name, contact details, site address and billing",
+        "special_data": false,
+        "criminal_data": false,
+        "legal_basis": "art6_b",
+        "basis_detail": "Works contract and its preparation at the customer's request",
+        "recipients": "Tax authority and banks",
+        "retention": "For as long as the relationship lasts, plus the legal billing periods.",
+        "security": "Two-factor access, permissions by team and a weekly backup.",
+        "suppliers": [
+          "Example Cloud"
+        ],
+        "screening": {
+          "criteria": [],
+          "needed": false,
+          "reasoning": "No criterion is met: little data, no profiling and no special categories."
+        }
+      },
+      {
+        "name": "Payroll and staff",
+        "role": "controller",
+        "purpose": "Pay salaries and meet employment obligations.",
+        "people": "Employees",
+        "data": "Identification, bank account, contract and sick leave",
+        "special_data": true,
+        "criminal_data": false,
+        "legal_basis": "art6_c",
+        "basis_detail": "Employment and social security obligations",
+        "special_basis": "art9_b",
+        "recipients": "Social security and tax authority",
+        "suppliers": [
+          "Example Payroll"
+        ]
+      },
+      {
+        "name": "Camera access control at building sites",
+        "role": "controller",
+        "purpose": "Protect materials and people on site.",
+        "people": "Staff, subcontractors and visitors",
+        "data": "Image",
+        "special_data": false,
+        "criminal_data": false,
+        "legal_basis": "art6_f",
+        "basis_detail": "Safety of people and property",
+        "retention": "One month, unless there is an incident.",
+        "security": "Encrypted recordings, accessible to two people.",
+        "suppliers": [],
+        "screening": {
+          "criteria": [
+            "aepd_3",
+            "aepd_9"
+          ],
+          "needed": true,
+          "reasoning": "Continuous observation of employees and the public."
+        },
+        "assessment": {
+          "description": "Cameras at the entrances of three sites, recording continuously and accessible to two people.",
+          "necessity": "Patrols did not prevent thefts. The cameras do not cover changing rooms or rest areas.",
+          "risks": [
+            {
+              "risk": "Use of the images to monitor staff performance",
+              "likelihood": "medium",
+              "severity": "high",
+              "measures": "Access limited to two people, with every viewing logged.",
+              "remaining": "low"
+            }
+          ]
+        }
+      }
+    ],
+    "requests": [
+      {
+        "reference": "2026-014",
+        "right": "access",
+        "received_days_ago": 12,
+        "channel": "Email"
+      },
+      {
+        "reference": "2026-009",
+        "right": "erasure",
+        "received_days_ago": 45,
+        "channel": "Web form",
+        "answer": {
+          "days_ago": 30,
+          "outcome": "partial",
+          "note": "Sales data is erased and invoices are restricted."
+        }
+      }
+    ],
+    "breach": {
+      "role": "controller",
+      "nature": [
+        "confidentiality"
+      ],
+      "facts": "Someone typed their password into a fake page, and an outsider had access to the mailbox for two hours.",
+      "people": "Customers with emails in that mailbox",
+      "people_count": 40,
+      "data": "Name, contact details and quotes",
+      "consequences": "Impersonation attempts.",
+      "measures": "Password changed, sessions revoked and two-factor sign-in required.",
+      "risk": "likely",
+      "risk_reasoning": "The emails make it possible to impersonate the company to its customers."
+    }
+  },
+  "audits": [
+    {
+      "plan": {
+        "title": "Joiners, leavers and user permissions",
+        "scope": "Microsoft 365 and ERP accounts",
+        "criteria": "Information security policy and access control measures",
+        "auditor": "Example Consulting"
+      },
+      "planned_in_days": -20,
+      "findings": [
+        {
+          "kind": "minor",
+          "title": "Two accounts of former employees are still active",
+          "detail": "List of ERP accounts compared with last quarter's leavers.",
+          "action_in_days": 21
+        },
+        {
+          "kind": "observation",
+          "title": "New accounts are requested by email",
+          "detail": "There is no common form; five new accounts were reviewed."
+        }
+      ],
+      "report": {
+        "auditor": "Example Consulting",
+        "independence": "External, and administers none of the company's systems.",
+        "conclusion": "Access control is applied. Leavers' ERP accounts still need to be closed on the same day."
+      }
+    },
+    {
+      "plan": {
+        "title": "Backups and restores",
+        "scope": "File server and ERP",
+        "criteria": "Backup policy",
+        "auditor": ""
+      },
+      "planned_in_days": 25,
+      "findings": []
+    }
+  ],
+  "continuity": [
+    {
+      "service": {
+        "name": "ERP",
+        "purpose": "Orders, invoices and warehouse",
+        "impact_4h": "low",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 2880,
+        "rto_minutes": 1440,
+        "rpo_minutes": 1440,
+        "depends_on": "Office server, daily cloud backup and maintenance supplier",
+        "leader": "IT manager",
+        "plan": "Restore the last backup on the standby server, check the last order and tell sales and the warehouse. Meanwhile, orders are taken on the contingency sheet.",
+        "review_months": 12,
+        "test_months": 6
+      },
+      "approval": {
+        "approver_name": "Management"
+      },
+      "tests": [
+        {
+          "days_ago": 40,
+          "kind": "restore",
+          "scenario": "Restore of the previous night's backup on the standby server",
+          "outcome": "with_problems",
+          "recovery_minutes": 1680,
+          "data_loss_minutes": 720,
+          "improvements": "Document how to reach the standby server's password, which delayed the start"
+        }
+      ]
+    },
+    {
+      "service": {
+        "name": "Email",
+        "purpose": "Communication with customers and suppliers",
+        "impact_4h": "moderate",
+        "impact_1d": "moderate",
+        "impact_3d": "severe",
+        "impact_1w": "severe",
+        "tolerated_minutes": 1440,
+        "rto_minutes": 480,
+        "rpo_minutes": 60,
+        "depends_on": "Microsoft 365",
+        "leader": "IT manager",
+        "plan": "Phone customers with open orders and use the standby accounts until the supplier restores the service.",
+        "review_months": 12,
+        "test_months": 12
+      },
+      "approval": null,
+      "tests": []
+    }
+  ],
+  "objectives": [
+    {
+      "title": "Have the ENS measures implemented",
+      "indicator": "Measures implemented, ENS",
+      "unit": "%",
+      "source": "implemented",
+      "direction": "at_least",
+      "target": 90,
+      "due_in_days": 180
+    },
+    {
+      "title": "Contain incidents sooner",
+      "indicator": "Hours to contain an incident",
+      "unit": "hours",
+      "source": "manual",
+      "direction": "at_most",
+      "target": 8,
+      "check_months": 3,
+      "due_in_days": 150,
+      "value": 11
+    }
+  ],
+  "committee": {
+    "name": "Information security committee",
+    "purpose": "Decide on security risks, measures and budget.",
+    "members": "Martha Example, management\nLouis Example, security officer\nAnna Example, IT manager"
+  },
+  "management_review": {
+    "kind": "management_review",
+    "title": "Management review",
+    "agenda": "Status of the frameworks\nIncidents and audits\nObjectives for the year",
+    "minutes": "The figures in the records were reviewed. Management keeps the objectives and gives priority to closing leavers' accounts.",
+    "context_changes": "A public-sector customer requires ENS conformity before renewing.",
+    "feedback": "Two customers have asked about backups.",
+    "improvements": "Automate the leaver notification from human resources."
+  },
+  "decisions": [
+    {
+      "title": "Commission an external restore test",
+      "detail": "Before the summer, with a written report.",
+      "action_in_days": 60
+    },
+    {
+      "title": "Keep the quarterly access review"
+    }
+  ],
+  "plan": {
+    "assign": {
+      "from": 40,
+      "count": 12,
+      "due_in_days": 45
+    },
+    "audit_in_days": 150,
+    "tasks": [
+      {
+        "title": "Ask the cloud supplier for the backup report",
+        "detail": "Last quarter's, with the restore tests.",
+        "mine": true,
+        "starts_in_days": 0,
+        "due_in_days": 6
+      },
+      {
+        "title": "Inventory the site laptops",
+        "detail": "",
+        "mine": true,
+        "starts_in_days": 14,
+        "due_in_days": 60
+      },
+      {
+        "title": "Gather the maintenance contracts",
+        "detail": "",
+        "mine": false,
+        "due_in_days": 30
+      }
+    ]
+  }
+}

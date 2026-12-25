@@ -37,7 +37,7 @@ from atesta_api.modules.compliance.models import RiskAssetRevision
 from atesta_api.modules.compliance.risk_method import ScaleTerm, methods
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import message
 
 router = APIRouter(
     prefix="/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import", tags=["compliance"]
@@ -69,9 +69,7 @@ class AssetTarget:
     kind = "risk_assets"
     key_field = "name"
 
-    def __init__(
-        self, session: Session, member: Member, analysis_id: uuid.UUID, lang: Locale
-    ) -> None:
+    def __init__(self, session: Session, member: Member, analysis_id: uuid.UUID) -> None:
         self._session, self._member, self._analysis_id = session, member, analysis_id
         org = member.organization_id
         analysis = risk._analysis(session, org, analysis_id)
@@ -91,19 +89,19 @@ class AssetTarget:
         self._links: dict[str, list[uuid.UUID]] = {}  # by identity, from the last `together`
 
         def label(term: ScaleTerm) -> str:
-            return term.es if lang == "es" else term.en
+            return term.en
 
         types = tuple(Choice(t.key, label(t), _names(t)) for t in method.asset_types)
         levels = tuple(Choice(t.key, label(t), _level_names(t)) for t in method.levels)
         self.fields: list[ImportField] = [
-            labelled(lang, "asset", "name"),
-            labelled(lang, "asset", "asset_type", kind="choice", choices=types, required=True),
-            labelled(lang, "asset", "owner"),
+            labelled("asset", "name"),
+            labelled("asset", "asset_type", kind="choice", choices=types, required=True),
+            labelled("asset", "owner"),
             *(
                 ImportField(VALUE + d.key, label(d), _names(d), kind="choice", choices=levels)
                 for d in method.dimensions
             ),
-            labelled(lang, "asset", "depends_on", max_length=MAX_DEPENDENCY_TEXT, whole=True),
+            labelled("asset", "depends_on", max_length=MAX_DEPENDENCY_TEXT, whole=True),
         ]
 
     def _depends_on(self, row: RiskAssetRevision) -> list[str]:
@@ -273,10 +271,10 @@ type Contributor = Annotated[Member, Depends(require_role(Role.MEMBER))]
 
 
 def _maker(session: Session, member: Member, analysis_id: uuid.UUID) -> Any:
-    def make(lang: Locale) -> Target:
+    def make() -> Target:
         # Locked, as its form does: no row follows the acceptance.
         risk._open(session, member.organization_id, analysis_id)
-        return AssetTarget(session, member, analysis_id, lang)
+        return AssetTarget(session, member, analysis_id)
 
     return make
 
@@ -286,11 +284,10 @@ def asset_template(
     analysis_id: uuid.UUID,
     member: Annotated[Member, Depends(require_member)],
     session: DbSession,
-    lang: Locale = "es",
 ) -> Response:
-    name = message(lang, "import.template.asset_file")
+    name = message("import.template.asset_file")
     return Response(
-        template(AssetTarget(session, member, analysis_id, lang), lang),
+        template(AssetTarget(session, member, analysis_id)),
         media_type=XLSX,
         headers={"content-disposition": f'attachment; filename="{name}.xlsx"'},
     )

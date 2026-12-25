@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
-from typing import Annotated, Literal, cast
+from typing import Annotated, Literal
 
 from atesta_core.dates import MADRID, add_months, local_day
 from atesta_core.history import Counts
@@ -33,11 +33,11 @@ from atesta_api.modules.compliance.models import (
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
-from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
+from atesta_api.modules.identity.api import Member, Role, require_member, require_role, signer
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/objectives", tags=["compliance"])
 
@@ -514,9 +514,9 @@ def record_measurement(
     return _out(session, org, objective_id)
 
 
-def _statement(lang: Locale, row: ObjectiveSummary, body: ObjectiveCloseIn, email: str) -> str:
+def _statement(lang: Language, row: ObjectiveSummary, body: ObjectiveCloseIn, email: str) -> str:
     def say(key: str, **values: object) -> str:
-        return message(lang, f"objectives.{key}").format(**values)
+        return words(lang, f"objectives.{key}").format(**values)
 
     def number(value: float) -> str:
         shown = f"{value:.2f}".rstrip("0").rstrip(".")
@@ -551,15 +551,14 @@ def close_objective(
     plan = {k: getattr(row.plan, k) for k in _PLAN}
     _add_version(session, member, objective_id, plan, body.outcome, body.note)
     if body.outcome != "dropped":
-        email, locale = person(session, member.user_id)
-        lang = cast(Locale, locale if locale in ("es", "en") else "es")
+        email, lang = signer(session, member.organization_id, member.user_id)
         summary = _summary(row)
         record_attestation(
             session,
             organization_id=org,
             author=member.user_id,
             control_key=GOVERNANCE_CONTROL,
-            title=message(lang, "objectives.title").format(title=summary.title),
+            title=words(lang, "objectives.title").format(title=summary.title),
             statement=_statement(lang, summary, body, email),
         )
     _record(session, member, objective_id, "closed", outcome=body.outcome)

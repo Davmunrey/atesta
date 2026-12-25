@@ -12,8 +12,7 @@ terraform {
 }
 
 locals {
-  es = jsondecode(file("${path.module}/../../i18n/cognito.es.json"))
-  en = jsondecode(file("${path.module}/../../i18n/cognito.en.json"))
+  text = jsondecode(file("${path.module}/../../i18n/cognito.en.json"))
 }
 
 resource "aws_cognito_user_pool" "this" {
@@ -77,8 +76,8 @@ resource "aws_cognito_user_pool" "this" {
 
   verification_message_template {
     default_email_option = "CONFIRM_WITH_CODE"
-    email_subject        = "${local.es.verification_subject} / ${local.en.verification_subject}"
-    email_message        = "${local.es.verification_message}\n\n${local.en.verification_message}"
+    email_subject        = local.text.verification_subject
+    email_message        = local.text.verification_message
   }
 }
 

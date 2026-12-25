@@ -42,7 +42,7 @@ class CompanyIdentity:
 
 
 class CompanySignIn(Protocol):
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str: ...
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str: ...
     def sign_in(self, *, code: str, verifier: str, nonce: str) -> CompanyIdentity: ...
 
 
@@ -92,7 +92,7 @@ class MicrosoftSignIn:
         self._oidc = oidc
         self._redirect_uri = f"{web_origin}/auth/callback/microsoft"
 
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str:
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str:
         return self._oidc.authorize_url(
             redirect_uri=self._redirect_uri,
             scope=_MICROSOFT_SCOPE,
@@ -113,13 +113,12 @@ class GoogleSignIn:
         self._oidc = oidc
         self._redirect_uri = f"{web_origin}/auth/callback/google"
 
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str:
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str:
         return self._oidc.authorize_url(
             redirect_uri=self._redirect_uri,
             state=state,
             nonce=nonce,
             challenge=challenge,
-            lang=lang,
         )
 
     def sign_in(self, *, code: str, verifier: str, nonce: str) -> CompanyIdentity:

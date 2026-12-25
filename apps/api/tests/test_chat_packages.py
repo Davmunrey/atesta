@@ -57,21 +57,16 @@ def test_teams_is_asked_for_no_permission() -> None:
     (extension,) = manifest["composeExtensions"]
     (command,) = extension["commands"]
     assert (command["type"], command["context"]) == ("action", ["message"])
-    texts = json.loads((ROOT / "integrations/teams/en.json").read_text(encoding="utf-8"))
-    for source in (
-        {f"{k}.{n}": v for k in ("name", "description") for n, v in manifest[k].items()},
-        texts,
-    ):
-        limits = {"name.short": 30, "name.full": 100, "description.short": 80}
-        assert all(len(source[k]) <= most for k, most in limits.items())
-        assert len(source["description.full"]) <= 4000
+    name, description = manifest["name"], manifest["description"]
+    assert len(name["short"]) <= 30 and len(name["full"]) <= 100
+    assert len(description["short"]) <= 80 and len(description["full"]) <= 4000
 
 
 def test_the_package_has_every_file_the_manifest_names(tmp_path: Path) -> None:
     slack, teams = packages.build(WEB, APP, tmp_path)
     assert "{" not in "".join(json.loads(slack.read_text())["oauth_config"]["redirect_urls"])
     with zipfile.ZipFile(teams) as package:
-        assert set(package.namelist()) == {"manifest.json", "color.png", "outline.png", "en.json"}
+        assert set(package.namelist()) == {"manifest.json", "color.png", "outline.png"}
         assert "{base_url}" not in package.read("manifest.json").decode()
         sizes = {
             name: struct.unpack(">II", package.read(name)[16:24])

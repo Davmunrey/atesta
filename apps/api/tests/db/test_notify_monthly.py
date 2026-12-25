@@ -31,7 +31,7 @@ from .test_requirement_register import pack as pack
 FIRST = datetime(2027, 1, 1, 7, 0, tzinfo=UTC)
 FACTS = MonthlyFacts(
     month=date(2026, 12, 1),
-    frameworks=[FrameworkMonth(name="Marco", total=73, assessed=50, implemented=30, change=-2)],
+    frameworks=[FrameworkMonth(name="Framework", total=73, assessed=50, implemented=30, change=-2)],
     done=12,
     done_before=9,
     actions=(4, 1, 3),
@@ -61,11 +61,11 @@ def test_owners_and_administrators_get_one_email_a_month(
         session.commit()
     assert len(mailer.sent) == 2
     mail = mailer.sent[0]
-    assert "diciembre de 2026" in mail.subject
-    for figure in ("30 de 73", "2 menos", "12", "9", "7 abiertos y 3 por encima", "sin fecha: 8"):
+    assert "December 2026" in mail.subject
+    for figure in ("30 of 73", "2 fewer", "12", "9", "7 open and 3 above", "no date: 8"):
         assert figure in mail.body, mail.body
     assert f"/app/report?org={org}&month=2026-12" in mail.body
-    assert "evaluación de conformidad" in mail.body
+    assert "conformity assessment" in mail.body
     root = f"/api/v1/orgs/{org}/notifications/preferences"
     off = client.put(
         root, json={"kind": "monthly_report", "enabled": False}, headers=auth(subs["adm"])
@@ -75,7 +75,7 @@ def test_owners_and_administrators_get_one_email_a_month(
         send_monthly_report(session, uuid.UUID(org), later, now=datetime(2027, 2, 1, 7, tzinfo=UTC))
         session.commit()
     assert len(mailer.sent) == 3  # only the owner
-    assert "Riesgos" not in mailer.sent[-1].body and "Objetivos" not in mailer.sent[-1].body
+    assert "Risks" not in mailer.sent[-1].body and "Objectives" not in mailer.sent[-1].body
 
 
 def test_two_days_without_mail_do_not_lose_the_report(

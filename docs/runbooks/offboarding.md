@@ -11,13 +11,13 @@
 
 ## A person leaves, the organization stays
 
-An administrator removes them in *Miembros → Quitar*. The panel counts the open work in their name and asks who takes each
+An administrator removes them in *Members → Remove*. The panel counts the open work in their name and asks who takes each
 kind, or nobody. Anyone can also leave on their own from the same page, and an external auditor from their home. What they
 recorded keeps their name. The last owner cannot leave: make somebody else an owner first, or close the organization.
 
 ## A pause, before a closure
 
-An owner can pause the organization in *Ajustes → Dejar Atesta*. It is then read-only for everybody: no scan runs and no notice is
+An owner can pause the organization in *Settings → Leave Atesta*. It is then read-only for everybody: no scan runs and no notice is
 sent, except those about the service. Nothing is deleted, and the plan, the trial's end and a closure under way keep their dates.
 The same page, or the notice above every page, ends the pause. Staff can neither pause nor resume it.
 
@@ -26,44 +26,42 @@ The same page, or the notice above every page, ends the pause. Staff can neither
 1. **Written request.** Record the customer's request in the support ticket: who asked, their
    role, the date, and whether they want the data returned, deleted, or both. Only an owner
    closes an organization from the app. If the requester is not an owner, ask an owner to act.
-2. **Return (if asked).** In the portal, *Exportación y cierre → Pedir a los propietarios que
-   exporten* emails every owner and records the request in their Activity, as done by the Atesta
+2. **Return (if asked).** In the portal, *Export and closure → Ask the owners to export* emails every owner and records the request in their Activity, as done by the Atesta
    team. The
-   owner opens *Ajustes → Llevarte tus datos*, which lists each framework's dossier, the full JSON
+   owner opens *Settings → Take your data with you*, which lists each framework's dossier, the full JSON
    copy, and a ZIP of the uploaded evidence files. Credential references
    and invitation token hashes are left out by design. **Atesta staff never download it on the
    customer's behalf**, and the portal has no way to.
 3. **Closure.** Either:
-   - the owner opens *Ajustes → Dejar Atesta → Cerrar la organización* and types the name. Only the owner can
+   - the owner opens *Settings → Leave Atesta → Close the organization* and types the name. Only the owner can
      cancel it; or
-   - an admin, on the customer's written request, chooses *Iniciar el cierre* in the portal, with
+   - an admin, on the customer's written request, chooses *Start the closure* in the portal, with
      the typed name and a sign-in within the last 15 minutes. Only a portal admin can cancel it.
 
    Every member then sees the erase date, 30 days later. Owners get an email when the closure
    starts or is cancelled, 7 days before the erase date and the day before.
 4. **Connected tenants.** Ask the customer to remove Atesta's application from their Microsoft
-   Entra ID or Google Workspace admin console. The steps are in *Ajustes → Llevarte
-   tus datos* while there is a connection. Atesta's access is read-only, but removing the
+   Entra ID or Google Workspace admin console. The steps are in *Settings → Take your data with you* while there is a connection. Atesta's access is read-only, but removing the
    consent is the customer's own control. Note in the ticket when they confirm.
-5. **Erasure request.** An admin chooses *Borrado → Pedir el borrado*, with the typed name and the
+5. **Erasure request.** An admin chooses *Erasure → Request erasure*, with the typed name and the
    ticket in the internal reason. The organization must already be closing. It can be done at any
    time during the 30 days; nothing is deleted before the erase date.
 6. **Approval, two people.**
    - **Two or more admins:** a second admin opens the organization, checks the ticket, and
-     chooses *Aprobar el borrado* with the typed name, within 7 days of the request. The requester
+     chooses *Approve the erasure* with the typed name, within 7 days of the request. The requester
      cannot approve their own request.
    - **One admin:** the same admin approves only 72 hours after the request (owner answer 3).
    - **Expiry:** a request not approved within 7 days expires. Request it again.
-   - **Cancel:** until it runs, any admin can choose *Cancelar la solicitud de borrado*.
+   - **Cancel:** until it runs, any admin can choose *Cancel the erasure request*.
 7. **Execution.** The erasure runner starts every 6 hours. It erases each approved, uncancelled
    request whose erase date has passed. Every tenant row of the organization is deleted, then
    the users left without any organization, then its stored files. A run a day later checks that
-   no file came in meanwhile, and only then is the request *Ejecutada*; until then the log says
+   no file came in meanwhile, and only then is the request *Executed*; until then the log says
    `erasure.to_confirm`. If the owner cancelled the closure, the runner refuses
    the request.
-8. **Receipt.** *Organizaciones borradas* lists the receipt: the organization id, the closure and
-   erase dates, and the rows deleted. It holds no names. The request shows *Ejecutada* with the
-   receipt id, and *Registro de operaciones* shows "Se ejecutó el borrado". Paste the receipt id
+8. **Receipt.** *Erased organizations* lists the receipt: the organization id, the closure and
+   erase dates, and the rows deleted. It holds no names. The request shows *Executed* with the
+   receipt id, and *Operations log* shows "Ran the erasure". Paste the receipt id
    in the ticket and close it with the customer's confirmation.
 
 9. **Certificate.** The run that finds nothing left emails each person who was an owner: the dates, the rows and files deleted, and

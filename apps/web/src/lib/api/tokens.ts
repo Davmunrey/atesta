@@ -66,6 +66,6 @@ export function curlExample(origin: string, token: string): string {
     `curl -X POST ${origin}/api/v1/ingest/evidence \\`,
     `  -H "Authorization: Bearer ${token}" \\`,
     `  -H "Content-Type: application/json" \\`,
-    `  -d '{"control": "ctl.continuity_restore", "title": "Prueba de restauración", "statement": "La restauración nocturna terminó sin errores.", "source": "github-actions", "external_id": "run-1"}'`,
+    `  -d '{"control": "ctl.continuity_restore", "title": "Restore test", "statement": "The nightly restore finished without errors.", "source": "github-actions", "external_id": "run-1"}'`,
   ].join("\n");
 }

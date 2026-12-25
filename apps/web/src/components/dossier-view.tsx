@@ -1,6 +1,5 @@
 "use client";
 
-
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
@@ -13,6 +12,7 @@ import { usePageShown } from "@/lib/late-answers";
 import { PreparedWith } from "./brand";
 import { ExpectedEvidence } from "./expected-evidence";
 import { AssessmentState } from "./measure-sheet";
+import { InLanguage, LanguageSelect, type OutgoingLanguage } from "./outgoing";
 import { SectionTitle } from "./section-title";
 import { useOpenToPrint } from "./use-open-to-print";
 import { VerifiableCopies } from "./verifiable-copies";
@@ -28,12 +28,15 @@ const EXTRACT: readonly Section[] = ["summary", "applicability", "closing"];
 const sectionId = (s: Section) => `dossier-${s}`;
 const measureId = (code: string) => `dossier-measure-${code}`;
 
-/** The auditor dossier (auditor-dossier spec): one printable document per framework. */
+/** The auditor dossier (auditor-dossier spec): one printable document per framework, in the organization's
+ *  language or in the other one (english-only spec). */
 export function DossierView({ org, frameworkKey }: { org: Membership; frameworkKey: string }) {
   const t = useTranslations("dossier");
   const brand = useBrand(org.organization_id); // the cover carries it, so printing waits for it
   const query = useDossier(org.organization_id, frameworkKey);
-  const describe = useDossierDocument();
+  const o = useTranslations("outgoing");
+  const [chosen, setChosen] = useState<OutgoingLanguage | null>(null);
+  const language = chosen ?? org.organization_locale ?? "en";
   const crumbs = [
     { label: org.organization_name, href: orgHome(org.organization_id) },
     { label: t("frameworks"), href: orgFrameworks(org.organization_id) },
@@ -41,15 +44,22 @@ export function DossierView({ org, frameworkKey }: { org: Membership; frameworkK
   if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const d = query.data;
-  return <DossierDocument d={d} organization={org.organization_name} prepared={<PreparedWith orgId={org.organization_id} />}
+  return <DossierDocument d={d} language={language} organization={org.organization_name} prepared={<PreparedWith orgId={org.organization_id} />}
     ask={org.role === "auditor" ? (code) => <AskQuestion orgId={org.organization_id} frameworkKey={frameworkKey} code={code} /> : undefined}
     toolbar={<div className="dossier-toolbar">
       <PageHeader crumbs={[...crumbs, { label: d.framework_name, href: orgFramework(org.organization_id, frameworkKey) }, { label: t("title") }]}
         title={t("title")} help={t("intro")}
-        actions={<><button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending}>{t("print")}</button>
-          <DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} />
-          <VerifiableCopies org={org} frameworkKey={frameworkKey} frameworkName={d.framework_name} /></>} />
+        actions={<><LanguageSelect label={o("document")} value={language} onChange={setChosen} />
+          <button type="button" className="button-primary" onClick={() => window.print()} disabled={brand.isPending}>{t("print")}</button>
+          <InLanguage language={language}><DownloadDossier d={d} org={org} /></InLanguage>
+          <VerifiableCopies org={org} language={language} frameworkKey={frameworkKey} frameworkName={d.framework_name} /></>} />
     </div>} />;
+}
+
+/** The file is written in the document's language, and its button stays in Atesta's. */
+function DownloadDossier({ d, org }: { d: Dossier; org: Membership }) {
+  const describe = useDossierDocument();
+  return <InLanguage language="en"><DownloadDocument orgId={org.organization_id} describe={() => describe(d, org.organization_name)} /></InLanguage>;
 }
 
 /** The part of a dossier that a verifiable copy of the statement of applicability holds. */
@@ -58,14 +68,13 @@ const isWhole = (d: Dossier | DossierExtract): d is Dossier => "requirements" in
 
 /** The document itself, for its page and for whoever checks a copy of it without an account
  *  (verifiable-dossier spec). A field read here for the first time also goes in the API's list, `SHOWN`. */
-export function DossierDocument({ d, organization, prepared, ask, toolbar, fingerprint }: {
-  d: Dossier | DossierExtract; organization: string; prepared: ReactNode; ask?: (code: string) => ReactNode; toolbar?: ReactNode; fingerprint?: ReactNode;
+export function DossierDocument({ d, language, organization, prepared, ask, toolbar, fingerprint }: {
+  d: Dossier | DossierExtract; language: OutgoingLanguage; organization: string; prepared: ReactNode; ask?: (code: string) => ReactNode; toolbar?: ReactNode; fingerprint?: ReactNode;
 }) {
-  const english = useLocale() === "en";
-  const groups = isWhole(d) ? evidenceGroups(d, english) : [];
+  const groups = isWhole(d) ? evidenceGroups(d, language === "en") : [];
   return <div className="dossier">
     {toolbar}
-    <div className="dossier-body">
+    <InLanguage language={language}><div className="dossier-body" lang={language}>
       <Index groups={groups} sections={isWhole(d) ? SECTIONS : EXTRACT} />
       <div className="dossier-pages">
         <Cover d={d} organization={organization} prepared={prepared} />
@@ -74,7 +83,7 @@ export function DossierDocument({ d, organization, prepared, ask, toolbar, finge
         {isWhole(d) ? <><Evidence groups={groups} ask={ask} /><Routines d={d} /></> : null}
         <Closing d={d} fingerprint={fingerprint} />
       </div>
-    </div>
+    </div></InLanguage>
   </div>;
 }
 
@@ -199,7 +208,7 @@ function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: strin
 function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode }) {
   const t = useTranslations("dossier");
   const text = useDossierText();
-  const translated = useLocale() === "en" && r.title_en;
+  const translated = useLocale() !== "es" && r.title_en;
   const row = useRef<HTMLDetailsElement>(null);
   useOpenToPrint(row);
   return <details ref={row} id={measureId(r.code)} className="dossier-requirement">
@@ -221,7 +230,7 @@ function RequirementEvidence({ r, action }: { r: Requirement; action?: ReactNode
         {more ? <p className="text-sm text-muted">{more}</p> : null}
       </div>;
     })}
-    {action}
+    {action ? <InLanguage language="en"><div lang="en">{action}</div></InLanguage> : null}
   </details>;
 }
 

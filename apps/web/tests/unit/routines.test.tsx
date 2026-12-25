@@ -34,10 +34,10 @@ it("decides account by account and closes only when every account is decided", a
     [`POST ${base}/access-reviews/r1/close`]: [200, review(["revoke", "keep"], true)],
   });
   renderWithProviders(<AccessReviewView org={owner} reviewId="r1" />);
-  const close = await screen.findByRole("button", { name: "Cerrar y registrar" }) as HTMLButtonElement;
+  const close = await screen.findByRole("button", { name: "Close and record" }) as HTMLButtonElement;
   expect(close.disabled).toBe(true);
-  expect(screen.getAllByText("Falta 1 cuenta por decidir").length).toBeGreaterThan(0);
-  fireEvent.click(within(screen.getByRole("group", { name: "Decisión para user0@example.com" })).getByRole("button", { name: "Retirar" }));
+  expect(screen.getAllByText("1 account still needs a decision").length).toBeGreaterThan(0);
+  fireEvent.click(within(screen.getByRole("group", { name: "Decision for user0@example.com" })).getByRole("button", { name: "Revoke" }));
   await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST" && r.url.endsWith("/decisions"))) throw new Error("no decision"); });
   const post = requests.find((r) => r.method === "POST" && r.url.endsWith("/decisions"))!;
   expect(await post.json()).toEqual({ entry_id: "e0", decision: "revoke", note: "" });
@@ -45,14 +45,14 @@ it("decides account by account and closes only when every account is decided", a
 
 it("shows a policy's approval state and computes no hash unless a file is chosen", async () => {
   stubApi({ [`GET ${base}/policies`]: [200, [
-    { id: "p1", title: "Política de seguridad", location_url: "https://example.com/p.pdf", review_months: 12, created_at: "2026-01-01T00:00:00Z",
-      latest: { version: "1.0", approver_name: "Comité", approved_on: "2025-01-10", sha256: "a".repeat(64), recorded_at: "2025-01-10T00:00:00Z" }, next_review_on: "2026-01-10" },
+    { id: "p1", title: "Security policy", location_url: "https://example.com/p.pdf", review_months: 12, created_at: "2026-01-01T00:00:00Z",
+      latest: { version: "1.0", approver_name: "Committee", approved_on: "2025-01-10", sha256: "a".repeat(64), recorded_at: "2025-01-10T00:00:00Z" }, next_review_on: "2026-01-10" },
     { id: "p2", title: "Política de copias", location_url: "https://example.com/c.pdf", review_months: 12, created_at: "2026-01-01T00:00:00Z", latest: null, next_review_on: null },
   ]] });
   renderWithProviders(<PoliciesView org={owner} />);
-  expect(await screen.findByText(/Revisión vencida el 10 ene 2026/)).toBeTruthy();
-  expect(within(screen.getByRole("region", { name: "Registro de políticas" })).getByText("Sin aprobar")).toBeTruthy();
-  expect(screen.getByText(/Versión 1.0, aprobada por Comité/)).toBeTruthy();
-  fireEvent.click(screen.getAllByRole("button", { name: "Registrar aprobación" })[0]!);
-  expect(screen.getByText("Se calcula su huella SHA-256 en tu navegador; el documento no se sube.")).toBeTruthy();
+  expect(await screen.findByText(/Review overdue since 10 Jan 2026/)).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: "Policy register" })).getByText("Not approved")).toBeTruthy();
+  expect(screen.getByText(/Version 1\.0, approved by Committee/)).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", { name: "Record approval" })[0]!);
+  expect(screen.getByText("Its SHA-256 is computed in your browser; the document is not uploaded.")).toBeTruthy();
 });

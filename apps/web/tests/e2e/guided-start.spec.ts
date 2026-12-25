@@ -19,37 +19,37 @@ for (const [width, colorScheme] of [[1280, "light"], [375, "dark"]] as const) {
     await page.locator("input[name=email]").fill(`start-${crypto.randomUUID()}@example.test`);
     await page.locator("input[name=code]").fill("123456");
     await page.getByRole("button").click();
-    await page.getByLabel("Nombre de la organización").fill("Empresa nueva de ejemplo");
-    await page.getByRole("button", { name: "Crear organización" }).click();
+    await page.getByLabel("Organization name").fill("Empresa nueva de ejemplo");
+    await page.getByRole("button", { name: "Create organization" }).click();
     const check = async (label: string) => {
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(violations.map((v) => v.id), label).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label).toBe(true);
     };
 
-    const first = page.getByRole("heading", { name: "¿Trabajáis para la Administración pública?" });
+    const first = page.getByRole("heading", { name: "Do you work for the public sector?" });
     await expect(first).toBeVisible();
     await check("first question");
-    await page.getByRole("radio", { name: "Le vendemos servicios o soluciones" }).press("Space");
+    await page.getByRole("radio", { name: "We sell services or solutions to it" }).press("Space");
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("heading", { name: "¿A qué os dedicáis?" })).toBeFocused();
-    await page.getByRole("checkbox", { name: "Sanidad" }).press("Space");
-    await page.getByRole("button", { name: "Siguiente" }).press("Enter");
-    await expect(page.getByRole("heading", { name: "¿Guardáis datos de personas?" })).toBeFocused();
+    await expect(page.getByRole("heading", { name: "What does your company do?" })).toBeFocused();
+    await page.getByRole("checkbox", { name: "Health" }).press("Space");
+    await page.getByRole("button", { name: "Next" }).press("Enter");
+    await expect(page.getByRole("heading", { name: "Do you keep data about people?" })).toBeFocused();
 
     // What was answered survives a closed tab: it opens at the first question without an answer.
     await page.reload();
-    await expect(page.getByRole("heading", { name: "¿Guardáis datos de personas?" })).toBeVisible();
-    await page.getByRole("radio", { name: "No lo sé" }).check();
-    await page.getByRole("button", { name: "Siguiente" }).click();
-    await page.getByRole("checkbox", { name: "Ninguno" }).check();
-    await page.getByRole("button", { name: "Siguiente" }).click();
+    await expect(page.getByRole("heading", { name: "Do you keep data about people?" })).toBeVisible();
+    await page.getByRole("radio", { name: "I do not know" }).check();
+    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("checkbox", { name: "None" }).check();
+    await page.getByRole("button", { name: "Next" }).click();
 
-    await expect(page.getByText("Te queda por averiguar:")).toBeVisible();
+    await expect(page.getByText("Still to find out:")).toBeVisible();
     await page.getByRole("checkbox", { name: /^Synthetic Alpha/ }).check();
     await check("choice");
-    await page.getByRole("button", { name: "Empezar con 1 marco" }).click();
-    await expect(page.getByRole("region", { name: "Marcos" })).toBeVisible();
+    await page.getByRole("button", { name: "Start with 1 framework" }).click();
+    await expect(page.getByRole("region", { name: "Frameworks" })).toBeVisible();
     expect(chosen).toEqual([{ followed: ["synthetic_alpha"], audit_on: null, audit_framework: null }]);
   });
 }

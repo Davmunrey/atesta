@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { type RiskAnalysis, type RiskAsset, type RiskMethod, type RiskTerm, type RiskThreat, type RiskThreatInput, useAcceptRisk, useRecordAsset, useRecordThreat } from "@/lib/api/risk";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -13,10 +13,9 @@ export const TREATMENTS = ["mitigate", "avoid", "share", "finance", "accept"] as
 
 /** A method term in the reader's language. */
 export function useTerm() {
-  const english = useLocale() === "en";
   return (scale: RiskTerm[], key: string | null | undefined) => {
     const term = scale.find((s) => s.key === key);
-    return term ? (english ? term.en : term.es) : key ?? "—";
+    return term ? term.en : key ?? "—";
   };
 }
 
@@ -92,7 +91,6 @@ function draftOf(threat: RiskThreat | undefined): Draft {
 /** Likelihood and degradation as a person judges them, then again with safeguards. Nothing is preselected (ADR-005). */
 export function ThreatForm({ orgId, analysis, method, threat, onDone }: Base & { threat?: RiskThreat; onDone: () => void }) {
   const t = useTranslations("risk.threat");
-  const english = useLocale() === "en";
   const save = useRecordThreat(orgId, analysis.id);
   const ids = { asset: useId(), threat: useId(), likelihood: useId(), safeguards: useId(), after: useId(), treatment: useId(), action: useId(), who: useId(), due: useId() };
   const [draft, setDraft] = useState<Draft>(() => draftOf(threat));
@@ -123,12 +121,12 @@ export function ThreatForm({ orgId, analysis, method, threat, onDone }: Base & {
         {rest.length > 0 ? <optgroup label={t("others")}>{options(rest)}</optgroup> : null}</select></FormField>
     </>}
     <FormField id={ids.likelihood} label={t("likelihood")}><ScaleSelect id={ids.likelihood} scale={method.likelihoods} value={draft.likelihood} onChange={(likelihood) => set({ likelihood })} empty={t("choose")} required /></FormField>
-    <DimensionFields legend={t("degradation")} help={<>{t("degradationHelp")}{typical.length > 0 ? ` ${t("typical", { list: typical.map((k) => { const d = method.dimensions.find((m) => m.key === k); return (english ? d?.en : d?.es) ?? k; }).join(", ") })}` : null}</>}
+    <DimensionFields legend={t("degradation")} help={<>{t("degradationHelp")}{typical.length > 0 ? ` ${t("typical", { list: typical.map((k) => { const d = method.dimensions.find((m) => m.key === k); return d?.en ?? k; }).join(", ") })}` : null}</>}
       dimensions={method.dimensions} scale={method.degradations} value={draft.degradation} onChange={(degradation) => set({ degradation })} empty={t("notAffected")} />
     <FormField id={ids.safeguards} label={t("safeguards")} hint={t("safeguardsHelp")} wide><textarea id={ids.safeguards} className="field" maxLength={2000} value={draft.safeguards} aria-describedby={`${ids.safeguards}-hint`} onChange={(e) => set({ safeguards: e.target.value })} /></FormField>
     {method.controls.length > 0 ? <details className="form-wide"><summary>{t("controls", { count: draft.control_keys?.length ?? 0 })}</summary>
       <div className="risk-choices">{method.controls.map((c) => <label key={c.key} className="checkbox-row"><input type="checkbox" checked={draft.control_keys?.includes(c.key)}
-        onChange={(e) => set({ control_keys: e.target.checked ? [...draft.control_keys ?? [], c.key] : draft.control_keys?.filter((k) => k !== c.key) })} />{english ? c.title_en : c.title_es}</label>)}</div></details> : null}
+        onChange={(e) => set({ control_keys: e.target.checked ? [...draft.control_keys ?? [], c.key] : draft.control_keys?.filter((k) => k !== c.key) })} />{c.title_en}</label>)}</div></details> : null}
     {affected.length > 0 ? <>
       <FormField id={ids.after} label={t("likelihoodAfter")}><ScaleSelect id={ids.after} scale={method.likelihoods} value={draft.residual_likelihood ?? ""} onChange={(residual_likelihood) => set({ residual_likelihood })} empty={t("notYet")} required={residualStarted} /></FormField>
       <DimensionFields legend={t("degradationAfter")} help={t("afterHelp")} dimensions={affected} scale={method.degradations} value={after} onChange={(residual_degradation) => set({ residual_degradation })} empty={t("notYet")} required={residualStarted} />

@@ -42,8 +42,8 @@ export function isFor(i: PlanItem, person: string, me: string): boolean {
   return i.owner_user_id === person;
 }
 
-export function titleOf(i: PlanItem, english: boolean): { text: string; lang?: "es" } {
-  if (!english || i.title_en) return { text: english ? i.title_en! : i.title_es };
+export function titleOf(i: PlanItem): { text: string; lang?: "es" } {
+  if (i.title_en) return { text: i.title_en };
   return { text: i.title_es, lang: CATALOG.has(i.kind) ? "es" : undefined };
 }
 

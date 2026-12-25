@@ -22,7 +22,7 @@ export default defineConfig({
   retries: 0,
   reporter: "list",
   use: {
-    locale: "es-ES",
+    locale: "en-GB",
     baseURL: "http://localhost:3001",
     trace: "off",
     screenshot: "only-on-failure", // CI keeps it, so a failure seen once can be explained (#652)

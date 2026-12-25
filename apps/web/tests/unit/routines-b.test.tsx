@@ -22,7 +22,7 @@ async function posted(requests: Request[], path: string) {
 it("takes the token from the fragment, clears it, and confirms with name and email", async () => {
   window.history.replaceState(null, "", `/training#token=${TOKEN}`);
   const requests = stubApi({
-    "POST /api/v1/training/link": [200, { title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }],
+    "POST /api/v1/training/link": [200, { lang: "en", title: "Phishing 2026", material_url: "https://example.com/m.pdf", closes_on: "2026-12-31" }],
     "POST /api/v1/training/acknowledge": [200, { recorded: true }],
   });
   renderWithProviders(<TrainingConfirm />);
@@ -31,22 +31,22 @@ it("takes the token from the fragment, clears it, and confirms with name and ema
   expect(captureTrainingToken()).toBe(TOKEN); // a second effect run, or a reload, still finds it
   expect(await posted(requests, "/training/link")).toEqual({ token: TOKEN });
   expect(requests.every((r) => !new URL(r.url).search)).toBe(true);
-  fireEvent.change(screen.getByLabelText("Nombre y apellidos"), { target: { value: "Ana Pérez" } });
-  fireEvent.change(screen.getByLabelText("Correo electrónico"), { target: { value: "ana@example.com" } });
-  fireEvent.click(screen.getByLabelText("He leído el material"));
-  fireEvent.submit(screen.getByRole("form", { name: "Confirmar la lectura" }));
+  fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Ana Pérez" } });
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ana@example.com" } });
+  fireEvent.click(screen.getByLabelText("I have read the material"));
+  fireEvent.submit(screen.getByRole("form", { name: "Confirm you read it" }));
   expect(await posted(requests, "/training/acknowledge")).toEqual({ token: TOKEN, full_name: "Ana Pérez", email: "ana@example.com" });
-  expect(await screen.findByText("Gracias. Tu confirmación ha quedado registrada.")).toBeTruthy();
+  expect(await screen.findByText("Thank you. Your confirmation is recorded.")).toBeTruthy();
 });
 
 it("explains a missing or closed training link", async () => {
   renderWithProviders(<TrainingConfirm />);
-  expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Falta el enlace de la formación. Ábrelo tal como te lo enviaron.");
+  expect(await screen.findByRole("alert")).toHaveProperty("textContent", "The training link is missing. Open it exactly as you received it.");
   cleanup();
   window.history.replaceState(null, "", `/training#token=${TOKEN}`);
   stubApi({ "POST /api/v1/training/link": [410, { detail: { code: "compliance.training_closed" } }] });
-  renderWithProviders(<TrainingConfirm />, "en");
-  expect(await screen.findByText("This training is closed and takes no more confirmations.")).toBeTruthy();
+  renderWithProviders(<TrainingConfirm />);
+  expect(await screen.findByText("This training course is closed and takes no more confirmations.")).toBeTruthy();
 });
 
 it("shows a new training link once, for copying", async () => {
@@ -56,14 +56,14 @@ it("shows a new training link once, for copying", async () => {
     [`POST ${base}/training-campaigns`]: [201, { id: "c1", title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31", created_at: "2026-11-23T10:00:00Z", closed_at: null, acknowledged: 0, link }],
   });
   renderWithProviders(<TrainingView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Nueva formación" }));
-  fireEvent.change(await screen.findByLabelText("Nombre de la formación"), { target: { value: "Phishing" } });
-  fireEvent.change(screen.getByLabelText("Enlace al material (https)"), { target: { value: "https://example.com/m" } });
-  fireEvent.change(screen.getByLabelText("Fecha de cierre"), { target: { value: "2026-12-31" } });
-  fireEvent.click(screen.getByRole("button", { name: "Crear y obtener el enlace" }));
+  fireEvent.click(await screen.findByRole("button", { name: "New training course" }));
+  fireEvent.change(await screen.findByLabelText("Training name"), { target: { value: "Phishing" } });
+  fireEvent.change(screen.getByLabelText("Link to the material (https)"), { target: { value: "https://example.com/m" } });
+  fireEvent.change(screen.getByLabelText("Closing date"), { target: { value: "2026-12-31" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create and get the link" }));
   expect(await posted(requests, "/training-campaigns")).toEqual({ title: "Phishing", material_url: "https://example.com/m", closes_on: "2026-12-31" });
   expect(await screen.findByDisplayValue(link)).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Copiar el enlace" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Copy the link" })).toBeTruthy();
 });
 
 const clock = (over: object) => ({
@@ -75,7 +75,7 @@ const incident = {
   created_at: "2026-11-20T10:00:00Z", closed_at: null, next_due_at: "2026-11-21T09:30:00Z", overdue: 1,
   clocks: [
     clock({}),
-    clock({ ref: "nis2:notification", requirement: "art23.4b", title_es: "Notificación del incidente", title_en: "Incident notification", state: "met", met_at: "2026-11-22T08:00:00Z", due_at: "2026-11-23T09:30:00Z" }),
+    clock({ ref: "nis2:notification", requirement: "art23.4b", title_es: "Incident notification", title_en: "Incident notification", state: "met", met_at: "2026-11-22T08:00:00Z", due_at: "2026-11-23T09:30:00Z" }),
     clock({ ref: "nis2:final_report", requirement: "art23.4d", title_es: "Informe final", title_en: "Final report", state: "waiting", due_at: null }),
   ],
   updates: [{ kind: "clock", clock: "nis2:notification", note: "", recorded_at: "2026-11-22T08:00:00Z" }],
@@ -85,21 +85,21 @@ it("shows each reporting deadline from pack content and marks one as sent", asyn
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, incident], [`POST ${base}/incidents/i1/updates`]: [201, incident] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
   // An overdue clock says by how much (console-unification spec).
-  expect(await screen.findByText(/^Vencido hace \d+ (h|días?)$/)).toBeTruthy();
-  expect(screen.getByText("Enviado el 22 nov 2026, 8:00")).toBeTruthy();
-  expect(screen.getByText("Empieza con el aviso anterior")).toBeTruthy();
-  expect(screen.getByText("Aviso enviado: Notificación del incidente")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: /^Marcar/ })).toHaveLength(1);
+  expect(await screen.findByText(/^Overdue by \d+ (h|days?)$/)).toBeTruthy();
+  expect(screen.getByText("Sent on 22 Nov 2026, 08:00")).toBeTruthy();
+  expect(screen.getByText("Starts once the previous report is sent")).toBeTruthy();
+  expect(screen.getByText("Report sent: Incident notification")).toBeTruthy();
+  expect(screen.getAllByRole("button", { name: /^Mark as sent/ })).toHaveLength(1);
   // WCAG 2.5.3 (ui-polish spec): the accessible name starts with the visible text.
-  const send = screen.getByRole("button", { name: "Marcar como enviado: «Alerta temprana»" });
-  expect(send.textContent!.startsWith("Marcar como enviado")).toBe(true);
+  const send = screen.getByRole("button", { name: "Mark as sent: “Early warning”" });
+  expect(send.textContent!.startsWith("Mark as sent")).toBe(true);
   fireEvent.click(send);
   expect(await posted(requests, "/updates")).toEqual({ kind: "clock", clock: "nis2:early_warning", note: "" });
 });
 
 it("reads an incident in English and offers no actions to an auditor", async () => {
   stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
-  renderWithProviders(<IncidentView org={auditor} incidentId="i1" />, "en");
+  renderWithProviders(<IncidentView org={auditor} incidentId="i1" />);
   expect(await screen.findByText("Early warning")).toBeTruthy();
   expect(screen.queryByRole("button", { name: /^(?!Help)/ })).toBeNull();
 });
@@ -107,10 +107,10 @@ it("reads an incident in English and offers no actions to an auditor", async () 
 it("says inside the panel that a classification was refused", async () => {
   stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, significant: false }], [`POST ${base}/incidents/i1/updates`]: [500, {}] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  fireEvent.click(await screen.findByRole("button", { name: "Clasificar como significativo" }));
-  const panel = within(screen.getByRole("dialog", { name: "Clasificación como significativo" }));
-  fireEvent.change(panel.getByLabelText("Clasificado como significativo"), { target: { value: "2026-11-20T12:00" } });
-  fireEvent.click(panel.getByRole("button", { name: "Registrar la clasificación" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Classify as significant" }));
+  const panel = within(screen.getByRole("dialog", { name: "Classification as significant" }));
+  fireEvent.change(panel.getByLabelText("Classified as significant"), { target: { value: "2026-11-20T12:00" } });
+  fireEvent.click(panel.getByRole("button", { name: "Record the classification" }));
   expect(await panel.findByRole("alert")).toBeTruthy();
 });
 
@@ -119,28 +119,28 @@ it("records when a significant incident was classified, and shows it once record
     updates: [...incident.updates, { kind: "classified", clock: null, note: "", recorded_at: "2026-11-20T12:00:00Z", classified_at: "2026-11-20T11:00:00Z" }] };
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [[200, incident], [200, classified]], [`POST ${base}/incidents/i1/updates`]: [201, classified] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  expect(await screen.findByText(/falta cuándo se clasificó como significativo/)).toBeTruthy();
-  expect(screen.getByRole("note").textContent).toContain("Este incidente es significativo, pero falta cuándo se clasificó.");
-  expect(screen.getByRole("heading", { level: 3, name: "Clasificación como significativo" })).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("Clasificado como significativo"), { target: { value: "2026-11-20T12:00" } });
-  fireEvent.click(screen.getByRole("button", { name: "Registrar la clasificación" }));
+  expect(await screen.findByText(/the time it was classified as significant is missing/)).toBeTruthy();
+  expect(screen.getByRole("note").textContent).toContain("This incident is significant, but the time it was classified is missing.");
+  expect(screen.getByRole("heading", { level: 3, name: "Classification as significant" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Classified as significant"), { target: { value: "2026-11-20T12:00" } });
+  fireEvent.click(screen.getByRole("button", { name: "Record the classification" }));
   expect(await posted(requests, "/updates")).toEqual({ kind: "classified", classified_at: new Date("2026-11-20T12:00").toISOString(), note: "" });
-  expect(await screen.findByText(/Clasificado como significativo el 20 nov 2026/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Registrar la clasificación" })).toBeNull();
+  expect(await screen.findByText(/Classified as significant on 20 Nov 2026/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Record the classification" })).toBeNull();
 });
 
 it("sends the classification time with a new significant incident, and none otherwise", async () => {
   const requests = stubApi({ [`GET ${base}/incidents`]: [200, []], [`GET ${base}/incidents/criteria`]: [200, []], [`POST ${base}/incidents`]: [201, incident] });
   renderWithProviders(<IncidentsView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Registrar un incidente" }));
-  fireEvent.change(await screen.findByLabelText("Descripción breve"), { target: { value: "Caída" } });
-  fireEvent.change(screen.getByLabelText("Constancia del incidente"), { target: { value: "2026-11-20T09:30" } });
-  expect(screen.queryByLabelText("Clasificado como significativo")).toBeNull();  // only for a significant incident
-  fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Record an incident" }));
+  fireEvent.change(await screen.findByLabelText("Short description"), { target: { value: "Caída" } });
+  fireEvent.change(screen.getByLabelText("Became aware of the incident"), { target: { value: "2026-11-20T09:30" } });
+  expect(screen.queryByLabelText("Classified as significant")).toBeNull();  // only for a significant incident
+  fireEvent.click(screen.getByRole("button", { name: "Record" }));
   expect((await posted(requests, "/incidents")).classified_at).toBeNull();
-  fireEvent.click(screen.getByLabelText("Incidente significativo"));
-  fireEvent.change(screen.getByLabelText("Clasificado como significativo"), { target: { value: "2026-11-20T11:00" } });
-  fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+  fireEvent.click(screen.getByLabelText("Significant incident"));
+  fireEvent.change(screen.getByLabelText("Classified as significant"), { target: { value: "2026-11-20T11:00" } });
+  fireEvent.click(screen.getByRole("button", { name: "Record" }));
   await waitFor(() => expect(requests.filter((r) => r.method === "POST")).toHaveLength(2));
   const second = await requests.filter((r) => r.method === "POST")[1]!.clone().json();
   expect(second).toMatchObject({ significant: true, classified_at: new Date("2026-11-20T11:00").toISOString() });
@@ -158,9 +158,9 @@ it("lists running incident deadlines and unclosed trainings in Ahora, with links
     { kind: "training_unclosed", id: "c1", title: "Phishing", due_on: "2026-11-20", overdue: true, due_at: null, clock: null },
   ]] });
   renderWithProviders(<Attention />);
-  const clockItem = await screen.findByRole("link", { name: "Alerta temprana (NIS2) del incidente «Ransomware»: venció el 21 nov 2026, 9:30" });
+  const clockItem = await screen.findByRole("link", { name: "Early warning (NIS2) for the incident “Ransomware”: was due on 21 Nov 2026, 09:30" });
   expect(clockItem.getAttribute("href")).toBe("/app/incident?org=primary&id=i1");
-  const training = screen.getByRole("link", { name: "Cerrar la formación «Phishing» y registrar la evidencia (terminaba el 20 de noviembre de 2026)" });
+  const training = screen.getByRole("link", { name: "Close the training “Phishing” and record the evidence (it ended on 20 November 2026)" });
   expect(training.getAttribute("href")).toBe("/app/training-campaign?org=primary&id=c1");
 });
 
@@ -171,21 +171,21 @@ it("shows the official criteria behind each incident flag, in the reader's langu
       { needs: "significant", framework_key: "nis2", framework_name: "NIS2", requirement: "art23.3", title_es: "Obligaciones de notificación · apartado 3",
         title_en: "Reporting obligations · paragraph 3", text_es: "3. Un incidente se considerará significativo:\n\na) si ha causado…", text_en: "3. An incident shall be considered significant if:\n\n(a) it has caused…", source: "https://example.test/nis2" },
       { needs: "personal_data", framework_key: "lopd", framework_name: "LOPD", requirement: "art1", title_es: "Artículo 1", title_en: null,
-        text_es: "Texto solo en español.", text_en: null, source: "https://example.test/lopd" },
+        text_es: "Text solo en español.", text_en: null, source: "https://example.test/lopd" },
     ]],
   });
-  renderWithProviders(<IncidentsView org={owner} />, "en");
+  renderWithProviders(<IncidentsView org={owner} />);
   fireEvent.click(await screen.findByRole("button", { name: "Record an incident" }));
   const significant = await screen.findByText("What NIS2 says: Reporting obligations · paragraph 3");
   expect(significant.closest("details")!.textContent).toContain("(a) it has caused…");
   const spanishOnly = screen.getByText("What LOPD says: Artículo 1").closest("details")!;
-  expect(spanishOnly.querySelector("[lang='es']")!.textContent).toBe("Texto solo en español.");
+  expect(spanishOnly.querySelector("[lang='es']")!.textContent).toBe("Text solo en español.");
 });
 
 it("groups a framework's incident criteria under one disclosure, in the API's order", async () => {
   const item = (framework_key: string, framework_name: string, requirement: string) => ({
     needs: "significant", framework_key, framework_name, requirement, title_es: `Artículo ${requirement}`, title_en: null,
-    text_es: `Texto ${requirement}.`, text_en: null, source: `https://example.test/${requirement}`,
+    text_es: `Text ${requirement}.`, text_en: null, source: `https://example.test/${requirement}`,
   });
   stubApi({
     [`GET ${base}/incidents`]: [200, []],
@@ -194,21 +194,21 @@ it("groups a framework's incident criteria under one disclosure, in the API's or
     ]],
   });
   renderWithProviders(<IncidentsView org={owner} />);
-  fireEvent.click(await screen.findByRole("button", { name: "Registrar un incidente" }));
-  const dora = (await screen.findByText("Qué dice DORA (3 criterios)")).closest("details")!;
+  fireEvent.click(await screen.findByRole("button", { name: "Record an incident" }));
+  const dora = (await screen.findByText("What DORA says (3 criteria)")).closest("details")!;
   const inner = [...dora.querySelectorAll(".criteria-group > details > summary")].map((s) => s.textContent);
   expect(inner).toEqual(["Artículo 1", "Artículo 2", "Artículo 3"]);
   expect(dora.querySelectorAll("a[href^='https://example.test/']")).toHaveLength(3);
-  expect(screen.getByText("Qué dice NIS2: Artículo 23")).toBeTruthy();
+  expect(screen.getByText("What NIS2 says: Artículo 23")).toBeTruthy();
   const order = [...document.querySelectorAll(".criteria > details > summary")].map((s) => s.textContent);
-  expect(order).toEqual(["Qué dice DORA (3 criterios)", "Qué dice NIS2: Artículo 23"]);
+  expect(order).toEqual(["What DORA says (3 criteria)", "What NIS2 says: Artículo 23"]);
 });
 
 it("bounds the classification time by the awareness time and names its help (#345)", async () => {
   stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
   renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
-  const input = await screen.findByLabelText("Clasificado como significativo");
+  const input = await screen.findByLabelText("Classified as significant");
   expect(input.getAttribute("min")).toBe(localInput(new Date(incident.aware_at)));
   const help = document.getElementById(input.getAttribute("aria-describedby")!);
-  expect(help?.textContent).toContain("Algunos plazos cuentan desde ese momento");
+  expect(help?.textContent).toContain("Some deadlines run from then");
 });

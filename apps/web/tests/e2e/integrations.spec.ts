@@ -8,17 +8,17 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   await page.locator("input[name=email]").fill(`tokens-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización con integraciones");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización con integraciones");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con integraciones");
-  await page.getByRole("link", { name: "Integraciones" }).first().click();
-  await page.getByRole("button", { name: "Nuevo token" }).click();
-  await page.getByLabel("Nombre").fill("GitHub Actions");
-  await page.getByRole("button", { name: "Crear el token" }).click();
-  await expect(page.getByText("Elige al menos un permiso.")).toBeVisible(); // no scope by default
-  await page.getByRole("dialog", { name: "Nuevo token" }).getByRole("checkbox", { name: "Registrar evidencias" }).check();
-  await page.getByRole("button", { name: "Crear el token" }).click();
-  const token = await page.getByLabel("Token de API").inputValue();
+  await page.getByRole("link", { name: "Integrations" }).first().click();
+  await page.getByRole("button", { name: "New token" }).click();
+  await page.getByLabel("Name").fill("GitHub Actions");
+  await page.getByRole("button", { name: "Create the token" }).click();
+  await expect(page.getByText("Choose at least one permission.")).toBeVisible(); // no scope by default
+  await page.getByRole("dialog", { name: "New token" }).getByRole("checkbox", { name: "Record evidence" }).check();
+  await page.getByRole("button", { name: "Create the token" }).click();
+  const token = await page.getByLabel("API token").inputValue();
   expect(token).toMatch(/^atesta_[\w-]{40,}$/);
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
@@ -36,10 +36,10 @@ test("an API token authenticates ingestion until it is revoked", async ({ page, 
   expect((await ingest(`atesta_${"x".repeat(43)}`)).status()).toBe(401);
 
   await page.keyboard.press("Escape");
-  await expect(page.getByLabel("Token de API")).toBeVisible(); // shown once: a stray key does not lose it
-  await page.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await page.getByRole("button", { name: "Revocar el token GitHub Actions" }).click();
-  await expect(page.getByText(/^Revocado el /)).toBeVisible();
+  await expect(page.getByLabel("API token")).toBeVisible(); // shown once: a stray key does not lose it
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Revoke the token GitHub Actions" }).click();
+  await expect(page.getByText(/^Revoked on /)).toBeVisible();
   const revoked = await ingest(token);
   expect([revoked.status(), (await revoked.json()).detail.code]).toEqual([401, "identity.api_token_invalid"]);
 });
@@ -50,22 +50,22 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
   await page.locator("input[name=email]").fill(`agents-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización con agentes");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización con agentes");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con agentes");
-  await page.getByRole("link", { name: "Integraciones" }).first().click();
-  await page.getByRole("button", { name: "Autorizar un agente de IA" }).click();
-  const panel = page.getByRole("dialog", { name: "Autorizar un agente de IA" });
+  await page.getByRole("link", { name: "Integrations" }).first().click();
+  await page.getByRole("button", { name: "Authorize an AI agent" }).click();
+  const panel = page.getByRole("dialog", { name: "Authorize an AI agent" });
   const authorize = async () => {
-    await panel.getByRole("button", { name: "Marcar solo lectura" }).click();
-    await panel.getByRole("button", { name: "Autorizar el agente" }).click();
+    await panel.getByRole("button", { name: "Tick read-only" }).click();
+    await panel.getByRole("button", { name: "Authorize the agent" }).click();
   };
-  await expect(panel.getByLabel("Agente", { exact: true })).toHaveValue("e2e-agent");
+  await expect(panel.getByLabel("Agent", { exact: true })).toHaveValue("e2e-agent");
   await authorize();
-  await expect(panel.getByText("Agente autorizado: Agente de prueba.")).toBeVisible();
-  await expect(page.getByText("Agente con inicio de sesión")).toBeVisible();
+  await expect(panel.getByText("Agent authorized: Test agent.")).toBeVisible();
+  await expect(page.getByText("Agent with sign-in")).toBeVisible();
   await authorize(); // one active authorization per person and agent
-  await expect(panel.getByText(/Ya tienes una autorización activa/)).toBeVisible();
+  await expect(panel.getByText(/You already have an active authorization/)).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     for (const width of [375, 1280]) {
@@ -73,9 +73,9 @@ test("an admin authorizes an agent with sign-in and revokes it", async ({ page }
       await expectPolished(page, `agents ${width} ${colorScheme}`);
     }
   }
-  await panel.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await page.getByRole("button", { name: "Revocar la autorización de Agente de prueba" }).click();
-  await expect(page.getByText(/^Revocado el /)).toBeVisible();
+  await panel.getByRole("button", { name: "Close", exact: true }).click();
+  await page.getByRole("button", { name: "Revoke the authorization of Test agent" }).click();
+  await expect(page.getByText(/^Revoked on /)).toBeVisible();
 });
 
 test("the polish check gives the same answer wherever the page is scrolled", async ({ page }) => {
@@ -85,8 +85,8 @@ test("the polish check gives the same answer wherever the page is scrolled", asy
   await page.locator("input[name=email]").fill(`scrolled-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización con claves");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización con claves");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con claves");
   const org = new URL(page.url()).searchParams.get("org")!;
   await page.goto(`/app/processing-activity?org=${org}`);

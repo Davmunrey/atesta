@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const me = {
-  id: "u", email: "console@example.test", email_verified: true, locale: "es",
+  id: "u", email: "console@example.test", email_verified: true,
   memberships: [{ organization_id: "primary", organization_name: "Synthetic Team", role: "owner", access_expires_on: null, closure_erase_after: null }],
 };
 const measure = { framework_key: "synthetic_alpha", framework_name: "Synthetic Alpha", code: "op.acc.5", title_es: "Mecanismo de autenticación", title_en: null };
@@ -31,30 +31,30 @@ function render() {
 
 it("groups the navigation with drawn icons and marks the current page", async () => {
   render();
-  const nav = await screen.findByRole("navigation", { name: "Secciones de la organización" });
-  expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["Resumen", "Mi trabajo", "Plan", "Marcos", "Políticas", "Gobierno", "Privacidad", "Riesgos", "Proveedores", "Continuidad", "Incidentes", "Miembros", "Formación", "Revisiones de acceso", "Auditorías internas", "Simulacro", "Cuestionarios de clientes", "Informe mensual", "Actividad", "Conexiones", "Integraciones", "Ajustes"]);
-  expect(within(nav).getByRole("link", { name: "Resumen" }).getAttribute("aria-current")).toBe("page");
+  const nav = await screen.findByRole("navigation", { name: "Organization sections" });
+  expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["Overview", "My work", "Plan", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Suppliers", "Continuity", "Incidents", "Members", "Training", "Access reviews", "Internal audits", "Rehearsal", "Client questionnaires", "Monthly report", "Activity", "Connections", "Integrations", "Settings"]);
+  expect(within(nav).getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
   expect(nav.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(22);
 });
 
 it("collapses the navigation to icons and remembers it", async () => {
   render();
-  const button = await screen.findByRole("button", { name: "Ocultar el menú" });
+  const button = await screen.findByRole("button", { name: "Hide the menu" });
   expect(button.getAttribute("aria-expanded")).toBe("true");
   fireEvent.click(button);
   expect(localStorage.getItem("atesta_nav")).toBe("collapsed");
-  expect(screen.getByRole("button", { name: "Mostrar el menú" }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByRole("button", { name: "Show the menu" }).getAttribute("aria-expanded")).toBe("false");
   // Labels stay as accessible names when only icons show.
-  expect(within(screen.getByRole("navigation", { name: "Secciones de la organización" })).getByRole("link", { name: "Marcos" })).toBeTruthy();
+  expect(within(screen.getByRole("navigation", { name: "Organization sections" })).getByRole("link", { name: "Frameworks" })).toBeTruthy();
 });
 
 it("searches pages, frameworks and measures, and opens a measure with the keyboard", async () => {
   render();
-  const box = await screen.findByRole("combobox", { name: "Buscar en Atesta" });
+  const box = await screen.findByRole("combobox", { name: "Search Atesta" });
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
   expect(document.activeElement).toBe(box);
   fireEvent.change(box, { target: { value: "auten" } });
-  const list = await screen.findByRole("listbox", { name: "Buscar en Atesta" });
+  const list = await screen.findByRole("listbox", { name: "Search Atesta" });
   await within(list).findByText("Mecanismo de autenticación");
   expect(box.getAttribute("aria-expanded")).toBe("true");
   fireEvent.keyDown(box, { key: "Enter" });
@@ -63,12 +63,12 @@ it("searches pages, frameworks and measures, and opens a measure with the keyboa
 
 it("finds pages and frameworks by name before measures", async () => {
   render();
-  const box = await screen.findByRole("combobox", { name: "Buscar en Atesta" });
+  const box = await screen.findByRole("combobox", { name: "Search Atesta" });
   fireEvent.focus(box);
   fireEvent.change(box, { target: { value: "synthetic" } });
-  const list = await screen.findByRole("listbox", { name: "Buscar en Atesta" });
+  const list = await screen.findByRole("listbox", { name: "Search Atesta" });
   const options = await within(list).findAllByRole("option");
-  expect(options[0]!.textContent).toContain("Marco");
+  expect(options[0]!.textContent).toContain("Framework");
   await act(async () => { fireEvent.keyDown(box, { key: "Escape" }); });
   expect((box as HTMLInputElement).value).toBe("");
 });

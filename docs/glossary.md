@@ -1,11 +1,12 @@
 # Glossary
 
-The words this repository uses, and the Spanish term a user sees. Definitions explain how Atesta uses
+The words this repository uses, and their Spanish term, which the dossier, the policies and a Spanish
+questionnaire use. Definitions explain how Atesta uses
 a word; for a legal meaning, read the official text the pack cites.
 
 ## Atesta
 
-| Term | In the product | Meaning here |
+| Term | In Spanish | Meaning here |
 | --- | --- | --- |
 | Framework | Marco | A law or standard an organization prepares for |
 | Pack | | The versioned folder that holds one framework's content (`catalog/frameworks/`) |
@@ -22,7 +23,7 @@ a word; for a legal meaning, read the official text the pack cites.
 | Regression | | A control that passed and stopped passing |
 | Corrective action | Acción correctiva | Something to fix, with an owner and a date |
 | Dossier | Dossier | The record printed in the framework's own order, for the auditor |
-| Verifiable copy | Copia verificable | A signed file of a dossier, or of its statement of applicability, that anyone checks at `/verificar`. Not an electronic seal or signature in the sense of eIDAS |
+| Verifiable copy | Copia verificable | A signed file of a dossier, or of its statement of applicability, that anyone checks at `/verify`. Not an electronic seal or signature in the sense of eIDAS |
 | Entitlement | | What an organization's plan opens |
 | Tenant | | In the code, an organization. In a connector, the customer's Microsoft or Google tenant |
 | Operator | Equipo de Atesta | The Atesta team, in its own portal |

@@ -10,7 +10,7 @@ event or model (rules 2 and 5).
 import uuid
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
-from typing import Annotated, cast
+from typing import Annotated
 
 from atesta_core.dates import add_months
 from atesta_core.policy_text import MAX_LENGTH, digest, gaps, normalize
@@ -35,14 +35,14 @@ from atesta_api.modules.identity.api import (
     Role,
     current_emails,
     organization_profile,
-    person,
     require_member,
     require_role,
+    signer,
 )
 from atesta_api.platform.audit import record
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
-from atesta_api.platform.i18n import Locale, message
+from atesta_api.platform.i18n import Language, words
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
@@ -53,9 +53,8 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-def _say(locale: str, key: str, **values: object) -> str:
-    lang = cast(Locale, locale if locale in ("es", "en") else "es")
-    return message(lang, f"routines.{key}").format(**values)
+def _say(lang: Language, key: str, **values: object) -> str:
+    return words(lang, f"routines.{key}").format(**values)
 
 
 # --- what goes in and out ------------------------------------------------------------------
@@ -85,7 +84,7 @@ class PolicyIn(BaseModel):
         default=None, min_length=9, max_length=2000, pattern=r"^https://\S+$"
     )
     template_key: str | None = Field(default=None, max_length=64)
-    locale: Locale = "es"  # the template's language
+    locale: Language | None = None  # of the template's text; none is the organization's
     review_months: int = Field(default=12, ge=1, le=36)
 
     @field_validator("title")
@@ -315,9 +314,13 @@ def _policy_out(
 
 @router.get("/policy-templates")
 def list_policy_templates(
-    member: Annotated[Member, Depends(require_member)], session: DbSession, locale: Locale = "es"
+    member: Annotated[Member, Depends(require_member)],
+    session: DbSession,
+    locale: Language | None = None,
 ) -> list[PolicyTemplateOut]:
-    name = organization_profile(session, member.organization_id).name
+    """The templates in the language asked for, or in the organization's."""
+    profile = organization_profile(session, member.organization_id)
+    name, locale = profile.name, locale or profile.locale
     return [
         PolicyTemplateOut(
             key=t.key,
@@ -342,7 +345,9 @@ def create_policy(
         template = policy_templates().get(body.template_key)
         if template is None:
             raise _error(404, "compliance.policy_template_not_found")
-    title = body.title or (template.text(body.locale).title if template else "")
+    profile = organization_profile(session, org)
+    language = body.locale or profile.locale
+    title = body.title or (template.text(language).title if template else "")
     policy = Policy(
         organization_id=org,
         title=title,
@@ -365,8 +370,8 @@ def create_policy(
     )
     number = None
     if template is not None:
-        name = organization_profile(session, org).name
-        number = _save(session, member, policy.id, body_for(template, body.locale, name), 1, "")
+        text = body_for(template, language, profile.name)
+        number = _save(session, member, policy.id, text, 1, "")
     return _policy_out(policy, None, number)
 
 
@@ -597,9 +602,9 @@ def approve_policy(
     session.add(approval)
     session.flush()
     session.refresh(approval)
-    email, locale = person(session, member.user_id)
+    email, lang = signer(session, member.organization_id, member.user_id)
     statement = _say(
-        locale,
+        lang,
         "policy_approved",
         title=policy.title,
         version=body.version,
@@ -608,9 +613,9 @@ def approve_policy(
         email=email,
     )
     if text is not None:
-        statement += _say(locale, "policy_text", number=text.number)
+        statement += _say(lang, "policy_text", number=text.number)
     if sha256:
-        statement += _say(locale, "policy_hash", sha256=sha256)
+        statement += _say(lang, "policy_hash", sha256=sha256)
     control, *more = _controls_of(policy)
     record_attestation(
         session,
@@ -618,7 +623,7 @@ def approve_policy(
         author=member.user_id,
         control_key=control,
         more_controls=more,
-        title=_say(locale, "policy_title", title=policy.title),
+        title=_say(lang, "policy_title", title=policy.title),
         statement=statement,
         reference_url=policy.location_url if text is None else None,
     )

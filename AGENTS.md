@@ -58,8 +58,10 @@ uv run pytest
 10. Framework requirement texts are copied from official sources and reviewed, never written
     from memory.
 11. English only for all code, identifiers, comments, docstrings, tests, commits, PRs, ADRs and
-    specs. Spanish appears only in user-facing strings via i18n files (ES first, EN second) and in
-    official framework texts quoted in catalog packs.
+    specs, and for every text of the product and the public site (owner, 2026-12-25). Spanish
+    appears only as data: in what an organization sends out (dossier, policies, employees' tasks,
+    answers to questionnaires), in what reads a customer's Spanish documents, and in official
+    framework texts quoted in catalog packs. `docs/specs/english-only.md` has the whole list.
 12. Issue first. Every pull request resolves a GitHub issue and names it in its body (`Fixes #n`).
     The issue states the problem and its acceptance criteria. When a request arrives with no issue,
     open one from the request, quoting it, before the first commit. One independent change per
@@ -75,11 +77,13 @@ changes are refinement, not a new visual world. It checks the matching guide in
 not Baseline Widely available ship only with the guide's fallback. A user-facing change is checked
 in the rendered app, at 1280 and 375 pixels and in dark mode, before it is called done.
 
-Every word a person reads exists in Spanish and English (`docs/specs/i18n-complete.md`).
-- **Web:** text comes from `apps/web/messages`, never inline. Counts use ICU plural forms, and percentages use `percent()` from `@atesta/ui/format`.
+The interface is in English (`docs/specs/english-only.md`).
+- **Web:** text comes from `apps/web/messages/en.json`, never inline. Counts use ICU plural forms, and percentages use `percent()` from `@atesta/ui/format`.
 - **API:** user-facing text comes from `apps/api/src/atesta_api/messages`.
+- **What leaves Atesta:** the dossier, policies, employees' tasks and answers to questionnaires also exist in Spanish, in
+  `apps/web/messages/outgoing-es.json` and `apps/api/src/atesta_api/messages/spanish.json`. A new text in one of them needs both.
 - **Official text:** official text published only in Spanish is shown as is and marked `lang="es"`, never translated from memory.
-- **Guards:** tests in `tests/unit/i18n.test.tsx` and `tests/test_api_messages.py` keep this complete.
+- **Guards:** `tests/unit/i18n.test.tsx`, `tests/unit/outgoing.test.tsx`, `tests/test_api_messages.py` and `tests/test_product_language.py` keep this true.
 
 ## Planning, review and message skills
 
@@ -130,8 +134,8 @@ To save CI runs, prefer fewer, larger pull requests that each resolve their own 
 
 ## Definition of done
 
-Linked issue's criteria and spec criteria met, tests added, CI green, strings in ES and EN,
-audit event emitted for user-visible actions, ADR updated if architecture changed.
+Linked issue's criteria and spec criteria met, tests added, CI green, text in the message
+files (and in Spanish if it leaves Atesta), audit event emitted for user-visible actions, ADR updated if architecture changed.
 
 ## Verification rules
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { AssistantLauncher } from "@/components/assistant/launcher";
 import { BrandMark } from "@atesta/ui/brand-mark";
 import { FrameworkMappingTable } from "@/components/framework-mapping";
@@ -10,10 +10,9 @@ import type { FrameworkPageCatalog, Group, Item } from "@/lib/catalog/frameworks
 
 const POINTS = ["p1", "p2", "p3"] as const;
 
-/** A catalog title in the reader's language, marked as Spanish where only the Spanish exists. */
+/** A catalog title, marked as Spanish where the official one exists only in Spanish. */
 function Title({ of }: { of: Pick<Item, "title_es" | "title_en"> }) {
-  const english = useLocale() === "en" && of.title_en;
-  return <span lang={english ? "en" : "es"}>{english ? of.title_en : of.title_es}</span>;
+  return <span lang={of.title_en ? undefined : "es"}>{of.title_en ?? of.title_es}</span>;
 }
 
 function Requirements({ group, open }: { group: Group; open: boolean }) {
@@ -25,14 +24,13 @@ function Requirements({ group, open }: { group: Group; open: boolean }) {
   </details>;
 }
 
-/** /marcos/<slug> (landing-legal amendment A8, issue 707): one framework, what Atesta does for it and its
+/** /frameworks/<slug> (landing-legal amendment A8, issue 707): one framework, what Atesta does for it and its
  *  requirements, read from its pack at build time. The same component for every framework (rule 9). */
 export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
   const t = useTranslations("frameworkPages");
   const page = useTranslations(`frameworkPages.pages.${catalog.key as "nis2"}`);
   const names = useTranslations("public.nav.names");
   const landing = useTranslations("landing");
-  const locale = useLocale() === "en" ? "en" : "es";
   const name = names(catalog.key as "nis2");
   const mail = `mailto:${legalEntity.email}?subject=${encodeURIComponent(t("subject", { name }))}`;
   const requirements = t("list.title", { count: catalog.count });
@@ -45,10 +43,10 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
           <div className="landing-actions"><a href={mail} className="landing-cta">{landing("requestAccess")}</a><a href={catalog.source} className="landing-signin">{t("source")}</a></div>
           <p className="page-status">{t("draft")}</p>
         </div>
-        <PageIndex items={[{ id: "en-atesta", label: t("how") }, { id: "simulacro", label: t("rehearsal.title") }, { id: "requisitos", label: requirements }, { id: "compartido", label: t("shared.title") }, { id: "alcance", label: t("fit.title") }]} />
+        <PageIndex items={[{ id: "in-atesta", label: t("how") }, { id: "rehearsal", label: t("rehearsal.title") }, { id: "requirements", label: requirements }, { id: "shared", label: t("shared.title") }, { id: "scope", label: t("fit.title") }]} />
       </section>
 
-      <section id="en-atesta" className="page-band" aria-labelledby="framework-how">
+      <section id="in-atesta" className="page-band" aria-labelledby="framework-how">
         <h2 id="framework-how" className="landing-h2">{t("how")}</h2>
         <ul className="landing-steps">{POINTS.map((k) => <li key={k}>
           <h3 className="landing-step-title">{page(`${k}.title`)}</h3>
@@ -56,17 +54,17 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
         </li>)}</ul>
       </section>
 
-      <section id="simulacro" className="page-band framework-split" aria-labelledby="framework-rehearsal">
+      <section id="rehearsal" className="page-band framework-split" aria-labelledby="framework-rehearsal">
         <h2 id="framework-rehearsal" className="landing-h2">{t("rehearsal.title")}</h2>
         <div className="page-band-copy">
           <p className="landing-statement">{t("rehearsal.body")}</p>
           <p className="product-body">{t("rehearsal.limit")}</p>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a document load, as in the public header */}
-          <p><a href="/#como-funciona" className="landing-signin">{t("rehearsal.link")}</a></p>
+          <p><a href="/#how-it-works" className="landing-signin">{t("rehearsal.link")}</a></p>
         </div>
       </section>
 
-      <section id="requisitos" className="page-band framework-split" aria-labelledby="framework-list">
+      <section id="requirements" className="page-band framework-split" aria-labelledby="framework-list">
         <div className="page-band-copy">
           <h2 id="framework-list" className="landing-h2">{requirements}</h2>
           <p className="product-body">{t(catalog.official ? "list.official" : "list.own")}</p>
@@ -76,7 +74,7 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
         <div className="ens-framework">{catalog.groups.map((g, i) => <Requirements key={g.title_es} group={g} open={i === 0} />)}</div>
       </section>
 
-      <section id="compartido" className="page-band framework-split" aria-labelledby="framework-shared">
+      <section id="shared" className="page-band framework-split" aria-labelledby="framework-shared">
         <div className="page-band-copy">
           <h2 id="framework-shared" className="landing-h2">{t("shared.title")}</h2>
           <p className="product-body">{t("shared.body")}</p>
@@ -84,9 +82,9 @@ export function FrameworkPage({ catalog }: { catalog: FrameworkPageCatalog }) {
         <FrameworkMappingTable mapping={catalog.mapping} />
       </section>
 
-      <section id="alcance" className="page-band framework-split" aria-labelledby="framework-fit">
+      <section id="scope" className="page-band framework-split" aria-labelledby="framework-fit">
         <h2 id="framework-fit" className="landing-h2">{t("fit.title")}</h2>
-        <dl className="sec-rules">{(["scope", "limits"] as const).map((k) => <div key={k}><dt>{t(`fit.${k}`)}</dt><dd>{catalog[k][locale]}</dd></div>)}</dl>
+        <dl className="sec-rules">{(["scope", "limits"] as const).map((k) => <div key={k}><dt>{t(`fit.${k}`)}</dt><dd>{catalog[k]}</dd></div>)}</dl>
       </section>
 
       <section className="landing-close" aria-labelledby="framework-close">

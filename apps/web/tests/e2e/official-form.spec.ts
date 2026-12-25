@@ -23,8 +23,8 @@ test("a blocked form is corrected in its template and then downloaded", async ({
   await page.locator("input[name=email]").fill(`form-${crypto.randomUUID()}@example.test`);
   await page.locator("input[name=code]").fill("123456");
   await page.getByRole("button").click();
-  await page.getByLabel("Nombre de la organización").fill("Organización con formulario");
-  await page.getByRole("button", { name: "Crear organización" }).click();
+  await page.getByLabel("Organization name").fill("Organización con formulario");
+  await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización con formulario");
   const org = new URL(page.url()).searchParams.get("org")!;
 
@@ -40,20 +40,19 @@ test("a blocked form is corrected in its template and then downloaded", async ({
   await page.route(`${base}/package`, (route) => route.fulfill({ contentType: "application/zip", headers: { "content-disposition": 'attachment; filename="ES1.zip"' }, body: "zip" }));
 
   await page.goto(`/app/form?org=${org}&framework=synthetic`);
-  await expect(page.getByRole("button", { name: "Descargar el archivo" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Download the file" })).toBeDisabled();
   await expectSound(page, "form");
-  await page.getByRole("link", { name: "Proveedores", exact: true }).and(page.locator("td a")).click();
-  await page.getByRole("button", { name: "Editar «Nube Ejemplo»" }).click();
+  await page.getByRole("link", { name: "Providers", exact: true }).and(page.locator("td a")).click();
+  await page.getByRole("button", { name: "Edit “Nube Ejemplo”" }).click();
   await expectSound(page, "template");
   const edit = page.locator(".official-form-edit");
-  await edit.getByLabel("Código").fill("ES1");
-  await edit.getByLabel("País").selectOption({ label: "España (ES)" });
-  await edit.getByRole("button", { name: "Guardar" }).click();
+  await edit.getByLabel("Code").fill("ES1");
+  await edit.getByLabel("Country").selectOption({ label: "Spain (ES)" });
+  await edit.getByRole("button", { name: "Save" }).click();
   await expect(page.locator(".policy-row").getByText("ES1 · Nube Ejemplo", { exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Registro sintético" }).click();
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar el archivo" }).click()]);
+  await page.getByRole("link", { name: "Synthetic register" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the file" }).click()]);
   expect(download.suggestedFilename()).toBe("ES1.zip");
-  await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Synthetic register");
 });

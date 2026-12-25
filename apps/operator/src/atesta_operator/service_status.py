@@ -11,7 +11,6 @@ from typing import Annotated
 from atesta_api.modules.identity.api import OperatorError
 from atesta_api.modules.notifications.api import (
     STATUS_MAX_BODY,
-    Said,
     ServicePart,
     ServiceSeverity,
     ServiceUpdateState,
@@ -35,8 +34,7 @@ Body = Annotated[
 
 
 class TextIn(BaseModel):
-    body_es: Body
-    body_en: Body
+    body: Body
 
 
 class IncidentIn(TextIn):
@@ -60,9 +58,7 @@ def open_incident(
     body: IncidentIn, staff: CurrentStaff, session: DbSession, request_id: trail.RequestId
 ) -> StatusOut:
     try:
-        incident = open_service_incident(
-            session, body.part, body.severity, Said(es=body.body_es, en=body.body_en)
-        )
+        incident = open_service_incident(session, body.part, body.severity, body.body)
     except OperatorError as error:
         raise refusal(error) from None
     _record(session, staff, request_id, "status.incident_opened", incident)
@@ -78,9 +74,7 @@ def update_incident(
     request_id: trail.RequestId,
 ) -> StatusOut:
     try:
-        update_service_incident(
-            session, incident_id, body.state, Said(es=body.body_es, en=body.body_en)
-        )
+        update_service_incident(session, incident_id, body.state, body.body)
     except OperatorError as error:
         raise refusal(error) from None
     _record(session, staff, request_id, "status.incident_updated", incident_id)

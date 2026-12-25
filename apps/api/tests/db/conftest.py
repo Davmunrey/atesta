@@ -195,9 +195,9 @@ class FakeOAuth:
         self.revoke_fails = False
         self.nonce = ""
 
-    def authorize_url(self, *, state: str, nonce: str, challenge: str, lang: str) -> str:
+    def authorize_url(self, *, state: str, nonce: str, challenge: str) -> str:
         self.nonce = nonce
-        return f"https://auth.example.com/oauth2/authorize?state={state}&code_challenge={challenge}&lang={lang}"
+        return f"https://auth.example.com/oauth2/authorize?state={state}&code_challenge={challenge}"
 
     def exchange_code(self, code: str, verifier: str) -> TokenSet:
         self.exchanged.append((code, verifier))
