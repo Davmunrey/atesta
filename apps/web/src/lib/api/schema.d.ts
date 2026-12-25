@@ -8016,10 +8016,8 @@ export interface components {
         ConnectorCheck: {
             /** Id */
             id: string;
-            /** Title En */
-            title_en: string;
-            /** Title Es */
-            title_es: string;
+            /** Title */
+            title: string;
         };
         /** ConnectorDetail */
         ConnectorDetail: {
@@ -8041,10 +8039,8 @@ export interface components {
             name: string;
             /** Reads */
             reads: components["schemas"]["ConnectorCheck"][];
-            /** Setup En */
-            setup_en: string[];
-            /** Setup Es */
-            setup_es: string[];
+            /** Setup */
+            setup: string[];
             /** Tested On */
             tested_on: string | null;
         };
@@ -8054,10 +8050,8 @@ export interface components {
             choices: string[];
             /** Id */
             id: string;
-            /** Label En */
-            label_en: string;
-            /** Label Es */
-            label_es: string;
+            /** Label */
+            label: string;
             /** Multiline */
             multiline: boolean;
         };
@@ -9293,7 +9287,7 @@ export interface components {
             treatment: components["schemas"]["Treatment"];
         };
         /** @enum {string} */
-        EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem";
+        EventType: "incident.created" | "incident.updated" | "incident.closed" | "measure.assessed" | "measure.assigned" | "proposal.created" | "proposal.decided" | "evidence.recorded" | "evidence.malware_found" | "control.reviewed" | "policy.approved" | "access_review.created" | "access_review.closed" | "training.created" | "training.closed" | "scan.finished" | "scan.failed" | "connection.problem" | "corrective_action.created" | "corrective_action.closed";
         /** EvidenceAnswerIn */
         EvidenceAnswerIn: {
             /** Email */

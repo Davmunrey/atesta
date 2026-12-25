@@ -6230,19 +6230,14 @@
             "title": "Id",
             "type": "string"
           },
-          "title_en": {
-            "title": "Title En",
-            "type": "string"
-          },
-          "title_es": {
-            "title": "Title Es",
+          "title": {
+            "title": "Title",
             "type": "string"
           }
         },
         "required": [
           "id",
-          "title_es",
-          "title_en"
+          "title"
         ],
         "title": "ConnectorCheck",
         "type": "object"
@@ -6297,18 +6292,11 @@
             "title": "Reads",
             "type": "array"
           },
-          "setup_en": {
+          "setup": {
             "items": {
               "type": "string"
             },
-            "title": "Setup En",
-            "type": "array"
-          },
-          "setup_es": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Setup Es",
+            "title": "Setup",
             "type": "array"
           },
           "tested_on": {
@@ -6330,8 +6318,7 @@
           "category",
           "checks",
           "tested_on",
-          "setup_es",
-          "setup_en",
+          "setup",
           "documentation",
           "account",
           "credential",
@@ -6354,12 +6341,8 @@
             "title": "Id",
             "type": "string"
           },
-          "label_en": {
-            "title": "Label En",
-            "type": "string"
-          },
-          "label_es": {
-            "title": "Label Es",
+          "label": {
+            "title": "Label",
             "type": "string"
           },
           "multiline": {
@@ -6369,8 +6352,7 @@
         },
         "required": [
           "id",
-          "label_es",
-          "label_en",
+          "label",
           "choices",
           "multiline"
         ],
@@ -10007,7 +9989,9 @@
           "training.closed",
           "scan.finished",
           "scan.failed",
-          "connection.problem"
+          "connection.problem",
+          "corrective_action.created",
+          "corrective_action.closed"
         ],
         "type": "string"
       },
@@ -29727,7 +29711,7 @@
             "items": {
               "$ref": "#/components/schemas/EventType"
             },
-            "maxItems": 18,
+            "maxItems": 20,
             "minItems": 1,
             "title": "Events",
             "type": "array"

@@ -17,7 +17,13 @@ from atesta_api.modules.notifications.api import (
     finish_delivery,
     take_delivery,
 )
-from atesta_api.modules.notifications.webhooks import EVENT_TYPES, PUBLISHED, RETRIES
+from atesta_api.modules.notifications.models import WebhookDelivery
+from atesta_api.modules.notifications.webhooks import (
+    EVENT_TYPES,
+    PUBLISHED,
+    RETRIES,
+    notice_body,
+)
 from atesta_api.platform.audit import record
 from atesta_worker import context, jobs
 from fastapi.testclient import TestClient
@@ -26,8 +32,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .conftest import auth
 from .test_api_keys_v2 import bearer, make_key
+from .test_corrective_actions import Actions
 from .test_members import events, org_with
 from .test_notify_events import mailer as mailer
+from .test_overview import overview_catalog as overview_catalog
+from .test_requirement_register import pack as pack
 
 KEYS = WebhookKeys(bytes(range(32)))
 URL = "https://hooks.example.com/in/s3cret-path?token=abc"
@@ -36,7 +45,7 @@ OK, FAIL = WebhookOutcome(204, None), WebhookOutcome(500, "http_status")
 
 @pytest.fixture(autouse=True)
 def webhooks_on() -> Iterator[None]:
-    configure_webhooks(KEYS)
+    configure_webhooks(KEYS, "https://app.example.com/")
     yield
     configure_webhooks(None)
 
@@ -229,6 +238,26 @@ def test_a_change_queues_one_notice_for_each_address_that_chose_it(
     assert job.args == {"organization_id": org, "delivery_id": str(row.id)}
 
 
+def test_a_corrective_action_is_told_when_it_opens_and_when_it_closes(
+    client: TestClient, superuser: Engine, pack: str
+) -> None:
+    """What a rule in the customer's own Jira turns into an issue (#754)."""
+    org, subs = org_with(client, superuser)
+    add(client, org, subs["owner"], "corrective_action.created", "corrective_action.closed")
+    actions = Actions(client, org, pack)
+    made = actions.post(subs["owner"], {"title": "Activar MFA en Contoso"})
+    actions.post(subs["owner"], {"outcome": "done", "note": "Hecho"}, f"/{made['id']}/close")
+    general = client.post(  # a task of nobody's failure is not a corrective action
+        f"/api/v1/orgs/{org}/tasks", json={"title": "Order chairs"}, headers=auth(subs["owner"])
+    )
+    assert general.status_code == 201, general.text
+    told = {row.event_type: row for row in deliveries(superuser, org)}
+    assert set(told) == {"corrective_action.created", "corrective_action.closed"}
+    assert {(r.object_type, r.object_id) for r in told.values()} == {
+        ("corrective_action", made["id"])
+    }
+
+
 def test_a_change_made_with_an_api_key_is_told_too(client: TestClient, superuser: Engine) -> None:
     org, subs = org_with(client, superuser)
     add(client, org, subs["owner"], "access_review.created")
@@ -284,7 +313,12 @@ def test_a_notice_carries_ids_only_and_its_signature(
     assert body == {
         "type": "incident.created",
         "timestamp": row.occurred_at.astimezone(UTC).isoformat().replace("+00:00", "Z"),
-        "data": {"object": "incident", "id": row.object_id, "organization_id": org},
+        "data": {
+            "object": "incident",
+            "id": row.object_id,
+            "organization_id": org,
+            "url": f"https://app.example.com/app/incident?org={org}&id={row.object_id}",
+        },
     }
     assert request.headers["webhook-id"] == str(row.event_id)
     signed = f"{row.event_id}.{request.headers['webhook-timestamp']}.".encode() + request.body
@@ -295,6 +329,25 @@ def test_a_notice_carries_ids_only_and_its_signature(
         204,
         None,
     )
+
+
+def test_the_link_of_each_kind_of_notice_holds_ids_only() -> None:
+    org, target = uuid.uuid4(), str(uuid.uuid4())
+
+    def data(kind: str) -> dict[str, str]:
+        notice = WebhookDelivery(
+            organization_id=org,
+            event_type="x",
+            object_type=kind,
+            object_id=target,
+            occurred_at=datetime.now(UTC),
+        )
+        return dict(json.loads(notice_body(notice))["data"])
+
+    assert data("corrective_action")["url"] == f"https://app.example.com/app/plan?org={org}"
+    assert data("measure")["url"] == f"https://app.example.com/app/org?org={org}"
+    configure_webhooks(KEYS)
+    assert "url" not in data("measure")  # no address of the web: no link, never half of one
 
 
 def test_a_failure_is_retried_on_the_published_schedule_then_ends_and_pauses(

@@ -415,6 +415,7 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
             "risk": str(action.risk_id) if action.risk_id else None,
             **({"control": action.control_key} if action.control_key else {}),
             **({"test": str(action.continuity_test_id)} if action.continuity_test_id else {}),
+            "corrects": corrects(action),
             "status": status,
             "has_owner": plan.owner_user_id is not None,
             "has_due": plan.due_on is not None,

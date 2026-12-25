@@ -64,7 +64,14 @@ one or the other, so a route added later must be decided:
   (<https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md>,
   read 2026-12-24): headers `webhook-id`, `webhook-timestamp` and `webhook-signature`
   (`v1,` and the base64 HMAC-SHA256 of `id.timestamp.body`).
-- [ ] **Ids only:** `{"type", "timestamp", "data": {"object", "id", "organization_id"}}`. Never a
+- [ ] **A link** (#754): `data.url` is the page of Grulla where a person reads the detail, after
+  signing in. It holds the same ids and nothing else.
+- [ ] **Jira** (#754): creating an issue there would be a write, which rule 1 forbids asking for. The
+  customer publishes an incoming webhook in Jira Automation, and their own rule creates the issue
+  from the notice. The public documentation has the steps. Atlassian accepts the trigger's secret
+  as the last part of the address ("Configure the incoming webhook trigger", read 2026-12-25), so
+  Grulla sends no header of its own for it. Not tried yet against a real Jira.
+- [ ] **Ids only:** `{"type", "timestamp", "data": {"object", "id", "organization_id", "url"}}`. Never a
   title, a name, an email or any customer text. The receiver reads the detail with its key, so
   scopes still decide what it sees.
 - [ ] **A closed list of events,** separate from the audit codes, which may change:
@@ -72,7 +79,7 @@ one or the other, so a route added later must be decided:
   `measure.assigned`, `proposal.created`, `proposal.decided`, `evidence.recorded`,
   `evidence.malware_found`, `control.reviewed`, `policy.approved`, `access_review.created`,
   `access_review.closed`, `training.created`, `training.closed`, `scan.finished`, `scan.failed`,
-  `connection.problem`. `webhook.test` is sent only by the test button.
+  `connection.problem`, `corrective_action.created`, `corrective_action.closed`. `webhook.test` is sent only by the test button.
 - [ ] **Queued with the change:** in the transaction that records the audit event. A change rolled
   back queues nothing, and a change committed is never lost.
 

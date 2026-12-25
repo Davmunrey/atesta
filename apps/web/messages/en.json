@@ -2772,6 +2772,8 @@
         "proposal_created": "An agent proposes a self-assessment",
         "proposal_decided": "A person confirms or rejects a proposal",
         "control_reviewed": "A control is reviewed",
+        "corrective_action_created": "A corrective action is opened",
+        "corrective_action_closed": "A corrective action is closed",
         "evidence_recorded": "Evidence is recorded",
         "evidence_malware_found": "A file is blocked as possible malware",
         "policy_approved": "A policy is approved",
@@ -3526,11 +3528,20 @@
       "body": "Example of a notification",
       "verify": "Check the signature before trusting a notification. It follows the Standard Webhooks specification, so its libraries work. In Python, with nothing to install:",
       "verifyLabel": "Check the signature in Python",
-      "answer": "Reply with a 2xx code in under 10 seconds and do the work afterwards. A redirect counts as an error.",
-      "retries": "If it fails, Grulla tries 9 times over a little more than two days. A notification can arrive twice or out of order: use webhook-id to discard repeats.",
-      "paused": "An address that replies 410, or fails for more than two days, is paused, and Grulla emails the administrators.",
-      "type": "Notification",
-      "when": "When it is sent"
+      "answer": "Answer with a 2xx code in under 10 seconds and do the work afterwards. A redirect counts as an error.",
+      "retries": "If it fails, Grulla tries 9 times over a little more than two days. A notice can arrive twice or out of order: use webhook-id to discard repeats.",
+      "paused": "An address that answers 410, or fails for more than two days, is paused, and Grulla emails the administrators.",
+      "type": "Notice",
+      "when": "When it is sent",
+      "jira": {
+        "title": "Create the issue in Jira",
+        "intro": "Grulla asks for no permission in your Jira. An automation rule of yours receives the notice and creates the issue.",
+        "rule": "In Jira, create an automation rule with the Incoming webhook trigger. Jira gives you an address and a secret.",
+        "issue": "Add to the rule the action that creates the issue in your project, and use these values:",
+        "example": "Fields of the issue in Jira",
+        "address": "In Integrations, add a webhook with Jira's address, a slash and the secret, and choose “A corrective action is opened”. Send a test to check it.",
+        "limits": "The issue carries the kind of notice and the link, not the content: reading it takes signing in to Grulla. Closing the issue in Jira does not close the action in Grulla. A notice can arrive twice and create two issues."
+      }
     }
   },
   "mcpGuide": {

@@ -1,5 +1,7 @@
 """Public interface of the notifications module (ADR-008 amendment 1, notifications spec)."""
 
+import os
+
 from fastapi import FastAPI
 
 from atesta_api.modules.notifications.chat import (
@@ -158,7 +160,8 @@ def install_notifications(app: FastAPI) -> None:
     app.include_router(status_router)
     app.include_router(chat_link_router)
     app.include_router(chat_inbound_router)
-    configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
+    # Without ATESTA_WEBHOOK_KEY webhooks are off.
+    configure_webhooks(WebhookKeys.from_env(), os.environ.get("ATESTA_WEB_BASE_URL", ""))
     app.include_router(webhook_router)
 
 
