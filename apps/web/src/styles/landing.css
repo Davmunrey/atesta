@@ -195,7 +195,8 @@
   .story-dossier .lm-sign div { padding-bottom: 1.75rem; }
 
   /* The home's rehearsal (A8): the sample's sheets, then what is asked about them. */
-  .story-rehearsal .story-hero .landing-title { max-width: 15ch; }
+  /* Room to spare: at 15ch a renderer that draws the serif a hair wider breaks the headline in four lines. */
+  .story-rehearsal .story-hero .landing-title { max-width: 16ch; }
   .story-rehearsal .story-hero .landing-title { line-height: 1.14; }
   .story-rehearsal .story-hero .hl { white-space: normal; background-position: 0 65%; background-size: 100% 82%; }
   .story-names { display: block; margin-top: 0.75rem; font-size: 1rem; font-weight: 500; color: var(--color-on-ink); }
