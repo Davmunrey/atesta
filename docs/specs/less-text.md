@@ -52,6 +52,8 @@ estrellas por favor".
 - [x] #663: the only owner is not offered to remove themself; the choice of frameworks opens in the side panel; a draft is said
   once when every framework is one; a record that needs action is red only when something is past its date.
 - [x] #664: the notices are a named region, and a table inside a titled panel is a named group, not a second region.
+- [x] #696: a questionnaire is sent to a supplier from the side panel. Its link, shown once, takes the form's place until the
+  person closes the panel with its button. What is shown once also survives a second Escape, here and for tokens and webhooks.
 
 Kept on purpose: the home's records stay below its tasks. The tasks are the first five things to do; the records are the only
 place that says which registers are up to date.

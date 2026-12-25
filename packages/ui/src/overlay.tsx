@@ -42,8 +42,13 @@ export function SidePanel({ title, description, hold = false, onClose, children 
     if (e.target === dialog.current) { if (!hold) leave(); } // the backdrop: the content fills the dialog
     else if ((e.target as HTMLElement).closest('a[href^="#"]')) onClose(); // it points at the page behind
   };
+  // A browser lets a page refuse Escape once: the second one, or Android's back gesture, closes the dialog anyway.
+  const onNativeClose = (e: SyntheticEvent) => {
+    if (e.target !== dialog.current || dialog.current.open) return;
+    if (hold) dialog.current.showModal(); else onClose();
+  };
   return <dialog ref={dialog} className="side-panel" aria-labelledby={id} onCancel={onCancel} onClick={onClick}
-    onClose={(e) => { if (e.target === dialog.current && !dialog.current.open) onClose(); }}
+    onClose={onNativeClose}
     onInput={(e) => { edited.current = (e.target as HTMLElement).closest("form"); setAsking(false); }}>
     <div className="side-panel-content">
       <header className="side-panel-header"><h2 id={id} className="panel-title">{title}</h2>
