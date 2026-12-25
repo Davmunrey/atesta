@@ -32,7 +32,6 @@ function Content({ org, crumbs }: Props & { crumbs: { label: string; href?: stri
     <PageHeader crumbs={crumbs} title={org.name} description={<StateBadge state={org.state} />} />
     <div className="panel-grid"><div className="panel-grid panel-grid-halves">
       <Overview org={org} />
-      <State org={org} />
       <Plan org={org} />
       <Billing org={org} />
       <Usage org={org} />
@@ -62,14 +61,6 @@ function Overview({ org }: Props) {
     <Fact label={t("created")}>{date(org.created_at)}</Fact>
     <Fact label={t("trial")}>{org.plan.default ? t(org.trial_ended ? "trialEnded" : "trialEnds", { date: date(org.trial_ends_at) }) : t("trialOver")}</Fact>
     <Fact label={t("lastActivity")}>{org.last_activity ? date(org.last_activity) : t("never")}</Fact>
-  </Facts></Panel>;
-}
-
-function State({ org }: Props) {
-  const t = useTranslations("organization");
-  const date = useDate();
-  return <Panel title={t("state")}><Facts>
-    <Fact label={t("state")}><StateBadge state={org.state} /></Fact>
     {org.suspended_at ? <Fact label={t("suspendedSince")}>{date(org.suspended_at)}</Fact> : null}
     {org.suspension_reason ? <Fact label={t("suspensionReason")}>{t(`reasons.${org.suspension_reason}`)}</Fact> : null}
     {org.closure ? <>

@@ -25,7 +25,7 @@ test("an admin suspends and reactivates, starts the closure and requests erasure
   await suspend.getByLabel("Reason the organization will see").selectOption("contract_ended");
   await everyView(page, "suspend form");
   await suspend.getByRole("button", { name: "Suspend the organization" }).click();
-  await expect(page.getByRole("region", { name: "Status" }).getByText("Contract ended")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Overview" }).getByText("Contract ended")).toBeVisible();
   await (await act(page, "Suspension", "Reactivate the organization")).getByRole("button", { name: "Reactivate the organization" }).click();
   await expect(page.getByRole("region", { name: "Suspension" }).getByRole("button", { name: "Suspend the organization" })).toBeVisible();
 

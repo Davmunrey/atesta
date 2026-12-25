@@ -32,10 +32,10 @@ export function OrganizationList() {
           <option value="">{t("all")}</option>{STATES.map((s) => <option key={s} value={s}>{t(`states.${s}`)}</option>)}</select></label>
         <label>{t("plan")}<select className="field" value={query.plan} onChange={(e) => go({ plan: e.target.value as ListQuery["plan"] })}>
           <option value="">{t("all")}</option>{PLANS.map((p) => <option key={p} value={p}>{t(`plans.${p}`)}</option>)}</select></label>
-        <button type="button" className="dashboard-button" aria-pressed={query.health} onClick={() => go({ health: !query.health })}>{t("needsAttention")}</button>
-        <button type="button" className="dashboard-button" aria-pressed={query.billing} onClick={() => go({ billing: !query.billing })}>{t("billingMissing")}</button>
         <label>{t("sort")}<select className="field" value={query.sort} onChange={(e) => go({ sort: e.target.value as ListQuery["sort"] })}>
           {SORTS.map((s) => <option key={s} value={s}>{t(`sorts.${s}`)}</option>)}</select></label>
+        <button type="button" className="dashboard-button" aria-pressed={query.health} onClick={() => go({ health: !query.health })}>{t("needsAttention")}</button>
+        <button type="button" className="dashboard-button" aria-pressed={query.billing} onClick={() => go({ billing: !query.billing })}>{t("billingMissing")}</button>
       </FilterBar>
       {list.isPending ? <Loading />
         : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
