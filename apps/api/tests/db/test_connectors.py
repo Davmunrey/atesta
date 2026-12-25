@@ -483,6 +483,30 @@ def test_disconnecting_deletes_the_key_or_changes_nothing(
     assert list(keys.iterdir()) == []
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        "UPDATE organizations SET trial_ends_at = now() - interval '1 day',"
+        " created_at = now() - interval '9 days' WHERE id = :o",
+        "UPDATE organizations SET paused_at = now() WHERE id = :o",
+    ],
+)
+def test_a_key_can_be_taken_back_while_the_organization_is_read_only(
+    client: TestClient, superuser: Engine, keys: Path, change: str
+) -> None:
+    org, subs = org_with(client, superuser, adm="admin", mem="member")
+    connection = connect(client, org, subs["adm"]).json()["id"]
+    url = f"/api/v1/orgs/{org}/connections/{connection}"
+    with superuser.begin() as conn:
+        conn.execute(text(change), {"o": org})
+    assert client.post(url + "/verify", headers=auth(subs["adm"])).status_code == 403
+    assert client.delete(url, headers=auth(subs["mem"])).status_code == 403
+    assert len(list(keys.iterdir())) == 1
+    done = client.delete(url, headers=auth(subs["adm"]))
+    assert (done.status_code, done.json()["status"]) == (200, "disconnected")
+    assert list(keys.iterdir()) == []
+
+
 def test_another_organization_reaches_neither_the_connection_nor_its_key(
     client: TestClient, superuser: Engine, keys: Path
 ) -> None:
