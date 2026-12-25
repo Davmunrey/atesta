@@ -14,8 +14,10 @@ import { OfferDetails } from "./invite-offer";
 import { NameField, useNameFirst } from "./person-name";
 import { LinkProblem } from "./public-header";
 
-// A different account might still accept these; anything else means the token is spent.
+// A different account might still accept these.
 const RETRYABLE = new Set(["identity.email_mismatch", "identity.email_unverified", "auth.invalid_token"]);
+/** Only the server says that a token is spent. A cut, or a failure of its own, says nothing about it. */
+const isSpent = (error: unknown) => error instanceof ApiError && !(error.code !== null && RETRYABLE.has(error.code)) && [404, 409, 410].includes(error.status);
 
 export function AcceptInvite() {
   const t = useTranslations("invite");
@@ -32,7 +34,7 @@ export function AcceptInvite() {
   const preview = useInvitationPreview(token, me.isSuccess && !accept.isSuccess);
   const link = useInvitationLink(token, signedOut); // who invites and to what, before signing in
   const deadLink = link.error instanceof ApiError && [404, 410].includes(link.error.status);
-  const spent = deadLink || preview.error instanceof ApiError && !(preview.error.code !== null && RETRYABLE.has(preview.error.code)) && [404, 409, 410].includes(preview.error.status);
+  const spent = deadLink || isSpent(preview.error);
   useEffect(() => { if (spent) forgetInviteToken(); }, [spent]);
 
   function onAccept(value: string) {
@@ -42,7 +44,7 @@ export function AcceptInvite() {
         goTo(orgHome(result.organization_id));
       },
       onError: (error) => {
-        if (!(error instanceof ApiError && error.code !== null && RETRYABLE.has(error.code))) forgetInviteToken();
+        if (isSpent(error)) forgetInviteToken();
       },
     });
   }

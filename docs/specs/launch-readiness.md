@@ -41,7 +41,10 @@ no analytics, so no consent banner. The points below were missing.
 
 **Slow network (#775)**
 - [x] A browser test at a slow connection's speed: the console says that it is loading, then opens.
-- [x] Offline, a request fails and says that Atesta could not be reached. It is not held in silence and sent later.
+- [x] Offline, a save fails and says that Atesta could not be reached. It is not held in silence and sent later.
+- [x] A save that got no answer is not said to be lost: the message asks to check before repeating it.
+- [x] Offline, a page being opened says that there is no connection, and loads when it is back. A page already open
+  stays, with what is half typed in it.
 - [x] A save during a cut says so, keeps what was typed, and works when pressed again.
 
 **Structured data (#776)**

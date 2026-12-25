@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
-import { unwrap } from "@atesta/ui/api-error";
+import { unwrap, unwrapRead } from "@atesta/ui/api-error";
 import { api } from "./client";
 import { multipart } from "./multipart";
 import { useMutation } from "./use-mutation";
@@ -31,10 +31,10 @@ export function usePreviewImport(orgId: string, target: ImportTarget) {
     mutationFn: ({ file, options }: { file: File; options: ImportOptions }): Promise<ImportPreview> => {
       const sent = multipart(file, options);
       return target.kind === "register"
-        ? unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/preview", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
+        ? unwrapRead(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/import/preview", { params: { path: { org_id: orgId, framework_key: target.framework } }, ...sent }))
         : target.kind === "assets"
-          ? unwrap(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/preview", { params: { path: { org_id: orgId, analysis_id: target.analysis } }, ...sent }))
-          : unwrap(api.POST("/api/v1/orgs/{org_id}/suppliers/import/preview", { params: { path: { org_id: orgId } }, ...sent }));
+          ? unwrapRead(api.POST("/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/preview", { params: { path: { org_id: orgId, analysis_id: target.analysis } }, ...sent }))
+          : unwrapRead(api.POST("/api/v1/orgs/{org_id}/suppliers/import/preview", { params: { path: { org_id: orgId } }, ...sent }));
     },
   });
 }

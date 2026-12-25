@@ -371,6 +371,8 @@
   },
   "errors": {
     "unknown": "Algo ha fallado. Vuelve a intentarlo y, si se repite, contacta con soporte.",
+    "network": "No se ha podido conectar con Grulla, así que no se ha guardado ni cargado nada. Comprueba tu conexión y vuelve a intentarlo.",
+    "unconfirmed": "Se ha perdido la conexión antes de que Grulla respondiera, así que puede que esto se haya guardado o puede que no. Recarga la página y compruébalo antes de volver a intentarlo.",
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
       "invalid": "Revisa los datos: hay un campo que no es válido.",

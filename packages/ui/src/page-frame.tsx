@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Children, type ReactNode, useId } from "react";
+import { Children, type ReactNode, useId, useSyncExternalStore } from "react";
 import { ErrorMessage } from "./error-message";
 import { HelpTip } from "./overlay";
 
@@ -45,10 +45,18 @@ export function Panel({ title, description, help, actions, children, className }
   </section>;
 }
 
-/** A load in progress: visible text in a polite status region, never an empty one (ui-polish spec). */
+function subscribeNetwork(changed: () => void) {
+  window.addEventListener("online", changed);
+  window.addEventListener("offline", changed);
+  return () => { window.removeEventListener("online", changed); window.removeEventListener("offline", changed); };
+}
+
+/** A load in progress: visible text in a polite status region, never an empty one (ui-polish spec). Without
+ *  a connection the read waits for it, so the text says that instead (launch-readiness spec, issue 775). */
 export function Loading({ label }: { label?: string }) {
   const t = useTranslations("app");
-  return <p className="state-loading" role="status" aria-busy="true">{label ?? t("loading")}</p>;
+  const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine, () => true);
+  return <p className="state-loading" role="status" aria-busy="true">{online ? label ?? t("loading") : t("offline")}</p>;
 }
 
 /** A failed load: what went wrong and a way to try again (ui-polish spec). */

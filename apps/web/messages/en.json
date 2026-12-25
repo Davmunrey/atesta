@@ -551,6 +551,8 @@
       "trust_page_needs_plan": "The page can be published once your organization has a plan."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
+    "network": "Atesta could not be reached, so nothing was saved or loaded. Check your connection and try again.",
+    "unconfirmed": "The connection was lost before Atesta answered, so this may or may not have been saved. Reload the page and check before you try again.",
     "auth": {
       "bad_nonce": "Sign-in could not be completed. Sign in again.",
       "bad_origin": "A request that did not come from Grulla was blocked. Reload the page.",
@@ -719,6 +721,7 @@
   "app": {
     "skipContent": "Skip to content",
     "loading": "Loading…",
+    "offline": "There is no connection. This loads as soon as it is back.",
     "retry": "Try again",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {email}",

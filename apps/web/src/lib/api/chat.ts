@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { expectOk, unwrap } from "@atesta/ui/api-error";
+import { expectOk, unwrap, unwrapRead } from "@atesta/ui/api-error";
 import { api } from "./client";
 import type { components } from "./schema";
 import { useMutation } from "./use-mutation";
@@ -45,7 +45,7 @@ export const useConnectLink = () => useMutation({
     unwrap(api.POST("/api/v1/orgs/{org_id}/chat/links", { ...org(orgId), body: { link } })),
 });
 export function useChatLink(link: string) {
-  return useQuery({ queryKey: ["chat-link", link], retry: false, queryFn: () => unwrap(api.POST("/api/v1/chat/link", { body: { link } })) });
+  return useQuery({ queryKey: ["chat-link", link], retry: false, queryFn: () => unwrapRead(api.POST("/api/v1/chat/link", { body: { link } })) });
 }
 
 /** The latest messages of one destination, read while its log is open, and again while one waits. */

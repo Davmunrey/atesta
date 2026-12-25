@@ -1,3 +1,4 @@
+import { send } from "@atesta/ui/api-error";
 import createClient from "openapi-fetch";
 import type { paths } from "./schema";
 
@@ -8,5 +9,5 @@ import type { paths } from "./schema";
 export const api = createClient<paths>({
   baseUrl: globalThis.location?.origin ?? "",
   credentials: "same-origin",
-  fetch: (request) => globalThis.fetch(request), // looked up per call, not captured at import
+  fetch: send,
 });

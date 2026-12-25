@@ -386,6 +386,7 @@
   },
   "app": {
     "loading": "Loading…",
+    "offline": "No connection. This appears once you are back online.",
     "retry": "Try again",
     "account": "Account",
     "signedInLabel": "Signed in as",
@@ -393,6 +394,8 @@
   },
   "errors": {
     "unknown": "Something went wrong. Try again, and tell the team channel if it keeps happening.",
+    "network": "The portal is out of reach, so nothing was saved or loaded. Check your connection and retry.",
+    "unconfirmed": "The connection dropped before the portal answered. The change may have gone through: reload and look before repeating it.",
     "auth": {
       "bad_nonce": "Sign-in could not be completed. Sign in again.",
       "bad_origin": "A request that did not come from the portal was blocked. Reload the page.",
