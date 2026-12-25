@@ -1,6 +1,6 @@
 # Contributing
 
-Atesta is built by its owner (GitHub `Davmunrey`) and by coding agents (Claude Code, Codex)
+Grulla is built by its owner (GitHub `Davmunrey`) and by coding agents (Claude Code, Codex)
 working under the owner's direction. Outside contributions are not accepted.
 
 The rules every change follows are in [AGENTS.md](AGENTS.md); `CLAUDE.md` imports the same
@@ -92,9 +92,9 @@ State what you ran and what you could not run. A check you could not run is "not
 5. **Pull request.** The template asks for `Fixes #n`, what changes, why, evidence and limits.
    Related issues may share one pull request, with one commit per issue, to save CI runs.
 6. **Review.** The checklist below.
-7. **Merge.** Squash, once every CI job is green; the `main` ruleset enforces both. The owner
-   merges, or an agent the owner told to merge its own pull requests (AGENTS.md, "Owner
-   decisions"). GitHub deletes the branch.
+7. **Merge.** Squash, once every CI job is green; the `main` ruleset enforces both. One
+   coordinator session merges, by the owner's delegation; every other agent reports that its pull
+   request is ready (AGENTS.md, "Owner decisions"). GitHub deletes the branch.
 
 ## Review checklist
 
@@ -108,7 +108,7 @@ Before reading for style, in this order:
 5. Module boundaries: an import of another module's internals? (rule 8)
 6. A framework-specific table or code path? (rule 9) Normative text without its official
    source? (rule 10)
-7. User-visible action: an audit event, text in the message files, and Spanish too if it leaves Atesta?
+7. User-visible action: an audit event, text in the message files, and Spanish too if it leaves Grulla?
 8. Changes under `.github/`, `infra/`, `scanner/Dockerfile`, `scanner/requirements*.txt`,
    migrations, `modules/identity` or `modules/connections`: read those diffs first. Green CI
    reports only what the pull request's own workflows say about it.

@@ -4,7 +4,7 @@
 - **Specs:** `docs/specs/operator-portal.md`, `docs/specs/billing-entitlements.md`. ADR-009
   amendments 2 and 3 (no payment gateway: customers are invoiced).
 - **Who:** an operator portal admin or billing member. The owner's invoicing system issues the
-  invoices; Atesta stores only the billing details used on them.
+  invoices; Grulla stores only the billing details used on them.
 
 ## How a customer starts
 
@@ -26,7 +26,7 @@ is in the portal, in the organization's detail.
    shows the connection limit and the features gained or lost. The optional plan note is the
    customer's own row: put nothing internal there. The internal reason names the contract.
 4. **Check:** the detail shows the plan with *Set on* (today) and no trial notice. The
-   customer's Activity shows "The Atesta team" changed the plan.
+   customer's Activity shows "The Grulla team" changed the plan.
 5. **Invoice** from the invoicing system, with the details from step 2.
 
 Setting a plan ends the read-only state of an ended trial at once: no deploy, no other step.
@@ -45,7 +45,7 @@ Setting a plan ends the read-only state of an ended trial at once: no deploy, no
   The portal shows the new end.
 - **More than that:** not possible in the portal. No role but the migration role writes
   `trial_ends_at` (spec, "Database layer"), and the portal cannot remove a plan once set. If the
-  owner of Atesta agrees to more time, set the plan the customer is testing, with the reason
+  owner of Grulla agrees to more time, set the plan the customer is testing, with the reason
   "trial extension until <date>, <ticket>". If they do not sign by that date, suspend the
   organization with *Contract ended* (below) instead of leaving the plan on.
 

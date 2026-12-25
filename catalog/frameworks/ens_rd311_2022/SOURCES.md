@@ -148,7 +148,7 @@ are dropped.
   the term; "N/A" and "N/A (*)" become `n.a.`. The "Ref" column becomes `criteria`, citing the
   section 5 subsection and its page (5.1 and 5.2 on page 12, 5.3 to 5.8 on 13, 5.9 to 5.11 on
   14, 5.12 and 5.13 on 15). No sentence of either guide is reproduced; titles and summaries are
-  Atesta's own wording.
+  Grulla's own wording.
 - **Extraction:** text extracted with pypdf 5.4.0 and parsed per table row. The op.acc.6 row
   wraps, and its "5.2" reference was taken by reading the extracted text. The counts match the
   guide's own totals in section 4.1 (page 10): 38 measures apply for IT, 42 for IT/OT/IoT. The
@@ -168,7 +168,7 @@ are dropped.
   then services for D), one question per dimension (sections 3.1 to 3.5, page 9), and notes on
   the common criteria (2.1, page 7), the recovery time objective (2.2.2, page 8), personal data
   (3.6, page 9), the result (4.1, page 12) and documentation (4.5, page 15). Every question and
-  note is Atesta's own wording; no sentence and no table (Tables 1 and 2) of the guide is
+  note is Grulla's own wording; no sentence and no table (Tables 1 and 2) of the guide is
   reproduced. `category_by_level` follows RD 311/2022 Annex I section 4, which the guide quotes
   on page 4.
 - **Review:** `reviewed_by: null`; a candidate until the owner signs.

@@ -1,6 +1,6 @@
 # Runbook: publish the state of the service
 
-- **When:** a part of Atesta fails or is slow for customers, or a planned stop is about to start.
+- **When:** a part of Grulla fails or is slow for customers, or a planned stop is about to start.
 - **Spec:** `docs/specs/customer-experience.md` (#721), `docs/specs/operator-portal.md` (screen 13).
 - **Who:** an operator portal admin or support member.
 
@@ -20,6 +20,6 @@ the incident stays on the page for 30 days. If it comes back, open another one.
 
 ## Limits
 
-- The page is what the team writes, not a monitor, and it is served by the same installation. If all of Atesta is down, the page
+- The page is what the team writes, not a monitor, and it is served by the same installation. If all of Grulla is down, the page
   says that it could not read the state, or does not load.
 - The application asks again after 5 minutes at the soonest, when a page is opened.

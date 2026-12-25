@@ -2,7 +2,7 @@
 
 Start with the question you have.
 
-## What Atesta is and where it stands
+## What Grulla is and where it stands
 
 - [README](../README.md): what it is, layout, quick start.
 - [PRODUCT.md](../PRODUCT.md): product context, what is usable and what is not.
@@ -167,9 +167,9 @@ Start with the question you have.
 - [security-incident](runbooks/security-incident.md): triage, containment, fix and notification.
 - [deploy](runbooks/deploy.md): from no AWS account to a running environment, rollback, and the
   monthly cost estimate.
-- [company-sign-in](runbooks/company-sign-in.md): register Atesta with Microsoft and Google and turn
+- [company-sign-in](runbooks/company-sign-in.md): register Grulla with Microsoft and Google and turn
   on their sign-in buttons.
-- [m365-test-tenant](runbooks/m365-test-tenant.md): the Microsoft 365 test tenant, the Atesta
+- [m365-test-tenant](runbooks/m365-test-tenant.md): the Microsoft 365 test tenant, the Grulla
   dev tenant and the two app registrations, before the first real scan.
 - [google-workspace](runbooks/google-workspace.md): create a customer's service accounts and connect
   its domain.
@@ -184,11 +184,23 @@ Restore drills come with the first applied environment.
 
 - [catalog/README.md](../catalog/README.md): common controls and framework packs.
 - [catalog/PREPARATION.md](../catalog/PREPARATION.md): preparation templates and their limits.
-- Sources behind each official pack:
+- Sources behind each pack:
   - [ENS](../catalog/frameworks/ens_rd311_2022/SOURCES.md)
-  - [NIS2](../catalog/frameworks/nis2/SOURCES.md)
-  - [GDPR, Art. 32 to 34](../catalog/frameworks/gdpr_art32/SOURCES.md)
-  - [DORA](../catalog/frameworks/dora/SOURCES.md)
+  - [NIS2](../catalog/frameworks/nis2/SOURCES.md) and its
+    [Implementing Regulation](../catalog/frameworks/nis2_ir_2024_2690/SOURCES.md)
+  - [GDPR, Art. 32 to 34](../catalog/frameworks/gdpr_art32/SOURCES.md) and
+    [LOPDGDD](../catalog/frameworks/lopdgdd/SOURCES.md)
+  - [DORA](../catalog/frameworks/dora/SOURCES.md) and its technical standards:
+    [2024/1773](../catalog/frameworks/dora_rts_2024_1773/SOURCES.md),
+    [2024/1774](../catalog/frameworks/dora_rts_2024_1774/SOURCES.md),
+    [2024/2956](../catalog/frameworks/dora_its_2024_2956/SOURCES.md),
+    [2025/301](../catalog/frameworks/dora_rts_2025_301/SOURCES.md),
+    [2025/302](../catalog/frameworks/dora_its_2025_302/SOURCES.md),
+    [2025/532](../catalog/frameworks/dora_rts_2025_532/SOURCES.md) and
+    [2025/1190](../catalog/frameworks/dora_rts_2025_1190/SOURCES.md)
+  - [ISO/IEC 27001](../catalog/frameworks/iso27001_2022/SOURCES.md) and
+    [SOC 2](../catalog/frameworks/soc2/SOURCES.md): identifiers only
+  - [Risk method](../catalog/risk_methods/SOURCES.md)
 
   Each pack's `coverage.yaml` lists every unit of its source.
 
@@ -203,4 +215,6 @@ Restore drills come with the first applied environment.
 ## Components
 
 - [apps/web](../apps/web/README.md), [apps/worker](../apps/worker/README.md),
+  [apps/operator](../apps/operator/README.md), [apps/mcp](../apps/mcp/README.md),
+  [local development tools](../apps/api/devtools/README.md),
   [scanner](../scanner/README.md), [infra](../infra/README.md).

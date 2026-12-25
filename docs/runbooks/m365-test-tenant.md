@@ -19,11 +19,11 @@ Anything not yet tried in a real tenant is marked **candidate**.
 
 | Tenant | Plays | Licence | Holds |
 |---|---|---|---|
-| **Test tenant** | A customer | Microsoft 365 Business Premium, paid, 1 seat | Its own users and policies, which Atesta scans. Its Global Administrator signs in and consents |
-| **Atesta dev** | Atesta | Microsoft Entra ID Free | The dev registrations "Grulla Sign-in (dev)" and "Grulla Scanner (dev)" |
+| **Test tenant** | A customer | Microsoft 365 Business Premium, paid, 1 seat | Its own users and policies, which Grulla scans. Its Global Administrator signs in and consents |
+| **Atesta dev** | Grulla | Microsoft Entra ID Free | The dev registrations "Grulla Sign-in (dev)" and "Grulla Scanner (dev)" |
 
 Two tenants, so that the consent crosses tenants exactly as it will for every customer. Prod gets
-its own registrations later, in Atesta's prod tenant with a verified domain (D12). The names
+its own registrations later, in Grulla's prod tenant with a verified domain (D12). The names
 carry "(dev)" only so that the test tenant's Enterprise apps list is unambiguous. The code
 matches application IDs, never names.
 
@@ -40,7 +40,7 @@ matches application IDs, never names.
    Global Administrator or Privileged Role Administrator **directly**. A role held only through a
    group is a candidate limit.
 4. Optional, for a realistic first scan: add two or three test users and leave the default
-   policies as they are. Atesta reads configuration; it needs no real mail or files.
+   policies as they are. Grulla reads configuration; it needs no real mail or files.
 
 **Candidates:** what Business Premium includes (Microsoft Entra ID P1, Intune, Defender for
 Business are expected), its price and commitment terms, and where data is stored for a tenant
@@ -172,14 +172,14 @@ Until all three `ATESTA_M365_*` values are set, onboarding answers 503
 
 ## 7. The first onboarding (live golden of #331)
 
-1. In dev Atesta, as an org owner or admin, create a Microsoft 365 connection and connect it
+1. In dev Grulla, as an org owner or admin, create a Microsoft 365 connection and connect it
    (the connect screen, or the API until that screen ships).
 2. Microsoft's sign-in opens. Sign in with the **test tenant's** Global Administrator, not the
    Atesta dev admin.
 3. The consent screen lists the 20 read permissions of "Grulla Scanner (dev)". The publisher may
    show as unverified: admin consent without publisher verification is a candidate the live
    golden checks (spec, D12). Accept.
-4. Back in Atesta, start the verification. Expected result:
+4. Back in Grulla, start the verification. Expected result:
    - the connection becomes `active`;
    - the activation scan reaches `collected`;
    - the daily schedule starts.
@@ -207,7 +207,7 @@ certificate, which has its own rotation.
 ## 9. Undo
 
 - **Revoke as a customer would:** in the test tenant, go to **Entra ID > Enterprise apps >
-  Grulla Scanner (dev) > Properties > Delete**. It can be restored for 30 days. Atesta marks the
+  Grulla Scanner (dev) > Properties > Delete**. It can be restored for 30 days. Grulla marks the
   connection `revoked` at its next verification.
 - **Retire a credential:** in Atesta dev, delete the certificate under
   **Certificates & secrets**, and delete its Secrets Manager entry in the same session.

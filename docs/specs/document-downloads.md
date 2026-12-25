@@ -1,7 +1,7 @@
 # Spec: download the report and the dossier
 
 - Issue: #635. Builds on `auditor-dossier.md`, `management-report.md`, `i18n-complete.md`, `claims-honesty.md`.
-- Status: draft
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one)
 
 ## Problem
 

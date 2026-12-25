@@ -10,7 +10,7 @@ A second entry for the same issue is `<issue>-2.<kind>.md`. `<kind>` is one of `
 `changed`, `deprecated`, `removed`, `fixed`, `security`; a release lists them in that order.
 
 The body is the entry as it will read: one bold sentence that says what changed for someone
-using or auditing Atesta, then `(#<issue>)`, then at most a few sentences more.
+using or auditing Grulla, then `(#<issue>)`, then at most a few sentences more.
 
 ```markdown
 **Connections are verified read-only before every scan.** (#91) A grant beyond the allowlist stops the scan.

@@ -2,7 +2,8 @@
 
 - Issues: #440 (the package); #441 (the component stylesheets, section below); #486 (the app shell,
   section below).
-- Status: approved (2026-11-24, ADR-017 accepted in #405).
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved (2026-11-24, ADR-017 accepted in #405).
 - ADRs: ADR-017 ("How the UI code is shared", "Design system"), ADR-006, ADR-013.
 - Build order: step 1 of the operator portal (`operator-portal.md`, "Design notes").
 

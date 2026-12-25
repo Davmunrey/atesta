@@ -1,9 +1,8 @@
 # Spec: operator portal
 
 - Issue: #396.
-- Status: accepted (2026-11-24, #405). ADR-017 and ADR-012 amendment 8 are accepted. It is built
-  after the landing restructure and the console unification, because the `packages/ui` move
-  touches all of `apps/web`.
+- Status: accepted (2026-11-24, #405). ADR-017 and ADR-012 amendment 8 are accepted. Built:
+  the build steps below are in `main` (2026-12-25). It has never run in AWS.
 - ADRs: ADR-017, ADR-012 (amendments 3 and 8), ADR-009 (amendments 2 and 3), ADR-008, ADR-007.
 - Builds on: `billing-entitlements.md`, `organization-closure.md`, `identity-auth.md`, `rbac.md`,
   `tenant-data-layer.md`, `notifications.md`, `web-shell.md`.

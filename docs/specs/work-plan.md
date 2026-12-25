@@ -2,7 +2,7 @@
 
 - Builds on `requirement-register.md` ("Corrective actions"), `risk-register.md`, `home-goals.md` and `notifications.md`.
 - Issues: #678 (tasks), #679 (someone in charge), #680 (the plan).
-- Status: approved. The owner, 2026-12-25: "Importante, poder añadir tareas a personas, porque al final puede que haya
+- Status: built (in `main`, 2026-12-25). The owner, 2026-12-25: "Importante, poder añadir tareas a personas, porque al final puede que haya
   tareas delegadas no? Poner timelines, digamos que esto es como gestión de proyectos no?", and "tú siempre decides" on
   product and design (2026-12-24).
 

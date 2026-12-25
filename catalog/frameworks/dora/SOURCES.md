@@ -63,7 +63,7 @@ This pack cannot be scored, including when development draft visibility is enabl
   - Article 10 is about significant cyber threats, not incidents;
   - Articles 11 and 12 are addressed to competent authorities;
   - Article 13 is entry into force.
-- **What the user sees:** the incident form shows the criteria next to the "significant" flag. Atesta shows the text; whether an incident is major is the financial entity's decision (ADR-005).
+- **What the user sees:** the incident form shows the criteria next to the "significant" flag. Grulla shows the text; whether an incident is major is the financial entity's decision (ADR-005).
 
 ## Reporting clocks (draft6, classification in draft8)
 

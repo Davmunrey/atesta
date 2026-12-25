@@ -1,6 +1,7 @@
 # Dashboard overview
 
-Status: implementation, 2026-11-13. Operate surface: `/app/org?org=<id>`.
+Status: built (2026-11-13). Later specs changed this page: [console-unification](console-unification.md),
+[home-goals](home-goals.md) and [home-roles](home-roles.md). Operate surface: `/app/org?org=<id>`.
 The user requested the complete dashboard design and authorized autonomous decisions.
 Preserve the approved visual identity and existing organization/member workflows.
 

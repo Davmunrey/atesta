@@ -1,7 +1,7 @@
 # Spec: official forms
 
 - Issue: #569. Builds on `dora-technical-standards.md` (the templates' official text), `supplier-register.md` and `requirement-register.md`.
-- Status: implemented (2026-12-24)
+- Status: built (2026-12-24)
 
 ## Problem
 

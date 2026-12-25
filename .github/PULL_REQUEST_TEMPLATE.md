@@ -22,7 +22,7 @@ Spec: <!-- docs/specs/<slug>.md, or "not a feature" -->
 - [ ] Code review of the final diff, with its result under Evidence (AGENTS.md)
 - [ ] One commit per issue when several issues share this pull request
 - [ ] A changelog fragment per issue in `changes/` (changes/README.md)
-- [ ] User-facing text in the message files, and in Spanish too if it leaves Atesta
+- [ ] User-facing text in the message files, and in Spanish too if it leaves Grulla
 - [ ] Audit event for each user-visible action
 - [ ] ADR added or amended if the architecture changed
 - [ ] Security impact stated if this touches RLS, scopes, auth, infra, CI or dependencies

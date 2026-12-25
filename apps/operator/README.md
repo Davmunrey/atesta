@@ -1,9 +1,9 @@
 # apps/operator
 
-The operator API (ADR-017, `docs/specs/operator-portal.md`): the service the Atesta team uses to
+The operator API (ADR-017, `docs/specs/operator-portal.md`): the service the Grulla team uses to
 manage customer organizations from their metadata only. It is a third entrypoint of the same
 codebase, next to the API and the worker, with its own database role (`atesta_operator`), its own
-staff Cognito pool and, from build step 6, its own image.
+staff Cognito pool and its own image. It has never run in AWS.
 
 - It calls modules only through their `api.py` and never sets a tenant context (import-linter).
 - `atesta_operator.policy.POLICY` is the permissions matrix; every route is in it.
@@ -23,7 +23,7 @@ uv run uvicorn atesta_operator.main:app --port 8001
 ```
 
 A staff member needs a row in `operator_staff` with the `sub` of their staff-pool account (the
-fake derives it from the email); creating it is a runbook step (build step 7).
+fake derives it from the email); `docs/runbooks/operator-staff.md` says how to create it.
 
 Regenerate the portal's contract with
 `ATESTA_UPDATE_API_CONTRACT=1 uv run pytest apps/operator/tests/test_contract.py`.

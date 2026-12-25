@@ -13,7 +13,7 @@ This pack cannot be scored, including when development draft visibility is enabl
 - **Requirements:** 18. One per article (`art.<n>`) and one per annex (`anx.1` to `anx.7`).
 - **Annex I** is a table: each item is one paragraph, and its cell follows on its own line after the official name of its table column
 - **Titles:** the official heading and its article or annex; a full stop at the end of a heading is left out.
-- **Group headings:** taken from the official title of the act or of the annex; "Anexos I a VII" is Atesta's.
+- **Group headings:** taken from the official title of the act or of the annex; "Anexos I a VII" is Grulla's.
 - **Hash:** the SHA-256 per requirement hashes `{"id", "paragraphs_es", "paragraphs_en"}` as for the other EU packs, after the corrigendum below.
 - **Coverage:** `coverage.yaml` accounts for every article and annex, with the reason for each one not imported.
 

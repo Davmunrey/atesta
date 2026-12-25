@@ -1,6 +1,6 @@
 # Runbook: the Slack and Microsoft Teams apps
 
-The owner's steps to register, try and publish Atesta's two apps (#629, #630, #670;
+The owner's steps to register, try and publish Grulla's two apps (#629, #630, #670;
 [notices](../specs/chat-notices.md), [what people can do](../specs/chat-desk.md), [ADR-020](../adr/0020-chat-apps.md)). They need accounts only the
 owner has. The platforms' pages listed in the spec were read on 2026-12-24. **Candidate** marks what
 nobody has tried yet with a real account: treat it as a question to answer, not as a fact.
@@ -32,7 +32,7 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
 
 ## 1. Slack
 
-1. At <https://api.slack.com/apps>, create an app **from a manifest**, in a workspace of Atesta's
+1. At <https://api.slack.com/apps>, create an app **from a manifest**, in a workspace of Grulla's
    own. Paste `slack-manifest.json`. The scopes shown must be `chat:write`, `commands` and
    `incoming-webhook`, and nothing else. Slack checks the events address when the app is saved, so the
    API must already answer there.
@@ -44,7 +44,7 @@ checks the Teams manifest against Microsoft's schema. For Slack alone, any lower
 
 ## 2. Microsoft Teams
 
-1. In Atesta's own Entra tenant, register an application that accepts accounts in any
+1. In Grulla's own Entra tenant, register an application that accepts accounts in any
    organizational directory (`AzureADMultipleOrgs`). Add **no API permission**; remove the default
    `User.Read` if the portal adds it.
 2. Add a certificate, as for the Scanner app ([m365-test-tenant](m365-test-tenant.md)). Never a
@@ -86,7 +86,7 @@ places where the platforms may behave differently, the most doubtful first. All 
    answers after sending it.
 4. **Teams:** a form in the personal chat can be sent, and a mistake is shown on the same card.
 5. **Teams:** pressing "Conectar" shows the link to the person who pressed and to nobody else.
-6. **Teams:** the bot posts and answers in a customer's tenant, not only in Atesta's.
+6. **Teams:** the bot posts and answers in a customer's tenant, not only in Grulla's.
 7. **Teams:** added to a team, the app writes in the channel that was chosen; repeat with a private
    and a shared channel.
 8. **Slack:** a private channel can be chosen and receives messages.

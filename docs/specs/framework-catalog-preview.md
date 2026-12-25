@@ -1,7 +1,7 @@
 # Spec: official framework content and preparation templates
 
 - Requirement ids: MF-06, FR-08, ADR-011, rule 10
-- Status: draft
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one)
 
 ## Problem
 

@@ -2,7 +2,7 @@
 
 - Issues: #715 to #721.
 - Requirement ids: NFR-08 (docs/prd.md).
-- Status: approved. The owner saw thirteen proposed screens and answered "Adelante implementa todo, me gusta" (2026-12-25).
+- Status: built (in `main`, 2026-12-25). The owner saw thirteen proposed screens and answered "Adelante implementa todo, me gusta" (2026-12-25).
 - Builds on `guided-start.md`, `identity-auth.md`, `rbac.md`, `work-plan.md`, `notifications.md`, `operator-portal.md`,
   `organization-closure.md` and `less-text.md`.
 

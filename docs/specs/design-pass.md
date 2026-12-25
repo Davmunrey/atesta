@@ -3,7 +3,7 @@
 - Issues: #637 (create form), #638 (register groups), #639 (home on a phone and task tags), #640 (assistant button),
   #641 (empty lists).
 - Builds on `console-redesign.md`, `home-roles.md` and `console-unification.md`.
-- Status: approved. The owner asked for a full visual audit "como Product Owner y como cliente" on 2026-12-24 and left the
+- Status: built (in `main`, 2026-12-25). The owner asked for a full visual audit "como Product Owner y como cliente" on 2026-12-24 and left the
   choices to Claude.
 
 ## Problem

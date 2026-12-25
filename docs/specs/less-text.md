@@ -2,7 +2,7 @@
 
 - Issues: #642 (help on demand), #643 (side panel).
 - Builds on `design-pass.md` and `console-redesign.md`.
-- Status: approved. The owner, 2026-12-24: "Menos texto en primer plano y mejor ponerlo bajo ? Que sea pop up no? Piensa bien a
+- Status: built (in `main`, 2026-12-25). The owner, 2026-12-24: "Menos texto en primer plano y mejor ponerlo bajo ? Que sea pop up no? Piensa bien a
   nivel UX/UI para que sea top top como para que los clientes disfruten".
 
 ## Problem

@@ -2,7 +2,8 @@
 
 - Issue: #570
 - Builds on `console-shell.md`, `console-unification.md`, `ui-polish.md` and DESIGN.md.
-- Status: approved. The owner chose "Sí, aplicarla" for the visual direction on 2026-12-24.
+- Status: built (in `main`, 2026-12-25; the criteria below were not checked again one by one).
+  The owner chose "Sí, aplicarla" for the visual direction on 2026-12-24.
 - Owner request, 2026-12-24: "Full audit visual de la app, no me gusta nada… piensa como Product Owner y como cliente
   para mejorar todo".
 

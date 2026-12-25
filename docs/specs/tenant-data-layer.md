@@ -1,7 +1,8 @@
 # Spec: Multi-tenant data layer
 
 - Requirement ids: NFR-02, NFR-03, FR-13, MF-01
-- Status: approved (2026-11-13). Revised 2026-11-13: grants snapshot and startup guard cover
+- Status: built: the code is in `main` (2026-12-25; the criteria below were not checked again one by one).
+  Approved (2026-11-13). Revised 2026-11-13: grants snapshot and startup guard cover
   column-level, PUBLIC and grant-option privileges; linter checks rules, FK actions, exclusion
   and expression keys and class overlaps (implementation review).
 - ADRs: ADR-006, ADR-008, ADR-012
