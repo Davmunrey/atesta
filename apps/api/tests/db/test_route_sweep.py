@@ -377,6 +377,8 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/webhooks/{{webhook_id}}/deliveries/{{delivery_id}}/resend"),
     # the auditor's conversation with the organization
     ("GET", f"{ORG}/audit-questions"),
+    ("GET", f"{ORG}/audit-questions/samples"),
+    ("POST", f"{ORG}/audit-questions/samples"),
     ("POST", f"{ORG}/audit-questions"),
     ("POST", f"{ORG}/audit-questions/{{question_id}}/messages"),
     ("POST", f"{ORG}/audit-questions/{{question_id}}/accept"),
@@ -462,6 +464,7 @@ PUBLIC = {
 # reviewed change to this list.
 DIALOGUE = {
     ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
+    ("POST", "/api/v1/orgs/{org_id}/audit-questions/samples"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
     ("POST", "/api/v1/orgs/{org_id}/support"),

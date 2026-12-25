@@ -441,6 +441,52 @@
       "training_name_missing": "Escribe tu nombre y tu correo."
     }
   },
+  "auditSample": {
+    "fileName": "Muestra de auditoría",
+    "subtitle": "{organization} · Papel de trabajo del auditor externo",
+    "notice": "Las conclusiones son del auditor. Grulla guarda lo que escribió cada parte y no concluye nada.",
+    "framework": "Marco",
+    "requestedOn": "Pedida el",
+    "reason": "Por qué esta muestra",
+    "how": "Cómo se eligió",
+    "drawn": "{count, plural, one {# medida sacada} other {# medidas sacadas}} al azar de las {of} que aplicaban ese día, primero una de cada grupo",
+    "chosen": "{count, plural, one {# medida elegida} other {# medidas elegidas}} por el auditor; ese día aplicaban {of}",
+    "seed": "Semilla del sorteo",
+    "progress": "Cerradas",
+    "progressValue": "{closed} de {count, plural, other {#}}; {insufficient} no suficientes",
+    "results": "Conclusiones",
+    "sheet": "Conclusiones",
+    "facts": "Muestra",
+    "fact": "Concepto",
+    "value": "Valor",
+    "measure": "Medida",
+    "measureTitle": "Título",
+    "stateColumn": "Estado",
+    "conclusionColumn": "Conclusión",
+    "note": "Qué se comprobó y por qué",
+    "closedOn": "Cerrada el",
+    "thread": "Preguntas y respuestas",
+    "when": "Cuándo",
+    "who": "Quién",
+    "text": "Texto",
+    "population": "Medidas que aplicaban ese día",
+    "state": {
+      "waiting_organization": "Sin responder",
+      "waiting_auditor": "Respondida",
+      "resolved": "Cerrada"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organización",
+      "accepted": "Auditor, al cerrar"
+    },
+    "conclusion": {
+      "sufficient": "Suficiente",
+      "insufficient": "No suficiente"
+    },
+    "signer": "Auditor",
+    "signature": "Firma y fecha"
+  },
   "reportLink": {
     "title": "Avisar de algo raro",
     "intro": "Cuéntale a {organization} si has recibido un correo sospechoso, has perdido un dispositivo o hay algo que te preocupa. Ante la duda, envíalo.",

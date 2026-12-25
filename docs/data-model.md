@@ -50,7 +50,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` |
 | Guided start | `start_answers` |
 | Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
-| Questions from an auditor | `audit_questions`, `audit_question_messages` |
+| Questions and samples from an auditor | `audit_samples`, `audit_questions`, `audit_question_messages` |
 | Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk; one that a failure proposed keeps its `control_key` or `continuity_test_id`), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |

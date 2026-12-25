@@ -414,6 +414,8 @@
       "proposal_decided": "This proposal has already been confirmed or rejected.",
       "proposal_not_found": "We could not find that proposal.",
       "question_changed": "There is a new answer. Read it before you mark the question as resolved.",
+      "audit_conclusion_sample": "A measure of a sample is closed with a conclusion, and any other question without one. Reload the page.",
+      "audit_sample_nothing_to_draw": "No measure of this framework applies yet, so there is nothing to draw. Choose the measures yourself.",
       "question_not_found": "This question does not exist.",
       "question_resolved": "The auditor has already marked this question as resolved.",
       "action_not_found": "This corrective action does not exist.",
@@ -1492,6 +1494,7 @@
       "agent_grant_created": "Authorized an AI agent",
       "agent_grant_revoked": "Revoked an AI agent's authorization",
       "audit_question_asked": "Asked about a measure",
+      "audit_sample_requested": "Requested a sample",
       "audit_question_answered": "Answered the auditor",
       "audit_question_accepted": "Marked a question as resolved",
       "corrective_action_created": "Added a corrective action",
@@ -4685,7 +4688,7 @@
     "helpAuditor": "Your questions and those of other auditors, with the organization's answers. You can ask from each measure or from the dossier.",
     "loading": "Loading the questions…",
     "empty": "The auditor has not asked anything yet. When they do, their questions will appear here and you can answer them without email.",
-    "emptyAuditor": "There are no questions yet. Open a measure and select “Ask”.",
+    "emptyAuditor": "There are no questions yet. Request a sample here, or open a measure and select “Ask”.",
     "seeMeasures": "See the frameworks",
     "group": {
       "organization": {
@@ -4722,7 +4725,52 @@
     "accept": "Mark as resolved",
     "sent": "Question sent",
     "closed": "The auditor marked it as resolved. Only an auditor can reopen it, with another question.",
-    "notYours": "An administrator or the measure's owner answers."
+    "notYours": "An administrator or the measure's owner answers.",
+    "conclusion": {
+      "sufficient": "Enough",
+      "insufficient": "Not enough"
+    },
+    "concluded": {
+      "sufficient": "The auditor concluded: enough",
+      "insufficient": "The auditor concluded: not enough"
+    },
+    "conclude": "Is what you have seen enough?",
+    "concludeNote": "What you checked and why",
+    "concludeSend": "Close with this conclusion",
+    "samples": {
+      "request": "Request a sample",
+      "requestSampleHelp": "You ask the same about several measures at once. The organization answers each one, and you close each one with your conclusion.",
+      "name": "Name of the sample",
+      "framework": "Framework",
+      "how": "Which measures",
+      "draw": "Draw them at random",
+      "choose": "I choose them",
+      "size": "How many",
+      "sizeHelp": "Drawn from the measures that apply, one from each group first. The organization cannot change the draw.",
+      "which": "Measures",
+      "search": "Search by code or title",
+      "notApplicable": "does not apply, they say",
+      "noMatch": "No measure matches.",
+      "picked": "{count, plural, =0 {None chosen} one {# measure chosen} other {# measures chosen}}",
+      "tooMany": "{count, plural, other {# measures chosen}}. A sample holds {most} at most.",
+      "reason": "Why this sample",
+      "reasonHelp": "It stays in your working paper. The organization reads it.",
+      "requestText": "What you ask for",
+      "requestHelp": "The same text goes to every measure.",
+      "send": "Send the request",
+      "noFramework": "The organization follows no framework yet.",
+      "seeFrameworks": "See the frameworks",
+      "drawnFrom": "{count, plural, one {# measure} other {# measures}} drawn from the {of} that applied",
+      "chosenFrom": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied",
+      "progress": "{closed} of {count, plural, one {# closed} other {# closed}}",
+      "insufficientCount": "{count, plural, other {# not enough}}",
+      "measures": "{count, plural, one {# measure} other {# measures}}",
+      "paper": "Working paper",
+      "paperHelp": "What was asked, what was answered and each conclusion, to keep or to sign.",
+      "seedHelp": "With the seed and the list of measures in it, anyone can repeat the draw.",
+      "seed": "Seed of the draw",
+      "language": "Document in"
+    }
   },
   "correctiveActions": {
     "title": "Corrective actions",
@@ -7826,5 +7874,51 @@
     "controlsHelp": "Shown only while the organization’s records in Grulla support them.",
     "note": "{organization} wrote this page and chose what it shows. Grulla takes away what its records stop supporting. It is not a certification or an audit.",
     "updated": "Last changed on {date}."
+  },
+  "auditSample": {
+    "fileName": "Audit sample",
+    "subtitle": "{organization} · Working paper of the external auditor",
+    "notice": "The conclusions are the auditor’s. Grulla keeps what each party wrote and draws no conclusion.",
+    "framework": "Framework",
+    "requestedOn": "Requested on",
+    "reason": "Why this sample",
+    "how": "How it was chosen",
+    "drawn": "{count, plural, one {# measure} other {# measures}} drawn at random from the {of} that applied that day, one from each group first",
+    "chosen": "{count, plural, one {# measure} other {# measures}} chosen by the auditor; {of} applied that day",
+    "seed": "Seed of the draw",
+    "progress": "Closed",
+    "progressValue": "{closed} of {count, plural, other {#}}; {insufficient} not enough",
+    "results": "Conclusions",
+    "sheet": "Conclusions",
+    "facts": "Sample",
+    "fact": "Item",
+    "value": "Value",
+    "measure": "Measure",
+    "measureTitle": "Title",
+    "stateColumn": "State",
+    "conclusionColumn": "Conclusion",
+    "note": "What was checked and why",
+    "closedOn": "Closed on",
+    "thread": "Questions and answers",
+    "when": "When",
+    "who": "Who",
+    "text": "Text",
+    "population": "Measures that applied that day",
+    "state": {
+      "waiting_organization": "Unanswered",
+      "waiting_auditor": "Answered",
+      "resolved": "Closed"
+    },
+    "turn": {
+      "question": "Auditor",
+      "answer": "Organization",
+      "accepted": "Auditor, on closing"
+    },
+    "conclusion": {
+      "sufficient": "Enough",
+      "insufficient": "Not enough"
+    },
+    "signer": "Auditor",
+    "signature": "Signature and date"
   }
 }

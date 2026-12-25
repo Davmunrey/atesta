@@ -603,6 +603,27 @@ class RecordOwner(TenantMixin, Base):
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AuditSample(TenantMixin, Base):
+    """The measures an external auditor asked about at once, chosen by them or drawn, and why
+    (auditor-questions spec, #816). Append-only; each measure is a question."""
+
+    __tablename__ = "audit_samples"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("length(btrim(title)) BETWEEN 1 AND 200", name="title_length"),
+        CheckConstraint("length(btrim(reason)) BETWEEN 1 AND 2000", name="reason_length"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    framework_key: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    reason: Mapped[str] = mapped_column(Text)
+    drawn: Mapped[bool]  # by the id, which is the seed; otherwise the auditor chose
+    population: Mapped[list[str]] = mapped_column(JSONB)  # what applied that day
+    created_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AuditQuestion(TenantMixin, Base):
     """What the external auditor asks about one measure (auditor-questions spec). Its text and its
     state are its messages."""
@@ -610,7 +631,20 @@ class AuditQuestion(TenantMixin, Base):
     __tablename__ = "audit_questions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "sample_id"],
+            ["audit_samples.organization_id", "audit_samples.id"],
+            ondelete="RESTRICT",
+        ),
         Index("ix_audit_questions_measure", "organization_id", "framework_key", "requirement_code"),
+        Index(
+            "uq_audit_questions_sample_measure",
+            "organization_id",
+            "sample_id",
+            "requirement_code",
+            unique=True,
+            postgresql_where=text("sample_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
@@ -618,6 +652,7 @@ class AuditQuestion(TenantMixin, Base):
     requirement_code: Mapped[str] = mapped_column(Text)
     asked_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
     asked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    sample_id: Mapped[uuid.UUID | None]  # the sample it belongs to, if any
 
 
 class AuditQuestionMessage(TenantMixin, Base):
@@ -637,6 +672,11 @@ class AuditQuestionMessage(TenantMixin, Base):
             "char_length(body) <= 4000 AND (turn = 'accepted' OR char_length(body) > 0)",
             name="body",
         ),
+        CheckConstraint(
+            "conclusion IS NULL OR (conclusion IN ('sufficient', 'insufficient')"
+            " AND turn = 'accepted' AND char_length(body) > 0)",
+            name="conclusion",
+        ),
         Index("ix_audit_question_messages_latest", "organization_id", "question_id", "written_at"),
     )
 
@@ -644,6 +684,7 @@ class AuditQuestionMessage(TenantMixin, Base):
     question_id: Mapped[uuid.UUID]
     turn: Mapped[str] = mapped_column(Text)
     body: Mapped[str] = mapped_column(Text, server_default="")
+    conclusion: Mapped[str | None] = mapped_column(Text)  # the auditor's, on a sample
     written_by: Mapped[uuid.UUID]
     written_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

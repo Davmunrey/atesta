@@ -301,6 +301,9 @@
   .audit-question-row:hover .question-text { text-decoration: underline; }
   .question-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-weight: 500; overflow-wrap: anywhere; }
   @media (min-width: 48rem) { .question-text { -webkit-line-clamp: 2; } }
+  .sample-measures { display: grid; gap: 0.25rem; max-block-size: 18rem; margin-block: 0.5rem; padding: 0.5rem 0.75rem; overflow-y: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 0.875rem; }
+  .sample-measures .checkbox-row { flex-wrap: nowrap; align-items: start; min-height: 1.75rem; }
+  .sample-measures input { flex: none; }
   .question-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
   .question-panel { display: grid; gap: 1rem; }
   .question-thread { display: grid; gap: 1rem; list-style: none; }

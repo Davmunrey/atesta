@@ -1036,6 +1036,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-questions/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit Samples
+         * @description The latest first. Those of a framework the plan no longer has are kept but not listed, as
+         *     its questions.
+         */
+        get: operations["list_audit_samples_api_v1_orgs__org_id__audit_questions_samples_get"];
+        put?: never;
+        /** Request Audit Sample */
+        post: operations["request_audit_sample_api_v1_orgs__org_id__audit_questions_samples_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept": {
         parameters: {
             query?: never;
@@ -1048,7 +1070,8 @@ export interface paths {
         /**
          * Accept Audit Answer
          * @description Any auditor of the organization: the one who asked may no longer have access. Only on what
-         *     they have read: an answer added meanwhile is not accepted unseen.
+         *     they have read: an answer added meanwhile is not accepted unseen. A measure of a sample is
+         *     closed with a conclusion, and only that one (#816).
          */
         post: operations["accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post"];
         delete?: never;
@@ -7459,6 +7482,8 @@ export interface components {
             messages: components["schemas"]["MessageOut"][];
             /** Requirement Code */
             requirement_code: string;
+            /** Sample Id */
+            sample_id: string | null;
             status: components["schemas"]["QuestionStatus"];
             /** Title En */
             title_en: string | null;
@@ -8454,6 +8479,8 @@ export interface components {
              */
             recorded_at: string;
         };
+        /** @enum {string} */
+        Conclusion: "sufficient" | "insufficient";
         /**
          * Condition
          * @description True when `column` holds one of `values`, or none of them when `negated`. With `field`,
@@ -12382,6 +12409,7 @@ export interface components {
         MessageOut: {
             /** Body */
             body: string;
+            conclusion: components["schemas"]["Conclusion"] | null;
             turn: components["schemas"]["atesta_api__modules__compliance__audit_questions__Turn"];
             /**
              * Written At
@@ -12394,6 +12422,8 @@ export interface components {
              */
             written_by: string;
         };
+        /** @enum {string} */
+        Method: "chosen" | "drawn";
         /** MethodOut */
         MethodOut: {
             /** Asset Types */
@@ -15573,6 +15603,52 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /**
+         * SampleIn
+         * @description `body` is the request that every measure gets. The measures are named, or drawn: how many.
+         */
+        SampleIn: {
+            /** Body */
+            body: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Reason */
+            reason: string;
+            /** Requirement Codes */
+            requirement_codes?: string[] | null;
+            /** Size */
+            size?: number | null;
+            /** Title */
+            title: string;
+        };
+        /** SampleOut */
+        SampleOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            method: components["schemas"]["Method"];
+            /** Population */
+            population: string[];
+            /** Question Ids */
+            question_ids: string[];
+            /** Reason */
+            reason: string;
+            /** Seed */
+            seed: string | null;
+            /** Title */
+            title: string;
+        };
         /** SampledMeasure */
         SampledMeasure: {
             /** Code */
@@ -17406,8 +17482,14 @@ export interface components {
         };
         /** AcceptIn */
         atesta_api__modules__compliance__audit_questions__AcceptIn: {
+            conclusion?: components["schemas"]["Conclusion"] | null;
             /** Messages Read */
             messages_read: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** @enum {string} */
         atesta_api__modules__compliance__audit_questions__Turn: "question" | "answer" | "accepted";
@@ -19344,6 +19426,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditQuestionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_samples_api_v1_orgs__org_id__audit_questions_samples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_audit_sample_api_v1_orgs__org_id__audit_questions_samples_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleOut"];
                 };
             };
             /** @description Validation Error */

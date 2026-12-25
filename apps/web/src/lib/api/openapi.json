@@ -3678,6 +3678,18 @@
             "title": "Requirement Code",
             "type": "string"
           },
+          "sample_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample Id"
+          },
           "status": {
             "$ref": "#/components/schemas/QuestionStatus"
           },
@@ -3711,6 +3723,7 @@
           "requirement_code",
           "title_es",
           "title_en",
+          "sample_id",
           "status",
           "can_reply",
           "messages"
@@ -6496,6 +6509,13 @@
         ],
         "title": "CommitteeVersionOut",
         "type": "object"
+      },
+      "Conclusion": {
+        "enum": [
+          "sufficient",
+          "insufficient"
+        ],
+        "type": "string"
       },
       "Condition": {
         "additionalProperties": false,
@@ -17526,6 +17546,16 @@
             "title": "Body",
             "type": "string"
           },
+          "conclusion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Conclusion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "turn": {
             "$ref": "#/components/schemas/atesta_api__modules__compliance__audit_questions__Turn"
           },
@@ -17543,11 +17573,19 @@
         "required": [
           "turn",
           "body",
+          "conclusion",
           "written_by",
           "written_at"
         ],
         "title": "MessageOut",
         "type": "object"
+      },
+      "Method": {
+        "enum": [
+          "chosen",
+          "drawn"
+        ],
+        "type": "string"
       },
       "MethodOut": {
         "additionalProperties": false,
@@ -26849,6 +26887,137 @@
         "title": "SafeguardControl",
         "type": "object"
       },
+      "SampleIn": {
+        "description": "`body` is the request that every measure gets. The measures are named, or drawn: how many.",
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requirement_codes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requirement Codes"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "framework_key",
+          "title",
+          "reason"
+        ],
+        "title": "SampleIn",
+        "type": "object"
+      },
+      "SampleOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "framework_name": {
+            "title": "Framework Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "$ref": "#/components/schemas/Method"
+          },
+          "population": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Population",
+            "type": "array"
+          },
+          "question_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Question Ids",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "framework_key",
+          "framework_name",
+          "title",
+          "reason",
+          "method",
+          "seed",
+          "population",
+          "created_at",
+          "question_ids"
+        ],
+        "title": "SampleOut",
+        "type": "object"
+      },
       "SampledMeasure": {
         "properties": {
           "code": {
@@ -32034,9 +32203,24 @@
       },
       "atesta_api__modules__compliance__audit_questions__AcceptIn": {
         "properties": {
+          "conclusion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Conclusion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "messages_read": {
             "title": "Messages Read",
             "type": "integer"
+          },
+          "note": {
+            "default": "",
+            "title": "Note",
+            "type": "string"
           }
         },
         "required": [
@@ -35024,9 +35208,118 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/audit-questions/samples": {
+      "get": {
+        "description": "The latest first. Those of a framework the plan no longer has are kept but not listed, as\nits questions.",
+        "operationId": "list_audit_samples_api_v1_orgs__org_id__audit_questions_samples_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SampleOut"
+                  },
+                  "title": "Response List Audit Samples Api V1 Orgs  Org Id  Audit Questions Samples Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Audit Samples",
+        "tags": [
+          "compliance"
+        ]
+      },
+      "post": {
+        "operationId": "request_audit_sample_api_v1_orgs__org_id__audit_questions_samples_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Audit Sample",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept": {
       "post": {
-        "description": "Any auditor of the organization: the one who asked may no longer have access. Only on what\nthey have read: an answer added meanwhile is not accepted unseen.",
+        "description": "Any auditor of the organization: the one who asked may no longer have access. Only on what\nthey have read: an answer added meanwhile is not accepted unseen. A measure of a sample is\nclosed with a conclusion, and only that one (#816).",
         "operationId": "accept_audit_answer_api_v1_orgs__org_id__audit_questions__question_id__accept_post",
         "parameters": [
           {

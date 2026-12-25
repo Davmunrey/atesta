@@ -235,6 +235,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "audit_samples",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "authority_report_versions",
    "tenant_isolation",
    "ALL",
@@ -1561,6 +1570,12 @@
   ],
   [
    "audit_rehearsals",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "audit_samples",
    "",
    "atesta_app",
    "INSERT,SELECT"
