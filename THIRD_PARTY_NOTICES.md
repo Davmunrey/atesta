@@ -15,5 +15,21 @@
 | vercel-labs/agent-skills react-best-practices (subset) | MIT | Agent skill vendored in `.claude/skills/`, not shipped (ADR-013). |
 | Source Serif 4, Figtree, IBM Plex Mono | OFL-1.1 | Unmodified Latin WOFF2 fonts, self-hosted. Fontsource packages; versions, copyright, licenses and checksums in `packages/ui/src/styles/fonts/`. |
 
+## Logos of connected services
+
+Each logo in `apps/web/public/connector-logos/` is its owner's trademark, outside this repository's
+licence, shown only to say that Grulla connects to that service. Grulla is not affiliated with,
+sponsored or endorsed by any of them. Files taken on 2026-12-25. A new logo in this
+repository needs its line here and terms that allow redistributing it.
+
+| Logo | Owner and source | What its terms say |
+| --- | --- | --- |
+| buildkite | Buildkite Pty Ltd, <https://buildkite.com/brand-assets> | The mark may be used for icons and small spaces, unaltered |
+| github | GitHub, Inc., <https://brand.github.com/foundations/logo> | A permitted logo may say that a project integrates with GitHub, unaltered and less prominent than one's own |
+| mongodbatlas | MongoDB, Inc., <https://www.mongodb.com/company/newsroom/brand-resources> | Use allowed under the [Trademark Standards](https://www.mongodb.com/legal/trademark-usage-guidelines): to identify MongoDB's products, unaltered, with the notice of registration. Each file is one leaf of the published sheet, without its background |
+| netbird | NetBird GmbH, <https://netbird.io/press> | The logos of the press kit may be used, unaltered |
+| posthog | PostHog, Inc., <https://posthog.com/handbook/brand/assets> | Logos in unmodified form, never as one's own main branding |
+| sentry | Functional Software, Inc., <https://sentry.io/about/media-resources/> | Offered for download with no written conditions |
+
 Policy: no AGPL or GPL dependencies in network-facing services; unmodified LGPL libraries are
 allowed (ADR-006).

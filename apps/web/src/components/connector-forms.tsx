@@ -1,16 +1,17 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading } from "@atesta/ui/page-frame";
 import type { Connection } from "@/lib/api/connections";
+import { ConnectorLogo } from "./connector-logo";
 import { useConnection } from "@/lib/api/connections";
 import { type Connector, type ConnectorDetail, useConnector, useConnectors, useLastScan, useStoreKey } from "@/lib/api/connectors";
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
-/** The services Atesta reads: the two it guides step by step, then every application with a key. */
+/** The services Grulla reads: the two it guides step by step, then every application with a key. */
 export function ServiceList({ orgId, guided, onChoose }: { orgId: string; guided: Pick<Connector, "key" | "name">[]; onChoose: (key: string) => void }) {
   const t = useTranslations("connections");
   const list = useConnectors(orgId, true);
@@ -28,10 +29,11 @@ export function ServiceList({ orgId, guided, onChoose }: { orgId: string; guided
     <input id={id} type="search" className="dashboard-search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" spellCheck={false} />
     <p className="sr-only" role="status">{list.isPending ? "" : t("servicesFound", { count: items.length })}</p>
     {items.length > 0 ? <ul className="service-list">{items.map((s) => <li key={s.key}>
-      <button type="button" onClick={() => onChoose(s.key)}><span className="font-medium">{s.name}</span><span className="text-sm text-muted">{s.detail}</span></button>
+      <button type="button" onClick={() => onChoose(s.key)}><span className="service-name"><ConnectorLogo provider={s.key} />{s.name}</span><span className="text-sm text-muted">{s.detail}</span></button>
     </li>)}</ul> : list.isPending ? null : <Empty>{t("noService")}</Empty>}
     {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
-      : !list.data.enabled ? <p className="text-sm text-muted">{t("keysUnavailable")}</p> : null}
+      : !list.data.enabled ? <p className="mt-4 text-sm text-muted">{t("keysUnavailable")}</p> : null}
+    <p className="service-marks">{t("trademarks")}</p>
   </>;
 }
 
@@ -41,7 +43,7 @@ export function ConnectKey({ orgId, connector, onDone }: { orgId: string; connec
   const detail = useConnector(orgId, connector);
   if (detail.isPending) return <Loading label={t("loading")} />;
   if (detail.isError) return <LoadError error={detail.error} onRetry={() => void detail.refetch()} />;
-  return <><h3 className="font-medium">{detail.data.name}</h3><Steps connector={detail.data} />
+  return <><h3 className="service-name"><ConnectorLogo provider={detail.data.key} />{detail.data.name}</h3><Steps connector={detail.data} />
     <KeyForm orgId={orgId} connector={detail.data} onDone={onDone} />
     <Reads connector={detail.data} /></>;
 }
@@ -60,9 +62,8 @@ export function ReplaceKey({ orgId, connection, onDone }: { orgId: string; conne
 
 function Steps({ connector: c }: { connector: ConnectorDetail }) {
   const t = useTranslations("connections");
-  const english = useLocale() === "en";
   return <div className="connector-steps">
-    <ol className="setup-steps">{(english ? c.setup_en : c.setup_es).map((step) => <li key={step}>{step}</li>)}</ol>
+    <ol className="setup-steps">{c.setup.map((step) => <li key={step}>{step}</li>)}</ol>
     <p className="text-sm"><a href={c.documentation} className="text-link underline" rel="noopener noreferrer" target="_blank">{t("vendorHelp", { name: c.name })}</a></p>
   </div>;
 }
@@ -71,7 +72,6 @@ type Replacing = { id: string; account: Record<string, string>; pinned: boolean 
 
 function KeyForm({ orgId, connector: c, replacing, onDone }: { orgId: string; connector: ConnectorDetail; replacing?: Replacing; onDone: () => void }) {
   const t = useTranslations("connections");
-  const english = useLocale() === "en";
   const store = useStoreKey(orgId);
   const id = useId();
   const typed = replacing?.pinned ? [] : c.account;
@@ -86,10 +86,10 @@ function KeyForm({ orgId, connector: c, replacing, onDone }: { orgId: string; co
   }
   const field = (name: string, label: string, control: ReactNode) => <span key={name}><label htmlFor={`${id}${name}`}>{label}</label>{control}</span>;
   return <form onSubmit={submit} className="routine-form" autoComplete="off">
-    {typed.map((f) => field(`account.${f.id}`, english ? f.label_en : f.label_es, f.choices.length > 0
+    {typed.map((f) => field(`account.${f.id}`, f.label, f.choices.length > 0
       ? <select id={`${id}account.${f.id}`} name={`account.${f.id}`} defaultValue={replacing?.account[f.id] ?? f.choices[0]}>{f.choices.map((v) => <option key={v}>{v}</option>)}</select>
       : <input id={`${id}account.${f.id}`} name={`account.${f.id}`} required maxLength={200} defaultValue={replacing?.account[f.id]} autoComplete="off" autoCapitalize="none" spellCheck={false} />))}
-    {c.credential.map((f) => field(`credential.${f.id}`, english ? f.label_en : f.label_es,
+    {c.credential.map((f) => field(`credential.${f.id}`, f.label,
       f.multiline
         ? <textarea id={`${id}credential.${f.id}`} name={`credential.${f.id}`} rows={6} required maxLength={4096} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby={`${id}kept`} />
         : <input id={`${id}credential.${f.id}`} name={`credential.${f.id}`} type="password" required maxLength={4096} autoComplete="off" aria-describedby={`${id}kept`} />))}
@@ -100,13 +100,12 @@ function KeyForm({ orgId, connector: c, replacing, onDone }: { orgId: string; co
   </form>;
 }
 
-/** What Atesta reads and what it cannot show about the key: said before the key is handed over. */
+/** What Grulla reads and what it cannot show about the key: said before the key is handed over. */
 function Reads({ connector: c }: { connector: ConnectorDetail }) {
   const t = useTranslations("connections");
-  const english = useLocale() === "en";
   return <div className="connector-reads">
     <h3 className="font-medium">{t("reads")}</h3>
-    <ul className="dossier-list text-sm">{c.reads.map((r) => <li key={r.id}>{english ? r.title_en : r.title_es}</li>)}</ul>
+    <ul className="dossier-list text-sm">{c.reads.map((r) => <li key={r.id}>{r.title}</li>)}</ul>
     {c.limits.map((limit) => <p key={limit} className="text-sm text-muted">{t(`limits.${limit as "credential_kind_not_readable"}`)}</p>)}
     {c.tested_on === null ? <p className="text-sm text-muted">{t("notTested", { name: c.name })}</p> : null}
   </div>;

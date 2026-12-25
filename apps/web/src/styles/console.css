@@ -501,8 +501,16 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 /* Applications (connector-definitions spec): one press per service, a full row each. */
 .service-list { margin: 0.75rem 0 0; padding: 0; list-style: none; border-block-start: 1px solid var(--color-border-subtle); }
 .service-list > li { border-block-end: 1px solid var(--color-border-subtle); }
-.service-list button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem; width: 100%; min-height: 2.75rem; padding: 0.625rem 0.5rem; text-align: start; }
+.service-list button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.125rem 1rem; width: 100%; min-height: 2.75rem; padding: 0.625rem 0.5rem; text-align: start; }
 .service-list button:hover { background: var(--color-surface); }
+/* Narrow: the detail always goes under the name, so no row differs because its name is long. */
+@media (max-width: 30rem) { .service-list button > .text-sm { flex-basis: 100%; padding-inline-start: 2.25rem; } }
+.service-name, .connection-name { display: flex; align-items: center; gap: 0.75rem; }
+.service-name { font-weight: 500; }
+/* One box for every logo, whatever its shape; the drawing keeps its owner's proportions. */
+.connector-logo { display: grid; flex: none; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; }
+.connector-logo img { inline-size: 1.5rem; block-size: 1.5rem; object-fit: contain; }
+.service-marks { margin-top: 1rem; font-size: 0.8125rem; color: var(--color-muted); }
 .connector-steps { display: grid; gap: 0.75rem; margin-block: 0.75rem 1.25rem; }
 .connector-steps .setup-steps { gap: 0.5rem; }
 .connector-reads { display: grid; gap: 0.5rem; max-width: 72ch; }

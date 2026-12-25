@@ -14,6 +14,7 @@ import { CopyButton } from "./copy-button";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { Icon } from "@atesta/ui/icons";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
+import { ConnectorLogo } from "./connector-logo";
 import { ConnectKey, ConnectorAccess, ReplaceKey, ServiceList, WhyNotVerified } from "./connector-forms";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 
@@ -79,8 +80,8 @@ function Row({ connection: c, org, admin, current, navigate }: { connection: Con
     : google && c.status === "pending_setup" && !c.google_subject_set ? t("googleNextSubject") : null;
   const access = t(google ? "googleAccess" : c.with_key ? "reads" : "permissions");
   return <><tr aria-current={current ? "true" : undefined}>
-    <td data-label={t("connection")}><span className="font-medium">{c.display_name}</span>
-      <span className="block text-sm text-muted">{c.provider_name}</span></td>
+    <td data-label={t("connection")}><span className="connection-name"><ConnectorLogo provider={c.provider} /><span><span className="font-medium">{c.display_name}</span>
+      <span className="block text-sm text-muted">{c.provider_name}</span></span></span></td>
     <td data-label={t("tenant")}>{account ? <span className="font-mono text-sm">{account}</span> : <span className="text-muted">{t(google ? "noDomain" : c.with_key ? "noAccount" : "noTenant")}</span>}</td>
     <td data-label={t("state")}><Badge state={STATE[c.status] ?? "connectionWaiting"}>{t(`statuses.${status as "active"}`)}</Badge>
       {note ? <span className="block text-sm text-muted">{note}</span> : null}

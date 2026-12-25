@@ -4074,6 +4074,7 @@
     "keyVerifyingNote": "Checking the key and doing the first read.",
     "keyOtherAccount": "The key belongs to another account. Change it for one of the account already connected.",
     "keyAccountConnected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
+    "trademarks": "Logos are trademarks of their owners and do not mean that they endorse Atesta. MongoDB® is a registered trademark of MongoDB, Inc.",
     "keyNoAnswer": "The service did not answer as expected. Verify it again.",
     "confirmDisconnectKey": "Disconnect {name}? Grulla stops reading it and deletes the key. Revoke it in {service} too.",
     "categories": {

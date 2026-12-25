@@ -142,6 +142,21 @@ uv run python infra/egress/build.py
 AWS's hosts were recorded by running Prowler's 45 checks against a simulated account. Azure's
 include `*.vault.azure.net`: without it Prowler drops the whole vault from its results.
 
+### Logos
+
+Every service shows its owner's official logo, unmodified, in the console only: it names the service
+and claims no partnership, and an owner's request to take one down is met (owner decision,
+2026-12-25, #767). It never appears on the public site.
+
+- **In this repository:** the six logos whose owners offer them publicly with terms that allow it, or
+  with none written. Files, source and terms are in `THIRD_PARTY_NOTICES.md`.
+- **Outside it:** the repository is public and does not redistribute the rest. Their files go in
+  `apps/web/public/connector-logos/local/`, which git ignores, before the web app is built:
+  `<key>.svg` or `<key>.png`, and `<key>-dark.*` for dark backgrounds. The deployment that builds the
+  app has to put them there.
+- **Missing file:** the service shows one neutral icon. The build lists the files it has, so nothing
+  asks for one that is not there, and a build without the folder is a valid build.
+
 ### Results
 
 A run writes `atesta.ocsf.json` with the fields `atesta_core.ocsf` reads, engine `atesta` and the
