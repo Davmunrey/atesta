@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0079`.
+Tables as of migration `0083`.
 
 ## Kinds of table
 

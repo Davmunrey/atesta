@@ -9,9 +9,10 @@ output "addresses" {
 
 output "buckets" {
   value = { for k, bucket in {
-    evidence      = ovh_cloud_storage_object_bucket.evidence
-    evidence_copy = ovh_cloud_storage_object_bucket.evidence_copy
-    backups       = ovh_cloud_storage_object_bucket.backups
+    evidence       = ovh_cloud_storage_object_bucket.evidence
+    evidence_copy  = ovh_cloud_storage_object_bucket.evidence_copy
+    connector_keys = ovh_cloud_storage_object_bucket.connector_keys
+    backups        = ovh_cloud_storage_object_bucket.backups
   } : k => { name = bucket.name, endpoint = "https://s3.${lower(bucket.region)}.io.cloud.ovh.net", region = lower(bucket.region) } }
 }
 

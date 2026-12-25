@@ -150,6 +150,18 @@ REJECTED = {
         connector(id=OWN, ref=f"{ARN}/connector/{ORG_B}/{OWN}-AbC123"),
         "ck_connections_connector_ref_own",
     ),
+    "another org's sealed key": (
+        connector(id=OWN, ref=f"sealed:connector/{ORG_B}/{OWN}"),
+        "ck_connections_connector_ref_own",
+    ),
+    "another connection's sealed key": (
+        connector(id=OWN, ref=f"sealed:connector/{ORG_A}/{uuid.uuid4()}"),
+        "ck_connections_connector_ref_own",
+    ),
+    "a Google connection naming a sealed key": (
+        google(ref=f"sealed:connector/{ORG_A}/{OWN}"),
+        "ck_connections_google_ref_in_tenant",
+    ),
     "a connector naming a Google secret": (
         connector(ref=f"local:google-{ORG_A}"),
         "ck_connections_connector_ref_own",
@@ -181,6 +193,11 @@ def test_a_google_connection_names_its_files_on_the_scan_server(tx: Session) -> 
         INSERT,
         google(ref=f"file:google-{ORG_A}", verifier_ref=f"file:google-verifier-{ORG_A}"),
     )
+
+
+def test_a_connector_names_its_sealed_key(tx: Session) -> None:
+    ref = f"sealed:connector/{ORG_A}/{OWN}"
+    tx.execute(INSERT, connector(id=OWN, ref=ref))
 
 
 def test_one_live_connection_per_tenant(tx: Session) -> None:

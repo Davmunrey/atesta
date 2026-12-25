@@ -177,7 +177,9 @@ def connect_with_key(
     session.add(connection)
     session.flush()
     _undo_with(session, store, connection)  # first: a store may keep the key and not answer
-    connection.credential_ref = store.put(organization_id, connection.id, credential)
+    connection.credential_ref = store.put(
+        organization_id, connection.id, connection.provider, credential
+    )
     connection.key_set_at = func.clock_timestamp()
     session.flush()
     session.refresh(connection)
@@ -213,7 +215,9 @@ def replace_key(
     connection.status = "pending_setup"
     connection.revoked_at = None
     session.flush()
-    connection.credential_ref = store.put(organization_id, connection.id, credential)
+    connection.credential_ref = store.put(
+        organization_id, connection.id, connection.provider, credential
+    )
     # After the store has it: a scan that started before this moment may have read the old one.
     connection.key_set_at = func.clock_timestamp()
     session.flush()

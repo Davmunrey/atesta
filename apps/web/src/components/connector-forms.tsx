@@ -130,6 +130,7 @@ export function ConnectorAccess({ orgId, connection }: { orgId: string; connecti
 const REASONS = {
   "scanning.tenant_mismatch": "keyOtherAccount",
   "scanning.account_already_connected": "keyAccountConnected",
+  "scanning.key_unavailable": "keyUnavailable",
 } as const;
 
 /** Under the state of a connection whose verification ended without an answer. */

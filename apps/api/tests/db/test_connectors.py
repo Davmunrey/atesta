@@ -4,6 +4,7 @@ The console's requests, the real scanner engine against a synthetic vendor, the 
 that pins the account, and the ingest that reaches common controls.
 """
 
+import base64
 import json
 import sys
 import uuid
@@ -15,7 +16,7 @@ import httpx
 import pytest
 from atesta_api.main import app
 from atesta_api.modules.connections.api import CredentialStoreError
-from atesta_api.modules.connections.credentials import LocalCredentialWriter
+from atesta_api.modules.connections.credentials import LocalCredentialWriter, SealedWriter
 from atesta_api.modules.identity.api import ContextReason, enter_org_context
 from atesta_api.modules.scanning.api import (
     LocalScanStore,
@@ -29,6 +30,7 @@ from atesta_scanner.connector import report as verdict
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.job import load_job
 from atesta_scanner.run import DirectorySink, run_cloud, run_connector
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
@@ -481,6 +483,59 @@ def test_disconnecting_deletes_the_key_or_changes_nothing(
     done = client.delete(url, headers=auth(subs["owner"]))
     assert (done.status_code, done.json()["status"]) == (200, "disconnected")
     assert list(keys.iterdir()) == []
+
+
+class Bucket:
+    """The two calls the API's storage user may make. It has no way to read."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, bytes] = {}
+
+    def put_object(self, *, Bucket: str, Key: str, Body: bytes) -> None:  # noqa: N803 - boto3's
+        self.files[Key] = Body
+
+    def delete_object(self, *, Bucket: str, Key: str) -> None:  # noqa: N803 - boto3's
+        self.files.pop(Key, None)
+
+
+def test_a_key_outside_aws_is_stored_sealed_and_goes_with_its_connection(
+    client: TestClient,
+    superuser: Engine,
+    app_engine: Engine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ATESTA_ENV", "test")
+    bucket = Bucket()
+    public = X25519PrivateKey.generate().public_key().public_bytes_raw()
+    app.state.credential_store = SealedWriter(bucket, "keys", base64.b64encode(public).decode())
+    try:
+        org, subs = org_with(client, superuser)
+        connection = connect(client, org, subs["owner"]).json()["id"]
+        name = f"connector/{org}/{connection}"
+        assert list(bucket.files) == [name] and KEY.encode() not in bucket.files[name]
+        scan = uuid.UUID(verify(client, org, subs["owner"], connection))
+        store = LocalScanStore(tmp_path / "scans")
+        with Session(app_engine) as session, session.begin():
+            enter_org_context(session, uuid.UUID(org), ContextReason.JOB)
+            started = start_attempt(
+                session, uuid.UUID(org), scan, attempt=1, store=store, expected_root=EXPECTED
+            )
+            assert started.job is not None
+            assert started.job.credential_ref == f"sealed:{name}"
+            raw = store.read(f"{org}/scans/{scan}/attempt-1/job.json")
+            assert load_job(raw, DEFINITIONS).credential_ref == f"sealed:{name}"
+            # The launcher could not open it, or it is gone: the page says what to do.
+            outcome = finish_attempt(session, started.job, 11, final=False, store=store)
+            assert not outcome.retry
+            code = text("SELECT error_code FROM scans WHERE id = :i")
+            assert session.scalar(code, {"i": scan}) == "scanning.key_unavailable"
+        assert shown(client, org, subs["owner"], connection)["status"] == "pending_setup"
+        url = f"/api/v1/orgs/{org}/connections/{connection}"
+        assert client.delete(url, headers=auth(subs["owner"])).status_code == 200
+        assert bucket.files == {}
+    finally:
+        app.state.credential_store = None
 
 
 @pytest.mark.parametrize(

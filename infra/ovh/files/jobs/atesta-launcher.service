@@ -8,6 +8,7 @@ RequiresMountsFor=/run/atesta-spool
 ExecStart=/usr/bin/python3 -I /opt/atesta/launcher.py
 EnvironmentFile=/etc/atesta/launcher.env
 Environment=ATESTA_SCAN_CREDENTIALS_DIR=/etc/atesta/scan-credentials
+Environment=ATESTA_CONNECTOR_KEYS_DIR=/etc/atesta/connector-keys
 Environment=ATESTA_SCAN_SPOOL_DIR=/run/atesta-spool
 Environment=ATESTA_SCAN_SOCKET=/run/atesta-scan/launcher.sock
 Environment=ATESTA_SCAN_SOCKET_GROUP=10010

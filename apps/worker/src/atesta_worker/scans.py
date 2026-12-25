@@ -146,10 +146,17 @@ def _launcher(env: Mapping[str, str]) -> ScanConfig:
     if missing:
         raise ValueError(f"the launcher runner needs {', '.join(missing)}")
     timeout = timeout_seconds(env)
-    store = S3ScanStore(env["ATESTA_SCAN_BUCKET"], s3_client(env))
+    client = s3_client(env)
+    store = S3ScanStore(env["ATESTA_SCAN_BUCKET"], client)
+    sealed = env.get("ATESTA_CREDENTIAL_BUCKET")  # the connectors' keys, which only it can open
     return ScanConfig(
         store=store,
-        runner=LauncherRunner(Path(env["ATESTA_SCAN_SOCKET"]), store, timeout_seconds=timeout),
+        runner=LauncherRunner(
+            Path(env["ATESTA_SCAN_SOCKET"]),
+            store,
+            timeout_seconds=timeout,
+            keys=S3ScanStore(sealed, client) if sealed else None,
+        ),
         expected_root=Path(env["ATESTA_SCANNER_EXPECTED"]),
         timeout_seconds=timeout,
     )

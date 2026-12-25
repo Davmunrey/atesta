@@ -1,6 +1,6 @@
 """Where a customer's read-only key goes (connector-definitions spec, The credential; ADR-023).
 
-Write-only by design: nothing here reads a key back, and in AWS the API's role could not. The
+Write-only by design: nothing here reads a key back, and outside development the API could not. The
 scanner container of that organization is the only reader. A key is named after its organization
 and connection, and the database refuses any other reference. Errors carry codes, never a key.
 """
@@ -19,10 +19,13 @@ from botocore.exceptions import (  # type: ignore[import-untyped]  # botocore sh
     ClientError,
 )
 
+from atesta_api.modules.connections.sealing import public_key, seal
 from atesta_api.platform.devenv import require_dev
+from atesta_api.platform.object_storage import s3_client
 
 _ENVIRONMENT = re.compile(r"[a-z0-9-]{1,40}")
 _LOCAL = re.compile(r"local:(connector-[0-9a-f-]{36})")
+_SEALED = re.compile(r"sealed:(connector/[0-9a-f-]{36}/[0-9a-f-]{36})")
 
 
 class CredentialStoreError(RuntimeError):
@@ -31,7 +34,11 @@ class CredentialStoreError(RuntimeError):
 
 class CredentialStore(Protocol):
     def put(
-        self, organization_id: uuid.UUID, connection_id: uuid.UUID, credential: Mapping[str, str]
+        self,
+        organization_id: uuid.UUID,
+        connection_id: uuid.UUID,
+        provider: str,
+        credential: Mapping[str, str],
     ) -> str:
         """Store or replace the key and return its reference."""
         ...
@@ -57,7 +64,11 @@ class LocalCredentialWriter:
         self._root = resolved
 
     def put(
-        self, organization_id: uuid.UUID, connection_id: uuid.UUID, credential: Mapping[str, str]
+        self,
+        organization_id: uuid.UUID,
+        connection_id: uuid.UUID,
+        provider: str,
+        credential: Mapping[str, str],
     ) -> str:
         name = f"connector-{connection_id}"
         temporary = self._root / f"{name}.{uuid.uuid4().hex}.part"
@@ -89,7 +100,11 @@ class SecretsManagerWriter:
         return f"atesta/{self._environment}/connector/{organization_id}/{connection_id}"
 
     def put(
-        self, organization_id: uuid.UUID, connection_id: uuid.UUID, credential: Mapping[str, str]
+        self,
+        organization_id: uuid.UUID,
+        connection_id: uuid.UUID,
+        provider: str,
+        credential: Mapping[str, str],
     ) -> str:
         name = self._name(organization_id, connection_id)
         value = json.dumps(dict(credential))
@@ -127,6 +142,44 @@ class SecretsManagerWriter:
             raise CredentialStoreError(type(error).__name__) from None
 
 
+class SealedWriter:
+    """Outside AWS (eu-hosting spec): one object per connection, sealed for the scan launcher. The
+    bucket keeps no versions and no lock, so what is replaced or deleted is gone."""
+
+    def __init__(self, client: Any, bucket: str, public: str) -> None:
+        self._client, self._bucket, self._public = client, bucket, public_key(public)
+
+    def put(
+        self,
+        organization_id: uuid.UUID,
+        connection_id: uuid.UUID,
+        provider: str,
+        credential: Mapping[str, str],
+    ) -> str:
+        name = f"connector/{organization_id}/{connection_id}"
+        owner = f"{organization_id}/{connection_id}/{provider}"
+        body = seal(self._public, owner, json.dumps(dict(credential)).encode())
+        self._call("put_object", Key=name, Body=body)
+        return f"sealed:{name}"
+
+    def delete(self, ref: str) -> None:
+        match = _SEALED.fullmatch(ref)
+        if match is None:
+            raise CredentialStoreError("not_a_connector_reference")
+        self._call("delete_object", Key=match.group(1))  # one that is already gone is no error
+
+    def discard(self, organization_id: uuid.UUID, connection_id: uuid.UUID) -> None:
+        self.delete(f"sealed:connector/{organization_id}/{connection_id}")
+
+    def _call(self, operation: str, **arguments: object) -> None:
+        try:
+            getattr(self._client, operation)(Bucket=self._bucket, **arguments)
+        except ClientError as error:
+            raise CredentialStoreError(_code(error)) from None
+        except BotoCoreError as error:
+            raise CredentialStoreError(type(error).__name__) from None
+
+
 def _code(error: ClientError) -> str:
     return str(error.response.get("Error", {}).get("Code", "")) or "refused"
 
@@ -144,4 +197,8 @@ def credential_store_from_env(env: Mapping[str, str]) -> CredentialStore | None:
             env["ATESTA_CREDENTIAL_ENVIRONMENT"],
             env["ATESTA_CREDENTIAL_KEY_ID"],
         )
-    raise ValueError("ATESTA_CREDENTIAL_STORE must be 'local' or 'aws'")
+    if kind == "sealed":
+        return SealedWriter(
+            s3_client(env), env["ATESTA_CREDENTIAL_BUCKET"], env["ATESTA_CREDENTIAL_PUBLIC_KEY"]
+        )
+    raise ValueError("ATESTA_CREDENTIAL_STORE must be 'local', 'aws' or 'sealed'")

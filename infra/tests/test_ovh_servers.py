@@ -27,6 +27,12 @@ SERVICES = [
 ]
 
 
+def env_files(service: dict[str, Any]) -> dict[str, bool]:
+    """Each file by its name, and whether the container needs it to start."""
+    listed = [f if isinstance(f, dict) else {"path": f} for f in service.get("env_file", [])]
+    return {Path(f["path"]).name: f.get("required", True) for f in listed}
+
+
 def sources(service: dict[str, Any]) -> list[str]:
     volumes = service.get("volumes", [])
     return [v["source"] if isinstance(v, dict) else v.split(":")[0] for v in volumes]
@@ -72,17 +78,32 @@ def test_only_the_web_is_open_to_the_internet() -> None:
 
 def test_each_process_has_its_own_database_login_and_storage_key() -> None:
     def files(role: str, name: str) -> set[str]:
-        listed = compose(role)["services"][name].get("env_file", [])
-        return {Path(f).name for f in listed} - {"shared.env"}
+        return env_files(compose(role)["services"][name]).keys() - {"shared.env"}
 
     assert files("app", "web") == files("jobs", "egress") == set()
-    assert files("app", "api") == {"database-app.env", "api.env"}
+    assert files("app", "api") == {"database-app.env", "api.env", "connectors.env"}
     assert files("app", "operator") == {"database-operator.env", "operator.env"}
     assert files("app", "migrate") == files("app", "catalog") == {"database-owner.env"}
     # Not on the server that is open to the internet.
-    assert files("jobs", "erasure") == {"database-owner.env", "erasure.env"}
+    assert files("jobs", "erasure") == {"database-owner.env", "erasure.env", "connectors.env"}
     assert files("jobs", "evidence-copy") == {"erasure.env"}
-    assert files("jobs", "worker") == {"database-app.env", "worker.env"}
+    assert files("jobs", "worker") == {"database-app.env", "worker.env", "connectors.env"}
+
+
+def test_the_connectors_that_need_a_key_are_off_until_their_file_is_there() -> None:
+    for role, _, service in (p.values for p in SERVICES):
+        optional = {name for name, needed in env_files(service).items() if not needed}  # type: ignore[arg-type]
+        assert optional <= {"connectors.env"}, role
+        assert "connectors.env" not in env_files(service).keys() - optional  # type: ignore[arg-type]
+
+
+def test_the_key_that_opens_the_others_stays_on_jobs() -> None:
+    unit = (FILES / "jobs" / "atesta-launcher.service").read_text()
+    [folder] = re.findall(r"ATESTA_CONNECTOR_KEYS_DIR=(\S+)", unit)
+    before, _, after = SETUP.partition("\njobs() {")
+    assert f"install -d -m 700 {folder}\n" in after
+    assert folder not in before
+    assert not any(source.startswith(folder) for p in SERVICES for source in sources(p.values[2]))  # type: ignore[arg-type]
 
 
 def test_a_scan_can_only_go_out_through_the_proxy() -> None:
@@ -94,10 +115,12 @@ def test_a_scan_can_only_go_out_through_the_proxy() -> None:
     assert scan["driver_opts"] == isolated
     on_it = [name for name, s in jobs["services"].items() if "scan" in s["networks"]]
     assert on_it == ["egress"]
+    launcher = (ROOT / "infra/scan-launcher/launcher.py").read_text()
+    assert f'outside: str = "{jobs["networks"]["out"]["name"]}"' in launcher
 
 
-def test_a_scan_reaches_microsoft_and_google_and_nobody_else() -> None:
-    """No other product can be connected here, so the proxy names no other host."""
+def test_the_shared_proxy_reaches_microsoft_and_google_and_nobody_else() -> None:
+    """A connector's scan has a proxy of its own (infra/tests/test_scan_launcher.py)."""
     command = compose("jobs")["services"]["egress"]["command"]
     assert command[:2] == ["-c", "/etc/envoy/consented.yaml"]
     assert "infra/egress/consented.yaml" in (ROOT / "infra/egress/Dockerfile").read_text()

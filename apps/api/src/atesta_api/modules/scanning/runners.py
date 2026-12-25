@@ -19,6 +19,7 @@ from atesta_api.platform.devenv import require_dev
 OCSF_FILE = "prowler.ocsf.json"
 CONNECTOR_FILE = "atesta.ocsf.json"  # a connector definition's run
 MANIFEST_FILE = "manifest.json"
+CREDENTIAL_UNAVAILABLE = 11  # scanner/atesta_scanner/exits.py
 JOB_FILE = "job.json"  # next to out/, written by the worker before the run
 _SEGMENT = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]*")
 # Atesta provider -> Prowler provider folder name.

@@ -38,7 +38,11 @@ services:
   api:
     <<: [*locked, *database]
     image: ${ATESTA_API_IMAGE:?}
-    env_file: [/etc/atesta/shared.env, /etc/atesta/database-app.env, /etc/atesta/api.env]
+    env_file:
+      - /etc/atesta/shared.env
+      - /etc/atesta/database-app.env
+      - /etc/atesta/api.env
+      - &connectors { path: /etc/atesta/connectors.env, required: false } # without it, only Microsoft 365 and Google
     mem_limit: 1g
     networks: [public]
 

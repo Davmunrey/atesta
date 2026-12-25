@@ -153,6 +153,17 @@ organization reads only `…/connector/<organization>/`. The connection keeps th
 database check ties the reference to the connection's own organization and id. In development, the
 store is a folder outside the repository with files of mode 0600.
 
+On our own servers (eu-hosting spec, #832) nobody offers a store that one process writes and another
+reads, so the key is sealed. The API holds a public key and encrypts for the scan launcher, which holds
+the private one: X25519, HKDF-SHA256 and ChaCha20-Poly1305, a new key pair for each message. The
+organization, the connection and the application are bound to the ciphertext, so it opens for those three
+or not at all. It is kept in a bucket without versions or lock, where the API may write and delete and
+may not read. The worker carries it to the launcher and cannot open it.
+
+A scan whose key cannot be read, because it was deleted or was sealed for another private key, ends in
+`scanning.key_unavailable`, which tells the person to replace the key. A verification ends there at once instead of being tried again,
+because the key cannot be replaced while it runs.
+
 Disconnecting deletes the credential first; if the store does not answer, nothing changes and the
 person is told. Closing an organization deletes every credential it has left with its data.
 

@@ -29,6 +29,7 @@ for last; do :; done
 for host; do case "$host" in debian@*) break ;; esac; done
 echo "$host $last" >>{root}/ssh.log
 case "$last" in *"cat /etc/atesta/database-"*) echo made-on-app ;;
+  *"cat /etc/atesta/connector-keys/public"*) echo made-on-jobs ;;
   *"/etc/atesta/*.env"*) cat {root}/before 2>/dev/null ;; true) exit 0 ;; esac
 case "$last" in
   *stdin*) echo "$host $last" >>{root}/read; cat >>{root}/read ;;
@@ -64,6 +65,7 @@ class Staging:
                 {
                     "evidence": {"name": "files", "endpoint": "e", "region": "gra"},
                     "evidence_copy": {"name": "copy", "endpoint": "c", "region": "de"},
+                    "connector_keys": {"name": "keys", "endpoint": "e", "region": "gra"},
                 }
             ),
             "s3_keys": value(dict.fromkeys(("api", "worker", "erasure", "backup"), pair)),
@@ -150,7 +152,11 @@ def test_every_container_finds_its_files_and_the_runbook_names_every_setting(
     given = staging.files()
     for role in ("app", "jobs"):
         services = yaml.safe_load((INFRA / "files" / role / "compose.yaml").read_text())["services"]
-        needed = {Path(f).name for s in services.values() for f in s.get("env_file", [])}
+        needed = {
+            Path(f["path"] if isinstance(f, dict) else f).name
+            for s in services.values()
+            for f in s.get("env_file", [])
+        }
         database = {f"database-{name}.env" for name in ("app", "owner", "operator")}  # setup.sh
         needed -= database
         assert {name for r, name in given if r == role} - database == needed
@@ -161,6 +167,17 @@ def test_every_container_finds_its_files_and_the_runbook_names_every_setting(
                 file
             )
         assert "None" not in values.values()
+
+
+def test_the_connectors_seal_for_the_key_that_jobs_made(staging: Staging) -> None:
+    assert staging.up().returncode == 0
+    given = staging.files()
+    assert given["app", "connectors.env"] == given["jobs", "connectors.env"]
+    assert given["app", "connectors.env"] == {
+        "ATESTA_CREDENTIAL_STORE": "sealed",
+        "ATESTA_CREDENTIAL_BUCKET": "keys",
+        "ATESTA_CREDENTIAL_PUBLIC_KEY": "made-on-jobs",
+    }
 
 
 def test_no_secret_is_in_a_command_or_on_the_screen(staging: Staging) -> None:

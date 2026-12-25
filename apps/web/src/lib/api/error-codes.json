@@ -360,6 +360,7 @@
   "scanning.connection_not_active",
   "scanning.daily_limit",
   "scanning.engine_failed",
+  "scanning.key_unavailable",
   "scanning.not_found",
   "scanning.organization_paused",
   "scanning.organization_suspended",

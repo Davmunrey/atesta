@@ -699,6 +699,7 @@
       "daily_limit": "You have used today's 6 manual scans for this connection. Scheduled scans keep running. You can scan again after midnight, Madrid time.",
       "connection_not_active": "This connection is not active yet. Finish its setup and verify it before scanning.",
       "engine_failed": "The scan could not finish. Run it again later.",
+      "key_unavailable": "Grulla could not use the key it keeps for this connection, so nothing was read. Try the scan again. If it fails again, change the key.",
       "not_found": "We could not find that scan, or you do not have access.",
       "output_invalid": "The scan's output was not valid and was discarded. No data from this attempt was kept.",
       "tenant_mismatch": "The scan's output belonged to another tenant and was discarded. Check which tenant the connection points to.",
@@ -4659,6 +4660,7 @@
     "keyAccountConnected": "This account is already connected through another connection. Use that one, or disconnect it before verifying this one.",
     "trademarks": "Logos are trademarks of their owners and do not mean that they endorse Grulla. MongoDB® is a registered trademark of MongoDB, Inc.",
     "keyNoAnswer": "The service did not answer as expected. Verify it again.",
+    "keyUnavailable": "Grulla could not use the key it keeps for this connection. Verify it again. If it fails again, change the key.",
     "confirmDisconnectKey": "Disconnect {name}? Grulla stops reading it and deletes the key. Revoke it in {service} too.",
     "categories": {
       "cloud": "Cloud",
