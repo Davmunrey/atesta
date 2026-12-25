@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
+import type { AssetInventory } from "@/lib/api/assets";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
 import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
@@ -84,6 +85,10 @@ export function useRecordStates() {
         s.unconfirmed && t("privacy.unconfirmed"), s.incomplete > 0 && t("privacy.incomplete", { count: s.incomplete }),
         s.held > 0 && t("privacy.held", { count: s.held }), s.reviewOverdue > 0 && t("privacy.reviewOverdue", { count: s.reviewOverdue })), late: s.overdue > 0 || s.confirmationOverdue || s.reviewOverdue > 0,
         open: s.open > 0, calm: s.open > 0 ? t("privacy.calmOpen", { count: s.open }) : t("privacy.calm") };
+    },
+    assets: ({ assets }: AssetInventory): RecordState => {
+      const unowned = assets.filter((a) => !a.ended_on && !a.owner).length;
+      return { needs: some(unowned > 0 && t("assets.unowned", { count: unowned })), late: false, calm: t("assets.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

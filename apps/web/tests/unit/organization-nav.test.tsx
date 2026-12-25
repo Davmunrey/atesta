@@ -52,7 +52,7 @@ it("shows an auditor only what they may read, with the end of their access", asy
   window.history.replaceState(null, "", "/app/org?org=primary");
   renderShell("auditor");
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Internal audits", "Monthly report", "Auditor's questions"]);
+  expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual(["Overview", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Assets", "Suppliers", "Continuity", "Incidents", "Training", "Access reviews", "Internal audits", "Monthly report", "Auditor's questions"]);
   expect(screen.getByRole("note").textContent).toBe("Auditor access, to read and ask questions, until 31 December 2026");
 });
 
@@ -90,7 +90,7 @@ it.each(["/app", "/app/new", "/app/members?org=unknown"])("shows no organization
   expect(screen.queryByLabelText("Organization")).toBeNull();
 });
 
-const use = (spare: string[]) => ["access_reviews", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
+const use = (spare: string[]) => ["access_reviews", "assets", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
 function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary") {
   window.history.replaceState(null, "", url);
   stubApi({
@@ -101,11 +101,11 @@ function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary
 }
 
 it("folds the records nobody needs yet, says how many, and drops a section left empty", async () => {
-  renderUse([200, use(["risks", "suppliers", "continuity", "incidents"])]);
-  const summary = await screen.findByText("More records (4)");
+  renderUse([200, use(["assets", "risks", "suppliers", "continuity", "incidents"])]);
+  const summary = await screen.findByText("More records (5)");
   const group = summary.closest("details")!;
   expect(group.open).toBe(false);
-  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Risks", "Suppliers", "Continuity", "Incidents"]);
+  expect(within(group).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Risks", "Assets", "Suppliers", "Continuity", "Incidents"]);
   expect(screen.getAllByText("Risks")).toHaveLength(1); // the entry, without its section
 });
 
@@ -117,11 +117,11 @@ it("keeps the folded group open on the page the person is on", async () => {
 it("folds nothing that has been used, nor anything when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(14));
+  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(15));
   expect(screen.queryByText(/More records/)).toBeNull();
   cleanup();
   renderUse([503, {}]);
-  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(14);
+  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(15);
 });
 
 it("provides a skip link to the main content", async () => {

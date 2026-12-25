@@ -522,6 +522,10 @@
       "rehearsal_nothing_to_ask": "There are no measures to pick from: check that you follow this framework and which measures you have left out.",
       "failure_not_proposed": "This failure already has a task, was dismissed or no longer fails. Reload the page.",
       "failure_has_task": "This failure already has another open task. Close that one first.",
+      "asset_not_found": "We could not find that asset, or it is no longer in use.",
+      "asset_changed": "Someone changed this asset while you had it open, and nothing was saved. Check the new version and try again.",
+      "asset_name_taken": "There is already an asset in use with that name.",
+      "asset_inventory_empty": "There are no assets in use to review.",
       "client_questionnaire_not_found": "We could not find that questionnaire.",
       "client_question_not_found": "This question is not in this questionnaire. Reload the page.",
       "client_topic_unknown": "That topic no longer exists. Reload the page.",
@@ -1504,6 +1508,9 @@
       "organization_paused": "Paused the organization",
       "organization_pause_ended": "Resumed the organization",
       "organization_trial_extended": "Extended the trial by 7 days",
+      "asset_created": "Added an asset to the inventory",
+      "asset_updated": "Changed an asset of the inventory",
+      "asset_inventory_reviewed": "Recorded a review of the asset inventory",
       "client_questionnaire_created": "Added a client's questionnaire",
       "client_questionnaire_updated": "Changed a client's questionnaire",
       "client_questionnaire_answered": "Answered questions of a client's questionnaire",
@@ -1884,6 +1891,7 @@
     "continuity": "Continuity",
     "governance": "Governance",
     "rehearsals": "Rehearsal",
+    "assets": "Assets",
     "clientQuestionnaires": "Client questionnaires"
   },
   "routines": {
@@ -3177,6 +3185,10 @@
     "lawChanges": {
       "pending": "{count, plural, one {# regulatory change to review} other {# regulatory changes to review}}",
       "calm": "There are no regulatory changes to review."
+    },
+    "assets": {
+      "unowned": "{count, plural, one {# asset without an owner} other {# assets without an owner}}",
+      "calm": "Every asset in use has an owner."
     }
   },
   "expectedEvidence": {
@@ -4544,7 +4556,14 @@
       "choose": "Choose…",
       "save": "Save asset",
       "table": "Asset table",
-      "import": "Import from Excel"
+      "import": "Import from Excel",
+      "take": "Take from the inventory",
+      "takeHelp": "They come with the value they had in your last analysis with this method. Check it here.",
+      "takeAll": "{count, plural, one {Select it} other {Select all #}}",
+      "takeClear": "Clear the selection",
+      "takeChosen": "{count, plural, =0 {Add to the analysis} one {Add # asset} other {Add # assets}}",
+      "takeNone": "Every asset of the inventory is already in this analysis.",
+      "takeOpen": "Open the inventory"
     },
     "threat": {
       "title": "Threats",
@@ -6521,6 +6540,74 @@
       "control": "The reason is kept in the history. It is proposed again only if the control passes and then fails.",
       "continuity_test": "The reason is kept in the history. This test is not proposed again; a later one that does not work is."
     }
+  },
+  "assets": {
+    "title": "Assets",
+    "loading": "Loading assets…",
+    "intro": "One list of what your organization works with: information, services, applications, equipment, places. The risk analyses take their assets from here, and an asset added to an analysis joins this list.",
+    "create": "New asset",
+    "createHelp": "Say what it is and who answers for it. The rest can wait.",
+    "add": "Add asset",
+    "empty": "There are no assets yet.",
+    "emptyHelp": "Add the first one here, or add it to a risk analysis: it will show in both.",
+    "list": "Asset list",
+    "asset": "Asset",
+    "name": "Name",
+    "type": "Type",
+    "choose": "Choose…",
+    "owner": "Owner",
+    "ownerField": "Owner (optional)",
+    "ownerHelp": "The person or position that answers for it.",
+    "location": "Where it is",
+    "locationField": "Where it is (optional)",
+    "description": "Description",
+    "descriptionField": "Description (optional)",
+    "criticality": "Criticality",
+    "undecided": "Not decided yet",
+    "criticalities": {
+      "low": "Low",
+      "important": "Important",
+      "critical": "Critical"
+    },
+    "criticalityHelp": {
+      "low": "Low: if it fails, work goes on",
+      "important": "Important: if it fails, the service suffers",
+      "critical": "Critical: if it fails, an essential service stops"
+    },
+    "analyses": "Risk analyses",
+    "unowned": "No owner",
+    "ended": "Out of use since {date}",
+    "endedOn": "Out of use since",
+    "endedHelp": "Leave it empty while it is in use. It stays in the list, and no new analysis can take it.",
+    "filter": "Asset filters",
+    "search": "Find by name, type, owner or place",
+    "noMatch": "No asset matches.",
+    "missing": "{count, plural, one {# asset of your risk analyses is not here} other {# assets of your risk analyses are not here}}",
+    "missingHelp": "They were recorded before this inventory existed. Bringing them in changes nothing in the analyses.",
+    "bringIn": "Bring them in",
+    "broughtIn": "The assets are in the inventory.",
+    "reviews": "Reviews",
+    "reviewsHelp": "A person checks the whole list and says it is right. Each review leaves evidence on the asset inventory control.",
+    "noReviews": "Nobody has reviewed the inventory yet.",
+    "addReview": "Record a review",
+    "addReviewHelp": "Grulla writes down how many assets are in use today and how many have no owner.",
+    "reviewer": "Who reviewed it",
+    "reviewedOn": "Date",
+    "reviewNote": "What was found (optional)",
+    "reviewLine": "{name} reviewed {count, plural, one {# asset} other {# assets}}, {unowned, plural, =0 {all with an owner} other {# without an owner}}.",
+    "profile": "Record",
+    "edit": "Change",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Asset saved.",
+    "usedIn": "Risk analyses that use it",
+    "usedInHelp": "By this asset, or by one of the same name typed there. Changing it here changes nothing in them.",
+    "notUsed": "No risk analysis uses it.",
+    "accepted": "Risk accepted",
+    "draft": "Not accepted yet",
+    "history": "Change history",
+    "recorded": "Asset recorded",
+    "changed": "Changed: {fields}"
   },
   "clientQuestionnaires": {
     "title": "Client questionnaires",

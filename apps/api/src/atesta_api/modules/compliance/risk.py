@@ -20,6 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.asset_inventory import join_inventory
 from atesta_api.modules.compliance.control_access import visible_controls
 from atesta_api.modules.compliance.models import (
     Control,
@@ -265,6 +266,35 @@ def _threats(
         if not row.removed:
             out[row.analysis_id].append(row)
     return out
+
+
+def assets_ever(session: Session, org: uuid.UUID, analysis_id: uuid.UUID) -> set[uuid.UUID]:
+    """The ids an analysis has used, removed ones included: a removed asset does not come back
+    with the threats it had."""
+    r = RiskAssetRevision
+    return set(
+        session.scalars(
+            select(r.asset_id)
+            .where(r.organization_id == org, r.analysis_id == analysis_id)
+            .distinct()
+        )
+    )
+
+
+def current_uses(
+    session: Session, org: uuid.UUID
+) -> list[tuple[RiskAnalysis, list[RiskAssetRevision]]]:
+    """The assets of every analysis that a later one has not replaced, latest analysis first."""
+    rows = session.scalars(
+        select(RiskAnalysis)
+        .where(
+            RiskAnalysis.organization_id == org,
+            RiskAnalysis.id.not_in(_superseded(session, org)),
+        )
+        .order_by(RiskAnalysis.created_at.desc(), RiskAnalysis.id)
+    ).all()
+    assets = _assets(session, org, [r.id for r in rows])
+    return [(r, assets[r.id]) for r in rows]
 
 
 def replaced(
@@ -570,7 +600,8 @@ def write_asset(
     body: AssetIn,
     previous: RiskAssetRevision | None,
 ) -> None:
-    """A checked asset as its next revision, and its audit event; the import uses it too."""
+    """A checked asset as its next revision, and its audit event; the import uses it too. One that
+    is new to the analysis also joins the inventory (linked-records spec)."""
     session.add(
         RiskAssetRevision(
             organization_id=member.organization_id,
@@ -586,6 +617,15 @@ def write_asset(
         )
     )
     session.flush()
+    if previous is None:
+        join_inventory(
+            session,
+            member,
+            asset_id,
+            name=body.name,
+            asset_type=body.asset_type,
+            owner=body.owner,
+        )
     _audit(session, member, analysis_id, "asset_recorded", asset=str(asset_id))
 
 

@@ -299,6 +299,10 @@
     "decisions": "Decisiones: {text}.",
     "no_decisions": "No se registraron decisiones."
   },
+  "assets": {
+    "title": "Revisión del inventario de activos",
+    "reviewed": "{reviewer} revisó el inventario de activos el {date}. Activos en uso: {in_use}; sin responsable: {unowned}. Registrado por {email}."
+  },
   "client_answers": {
     "yes": "Sí",
     "partly": "En parte",

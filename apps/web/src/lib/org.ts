@@ -54,6 +54,9 @@ export const orgPolicy = (orgId: string, id: string): string =>
 export const orgTraining = (orgId: string): string => `/app/training-campaigns?org=${encodeURIComponent(orgId)}`;
 export const orgTrainingCampaign = (orgId: string, id: string): string =>
   `/app/training-campaign?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgAssets = (orgId: string): string => `/app/assets?org=${encodeURIComponent(orgId)}`;
+export const orgAsset = (orgId: string, id: string): string =>
+  `/app/asset?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgSuppliers = (orgId: string): string => `/app/suppliers?org=${encodeURIComponent(orgId)}`;
 export const orgSupplier = (orgId: string, id: string): string =>
   `/app/supplier?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

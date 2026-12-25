@@ -20,6 +20,7 @@ const PATHS: Record<string, ReactNode> = {
   policies: <><path d="M7 3.5h7.5L19 8v12.5H7Z" /><path d="M14.5 3.5V8H19" /><path d="M10 12.5h6M10 16h6" /></>,
   training: <><path d="M3.5 9 12 5l8.5 4-8.5 4Z" /><path d="M7 11v4.5c1.4 1.3 3.1 2 5 2s3.6-.7 5-2V11" /><path d="M20.5 9v5" /></>,
   incidents: <><path d="M12 3.5 20.5 19H3.5Z" /><path d="M12 9.5V14" /><circle cx="12" cy="16.75" r=".5" /></>,
+  assets: <><rect x="4" y="4" width="16" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="16" height="6.5" rx="1.5" /><path d="M7.5 7.25h.01M7.5 16.75h.01M11 7.25h5.5M11 16.75h5.5" /></>,
   suppliers: <><path d="M3.5 6.5h10.5v10H3.5Z" /><path d="M14 10h3.5l3 3.25v3.25H14" /><circle cx="7.5" cy="17.5" r="1.75" /><circle cx="16.75" cy="17.5" r="1.75" /></>,
   rehearsals: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20.5 3.5v4h-4" /><path d="m8.75 12.25 2.25 2.25 4.25-4.75" /></>,
   clientQuestionnaires: <><path d="M4 4.5h16v11.5h-8L7.5 20v-4H4Z" /><path d="m7.75 9.5 1.25 1.25 2.25-2.5M13.5 9.5h3.5M8 13h9" /></>,

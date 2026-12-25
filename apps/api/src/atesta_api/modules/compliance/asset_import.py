@@ -4,7 +4,6 @@ Types, dimensions and levels come from the analysis's method, so this names none
 """
 
 import re
-import unicodedata
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
@@ -36,6 +35,7 @@ from atesta_api.modules.compliance.imports import (
 )
 from atesta_api.modules.compliance.models import RiskAssetRevision
 from atesta_api.modules.compliance.risk_method import ScaleTerm, methods
+from atesta_api.modules.compliance.text import same_name
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import message
@@ -47,12 +47,6 @@ router = APIRouter(
 
 VALUE = "value_"  # and the key of a dimension
 MAX_DEPENDENCY_TEXT = 32_767  # what an Excel cell holds
-
-
-def _identity(name: str) -> str:
-    """Without case, accents or extra spaces. Symbols count: "App C++" is not "App C#"."""
-    plain = unicodedata.normalize("NFKD", name.casefold())
-    return " ".join("".join(c for c in plain if not unicodedata.combining(c)).split()) or name
 
 
 def _names(term: ScaleTerm) -> tuple[str, ...]:
@@ -79,7 +73,7 @@ class AssetTarget:
         rows = risk._assets(session, org, [analysis_id])[analysis_id]
         self._recorded: dict[str, list[RiskAssetRevision]] = defaultdict(list)
         for row in rows:
-            self._recorded[_identity(row.name)].append(row)
+            self._recorded[same_name(row.name)].append(row)
         self._by_id = {str(row.asset_id): row for row in rows}
         self._new_ids: dict[str, uuid.UUID] = defaultdict(uuid.uuid4)
         self._dimensions = [d.key for d in method.dimensions]
@@ -87,7 +81,7 @@ class AssetTarget:
         self._written: dict[str, set[frozenset[str]]] = defaultdict(set)
         for row in rows:
             if names := self._depends_on(row):
-                self._written["; ".join(names)].add(frozenset(map(_identity, names)))
+                self._written["; ".join(names)].add(frozenset(map(same_name, names)))
         self._links: dict[str, list[uuid.UUID]] = {}  # by identity, from the last `together`
 
         def label(term: ScaleTerm) -> str:
@@ -108,14 +102,14 @@ class AssetTarget:
 
     def _depends_on(self, row: RiskAssetRevision) -> list[str]:
         names = [self._by_id[d].name for d in row.depends_on if d in self._by_id]
-        return sorted(names, key=lambda name: (_identity(name), name))
+        return sorted(names, key=lambda name: (same_name(name), name))
 
     def identify(self, values: Values) -> tuple[str, str]:
         name = str(values["name"])
-        same = self._recorded.get(_identity(name), [])
+        same = self._recorded.get(same_name(name), [])
         if len(same) > 1:
             raise RefusedError(Refusal("asset_ambiguous", "name", {"name": name}))
-        return _identity(name), same[0].name if same else name
+        return same_name(name), same[0].name if same else name
 
     def current(self, identity: str) -> Values | None:
         same = self._recorded.get(identity)
@@ -142,11 +136,11 @@ class AssetTarget:
             # One spelling and one order, so the same list written another way is no change. A
             # text with a name that is not recorded stays: it may be one name with a ";" inside.
             names = {
-                i: self._recorded[i][0].name for i in map(_identity, listed) if i in self._recorded
+                i: self._recorded[i][0].name for i in map(same_name, listed) if i in self._recorded
             }
-            if whole := self._recorded.get(_identity(text)):
+            if whole := self._recorded.get(same_name(text)):
                 after = {**after, "depends_on": whole[0].name}
-            elif all(_identity(name) in names for name in listed):
+            elif all(same_name(name) in names for name in listed):
                 after = {**after, "depends_on": "; ".join(names[i] for i in sorted(names))}
         return after
 
@@ -189,10 +183,10 @@ class AssetTarget:
 
     def _read(self, text: str, items: Mapping[str, Values]) -> frozenset[str] | Refusal:
         """The identities a cell names, or why it cannot be told."""
-        listed = {_identity(name): name for name in _listed(text)}
+        listed = {same_name(name): name for name in _listed(text)}
         unknown = [n for i, n in listed.items() if i not in self._recorded and i not in items]
         readings = set(self._written.get(text, ()))
-        whole = _identity(text)
+        whole = same_name(text)
         if whole in self._recorded or whole in items:
             readings.add(frozenset([whole]))
         if not readings and unknown:

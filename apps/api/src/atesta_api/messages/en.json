@@ -742,6 +742,10 @@
     "decisions": "Decisions: {text}.",
     "no_decisions": "No decisions were recorded."
   },
+  "assets": {
+    "title": "Asset inventory: review",
+    "reviewed": "{reviewer} reviewed the asset inventory on {date}. Assets in use: {in_use}; without an owner: {unowned}. Recorded by {email}."
+  },
   "client_answers": {
     "yes": "Yes",
     "partly": "Partly",

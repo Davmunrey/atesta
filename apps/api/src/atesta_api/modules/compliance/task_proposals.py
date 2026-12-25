@@ -2,7 +2,7 @@
 
 What fails is read each time from the scans and the continuity tests, and proposes work; nothing is
 stored until a person accepts it, or says why not. Accepted, it is a corrective action that keeps
-its origin, and the task routes change it. Atesta never closes it (ADR-005).
+its origin, and the task routes change it. Grulla never closes it (ADR-005).
 """
 
 import uuid

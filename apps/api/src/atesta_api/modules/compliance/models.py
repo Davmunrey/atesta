@@ -1656,7 +1656,7 @@ class AssetVersion(TenantMixin, Base):
 
 
 class AssetReview(TenantMixin, Base):
-    """A person reviewed the whole inventory. Atesta counts; the person says it is right."""
+    """A person reviewed the whole inventory. Grulla counts; the person says it is right."""
 
     __tablename__ = "asset_reviews"
     __table_args__ = (

@@ -805,6 +805,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Inventory */
+        get: operations["read_inventory_api_v1_orgs__org_id__assets_get"];
+        put?: never;
+        /** Create Inventory Asset */
+        post: operations["create_inventory_asset_api_v1_orgs__org_id__assets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/assets/bring-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring In Assets
+         * @description The assets the analyses had before the inventory existed, each with the id it has there.
+         */
+        post: operations["bring_in_assets_api_v1_orgs__org_id__assets_bring_in_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/assets/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Inventory
+         * @description A person says the inventory is right; Grulla writes down how many assets it had.
+         */
+        post: operations["review_inventory_api_v1_orgs__org_id__assets_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Inventory Asset */
+        get: operations["read_inventory_asset_api_v1_orgs__org_id__assets__asset_id__get"];
+        /**
+         * Change Inventory Asset
+         * @description The whole asset as a new version; saving without a change records nothing.
+         */
+        put: operations["change_inventory_asset_api_v1_orgs__org_id__assets__asset_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/audit-questions": {
         parameters: {
             query?: never;
@@ -3632,6 +3711,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/from-inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take From Inventory
+         * @description Each with the values it was last given elsewhere, for the person to confirm. One that is
+         *     already there, by its id or its name, stays as it is.
+         */
+        post: operations["take_from_inventory_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_from_inventory_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/risk-analyses/{analysis_id}/assets/import/apply": {
         parameters: {
             query?: never;
@@ -6282,6 +6382,20 @@ export interface components {
              */
             supplier_id: string;
         };
+        /** AssetAnalysis */
+        AssetAnalysis: {
+            /** Accepted */
+            accepted: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** @enum {string} */
+        AssetCriticality: "low" | "important" | "critical";
         /** AssetIn */
         AssetIn: {
             /** Asset Id */
@@ -6303,6 +6417,15 @@ export interface components {
             values?: {
                 [key: string]: string;
             };
+        };
+        /** AssetInventory */
+        AssetInventory: {
+            /** Assets */
+            assets: components["schemas"]["InventoryAsset"][];
+            /** Missing */
+            missing: number;
+            /** Reviews */
+            reviews: components["schemas"]["AssetReviewOut"][];
         };
         /** AssetOut */
         AssetOut: {
@@ -6329,6 +6452,52 @@ export interface components {
             values: {
                 [key: string]: string;
             };
+        };
+        /** AssetReviewIn */
+        AssetReviewIn: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+            /** Reviewer Name */
+            reviewer_name: string;
+        };
+        /** AssetReviewOut */
+        AssetReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** In Use */
+            in_use: number;
+            /** Note */
+            note: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /**
+             * Reviewed On
+             * Format: date
+             */
+            reviewed_on: string;
+            /** Reviewer Name */
+            reviewer_name: string;
+            /** Unowned */
+            unowned: number;
+        };
+        /** AssetsFromInventoryIn */
+        AssetsFromInventoryIn: {
+            /** Asset Ids */
+            asset_ids: string[];
         };
         /** AssignmentIn */
         AssignmentIn: {
@@ -9940,6 +10109,147 @@ export interface components {
             /** Without Action */
             without_action: number;
         };
+        /** InventoryAsset */
+        InventoryAsset: {
+            /** Analyses */
+            analyses: number;
+            /** Asset Type */
+            asset_type: string;
+            criticality: components["schemas"]["AssetCriticality"] | null;
+            /** Description */
+            description: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** InventoryAssetChangeIn */
+        InventoryAssetChangeIn: {
+            /** Asset Type */
+            asset_type: string;
+            criticality?: components["schemas"]["AssetCriticality"] | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /** Name */
+            name: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+        };
+        /** InventoryAssetDetail */
+        InventoryAssetDetail: {
+            /** Analyses */
+            analyses: number;
+            /** Asset Type */
+            asset_type: string;
+            criticality: components["schemas"]["AssetCriticality"] | null;
+            /** Description */
+            description: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+            /** Used In */
+            used_in: components["schemas"]["AssetAnalysis"][];
+            /**
+             * Version Id
+             * Format: uuid
+             */
+            version_id: string;
+            /** Versions */
+            versions: components["schemas"]["InventoryAssetVersion"][];
+        };
+        /** InventoryAssetIn */
+        InventoryAssetIn: {
+            /** Asset Type */
+            asset_type: string;
+            criticality?: components["schemas"]["AssetCriticality"] | null;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Ended On */
+            ended_on?: string | null;
+            /**
+             * Location
+             * @default
+             */
+            location: string;
+            /** Name */
+            name: string;
+            /**
+             * Owner
+             * @default
+             */
+            owner: string;
+        };
+        /** InventoryAssetVersion */
+        InventoryAssetVersion: {
+            /** Asset Type */
+            asset_type: string;
+            criticality: components["schemas"]["AssetCriticality"] | null;
+            /** Description */
+            description: string;
+            /** Ended On */
+            ended_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Owner */
+            owner: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+        };
         /** InvitationIn */
         InvitationIn: {
             /** Access Expires On */
@@ -12483,7 +12793,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "access_reviews" | "audits" | "continuity" | "governance" | "incidents" | "policies" | "privacy" | "risks" | "suppliers" | "training";
+            key: "access_reviews" | "assets" | "audits" | "continuity" | "governance" | "incidents" | "policies" | "privacy" | "risks" | "suppliers" | "training";
             /** Needed */
             needed: boolean;
             /** Used */
@@ -16578,6 +16888,206 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_inventory_api_v1_orgs__org_id__assets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetInventory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_inventory_asset_api_v1_orgs__org_id__assets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryAssetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryAssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bring_in_assets_api_v1_orgs__org_id__assets_bring_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetInventory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_inventory_api_v1_orgs__org_id__assets_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssetInventory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_inventory_asset_api_v1_orgs__org_id__assets__asset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryAssetDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_inventory_asset_api_v1_orgs__org_id__assets__asset_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryAssetChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryAssetDetail"];
                 };
             };
             /** @description Validation Error */
@@ -23019,6 +23529,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AssetIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    take_from_inventory_api_v1_orgs__org_id__risk_analyses__analysis_id__assets_from_inventory_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                analysis_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssetsFromInventoryIn"];
             };
         };
         responses: {

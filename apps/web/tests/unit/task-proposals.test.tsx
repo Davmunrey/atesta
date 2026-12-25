@@ -20,7 +20,7 @@ const test: TaskProposal = { ...control, kind: "continuity_test", control_key: n
 function show(found: TaskProposal[], role: Role = "member") {
   const requests = stubApi({ [`GET ${api}/plan`]: [200, { today: "2026-12-15", items: [], milestones: [] }], [`GET ${api}/task-proposals`]: [200, found],
     [`GET ${api}/members`]: [200, []], [`POST ${api}/task-proposals`]: [201, {}], [`POST ${api}/task-proposals/dismissals`]: [201, {}] });
-  renderWithProviders(<PlanView org={org(role)} task={null} />, "en");
+  renderWithProviders(<PlanView org={org(role)} task={null} />);
   return requests;
 }
 const sent = async (requests: Request[]) => { await waitFor(() => expect(requests.some((r) => r.method === "POST")).toBe(true)); return requests.find((r) => r.method === "POST")!; };
@@ -42,7 +42,7 @@ it("turns a failing control into a task with the title the person leaves", async
 
 it("starts a test's task from what the tester wrote", async () => {
   show([test]);
-  expect(await screen.findByText("The test of Dec 3, 2026 failed.")).toBeTruthy();
+  expect(await screen.findByText("The test of 3 Dec 2026 failed.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Create task: Tienda" }));
   expect(within(screen.getByRole("dialog")).getByLabelText<HTMLTextAreaElement>("Detail (optional)").value).toBe("Automatizar el arranque.");
 });
@@ -78,7 +78,7 @@ it("says in the task whether the control still fails", async () => {
     control_key: "ctl.mfa", control_title_es: "Doble factor", control_title_en: "Two factors", control_now: "passes", control_framework_key: "alpha", control_requirement_code: "op.acc.6", service_id: null, service_name: null,
     status: "open", owner_user_id: "u-ana", starts_on: null, due_on: null, history: [{ status: "open", owner_user_id: "u-ana", starts_on: null, due_on: null, note: "", recorded_by: "u-leo", recorded_at: "2026-12-01T10:00:00Z" }] };
   stubApi({ [`GET ${api}/tasks/t1`]: [200, task], [`GET ${api}/members`]: [200, []] });
-  renderWithProviders(<PlanPanel org={org("member")} opened={{ task: "t1" }} close={() => {}} />, "en");
+  renderWithProviders(<PlanPanel org={org("member")} opened={{ task: "t1" }} close={() => {}} />);
   expect(await screen.findByText("Passes in the last scan")).toBeTruthy();
   expect(screen.getByRole("dialog", { name: "Corrective action" })).toBeTruthy();
   // Whoever has it finishes it or hands it on; whoever gave it, or an administrator, changes it.
