@@ -1,0 +1,51 @@
+key: fastly
+name: Fastly
+category: network
+version: fastly-v1
+sources:
+  - https://www.fastly.com/documentation/reference/api/auth-tokens/user/
+  - https://www.fastly.com/documentation/reference/api/account/customer/
+  - https://www.fastly.com/documentation/reference/api/account/user/
+setup:
+  - In Fastly, open Account, API tokens and create a token.
+  - Under Scope, tick only Read-only access (global:read).
+  - Copy the token and the Customer ID, which is in Company settings.
+base_url: https://api.fastly.com
+account:
+  - {id: customer, label: Customer ID, pattern: "[A-Za-z0-9]{1,64}"}
+credential:
+  - {id: token, label: Token with the global:read scope}
+auth: {kind: header, headers: {Fastly-Key: "{token}"}}
+read_only: {proof: scopes, request: token_self, field: scope, separator: " ", required: ["global:read"]}
+pin: {request: customer, field: id}
+requests:
+  token_self: {path: /tokens/self, single: true}
+  customer: {path: "/customer/{customer}", single: true}
+  users: {path: "/customer/{customer}/users"}
+checks:
+  - id: fastly_two_factor_required
+    title: The account requires a second factor from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: customer
+    mode: one
+    passes: [{field: force_2fa, is: true}]
+    resource: {type: Customer}
+  - id: fastly_users_two_factor_enabled
+    title: Every person has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: users
+    mode: each
+    passes: [{field: two_factor_auth_enabled, is: true}]
+    resource: {type: User, id: id, name: login}
+  - id: fastly_superusers_limited
+    title: There are between one and four superusers
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: users
+    mode: count
+    where: [{field: role, is: superuser}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Customer}

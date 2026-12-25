@@ -1,0 +1,51 @@
+key: hetzner
+name: Hetzner Cloud
+category: cloud
+version: hetzner-v1
+sources:
+  - https://docs.hetzner.com/cloud/api/getting-started/generating-api-token/
+  - https://docs.hetzner.cloud/reference/cloud
+openapi:
+  - https://docs.hetzner.cloud/cloud.spec.json
+setup:
+  - In Hetzner Console, open the project, Security, API tokens and generate a token.
+  - Choose the Read permission. Do not choose Read & Write.
+  - Copy the token. Each project needs its own.
+base_url: https://api.hetzner.cloud/v1
+account:
+  - {id: project, label: Project name, pattern: "[^\\x00-\\x1f]{1,100}"}
+credential:
+  - {id: token, label: Token with the Read permission}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only: {proof: key_type}
+pin: {account: project}
+requests:
+  servers:
+    path: /servers
+    items: servers
+    pagination: {kind: page, parameter: page, size_parameter: per_page, size: 50}
+checks:
+  - id: hetzner_servers_backups_enabled
+    title: Every server has automatic backups
+    severity: high
+    control: ctl.infrastructure_backup
+    request: servers
+    mode: each
+    passes: [{field: backup_window, present: true}]
+    resource: {type: Server, id: id, name: name}
+  - id: hetzner_servers_delete_protection
+    title: Every server is protected from deletion
+    severity: medium
+    control: ctl.infrastructure_protection
+    request: servers
+    mode: each
+    passes: [{field: protection.delete, is: true}]
+    resource: {type: Server, id: id, name: name}
+  - id: hetzner_servers_firewall_applied
+    title: Every server has a firewall applied
+    severity: high
+    control: ctl.infrastructure_protection
+    request: servers
+    mode: each
+    passes: [{field: public_net.firewalls, present: true}]
+    resource: {type: Server, id: id, name: name}

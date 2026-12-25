@@ -11,13 +11,16 @@ import json
 import re
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
 import httpx
+from atesta_core.connectors.definition import Definition, check_values
 from atesta_core.manifest import build_manifest
 from atesta_core.ocsf import OcsfError, TenantMismatchError, parse_findings, pin_tenant
 
+from atesta_scanner import connector
 from atesta_scanner.entra_token import (
     TokenRevokedError,
     TokenTransientError,
@@ -35,6 +38,7 @@ from atesta_scanner.invocation import (
     prowler_argv,
 )
 from atesta_scanner.job import Job
+from atesta_scanner.rest import Rest, RestRevokedError, RestTransientError
 from atesta_scanner.scrub import scrub
 from atesta_scanner.strip import OutputInvalidError, strip_metadata
 from atesta_scanner.verify_google import GoogleTarget, verify_google
@@ -217,4 +221,45 @@ def run_scan(
     sink.write(OCSF_FILE, stripped)
     raw_sha256 = {OCSF_FILE: hashlib.sha256(raw).hexdigest()}
     sink.write(MANIFEST_FILE, build_manifest({OCSF_FILE: stripped, LOG_FILE: log}, raw_sha256))
+    return ExitCode.DONE
+
+
+CONNECTOR_FILE = "atesta.ocsf.json"  # the findings of a connector definition's run
+
+
+def run_connector(
+    job: Job,
+    definition: Definition,
+    credential: Mapping[str, str],
+    sink: Sink,
+    client: httpx.Client | None = None,
+) -> ExitCode:
+    """Verify, then read: one process, one client, the same outputs as a Prowler run."""
+    if check_values(definition.credential, credential):
+        return ExitCode.CREDENTIAL_UNAVAILABLE
+    with client or httpx.Client(timeout=30.0, trust_env=True) as http:
+        try:
+            rest = Rest(definition, job.account, credential, http)
+            result = connector.verify(definition, rest, job.account)
+        except RestRevokedError:
+            result = connector.refused("revoked")
+        except RestTransientError:
+            result = connector.refused("transient")
+        # The credential belongs to another account than the one pinned: nothing more is read, and
+        # the worker refuses an `ok` from another tenant before it looks for findings.
+        moved = bool(job.tenant) and result["tenant_id"] not in (None, job.tenant)
+        sink.write(VERIFICATION_FILE, json.dumps(result, sort_keys=True).encode())
+        if result["verdict"] == "transient":
+            return ExitCode.VERIFICATION_TRANSIENT
+        if result["verdict"] != "ok":
+            return ExitCode.VERIFICATION_REFUSED
+        if moved:
+            return ExitCode.DONE
+        try:
+            now = datetime.now(UTC)
+            output = connector.findings(definition, rest, result["tenant_id"], now)
+        except (RestTransientError, RestRevokedError):
+            return ExitCode.PROWLER_FAILED
+    sink.write(CONNECTOR_FILE, output)
+    sink.write(MANIFEST_FILE, build_manifest({CONNECTOR_FILE: output}))
     return ExitCode.DONE

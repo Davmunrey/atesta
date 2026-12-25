@@ -1,0 +1,22 @@
+id: ctl.infrastructure_protection
+title_es: "Protección de los servidores en la nube"
+title_en: "Protection of cloud servers"
+description_es: |
+  Preparar: lista los servidores y qué puertos necesita abiertos cada uno.
+  1. Aplica un cortafuegos a cada servidor y abre solo lo necesario.
+  2. Activa la protección contra el borrado en los que están en producción.
+  3. Quita los servidores que ya no se usan.
+  Evidencia: reglas del cortafuegos y lista de servidores con su responsable.
+  Límite: los checks solo miran las aplicaciones conectadas a Atesta y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the servers and which ports each one needs open.
+  1. Apply a firewall to every server and open only what is needed.
+  2. Turn on deletion protection for those in production.
+  3. Remove servers no longer in use.
+  Evidence: the firewall rules and the list of servers with who answers for each.
+  Limit: the checks only read the applications connected to Atesta and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/123/final

@@ -17,8 +17,8 @@ _SEVERITIES = frozenset(
     {"Unknown", "Informational", "Low", "Medium", "High", "Critical", "Fatal", "Other"}
 )
 # M365 findings carry the tenant GUID in cloud.org.uid; Google ones the customer id in
-# cloud.account.uid (Prowler 5.49.0 lib/outputs/finding.py).
-_TENANT_FIELD = {"m365": "org_uid", "google_workspace": "account_uid"}
+# cloud.account.uid (Prowler 5.49.0 lib/outputs/finding.py), and so do Grulla's own connectors.
+_TENANT_FIELD = {"m365": "org_uid"}
 
 type _Path = tuple[str | int, ...]
 
@@ -127,9 +127,7 @@ def parse_findings(raw: bytes) -> list[OcsfFinding]:
 
 def pin_tenant(findings: Sequence[OcsfFinding], provider: str, tenant: str) -> None:
     """Every finding must belong to the connected tenant; one mismatch rejects the scan."""
-    field = _TENANT_FIELD.get(provider)
-    if field is None:
-        raise ValueError("unknown provider for the pin")
+    field = _TENANT_FIELD.get(provider, "account_uid")
     if not tenant:
         raise ValueError("the pin needs the expected tenant")
     for index, finding in enumerate(findings):

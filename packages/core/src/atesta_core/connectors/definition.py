@@ -1,0 +1,608 @@
+"""Connector definitions: what Atesta reads from a product, as data (connector-definitions spec).
+
+A definition names the product's API, the read-only credential the customer creates, the GET
+requests Atesta makes and the checks over their answers. It is written by hand from the vendor's
+own documentation and validated here, before anything runs. The rules that keep it safe are
+structural, so no definition can break them:
+
+- requests are GET: a definition has nowhere to say otherwise (rule 1);
+- the host is fixed, or one label or one choice of a closed list under a fixed domain, so a value
+  typed by a customer never sends a credential to another host;
+- credentials go only in headers, never in an address;
+- every definition says how the credential is known to be read-only.
+"""
+
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+from urllib.parse import urlsplit
+
+_KEY = re.compile(r"[a-z][a-z0-9]{1,31}")
+_NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
+_FIELD = re.compile(r"[A-Za-z0-9_@$-]+(\.[A-Za-z0-9_@$-]+)*")
+_PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
+_CONTROL = re.compile(r"ctl\.[a-z][a-z0-9_]{0,59}")
+_HEADER = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,63}")
+LABEL_PATTERN = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_HOST_PART = r"[a-z0-9-]+(?:\.[a-z0-9-]+)*"
+SEVERITIES = ("low", "medium", "high", "critical")
+CATEGORIES = (
+    *("cloud", "code", "communication", "crm", "data", "devices", "finance", "hr", "identity"),
+    *("monitoring", "network", "productivity", "security", "support"),
+)
+OPERATORS = (
+    *("is", "in", "not_in", "contains", "present", "at_least", "at_most"),
+    *("older_than_days", "newer_than_days"),
+)
+AUTH_KINDS = ("header", "basic", "client_credentials")
+PAGINATION = ("none", "link", "cursor", "page", "offset")
+MODES = ("each", "none", "one", "count")
+TOKEN_ANSWER = "token"  # noqa: S105 - the name of an answer, not a secret
+PROOFS = ("scopes", "role", "key_type")
+
+
+class DefinitionError(ValueError):
+    """The definition is not one Atesta runs."""
+
+
+@dataclass(frozen=True, slots=True)
+class Field:
+    """Something the customer types: an account detail, or part of the credential."""
+
+    id: str
+    label_es: str
+    label_en: str
+    pattern: str | None = None
+    choices: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class Auth:
+    kind: str
+    headers: tuple[tuple[str, str], ...] = ()  # name and template, such as "Bearer {token}"
+    username: str = ""  # basic: templates
+    password: str = ""
+    token_path: str = ""  # client_credentials: the one POST, to the vendor's token endpoint
+    client_id: str = ""
+    client_secret: str = ""
+    audience: str = ""
+
+
+@dataclass(frozen=True, slots=True)
+class Pagination:
+    kind: str = "none"
+    parameter: str = ""  # the query parameter that asks for the next page
+    field: str = ""  # cursor: where the answer names the next one
+    size_parameter: str = ""
+    size: int = 0
+    first: int = 1  # the number of the first page
+
+
+@dataclass(frozen=True, slots=True)
+class Request:
+    id: str
+    path: str
+    query: tuple[tuple[str, str], ...]
+    items: str  # where the rows are in the answer; "" when the answer itself is the list
+    single: bool  # one object, not a list
+    pagination: Pagination
+    for_each: str | None  # another request whose rows fill {item.<field>} in the path
+
+
+@dataclass(frozen=True, slots=True)
+class Condition:
+    field: str
+    operator: str
+    value: Any
+    default: Any = None  # what an absent field means, only where the vendor documents it
+    has_default: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Check:
+    id: str
+    title_es: str
+    title_en: str
+    severity: str
+    control: str  # the common control its results count for (ADR-011)
+    request: str
+    mode: str
+    where: tuple[Condition, ...]
+    passes: tuple[Condition, ...]
+    minimum: int
+    maximum: int | None
+    resource_type: str
+    resource_id: str
+    resource_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class ReadOnly:
+    """How the credential is known to read and never write (rule 1).
+
+    - `scopes`: the vendor says which scopes it holds. Anything outside `allowed` refuses it.
+      With client credentials, `request: token` reads them from the token endpoint's answer.
+    - `role`: the vendor says which role it has. Any other refuses it.
+    - `key_type`: the vendor offers a read-only kind and no way to ask which kind this one is.
+      Atesta says so on the screen and in every verification.
+
+    A product whose credential could write whatever the customer does has no definition.
+    """
+
+    proof: str
+    request: str | None
+    field: str
+    header: str
+    separator: str
+    required: tuple[str, ...]
+    allowed: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Definition:
+    key: str
+    name: str
+    category: str
+    version: str
+    sources: tuple[str, ...]
+    openapi: tuple[str, ...]  # the vendor's own machine-readable descriptions, to check against
+    setup_es: tuple[str, ...]
+    setup_en: tuple[str, ...]
+    base_url: str
+    headers: tuple[tuple[str, str], ...]
+    account: tuple[Field, ...]
+    credential: tuple[Field, ...]
+    auth: Auth
+    read_only: ReadOnly
+    pin_request: str | None  # which account the credential belongs to, as the vendor says it
+    pin_field: str  # a field of that answer, or without a request the account field typed
+    requests: Mapping[str, Request]
+    checks: tuple[Check, ...]
+    tested: date | None = None  # when it was run against a real account; None: never
+
+    @property
+    def check_ids(self) -> list[str]:
+        return sorted(check.id for check in self.checks)
+
+
+def _take(
+    data: object, where: str, required: Sequence[str], optional: Sequence[str] = ()
+) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise DefinitionError(f"{where} is not an object")
+    missing = [k for k in required if k not in data]
+    unknown = sorted(str(k) for k in data.keys() - set(required) - set(optional))
+    if missing or unknown:
+        raise DefinitionError(f"{where}: missing {missing}, unknown {unknown}")
+    return data
+
+
+def _text(value: object, where: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise DefinitionError(f"{where} is not text")
+    return value
+
+
+def _texts(value: object, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not value:
+        raise DefinitionError(f"{where} is not a list with entries")
+    return tuple(_text(item, where) for item in value)
+
+
+def _match(pattern: re.Pattern[str], value: object, where: str) -> str:
+    text = _text(value, where)
+    if not pattern.fullmatch(text):
+        raise DefinitionError(f"{where} is malformed")
+    return text
+
+
+def _one_of(value: object, choices: Sequence[str], where: str) -> str:
+    if value not in choices:
+        raise DefinitionError(f"{where} is not one of {', '.join(choices)}")
+    return str(value)
+
+
+def _fields(data: object, where: str) -> tuple[Field, ...]:
+    if not isinstance(data, list):
+        raise DefinitionError(f"{where} is not a list")
+    fields = []
+    for item in data:
+        row = _take(item, where, ("id", "label_es", "label_en"), ("pattern", "choices"))
+        name = _match(_NAME, row["id"], f"{where} id")
+        pattern = row.get("pattern")
+        if pattern is not None:
+            try:
+                re.compile(_text(pattern, f"{where}.{name} pattern"))
+            except re.error:
+                raise DefinitionError(f"{where}.{name} pattern does not compile") from None
+        choices = _texts(row["choices"], f"{where}.{name}") if "choices" in row else ()
+        fields.append(
+            Field(
+                name,
+                _text(row["label_es"], f"{where}.{name} label"),
+                _text(row["label_en"], f"{where}.{name} label"),
+                pattern,
+                choices,
+            )
+        )
+    return tuple(fields)
+
+
+def placeholders(template: str) -> list[str]:
+    return _PLACEHOLDER.findall(template)
+
+
+def _only(template: str, names: set[str], where: str) -> str:
+    if set(placeholders(template)) - names or "{" in _PLACEHOLDER.sub("", template):
+        raise DefinitionError(f"{where} names something that is not one of its fields")
+    return template
+
+
+def _labels(host: str) -> int:
+    return host.count(".") + 1
+
+
+def _base_url(value: object, account: Sequence[Field]) -> str:
+    """https, a host nobody can move elsewhere, and nothing after it but a fixed path.
+
+    The host may start with one free label, and any other field in it is a closed list. So what is
+    typed only chooses among the vendor's own addresses.
+    """
+    url = _text(value, "base_url")
+    parts = urlsplit(url)
+    host = parts.netloc
+    if parts.scheme != "https" or parts.query or parts.fragment or url.endswith("/"):
+        raise DefinitionError("base_url is not a plain https address")
+    if "{" in parts.path or "@" in host or ":" in host:
+        raise DefinitionError("base_url takes no field outside its host, no user and no port")
+    fields = {field.id: field for field in account}
+    names = placeholders(host)
+    if len(set(names)) != len(names) or set(names) - fields.keys():
+        raise DefinitionError("base_url names something that is not an account field")
+    sample = host
+    for index, name in enumerate(names):
+        field = fields[name]
+        if field.choices:
+            if not all(re.fullmatch(_HOST_PART, choice) for choice in field.choices):
+                raise DefinitionError("a host choice is not a host")
+            sample = sample.replace("{" + name + "}", min(field.choices, key=_labels))
+        elif index == 0 and host.startswith("{" + name + "}."):
+            if field.pattern != LABEL_PATTERN:
+                raise DefinitionError("the host field must take one host label only")
+        else:
+            raise DefinitionError("a free host field must be the first label")
+    # Whatever is chosen, two labels are the vendor's own: nobody types a domain.
+    fixed = sample.split("}.", 1)[-1]
+    if not re.fullmatch(_HOST_PART, fixed) or _labels(fixed) < 2:
+        raise DefinitionError("base_url must stay under the vendor's domain")
+    return url
+
+
+def _headers(data: object, where: str) -> tuple[tuple[str, str], ...]:
+    if not isinstance(data, dict):
+        raise DefinitionError(f"{where} is not an object")
+    return tuple(
+        sorted((_match(_HEADER, k, where), _text(v, f"{where} value")) for k, v in data.items())
+    )
+
+
+def _auth(data: object, names: set[str]) -> Auth:
+    if not isinstance(data, dict):
+        raise DefinitionError("auth is not an object")
+    kind = _one_of(data.get("kind"), AUTH_KINDS, "auth kind")
+    if kind == "header":
+        row = _take(data, "auth", ("kind", "headers"))
+        auth = Auth(kind, headers=_headers(row["headers"], "auth headers"))
+        if not auth.headers:
+            raise DefinitionError("auth headers is empty")
+        templates = [value for _, value in auth.headers]
+    elif kind == "basic":
+        row = _take(data, "auth", ("kind", "username", "password"))
+        password = row["password"]
+        if not isinstance(password, str):  # some vendors take the key as the user, no password
+            raise DefinitionError("auth password is not text")
+        auth = Auth(kind, username=_text(row["username"], "auth username"), password=password)
+        templates = [auth.username, auth.password]
+    else:
+        row = _take(
+            data, "auth", ("kind", "token_path", "client_id", "client_secret"), ("audience",)
+        )
+        path = _text(row["token_path"], "auth token_path")
+        if not path.startswith("/") or "{" in path or "?" in path or "//" in path:
+            raise DefinitionError("auth token_path is a fixed path")
+        auth = Auth(
+            kind,
+            token_path=path,
+            client_id=_text(row["client_id"], "auth client_id"),
+            client_secret=_text(row["client_secret"], "auth client_secret"),
+            audience=row.get("audience", ""),
+        )
+        templates = [auth.client_id, auth.client_secret, auth.audience]
+    for template in templates:
+        _only(template, names, "auth")
+    return auth
+
+
+def _pagination(data: object, where: str) -> Pagination:
+    row = _take(data, where, ("kind",), ("parameter", "field", "size_parameter", "size", "first"))
+    kind = _one_of(row["kind"], PAGINATION, where)
+    page = Pagination(
+        kind,
+        row.get("parameter", ""),
+        row.get("field", ""),
+        row.get("size_parameter", ""),
+        row.get("size", 0),
+        row.get("first", 1),
+    )
+    if kind in ("cursor", "page", "offset") and not page.parameter:
+        raise DefinitionError(f"{where} names no parameter")
+    if kind == "cursor" and not page.field:
+        raise DefinitionError(f"{where} names no field for the next page")
+    if kind in ("page", "offset") and (not page.size_parameter or page.size < 1):
+        raise DefinitionError(f"{where} needs a page size: a short page is how the list ends")
+    return page
+
+
+def _requests(data: object, account: set[str], secrets: set[str]) -> dict[str, Request]:
+    if not isinstance(data, dict) or not data:
+        raise DefinitionError("requests is not an object with entries")
+    found: dict[str, Request] = {}
+    for key, value in data.items():
+        where = f"request {key}"
+        _match(_NAME, key, where)
+        if key == TOKEN_ANSWER:
+            raise DefinitionError("a request cannot be named token")
+        row = _take(value, where, ("path",), ("query", "items", "single", "pagination", "for_each"))
+        path = _text(row["path"], f"{where} path")
+        parent = row.get("for_each")
+        if parent is not None and (parent not in found or found[parent].single):
+            raise DefinitionError(f"{where} repeats over a list defined before it")
+        if parent is not None and found[parent].for_each is not None:
+            raise DefinitionError(f"{where} repeats over a request that already repeats")
+        if not path.startswith("/") or "//" in path or "?" in path or "#" in path or ".." in path:
+            raise DefinitionError(f"{where} path is not a plain path")
+        for name in placeholders(path):
+            item = name.removeprefix("item.")
+            if name in secrets or not (
+                name in account or (parent is not None and item != name and _FIELD.fullmatch(item))
+            ):
+                raise DefinitionError(f"{where} path names an unknown field")
+        query = row.get("query", {})
+        if not isinstance(query, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) for k, v in query.items()
+        ):
+            raise DefinitionError(f"{where} query is not text")
+        for text in query.values():
+            _only(text, account, f"{where} query")
+        single = row.get("single", False)
+        if not isinstance(single, bool) or (single and ("items" in row or "pagination" in row)):
+            raise DefinitionError(f"{where} is one object or a list, not both")
+        found[key] = Request(
+            key,
+            path,
+            tuple(sorted(query.items())),
+            row.get("items", ""),
+            single,
+            _pagination(row.get("pagination", {"kind": "none"}), f"{where} pagination"),
+            parent,
+        )
+    return found
+
+
+def _condition(data: object, where: str) -> Condition:
+    if not isinstance(data, dict):
+        raise DefinitionError(f"{where} is not an object")
+    operators = [k for k in data if k in OPERATORS]
+    if len(operators) != 1:
+        raise DefinitionError(f"{where} needs one operator")
+    operator = operators[0]
+    row = _take(data, where, ("field", operator), ("default",))
+    field = _match(_FIELD, row["field"], f"{where} field")
+    value = row[operator]
+    if operator in ("in", "not_in") and not (isinstance(value, list) and value):
+        raise DefinitionError(f"{where} needs a list")
+    if operator == "present" and not isinstance(value, bool):
+        raise DefinitionError(f"{where} present is true or false")
+    if operator in ("at_least", "at_most", "older_than_days", "newer_than_days") and (
+        isinstance(value, bool) or not isinstance(value, int)
+    ):
+        raise DefinitionError(f"{where} needs a whole number")
+    return Condition(field, operator, value, row.get("default"), "default" in row)
+
+
+def _conditions(data: object, where: str) -> tuple[Condition, ...]:
+    if not isinstance(data, list) or not data:
+        raise DefinitionError(f"{where} is not a list with entries")
+    return tuple(_condition(item, where) for item in data)
+
+
+def _check(data: object, key: str, requests: Mapping[str, Request]) -> Check:
+    row = _take(
+        data,
+        "check",
+        ("id", "title_es", "title_en", "severity", "control", "request", "mode", "resource"),
+        ("where", "passes", "minimum", "maximum"),
+    )
+    check_id = _match(re.compile(key + r"(_[a-z0-9]+)+"), row["id"], "check id")
+    where = f"check {check_id}"
+    request = requests.get(row["request"])
+    if request is None:
+        raise DefinitionError(f"{where} names an unknown request")
+    mode = _one_of(row["mode"], MODES, f"{where} mode")
+    if (mode == "one") != request.single:
+        raise DefinitionError(f"{where}: `one` reads one object, the other modes read a list")
+    if (mode in ("each", "one")) != ("passes" in row):
+        raise DefinitionError(f"{where}: `each` and `one` say what passes, and only they")
+    if (mode == "count") != ("maximum" in row or "minimum" in row):
+        raise DefinitionError(f"{where}: `count` has limits, and only it")
+    if mode == "one" and "where" in row:
+        raise DefinitionError(f"{where}: `one` has no rows to choose from")
+    minimum, maximum = row.get("minimum", 0), row.get("maximum")
+    for limit in (minimum, maximum):
+        if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int)):
+            raise DefinitionError(f"{where} limits are whole numbers")
+    if maximum is not None and maximum < minimum:
+        raise DefinitionError(f"{where} limits are the wrong way round")
+    resource = _take(row["resource"], f"{where} resource", ("type",), ("id", "name"))
+    if mode in ("each", "none") and "id" not in resource:
+        raise DefinitionError(f"{where} names no id for its rows")
+    return Check(
+        check_id,
+        _text(row["title_es"], f"{where} title"),
+        _text(row["title_en"], f"{where} title"),
+        _one_of(row["severity"], SEVERITIES, f"{where} severity"),
+        _match(_CONTROL, row["control"], f"{where} control"),
+        request.id,
+        mode,
+        _conditions(row["where"], f"{where} where") if "where" in row else (),
+        _conditions(row["passes"], f"{where} passes") if "passes" in row else (),
+        minimum,
+        maximum,
+        _text(resource["type"], f"{where} resource type"),
+        resource.get("id", ""),
+        resource.get("name", resource.get("id", "")),
+    )
+
+
+_WRITES = re.compile(r"write|manage|admin|create|delete|update|edit|full|\*", re.IGNORECASE)
+
+
+def _read_only(data: object, requests: Mapping[str, Request], auth: Auth) -> ReadOnly:
+    if not isinstance(data, dict):
+        raise DefinitionError("read_only is not an object")
+    proof = _one_of(data.get("proof"), PROOFS, "read_only proof")
+    if proof == "key_type":
+        _take(data, "read_only", ("proof",))
+        return ReadOnly(proof, None, "", "", "", (), ())
+    row = _take(
+        data,
+        "read_only",
+        ("proof", "request", "required"),
+        ("field", "header", "separator", "allowed", "reads_despite_its_name"),
+    )
+    asked = row["request"]
+    if asked == TOKEN_ANSWER:
+        if auth.kind != "client_credentials" or "header" in row:
+            raise DefinitionError("only client credentials have a token answer to read")
+    elif asked not in requests or requests[asked].for_each is not None:
+        raise DefinitionError("read_only names an unknown request")
+    if ("field" in row) == ("header" in row):
+        raise DefinitionError("read_only reads a field or a header")
+    required = _texts(row["required"], "read_only required")
+    allowed = _texts(row["allowed"], "read_only allowed") if "allowed" in row else ()
+    # A vendor may name a reading scope with one of these words ("user:read:admin"): the
+    # definition then says so itself, one scope at a time, where a reviewer sees it.
+    excused = row.get("reads_despite_its_name", [])
+    named = [s for s in (*required, *allowed) if _WRITES.search(s) and s not in excused]
+    if named:
+        raise DefinitionError(f"read_only accepts what sounds like a write: {', '.join(named)}")
+    return ReadOnly(
+        proof,
+        asked,
+        row.get("field", ""),
+        row.get("header", ""),
+        row.get("separator", ""),
+        required,
+        allowed,
+    )
+
+
+def load_definition(data: object) -> Definition:
+    """The definition in `data`, or DefinitionError naming what is wrong with it."""
+    row = _take(
+        data,
+        "definition",
+        (
+            *("key", "name", "category", "version", "sources", "setup_es", "setup_en"),
+            *("base_url", "account", "credential", "auth", "read_only", "pin"),
+            *("requests", "checks"),
+        ),
+        ("headers", "openapi", "tested"),
+    )
+    key = _match(_KEY, row["key"], "key")
+    account = _fields(row["account"], "account")
+    credential = _fields(row["credential"], "credential")
+    names = [field.id for field in (*account, *credential)]
+    if len(set(names)) != len(names) or "item" in names:
+        raise DefinitionError("a field is named twice")
+    if not credential:
+        raise DefinitionError("credential has no field")
+    if any(field.choices for field in credential):
+        raise DefinitionError("a secret is not chosen from a list")
+    if any(field.pattern is None and not field.choices for field in account):
+        raise DefinitionError("every account field has a pattern or a list")
+    secrets = {field.id for field in credential}
+    requests = _requests(row["requests"], set(names) - secrets, secrets)
+    headers = _headers(row.get("headers", {}), "headers")
+    for _, value in headers:
+        _only(value, set(names) - secrets, "headers")
+    pin = _take(row["pin"], "pin", (), ("request", "field", "account"))
+    if set(pin) not in ({"request", "field"}, {"account"}):
+        raise DefinitionError("pin is a request and its field, or an account field")
+    if "account" in pin and pin["account"] not in {field.id for field in account}:
+        raise DefinitionError("pin names an unknown account field")
+    if "request" in pin and (
+        pin["request"] not in requests or requests[pin["request"]].for_each is not None
+    ):
+        raise DefinitionError("pin names an unknown request")
+    auth = _auth(row["auth"], set(names))
+    checks = tuple(_check(item, key, requests) for item in row["checks"])
+    ids = [check.id for check in checks]
+    if not checks or len(set(ids)) != len(ids):
+        raise DefinitionError("checks are missing or repeated")
+    tested = row.get("tested")
+    if tested is not None and type(tested) is not date:
+        raise DefinitionError("tested is the date of a run against a real account")
+    sources = _texts(row["sources"], "sources")
+    if not all(source.startswith("https://") for source in sources):
+        raise DefinitionError("a source is the vendor's own https address")
+    return Definition(
+        key=key,
+        name=_text(row["name"], "name"),
+        category=_one_of(row["category"], CATEGORIES, "category"),
+        version=_match(re.compile(key + r"-v[1-9][0-9]*"), row["version"], "version"),
+        sources=sources,
+        openapi=_texts(row["openapi"], "openapi") if "openapi" in row else (),
+        setup_es=_texts(row["setup_es"], "setup_es"),
+        setup_en=_texts(row["setup_en"], "setup_en"),
+        base_url=_base_url(row["base_url"], account),
+        headers=headers,
+        account=account,
+        credential=credential,
+        auth=auth,
+        read_only=_read_only(row["read_only"], requests, auth),
+        pin_request=pin.get("request"),
+        pin_field=_match(_FIELD, pin.get("account", pin.get("field")), "pin field"),
+        requests=requests,
+        checks=checks,
+        tested=tested,
+    )
+
+
+def index_definitions(files: Iterable[tuple[str, object]]) -> dict[str, Definition]:
+    """{key: definition} of (file name without its ending, content) pairs."""
+    found: dict[str, Definition] = {}
+    for name, data in files:
+        definition = load_definition(data)
+        if definition.key != name:
+            raise DefinitionError(f"{name} is named after another connector")
+        found[definition.key] = definition
+    return found
+
+
+def check_values(fields: Sequence[Field], values: Mapping[str, str]) -> list[str]:
+    """The ids of the fields whose value is missing, malformed or unknown. Never a value."""
+    wrong = {name for name in values if name not in {field.id for field in fields}}
+    for field in fields:
+        value = values.get(field.id, "")
+        if (
+            not value
+            or len(value) > 4096
+            or not value.isprintable()
+            or (field.choices and value not in field.choices)
+            or (field.pattern is not None and not re.fullmatch(field.pattern, value))
+        ):
+            wrong.add(field.id)
+    return sorted(wrong)

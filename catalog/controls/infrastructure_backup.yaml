@@ -1,0 +1,22 @@
+id: ctl.infrastructure_backup
+title_es: "Copias de seguridad de los servidores en la nube"
+title_en: "Backups of cloud servers"
+description_es: |
+  Preparar: lista los servidores, qué datos guarda cada uno y cuánto se puede perder.
+  1. Activa las copias automáticas en cada servidor con datos.
+  2. Guarda una copia fuera del mismo proveedor.
+  3. Restaura una de prueba y apunta cuánto tarda.
+  Evidencia: ajuste de las copias y resultado de la última restauración.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the servers, what data each holds and how much can be lost.
+  1. Turn on automatic backups on every server that holds data.
+  2. Keep one copy outside the same provider.
+  3. Restore one as a test and write down how long it takes.
+  Evidence: the backup settings and the result of the last restore.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final

@@ -7,5 +7,5 @@ description_es: ""
 description_en: ""
 manual: false         # true = organizational, evidence from documents
 prowler_checks: []    # Prowler check ids (must exist in pinned version)
-atesta_checks: []     # custom check ids
+atesta_checks: []     # always empty: a connector's check names its control (catalog/connectors)
 remediation_refs: []  # e.g. CCN-STIC guide sections, vendor docs

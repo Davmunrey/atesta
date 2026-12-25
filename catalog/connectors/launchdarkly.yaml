@@ -1,0 +1,46 @@
+key: launchdarkly
+name: LaunchDarkly
+category: code
+version: launchdarkly-v1
+sources:
+  - https://launchdarkly.com/docs/home/account/api
+  - https://launchdarkly.com/docs/api/account-members/get-members
+openapi:
+  - https://app.launchdarkly.com/api/v2/openapi.json
+setup:
+  - In LaunchDarkly, open Organization settings, Authorization and create an access token.
+  - Under Role, choose Reader. Do not choose Writer, Admin or Owner.
+  - Copy the token.
+base_url: https://app.launchdarkly.com
+account: []
+credential:
+  - {id: token, label: Token with the Reader role}
+auth: {kind: header, headers: {Authorization: "{token}"}}
+read_only: {proof: key_type}
+pin: {request: caller, field: accountId}
+requests:
+  caller: {path: /api/v2/caller-identity, single: true}
+  members:
+    path: /api/v2/members
+    items: items
+    pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 50}
+checks:
+  - id: launchdarkly_owners_and_admins_limited
+    title: There are between one and four owners and administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: members
+    mode: count
+    where: [{field: _pendingInvite, is: false}, {field: role, in: [owner, admin]}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Account}
+  - id: launchdarkly_members_active
+    title: Every member has signed in within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: members
+    mode: each
+    where: [{field: _pendingInvite, is: false}]
+    passes: [{field: _lastSeen, newer_than_days: 90}]
+    resource: {type: Member, id: _id, name: email}

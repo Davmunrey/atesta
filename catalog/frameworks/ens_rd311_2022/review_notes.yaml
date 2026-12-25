@@ -549,3 +549,53 @@ notes:
   change_en: "Replace it with the privileged accounts control (question Q3)."
   es: "Relación débil: restringir los portales de administración limita el acceso a la información de seguridad (R3, que la tabla no exige). Limitar quién crea grupos no segrega funciones."
   en: "Weak link: restricting admin portals limits access to security information (R3, which the table does not require). Limiting who creates groups does not segregate duties."
+- requirement_id: op.acc.6
+  control_id: ctl.app_mfa
+  covers: [op.acc.6.r2.1, op.acc.6.r8.1]
+  es: "Apoyo parcial: comprueba que las aplicaciones conectadas exigen o tienen activado el segundo factor. No mira las demás aplicaciones ni la calidad de cada factor."
+  en: "Partial support: it checks that connected applications require, or have enabled, the second factor. It does not read other applications or how strong each factor is."
+- requirement_id: op.acc.4
+  control_id: ctl.app_admin_accounts
+  covers: [op.acc.4.2]
+  es: "Apoyo parcial: cuenta los administradores de cada aplicación conectada. No decide si cada uno necesita ese papel."
+  en: "Partial support: it counts the administrators of each connected application. It does not decide whether each one needs that role."
+- requirement_id: op.acc.6
+  control_id: ctl.app_inactive_accounts
+  covers: [op.acc.6.r7.1]
+  es: "Apoyo parcial: señala las cuentas con 90 días sin uso. La aplicación no las suspende sola y el plazo lo fija la organización."
+  en: "Partial support: it points out accounts unused for 90 days. The application does not suspend them by itself, and the organization sets the period."
+- requirement_id: op.acc.6
+  control_id: ctl.app_sign_in_policy
+  covers: [op.acc.6.8, op.acc.6.r6.1]
+  es: "Apoyo parcial: comprueba el bloqueo por intentos fallidos y el cierre de sesiones sin uso donde la aplicación los ofrece. Reactivar la cuenta debe estar descrito aparte."
+  en: "Partial support: it checks lockout after failed attempts and closing of idle sessions where the application offers them. How an account is reactivated must be described separately."
+- requirement_id: op.exp.8
+  control_id: ctl.app_activity_logging
+  covers: [op.exp.8.r4.1]
+  es: "Apoyo parcial y estrecho: comprueba que el registro sale a otro sistema. No mira quién puede borrarlo allí ni cuánto se conserva."
+  en: "Partial and narrow support: it checks that the log leaves for another system. It does not read who can delete it there or how long it is kept."
+- requirement_id: op.exp.5
+  control_id: ctl.code_protection
+  covers: [op.exp.5.3, op.exp.5.r1.1]
+  es: "Apoyo parcial: comprueba que un cambio en el código no se integra con las pruebas fallando y que nadie reescribe el historial. La autorización del cambio se revisa a mano."
+  en: "Partial support: it checks that a code change is not merged while its tests fail and that nobody rewrites the history. Authorizing the change is reviewed by hand."
+- requirement_id: mp.info.6
+  control_id: ctl.infrastructure_backup
+  covers: [mp.info.6.1]
+  es: "Apoyo parcial: comprueba que los servidores tienen copias automáticas. No prueba la restauración ni que haya una copia en otro lugar."
+  en: "Partial support: it checks that servers have automatic backups. It does not test a restore or that a copy is kept elsewhere."
+- requirement_id: mp.com.1
+  control_id: ctl.infrastructure_protection
+  covers: [mp.com.1.1, mp.com.1.2]
+  es: "Apoyo parcial: comprueba que cada servidor conectado tiene un cortafuegos aplicado. No juzga sus reglas."
+  en: "Partial support: it checks that each connected server has a firewall applied. It does not judge its rules."
+- requirement_id: op.acc.4
+  control_id: ctl.network_access
+  covers: [op.acc.4.5]
+  es: "Apoyo parcial: comprueba que un dispositivo nuevo espera una aprobación y que sus claves caducan. La política de acceso remoto se aporta como documento."
+  en: "Partial support: it checks that a new device waits for approval and that its keys expire. The remote access policy is provided as a document."
+- requirement_id: mp.com.2
+  control_id: ctl.app_encryption_in_transit
+  covers: [mp.com.2.r5.1]
+  es: "Apoyo parcial y estrecho: comprueba que los envíos de las aplicaciones conectadas exigen cifrado. No cubre la red privada virtual que pide la medida."
+  en: "Partial and narrow support: it checks that deliveries from connected applications require encryption. It does not cover the virtual private network the measure asks for."

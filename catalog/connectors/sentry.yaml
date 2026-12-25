@@ -1,0 +1,67 @@
+key: sentry
+name: Sentry
+category: monitoring
+version: sentry-v1
+sources:
+  - https://docs.sentry.io/api/permissions/
+  - https://docs.sentry.io/api/organizations/retrieve-an-organization/
+  - https://docs.sentry.io/api/organizations/list-an-organizations-members/
+openapi:
+  - https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json
+setup:
+  - In Sentry, open Settings, Developer Settings and create an internal integration.
+  - Under Permissions, choose Read for Organization and for Member, and No Access for the rest.
+  - Save and copy the integration's token.
+base_url: https://{region}.sentry.io/api/0
+account:
+  - {id: region, label: Data region, choices: [us, de]}
+  - {id: organization, label: Organization slug, pattern: "[a-z0-9][a-z0-9_-]{0,99}"}
+credential:
+  - {id: token, label: Internal integration token}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only:
+  proof: scopes
+  request: organization
+  field: access
+  required: ["org:read", "member:read"]
+  allowed: ["team:read", "project:read", "event:read", "alerts:read"]
+pin: {request: organization, field: id}
+requests:
+  organization: {path: "/organizations/{organization}/", single: true}
+  members: {path: "/organizations/{organization}/members/", pagination: {kind: link}}
+checks:
+  - id: sentry_organization_two_factor_required
+    title: The organization requires a second factor from everyone
+    severity: high
+    control: ctl.app_mfa
+    request: organization
+    mode: one
+    passes: [{field: require2FA, is: true}]
+    resource: {type: Organization}
+  - id: sentry_members_two_factor_enabled
+    title: Every member has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: members
+    mode: each
+    where: [{field: pending, is: false}]
+    passes: [{field: user.has2fa, is: true}]
+    resource: {type: Member, id: id, name: email}
+  - id: sentry_owners_limited
+    title: There are between one and four owners
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: members
+    mode: count
+    where: [{field: pending, is: false}, {field: orgRole, is: owner}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Organization}
+  - id: sentry_invitations_not_expired
+    title: No expired invitation is left in place
+    severity: low
+    control: ctl.app_inactive_accounts
+    request: members
+    mode: none
+    where: [{field: pending, is: true}, {field: expired, is: true}]
+    resource: {type: Invitation, id: id, name: email}

@@ -1,0 +1,22 @@
+id: ctl.app_inactive_accounts
+title_es: "Cuentas sin uso en las aplicaciones conectadas"
+title_en: "Unused accounts in connected applications"
+description_es: |
+  Preparar: decide cuánto tiempo sin entrar convierte una cuenta en sobrante. Los checks usan 90 días.
+  1. Da de baja a quien ya no trabaja en la organización.
+  2. Pregunta a quien lleva 90 días sin entrar si todavía necesita la cuenta, y retírala si no.
+  3. Borra las invitaciones caducadas.
+  Evidencia: lista de cuentas revisadas y bajas realizadas.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: decide how long without signing in makes an account unnecessary. The checks use 90 days.
+  1. Remove whoever no longer works in the organization.
+  2. Ask people who have not signed in for 90 days whether they still need the account, and remove it if not.
+  3. Delete expired invitations.
+  Evidence: the list of accounts reviewed and removed.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final

@@ -127,9 +127,14 @@ def test_a_google_scan_is_pinned_to_its_customer_id() -> None:
         pin_tenant(wrong, "google_workspace", GWS_CUSTOMER)
 
 
-def test_a_pin_needs_a_known_provider_and_a_tenant() -> None:
+def test_any_other_provider_is_pinned_on_its_account() -> None:
+    findings = parse_findings(raw("googleworkspace", "scan.ocsf.json"))
+    pin_tenant(findings, "gitlab", GWS_CUSTOMER)  # a connector definition reports account_uid
+    with pytest.raises(TenantMismatchError):
+        pin_tenant(findings, "gitlab", "another-account")
+
+
+def test_a_pin_needs_a_tenant() -> None:
     findings = parse_findings(raw("m365", "scan.ocsf.json"))
-    with pytest.raises(ValueError, match="provider"):
-        pin_tenant(findings, "aws", M365_TENANT)
     with pytest.raises(ValueError, match="tenant"):
         pin_tenant(findings, "m365", "")

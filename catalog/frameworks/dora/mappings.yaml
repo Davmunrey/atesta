@@ -427,3 +427,59 @@ mappings:
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
   reviewed_by: David Muñoz
   reviewed_on: 2026-11-23
+- requirement_id: c2.art9
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to c2.art9 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to c2.art9 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate and partial: the automated checks of "Unused accounts in connected
+    applications" observe settings related to c2.art9 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.app_sign_in_policy
+  rationale: 'Candidate and partial: the automated checks of "Sign-in rules in connected applications"
+    observe settings related to c2.art9 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null
+- requirement_id: c2.art10
+  control_id: ctl.app_activity_logging
+  rationale: 'Candidate and partial: the automated checks of "Logs of connected applications" observe
+    settings related to c2.art10 in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_10
+  reviewed_by: null
+- requirement_id: c2.art12
+  control_id: ctl.infrastructure_backup
+  rationale: 'Candidate and partial: the automated checks of "Backups of cloud servers" observe
+    settings related to c2.art12 in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_12
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate and partial: the automated checks of "Protection of cloud servers" observe
+    settings related to c2.art9 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null
+- requirement_id: c2.art9
+  control_id: ctl.app_encryption_in_transit
+  rationale: 'Candidate and partial: the automated checks of "Encrypted delivery in connected
+    applications" observe settings related to c2.art9 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022R2554#art_9
+  reviewed_by: null

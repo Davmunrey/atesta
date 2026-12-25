@@ -1,0 +1,70 @@
+key: meraki
+name: Cisco Meraki
+category: network
+version: meraki-v1
+sources:
+  - https://documentation.meraki.com/Platform_Management/Dashboard_Administration/Operate_and_Maintain/How-Tos/Cisco_Meraki_Dashboard_API
+  - https://developer.cisco.com/meraki/api-v1/get-organization-login-security/
+  - https://developer.cisco.com/meraki/api-v1/get-organization-admins/
+openapi:
+  - https://raw.githubusercontent.com/meraki/openapi/master/openapi/spec3.json
+setup:
+  - In the Meraki dashboard, create an administrator for Grulla with Read-only organization access.
+  - Sign in as that administrator and generate its API key in My Profile. The key can do only what it can.
+  - Copy the key and the organization's number.
+base_url: https://api.meraki.com/api/v1
+account:
+  - {id: organization, label: Organization number, pattern: "[0-9]{1,30}"}
+credential:
+  - {id: token, label: API key of the read-only administrator}
+auth: {kind: header, headers: {Authorization: "Bearer {token}"}}
+read_only: {proof: key_type}
+pin: {request: organization, field: id}
+requests:
+  organization: {path: "/organizations/{organization}", single: true}
+  login: {path: "/organizations/{organization}/loginSecurity", single: true}
+  admins: {path: "/organizations/{organization}/admins"}
+checks:
+  - id: meraki_two_factor_required
+    title: The dashboard requires a second factor from every administrator
+    severity: high
+    control: ctl.app_mfa
+    request: login
+    mode: one
+    passes: [{field: enforceTwoFactorAuth, is: true}]
+    resource: {type: Organization}
+  - id: meraki_account_lockout_enabled
+    title: Accounts lock after repeated failed attempts
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: login
+    mode: one
+    passes: [{field: enforceAccountLockout, is: true}]
+    resource: {type: Organization}
+  - id: meraki_idle_timeout_enabled
+    title: Idle sessions close by themselves
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: login
+    mode: one
+    passes: [{field: enforceIdleTimeout, is: true}]
+    resource: {type: Organization}
+  - id: meraki_admins_two_factor_enabled
+    title: Every administrator has a second factor enabled
+    severity: high
+    control: ctl.app_mfa
+    request: admins
+    mode: each
+    where: [{field: accountStatus, is: ok}, {field: authenticationMethod, is: Email}]
+    passes: [{field: twoFactorAuthEnabled, is: true}]
+    resource: {type: Administrator, id: id, name: email}
+  - id: meraki_full_admins_limited
+    title: There are between one and four administrators with full access
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: admins
+    mode: count
+    where: [{field: orgAccess, is: full}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Organization}

@@ -328,3 +328,52 @@ mappings:
   source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
   reviewed_by: David Muñoz
   reviewed_on: 2026-11-23
+- requirement_id: art21.2j
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to art21.2j in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2i
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to art21.2i in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2i
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate and partial: the automated checks of "Unused accounts in connected
+    applications" observe settings related to art21.2i in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2i
+  control_id: ctl.app_sign_in_policy
+  rationale: 'Candidate and partial: the automated checks of "Sign-in rules in connected applications"
+    observe settings related to art21.2i in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2e
+  control_id: ctl.code_protection
+  rationale: 'Candidate and partial: the automated checks of "Source code protection" observe settings
+    related to art21.2e in the connected applications only. They never settle the requirement on their
+    own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2c
+  control_id: ctl.infrastructure_backup
+  rationale: 'Candidate and partial: the automated checks of "Backups of cloud servers" observe
+    settings related to art21.2c in the connected applications only. They never settle the requirement
+    on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null
+- requirement_id: art21.2h
+  control_id: ctl.app_encryption_in_transit
+  rationale: 'Candidate and partial: the automated checks of "Encrypted delivery in connected
+    applications" observe settings related to art21.2h in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:32022L2555#art_21
+  reviewed_by: null

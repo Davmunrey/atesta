@@ -1,0 +1,20 @@
+id: ctl.app_encryption_in_transit
+title_es: "Cifrado de los envíos en las aplicaciones conectadas"
+title_en: "Encrypted delivery in connected applications"
+description_es: |
+  Preparar: lista las aplicaciones que envían datos fuera, como el correo automático.
+  1. Exige conexiones cifradas para cada envío, con una versión vigente de TLS.
+  2. Decide qué hacer con los destinos que no las admiten antes de activarlo: esos envíos dejarán de llegar.
+  Evidencia: ajuste de cada aplicación.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the applications that send data out, such as automatic email.
+  1. Require encrypted connections for every delivery, with a current version of TLS.
+  2. Decide what to do with destinations that do not accept them before turning it on: those deliveries will stop arriving.
+  Evidence: each application's setting.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/52/r2/final

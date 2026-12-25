@@ -1,0 +1,22 @@
+id: ctl.code_protection
+title_es: "Protección del código fuente"
+title_en: "Source code protection"
+description_es: |
+  Preparar: lista los repositorios con código en producción y quién decide sus cambios.
+  1. Protege la rama principal: nadie puede reescribir su historial.
+  2. Exige que las pruebas pasen antes de integrar un cambio.
+  3. Exige que otra persona lo revise.
+  Evidencia: reglas de cada repositorio y un cambio reciente con sus pruebas y su revisión.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the repositories with code in production and who decides their changes.
+  1. Protect the main branch: nobody can rewrite its history.
+  2. Require tests to pass before a change is merged.
+  3. Require another person to review it.
+  Evidence: the rules of each repository and a recent change with its tests and review.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/218/final

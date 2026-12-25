@@ -1,0 +1,82 @@
+key: tailscale
+name: Tailscale
+category: network
+version: tailscale-v1
+sources:
+  - https://tailscale.com/kb/1215/oauth-clients
+  - https://tailscale.com/api
+openapi:
+  - https://api.tailscale.com/api/v2?outputOpenapiSchema=true
+setup:
+  - In the Tailscale admin console, open Settings, Trust credentials and create an OAuth client.
+  - Tick only Read for Devices Core, Users and Feature Settings.
+  - Copy the client's id and secret.
+base_url: https://api.tailscale.com/api/v2
+account:
+  - {id: tailnet, label: Tailnet ID, pattern: "[A-Za-z0-9][A-Za-z0-9.@-]{0,252}"}
+credential:
+  - {id: client_id, label: OAuth client ID}
+  - {id: client_secret, label: OAuth client secret}
+auth:
+  kind: client_credentials
+  token_path: /api/v2/oauth/token
+  client_id: "{client_id}"
+  client_secret: "{client_secret}"
+read_only:
+  proof: scopes
+  request: token
+  field: scope
+  separator: " "
+  required: ["devices:core:read", "users:read", "feature_settings:read"]
+  allowed: ["policy_file:read", "networking_settings:read", "logs:network:read"]
+pin: {account: tailnet}
+requests:
+  settings: {path: "/tailnet/{tailnet}/settings", single: true}
+  users: {path: "/tailnet/{tailnet}/users", items: users}
+  devices: {path: "/tailnet/{tailnet}/devices", items: devices}
+checks:
+  - id: tailscale_device_approval_required
+    title: A new device waits for a person's approval
+    severity: medium
+    control: ctl.network_access
+    request: settings
+    mode: one
+    passes: [{field: devicesApprovalOn, is: true}]
+    resource: {type: Tailnet}
+  - id: tailscale_device_keys_expire
+    title: Device keys expire
+    severity: medium
+    control: ctl.network_access
+    request: devices
+    mode: each
+    where: [{field: isExternal, is: false}]
+    passes: [{field: keyExpiryDisabled, is: false}]
+    resource: {type: Device, id: nodeId, name: name}
+  - id: tailscale_devices_updated
+    title: Every device runs the latest client version
+    severity: medium
+    control: ctl.network_access
+    request: devices
+    mode: each
+    where: [{field: isExternal, is: false}]
+    passes: [{field: updateAvailable, is: false}]
+    resource: {type: Device, id: nodeId, name: name}
+  - id: tailscale_users_active
+    title: Everyone with access has connected within the last 90 days
+    severity: medium
+    control: ctl.app_inactive_accounts
+    request: users
+    mode: each
+    where: [{field: type, is: member}, {field: status, in: [active, idle]}]
+    passes: [{field: lastSeen, newer_than_days: 90}]
+    resource: {type: User, id: id, name: loginName}
+  - id: tailscale_admins_limited
+    title: There are between one and four owners and administrators
+    severity: medium
+    control: ctl.app_admin_accounts
+    request: users
+    mode: count
+    where: [{field: type, is: member}, {field: role, in: [owner, admin]}]
+    minimum: 1
+    maximum: 4
+    resource: {type: Tailnet}

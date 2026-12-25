@@ -1,0 +1,83 @@
+key: auth0
+name: Auth0
+category: identity
+version: auth0-v1
+sources:
+  - https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens/get-management-api-access-tokens-for-production
+  - https://auth0.com/docs/api/management/v2/attack-protection/get-brute-force-protection
+  - https://auth0.com/docs/api/management/v2/guardian/get-factors
+openapi:
+  - https://auth0.com/docs/api/management/openapi.json
+setup:
+  - In Auth0, open Applications and create a Machine to Machine application for the Management API.
+  - Tick only read:attack_protection, read:guardian_factors and read:log_streams.
+  - Copy the Client ID and the Client Secret.
+base_url: https://{tenant}.{region}/api/v2
+account:
+  - {id: tenant, label: Tenant name, pattern: "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"}
+  - {id: region, label: Regional domain, choices: [eu.auth0.com, us.auth0.com, au.auth0.com, jp.auth0.com, uk.auth0.com, ca.auth0.com, auth0.com]}
+credential:
+  - {id: client_id, label: Client ID}
+  - {id: client_secret, label: Client Secret}
+auth:
+  kind: client_credentials
+  token_path: /oauth/token
+  client_id: "{client_id}"
+  client_secret: "{client_secret}"
+  audience: https://{tenant}.{region}/api/v2/
+read_only:
+  proof: scopes
+  request: token
+  field: scope
+  separator: " "
+  required: ["read:attack_protection", "read:guardian_factors", "read:log_streams"]
+pin: {account: tenant}
+requests:
+  brute_force: {path: /attack-protection/brute-force-protection, single: true}
+  breached: {path: /attack-protection/breached-password-detection, single: true}
+  throttling: {path: /attack-protection/suspicious-ip-throttling, single: true}
+  factors: {path: /guardian/factors}
+  log_streams: {path: /log-streams}
+checks:
+  - id: auth0_brute_force_protection_enabled
+    title: An account is protected after repeated failed attempts
+    severity: high
+    control: ctl.app_sign_in_policy
+    request: brute_force
+    mode: one
+    passes: [{field: enabled, is: true}, {field: shields, contains: block}]
+    resource: {type: Tenant}
+  - id: auth0_breached_password_detection_enabled
+    title: Leaked passwords are detected
+    severity: high
+    control: ctl.app_sign_in_policy
+    request: breached
+    mode: one
+    passes: [{field: enabled, is: true}]
+    resource: {type: Tenant}
+  - id: auth0_suspicious_ip_throttling_enabled
+    title: Mass attempts from one address are slowed down
+    severity: medium
+    control: ctl.app_sign_in_policy
+    request: throttling
+    mode: one
+    passes: [{field: enabled, is: true}]
+    resource: {type: Tenant}
+  - id: auth0_second_factor_available
+    title: A second factor other than email and SMS is enabled
+    severity: high
+    control: ctl.app_mfa
+    request: factors
+    mode: count
+    where: [{field: enabled, is: true}, {field: name, in: [push-notification, duo, otp, webauthn-roaming, webauthn-platform, passkey]}]
+    minimum: 1
+    resource: {type: Tenant}
+  - id: auth0_logs_sent_outside
+    title: Logs are sent to another system
+    severity: medium
+    control: ctl.app_activity_logging
+    request: log_streams
+    mode: count
+    where: [{field: status, is: active}]
+    minimum: 1
+    resource: {type: Tenant}

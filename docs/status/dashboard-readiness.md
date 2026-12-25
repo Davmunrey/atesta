@@ -86,24 +86,24 @@ when it names its reviewer.
 
 | Pack | Version | Requirements | Mappings (reviewed) | Still missing |
 | --- | --- | --- | --- | --- |
-| ENS, RD 311/2022 | `2024-11-06.draft10` | 73 Annex II measures, Spanish | 106 (9) | Qualified review; articles, technical instructions and audit rules; release |
-| NIS2, Directive (EU) 2022/2555 | `2022-2555.draft8` | 23, Spanish and English | 51 (3) | Spanish transposition; qualified review |
-| NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft3` | 162, Spanish and English | 298 (0) | Qualified review |
-| GDPR Articles 32 to 34 | `2016-679.art32-34.draft7` | 14, Spanish and English | 39 (3) | Qualified review; the rest of the GDPR is out of the pack |
+| ENS, RD 311/2022 | `2024-11-06.draft11` | 73 Annex II measures, Spanish | 116 (9) | Qualified review; articles, technical instructions and audit rules; release |
+| NIS2, Directive (EU) 2022/2555 | `2022-2555.draft9` | 23, Spanish and English | 58 (3) | Spanish transposition; qualified review |
+| NIS2 Implementing Regulation (EU) 2024/2690 | `2024-2690.draft4` | 162, Spanish and English | 308 (0) | Qualified review |
+| GDPR Articles 32 to 34 | `2016-679.art32-34.draft8` | 14, Spanish and English | 46 (3) | Qualified review; the rest of the GDPR is out of the pack |
 | LOPDGDD security provisions | `lo-3-2018.draft1` | 6, Spanish | 8 (0) | Qualified review |
-| DORA, Regulation (EU) 2022/2554 | `2022-2554.draft9` | 22, Spanish and English | 66 (4) | Qualified review; Article 10 of 2024/1772 |
+| DORA, Regulation (EU) 2022/2554 | `2022-2554.draft10` | 22, Spanish and English | 74 (4) | Qualified review; Article 10 of 2024/1772 |
 | DORA RTS (EU) 2024/1773, ICT supplier contracts | `2024-1773.draft1` | 10, Spanish and English | 22 (0) | Qualified review |
-| DORA RTS (EU) 2024/1774, ICT risk management | `2024-1774.draft3` | 41, Spanish and English | 119 (0) | Qualified review |
+| DORA RTS (EU) 2024/1774, ICT risk management | `2024-1774.draft4` | 41, Spanish and English | 130 (0) | Qualified review |
 | DORA ITS (EU) 2024/2956, register of information | `2024-2956.draft2` | 21, Spanish and English | 34 (0) | Qualified review; a package accepted by an authority |
 | DORA RTS (EU) 2025/301, incident reports | `2025-301.draft1` | 6, Spanish and English | 8 (0) | Qualified review |
 | DORA ITS (EU) 2025/302, incident report templates | `2025-302.draft2` | 13, Spanish and English | 18 (0) | Qualified review; a report accepted by an authority |
 | DORA RTS (EU) 2025/532, subcontracting | `2025-532.draft1` | 6, Spanish and English | 13 (0) | Qualified review |
 | DORA RTS (EU) 2025/1190, threat-led penetration testing | `2025-1190.draft1` | 18, Spanish and English | 37 (0) | Qualified review |
-| ISO/IEC 27001:2022 | `2022-amd1-2024.draft1` | 123 identifiers with Grulla guides, no ISO text | 220 (0) | Check against a licensed copy; qualified review |
-| SOC 2 | `2017-tsc-2022.draft1` | 61 identifiers with Grulla guides, no AICPA text | 133 (0) | Check against an authorized copy; qualified review |
+| ISO/IEC 27001:2022 | `2022-amd1-2024.draft2` | 123 identifiers with Grulla guides, no ISO text | 230 (0) | Check against a licensed copy; qualified review |
+| SOC 2 | `2017-tsc-2022.draft2` | 61 identifiers with Grulla guides, no AICPA text | 143 (0) | Check against an authorized copy; qualified review |
 
-- **Common controls:** 47 in `catalog/controls/`: 24 documentary (`manual: true`) and 23 technical,
-  23 of them with a pinned scanner check. Controls are shared across packs (ADR-011).
+- **Common controls:** 57 in `catalog/controls/`: 24 documentary (`manual: true`) and 33 technical,
+  33 of them with a pinned scanner check or a connector's. Controls are shared across packs (ADR-011).
 - **Sources:** each pack with requirements has a `SOURCES.md` and a `coverage.yaml` ledger of its
   official source. The ENS hashes can be recomputed from `source_records.json`
   (`apps/api/tests/test_ens_boe.py`).

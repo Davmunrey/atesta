@@ -1,0 +1,22 @@
+id: ctl.network_access
+title_es: "Acceso a la red privada"
+title_en: "Access to the private network"
+description_es: |
+  Preparar: lista los dispositivos con acceso a la red privada y su responsable.
+  1. Exige que una persona apruebe cada dispositivo nuevo.
+  2. Deja que las claves de los dispositivos caduquen, para que haya que volver a identificarse.
+  3. Mantén actualizado el programa que los conecta.
+  Evidencia: lista de dispositivos revisada y ajustes de la red.
+  Límite: los checks solo miran las aplicaciones conectadas a Grulla y lo que cada una deja leer. Las demás se revisan a mano y se aporta evidencia.
+description_en: |
+  Prepare: list the devices with access to the private network and who answers for each.
+  1. Require a person to approve each new device.
+  2. Let device keys expire, so that people have to sign in again.
+  3. Keep the program that connects them up to date.
+  Evidence: the reviewed list of devices and the network settings.
+  Limit: the checks only read the applications connected to Grulla and what each one lets it read. Review the others by hand and provide evidence.
+manual: false
+prowler_checks: []
+atesta_checks: []
+remediation_refs:
+  - https://csrc.nist.gov/pubs/sp/800/207/final

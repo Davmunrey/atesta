@@ -319,7 +319,7 @@ jobs:
         id: reach
         env:
           EVENT: ${{ github.event_name }}
-          INPUTS: ^(scanner/|packages/core/src/atesta_core/|\.github/workflows/ci\.yml$|\.dockerignore$)
+          INPUTS: ^(scanner/|packages/core/src/atesta_core/|catalog/connectors/|\.github/workflows/ci\.yml$|\.dockerignore$)
         run: |
           build=true
           if [ "$EVENT" = pull_request ]; then

@@ -1354,3 +1354,73 @@ mappings:
     of A.8.34. A qualified reviewer must check it against the source text and the scope.'
   source: https://www.iso.org/standard/27001
   reviewed_by: null
+- requirement_id: A.8.5
+  control_id: ctl.app_mfa
+  rationale: 'Candidate and partial: the automated checks of "Second factor in connected applications"
+    observe settings related to A.8.5 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.2
+  control_id: ctl.app_admin_accounts
+  rationale: 'Candidate and partial: the automated checks of "Administrator accounts in connected
+    applications" observe settings related to A.8.2 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.5.18
+  control_id: ctl.app_inactive_accounts
+  rationale: 'Candidate and partial: the automated checks of "Unused accounts in connected
+    applications" observe settings related to A.5.18 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.5
+  control_id: ctl.app_sign_in_policy
+  rationale: 'Candidate and partial: the automated checks of "Sign-in rules in connected applications"
+    observe settings related to A.8.5 in the connected applications only. They never settle the
+    requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.15
+  control_id: ctl.app_activity_logging
+  rationale: 'Candidate and partial: the automated checks of "Logs of connected applications" observe
+    settings related to A.8.15 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.4
+  control_id: ctl.code_protection
+  rationale: 'Candidate and partial: the automated checks of "Source code protection" observe settings
+    related to A.8.4 in the connected applications only. They never settle the requirement on their
+    own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.13
+  control_id: ctl.infrastructure_backup
+  rationale: 'Candidate and partial: the automated checks of "Backups of cloud servers" observe
+    settings related to A.8.13 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.20
+  control_id: ctl.infrastructure_protection
+  rationale: 'Candidate and partial: the automated checks of "Protection of cloud servers" observe
+    settings related to A.8.20 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.20
+  control_id: ctl.network_access
+  rationale: 'Candidate and partial: the automated checks of "Access to the private network" observe
+    settings related to A.8.20 in the connected applications only. They never settle the requirement on
+    their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
+- requirement_id: A.8.24
+  control_id: ctl.app_encryption_in_transit
+  rationale: 'Candidate and partial: the automated checks of "Encrypted delivery in connected
+    applications" observe settings related to A.8.24 in the connected applications only. They never
+    settle the requirement on their own.'
+  source: https://www.iso.org/standard/27001
+  reviewed_by: null
