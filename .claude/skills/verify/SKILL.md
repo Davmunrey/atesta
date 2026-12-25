@@ -42,11 +42,12 @@ node .claude/skills/verify/flows.mts
 
 1. A measure is assessed in the page, survives a reload, and reaches the dossier and the CSV.
 2. A record made in its page reaches what falls due, the report and the dossier, and settles when done.
-3. A signed-in member of another organization reads nothing of this one.
-4. A write sent from another origin is refused and stores nothing.
+3. A copy of the dossier is checked by someone with no account, and a changed one is caught.
+4. A signed-in member of another organization reads nothing of this one.
+5. A write sent from another origin is refused and stores nothing.
 
 It exits 1 if any fails. A failure is a finding: never loosen the check to get past it.
-A new register joins the list of paths in the third flow.
+A new register joins the list of paths in the flow of the other organization.
 
 ## 3. The change itself
 

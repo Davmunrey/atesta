@@ -48,6 +48,10 @@
     "key": "seguridad"
   },
   {
+    "path": "/verificar",
+    "key": "verificar"
+  },
+  {
     "path": "/ayuda",
     "key": "ayuda"
   },

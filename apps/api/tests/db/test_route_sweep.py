@@ -337,6 +337,8 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/export"),
     ("GET", f"{ORG}/export/files"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier"),
+    ("GET", f"{ORG}/frameworks/{{framework_key}}/dossier/copies"),
+    ("POST", f"{ORG}/frameworks/{{framework_key}}/dossier/copies"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/incidents.xml"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/applicability.csv"),
     ("GET", f"{ORG}/frameworks/{{framework_key}}/maturity.csv"),
@@ -367,6 +369,7 @@ PUBLIC = {
     # Which company sign-ins there are, and their return address (company-sign-in spec).
     ("GET", "/auth/providers"),
     ("GET", "/auth/callback/{provider}"),
+    ("GET", "/api/v1/dossier-copy-keys"),  # public keys, about no customer (#726)
     ("GET", "/api/v1/status"),  # how the service is, about no customer (#721)
     ("POST", "/api/v1/training/link"),
     # What an invitation's link offers, before signing in (ADR-012 amendment 17).

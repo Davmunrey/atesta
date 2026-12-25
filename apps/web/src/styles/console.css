@@ -289,6 +289,18 @@
 /* Figures share one line even when a label takes two. */
 .dossier-counts > div { display: flex; flex-direction: column; justify-content: space-between; }
 .dossier-counts dd { font-size: 1.5rem; font-weight: 600; }
+/* A verifiable copy, in its side panel (verifiable-dossier spec). */
+.copy-contents { display: grid; gap: 0.5rem; }
+.copy-contents legend { margin-bottom: 0.75rem; }
+.copy-contents label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.625rem; align-items: start; min-height: 2.75rem; cursor: pointer; }
+.copy-contents label .text-muted { font-weight: 400; }
+.copy-contents input { align-self: start; width: 1.125rem; height: 1.125rem; min-height: 0; margin: 0.0625rem 0 0; accent-color: var(--color-link); }
+.copy-ready { display: grid; gap: 0.75rem; overflow-wrap: anywhere; outline: none; }
+.copy-message { padding: 0.875rem 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
+.copies-issued { display: grid; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
+.copies-issued h3 { font-weight: 600; }
+.copies-issued ul { display: grid; gap: 0.75rem; }
+.copies-issued .copy-fingerprint { color: var(--color-muted); }
 /* On screen the document speaks as the console does; the serif is for paper. */
 @media screen { .dossier-section .page-title { max-width: none; line-height: 1.25; font-family: var(--font-sans); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.015em; } }
 .dossier-signature { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin-top: 1rem; }

@@ -7,7 +7,12 @@ from contextlib import AsyncExitStack, asynccontextmanager
 import httpx
 from fastapi import FastAPI
 
-from atesta_api.modules.compliance.api import include_drafts, install_compliance
+from atesta_api.modules.compliance.api import (
+    CopyKeys,
+    configure_copies,
+    include_drafts,
+    install_compliance,
+)
 from atesta_api.modules.connections.api import install_connections, wire_connections
 from atesta_api.modules.evidence.api import install_evidence, wire_evidence
 from atesta_api.modules.identity.api import agent_access, install_identity, wire_identity
@@ -29,6 +34,7 @@ from atesta_api.platform.logs import install_log_redaction
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Configure the database and Cognito; refuse to start on unsafe config or DB role."""
     include_drafts()  # raises on ATESTA_CATALOG_INCLUDE_DRAFTS outside a dev ATESTA_ENV
+    configure_copies(CopyKeys.from_env())  # raises on a malformed key; without one, no copies
     wire_evidence(app)  # raises on an unknown store, or a local one outside a dev ATESTA_ENV
     sslmode = os.environ.get("ATESTA_DB_SSLMODE", "verify-full")
     engine = db.make_engine(os.environ["ATESTA_DATABASE_URL"], sslmode=sslmode)

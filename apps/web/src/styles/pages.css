@@ -333,3 +333,36 @@
   .notices .notice.notice-action { flex-wrap: wrap; padding: 0.5rem 1rem; border: 1px solid var(--color-border-subtle); background: var(--color-panel); color: inherit; font-size: 0.875rem; }
   .notice-action > span { flex: 1 1 16rem; }
 }
+
+/* A copy of a dossier checked by whoever received it (verifiable-dossier spec): the file and its answer first,
+   what the answer proves beside them, then the signed content. */
+@layer components {
+  .verify-heading { margin-bottom: 2rem; }
+  .verify { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 4rem; }
+  @media (min-width: 60rem) { .verify { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+  .verify-check, .verify-result, .verify-documents, .verify-dossier, .verify-documents [role="status"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .verify-result > *, .verify-documents .badge { justify-self: start; }
+  .verify-result > .dossier-facts { justify-self: stretch; }
+  .verify-answer { font-size: 1.25rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .verify-file { display: grid; gap: 0.5rem; }
+  .verify-file label { font-weight: 500; }
+  /* The browser's own field takes a dropped file anywhere inside it, so it is made large enough to aim at. */
+  .verify-file input { width: 100%; padding: 1.5rem 1.25rem; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); background: var(--color-panel); cursor: pointer; }
+  .verify-file input:hover { border-color: var(--color-fg); }
+  .verify-file input::file-selector-button { min-height: 2.75rem; margin-inline-end: 1rem; padding: 0.5rem 1rem; border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-primary-fg); font: inherit; font-weight: 500; cursor: pointer; }
+  .verify-limits { display: grid; gap: 1.5rem; font-size: 0.9375rem; }
+  .verify-limits h2 { margin-bottom: 0.5rem; font-size: 1rem; font-weight: 600; }
+  .verify-limits ul { display: grid; gap: 0.375rem; padding-left: 1.125rem; list-style: disc; }
+  .verify-limits li::marker { color: var(--color-muted); }
+  .verify-documents, .verify-dossier { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--color-border-subtle); }
+  .verify-documents { max-width: 44rem; }
+  .verify-documents > h2, .verify-dossier-head h2 { font-size: 1.25rem; font-weight: 600; }
+  .verify-dossier-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .verify-dossier .dossier-index { top: 1.5rem; }
+  .dossier-facts > .verify-fingerprint { grid-column: 1 / -1; }
+  .copy-fingerprint { font-family: var(--font-mono); font-size: 0.8125rem; overflow-wrap: anywhere; }
+  @media print {
+    .document-header:has(~ main .verify), .verify-heading, .verify-limits { display: none; }
+    .verify-dossier { margin-top: 2rem; padding-top: 0; border: 0; }
+  }
+}

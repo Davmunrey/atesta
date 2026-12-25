@@ -189,6 +189,7 @@
   "documents.too_large",
   "documents.type",
   "documents.unreadable",
+  "dossier.copies_unavailable",
   "evidence.control_not_found",
   "evidence.file_content_mismatch",
   "evidence.file_empty",

@@ -5,6 +5,7 @@ import type { Dossier } from "@/lib/api/dossier";
 import type { Block, Cell, DocumentFile, Item, Table } from "@/lib/document";
 import { localDay } from "@/lib/document/dates";
 import { type Entry, useManagementText } from "@/lib/management-text";
+import { isoToday } from "@/lib/today";
 
 type Requirement = Dossier["requirements"][number];
 type Control = Requirement["controls"][number];
@@ -72,8 +73,8 @@ export function useDossierText() {
     more: (c: Control) => c.evidence_total > c.evidence.length ? t("moreEvidence", { shown: c.evidence.length, total: c.evidence_total }) : null,
     citation: (c: Control) => !c.manual || !c.review ? null : c.review.evidence.length === 0 ? t("reviewCitesNone")
       : t("reviewCites", { count: c.review.evidence.length, titles: format.list(c.review.evidence.map((e) => e.title), { type: "conjunction" }) }),
-    /** Every kind of record, in the page's order, with its entries. */
-    records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
+    /** Every kind of record, in the page's order, with its entries, as they stood when the dossier was generated. */
+    records: ({ policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risks, risk_analyses, processing_activities, privacy_requests, objectives, meetings }: Routines, generated_at: string): { heading: string; none: string; entries: { id: string; entry: Entry }[] }[] => [
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
         (p.latest ? t("policyApproved", { version: p.latest.version, approver: p.latest.approver_name, date: day(p.latest.approved_on) }) : t("policyUnapproved")) + next(p.next_review_on)] })) },
       { heading: t("accessReviews"), none: t("none"), entries: access_reviews.map((r) => ({ id: r.id, entry: [`${r.title} (${r.system})`,
@@ -107,7 +108,7 @@ export function useDossierText() {
       { heading: t("privacyRequests"), none: t("none"), entries: privacy_requests.map((x) => ({ id: x.id, entry: [x.reference,
         t(x.late ? "privacyRequestLate" : "privacyRequestAnswered", { received: day(x.received_on), answered: day(x.answered_on!), due: day(x.due_on) })] })) },
       // Governance is optional: its headings appear once there is something under them (governance spec).
-      ...(objectives.length > 0 ? [{ heading: t("objectives"), none: "", entries: objectives.map((x) => ({ id: x.id, entry: management.objective(x) })) }] : []),
+      ...(objectives.length > 0 ? [{ heading: t("objectives"), none: "", entries: objectives.map((x) => ({ id: x.id, entry: management.objective(x, isoToday(new Date(generated_at))) })) }] : []),
       ...(meetings.length > 0 ? [{ heading: t("meetings"), none: "", entries: meetings.map((x) => ({ id: x.id, entry: [`${x.title} (${day(x.held_on)})`,
         `${t("meetingApproved", { approver: x.approval!.approver_name, date: day(x.approval!.approved_on) })} · ${t("meetingDecisions", { count: x.decisions })}`] as Entry })) }] : []),
     ],
@@ -158,7 +159,7 @@ export function useDossierDocument() {
   const lang = useLocale() === "en" ? "en" : "es";
   return (d: Dossier, orgName: string): DocumentFile => {
     const { counts, review, corrective_actions, routines } = d.summary;
-    const records = text.records(d.routines);
+    const records = text.records(d.routines, d.generated_at);
     const doubted = doubts(evidenceGroups(d, lang === "en").flatMap((g) => g.requirements))
       .map((x) => `${t(x.kind, { count: x.requirements.length })} ${x.requirements.map((r) => r.code).join(", ")}`);
     const applicability: Table = { name: t("applicability"), columns: [t("code"), t("measure"), t("decision"), t("implementation"), t("justification")],

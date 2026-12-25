@@ -1,0 +1,79 @@
+"use client";
+
+import { useFormatter, useTimeZone, useTranslations } from "next-intl";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/components/copy-button";
+import { type CopyContents, type IssuedCopy, useCopies, useIssueCopy } from "@/lib/api/copies";
+import { fileName } from "@/lib/document";
+import { localDay } from "@/lib/document/dates";
+import { saveFile } from "@/lib/download";
+import type { Membership } from "@/lib/org";
+import { inGroups } from "@/lib/verifiable-copy";
+import { ErrorMessage } from "@atesta/ui/error-message";
+import { SidePanel } from "@atesta/ui/overlay";
+import { LoadError, Loading } from "@atesta/ui/page-frame";
+
+const CONTENTS: CopyContents[] = ["complete", "applicability"];
+type Props = { org: Membership; frameworkKey: string; frameworkName: string };
+
+/** On the dossier: a signed copy that whoever receives it can check without an account (verifiable-dossier spec). */
+export function VerifiableCopies(props: Props) {
+  const t = useTranslations("verifiable");
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t("open")}</button>
+    {open ? <SidePanel title={t("title")} description={t("intro")} onClose={() => setOpen(false)}><Copies {...props} /></SidePanel> : null}
+  </>;
+}
+
+function Copies({ org, frameworkKey, frameworkName }: Props) {
+  const t = useTranslations("verifiable");
+  const format = useFormatter();
+  const query = useCopies(org.organization_id, frameworkKey);
+  if (query.isPending) return <Loading label={t("loading")} />;
+  // A failed refresh keeps the copy just issued on screen: its file exists nowhere else.
+  if (query.data === undefined) return <LoadError error={query.error} onRetry={() => void query.refetch()} />;
+  const { available, copies } = query.data;
+  const issues = org.role === "owner" || org.role === "admin";
+  return <>
+    {!available ? <p className="notice">{t("unavailable")}</p> : issues ? <Issue org={org} frameworkKey={frameworkKey} frameworkName={frameworkName} /> : <p className="notice">{t("adminsOnly")}</p>}
+    <section className="copies-issued" aria-labelledby="copies-issued"><h3 id="copies-issued">{t("issued")}</h3>
+      {copies.length === 0 ? <p className="text-muted">{t("noneIssued")}</p>
+        : <ul>{copies.map((c) => <li key={c.sha256}>
+          <p>{format.dateTime(new Date(c.issued_at), { dateStyle: "long", timeStyle: "short" })} · {t(`contents.${c.contents}`)}</p>
+          <p className="copy-fingerprint"><span className="sr-only">{t("fingerprint")}: </span>{inGroups(c.sha256)}</p></li>)}</ul>}
+    </section>
+  </>;
+}
+
+function Issue({ org, frameworkKey, frameworkName }: Props) {
+  const t = useTranslations("verifiable");
+  const zone = useTimeZone();
+  const [contents, setContents] = useState<CopyContents>("complete");
+  const nameOf = (copy: IssuedCopy) => fileName({ name: `${t(`fileName.${copy.contents}`)} ${frameworkName} ${org.organization_name}`, stamp: localDay(copy.issued_at, zone) }, "json");
+  const save = (copy: IssuedCopy) => saveFile(new Blob([JSON.stringify(copy.file)], { type: "application/json" }), nameOf(copy));
+  const issue = useIssueCopy(org.organization_id, frameworkKey, save);
+  // What was pressed goes away, so the focus follows to what took its place.
+  const place = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  const done = issue.data !== undefined;
+  useEffect(() => { if (pressed.current) place.current?.querySelector<HTMLElement>(done ? ".copy-ready" : "input:checked")?.focus(); }, [done]);
+  const submit = (e: FormEvent) => { e.preventDefault(); pressed.current = true; issue.mutate(contents); };
+  if (issue.data) {
+    const message = t(`message.${issue.data.contents}`, { framework: frameworkName, organization: org.organization_name, address: new URL("/verificar", window.location.origin).href });
+    return <div ref={place}><div className="copy-ready" role="group" aria-labelledby="copy-ready" tabIndex={-1}>
+      <p id="copy-ready"><strong>{t("ready")}</strong> {t("readyHelp", { file: nameOf(issue.data) })}</p>
+      <p className="copy-message">{message}</p>
+      <CopyButton text={message} label={t("copyMessage")} />
+      <div className="form-actions"><button type="button" className="dashboard-button" onClick={() => save(issue.data)}>{t("saveAgain")}</button>
+        <button type="button" className="dashboard-button" onClick={() => issue.reset()}>{t("another")}</button></div>
+    </div></div>;
+  }
+  return <div ref={place}><form className="register-form" onSubmit={submit}>
+    <fieldset className="copy-contents"><legend>{t("choose")}</legend>
+      {CONTENTS.map((c) => <label key={c}><input type="radio" name="contents" value={c} checked={contents === c} onChange={() => setContents(c)} />
+        <span>{t(`contents.${c}`)}<span className="block text-sm text-muted">{t(`contentsHelp.${c}`)}</span></span></label>)}</fieldset>
+    <div className="form-actions"><button type="submit" className="button-primary" disabled={issue.isPending}>{t("create")}</button></div>
+    {issue.isError ? <ErrorMessage error={issue.error} /> : null}
+  </form></div>;
+}

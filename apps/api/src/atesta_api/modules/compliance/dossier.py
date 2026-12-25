@@ -10,6 +10,7 @@ from typing import Annotated
 from atesta_core.dates import local_day
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import Feature, require_feature
 from atesta_api.modules.compliance.audits import InternalAuditSummary, list_internal_audits
@@ -175,6 +176,20 @@ class Dossier(BaseModel):
 def dossier(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> Dossier:
+    found = build_dossier(framework_key, member, session)
+    record(
+        session,
+        organization_id=member.organization_id,
+        action="framework.dossier_viewed",
+        target_type="framework",
+        target_id=framework_key,
+        actor_user_id=member.user_id,
+    )
+    return found
+
+
+def build_dossier(framework_key: str, member: Member, session: Session) -> Dossier:
+    """Also read by a verifiable copy (dossier_copies.py): what the page shows is chosen there."""
     org = member.organization_id
     require_feature(session, org, Feature.EVIDENCE_EXPORT)
     detail = framework_detail(framework_key, member, session)  # 404 for an unknown framework
@@ -238,14 +253,6 @@ def dossier(
         if r.in_current_catalog
     ]
     since = datetime.now(UTC) - RECENT
-    record(
-        session,
-        organization_id=org,
-        action="framework.dossier_viewed",
-        target_type="framework",
-        target_id=framework_key,
-        actor_user_id=member.user_id,
-    )
     return Dossier(
         framework_key=detail.key,
         framework_name=detail.name,

@@ -45,6 +45,7 @@ export function AuditorsPage() {
         <div className="page-band-copy">
           <h2 id="criterio-title" className="landing-h2">{t("judge.title")}</h2>
           <p className="product-body">{t("judge.body")}</p>
+          <p className="product-body">{t.rich("judge.copy", { link: (chunks) => <a href="/verificar" className="text-link underline">{chunks}</a> })}</p>
         </div>
         <div className="product-view"><DossierView /></div>
       </section>

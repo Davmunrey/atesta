@@ -43,6 +43,7 @@ from atesta_api.modules.identity.bff import (
     session_ended_handler,
 )
 from atesta_api.modules.identity.bff import router as auth_router
+from atesta_api.modules.identity.brand import prepared_by
 from atesta_api.modules.identity.certificates import (
     Certificate,
     certificate_sent,
@@ -238,6 +239,7 @@ __all__ = [
     "certificate_sent",
     "expire_certificates",
     "pending_certificates",
+    "prepared_by",
     "AgentOAuth",
     "AgentToken",
     # the operator service's staff sign-in (ADR-017, "Staff identity")
