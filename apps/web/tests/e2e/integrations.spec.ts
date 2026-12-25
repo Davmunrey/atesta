@@ -95,8 +95,9 @@ test("the polish check gives the same answer wherever the page is scrolled", asy
     const bar = document.querySelector(".topbar")!.getBoundingClientRect().height;
     const { top, height } = box.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + top + height * 0.75 - bar, behavior: "instant" });
-    return [Math.round(height), Math.round(box.getBoundingClientRect().top - bar)];
+    return { height: Math.round(height), under: bar - box.getBoundingClientRect().top };
   });
-  expect(covered).toEqual([24, -18]);
+  expect(covered.height).toBe(24);
+  expect(Math.abs(covered.under - 18), `${covered.under} px under the bar`).toBeLessThanOrEqual(1); // Safari scrolls by whole pixels
   await expectPolished(page, "activity 375, scrolled");
 });
