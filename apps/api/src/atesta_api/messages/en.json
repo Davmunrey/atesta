@@ -324,8 +324,7 @@
       "how": "Go to {url} and sign in with this email, {email}. You will find the invitation there and can accept it.",
       "until": "The invitation expires on {date}.",
       "why": "You get this email because somebody typed your address when inviting you. If you did not expect it, do nothing: it expires on its own.",
-      "some_organization": "an organization",
-      "somebody": "Somebody"
+      "some_organization": "an organization"
     },
     "support_team": {
       "subject": "A customer waits for an answer by the end of {date}",

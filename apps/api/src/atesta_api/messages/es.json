@@ -324,8 +324,7 @@
       "how": "Entra en {url} con este correo, {email}. Allí verás la invitación y podrás aceptarla.",
       "until": "La invitación caduca el {date}.",
       "why": "Recibes este correo porque alguien escribió tu dirección al invitarte. Si no esperabas la invitación, no hagas nada: caduca sola.",
-      "some_organization": "una organización",
-      "somebody": "Alguien"
+      "some_organization": "una organización"
     },
     "support_team": {
       "subject": "Un cliente espera respuesta antes del final del {date}",

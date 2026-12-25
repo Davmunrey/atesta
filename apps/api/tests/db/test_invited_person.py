@@ -2,6 +2,7 @@
 spec, #716), on real PostgreSQL with RLS."""
 
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -22,13 +23,20 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from .conftest import FakeProvider, auth, new_sub
+from .conftest import FakeProvider, app, auth, new_sub
 from .test_invitations import accept, invite, token_of
 from .test_members import org_with, uid
 from .test_notify_events import in_org
 from .test_notify_events import mailer as mailer
 
 NOW = datetime.now(UTC)
+
+
+@pytest.fixture(autouse=True)
+def mail_is_on() -> Iterator[None]:
+    app.state.notification_tokens = object()
+    yield
+    app.state.notification_tokens = None
 
 
 def offers(client: TestClient, sub: str) -> list[dict[str, Any]]:
@@ -160,6 +168,20 @@ def test_the_email_goes_once_and_holds_no_secret(
     assert listed[0]["emailed_at"] is not None
 
 
+def test_a_chosen_name_cannot_carry_a_link_to_a_stranger(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    org, subs = org_with(client, superuser)
+    name = {"display_name": "Cobra en https://evil.example/@x"}
+    client.patch("/api/v1/me", json=name, headers=auth(subs["owner"]))
+    made = invite(client, org, subs["owner"], "lucia@example.com")
+    with in_org(db_commit, org) as session:
+        assert send_invitation(session, uuid.UUID(org), uuid.UUID(made["id"]), now=NOW)
+        session.commit()
+    assert "evil" not in mailer.sent[0].body
+    assert f"{subs['owner']}@example.com" in mailer.sent[0].body
+
+
 def test_a_revoked_one_is_not_sent_and_an_outage_is_tried_again(
     client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
 ) -> None:
@@ -198,6 +220,13 @@ def test_past_the_days_limit_only_the_link_is_left(
             text("UPDATE invitations SET created_at = :at WHERE organization_id = :o"), old
         )
     assert invite(client, org, subs["owner"], "c@example.com")["by_email"] is True
+
+
+def test_without_mail_it_promises_no_email(client: TestClient, superuser: Engine) -> None:
+    app.state.notification_tokens = None
+    org, subs = org_with(client, superuser)
+    made = invite(client, org, subs["owner"], "a@example.com")
+    assert made["by_email"] is False and made["accept_link"]
 
 
 def test_a_name_that_reads_as_a_link_is_left_out() -> None:

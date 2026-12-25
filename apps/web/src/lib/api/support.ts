@@ -36,7 +36,7 @@ export function useSupportTurn(orgId: string, threadId: string) {
     : unwrap(api.POST(`${PATH}/{thread_id}/messages`, { params, body: { body } })));
 }
 
-// The latest answer this browser has shown, so the mark on the button goes once it is read.
+// The answer this browser has shown in each conversation, so the mark on the button goes once it is read.
 const READ = (orgId: string) => `atesta_support_read:${orgId}`;
 const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
@@ -44,17 +44,20 @@ function stored(orgId: string): string {
   try { return window.localStorage.getItem(READ(orgId)) ?? ""; } catch { return ""; }
 }
 
+const seenIn = (raw: string): Record<string, string> => { try { return JSON.parse(raw || "{}") as Record<string, string>; } catch { return {}; } };
 const answeredAt = (thread: SupportThread) => thread.status === "answered" ? thread.messages.at(-1)!.written_at : "";
 
 /** The person's own conversations with an answer they have not opened here, and how to say it was opened. */
 export function useUnread(orgId: string | null, me: string | null) {
   const threads = useSupport(orgId).data?.threads ?? [];
-  const seen = useSyncExternalStore(subscribe, () => orgId ? stored(orgId) : "", () => "");
+  const raw = useSyncExternalStore(subscribe, () => orgId ? stored(orgId) : "", () => "");
   const read = useCallback((thread: SupportThread) => {
     const at = answeredAt(thread);
-    if (!orgId || !at || at <= stored(orgId)) return;
-    try { window.localStorage.setItem(READ(orgId), at); } catch { /* private window: the mark stays */ }
+    const seen = orgId ? seenIn(stored(orgId)) : {};
+    if (!orgId || !at || seen[thread.id] === at) return;
+    try { window.localStorage.setItem(READ(orgId), JSON.stringify({ ...seen, [thread.id]: at })); } catch { /* private window: the mark stays */ }
     listeners.forEach((l) => l());
   }, [orgId]);
-  return { unread: threads.filter((t) => t.opened_by === me && answeredAt(t) > seen), read };
+  const seen = seenIn(raw);
+  return { unread: threads.filter((t) => t.opened_by === me && answeredAt(t) > (seen[t.id] ?? "")), read };
 }

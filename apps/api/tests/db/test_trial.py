@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
+from atesta_api.modules.identity.api import trial
 from atesta_api.modules.notifications.api import MemoryMailer, remind_trial
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -58,11 +59,11 @@ def test_an_owner_adds_seven_days_once(client: TestClient, superuser: Engine, da
     ends_in(superuser, org, days)
     assert extend(client, org, subs["adm"])[0] == 403
     assert extend(client, org, subs["owner"]) == (200, None)
-    trial = client.get(f"/api/v1/orgs/{org}/trial", headers=auth(subs["adm"])).json()
-    left = datetime.fromisoformat(trial["ends_at"]) - datetime.now(UTC)
+    after = client.get(f"/api/v1/orgs/{org}/trial", headers=auth(subs["adm"])).json()
+    left = datetime.fromisoformat(after["ends_at"]) - datetime.now(UTC)
     # From the end while it runs; from today once it has ended.
     assert abs(left - timedelta(days=max(days, 0) + 7)) < timedelta(minutes=1)
-    assert (trial["ended"], trial["extended"], trial["extendable"]) == (False, True, False)
+    assert (after["ended"], after["extended"], after["extendable"]) == (False, True, False)
     assert extend(client, org, subs["owner"]) == (409, "identity.trial_already_extended")
     assert events(superuser, org, "organization.trial_extended") == 1
     write = client.put(
@@ -138,3 +139,22 @@ def test_an_end_long_past_or_a_closing_organization_is_no_news(
     for org in (old, closing):
         _morning(db_commit, org, datetime.now(UTC))
     assert mailer.sent == []
+
+
+def test_the_home_offers_the_days_from_the_morning_of_the_email(
+    client: TestClient, superuser: Engine, db_commit: sessionmaker[Session], mailer: MemoryMailer
+) -> None:
+    """Ends at 17:00: the email leaves at 08:00 three days before, with more than 72 hours left."""
+    org, _ = org_with(client, superuser)
+    end = datetime(2027, 1, 14, 16, tzinfo=UTC)
+    with superuser.begin() as conn:
+        conn.execute(
+            text("UPDATE organizations SET trial_ends_at = :e WHERE id = :o"), {"e": end, "o": org}
+        )
+    for day, expected in ((10, False), (11, True)):
+        now = datetime(2027, 1, day, 7, tzinfo=UTC)
+        _morning(db_commit, org, now)
+        with in_org(db_commit, org) as session:
+            found = trial(session, UUID(org), now=now)
+        assert found is not None
+        assert (len(mailer.sent) == 1, found.near, found.extendable(now)) == (expected,) * 3

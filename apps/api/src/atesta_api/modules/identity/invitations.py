@@ -109,7 +109,7 @@ class InvitationOut(BaseModel):
 
 
 class CreatedInvitation(InvitationOut):
-    by_email: bool  # false past the day's limit: the link is the only way to send it
+    by_email: bool  # false without mail, or past the day's limit: only the link is left
     accept_link: str  # shown once; the API keeps only the SHA-256 of the token
 
 
@@ -137,7 +137,9 @@ def create_invitation(
         Invitation.email_due,
         Invitation.created_at > datetime.now(UTC) - timedelta(days=1),
     )
-    by_email = (session.scalar(today) or 0) < EMAILS_A_DAY
+    # The unsubscribe key is given to the service exactly when mail is on (notifications spec).
+    mail_on = getattr(request.app.state, "notification_tokens", None) is not None
+    by_email = mail_on and (session.scalar(today) or 0) < EMAILS_A_DAY
     invitation = Invitation(
         organization_id=member.organization_id,
         email=body.email,
@@ -442,7 +444,8 @@ def accept_my_invitation(
 @dataclass(frozen=True, slots=True)
 class InvitationToEmail:
     to: str
-    invited_by: str
+    invited_by: str | None  # the name they chose: free text, never trusted as an address
+    invited_by_email: str
     role: Role
     expires_at: datetime
 
@@ -470,7 +473,8 @@ def invitation_to_email(
         return None
     return InvitationToEmail(
         to=invitation.email,
-        invited_by=sender.display_name or sender.email,
+        invited_by=sender.display_name,
+        invited_by_email=sender.email,
         role=Role(invitation.role),
         expires_at=invitation.expires_at,
     )

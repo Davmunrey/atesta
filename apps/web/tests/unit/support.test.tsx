@@ -73,3 +73,13 @@ it("marks the help button until the answer is read, and opens from the email's l
   renderWithProviders(<AuthGate><AppAssistant /></AuthGate>);
   expect(await screen.findByRole("button", { name: "Ayuda" })).toBeTruthy();
 });
+
+it("keeps the mark for an answer nobody opened when a later one is read", async () => {
+  const later = { ...thread, id: "t2", messages: [message("question", "¿Y el ZIP?", "2026-12-22T10:00:00Z"), message("answer", "En Ajustes.", "2026-12-23T10:00:00Z")] };
+  stubApi({ "GET /api/v1/me": [200, me], [`GET ${PATH}`]: [200, { answer_by: "2026-12-28", threads: [thread, later] }] });
+  renderWithProviders(<Panel />);
+  fireEvent.click(await screen.findByRole("button", { name: /¿Y el ZIP\?/ }));
+  cleanup();
+  renderWithProviders(<AuthGate><AppAssistant /></AuthGate>);
+  expect(await screen.findByRole("button", { name: "Ayuda, 1 respuesta sin leer" })).toBeTruthy();
+});

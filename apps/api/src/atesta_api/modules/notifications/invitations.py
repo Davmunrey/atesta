@@ -45,9 +45,9 @@ def send_invitation(
     profile = organization_profile(session, organization_id)
     locale = profile.locale
     org = plain_name(profile.name) or text(locale, "invitation.some_organization")
-    # An email address names the inviter better than nothing, and it is theirs, verified.
-    who = found.invited_by if "@" in found.invited_by else plain_name(found.invited_by)
-    values = {"org": org, "who": who or text(locale, "invitation.somebody")}
+    # Without a name fit to show, their own address, which is verified.
+    who = plain_name(found.invited_by or "") or found.invited_by_email
+    values = {"org": org, "who": who}
     lines = [
         text(locale, "invitation.body", **values),
         text(locale, f"invitation.role.{found.role.value}"),

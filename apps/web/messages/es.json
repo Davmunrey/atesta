@@ -771,7 +771,7 @@
     "accessUntil": "Acceso hasta",
     "accessHelp": "El auditor externo puede leer y preguntar sobre las medidas, nada más, y pierde el acceso al terminar ese día. Máximo un año.",
     "accessOn": "Acceso hasta el {date}",
-    "createdNoEmail": "Invitación creada para {email}. Hoy ya no salen más por correo: envíale este enlace por un canal de confianza.",
+    "createdNoEmail": "Invitación creada para {email}. Esta no sale por correo: envíale este enlace por un canal de confianza.",
     "emailed": "Enviada por correo el {date}"
   },
   "invite": {

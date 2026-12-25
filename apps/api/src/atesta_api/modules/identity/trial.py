@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
+from atesta_core.dates import local_day
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -21,7 +22,7 @@ from atesta_api.platform.tenancy import Organization, trial_end
 
 router = APIRouter(prefix="/orgs/{org_id}")  # mounted under /v1 by routes.py
 
-NEAR = timedelta(days=3)  # from here the home and an email talk about the end
+NEAR = 3  # days left by the calendar in Spain: from the morning of the email, the home agrees
 EXTENSION_OPEN = timedelta(days=30)  # after the end; from then on, the team answers
 
 
@@ -50,7 +51,7 @@ def trial(session: Session, org_id: uuid.UUID, *, now: datetime) -> Trial | None
     return Trial(
         ends_at=row.ends_at,
         ended=row.ends_at <= now,
-        near=row.ends_at - NEAR <= now,
+        near=(local_day(row.ends_at) - local_day(now)).days <= NEAR,
         extended=row.trial_extended_at is not None,
     )
 
