@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { focusManager } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AssessmentView } from "@/components/assessment-view";
@@ -152,6 +153,42 @@ it("keeps the link in the panel until its own button closes it, and then starts 
   fireEvent.click(send);
   expect(screen.queryByLabelText("Enlace para el proveedor")).toBeNull();
   expect(screen.getByLabelText("Cuestionario")).toBeTruthy();
+});
+
+it("opens again with a link that arrives after the panel was closed, and asks nothing about it", async () => {
+  const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 1 };
+  stubApi({ [`GET ${base}/suppliers/s1/assessments`]: [200, []], [`GET ${base}/supplier-questionnaires`]: [200, [q]] });
+  const stubbed = globalThis.fetch;
+  let answer = () => {};
+  vi.stubGlobal("fetch", vi.fn((request: Request) => request.method !== "POST" ? stubbed(request) : new Promise<Response>((resolve) => {
+    answer = () => resolve(Response.json({ ...assessment(), link: `https://app.example.test/#token=${TOKEN}` }, { status: 201 }));
+  })));
+  show(<SupplierAssessments supplier={{ id: "s1", ended_on: null, risk: null, risk_outdated: false } as Supplier} org={org("owner")} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Enviar un cuestionario" }));
+  fireEvent.input(screen.getByLabelText("Fecha límite para responder"), { target: { value: "2027-01-10" } });
+  fireEvent.click(screen.getByRole("button", { name: "Crear enlace" }));
+  await waitFor(() => expect((screen.getByRole("button", { name: "Crear enlace" }) as HTMLButtonElement).disabled).toBe(true));
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  answer();
+  expect(await screen.findByLabelText("Enlace para el proveedor")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Descartar" })).toBeNull();
+});
+
+it("keeps the link while the questionnaires behind it change", async () => {
+  const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 1 };
+  const requests = stubApi({ [`GET ${base}/suppliers/s1/assessments`]: [200, []], [`GET ${base}/supplier-questionnaires`]: [[200, [q]], [200, []]],
+    [`POST ${base}/suppliers/s1/assessments`]: [201, { ...assessment(), link: `https://app.example.test/#token=${TOKEN}` }] });
+  show(<SupplierAssessments supplier={{ id: "s1", ended_on: null, risk: null, risk_outdated: false } as Supplier} org={org("owner")} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Enviar un cuestionario" }));
+  fireEvent.click(screen.getByRole("button", { name: "Crear enlace" }));
+  expect(await screen.findByLabelText("Enlace para el proveedor")).toBeTruthy();
+  focusManager.setFocused(false);
+  focusManager.setFocused(true); // back from the mail: a colleague retired the last one in use
+  expect(await screen.findByRole("link", { name: "Crear cuestionario", hidden: true })).toBeTruthy();
+  expect(requests.filter((r) => r.url.endsWith("/supplier-questionnaires"))).toHaveLength(2);
+  expect(screen.getByLabelText("Enlace para el proveedor")).toBeTruthy();
+  focusManager.setFocused(undefined);
 });
 
 it("offers to send nothing to who may not, or once the relationship ended", async () => {

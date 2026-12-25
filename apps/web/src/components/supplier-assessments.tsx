@@ -66,9 +66,10 @@ export function SupplierAssessments({ supplier, org }: { supplier: Supplier; org
         <AssessmentStatus assessment={a} />
         {a.level ? <RiskBadge level={a.level} named /> : null}
       </div></li>)}</ul>}
-    {!canSend || questionnaires.isPending ? null : questionnaires.isError ? <LoadError error={questionnaires.error} onRetry={() => void questionnaires.refetch()} />
-      : usable.length === 0 ? <p className="panel-followup">{t("noQuestionnaire")} <Link href={orgQuestionnaire(orgId)} className="text-link underline">{t("writeOne")}</Link></p>
-      : <SendQuestionnaire panel={sending} supplierId={supplier.id} orgId={orgId} usable={usable} />}
+    {!canSend || questionnaires.isPending ? null : !questionnaires.data ? <LoadError error={questionnaires.error} onRetry={() => void questionnaires.refetch()} />
+      : usable.length === 0 ? <p className="panel-followup">{t("noQuestionnaire")} <Link href={orgQuestionnaire(orgId)} className="text-link underline">{t("writeOne")}</Link></p> : null}
+    {/* Always here: it holds a link shown once, whatever is read again behind it. */}
+    <SendQuestionnaire panel={sending} supplierId={supplier.id} orgId={orgId} usable={usable} />
   </Panel>;
 }
 
@@ -77,12 +78,12 @@ function SendQuestionnaire({ panel, supplierId, orgId, usable }: { panel: Create
   const t = useTranslations("assessments");
   const id = useId();
   const create = useCreateAssessment(orgId, supplierId);
-  // Closed before the answer came: the link waits for the next time it opens instead of being lost.
+  // Closed before the answer came, it opens again with it: a link nobody saw would be lost.
   const close = () => { if (!create.isPending) create.reset(); panel.close(); };
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    create.mutate({ questionnaire_id: String(data.get("questionnaire") ?? ""), answer_by: String(data.get("answer_by") ?? "") });
+    create.mutate({ questionnaire_id: String(data.get("questionnaire") ?? ""), answer_by: String(data.get("answer_by") ?? "") }, { onSettled: panel.show });
   }
   return <CreatePanel panel={{ ...panel, close }} title={t("send")} hold={create.isPending || create.isSuccess}
     description={create.data ? undefined : <>{t("sendHelp")} <Link href={orgQuestionnaires(orgId)} className="text-link underline">{t("seeQuestionnaires")}</Link></>}>

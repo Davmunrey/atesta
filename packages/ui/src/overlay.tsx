@@ -18,7 +18,7 @@ const FIELDS = "input:not([type=hidden]), select, textarea";
 
 /**
  * The detail of what the page shows, or a form, at the side while the page stays where it was (less-text spec).
- * With `hold`, what it shows is shown once: only its close button takes it away.
+ * With `hold`, what it shows is shown once: only its close button takes it away, and nothing is left to save.
  * Mount it to open it. A native modal: the browser keeps the focus inside, closes on Escape and gives the focus back.
  */
 export function SidePanel({ title, description, hold = false, onClose, children }: { title: string; description?: ReactNode; hold?: boolean; onClose: () => void; children: ReactNode }) {
@@ -36,7 +36,7 @@ export function SidePanel({ title, description, hold = false, onClose, children 
     return () => node.close(); // before the node goes, so the browser returns the focus
   }, []);
   const unsaved = () => Boolean(edited.current?.isConnected);
-  const leave = () => { if (unsaved() && !asking) setAsking(true); else onClose(); };
+  const leave = () => { if (!hold && unsaved() && !asking) setAsking(true); else onClose(); };
   const onCancel = (e: SyntheticEvent) => { if (e.target !== dialog.current) return; e.preventDefault(); if (!hold) leave(); };
   const onClick = (e: MouseEvent<HTMLDialogElement>) => {
     if (e.target === dialog.current) { if (!hold) leave(); } // the backdrop: the content fills the dialog
@@ -53,7 +53,7 @@ export function SidePanel({ title, description, hold = false, onClose, children 
     <div className="side-panel-content">
       <header className="side-panel-header"><h2 id={id} className="panel-title">{title}</h2>
         <button type="button" className="side-panel-close" aria-label={t("close")} onClick={leave}><Icon name="close" size={20} /></button></header>
-      {asking ? <div className="side-panel-unsaved" role="alert"><p>{t("unsaved")}</p>
+      {asking && !hold ? <div className="side-panel-unsaved" role="alert"><p>{t("unsaved")}</p>
         <button type="button" className="dashboard-button" onClick={() => setAsking(false)}>{t("keepEditing")}</button>
         <button type="button" className="button-danger" onClick={onClose}>{t("discard")}</button></div> : null}
       <div className="side-panel-body">{description ? <p className="panel-description">{description}</p> : null}{children}</div>
