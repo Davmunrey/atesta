@@ -55,7 +55,7 @@ from atesta_api.modules.identity.api import (
     Role,
     enter_assessment_link_context,
     enter_org_context,
-    is_suspended,
+    is_stopped,
     normalize_email,
     organization_profile,
     require_member,
@@ -575,7 +575,7 @@ def _open_by_token(session: Session, token: str, *, lock: bool) -> AssessmentSta
     if row.token_sha256 != digest:  # replaced while this request waited for the lock
         raise _error(404, "compliance.assessment_link_invalid")
     ended = _row(session, org, row.supplier_id).profile.ended_on is not None
-    if is_suspended(session, org) or row.cancelled_at is not None or ended:
+    if is_stopped(session, org) or row.cancelled_at is not None or ended:
         raise _error(410, "compliance.assessment_closed")
     if state.response is not None:
         raise _error(410, "compliance.assessment_answered")

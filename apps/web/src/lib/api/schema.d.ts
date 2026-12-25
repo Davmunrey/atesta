@@ -467,6 +467,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invitations/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Invitation Link
+         * @description What a link offers, before signing in (issue 716, ADR-012 amendment 17). Whoever holds it
+         *     was sent it; accepting still needs the invited email.
+         */
+        post: operations["read_invitation_link_api_v1_invitations_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations/preview": {
         parameters: {
             query?: never;
@@ -515,6 +536,51 @@ export interface paths {
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set Name
+         * @description How the others read the person, in every organization. Empty: their email again.
+         */
+        patch: operations["set_name_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Invitations
+         * @description The open invitations sent to the person's verified email. Each is read in a transaction of
+         *     its own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.
+         */
+        get: operations["my_invitations_api_v1_me_invitations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/invitations/{invitation_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept My Invitation
+         * @description Without the link: the invited email, verified, is what proves who it is for.
+         */
+        post: operations["accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2542,12 +2608,54 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove Member */
+        /**
+         * Remove Member
+         * @description Their open work is left without an owner; `/departure` hands it over first. An auditor
+         *     may leave too: ending their own access is the one other thing they write (issue 715).
+         */
         delete: operations["remove_member_api_v1_orgs__org_id__members__user_id__delete"];
         options?: never;
         head?: never;
         /** Change Role */
         patch: operations["change_role_api_v1_orgs__org_id__members__user_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{user_id}/departure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Departure
+         * @description Hand over and remove, or neither: the removal comes last, since only the work of a member
+         *     counts as somebody's, and a removal that is refused undoes the rest.
+         */
+        post: operations["record_departure_api_v1_orgs__org_id__members__user_id__departure_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{user_id}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Member Work */
+        get: operations["read_member_work_api_v1_orgs__org_id__members__user_id__work_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/my-work": {
@@ -2708,6 +2816,28 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause Organization
+         * @description Read-only from now on: nothing is deleted, no scan runs and no notice is sent but those
+         *     about the service. The trial and a closure under way keep their dates.
+         */
+        post: operations["pause_organization_api_v1_orgs__org_id__pause_post"];
+        /** End Pause */
+        delete: operations["end_pause_api_v1_orgs__org_id__pause_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4141,6 +4271,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Support
+         * @description The reader's conversations with Atesta; an owner or an administrator reads all of them.
+         */
+        get: operations["read_support_api_v1_orgs__org_id__support_get"];
+        put?: never;
+        /** Open Support */
+        post: operations["open_support_api_v1_orgs__org_id__support_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/support/{thread_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply Support
+         * @description Write again; a solved conversation opens once more.
+         */
+        post: operations["reply_support_api_v1_orgs__org_id__support__thread_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/support/{thread_id}/solution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Solve Support */
+        post: operations["solve_support_api_v1_orgs__org_id__support__thread_id__solution_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/tasks": {
         parameters: {
             query?: never;
@@ -4293,6 +4481,26 @@ export interface paths {
         get: operations["read_trial_api_v1_orgs__org_id__trial_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/trial/extension": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extend Trial
+         * @description Seven more days, once, from 3 days before the end until 30 days after it.
+         */
+        post: operations["extend_trial_api_v1_orgs__org_id__trial_extension_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4534,6 +4742,23 @@ export interface paths {
          * @description One page of 100 findings of a scan; a page past the end is empty.
          */
         get: operations["read_findings_api_v1_scans__scan_id__findings_pages__page__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Status */
+        get: operations["read_status_api_v1_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -7305,8 +7530,12 @@ export interface components {
             accept_link: string;
             /** Access Expires On */
             access_expires_on?: string | null;
+            /** By Email */
+            by_email: boolean;
             /** Email */
             email: string;
+            /** Emailed At */
+            emailed_at?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -7560,6 +7789,19 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "delivered" | "failed" | "cancelled";
+        };
+        /**
+         * DepartureIn
+         * @description Who takes each kind; a kind that is not named, or is null, is left without an owner.
+         */
+        DepartureIn: {
+            /**
+             * Hand To
+             * @default {}
+             */
+            hand_to: {
+                [key: string]: string | null;
+            };
         };
         /** @enum {string} */
         Direction: "at_least" | "at_most";
@@ -9160,6 +9402,8 @@ export interface components {
             access_expires_on?: string | null;
             /** Email */
             email: string;
+            /** Emailed At */
+            emailed_at?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -9294,6 +9538,18 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** LinkPreview */
+        LinkPreview: {
+            /** Access Expires On */
+            access_expires_on: string | null;
+            /** Invited By */
+            invited_by: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["Role"];
+            /** Sent To */
+            sent_to: string;
+        };
         /**
          * Listing
          * @description Each row must also be in `table`: `columns` pairs a column here with its column there.
@@ -9426,6 +9682,8 @@ export interface components {
         };
         /** MeOut */
         MeOut: {
+            /** Display Name */
+            display_name: string | null;
             /** Email */
             email: string;
             /** Email Verified */
@@ -9796,6 +10054,24 @@ export interface components {
              */
             status: "notified" | "none_notified";
         };
+        /**
+         * MemberWork
+         * @description How many pieces of each kind are in the person's name.
+         */
+        MemberWork: {
+            /** Followups */
+            followups: number;
+            /** Measures */
+            measures: number;
+            /** Objectives */
+            objectives: number;
+            /** Records */
+            records: number;
+            /** Risks */
+            risks: number;
+            /** Tasks */
+            tasks: number;
+        };
         /** MembershipOut */
         MembershipOut: {
             /** Access Expires On */
@@ -9817,6 +10093,8 @@ export interface components {
             organization_locale: "es" | "en";
             /** Organization Name */
             organization_name: string;
+            /** Paused At */
+            paused_at?: string | null;
             role: components["schemas"]["Role"];
             /**
              * Suspended
@@ -9837,7 +10115,7 @@ export interface components {
         MessageOut: {
             /** Body */
             body: string;
-            turn: components["schemas"]["Turn"];
+            turn: components["schemas"]["atesta_api__modules__compliance__audit_questions__Turn"];
             /**
              * Written At
              * Format: date-time
@@ -9957,6 +10235,16 @@ export interface components {
             title_es: string;
         };
         Name: string;
+        /** NameIn */
+        NameIn: {
+            /** Display Name */
+            display_name: string;
+        };
+        /** NameOut */
+        NameOut: {
+            /** Display Name */
+            display_name: string | null;
+        };
         /**
          * NationalContext
          * @description What official national sources say about the act, checked on a date. The summary is
@@ -10281,6 +10569,21 @@ export interface components {
         };
         /** @enum {string} */
         Observation: "pass" | "fail" | "manual" | "not_evaluated";
+        /** Offer */
+        Offer: {
+            /** Access Expires On */
+            access_expires_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invited By */
+            invited_by: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["Role"];
+        };
         /**
          * OfficialForm
          * @description Tables an organization fills in and exports in the authority's format (official-forms
@@ -10503,11 +10806,21 @@ export interface components {
             /** Section */
             section: string;
         };
+        /** @enum {string} */
+        Part: "app" | "sign_in" | "files" | "scans" | "email" | "api";
         /** Pattern */
         Pattern: {
             /** Expression */
             expression: string;
             when?: components["schemas"]["Condition"] | null;
+        };
+        /** PauseOut */
+        PauseOut: {
+            /**
+             * Paused At
+             * Format: date-time
+             */
+            paused_at: string;
         };
         /** PendingProposal */
         PendingProposal: {
@@ -12823,6 +13136,8 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** @enum {string} */
+        Severity: "degraded" | "down";
         /** SlackAuthorizeOut */
         SlackAuthorizeOut: {
             /** Url */
@@ -12904,6 +13219,47 @@ export interface components {
             submission_id: string;
             /** Title */
             title: string;
+        };
+        /** StatusIncidentOut */
+        StatusIncidentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            part: components["schemas"]["Part"];
+            severity: components["schemas"]["Severity"];
+            /** Solved At */
+            solved_at: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Updates */
+            updates: components["schemas"]["StatusUpdateOut"][];
+        };
+        /** StatusOut */
+        StatusOut: {
+            /** Open */
+            open: components["schemas"]["StatusIncidentOut"][];
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+            /** Solved */
+            solved: components["schemas"]["StatusIncidentOut"][];
+        };
+        /** StatusUpdateOut */
+        StatusUpdateOut: {
+            /** Body En */
+            body_en: string;
+            /** Body Es */
+            body_es: string;
+            state: components["schemas"]["UpdateState"];
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
         };
         /** @enum {string} */
         Subcontracting: "specific" | "general" | "none";
@@ -13392,6 +13748,70 @@ export interface components {
             /** Subcontractors */
             subcontractors: string;
         };
+        /** SupportMessageIn */
+        SupportMessageIn: {
+            /** Body */
+            body: string;
+            /** Error Code */
+            error_code?: string | null;
+            /** Page */
+            page?: string | null;
+        };
+        /** SupportMessageOut */
+        SupportMessageOut: {
+            /** Body */
+            body: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            turn: components["schemas"]["atesta_api__modules__notifications__support__Turn"];
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
+            /** Written By */
+            written_by: string | null;
+        };
+        /** SupportOut */
+        SupportOut: {
+            /**
+             * Answer By
+             * Format: date
+             */
+            answer_by: string;
+            /** Threads */
+            threads: components["schemas"]["SupportThreadOut"][];
+        };
+        /** SupportReplyIn */
+        SupportReplyIn: {
+            /** Body */
+            body: string;
+        };
+        /** SupportThreadOut */
+        SupportThreadOut: {
+            /** Answer By */
+            answer_by: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Messages */
+            messages: components["schemas"]["SupportMessageOut"][];
+            /**
+             * Opened By
+             * Format: uuid
+             */
+            opened_by: string;
+            /** Page */
+            page: string | null;
+            status: components["schemas"]["ThreadStatus"];
+        };
         /** Table */
         Table: {
             /**
@@ -13556,6 +13976,8 @@ export interface components {
             /** Written By */
             written_by: string | null;
         };
+        /** @enum {string} */
+        ThreadStatus: "waiting" | "answered" | "solved";
         /** Threat */
         Threat: {
             /** Asset Types */
@@ -13770,9 +14192,13 @@ export interface components {
             ended: boolean;
             /** Ends At */
             ends_at: string | null;
+            /** Extendable */
+            extendable: boolean;
+            /** Extended */
+            extended: boolean;
+            /** Near */
+            near: boolean;
         };
-        /** @enum {string} */
-        Turn: "question" | "answer" | "accepted";
         /** UnknownValue */
         UnknownValue: {
             /** Count */
@@ -13819,6 +14245,8 @@ export interface components {
              */
             recorded_at: string;
         };
+        /** @enum {string} */
+        UpdateState: "investigating" | "fixing" | "solved";
         /** UsageOut */
         UsageOut: {
             /** Last 24H */
@@ -13924,6 +14352,8 @@ export interface components {
             messages_read: number;
         };
         /** @enum {string} */
+        atesta_api__modules__compliance__audit_questions__Turn: "question" | "answer" | "accepted";
+        /** @enum {string} */
         atesta_api__modules__compliance__law_changes__Outcome: "no_action" | "action_needed";
         /** @enum {string} */
         atesta_api__modules__compliance__suppliers__Outcome: "acceptable" | "with_measures" | "not_acceptable";
@@ -13932,6 +14362,8 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** @enum {string} */
+        atesta_api__modules__notifications__support__Turn: "question" | "answer" | "solved";
     };
     responses: never;
     parameters: never;
@@ -14695,6 +15127,39 @@ export interface operations {
             };
         };
     };
+    read_invitation_link_api_v1_invitations_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["atesta_api__modules__identity__invitations__AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     preview_invitation_api_v1_invitations_preview_post: {
         parameters: {
             query?: never;
@@ -14764,6 +15229,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    set_name_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_invitations_api_v1_me_invitations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -19455,6 +20004,72 @@ export interface operations {
             };
         };
     };
+    record_departure_api_v1_orgs__org_id__members__user_id__departure_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartureIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_member_work_api_v1_orgs__org_id__members__user_id__work_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberWork"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_work_api_v1_orgs__org_id__my_work_get: {
         parameters: {
             query?: never;
@@ -19840,6 +20455,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OverviewOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pause_organization_api_v1_orgs__org_id__pause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PauseOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    end_pause_api_v1_orgs__org_id__pause_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -23066,6 +23741,140 @@ export interface operations {
             };
         };
     };
+    read_support_api_v1_orgs__org_id__support_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_support_api_v1_orgs__org_id__support_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_support_api_v1_orgs__org_id__support__thread_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    solve_support_api_v1_orgs__org_id__support__thread_id__solution_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportThreadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_tasks_api_v1_orgs__org_id__tasks_get: {
         parameters: {
             query?: never;
@@ -23403,6 +24212,37 @@ export interface operations {
         };
     };
     read_trial_api_v1_orgs__org_id__trial_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extend_trial_api_v1_orgs__org_id__trial_extension_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -23852,6 +24692,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_status_api_v1_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
                 };
             };
         };

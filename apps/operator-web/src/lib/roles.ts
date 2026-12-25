@@ -7,3 +7,5 @@ export type Staff = components["schemas"]["MeOut"];
 export const isAdmin = (role: StaffRole) => role === "admin";
 /** Set plan and add-ons, read and edit billing details. */
 export const canBill = (role: StaffRole) => role === "admin" || role === "billing";
+/** Read what customers write to the team, and answer. */
+export const canAnswer = (role: StaffRole) => role === "admin" || role === "support";

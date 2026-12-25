@@ -13,7 +13,9 @@
       "organizations": "Organizations",
       "erased": "Erased organizations",
       "team": "Team",
-      "log": "Operations log"
+      "log": "Operations log",
+      "messages": "Messages",
+      "status": "Service status"
     },
     "role": {
       "label": "Role",
@@ -340,7 +342,12 @@
       "staff_role_changed": "Changed a team member's role",
       "staff_disabled": "Disabled a team member",
       "staff_enabled": "Re-enabled a team member",
-      "erasure_executed": "The erasure ran"
+      "erasure_executed": "The erasure ran",
+      "support_listed": "Viewed the list of messages",
+      "support_read": "Read a customer's conversation",
+      "operator_support_answered": "Answered a customer",
+      "status_incident_opened": "Opened a service incident",
+      "status_incident_updated": "Updated a service incident"
     }
   },
   "erased": {
@@ -406,6 +413,66 @@
     },
     "server": {
       "error": "Something went wrong on our side. Try again, and tell the team channel if it keeps happening."
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "description": "What customers write to the team from the app. What waits for an answer comes first.",
+    "empty": "No customer has written yet.",
+    "list": "Conversations",
+    "organization": "Organization",
+    "state": "Status",
+    "answerBy": "Answer by the end of",
+    "last": "Last message",
+    "states": {
+      "waiting": "Waiting for an answer",
+      "answered": "Answered",
+      "solved": "Solved"
+    },
+    "turns": {
+      "question": "Customer",
+      "answer": "The Atesta team",
+      "solved": "The customer marked it as solved"
+    },
+    "conversation": "Conversation",
+    "answer": "Your answer",
+    "answerHint": "Whoever asked reads it, and the owners and administrators. It is signed by the Atesta team, and an email tells them, without the text.",
+    "send": "Send the answer",
+    "context": "Context",
+    "page": "Page",
+    "error": "Last error they saw",
+    "openOrganization": "Open the record"
+  },
+  "serviceStatus": {
+    "title": "Service status",
+    "description": "What anyone sees on the public status page and, while an incident is open, inside the application.",
+    "openTitle": "Open an incident",
+    "openHint": "It is published at once. Never name a customer.",
+    "partLabel": "Which part fails",
+    "severityLabel": "How it is",
+    "stateLabel": "Where it stands",
+    "body": {
+      "es": "Text in Spanish",
+      "en": "Text in English"
+    },
+    "publish": "Publish the incident",
+    "publishUpdate": "Publish the update",
+    "solved": "Solved in the last 30 days",
+    "noneSolved": "None.",
+    "degraded": "Having problems",
+    "down": "Not working",
+    "part": {
+      "app": "Application",
+      "sign_in": "Sign-in",
+      "files": "Files and evidence",
+      "scans": "Microsoft 365 and Google Workspace scans",
+      "email": "Emails and notices",
+      "api": "API and webhooks"
+    },
+    "state": {
+      "investigating": "Investigating",
+      "fixing": "Fixing",
+      "solved": "Solved"
     }
   }
 }

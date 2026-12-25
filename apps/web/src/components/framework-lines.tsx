@@ -77,7 +77,7 @@ const LEGEND = ["implemented", "partial", "not_implemented", "not_applicable", "
 function LeadAction({ r, orgId, role }: { r: Readiness; orgId: string; role: Role }) {
   const t = useTranslations("cockpit.leadStep");
   if (!isContributor(role)) return <Link href={orgDossier(orgId, r.key)} className="button-primary">{t("dossier")}</Link>;
-  if (!canReviewControls(role)) return <Link href={orgMyWork(orgId)} className="button-primary">{t("myWork")}</Link>;
+  if (!canReviewControls(role)) return <Link href={orgMyWork(orgId)} className="dashboard-button">{t("myWork")}</Link>;
   const step = nextStep(r);
   return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : step.kind === "confirm" ? EXCLUSIONS_HASH : ""}`} className="button-primary">{t(step.kind, { count: step.count })}</Link>;
 }

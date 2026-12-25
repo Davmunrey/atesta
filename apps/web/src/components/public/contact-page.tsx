@@ -15,6 +15,7 @@ const REASONS = [
  *  a reply in one working day (owner, 2026-12-25); the other reasons promise no time. */
 export function ContactPage() {
   const t = useTranslations("contacto");
+  const service = useTranslations("status");
   return (
     <main id="content" tabIndex={-1} className="landing contact-page">
       <section className="page-hero page-hero-wide" aria-labelledby="contacto-title">
@@ -25,7 +26,7 @@ export function ContactPage() {
         <ul className="contact-reasons" aria-label={t("reasons")}>{REASONS.map(({ key, email, href }) => <li key={key} id={key}>
           <h2 className="landing-step-title">{t(`${key}.title`)}</h2>
           <p className="landing-step-body">{t(`${key}.body`)}</p>
-          {key === "customer" ? <p className="landing-step-body"><strong>{t("customer.reply")}</strong></p> : null}
+          {key === "customer" ? <p className="landing-step-body"><strong>{t("customer.reply")}</strong> <a href="/estado" className="landing-signin">{service("title")}</a></p> : null}
           <p className="contact-channel">{href && key === "customer" ? <a href={href} className="landing-signin">{t(`${key}.link`)}</a> : null}
             <a href={`mailto:${email}?subject=${encodeURIComponent(t(`${key}.subject`))}`} className="contact-mail">{email}</a>
             {href && key !== "customer" ? <a href={href} className="landing-signin">{t(`${key}.link`)}</a> : null}</p>

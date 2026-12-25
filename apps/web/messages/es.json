@@ -537,7 +537,7 @@
     },
     "billing": {
       "plan_limit": "Tu plan no incluye esto. Para ampliarlo, escribe a tu contacto en Atesta.",
-      "trial_ended": "La prueba de 14 días ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
+      "trial_ended": "La prueba ha terminado: la organización es de solo lectura hasta que Atesta active un plan.",
       "no_profile": "Atesta aún no ha registrado tus datos de facturación."
     },
     "connections": {
@@ -575,7 +575,10 @@
       "agent_grant_exists": "Ya tienes una autorización activa para ese agente en esta organización. Revócala antes de crear otra.",
       "agent_oauth_off": "La conexión de agentes con inicio de sesión todavía no está disponible.",
       "activity_event_not_found": "Esa acción no existe o ya no se conserva.",
-      "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo."
+      "logo_invalid": "El logo no vale: tiene que ser una imagen PNG de 100 KB y 800 × 400 píxeles como máximo.",
+      "organization_paused": "La organización está en pausa: es de solo lectura hasta que una persona propietaria la reanude.",
+      "trial_already_extended": "La prueba ya se amplió 7 días una vez.",
+      "trial_extension_closed": "La prueba solo se puede ampliar desde 3 días antes de que termine hasta 30 días después, y sin un plan activo."
     },
     "request": {
       "error": "No se ha podido completar la solicitud. Vuelve a intentarlo.",
@@ -610,7 +613,8 @@
       "output_invalid": "El resultado del escaneo no era válido y se descartó. No se guardó ningún dato de este intento.",
       "tenant_mismatch": "El resultado del escaneo pertenecía a otro inquilino y se descartó. Revisa a qué inquilino apunta la conexión.",
       "timeout": "El escaneo superó el tiempo máximo y se detuvo.",
-      "organization_suspended": "El escaneo no se ejecutó porque la organización está suspendida."
+      "organization_suspended": "El escaneo no se ejecutó porque la organización está suspendida.",
+      "organization_paused": "El escaneo no se ejecutó porque la organización está en pausa."
     },
     "notifications": {
       "not_optional": "Este aviso es de seguridad y no se puede desactivar.",
@@ -633,7 +637,9 @@
       "chat_not_found": "Ese canal o esa cuenta ya no está conectado. Recarga la página.",
       "chat_pending": "Ya hay una prueba pendiente. Espera a que termine.",
       "chat_signature": "La petición no viene de Slack ni de Microsoft.",
-      "chat_too_large": "La petición es demasiado grande."
+      "chat_too_large": "La petición es demasiado grande.",
+      "support_not_found": "Esta conversación no existe o no es tuya.",
+      "support_limit": "Tu organización ha escrito muchos mensajes hoy. Vuelve a intentarlo mañana o escríbenos por correo."
     },
     "import": {
       "file_empty": "El fichero está vacío.",
@@ -701,8 +707,10 @@
     "auditorUntil": "Acceso de auditor, para leer y preguntar, hasta el {date}",
     "settings": "Ajustes",
     "closing": "Esta organización se cerrará y sus datos y archivos se borrarán el {date}. Exporta lo que necesites antes.",
-    "trialEnds": "Prueba de 14 días: termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
-    "trialEnded": "La prueba de 14 días terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}."
+    "trialEnds": "La prueba termina el {date}. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.",
+    "trialEnded": "La prueba terminó el {date}. La organización es de solo lectura: puedes consultar y exportar los datos. Para activar un plan, escribe a {email}.",
+    "paused": "La organización está en pausa desde el {date}: puedes consultar y descargar, y no se puede cambiar nada. La reanuda una persona propietaria.",
+    "pausedOwner": "La organización está en pausa desde el {date}: solo lectura, sin escaneos ni avisos."
   },
   "roles": {
     "owner": "Propietario",
@@ -718,18 +726,40 @@
     "with": "{method, select, microsoft {con Microsoft} other {con Google}}",
     "roleOf": "Rol de {email}",
     "remove": "Quitar",
-    "confirmRemove": "¿Quitar a {email} de la organización?",
     "confirm": "Confirmar",
     "cancel": "Cancelar",
     "accessUntil": "Acceso de {email} hasta",
     "accessOn": "Hasta el {date}",
     "apply": "Aplicar"
   },
+  "departure": {
+    "title": "Quitar a {name}",
+    "holds": "Tiene trabajo abierto a su nombre. Elige quién se queda con cada parte.",
+    "nothing": "No tiene trabajo abierto a su nombre.",
+    "nobody": "Nadie, queda sin responsable",
+    "kept": "Lo que ya registró se conserva, con su nombre y su fecha.",
+    "remove": "Quitar de la organización",
+    "cancel": "Cancelar",
+    "leave": "Salir de la organización",
+    "leaveTitle": "Salir de {org}",
+    "leaveMember": "Dejarás de ver esta organización. Tu trabajo abierto queda sin responsable, para que un administrador lo reparta.",
+    "leaveAdmin": "Dejarás de ver esta organización. Tu trabajo abierto queda sin responsable: si quieres elegir quién lo recibe, repártelo antes en el Plan.",
+    "leaveAuditor": "Dejarás de ver esta organización. Para volver necesitarás otra invitación.",
+    "kinds": {
+      "measures": "{count, plural, one {# medida} other {# medidas}}",
+      "tasks": "{count, plural, one {# tarea} other {# tareas}}",
+      "records": "{count, plural, one {# registro a su cargo} other {# registros a su cargo}}",
+      "risks": "{count, plural, one {# riesgo} other {# riesgos}}",
+      "objectives": "{count, plural, one {# objetivo} other {# objetivos}}",
+      "followups": "{count, plural, one {# seguimiento de proveedor} other {# seguimientos de proveedores}}"
+    },
+    "keptMine": "Lo que ya registraste se conserva, con tu nombre y su fecha."
+  },
   "invitations": {
     "email": "Correo electrónico",
     "role": "Rol",
     "invite": "Invitar",
-    "created": "Invitación creada para {email}. Envíale este enlace por un canal de confianza.",
+    "created": "Invitación creada. Atesta se la envía por correo a {email}; si prefieres, mándale tú este enlace.",
     "shownOnce": "El enlace solo se muestra una vez: cópialo ahora. Caduca en 7 días.",
     "link": "Enlace de invitación",
     "copy": "Copiar enlace",
@@ -740,7 +770,9 @@
     "revoke": "Revocar",
     "accessUntil": "Acceso hasta",
     "accessHelp": "El auditor externo puede leer y preguntar sobre las medidas, nada más, y pierde el acceso al terminar ese día. Máximo un año.",
-    "accessOn": "Acceso hasta el {date}"
+    "accessOn": "Acceso hasta el {date}",
+    "createdNoEmail": "Invitación creada para {email}. Esta no sale por correo: envíale este enlace por un canal de confianza.",
+    "emailed": "Enviada por correo el {date}"
   },
   "invite": {
     "unavailable": "Invitación no disponible",
@@ -757,7 +789,21 @@
       "admin": "Puedes hacer todo, salvo cambiar roles.",
       "member": "Puedes ver el trabajo de la organización, evaluar las medidas que te asignen y aportar evidencias.",
       "auditor": "Puedes leer y descargar el trabajo de la organización y preguntar sobre sus medidas, hasta que termine tu acceso."
-    }
+    },
+    "signIn": "Entrar para aceptar",
+    "signInWith": "La invitación se envió a {email}. Entra con ese correo; si aún no tienes cuenta, la creas en el mismo paso.",
+    "signInTitle": "Tienes una invitación",
+    "signInHelp": "Entra con el correo al que te la enviaron y la verás.",
+    "yours": "{count, plural, one {Tienes una invitación} other {Tienes # invitaciones}}",
+    "ownInstead": "Prefiero crear mi propia organización"
+  },
+  "personName": {
+    "label": "Tu nombre (opcional)",
+    "help": "Así te verá tu equipo. Sin nombre, verán tu correo.",
+    "add": "Poner mi nombre",
+    "change": "Cambiar mi nombre",
+    "title": "Tu nombre",
+    "save": "Guardar"
   },
   "notFound": {
     "title": "Esta página no existe.",
@@ -1254,6 +1300,7 @@
       "invitation_revoked": "Revocó una invitación",
       "membership_role_changed": "Cambió un rol",
       "membership_removed": "Quitó a un miembro",
+      "membership_left": "Salió de la organización",
       "framework_scope_recorded": "Definió el alcance",
       "requirement_assessed": "Evaluó una medida",
       "framework_goal_set": "Fijó el seguimiento o la fecha de auditoría de un marco",
@@ -1435,7 +1482,13 @@
       "audit_rehearsal_started": "Empezó un simulacro de auditoría",
       "audit_rehearsal_answered": "Respondió a una pregunta de un simulacro de auditoría",
       "audit_rehearsal_actioned": "Creó una tarea desde un simulacro de auditoría",
-      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero"
+      "risk_assets_imported": "Importó activos a un análisis de riesgos desde un fichero",
+      "operator_support_answered": "Respondió a un mensaje",
+      "support_asked": "Escribió al equipo de Atesta",
+      "support_solved": "Dio por resuelta una conversación con Atesta",
+      "organization_paused": "Pausó la organización",
+      "organization_pause_ended": "Reanudó la organización",
+      "organization_trial_extended": "Amplió la prueba 7 días"
     },
     "day": "Día",
     "unknown": "Otra acción",
@@ -1504,11 +1557,11 @@
   },
   "settings": {
     "ownersOnly": "Solo la persona propietaria puede ver los ajustes de la organización.",
-    "exportTitle": "Exportar los datos",
-    "exportHelp": "Descarga en un archivo JSON todo lo que la organización ha registrado en Atesta: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen. Los archivos de evidencia se descargan aparte, en un ZIP: si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué.",
+    "exportTitle": "Llevarte tus datos",
+    "exportHelp": "El dossier de cada marco se abre en Word, Excel o PDF. La copia completa es un archivo JSON, pensado para programas, con todo lo que la organización ha registrado: miembros, alcance, evaluaciones, revisiones, evidencias y actividad. Las credenciales nunca se incluyen. Los archivos van aparte, en un ZIP: si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué.",
     "exportAction": "Descargar exportación",
     "exportFiles": "Descargar los archivos",
-    "closeTitle": "Cerrar la organización",
+    "closeTitle": "Cerrar y borrar",
     "closeHelp": "Al cerrarla, sus datos y archivos se borran 30 días después. Hasta entonces todo sigue funcionando y puedes cancelar el cierre. Exporta antes lo que quieras conservar.",
     "confirmLabel": "Escribe «{org}» para confirmar",
     "closeAction": "Cerrar la organización",
@@ -1535,7 +1588,45 @@
       "region": "Provincia o región",
       "country": "País",
       "contactEmail": "Email de facturación"
-    }
+    },
+    "take": {
+      "dossier": "Dossier de {framework}",
+      "dossierWhat": "Para leerlo o enseñárselo a un auditor: Word, Excel o PDF.",
+      "openDossier": "Abrir el dossier de {framework}",
+      "open": "Abrir",
+      "files": "Archivos de evidencia",
+      "filesWhat": "Un ZIP con todos los que se han subido.",
+      "all": "Copia completa",
+      "allWhat": "Un archivo JSON, para pasar a otro programa.",
+      "download": "Descargar",
+      "microsoft": "Quitar el acceso de Atesta en Microsoft 365",
+      "google": "Quitar el acceso de Atesta en Google Workspace",
+      "microsoftSteps": {
+        "one": "Entra en entra.microsoft.com con un administrador de aplicaciones.",
+        "two": "Abre Entra ID, Aplicaciones empresariales, y busca Atesta Scanner.",
+        "three": "En Propiedades, pulsa Eliminar y confirma."
+      },
+      "googleSteps": {
+        "one": "Entra en admin.google.com con un superadministrador.",
+        "two": "Abre Seguridad, Acceso y control de datos, Controles de API, Gestionar la delegación de todo el dominio.",
+        "three": "Borra las dos entradas de Atesta. Dejan de funcionar al momento."
+      },
+      "disconnectToo": "El acceso siempre ha sido de solo lectura. Desconéctalo también en",
+      "connections": "Conexiones"
+    },
+    "leaveTitle": "Dejar Atesta",
+    "pauseTitle": "Hacer una pausa",
+    "pauseWhat": "Todo queda guardado, en solo lectura. Vuelves cuando quieras.",
+    "pauseAction": "Pausar la organización",
+    "pausedSince": "En pausa desde el {date}.",
+    "resumeAction": "Reanudar",
+    "pauseHelp": {
+      "readOnly": "Todo el equipo puede consultar y descargar, y nadie puede cambiar nada. No se borra nada.",
+      "quiet": "No se hacen escaneos ni se envían avisos, tampoco los de los plazos de un incidente. Solo llegan los correos sobre tu servicio.",
+      "dates": "La pausa no cambia tu plan, ni la fecha en que termina la prueba, ni un cierre en marcha."
+    },
+    "closeWhat": "Te llevas tus datos y los borramos a los 30 días. Hasta entonces puedes cancelar.",
+    "closeMail": "Las personas propietarias reciben un correo ahora, otro una semana antes y otro el día antes. Al terminar, un certificado de borrado."
   },
   "cockpit": {
     "now": "Ahora",
@@ -1678,6 +1769,27 @@
       "count": "{count, plural, one {Sigues # marco} other {Sigues # marcos}} de {total}.",
       "open": "Elegir marcos"
     }
+  },
+  "myStart": {
+    "title": "Lo siguiente para ti",
+    "all": "Ver todo en Mi trabajo",
+    "none": "{count, plural, one {No tienes ninguna tarea. Te las puede dar {first}.} other {No tienes ninguna tarea. Te las pueden dar {first} o {second}.}}",
+    "noneYet": "No tienes ninguna tarea.",
+    "plan": "Ver el Plan",
+    "after": "Después",
+    "more": "{count, plural, one {Ver # más} other {Ver # más}}",
+    "clocks": "Plazos legales de la organización",
+    "clocksHelp": "Son de toda la organización y nadie los tiene asignados. Si vas a llevar uno, pide que te lo den en el Plan.",
+    "from": "Te la dio {name}",
+    "do": {
+      "measure": "Evaluar la medida",
+      "other": "Abrir"
+    },
+    "return": "Devolver",
+    "returnTo": "Devolver a {name}",
+    "returnHelp": "Pasa a {name} con la misma fecha.",
+    "note": "Qué debería saber (opcional)",
+    "cancel": "Cancelar"
   },
   "console": {
     "skip": "Saltar al contenido",
@@ -3207,7 +3319,37 @@
         "title": "¿Qué cubre Atesta?"
       }
     },
-    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante."
+    "transpositionCaveat": "Una medida notificada no indica que la transposición esté completa. No es asesoramiento jurídico ni decide si tu entidad es esencial o importante.",
+    "help": "Ayuda",
+    "team": {
+      "title": "Escribir al equipo de Atesta",
+      "promise": "Te respondemos en un día laborable, de lunes a viernes, en horario de España.",
+      "write": "Escribir un mensaje",
+      "yours": "Tus conversaciones",
+      "message": "Tu mensaje",
+      "noSecrets": "No pongas contraseñas ni datos personales de otras personas.",
+      "receives": "Esto es lo que recibe el equipo",
+      "asWritten": "Tal como lo escribas",
+      "page": "Página en la que estás",
+      "error": "Último error que has visto",
+      "neverSees": "También el nombre de tu organización. Nunca ve tus medidas, evidencias ni documentos. Las personas propietarias y administradoras de tu organización pueden leer la conversación.",
+      "answerBy": "Te respondemos como muy tarde el {day}.",
+      "send": "Enviar",
+      "conversation": "Conversación con Atesta",
+      "status": {
+        "waiting": "Espera respuesta",
+        "answered": "Respondida",
+        "solved": "Resuelta"
+      },
+      "byTeam": "Equipo de Atesta",
+      "byYou": "Tú",
+      "byColleague": "Alguien de tu organización",
+      "wasSolved": "Resuelta",
+      "add": "Escribir algo más",
+      "reopen": "Escribir de nuevo la abre otra vez",
+      "solve": "Está resuelto",
+      "unread": "{count, plural, one {# respuesta sin leer} other {# respuestas sin leer}}"
+    }
   },
   "apiDocs": {
     "title": "Referencia de la API",
@@ -3961,7 +4103,7 @@
   },
   "suspended": {
     "title": "Organización suspendida",
-    "body": "El acceso a {org} está en pausa desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada.",
+    "body": "El acceso a {org} está suspendido desde el {date}. Tus datos se conservan: no se ha borrado ni cambiado nada.",
     "member": "Para saber más, habla con la persona propietaria de la organización.",
     "owner": "Motivo: {reason}. Para reactivarla, escribe a {email}.",
     "reason": {
@@ -6047,7 +6189,7 @@
         "title": "Personas y roles",
         "q1": {
           "q": "¿Cómo invito a alguien?",
-          "a": "Creas la invitación, copias el enlace y se lo envías tú por un canal de confianza. El enlace se muestra una sola vez y caduca en 7 días."
+          "a": "Creas la invitación con su correo y Atesta se la envía. También puedes copiar el enlace y mandárselo tú: se muestra una sola vez. Caduca en 7 días."
         },
         "q2": {
           "q": "¿Qué puede hacer cada rol?",
@@ -6056,6 +6198,10 @@
         "q3": {
           "q": "¿Cómo reparto el trabajo?",
           "a": "Cada medida y cada tarea tienen una persona responsable y una fecha. Cada cual ve lo suyo en Mi trabajo, y el Plan lo enseña todo."
+        },
+        "q4": {
+          "q": "¿Qué pasa con el trabajo de quien se va?",
+          "a": "Antes de quitar a alguien ves lo que lleva y eliges quién lo recibe. Lo que no repartas queda sin responsable, y así se ve en el Plan."
         }
       },
       "medidas": {
@@ -6107,11 +6253,11 @@
         "title": "Prueba de 14 días",
         "q1": {
           "q": "¿Qué incluye la prueba?",
-          "a": "Todo el acceso durante 14 días."
+          "a": "Todo el acceso durante 14 días. La persona propietaria puede añadir 7 más, una sola vez."
         },
         "q2": {
           "q": "¿Qué pasa cuando termina?",
-          "a": "Si no contratas, la organización queda en modo lectura: no se borra nada y puedes exportarlo todo, pero no añadir ni cambiar."
+          "a": "Te avisamos 3 días antes. Si no contratas, la organización queda en modo lectura: no se borra nada y puedes exportarlo todo, pero no añadir ni cambiar."
         }
       },
       "salir": {
@@ -6127,6 +6273,14 @@
         "q3": {
           "q": "¿Y los archivos que subí?",
           "a": "La persona propietaria los descarga en un ZIP desde Ajustes, con «Descargar los archivos». Si alguno queda fuera, por ejemplo por no superar el análisis antimalware, una lista dentro del ZIP dice por qué."
+        },
+        "q4": {
+          "q": "¿Puedo parar sin cerrar?",
+          "a": "Sí. La persona propietaria pone la organización en pausa en Ajustes: se conserva todo en modo lectura, sin escaneos ni avisos, hasta que la reanude."
+        },
+        "q5": {
+          "q": "¿Cómo sé que se ha borrado?",
+          "a": "Quien era propietario recibe un certificado por correo con las fechas y lo que se borró."
         }
       }
     },
@@ -6208,6 +6362,70 @@
     "cookies": {
       "title": "Cookies y almacenamiento · Atesta",
       "description": "Las cookies que usa Atesta, para qué sirven y cuánto duran."
+    },
+    "estado": {
+      "title": "Estado del servicio · Atesta",
+      "description": "Cómo funciona ahora cada parte de Atesta, las incidencias abiertas y las resueltas en los últimos 30 días."
+    }
+  },
+  "trialEnd": {
+    "ending": "La prueba termina el {date}",
+    "ended": "La prueba terminó el {date}",
+    "measures": "Medidas evaluadas",
+    "measuresOf": "{count, number} de {total, number}",
+    "evidence": "Evidencias guardadas",
+    "people": "Personas dentro",
+    "goOn": "Seguir con Atesta",
+    "extend": "Añadir 7 días",
+    "nothing": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo.",
+    "nothingAdmin": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo. Una persona propietaria puede añadir 7 días.",
+    "take": "Qué llevarte"
+  },
+  "status": {
+    "title": "Estado del servicio",
+    "loading": "Leyendo el estado…",
+    "calm": "No hay ninguna incidencia abierta.",
+    "open": "{count, plural, one {Hay una incidencia abierta.} other {Hay # incidencias abiertas.}}",
+    "unknown": "No hemos podido leer el estado. Es posible que Atesta no esté respondiendo.",
+    "retry": "Volver a intentarlo",
+    "write": "Si algo no te funciona y no aparece aquí, escribe a <link>{email}</link>.",
+    "parts": "Partes del servicio",
+    "fine": "Sin incidencias",
+    "solvedTitle": "Resueltas en los últimos 30 días",
+    "noneSolved": "Ninguna.",
+    "sourceTitle": "De dónde sale",
+    "source": "Lo publica el equipo de Atesta cuando detecta un problema. No es una medición automática. Las horas son las de España peninsular.",
+    "notice": "Incidencia en el servicio: {parts}.",
+    "link": "Ver el estado",
+    "degraded": "Con problemas",
+    "down": "No funciona",
+    "part": {
+      "app": "Aplicación",
+      "sign_in": "Inicio de sesión",
+      "files": "Archivos y evidencias",
+      "scans": "Escaneos de Microsoft 365 y Google Workspace",
+      "email": "Correos y avisos",
+      "api": "API y webhooks"
+    },
+    "state": {
+      "investigating": "Investigándolo",
+      "fixing": "Arreglándolo",
+      "solved": "Resuelta"
+    },
+    "guide": "Guía de uso"
+  },
+  "news": {
+    "title": "Novedades",
+    "version": "{date} · versión {version}",
+    "items": {
+      "policies": "Escribe tus políticas dentro de Atesta: diez plantillas, aprobación y versiones.",
+      "import": "Trae tu autoevaluación y tus proveedores desde Excel o CSV, con vista previa antes de guardar.",
+      "risks": "Lleva los riesgos de toda la organización, con responsable, tratamiento y revisión.",
+      "audits": "Planifica auditorías internas y sigue cada hallazgo hasta su corrección.",
+      "continuity": "Registra el análisis de impacto, el plan y las pruebas de continuidad de cada servicio.",
+      "governance": "Gestiona objetivos, comités, actas y la revisión por la dirección.",
+      "documents": "Sube un certificado, un contrato o una política y Atesta te propone sus datos con la página de la que salen.",
+      "batch": "Evalúa las medidas una tras otra y asigna varias a la vez."
     }
   }
 }

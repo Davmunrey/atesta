@@ -467,6 +467,29 @@ def change_objective(
     return _out(session, org, objective_id)
 
 
+def owned_objectives(session: Session, org: uuid.UUID, user_id: uuid.UUID) -> list[uuid.UUID]:
+    """The open objectives in a person's name."""
+    return [
+        r.objective.id
+        for r in _rows(session, org)
+        if r.plan.outcome is None and r.plan.owner_user_id == user_id
+    ]
+
+
+def hand_over_objective(
+    session: Session, member: Member, objective_id: uuid.UUID, owner: uuid.UUID | None
+) -> None:
+    """The same objective with another owner, as a new version (handover)."""
+    now = _open_row(session, member.organization_id, objective_id).plan
+    _add_version(
+        session,
+        member,
+        objective_id,
+        {k: getattr(now, k) for k in _PLAN} | {"owner_user_id": owner},
+    )
+    _record(session, member, objective_id, "updated", fields="owner_user_id")
+
+
 @router.post("/{objective_id}/measurements", status_code=201)
 def record_measurement(
     objective_id: uuid.UUID,

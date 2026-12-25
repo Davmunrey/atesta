@@ -6962,9 +6962,25 @@
             ],
             "title": "Access Expires On"
           },
+          "by_email": {
+            "title": "By Email",
+            "type": "boolean"
+          },
           "email": {
             "title": "Email",
             "type": "string"
+          },
+          "emailed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emailed At"
           },
           "expires_at": {
             "format": "date-time",
@@ -6985,6 +7001,7 @@
           "email",
           "role",
           "expires_at",
+          "by_email",
           "accept_link"
         ],
         "title": "CreatedInvitation",
@@ -7703,6 +7720,39 @@
           "finished_at"
         ],
         "title": "DeliveryOut",
+        "type": "object"
+      },
+      "DepartureIn": {
+        "description": "Who takes each kind; a kind that is not named, or is null, is left without an owner.",
+        "properties": {
+          "hand_to": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "default": {},
+            "propertyNames": {
+              "enum": [
+                "measures",
+                "tasks",
+                "records",
+                "risks",
+                "objectives",
+                "followups"
+              ]
+            },
+            "title": "Hand To",
+            "type": "object"
+          }
+        },
+        "title": "DepartureIn",
         "type": "object"
       },
       "Direction": {
@@ -12398,6 +12448,18 @@
             "title": "Email",
             "type": "string"
           },
+          "emailed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emailed At"
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -12737,6 +12799,46 @@
           "token"
         ],
         "title": "LinkIn",
+        "type": "object"
+      },
+      "LinkPreview": {
+        "properties": {
+          "access_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires On"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "sent_to": {
+            "title": "Sent To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_name",
+          "invited_by",
+          "role",
+          "access_expires_on",
+          "sent_to"
+        ],
+        "title": "LinkPreview",
         "type": "object"
       },
       "Listing": {
@@ -13153,6 +13255,17 @@
       },
       "MeOut": {
         "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
           "email": {
             "title": "Email",
             "type": "string"
@@ -13193,6 +13306,7 @@
           "email_verified",
           "sign_in",
           "locale",
+          "display_name",
           "memberships"
         ],
         "title": "MeOut",
@@ -14066,6 +14180,45 @@
         "title": "MemberStateStatus",
         "type": "object"
       },
+      "MemberWork": {
+        "description": "How many pieces of each kind are in the person's name.",
+        "properties": {
+          "followups": {
+            "title": "Followups",
+            "type": "integer"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "objectives": {
+            "title": "Objectives",
+            "type": "integer"
+          },
+          "records": {
+            "title": "Records",
+            "type": "integer"
+          },
+          "risks": {
+            "title": "Risks",
+            "type": "integer"
+          },
+          "tasks": {
+            "title": "Tasks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "measures",
+          "tasks",
+          "records",
+          "risks",
+          "objectives",
+          "followups"
+        ],
+        "title": "MemberWork",
+        "type": "object"
+      },
       "MembershipOut": {
         "properties": {
           "access_expires_on": {
@@ -14124,6 +14277,18 @@
           "organization_name": {
             "title": "Organization Name",
             "type": "string"
+          },
+          "paused_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paused At"
           },
           "role": {
             "$ref": "#/components/schemas/Role"
@@ -14185,7 +14350,7 @@
             "type": "string"
           },
           "turn": {
-            "$ref": "#/components/schemas/Turn"
+            "$ref": "#/components/schemas/atesta_api__modules__compliance__audit_questions__Turn"
           },
           "written_at": {
             "format": "date-time",
@@ -14614,6 +14779,40 @@
         "maxLength": 80,
         "minLength": 1,
         "type": "string"
+      },
+      "NameIn": {
+        "properties": {
+          "display_name": {
+            "maxLength": 100,
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "NameIn",
+        "type": "object"
+      },
+      "NameOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "NameOut",
+        "type": "object"
       },
       "NationalContext": {
         "additionalProperties": false,
@@ -15596,6 +15795,47 @@
         ],
         "type": "string"
       },
+      "Offer": {
+        "properties": {
+          "access_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "organization_name",
+          "invited_by",
+          "role",
+          "access_expires_on",
+          "id"
+        ],
+        "title": "Offer",
+        "type": "object"
+      },
       "OfficialForm": {
         "additionalProperties": false,
         "description": "Tables an organization fills in and exports in the authority's format (official-forms\nspec). The definition is content; atesta_core.forms gives it its meaning.",
@@ -16235,6 +16475,17 @@
         "title": "PageReference",
         "type": "object"
       },
+      "Part": {
+        "enum": [
+          "app",
+          "sign_in",
+          "files",
+          "scans",
+          "email",
+          "api"
+        ],
+        "type": "string"
+      },
       "Pattern": {
         "additionalProperties": false,
         "properties": {
@@ -16257,6 +16508,20 @@
           "expression"
         ],
         "title": "Pattern",
+        "type": "object"
+      },
+      "PauseOut": {
+        "properties": {
+          "paused_at": {
+            "format": "date-time",
+            "title": "Paused At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paused_at"
+        ],
+        "title": "PauseOut",
         "type": "object"
       },
       "PendingProposal": {
@@ -22895,6 +23160,13 @@
         "title": "SelectionRule",
         "type": "object"
       },
+      "Severity": {
+        "enum": [
+          "degraded",
+          "down"
+        ],
+        "type": "string"
+      },
       "SlackAuthorizeOut": {
         "properties": {
           "url": {
@@ -23119,6 +23391,115 @@
           "statement"
         ],
         "title": "StatementIn",
+        "type": "object"
+      },
+      "StatusIncidentOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "part": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "solved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solved At"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/StatusUpdateOut"
+            },
+            "title": "Updates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "part",
+          "severity",
+          "started_at",
+          "solved_at",
+          "updates"
+        ],
+        "title": "StatusIncidentOut",
+        "type": "object"
+      },
+      "StatusOut": {
+        "properties": {
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/StatusIncidentOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "solved": {
+            "items": {
+              "$ref": "#/components/schemas/StatusIncidentOut"
+            },
+            "title": "Solved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parts",
+          "open",
+          "solved"
+        ],
+        "title": "StatusOut",
+        "type": "object"
+      },
+      "StatusUpdateOut": {
+        "properties": {
+          "body_en": {
+            "title": "Body En",
+            "type": "string"
+          },
+          "body_es": {
+            "title": "Body Es",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/UpdateState"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "body_es",
+          "body_en",
+          "written_at"
+        ],
+        "title": "StatusUpdateOut",
         "type": "object"
       },
       "Subcontracting": {
@@ -24429,6 +24810,189 @@
         "title": "SupplierVersionOut",
         "type": "object"
       },
+      "SupportMessageIn": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_.]{1,100}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "pattern": "^/[a-z0-9/_-]{0,199}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SupportMessageIn",
+        "type": "object"
+      },
+      "SupportMessageOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/atesta_api__modules__notifications__support__Turn"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          },
+          "written_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written By"
+          }
+        },
+        "required": [
+          "id",
+          "turn",
+          "body",
+          "written_by",
+          "written_at"
+        ],
+        "title": "SupportMessageOut",
+        "type": "object"
+      },
+      "SupportOut": {
+        "properties": {
+          "answer_by": {
+            "format": "date",
+            "title": "Answer By",
+            "type": "string"
+          },
+          "threads": {
+            "items": {
+              "$ref": "#/components/schemas/SupportThreadOut"
+            },
+            "title": "Threads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answer_by",
+          "threads"
+        ],
+        "title": "SupportOut",
+        "type": "object"
+      },
+      "SupportReplyIn": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "SupportReplyIn",
+        "type": "object"
+      },
+      "SupportThreadOut": {
+        "properties": {
+          "answer_by": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer By"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/SupportMessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "opened_by": {
+            "format": "uuid",
+            "title": "Opened By",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ThreadStatus"
+          }
+        },
+        "required": [
+          "id",
+          "page",
+          "error_code",
+          "opened_by",
+          "status",
+          "answer_by",
+          "messages"
+        ],
+        "title": "SupportThreadOut",
+        "type": "object"
+      },
       "Table": {
         "additionalProperties": false,
         "properties": {
@@ -24880,6 +25444,14 @@
         ],
         "title": "TextOut",
         "type": "object"
+      },
+      "ThreadStatus": {
+        "enum": [
+          "waiting",
+          "answered",
+          "solved"
+        ],
+        "type": "string"
       },
       "Threat": {
         "additionalProperties": false,
@@ -25481,22 +26053,29 @@
               }
             ],
             "title": "Ends At"
+          },
+          "extendable": {
+            "title": "Extendable",
+            "type": "boolean"
+          },
+          "extended": {
+            "title": "Extended",
+            "type": "boolean"
+          },
+          "near": {
+            "title": "Near",
+            "type": "boolean"
           }
         },
         "required": [
           "ends_at",
-          "ended"
+          "ended",
+          "near",
+          "extended",
+          "extendable"
         ],
         "title": "TrialOut",
         "type": "object"
-      },
-      "Turn": {
-        "enum": [
-          "question",
-          "answer",
-          "accepted"
-        ],
-        "type": "string"
       },
       "UnknownValue": {
         "properties": {
@@ -25652,6 +26231,14 @@
         ],
         "title": "UpdateOut",
         "type": "object"
+      },
+      "UpdateState": {
+        "enum": [
+          "investigating",
+          "fixing",
+          "solved"
+        ],
+        "type": "string"
       },
       "UsageOut": {
         "properties": {
@@ -25963,6 +26550,14 @@
         "title": "AcceptIn",
         "type": "object"
       },
+      "atesta_api__modules__compliance__audit_questions__Turn": {
+        "enum": [
+          "question",
+          "answer",
+          "accepted"
+        ],
+        "type": "string"
+      },
       "atesta_api__modules__compliance__law_changes__Outcome": {
         "enum": [
           "no_action",
@@ -25992,6 +26587,14 @@
         ],
         "title": "AcceptIn",
         "type": "object"
+      },
+      "atesta_api__modules__notifications__support__Turn": {
+        "enum": [
+          "question",
+          "answer",
+          "solved"
+        ],
+        "type": "string"
       }
     },
     "securitySchemes": {
@@ -27065,6 +27668,48 @@
         ]
       }
     },
+    "/api/v1/invitations/link": {
+      "post": {
+        "description": "What a link offers, before signing in (issue 716, ADR-012 amendment 17). Whoever holds it\nwas sent it; accepting still needs the invited email.",
+        "operationId": "read_invitation_link_api_v1_invitations_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/atesta_api__modules__identity__invitations__AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Invitation Link",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/invitations/preview": {
       "post": {
         "description": "What the person is about to accept (issue 622). It changes nothing.",
@@ -27154,6 +27799,131 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "identity"
+        ]
+      },
+      "patch": {
+        "description": "How the others read the person, in every organization. Empty: their email again.",
+        "operationId": "set_name_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Name",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/invitations": {
+      "get": {
+        "description": "The open invitations sent to the person's verified email. Each is read in a transaction of\nits own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.",
+        "operationId": "my_invitations_api_v1_me_invitations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Offer"
+                  },
+                  "title": "Response My Invitations Api V1 Me Invitations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Invitations",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/invitations/{invitation_id}/accept": {
+      "post": {
+        "description": "Without the link: the invited email, verified, is what proves who it is for.",
+        "operationId": "accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invitation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept My Invitation",
         "tags": [
           "identity"
         ]
@@ -35556,6 +36326,7 @@
     },
     "/api/v1/orgs/{org_id}/members/{user_id}": {
       "delete": {
+        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).",
         "operationId": "remove_member_api_v1_orgs__org_id__members__user_id__delete",
         "parameters": [
           {
@@ -35668,6 +36439,126 @@
         "summary": "Change Role",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{user_id}/departure": {
+      "post": {
+        "description": "Hand over and remove, or neither: the removal comes last, since only the work of a member\ncounts as somebody's, and a removal that is refused undoes the rest.",
+        "operationId": "record_departure_api_v1_orgs__org_id__members__user_id__departure_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepartureIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Departure",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{user_id}/work": {
+      "get": {
+        "operationId": "read_member_work_api_v1_orgs__org_id__members__user_id__work_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberWork"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Member Work",
+        "tags": [
+          "compliance"
         ]
       }
     },
@@ -36360,6 +37251,94 @@
         "summary": "Overview",
         "tags": [
           "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/pause": {
+      "delete": {
+        "operationId": "end_pause_api_v1_orgs__org_id__pause_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End Pause",
+        "tags": [
+          "identity"
+        ]
+      },
+      "post": {
+        "description": "Read-only from now on: nothing is deleted, no scan runs and no notice is sent but those\nabout the service. The trial and a closure under way keep their dates.",
+        "operationId": "pause_organization_api_v1_orgs__org_id__pause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PauseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pause Organization",
+        "tags": [
+          "identity"
         ]
       }
     },
@@ -42315,6 +43294,238 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/support": {
+      "get": {
+        "description": "The reader's conversations with Atesta; an owner or an administrator reads all of them.",
+        "operationId": "read_support_api_v1_orgs__org_id__support_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Support",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "post": {
+        "operationId": "open_support_api_v1_orgs__org_id__support_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportThreadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Support",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/support/{thread_id}/messages": {
+      "post": {
+        "description": "Write again; a solved conversation opens once more.",
+        "operationId": "reply_support_api_v1_orgs__org_id__support__thread_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Thread Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportThreadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply Support",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/support/{thread_id}/solution": {
+      "post": {
+        "operationId": "solve_support_api_v1_orgs__org_id__support__thread_id__solution_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Thread Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportThreadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Solve Support",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/tasks": {
       "get": {
         "description": "Open ones first, soonest first; then the closed ones, latest first.",
@@ -42954,7 +44165,55 @@
         ],
         "summary": "Read Trial",
         "tags": [
-          "identity",
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/trial/extension": {
+      "post": {
+        "description": "Seven more days, once, from 3 days before the end until 30 days after it.",
+        "operationId": "extend_trial_api_v1_orgs__org_id__trial_extension_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Extend Trial",
+        "tags": [
           "identity"
         ]
       }
@@ -43674,6 +44933,27 @@
           "api-keys"
         ],
         "x-atesta-scope": "scans:read"
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "operationId": "read_status_api_v1_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Status",
+        "tags": [
+          "status"
+        ]
       }
     },
     "/api/v1/supplier-assessment/answers": {

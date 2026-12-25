@@ -13,7 +13,9 @@ import { GuidedStart } from "./guided-start";
 import { GettingStarted } from "./getting-started";
 import { LoadError, PageHeader } from "@atesta/ui/page-frame";
 import { RecordsGlance } from "./records-glance";
+import { MyStart } from "./my-start";
 import { AttentionList, AuditorStart, started, useAttention } from "./readiness";
+import { TrialEnd } from "./trial-end";
 
 const onHash = (changed: () => void) => { window.addEventListener("hashchange", changed); return () => window.removeEventListener("hashchange", changed); };
 const useHash = () => useSyncExternalStore(onHash, () => window.location.hash, () => "");
@@ -62,7 +64,8 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
     <p>{t("loading")}</p><div className="dashboard-skeleton" aria-hidden="true" /><div className="dashboard-skeleton" aria-hidden="true" />
   </div></>;
   if (query.isError) return <>{header()}<LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
-  if (mayStart && start.data && (asked || start.data.pending)) return <div className="dashboard panel-grid">{header()}
+  const trialEnd = org && canReviewControls(org.role) ? <TrialEnd org={org} readiness={readiness} evidence={query.data.evidence_count} /> : null;
+  if (mayStart && start.data && (asked || start.data.pending)) return <div className="dashboard panel-grid">{header()}{trialEnd}
     <GuidedStart orgId={orgId} start={start.data} frameworks={query.data.frameworks} underway={readiness.filter(started).map((r) => r.key)}
       onLater={() => { sayLater(orgId); leave(); }} onDone={leave} /></div>;
   const frameworks = query.data.frameworks.filter((f) => !hidden.has(f.key));
@@ -71,14 +74,17 @@ export function OverviewDashboard({ orgId, org }: { orgId: string; org?: Members
   const refresh = query.data.frameworks.some((f) => f.snapshot) || query.data.scans.length > 0
     ? <button className="dashboard-button" disabled={query.isFetching} onClick={() => void query.refetch()}>{query.isFetching ? t("refreshing") : t("refresh")}</button> : null;
   const admin = !org || canReviewControls(org.role); // the steps and the checklist are an admin's work
+  const contributor = Boolean(org) && !admin && isContributor(org!.role); // their own work comes before the figures (issue 717)
   const first = underway || !admin ? null : <FirstSteps orgId={orgId} frameworks={frameworks} readiness={readiness} />;
   return <div className="dashboard panel-grid">
     {header(refresh)}
+    {trialEnd}
     {!org && refresh ? <div className="dashboard-toolbar">{refresh}</div> : null}
-    {lead ? <PhoneFigure r={lead} orgId={orgId} /> : null}
+    {lead && !contributor ? <PhoneFigure r={lead} orgId={orgId} /> : null}
     <div className="home-grid">
       <div className="home-main">
-        {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} orgId={orgId} />
+        {org && !isContributor(org.role) ? <AuditorStart readiness={readiness} org={org} />
+          : contributor ? <MyStart org={org!} others={tasks} />
           : underway || tasks.length > 0 || !admin ? <AttentionList items={tasks} readiness={readiness} org={membership} /> : null}
         {org ? <GettingStarted org={org} readiness={readiness} fallback={first} /> : first}
       </div>

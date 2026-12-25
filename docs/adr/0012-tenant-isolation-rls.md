@@ -393,3 +393,62 @@ leer solo el enlace de esa cuenta, en modo lectura, para saber de qué empresa e
   `chat_action`, and membership, role and standing are checked as for any request.
 - **This replaces "no table from workspace to organization" of amendment 14** for people's own links
   only: a command carries no sealed value, so there is no other way to know who is asking.
+
+## Amendment 17 (accepted in part by the owner 2026-12-25, customer-experience spec, issues 716, 718, 719 and 721)
+
+Status: accepted for the conversations with the team (#718) and for the table `erasure_certificates` (#719); the rest is
+proposed. On 2026-12-25 the owner was asked on a card
+"¿Aceptas las reglas de datos que necesita la experiencia del cliente?" and chose "Aceptar las dos": "Tu equipo lee solo los
+mensajes que un cliente le envía, y Atesta guarda el correo de los propietarios hasta mandarles el certificado de borrado."
+The card named nothing else, so the rest waits for his answer. He approved the screens all of it serves ("Adelante implementa
+todo, me gusta", 2026-12-25).
+
+**Invited people (#716)**
+
+- **New named read policy:** `invitations` gets `invited_person`, `FOR SELECT`, only outside an
+  organization's context, on open invitations whose email equals the caller's own in `users`, when
+  that email is verified. Both sides fold ASCII case only. The person sees what was sent to them and
+  accepts it without the link; accepting passes the same checks as the link.
+- **A link's holder reads what it offers before signing in:** organization, who invites, role, end
+  of access and the invited address masked to its first letter and domain. Until now a link told
+  nothing to anyone but the invited account. The token is 256 random bits, travels in the fragment
+  and in request bodies, and was sent to that person. It uses `enter_invitation_context` and the
+  existing reason `invitation`. Accepting still needs the invited, verified email.
+- **Email to someone without an account:** the worker emails the invitation in the organization's
+  context. The email holds no token. An organization emails at most 20 invitations in 24 hours, and
+  a name that a mail program would turn into a link is left out.
+
+**Conversations with the team (#718)**
+
+- **New tenant tables:** `support_threads` and `support_messages`, append-only for `atesta_app`, with the standard policy.
+- **`atesta_operator` reads them** through column grants (amendment 8's closed list grows by two tables) and the named policy
+  `operator_support_read`. `opened_by` and `written_by` are not granted.
+- **Who can write what:** `operator_support_answer` lets the operator's role insert an answer, the restrictive
+  `operator_only_answers` nothing else, and the restrictive `customer_never_answers` keeps `atesta_app` from writing one.
+- **Outbox:** `service_notices` gains the kind `support_answered`, whose id is the answer's own, so the row still holds ids and
+  a kind only.
+
+**An organization leaves (#719)**
+
+- **`organizations.paused_at`:** `atesta_app` may update it, like the closure columns. An owner's pause makes the organization
+  read-only in the same enforcement point as the ended trial; jobs and public links stop as they do for a suspension.
+- **New global table `erasure_certificates`:** one row per erasure request, with the organization's name, its language and the
+  addresses of whoever were its owners. No role but `atesta_owner` has any privilege on it, so neither service reads it. The
+  erasure command writes it in the transaction that deletes the organization, drops each address once its certificate is sent, and
+  deletes what is left 30 days after the erasure.
+- **The erasure command sends email:** its task role may call `ses:SendEmail` as the notices address, and nothing else is added.
+- **Outbox:** `service_notices` gains the kind `closure_cancelled_by_operator`.
+
+**The end of the trial (#720)**
+
+- **`organizations.trial_extended_at`:** `atesta_app` may update it and `atesta_operator` reads it. The end is computed from it
+  and `trial_ends_at`, which still no role but the migration role writes. The API writes it once, with the
+  time of the request; the column itself would accept another date.
+
+**The state of the service (#721)**
+
+- **New global tables `service_incidents` and `service_incident_updates`:** which part of Atesta has a problem and what the team
+  wrote about it, in both languages. They hold nothing about a customer, so they have no `organization_id` and no RLS.
+- **Append-only:** `atesta_app` may only read them, `atesta_operator` may read and add, through column grants, and the moment of
+  each row is the database's. The startup guard refuses a customer service that could write them.
+- **`GET /api/v1/status` needs no session** and returns the same to everybody.

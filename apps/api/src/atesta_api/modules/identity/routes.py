@@ -5,8 +5,8 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
-from sqlalchemy import select
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select, update
 
 from atesta_api.modules.identity.access import end_date
 from atesta_api.modules.identity.activity import router as activity_router
@@ -27,6 +27,7 @@ from atesta_api.modules.identity.invitations import router as invitations_router
 from atesta_api.modules.identity.members import router as members_router
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.org_profile import router as org_profile_router
+from atesta_api.modules.identity.trial import router as trial_router
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.queue import defer
@@ -41,6 +42,7 @@ router.include_router(invitations_router)
 router.include_router(accept_router)
 router.include_router(api_tokens_router)
 router.include_router(org_profile_router)
+router.include_router(trial_router)
 router.include_router(brand_router)
 
 
@@ -52,6 +54,7 @@ class MembershipOut(BaseModel):
     closure_erase_after: datetime | None = None  # set while the organization is closing
     closure_origin: Literal["owner", "operator"] | None = None  # operator-portal spec
     organization_locale: Literal["es", "en"] = "es"  # email language (notifications spec)
+    paused_at: datetime | None = None  # by an owner: read-only until they end it
     suspended: bool = False
     suspended_at: datetime | None = None
     suspension_reason: str | None = None  # owners only: the other roles read the generic text
@@ -63,7 +66,24 @@ class MeOut(BaseModel):
     email_verified: bool
     sign_in: SignInMethod  # how this account signs in (company-sign-in spec)
     locale: str
+    display_name: str | None
     memberships: list[MembershipOut]
+
+
+class NameIn(BaseModel):
+    display_name: str = Field(max_length=100)
+
+    @field_validator("display_name")
+    @classmethod
+    def one_line(cls, value: str) -> str:
+        found = " ".join(value.split())
+        if not all(c.isprintable() for c in found):
+            raise ValueError("a name has no control characters")
+        return found
+
+
+class NameOut(BaseModel):
+    display_name: str | None
 
 
 class OrgIn(BaseModel):
@@ -95,6 +115,7 @@ def me(
             Organization.closure_origin,
             Organization.suspended_at,
             Organization.suspension_reason,
+            Organization.paused_at,
         )
         .join(Organization, Organization.id == Membership.organization_id)
         .where(Membership.user_id == caller.user_id)
@@ -106,6 +127,7 @@ def me(
         email_verified=user.email_verified,
         sign_in=sign_in_method(user.cognito_sub),
         locale=user.locale,
+        display_name=user.display_name,
         memberships=[
             MembershipOut(
                 organization_id=o,
@@ -119,13 +141,22 @@ def me(
                 if origin == "owner"
                 else "operator",
                 organization_locale="en" if loc == "en" else "es",
+                paused_at=paused,
                 suspended=since is not None,
                 suspended_at=since,
                 suspension_reason=reason if r == Role.OWNER else None,
             )
-            for o, n, r, x, c, loc, origin, since, reason in rows
+            for o, n, r, x, c, loc, origin, since, reason, paused in rows
         ],
     )
+
+
+@router.patch("/me")
+def set_name(body: NameIn, caller: CurrentCaller, session: DbSession) -> NameOut:
+    """How the others read the person, in every organization. Empty: their email again."""
+    name = body.display_name or None
+    session.execute(update(User).where(User.id == caller.user_id).values(display_name=name))
+    return NameOut(display_name=name)
 
 
 @router.post("/orgs", status_code=201)

@@ -32,7 +32,7 @@ KIND_SQL = (
 )
 SERVICE_NOTICE_KINDS_SQL = (
     "kind IN ('organization_suspended', 'organization_reactivated', 'export_requested',"
-    " 'closure_started_by_operator')"
+    " 'closure_started_by_operator', 'closure_cancelled_by_operator', 'support_answered')"
 )
 
 
@@ -92,6 +92,57 @@ class ServiceNotice(Base):
     kind: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SupportThread(TenantMixin, Base):
+    """A conversation with the Atesta team (customer-experience spec, ADR-017 amendment 1). Its
+    text and its state are its messages."""
+
+    __tablename__ = "support_threads"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("page ~ '^/[a-z0-9/_-]{0,199}$'", name="page_is_a_path"),
+        CheckConstraint("error_code ~ '^[a-z0-9_.]{1,100}$'", name="error_code"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    page: Mapped[str | None] = mapped_column(Text)
+    error_code: Mapped[str | None] = mapped_column(Text)
+    opened_by: Mapped[uuid.UUID]  # users.id; no FK (ADR-008)
+    opened_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+
+
+class SupportMessage(TenantMixin, Base):
+    """One turn. Append-only; the latest says who the conversation waits for. Only the operator's
+    role can add an answer, and an answer has no author: the team signs as Atesta."""
+
+    __tablename__ = "support_messages"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "thread_id"],
+            ["support_threads.organization_id", "support_threads.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("turn IN ('question', 'answer', 'solved')", name="turn"),
+        CheckConstraint(
+            "char_length(body) <= 4000 AND (turn = 'solved' OR char_length(body) > 0)",
+            name="body",
+        ),
+        CheckConstraint("(turn = 'answer') = (written_by IS NULL)", name="author"),
+        Index("ix_support_messages_latest", "organization_id", "thread_id", "written_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    thread_id: Mapped[uuid.UUID]
+    turn: Mapped[str] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, server_default="")
+    written_by: Mapped[uuid.UUID | None]
+    written_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
 
 
 class WebhookEndpoint(TenantMixin, Base):

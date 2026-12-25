@@ -5,11 +5,13 @@ import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { orgHome as homeOf, orgInvitations } from "@/lib/org";
 import Link from "next/link";
 import { useState } from "react";
-import { useChangeRole, useMembers, useRemoveMember } from "@/lib/api/hooks";
+import { useChangeRole, useMembers } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
 import type { Membership } from "@/lib/org";
 import { ROLES, type Role, auditorWindow, canChangeRoles, canInvite, canRemove } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
+import { ChangeName } from "./person-name";
+import { DeparturePanel, LeaveOrganization } from "./departure-panel";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
 /** Two members can share an email, one per way to sign in (company-sign-in spec): say which. */
@@ -20,8 +22,7 @@ export function MembersView({ org }: { org: Membership }) {
   const me = useMe();
   const list = useMembers(org.organization_id);
   const changeRole = useChangeRole(org.organization_id);
-  const remove = useRemoveMember(org.organization_id);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<components["schemas"]["MemberOut"] | null>(null);
   const [auditorFor, setAuditorFor] = useState<string | null>(null); // the end date comes first
   const format = useFormatter();
   const range = auditorWindow();
@@ -33,13 +34,12 @@ export function MembersView({ org }: { org: Membership }) {
   if (list.isError) return <>{header}<LoadError error={list.error} onRetry={() => void list.refetch()} /></>;
   // The API refuses to leave an organization without an owner, so the button is not offered.
   const owners = list.data.filter((m) => m.role === "owner").length;
-  const removable = (m: (typeof list.data)[number]) => canRemove(org.role, m.role) && (m.role !== "owner" || owners > 1);
-  const failure = changeRole.error ?? remove.error;
+  const nameOf = (m: components["schemas"]["MemberOut"]) => companyOf(m) ? `${m.email} (${t("members.with", { method: companyOf(m)! })})` : m.email;
 
   return (
     <>
       {header}
-      {failure ? <ErrorMessage error={failure} /> : null}
+      {changeRole.error ? <ErrorMessage error={changeRole.error} /> : null}
       <Panel>
       <div className="table-region" role="region" aria-label={t("org.members")} tabIndex={0}>
       <table className="w-full text-left">
@@ -101,25 +101,8 @@ export function MembersView({ org }: { org: Membership }) {
                 ) : null}
               </td>
               <td data-label={t("members.actions")} className="py-2">
-                {!removable(m) ? null : confirming === m.user_id ? (
-                  <span className="confirm-row">
-                    <span>{t("members.confirmRemove", { email: companyOf(m) ? `${m.email} (${t("members.with", { method: companyOf(m)! })})` : m.email })}</span>
-                    <button
-                      type="button"
-                      onClick={() => remove.mutate(m.user_id, { onSettled: () => setConfirming(null) })}
-                      className="button-danger"
-                    >
-                      {t("members.confirm")}
-                    </button>
-                    <button type="button" onClick={() => setConfirming(null)} className="dashboard-button">
-                      {t("members.cancel")}
-                    </button>
-                  </span>
-                ) : (
-                  <button type="button" onClick={() => setConfirming(m.user_id)} className="dashboard-button">
-                    {t("members.remove")}
-                  </button>
-                )}
+                {m.user_id === me.id ? <span className="flex flex-wrap gap-2"><ChangeName current={m.display_name} />{m.role !== "owner" || owners > 1 ? <LeaveOrganization org={org} userId={me.id} /> : null}</span>
+                  : canRemove(org.role, m.role) ? <button type="button" aria-haspopup="dialog" onClick={() => setLeaving(m)} className="dashboard-button">{t("members.remove")}</button> : null}
               </td>
             </tr>
           ))}
@@ -127,6 +110,7 @@ export function MembersView({ org }: { org: Membership }) {
       </table>
       </div>
       </Panel>
+      {leaving ? <DeparturePanel org={org} userId={leaving.user_id} name={nameOf(leaving)} onClose={() => setLeaving(null)} /> : null}
     </>
   );
 }

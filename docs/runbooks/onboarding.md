@@ -12,6 +12,8 @@
 
 3. **Sign in and create the organization.** The first person signs in and creates the organization; they become its owner.
 4. **People and roles** (`docs/specs/rbac.md`):
+   - Atesta emails each invitation, up to 20 a day for one organization. The link to copy stays for the rest, or when the email
+     does not arrive.
    - **Administrators** run the self-assessment.
    - **Contributors** assess the measures assigned to them and see them in *Mi trabajo*.
    - **External auditors** get read-only access with an end date, at most one year ahead.

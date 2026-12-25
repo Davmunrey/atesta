@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.identity.api import is_suspended
+from atesta_api.modules.identity.api import is_stopped
 from atesta_api.modules.notifications.events import WEBHOOK_PAUSED, queue_event
 from atesta_api.modules.notifications.models import WebhookDelivery, WebhookEndpoint
 from atesta_api.modules.notifications.webhook_send import (
@@ -209,7 +209,7 @@ def take_delivery(
         _keys is None
         or endpoint.paused_at is not None
         or endpoint.removed_at is not None
-        or is_suspended(session, organization_id)
+        or is_stopped(session, organization_id)
     ):
         _end(delivery, "cancelled", now)
         return None

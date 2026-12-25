@@ -48,6 +48,7 @@ TITLE_MAX = 200  # an incident's title, as in the web form
 _REFUSALS = {
     "identity.organization_suspended": "suspended",
     "billing.trial_ended": "trial_ended",
+    "identity.organization_paused": "paused",
 }
 
 

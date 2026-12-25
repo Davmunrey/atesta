@@ -18,8 +18,9 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 | Global identity | `users` | One person can belong to several organizations; seen by themselves and their co-members |
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` | Same for everyone; the application only reads |
 | Outbox | `service_notices` | Has `organization_id` but **no row-level security**: the operator service adds a row and the worker reads all of them. Ids and a kind only, never content (ADR-012 amendment 12) |
+| Service status | `service_incidents`, `service_incident_updates` | About Atesta, never about a customer: the public status page. The customer application only reads; the operator service adds rows and nobody changes them |
 | Queue | Procrastinate's own | Ids only in job arguments; no row-level security |
-| Operator | `operator_staff`, `operator_audit_events`, `erasure_requests`, `erasure_receipts` | The customer application has no privilege |
+| Operator | `operator_staff`, `operator_audit_events`, `erasure_requests`, `erasure_receipts`, `erasure_certificates` | The customer application has no privilege. Only the erasure command reads the certificates' addresses |
 
 ## Rules
 
@@ -86,6 +87,7 @@ the evidence store under the organization's prefix; the row keeps their SHA-256.
 ### notifications
 
 `notification_preferences`, `notification_deliveries`, `service_notices`, `webhook_endpoints`,
+`support_threads`, `support_messages` (what a customer writes to the team, readable by the operator service),
 `webhook_deliveries`, `chat_destinations`, `chat_deliveries` and `chat_acknowledgements`.
 
 ### billing

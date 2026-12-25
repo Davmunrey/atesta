@@ -38,7 +38,12 @@ Setting a plan ends the read-only state of an ended trial at once: no deploy, no
 - **A trial that ended:** the organization is read-only, and nothing is deleted. Contact the owner.
   If they sign, follow the section above. If they do not, leave it read-only, or start the
   offboarding (`offboarding.md`) when the owner asks for it.
-- **Extending a trial:** not possible in the portal. No role but the migration role writes
+- **What the customer is told:** owners and administrators get an email 3 days before the end and
+  one when it has ended, and from the same day their home says what they have and how to go on.
+- **7 more days:** an owner of the organization adds them from the home, once, from 3 days before
+  the end until 30 days after it (#720). Added once the trial has ended, they count from that day.
+  The portal shows the new end.
+- **More than that:** not possible in the portal. No role but the migration role writes
   `trial_ends_at` (spec, "Database layer"), and the portal cannot remove a plan once set. If the
   owner of Atesta agrees to more time, set the plan the customer is testing, with the reason
   "trial extension until <date>, <ticket>". If they do not sign by that date, suspend the

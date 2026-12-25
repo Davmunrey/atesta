@@ -11,6 +11,8 @@
       "erasure_expired": "This erasure request has expired: more than 7 days have passed. Create a new one.",
       "erasure_pending": "This organization already has an open erasure request.",
       "forbidden": "Your role does not allow this action.",
+      "incident_open": "That part already has an open incident: add an update to it.",
+      "incident_solved": "That incident is already solved: open another one if it has happened again.",
       "invalid_field": "Check the marked field: its format is not valid.",
       "invalid_plan": "The plan or one of the add-ons does not exist.",
       "last_admin": "At least one active admin must remain.",

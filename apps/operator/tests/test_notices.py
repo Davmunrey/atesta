@@ -167,6 +167,13 @@ def test_reactivation_and_closure_notices(
     closure = [m for m in mails if "closure" in m.subject]
     assert [m.to for m in closure] == [people["owner"]]  # owners only
     assert people["member"] not in {m.to for m in mails}
+    client.request("DELETE", f"{url}/closure", json={"reason": "Stays"}, headers=admin)
+    send_service_notices(0)
+    [cancelled] = [m for m in to(mailer, o) if m not in mails]
+    assert (cancelled.to, cancelled.subject) == (
+        people["owner"],
+        f"Atesta: the closure of {o.name} is cancelled",
+    )
 
 
 def test_the_export_request_asks_the_owners_and_shows_in_activity(

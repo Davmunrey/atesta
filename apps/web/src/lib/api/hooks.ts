@@ -105,6 +105,27 @@ export function useRemoveMember(orgId: string) {
   );
 }
 
+export type WorkKind = keyof components["schemas"]["MemberWork"];
+
+/** What a person has in their name, by kind, before they leave (issue 715). */
+export function useMemberWork(orgId: string, userId: string) {
+  return useQuery({
+    queryKey: ["member-work", orgId, userId],
+    queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/members/{user_id}/work", { params: { path: { org_id: orgId, user_id: userId } } })),
+    gcTime: 0, // work given a moment ago must be counted
+  });
+}
+
+/** Hand over and remove, in one step. Every list that names an owner changes. */
+export function useDeparture(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, handTo }: { userId: string; handTo: Partial<Record<WorkKind, string | null>> }) =>
+      expectOk(api.POST("/api/v1/orgs/{org_id}/members/{user_id}/departure", { params: { path: { org_id: orgId, user_id: userId } }, body: { hand_to: handTo } })),
+    onSuccess: () => client.invalidateQueries(),
+  });
+}
+
 export function useInvitations(orgId: string) {
   return useQuery({
     queryKey: invitations(orgId),
@@ -150,6 +171,35 @@ export function useAcceptInvitation() {
   });
 }
 
+/** What a link offers, read before signing in (issue 716). */
+export function useInvitationLink(token: string | null | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["invitation-link"], enabled: enabled && Boolean(token), retry: false, gcTime: 0,
+    queryFn: () => unwrap(api.POST("/api/v1/invitations/link", { body: { token: token! } })),
+  });
+}
+
+/** The open invitations sent to this person's email (issue 716). */
+export function useMyInvitations() {
+  return useQuery({ queryKey: ["my-invitations"], retry: false, queryFn: () => unwrap(api.GET("/api/v1/me/invitations")) });
+}
+
+export function useAcceptMyInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.POST("/api/v1/me/invitations/{invitation_id}/accept", { params: { path: { invitation_id: id } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
+export function useSetName() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => unwrap(api.PATCH("/api/v1/me", { body: { display_name: name } })),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ME }), client.invalidateQueries({ queryKey: ["members"] })]),
+  });
+}
+
 /** Organization activity from the audit log (insights spec); admins and owners only. */
 export function useActivity(orgId: string, days: 30 | 90, enabled = true) {
   return useQuery({
@@ -190,6 +240,32 @@ export function useSetOrganizationLocale(orgId: string) {
   return useMutation({
     mutationFn: (locale: "es" | "en") =>
       unwrap(api.PUT("/api/v1/orgs/{org_id}/locale", { params: { path: { org_id: orgId } }, body: { locale } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
+/** An owner's pause (customer-experience spec): read-only for everybody until an owner ends it. */
+/** Seven more days of trial (customer-experience spec): the answer is the new trial. */
+export function useExtendTrial(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/orgs/{org_id}/trial/extension", { params: { path: { org_id: orgId } } })),
+    onSuccess: (trial) => client.setQueryData(["trial", orgId], trial),
+  });
+}
+
+export function usePause(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/orgs/{org_id}/pause", { params: { path: { org_id: orgId } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
+export function useEndPause(orgId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => expectOk(api.DELETE("/api/v1/orgs/{org_id}/pause", { params: { path: { org_id: orgId } } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ME }),
   });
 }

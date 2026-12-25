@@ -8,6 +8,7 @@ from atesta_api.platform.tables import (
     OPERATOR_OWN,
     OPERATOR_READ,
     RETENTION_DAYS,
+    SERVICE_STATUS,
     TENANT,
     TENANT_ROOT,
     duplicated,
@@ -34,7 +35,7 @@ def test_retention_tables_are_tenant_tables_and_not_append_only() -> None:
 def test_the_operator_column_list_names_classified_metadata_tables_only() -> None:
     """ADR-012 amendment 8: tenant tables, the root and erasure receipts; never users."""
     assert set(OPERATOR_READ) <= set(table_classes())
-    assert set(OPERATOR_READ) <= TENANT | {TENANT_ROOT} | OPERATOR
+    assert set(OPERATOR_READ) <= TENANT | {TENANT_ROOT} | OPERATOR | SERVICE_STATUS
     assert not set(OPERATOR_READ) & GLOBAL_IDENTITY
     assert not set(OPERATOR_READ) & OPERATOR_OWN
     assert all(OPERATOR_READ.values())

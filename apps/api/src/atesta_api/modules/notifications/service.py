@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import (
     OrganizationMetadata,
+    Recipient,
     Role,
     organization_metadata,
     organization_profile,
@@ -29,7 +30,7 @@ from atesta_api.modules.identity.api import (
 )
 from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.kinds import Kind
-from atesta_api.modules.notifications.models import ServiceNotice
+from atesta_api.modules.notifications.models import ServiceNotice, SupportMessage, SupportThread
 from atesta_api.modules.notifications.send import deliver
 from atesta_api.modules.notifications.texts import day, text
 
@@ -42,6 +43,8 @@ class ServiceNoticeKind(StrEnum):
     ORGANIZATION_REACTIVATED = "organization_reactivated"
     EXPORT_REQUESTED = "export_requested"
     CLOSURE_STARTED_BY_OPERATOR = "closure_started_by_operator"
+    CLOSURE_CANCELLED_BY_OPERATOR = "closure_cancelled_by_operator"
+    SUPPORT_ANSWERED = "support_answered"  # its id is the answer's (support.py)
 
 
 _TO_ADMINS_TOO = frozenset(
@@ -52,10 +55,14 @@ _OUTBOX = table("service_notices", column("id"), column("organization_id"), colu
 
 
 def queue_service_notice(
-    session: Session, organization_id: uuid.UUID, kind: ServiceNoticeKind
+    session: Session,
+    organization_id: uuid.UUID,
+    kind: ServiceNoticeKind,
+    *,
+    notice_id: uuid.UUID | None = None,
 ) -> uuid.UUID:
     """On an atesta_operator session, in the transaction of the action that owes the notice."""
-    notice_id = uuid.uuid4()
+    notice_id = notice_id or uuid.uuid4()
     session.execute(
         insert(_OUTBOX).values(id=notice_id, organization_id=organization_id, kind=kind.value)
     )
@@ -104,9 +111,32 @@ def _lines(
     moment = _date(org, notice.kind)
     if moment is not None:
         values["date"] = day(local_day(moment), locale)
-    link = f"{base_url}/app/settings?org={notice.organization_id}"
+    asked = notice.kind is ServiceNoticeKind.SUPPORT_ANSWERED
+    place = "org" if asked else "settings"
+    link = f"{base_url}/app/{place}?org={notice.organization_id}{'&help=team' if asked else ''}"
     body = text(locale, f"{key}.body", **values)
     return text(locale, f"{key}.subject", **values), [body, "", text(locale, "open", url=link)]
+
+
+def _audience(session: Session, notice: PendingNotice) -> list[Recipient]:
+    """Owners, and admins for some. An answer goes to the person who asked, whatever their role;
+    once they have left, to the owners, who read the conversation too."""
+    owners = frozenset({Role.OWNER})
+    if notice.kind is not ServiceNoticeKind.SUPPORT_ANSWERED:
+        roles = owners | {Role.ADMIN} if notice.kind in _TO_ADMINS_TOO else owners
+        return recipients(session, notice.organization_id, roles)
+    asked = session.scalar(
+        select(SupportThread.opened_by)
+        .join(SupportMessage, SupportMessage.thread_id == SupportThread.id)
+        .where(
+            SupportThread.organization_id == notice.organization_id,
+            SupportMessage.organization_id == notice.organization_id,
+            SupportMessage.id == notice.id,
+        )
+    )
+    everyone = recipients(session, notice.organization_id, frozenset(Role))
+    theirs = [p for p in everyone if p.user_id == asked]
+    return theirs or [p for p in everyone if p.role is Role.OWNER]
 
 
 def send_service_notice(session: Session, notice: PendingNotice, *, now: datetime) -> bool:
@@ -118,12 +148,9 @@ def send_service_notice(session: Session, notice: PendingNotice, *, now: datetim
     stale = org is None or (notice.kind in _DATED and _date(org, notice.kind) is None)
     if org is not None and not stale:
         config = mail_config()
-        roles = frozenset(
-            {Role.OWNER, Role.ADMIN} if notice.kind in _TO_ADMINS_TOO else {Role.OWNER}
-        )
         subject, lines = _lines(session, org, notice, config.web_base_url if config else "")
         profile = organization_profile(session, notice.organization_id)
-        for person in recipients(session, notice.organization_id, roles):
+        for person in _audience(session, notice):
             outcome = deliver(
                 session,
                 notice.organization_id,

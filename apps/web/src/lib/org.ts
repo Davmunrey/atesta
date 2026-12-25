@@ -1,7 +1,7 @@
 import type { components } from "@/lib/api/schema";
 
 type MembershipOut = components["schemas"]["MembershipOut"];
-type Defaulted = "organization_locale" | "suspended";
+type Defaulted = "organization_locale" | "suspended" | "paused_at";
 /** The API always sends these; they are optional here so fixtures and older caches stay valid. */
 export type Membership = Omit<MembershipOut, Defaulted> & Partial<Pick<MembershipOut, Defaulted>>;
 
@@ -41,6 +41,8 @@ export const orgInvitations = (orgId: string): string =>
 
 export const orgSettings = (orgId: string): string => `/app/settings?org=${encodeURIComponent(orgId)}`;
 
+/** The home with the help panel open where the team is written to. */
+export const orgHelp = (orgId: string): string => `${orgHome(orgId)}&help=team`;
 export const orgAccessReviews = (orgId: string): string => `/app/access-reviews?org=${encodeURIComponent(orgId)}`;
 
 export const orgAccessReview = (orgId: string, id: string): string =>

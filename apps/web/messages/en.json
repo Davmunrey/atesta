@@ -537,7 +537,7 @@
     },
     "billing": {
       "plan_limit": "Your plan does not include this. To extend it, write to your Atesta contact.",
-      "trial_ended": "The 14-day trial has ended: the organization is read-only until Atesta sets a plan.",
+      "trial_ended": "The trial has ended: the organization is read-only until Atesta sets a plan.",
       "no_profile": "Atesta has not recorded your billing details yet."
     },
     "connections": {
@@ -575,7 +575,10 @@
       "agent_grant_exists": "You already have an active authorization for that agent in this organization. Revoke it before creating another.",
       "agent_oauth_off": "Connecting agents with sign-in is not available yet.",
       "activity_event_not_found": "That action does not exist or is no longer kept.",
-      "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels."
+      "logo_invalid": "The logo cannot be used: it must be a PNG picture of at most 100 KB and 800 × 400 pixels.",
+      "organization_paused": "The organization is paused: it is read-only until an owner resumes it.",
+      "trial_already_extended": "The trial was already extended by 7 days once.",
+      "trial_extension_closed": "The trial can only be extended from 3 days before it ends until 30 days after, and with no plan set."
     },
     "request": {
       "error": "The request could not be completed. Try again.",
@@ -610,7 +613,8 @@
       "output_invalid": "The scan's output was not valid and was discarded. No data from this attempt was kept.",
       "tenant_mismatch": "The scan's output belonged to another tenant and was discarded. Check which tenant the connection points to.",
       "timeout": "The scan ran past its time limit and was stopped.",
-      "organization_suspended": "The scan did not run because the organization is suspended."
+      "organization_suspended": "The scan did not run because the organization is suspended.",
+      "organization_paused": "The scan did not run because the organization is paused."
     },
     "notifications": {
       "not_optional": "This is a security notice and cannot be turned off.",
@@ -633,7 +637,9 @@
       "chat_not_found": "That channel or account is no longer connected. Reload the page.",
       "chat_pending": "A test is already pending. Wait for it to finish.",
       "chat_signature": "The request does not come from Slack or Microsoft.",
-      "chat_too_large": "The request is too large."
+      "chat_too_large": "The request is too large.",
+      "support_not_found": "This conversation does not exist or is not yours.",
+      "support_limit": "Your organization has written many messages today. Try again tomorrow or email us."
     },
     "import": {
       "file_empty": "The file is empty.",
@@ -701,8 +707,10 @@
     "auditorUntil": "Auditor access, to read and ask, until {date}",
     "settings": "Settings",
     "closing": "This organization will close and its data and files will be erased on {date}. Export what you need before then.",
-    "trialEnds": "14-day trial: it ends on {date}. After that the organization is read only: nothing is deleted and you can export everything.",
-    "trialEnded": "The 14-day trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}."
+    "trialEnds": "The trial ends on {date}. After that the organization is read-only: nothing is deleted and you can export everything.",
+    "trialEnded": "The trial ended on {date}. The organization is read-only: you can view and export the data. To set a plan, write to {email}.",
+    "paused": "The organization has been paused since {date}: you can read and download, and nothing can be changed. An owner resumes it.",
+    "pausedOwner": "The organization has been paused since {date}: read-only, with no scans or notices."
   },
   "roles": {
     "owner": "Owner",
@@ -718,18 +726,40 @@
     "with": "{method, select, microsoft {with Microsoft} other {with Google}}",
     "roleOf": "Role of {email}",
     "remove": "Remove",
-    "confirmRemove": "Remove {email} from the organization?",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "accessUntil": "Access of {email} until",
     "accessOn": "Until {date}",
     "apply": "Apply"
   },
+  "departure": {
+    "title": "Remove {name}",
+    "holds": "They have open work in their name. Choose who takes each part.",
+    "nothing": "They have no open work in their name.",
+    "nobody": "Nobody, it is left without an owner",
+    "kept": "What they already recorded is kept, with their name and its date.",
+    "remove": "Remove from the organization",
+    "cancel": "Cancel",
+    "leave": "Leave the organization",
+    "leaveTitle": "Leave {org}",
+    "leaveMember": "You will no longer see this organization. Your open work is left without an owner, for an administrator to hand out.",
+    "leaveAdmin": "You will no longer see this organization. Your open work is left without an owner: to choose who gets it, hand it out in the Plan first.",
+    "leaveAuditor": "You will no longer see this organization. To come back you will need another invitation.",
+    "kinds": {
+      "measures": "{count, plural, one {# measure} other {# measures}}",
+      "tasks": "{count, plural, one {# task} other {# tasks}}",
+      "records": "{count, plural, one {# record in their charge} other {# records in their charge}}",
+      "risks": "{count, plural, one {# risk} other {# risks}}",
+      "objectives": "{count, plural, one {# objective} other {# objectives}}",
+      "followups": "{count, plural, one {# supplier follow-up} other {# supplier follow-ups}}"
+    },
+    "keptMine": "What you already recorded is kept, with your name and its date."
+  },
   "invitations": {
     "email": "Email",
     "role": "Role",
     "invite": "Invite",
-    "created": "Invitation created for {email}. Send them this link through a channel you trust.",
+    "created": "Invitation created. Atesta emails it to {email}; if you prefer, send them this link yourself.",
     "shownOnce": "The link is shown only once: copy it now. It expires in 7 days.",
     "link": "Invitation link",
     "copy": "Copy link",
@@ -740,7 +770,9 @@
     "revoke": "Revoke",
     "accessUntil": "Access until",
     "accessHelp": "The external auditor can read and ask about measures, nothing else, and loses access at the end of that day. One year at most.",
-    "accessOn": "Access until {date}"
+    "accessOn": "Access until {date}",
+    "createdNoEmail": "Invitation created for {email}. This one does not go out by email: send them this link through a channel you trust.",
+    "emailed": "Emailed on {date}"
   },
   "invite": {
     "unavailable": "Invitation unavailable",
@@ -757,7 +789,21 @@
       "admin": "You can do everything except change roles.",
       "member": "You can see the organization's work, assess the measures assigned to you and add evidence.",
       "auditor": "You can read and download the organization's work and ask about its measures, until your access ends."
-    }
+    },
+    "signIn": "Sign in to accept",
+    "signInWith": "The invitation was sent to {email}. Sign in with that email; if you have no account yet, you create it in the same step.",
+    "signInTitle": "You have an invitation",
+    "signInHelp": "Sign in with the email it was sent to and you will see it.",
+    "yours": "{count, plural, one {You have an invitation} other {You have # invitations}}",
+    "ownInstead": "I would rather create my own organization"
+  },
+  "personName": {
+    "label": "Your name (optional)",
+    "help": "How your team will see you. Without a name, they see your email.",
+    "add": "Add my name",
+    "change": "Change my name",
+    "title": "Your name",
+    "save": "Save"
   },
   "notFound": {
     "title": "This page does not exist.",
@@ -1254,6 +1300,7 @@
       "invitation_revoked": "Revoked an invitation",
       "membership_role_changed": "Changed a role",
       "membership_removed": "Removed a member",
+      "membership_left": "Left the organization",
       "framework_scope_recorded": "Defined the scope",
       "requirement_assessed": "Assessed a measure",
       "framework_goal_set": "Set whether a framework is followed or its audit date",
@@ -1435,7 +1482,13 @@
       "audit_rehearsal_started": "Started an audit rehearsal",
       "audit_rehearsal_answered": "Answered a question of an audit rehearsal",
       "audit_rehearsal_actioned": "Created a task from an audit rehearsal",
-      "risk_assets_imported": "Imported assets into a risk analysis from a file"
+      "risk_assets_imported": "Imported assets into a risk analysis from a file",
+      "operator_support_answered": "Answered a message",
+      "support_asked": "Wrote to the Atesta team",
+      "support_solved": "Marked a conversation with Atesta as solved",
+      "organization_paused": "Paused the organization",
+      "organization_pause_ended": "Resumed the organization",
+      "organization_trial_extended": "Extended the trial by 7 days"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1504,11 +1557,11 @@
   },
   "settings": {
     "ownersOnly": "Only the organization's owner can see its settings.",
-    "exportTitle": "Export the data",
-    "exportHelp": "Download everything the organization has recorded in Atesta as a JSON file: members, scope, assessments, reviews, evidence and activity. Credentials are never included. Evidence files are downloaded separately, in a ZIP: if one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why.",
+    "exportTitle": "Take your data with you",
+    "exportHelp": "Each framework's dossier opens in Word, Excel or PDF. The full copy is a JSON file, meant for programs, with everything the organization has recorded: members, scope, assessments, reviews, evidence and activity. Credentials are never included. Files come separately, in a ZIP: if one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why.",
     "exportAction": "Download export",
     "exportFiles": "Download the files",
-    "closeTitle": "Close the organization",
+    "closeTitle": "Close and erase",
     "closeHelp": "Closing it erases its data and files 30 days later. Until then everything keeps working and you can cancel. Export first what you want to keep.",
     "confirmLabel": "Type “{org}” to confirm",
     "closeAction": "Close the organization",
@@ -1535,7 +1588,45 @@
       "region": "Province or region",
       "country": "Country",
       "contactEmail": "Billing email"
-    }
+    },
+    "take": {
+      "dossier": "{framework} dossier",
+      "dossierWhat": "To read it or show it to an auditor: Word, Excel or PDF.",
+      "openDossier": "Open the {framework} dossier",
+      "open": "Open",
+      "files": "Evidence files",
+      "filesWhat": "A ZIP with every file you uploaded.",
+      "all": "Full copy",
+      "allWhat": "A JSON file, to move to another program.",
+      "download": "Download",
+      "microsoft": "Remove Atesta's access in Microsoft 365",
+      "google": "Remove Atesta's access in Google Workspace",
+      "microsoftSteps": {
+        "one": "Sign in to entra.microsoft.com as an application administrator.",
+        "two": "Open Entra ID, Enterprise apps, and search for Atesta Scanner.",
+        "three": "In Properties, select Delete and confirm."
+      },
+      "googleSteps": {
+        "one": "Sign in to admin.google.com as a super admin.",
+        "two": "Open Security, Access and data control, API controls, Manage Domain Wide Delegation.",
+        "three": "Delete Atesta's two entries. They stop working at once."
+      },
+      "disconnectToo": "The access was read-only all along. Disconnect it too in",
+      "connections": "Connections"
+    },
+    "leaveTitle": "Leave Atesta",
+    "pauseTitle": "Take a break",
+    "pauseWhat": "Everything is kept, read-only. Come back whenever you want.",
+    "pauseAction": "Pause the organization",
+    "pausedSince": "Paused since {date}.",
+    "resumeAction": "Resume",
+    "pauseHelp": {
+      "readOnly": "The whole team can read and download, and nobody can change anything. Nothing is deleted.",
+      "quiet": "No scan runs and no notice is sent, not even about an incident's deadlines. Only the emails about your service arrive.",
+      "dates": "A pause does not change your plan, the date your trial ends or a closure under way."
+    },
+    "closeWhat": "You take your data and we erase it 30 days later. Until then you can cancel.",
+    "closeMail": "Owners get an email now, another a week before and another the day before. At the end, a certificate of erasure."
   },
   "cockpit": {
     "now": "Now",
@@ -1678,6 +1769,27 @@
       "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}.",
       "open": "Choose frameworks"
     }
+  },
+  "myStart": {
+    "title": "Next for you",
+    "all": "See everything in My work",
+    "none": "{count, plural, one {You have no tasks. {first} can give you some.} other {You have no tasks. {first} or {second} can give you some.}}",
+    "noneYet": "You have no tasks.",
+    "plan": "See the Plan",
+    "after": "After that",
+    "more": "{count, plural, one {Show # more} other {Show # more}}",
+    "clocks": "The organization's legal deadlines",
+    "clocksHelp": "They belong to the whole organization and nobody has them. To take one, ask for it to be given to you in the Plan.",
+    "from": "Given to you by {name}",
+    "do": {
+      "measure": "Assess the measure",
+      "other": "Open"
+    },
+    "return": "Give back",
+    "returnTo": "Give back to {name}",
+    "returnHelp": "It goes to {name} with the same date.",
+    "note": "What they should know (optional)",
+    "cancel": "Cancel"
   },
   "console": {
     "skip": "Skip to content",
@@ -3207,7 +3319,37 @@
         "title": "What does Atesta cover?"
       }
     },
-    "transpositionCaveat": "A notified measure does not mean transposition is complete. This is not legal advice and does not decide whether your entity is essential or important."
+    "transpositionCaveat": "A notified measure does not mean transposition is complete. This is not legal advice and does not decide whether your entity is essential or important.",
+    "help": "Help",
+    "team": {
+      "title": "Write to the Atesta team",
+      "promise": "We answer within one working day, Monday to Friday, in Spain's hours.",
+      "write": "Write a message",
+      "yours": "Your conversations",
+      "message": "Your message",
+      "noSecrets": "Do not include passwords or other people's personal data.",
+      "receives": "This is what the team receives",
+      "asWritten": "Exactly as you write it",
+      "page": "The page you are on",
+      "error": "The last error you saw",
+      "neverSees": "Also your organization's name. It never sees your measures, evidence or documents. Your organization's owners and administrators can read the conversation.",
+      "answerBy": "We answer by {day} at the latest.",
+      "send": "Send",
+      "conversation": "Conversation with Atesta",
+      "status": {
+        "waiting": "Waiting for an answer",
+        "answered": "Answered",
+        "solved": "Solved"
+      },
+      "byTeam": "The Atesta team",
+      "byYou": "You",
+      "byColleague": "Someone in your organization",
+      "wasSolved": "Solved",
+      "add": "Write something else",
+      "reopen": "Writing again reopens it",
+      "solve": "It is solved",
+      "unread": "{count, plural, one {# unread answer} other {# unread answers}}"
+    }
   },
   "apiDocs": {
     "title": "API reference",
@@ -3961,7 +4103,7 @@
   },
   "suspended": {
     "title": "Organization suspended",
-    "body": "Access to {org} has been paused since {date}. Your data is kept: nothing has been deleted or changed.",
+    "body": "Access to {org} has been suspended since {date}. Your data is kept: nothing has been deleted or changed.",
     "member": "To find out more, talk to your organization's owner.",
     "owner": "Reason: {reason}. To reactivate it, write to {email}.",
     "reason": {
@@ -6047,7 +6189,7 @@
         "title": "People and roles",
         "q1": {
           "q": "How do I invite someone?",
-          "a": "You create the invitation, copy the link and send it yourself over a channel you trust. The link is shown only once and expires in 7 days."
+          "a": "You create the invitation with their email and Atesta sends it. You can also copy the link and send it yourself: it is shown only once. It expires in 7 days."
         },
         "q2": {
           "q": "What can each role do?",
@@ -6056,6 +6198,10 @@
         "q3": {
           "q": "How do I share out the work?",
           "a": "Each measure and each task has a person responsible and a date. Everyone sees their own in My work, and the Plan shows it all."
+        },
+        "q4": {
+          "q": "What happens to the work of a person who leaves?",
+          "a": "Before removing someone you see what they carry and choose who receives it. What you do not hand over is left with nobody responsible, and the Plan shows it so."
         }
       },
       "medidas": {
@@ -6107,11 +6253,11 @@
         "title": "14-day trial",
         "q1": {
           "q": "What does the trial include?",
-          "a": "Full access for 14 days."
+          "a": "Full access for 14 days. The owner can add 7 more, once."
         },
         "q2": {
           "q": "What happens when it ends?",
-          "a": "If you do not subscribe, the organization becomes read only: nothing is deleted and you can export everything, but not add or change anything."
+          "a": "We tell you 3 days before. If you do not subscribe, the organization becomes read only: nothing is deleted and you can export everything, but not add or change anything."
         }
       },
       "salir": {
@@ -6127,6 +6273,14 @@
         "q3": {
           "q": "And the files I uploaded?",
           "a": "The owner downloads them in a ZIP from Settings, with “Download the files”. If one is left out, for example because it did not pass the malware scan, a list inside the ZIP says why."
+        },
+        "q4": {
+          "q": "Can I stop without closing?",
+          "a": "Yes. The owner pauses the organization in Settings: everything is kept, read only, with no scans or notices, until they resume it."
+        },
+        "q5": {
+          "q": "How do I know it was deleted?",
+          "a": "Whoever was an owner gets a certificate by email with the dates and what was deleted."
         }
       }
     },
@@ -6208,6 +6362,70 @@
     "cookies": {
       "title": "Cookies and storage · Atesta",
       "description": "The cookies Atesta uses, what they are for and how long they last."
+    },
+    "estado": {
+      "title": "Service status · Atesta",
+      "description": "How each part of Atesta works now, the open incidents and those solved in the last 30 days."
+    }
+  },
+  "trialEnd": {
+    "ending": "The trial ends on {date}",
+    "ended": "The trial ended on {date}",
+    "measures": "Measures assessed",
+    "measuresOf": "{count, number} of {total, number}",
+    "evidence": "Evidence saved",
+    "people": "People inside",
+    "goOn": "Go on with Atesta",
+    "extend": "Add 7 days",
+    "nothing": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything.",
+    "nothingAdmin": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything. An owner can add 7 days.",
+    "take": "What to take with you"
+  },
+  "status": {
+    "title": "Service status",
+    "loading": "Reading the status…",
+    "calm": "There is no open incident.",
+    "open": "{count, plural, one {There is one open incident.} other {There are # open incidents.}}",
+    "unknown": "We could not read the status. Atesta may not be answering.",
+    "retry": "Try again",
+    "write": "If something does not work for you and is not here, write to <link>{email}</link>.",
+    "parts": "Parts of the service",
+    "fine": "No incidents",
+    "solvedTitle": "Solved in the last 30 days",
+    "noneSolved": "None.",
+    "sourceTitle": "Where this comes from",
+    "source": "The Atesta team publishes it when it finds a problem. It is not an automatic measurement. Times are those of mainland Spain.",
+    "notice": "Service incident: {parts}.",
+    "link": "See the status",
+    "degraded": "Having problems",
+    "down": "Not working",
+    "part": {
+      "app": "Application",
+      "sign_in": "Sign-in",
+      "files": "Files and evidence",
+      "scans": "Microsoft 365 and Google Workspace scans",
+      "email": "Emails and notices",
+      "api": "API and webhooks"
+    },
+    "state": {
+      "investigating": "Investigating",
+      "fixing": "Fixing",
+      "solved": "Solved"
+    },
+    "guide": "User guide"
+  },
+  "news": {
+    "title": "What is new",
+    "version": "{date} · version {version}",
+    "items": {
+      "policies": "Write your policies in Atesta: ten templates, approval and versions.",
+      "import": "Bring your self-assessment and your suppliers from Excel or CSV, with a preview before saving.",
+      "risks": "Keep the risks of the whole organization, with an owner, a treatment and a review.",
+      "audits": "Plan internal audits and follow each finding until it is corrected.",
+      "continuity": "Record the impact analysis, the plan and the continuity tests of each service.",
+      "governance": "Manage objectives, committees, minutes and the management review.",
+      "documents": "Upload a certificate, a contract or a policy, and Atesta proposes its data with the page it comes from.",
+      "batch": "Assess measures one after another and assign several at once."
     }
   }
 }

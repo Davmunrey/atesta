@@ -14,6 +14,8 @@
   "operator.erasure_expired",
   "operator.erasure_pending",
   "operator.forbidden",
+  "operator.incident_open",
+  "operator.incident_solved",
   "operator.invalid_field",
   "operator.invalid_plan",
   "operator.last_admin",

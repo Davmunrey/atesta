@@ -423,15 +423,26 @@ def test_who_lost_access_sees_nothing(desk: Chat, change: str, says: str) -> Non
     assert says in said and "marco" not in said
 
 
-def test_an_ended_trial_reads_and_does_not_write(desk: Chat) -> None:
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        (
+            "UPDATE organizations SET trial_ends_at = now() - interval '1 day',"
+            " created_at = now() - interval '9 days' WHERE id = :o",
+            "solo puede consultar",
+        ),
+        ("UPDATE organizations SET paused_at = now() WHERE id = :o", "en pausa"),
+    ],
+)
+def test_a_read_only_organization_reads_and_does_not_write(
+    desk: Chat, change: str, says: str
+) -> None:
     with desk.superuser.begin() as conn:
-        ended = """UPDATE organizations SET trial_ends_at = now() - interval '1 day',
-            created_at = now() - interval '9 days' WHERE id = :o"""
-        conn.execute(text(ended), {"o": desk.org})
+        conn.execute(text(change), {"o": desk.org})
     assert "Accesos Q4" in fake_chat.words(answered(desk, "ana"))
     desk.sim.slash("ana", "incidente")
     done = desk.sim.submit_slack("ana", {"title": "Prueba", "aware_at": aware()})
-    assert "solo puede consultar" in json.dumps(done, ensure_ascii=False)
+    assert says in json.dumps(done, ensure_ascii=False)
     assert incidents(desk) == []
 
 

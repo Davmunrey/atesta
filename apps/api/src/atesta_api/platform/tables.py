@@ -107,6 +107,8 @@ TENANT = frozenset(
         "chat_destinations",  # ADR-012 amendment 14
         "chat_deliveries",  # ADR-012 amendment 14
         "chat_acknowledgements",  # ADR-012 amendment 14
+        "support_threads",
+        "support_messages",
         "subscriptions",  # billing: read-only for atesta_app, set by the operator
         "billing_profiles",  # billing: read-only for atesta_app, set by the operator
     }
@@ -115,6 +117,8 @@ APPEND_ONLY = frozenset(
     {
         "audit_events",
         "chat_acknowledgements",
+        "support_threads",
+        "support_messages",
         "score_snapshots",
         "evidence",
         "evidence_controls",
@@ -202,7 +206,9 @@ GLOBAL_IDENTITY = frozenset({"users"})
 # atesta_app. Receipts are written only by the erasure command, as atesta_owner; the other three
 # by the operator service as atesta_operator. All outlive the organization they record.
 OPERATOR_OWN = frozenset({"operator_staff", "operator_audit_events", "erasure_requests"})
-OPERATOR = frozenset({"erasure_receipts"}) | OPERATOR_OWN
+# erasure_certificates holds the addresses of an erased organization's owners until their
+# certificate is sent: only atesta_owner, the erasure command, has any privilege on it (#719).
+OPERATOR = frozenset({"erasure_receipts", "erasure_certificates"}) | OPERATOR_OWN
 OPERATOR_APPEND_ONLY = frozenset({"erasure_receipts", "operator_audit_events"})
 # ADR-012 amendment 8: the closed list of columns atesta_operator may read, through column grants.
 # Every other table and column gives it nothing. Changing it needs that amendment and both
@@ -210,7 +216,8 @@ OPERATOR_APPEND_ONLY = frozenset({"erasure_receipts", "operator_audit_events"})
 OPERATOR_READ: dict[str, frozenset[str]] = {
     name: frozenset(columns.split())
     for name, columns in {
-        "organizations": "id name locale created_at trial_ends_at closure_requested_at"
+        "organizations": "id name locale created_at trial_ends_at trial_extended_at"
+        " closure_requested_at"
         " closure_origin suspended_at suspension_reason",
         "subscriptions": "organization_id plan addons note updated_at",
         "billing_profiles": "organization_id legal_name tax_id address_line1 address_line2"
@@ -223,11 +230,19 @@ OPERATOR_READ: dict[str, frozenset[str]] = {
         "api_token_usage": "organization_id at",
         "audit_events": "organization_id action occurred_at",
         "erasure_receipts": "id organization_id closure_requested_at erased_at row_counts",
+        # ADR-017 amendment 1: what customers write to the team, and never who wrote it.
+        "support_threads": "id organization_id page error_code opened_at",
+        "support_messages": "id organization_id thread_id turn body written_at",
+        "service_incidents": "id part severity started_at",
+        "service_incident_updates": "id incident_id state body_es body_en written_at",
     }.items()
 }
 # ADR-012 amendment 12: the service notice outbox. No RLS, ids and a kind only: atesta_operator
 # inserts (no read), and the worker, as atesta_app, reads it and marks rows sent.
 OUTBOX = frozenset({"service_notices"})
+# ADR-012 amendment 17: how the service is, public and about no customer. No RLS. atesta_app only
+# reads; atesta_operator reads and adds.
+SERVICE_STATUS = frozenset({"service_incidents", "service_incident_updates"})
 CATALOG = frozenset(
     {"frameworks", "requirements", "controls", "checks", "control_checks", "mappings"}
 )
@@ -252,6 +267,7 @@ def class_sets(extra_tenant: frozenset[str] = frozenset()) -> dict[str, frozense
         "queue": QUEUE,
         "operator": OPERATOR,
         "outbox": OUTBOX,
+        "service_status": SERVICE_STATUS,
     }
 
 

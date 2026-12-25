@@ -1,4 +1,5 @@
-"""Organization export and closure request (organization-closure spec). Owners only.
+"""Organization export, pause and closure request (organization-closure and customer-experience
+specs). Owners only.
 
 The export reads every tenant table under the organization's RLS context; erasure itself is an
 operator command (erasure.py), never an API call.
@@ -19,12 +20,14 @@ from atesta_api.modules.identity.deps import Member, error, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import Base, DbSession
+from atesta_api.platform.queue import defer
 from atesta_api.platform.tables import TENANT
 from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/orgs/{org_id}")  # mounted under /v1 by routes.py
 
 GRACE = timedelta(days=30)
+CLOSURE_TASK = "atesta:email_closure"  # the worker's namespaced name; a worker test pins it
 FORMAT = "atesta-organization-export/1"
 # Columns that only reference secrets, seal them or hash them. They never leave the database
 # (CLAUDE.md rule 2).
@@ -104,6 +107,63 @@ def export_organization(
     )
 
 
+class PauseOut(BaseModel):
+    paused_at: datetime
+
+
+@router.post("/pause")
+def pause_organization(
+    member: Annotated[Member, Depends(require_role(Role.OWNER))], session: DbSession
+) -> PauseOut:
+    """Read-only from now on: nothing is deleted, no scan runs and no notice is sent but those
+    about the service. The trial and a closure under way keep their dates."""
+    organization = session.get(Organization, member.organization_id, with_for_update=True)
+    if organization is None:
+        raise error(404, "identity.not_found")
+    if organization.paused_at is None:
+        organization.paused_at = datetime.now(UTC)
+        session.flush()
+        _record_pause(session, member, "organization.paused")
+    return PauseOut(paused_at=organization.paused_at)
+
+
+@router.delete("/pause", status_code=204)
+def end_pause(
+    member: Annotated[Member, Depends(require_role(Role.OWNER))], session: DbSession
+) -> Response:
+    ended = session.execute(
+        update(Organization)
+        .where(Organization.id == member.organization_id, Organization.paused_at.is_not(None))
+        .values(paused_at=None)
+        .returning(Organization.id)
+    ).scalar()
+    if ended is not None:  # a second click finds it ended already
+        _record_pause(session, member, "organization.pause_ended")
+    return Response(status_code=204)
+
+
+def _record_pause(session: DbSession, member: Member, action: str) -> None:
+    record(
+        session,
+        organization_id=member.organization_id,
+        action=action,
+        target_type="organization",
+        target_id=str(member.organization_id),
+        actor_user_id=member.user_id,
+    )
+
+
+def _email_owners(session: DbSession, org_id: uuid.UUID, event_id: uuid.UUID) -> None:
+    """In this transaction: the owners read what this event says of the closure."""
+    defer(
+        session,
+        CLOSURE_TASK,
+        queue="notifications",
+        organization_id=str(org_id),
+        event_id=str(event_id),
+    )
+
+
 class ClosureIn(BaseModel):
     confirm_name: str = Field(max_length=300)
 
@@ -119,7 +179,7 @@ def request_closure(
     member: Annotated[Member, Depends(require_role(Role.OWNER))],
     session: DbSession,
 ) -> ClosureOut:
-    organization = session.get(Organization, member.organization_id)
+    organization = session.get(Organization, member.organization_id, with_for_update=True)
     if organization is None:
         raise error(404, "identity.not_found")
     if body.confirm_name != organization.name:
@@ -128,7 +188,7 @@ def request_closure(
         organization.closure_requested_at = datetime.now(UTC)
         organization.closure_requested_by = member.user_id
         session.flush()
-        record(
+        event_id = record(
             session,
             organization_id=organization.id,
             action="organization.closure_requested",
@@ -136,6 +196,7 @@ def request_closure(
             target_id=str(organization.id),
             actor_user_id=member.user_id,
         )
+        _email_owners(session, organization.id, event_id)
     requested = organization.closure_requested_at
     return ClosureOut(requested_at=requested, erase_after=requested + GRACE)
 
@@ -144,23 +205,21 @@ def request_closure(
 def cancel_closure(
     member: Annotated[Member, Depends(require_role(Role.OWNER))], session: DbSession
 ) -> Response:
-    origin = session.scalar(
-        select(Organization.closure_origin).where(Organization.id == member.organization_id)
-    )
-    if origin == "operator":  # only an operator admin cancels it (owner answer 8)
+    closing = session.execute(
+        select(Organization.closure_origin, Organization.closure_requested_at)
+        .where(Organization.id == member.organization_id)
+        .with_for_update()
+    ).one()
+    if closing.closure_origin == "operator":  # only an operator admin cancels it (owner answer 8)
         raise error(409, "identity.closure_by_operator")
-    cancelled = session.execute(
-        update(Organization)
-        .where(
-            Organization.id == member.organization_id,
-            Organization.closure_requested_at.is_not(None),
-        )
-        .values(closure_requested_at=None, closure_requested_by=None)
-        .returning(Organization.id)
-    ).scalar()
-    if cancelled is None:
+    if closing.closure_requested_at is None:
         raise error(404, "identity.not_found")
-    record(
+    session.execute(
+        update(Organization)
+        .where(Organization.id == member.organization_id)
+        .values(closure_requested_at=None, closure_requested_by=None)
+    )
+    event_id = record(
         session,
         organization_id=member.organization_id,
         action="organization.closure_cancelled",
@@ -168,4 +227,5 @@ def cancel_closure(
         target_id=str(member.organization_id),
         actor_user_id=member.user_id,
     )
+    _email_owners(session, member.organization_id, event_id)
     return Response(status_code=204)

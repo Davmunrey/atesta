@@ -7,9 +7,9 @@ import { PageIndex } from "@/components/public/page-index";
 
 /** The topics are anchors the console links to: a renamed one breaks those links. */
 export const HELP_TOPICS = [
-  { id: "empezar", questions: ["q1", "q2", "q3"] }, { id: "personas", questions: ["q1", "q2", "q3"] }, { id: "medidas", questions: ["q1", "q2", "q3"] },
+  { id: "empezar", questions: ["q1", "q2", "q3"] }, { id: "personas", questions: ["q1", "q2", "q3", "q4"] }, { id: "medidas", questions: ["q1", "q2", "q3"] },
   { id: "evidencias", questions: ["q1", "q2", "q3"] }, { id: "auditor", questions: ["q1", "q2", "q3"] }, { id: "prueba", questions: ["q1", "q2"] },
-  { id: "salir", questions: ["q1", "q2", "q3"] },
+  { id: "salir", questions: ["q1", "q2", "q3", "q4", "q5"] },
 ] as const;
 
 /** /ayuda (landing-legal amendment A9, issue 713): what the product does today, by topic. */

@@ -33,19 +33,18 @@ def mail_config() -> MailConfig | None:
     return _config
 
 
-_SES = (
-    "ATESTA_SES_CONFIGURATION_SET",
-    "ATESTA_MAIL_FROM",
-    "ATESTA_WEB_BASE_URL",
-    "ATESTA_NOTIFICATIONS_KEY",
-    "AWS_DEFAULT_REGION",
-)
+_SES_SEND = ("ATESTA_SES_CONFIGURATION_SET", "ATESTA_MAIL_FROM", "AWS_DEFAULT_REGION")
+_SES = (*_SES_SEND, "ATESTA_WEB_BASE_URL", "ATESTA_NOTIFICATIONS_KEY")
 
 
-def mail_config_from_env(env: Mapping[str, str] = os.environ) -> MailConfig | None:
+def mail_config_from_env(
+    env: Mapping[str, str] = os.environ, *, members: bool = True
+) -> MailConfig | None:
     """SES when ATESTA_SES_CONFIGURATION_SET is set; .eml files under ATESTA_MAIL_DIR in local
     development; None when neither is. SES with a setting missing raises, so a hosted worker
-    stops at start-up instead of recording every notice as suppressed."""
+    stops at start-up instead of recording every notice as suppressed. `members=False` is for the
+    erasure command: it writes only to people who are no longer members, so it needs neither the
+    app's address nor the key of the unsubscribe links."""
     directory, sender, web = (
         env.get("ATESTA_MAIL_DIR"),
         env.get("ATESTA_MAIL_FROM"),
@@ -55,16 +54,17 @@ def mail_config_from_env(env: Mapping[str, str] = os.environ) -> MailConfig | No
     if configuration_set := env.get("ATESTA_SES_CONFIGURATION_SET"):
         if directory:
             raise ValueError("set ATESTA_MAIL_DIR or ATESTA_SES_CONFIGURATION_SET, not both")
-        if missing := [name for name in _SES if not env.get(name)]:
+        needed = _SES if members else _SES_SEND
+        if missing := [name for name in needed if not env.get(name)]:
             raise ValueError(f"sending through SES needs {', '.join(missing)}")
         mailer = SesMailer.in_region(env["AWS_DEFAULT_REGION"], configuration_set)
-    elif directory and sender and web:
+    elif directory and sender and (web or not members):
         mailer = FileMailer(Path(directory))
     else:
         return None
     return MailConfig(
         mailer=mailer,
         sender_address=env["ATESTA_MAIL_FROM"],
-        web_base_url=env["ATESTA_WEB_BASE_URL"].rstrip("/"),
+        web_base_url=(web or "").rstrip("/"),
         tokens=UnsubscribeTokens.from_env(env),
     )

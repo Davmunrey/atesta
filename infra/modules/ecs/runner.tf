@@ -73,6 +73,21 @@ data "aws_iam_policy_document" "erasure" {
     actions   = ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:BypassGovernanceRetention"]
     resources = ["${var.evidence_bucket_arn}/*"]
   }
+  # The certificate each owner gets once the erasure is complete (issue 719), as the notices
+  # address and nothing else, like the worker (main.tf).
+  dynamic "statement" {
+    for_each = var.mail == null ? [] : [var.mail]
+    content {
+      sid       = "SendCertificates"
+      actions   = ["ses:SendEmail"]
+      resources = [statement.value.identity_arn, statement.value.configuration_set_arn]
+      condition {
+        test     = "StringEquals"
+        variable = "ses:FromAddress"
+        values   = [statement.value.from]
+      }
+    }
+  }
 }
 
 resource "aws_iam_role" "erasure" {

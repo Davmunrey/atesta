@@ -43,6 +43,7 @@ it("draws every console badge from the one severity mapping", () => {
 it("makes removing a member a button, confirmed with the danger action", async () => {
   stubApi({
     "GET /api/v1/me": [200, { id: "u-ana", email: "ana@example.com", email_verified: true, locale: "es", memberships: [owner] }],
+    [`GET /api/v1/orgs/${ORG}/members/u-cai/work`]: [200, { measures: 0, tasks: 0, records: 0, risks: 0, objectives: 0, followups: 0 }],
     [`GET /api/v1/orgs/${ORG}/members`]: [200, [{ user_id: "u-ana", email: "ana@example.com", display_name: null, role: "owner" },
       { user_id: "u-cai", email: "cai@example.com", display_name: null, role: "member" }]],
   });
@@ -50,7 +51,7 @@ it("makes removing a member a button, confirmed with the danger action", async (
   const remove = (await screen.findAllByRole("button", { name: "Quitar" }))[0]!;
   expect(remove.className).toBe("dashboard-button");
   fireEvent.click(remove);
-  expect(screen.getByRole("button", { name: "Confirmar" }).className).toBe("button-danger");
+  expect((await screen.findByRole("button", { name: "Quitar de la organización" })).className).toBe("button-danger");
   expect(screen.getByRole("combobox", { name: /Rol de cai@example.com/ }).className).toBe("field");
 });
 

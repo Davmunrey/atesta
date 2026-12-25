@@ -27,7 +27,7 @@ from atesta_api.modules.compliance.models import (
     RequirementAssignment,
 )
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.identity.api import Member, contributors, require_member
 from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
@@ -275,9 +275,12 @@ def _latest_assignments(
             row.id.desc(),
         )
     )
+    found = [(key, code, owner, due_on) for key, code, owner, due_on in rows]
+    # Whoever left, or only reads now, has nothing in their name: that work needs somebody.
+    here = contributors(session, org, {owner for _, _, owner, _ in found if owner})
     out: dict[str, dict[str, _Assigned]] = defaultdict(dict)
-    for key, code, owner, due_on in rows:
-        out[key][code] = _Assigned(owner, due_on)
+    for key, code, owner, due_on in found:
+        out[key][code] = _Assigned(owner if owner in here else None, due_on)
     return out
 
 

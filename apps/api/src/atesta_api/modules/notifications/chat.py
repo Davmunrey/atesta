@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.identity.api import (
     OrganizationProfile,
     Role,
-    is_suspended,
+    is_stopped,
     organization_profile,
     recipients,
 )
@@ -340,7 +340,7 @@ def open_delivery(
         or destination.paused_at is not None
         or destination.removed_at is not None
         or (destination.user_id is not None and role not in _readers(delivery.kind))
-        or is_suspended(session, organization_id)
+        or is_stopped(session, organization_id)
     ):
         _end(delivery, "cancelled", now)
         return None

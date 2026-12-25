@@ -68,6 +68,9 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   const token = new URL(link).hash.slice("#token=".length);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBe(token);
   release();
+  await expect(guestPage.getByRole("heading", { name: `Únete a ${org}` })).toBeVisible();
+  await expectAccessible(guestPage, "invitation before signing in");
+  await guestPage.getByRole("link", { name: "Entrar para aceptar" }).click();
   await signIn(guestPage, guest);
   await guestPage.waitForURL("/invite");
   await expect(guestPage.getByRole("button", { name: "Aceptar invitación" })).toBeVisible();
@@ -91,7 +94,9 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   await expect(ownerPage.getByLabel(`Rol de ${guest}`)).toHaveValue("admin");
   const row = ownerPage.locator("tr", { hasText: guest });
   await row.getByRole("button", { name: "Quitar" }).click();
-  await row.getByRole("button", { name: "Confirmar" }).click();
+  await expect(ownerPage.getByText("No tiene trabajo abierto a su nombre.")).toBeVisible();
+  await expectAccessible(ownerPage, "removing a member");
+  await ownerPage.getByRole("button", { name: "Quitar de la organización" }).click();
   await expect(row).toHaveCount(0);
 
   await guestPage.reload();

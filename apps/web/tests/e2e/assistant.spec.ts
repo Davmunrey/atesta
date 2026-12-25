@@ -11,10 +11,10 @@ async function expectAccessible(page: Page, where: string) {
 }
 
 /** Opens the assistant with the keyboard and asks a question; focus lands in the search field. */
-async function ask(page: Page, query: string) {
+async function ask(page: Page, query: string, opener = "Asistente") {
   const field = page.getByRole("searchbox", { name: "Busca en el catálogo" });
   if (!(await field.isVisible())) {
-    await page.getByRole("button", { name: "Asistente" }).focus();
+    await page.getByRole("button", { name: opener, exact: true }).focus();
     await page.keyboard.press("Enter");
   }
   await expect(field).toBeFocused();
@@ -102,12 +102,23 @@ test("app assistant: links answers to the organization's measure; axe light and 
   for (const [scheme, width] of [["light", 1280], ["dark", 1280], ["dark", 375]] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.setViewportSize({ width, height: 900 });
-    await ask(page, "op.acc.6");
-    const dialog = page.getByRole("dialog", { name: "Asistente del catálogo" });
+    await ask(page, "op.acc.6", "Ayuda");
+    const dialog = page.getByRole("dialog", { name: "Ayuda", exact: true });
     await expectCitedCards(page);
     await expect(dialog.getByRole("link", { name: "Ver en tu organización" }).first()).toHaveAttribute("href", `/app/framework?org=${org}&framework=ens_rd311_2022&measure=op.acc.6`);
     await expectAccessible(page, `app assistant, ${scheme}, ${width}`);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
   }
+  // Writing to the team (customer-experience spec, issue 718): what it receives, the day, the conversation.
+  await page.getByRole("button", { name: "Ayuda", exact: true }).click();
+  const help = page.getByRole("dialog", { name: "Ayuda", exact: true });
+  await help.getByRole("button", { name: "Escribir un mensaje" }).click();
+  await expect(help.getByText(/^Te respondemos como muy tarde el (lunes|martes|miércoles|jueves|viernes)/)).toBeVisible();
+  await help.getByLabel("Tu mensaje", { exact: true }).fill("¿Cómo exporto el dossier?");
+  await expectAccessible(page, "help, writing");
+  await help.getByRole("button", { name: "Enviar" }).click();
+  await expect(help.getByText("Espera respuesta")).toBeVisible();
+  await expect(help.getByText("¿Cómo exporto el dossier?")).toBeVisible();
+  await expectAccessible(page, "help, conversation");
 });

@@ -43,7 +43,7 @@ test("the page is drawn once its notices are known, so the trial notice pushes n
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
   release();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
-  await expect(page.getByText(/^Prueba de 14 días/)).toBeVisible();
+  await expect(page.getByText(/^La prueba termina/)).toBeVisible();
 });
 
 test("the menu is shown once its entries are known, and the page does not wait for it", async ({ page }) => {

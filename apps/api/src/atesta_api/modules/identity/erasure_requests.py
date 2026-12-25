@@ -26,9 +26,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.closure import GRACE
-from atesta_api.modules.identity.erasure import FILE_COUNTS
 from atesta_api.modules.identity.for_operator import OperatorError
-from atesta_api.modules.identity.models import ErasureReceipt, ErasureRequest, OperatorStaff
+from atesta_api.modules.identity.models import (
+    FILE_COUNTS,
+    ErasureReceipt,
+    ErasureRequest,
+    OperatorStaff,
+)
 from atesta_api.platform.tenancy import Organization
 
 # Compared with the database clock, as the erasure_requests CHECKs are.

@@ -14,11 +14,10 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.billing.api import billing_profile, has_plan
+from atesta_api.modules.billing.api import billing_profile
 from atesta_api.modules.identity.brand import current_brand
-from atesta_api.modules.identity.deps import Member, error, require_member, require_role
+from atesta_api.modules.identity.deps import Member, error, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
-from atesta_api.modules.identity.standing import standing
 from atesta_api.platform.audit import record
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.tenancy import Organization
@@ -104,18 +103,6 @@ def set_locale(
             metadata={"locale": body.locale},
         )
     return LocaleOut(locale=body.locale)
-
-
-class TrialOut(BaseModel):
-    ends_at: datetime | None  # null once the operator has set a plan
-    ended: bool  # read-only: the date has passed with no plan (owner answer 1)
-
-
-@router.get("/trial")
-def read_trial(member: Annotated[Member, Depends(require_member)], session: DbSession) -> TrialOut:
-    state = standing(session, member.organization_id)
-    planned = has_plan(session, member.organization_id)
-    return TrialOut(ends_at=None if planned else state.trial_ends_at, ended=state.trial_ended)
 
 
 class BillingProfileOut(BaseModel):

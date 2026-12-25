@@ -91,8 +91,7 @@ so it is bought (Cognito, Architecture tab "Build vs buy").
 
 ## Out of scope
 
-- Invitation email via SES: the inviting admin gets a copy-once link. SES comes with the
-  notifications spec.
+- Invitation email: added by the customer-experience spec (#716). The copy-once link stays.
 - SAML (FR-22, v2; Microsoft and Google are in `company-sign-in.md`), MSP console (FR-15, v2), read-only auditor role, passkeys.
 - Self-service MFA recovery. Support runbook: confirm the request through a channel other than
   the account email (another owner or admin of the org, or the contract contact), then call
@@ -137,7 +136,7 @@ helpers.
 | `organizations` | `tenant_isolation` on `id`; FOR SELECT `own_orgs_read`: `id` in the caller's visible memberships | SELECT, INSERT, UPDATE |
 | `users` | FOR SELECT `self_or_comember_read`: `cognito_sub = app.subject` or `id` in memberships of `app.organization_id`; FOR INSERT and FOR UPDATE `self_write`: `cognito_sub = app.subject` | SELECT, INSERT, UPDATE |
 | `memberships` | `tenant_isolation`; FOR SELECT `own_memberships_read`: `app.organization_id` unset and `user_id = app.user_id` | SELECT, INSERT, UPDATE, DELETE |
-| `invitations` | `tenant_isolation`; FOR SELECT `invitation_token_read`: `token_sha256 = app.invitation_token_sha256` | SELECT, INSERT, UPDATE, DELETE |
+| `invitations` | `tenant_isolation`; FOR SELECT `invitation_token_read`: `token_sha256 = app.invitation_token_sha256`; FOR SELECT `invited_person`: open, sent to the caller's verified email, outside any organization (#716) | SELECT, INSERT, UPDATE, DELETE |
 
 - Inside an org context only that org's memberships are visible, so the owner count and member
   list are correct even without an org filter.

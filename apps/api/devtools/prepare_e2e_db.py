@@ -92,6 +92,18 @@ def seed_operator(admin_url: str) -> None:
                 " WHERE name = 'Clínica Norte S.L.'"
             )
         )
+        # A customer who wrote to the team (customer-experience spec, #718).
+        conn.execute(
+            text(
+                "WITH t AS (INSERT INTO support_threads (id, organization_id, page, opened_by)"
+                " SELECT gen_random_uuid(), id, '/app/dossier', gen_random_uuid()"
+                " FROM organizations WHERE name = 'Clínica Norte S.L.'"
+                " RETURNING id, organization_id, opened_by) INSERT INTO support_messages"
+                " (id, organization_id, thread_id, turn, body, written_by)"
+                " SELECT gen_random_uuid(), organization_id, id, 'question',"
+                " '¿Cómo exporto el dossier?', opened_by FROM t"
+            )
+        )
         # An earlier erasure's receipt: the organization is gone, only its id and counts stay.
         conn.execute(
             text(

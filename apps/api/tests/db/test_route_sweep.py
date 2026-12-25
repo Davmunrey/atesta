@@ -83,6 +83,18 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # an owner's pause (#719)
+    ("POST", f"{ORG}/pause"),
+    ("DELETE", f"{ORG}/pause"),
+    ("POST", f"{ORG}/trial/extension"),  # an owner's 7 more days (#720)
+    # a person's conversation with the Atesta team (#718)
+    ("GET", f"{ORG}/support"),
+    ("POST", f"{ORG}/support"),
+    ("POST", f"{ORG}/support/{{thread_id}}/messages"),
+    ("POST", f"{ORG}/support/{{thread_id}}/solution"),
+    # who works here and what each has in their name (#715)
+    ("GET", f"{ORG}/members/{{user_id}}/work"),
+    ("POST", f"{ORG}/members/{{user_id}}/departure"),
     # deciding
     ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/register/{{requirement_code}}/assignment"),
@@ -355,7 +367,10 @@ PUBLIC = {
     # Which company sign-ins there are, and their return address (company-sign-in spec).
     ("GET", "/auth/providers"),
     ("GET", "/auth/callback/{provider}"),
+    ("GET", "/api/v1/status"),  # how the service is, about no customer (#721)
     ("POST", "/api/v1/training/link"),
+    # What an invitation's link offers, before signing in (ADR-012 amendment 17).
+    ("POST", "/api/v1/invitations/link"),
     ("POST", "/api/v1/training/acknowledge"),
     ("POST", "/api/v1/supplier-assessment/answers"),
     ("POST", "/api/v1/supplier-assessment/link"),
@@ -368,12 +383,16 @@ PUBLIC = {
     ("POST", "/api/v1/chat/teams/activities"),
     *TOKEN_ROUTES,
 }
-# What an auditor may write: the questions about a measure (auditor-questions spec). Adding one is a
+# What an auditor may write: the questions about a measure (auditor-questions spec) and to the
+# Atesta team (customer-experience spec). Adding one is a
 # reviewed change to this list.
 DIALOGUE = {
     ("POST", "/api/v1/orgs/{org_id}/audit-questions"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/messages"),
     ("POST", "/api/v1/orgs/{org_id}/audit-questions/{question_id}/accept"),
+    ("POST", "/api/v1/orgs/{org_id}/support"),
+    ("POST", "/api/v1/orgs/{org_id}/support/{thread_id}/messages"),
+    ("POST", "/api/v1/orgs/{org_id}/support/{thread_id}/solution"),
 }
 WRITES = {"POST", "PUT", "PATCH", "DELETE"}
 

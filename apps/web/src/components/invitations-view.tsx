@@ -65,7 +65,7 @@ export function InvitationsView({ org }: { org: Membership }) {
       </form>
       {role === "auditor" ? <p id={`${id}-until-help`} className="text-sm text-muted">{t("invitations.accessHelp")}</p> : null}
       {create.isError ? <ErrorMessage error={create.error} /> : null}
-      {create.data ? <CreatedLink email={create.data.email} link={create.data.accept_link} /> : null}
+      {create.data ? <CreatedLink email={create.data.email} link={create.data.accept_link} byEmail={create.data.by_email} /> : null}
       </Panel>
 
       <Panel title={t("invitations.pending")}>
@@ -88,6 +88,9 @@ export function InvitationsView({ org }: { org: Membership }) {
               <span className="text-sm text-muted">
                 {t("invitations.expires", { date: format.dateTime(new Date(i.expires_at), { dateStyle: "medium" }) })}
               </span>
+              {i.emailed_at ? <span className="text-sm text-muted">
+                {t("invitations.emailed", { date: format.dateTime(new Date(i.emailed_at), { dateStyle: "medium" }) })}
+              </span> : null}
               {confirming === i.id ? (
                 <span className="flex gap-2">
                   <button type="button" onClick={() => revoke.mutate(i.id, { onSettled: () => setConfirming(null) })} className="rounded-md bg-danger px-3 py-1 text-danger-fg">
@@ -112,12 +115,12 @@ export function InvitationsView({ org }: { org: Membership }) {
 }
 
 /** The API keeps only a hash of the token: this is the only time the link exists in full. */
-function CreatedLink({ email, link }: { email: string; link: string }) {
+function CreatedLink({ email, link, byEmail }: { email: string; link: string; byEmail: boolean }) {
   const t = useTranslations("invitations");
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
-      <p>{t("created", { email })}</p>
+    <div className="mt-4 flex flex-col gap-2 rounded-md border border-border bg-surface p-4">
+      <p>{t(byEmail ? "created" : "createdNoEmail", { email })}</p>
       <p className="font-medium">{t("shownOnce")}</p>
       <input readOnly value={link} aria-label={t("link")} onFocus={(e) => e.currentTarget.select()} className="rounded-md border border-border bg-bg px-3 py-2 font-mono text-sm" />
       <button

@@ -43,6 +43,13 @@ from atesta_api.modules.identity.bff import (
     session_ended_handler,
 )
 from atesta_api.modules.identity.bff import router as auth_router
+from atesta_api.modules.identity.certificates import (
+    Certificate,
+    certificate_sent,
+    expire_certificates,
+    pending_certificates,
+)
+from atesta_api.modules.identity.closure import CLOSURE_TASK
 from atesta_api.modules.identity.cognito import (
     AccessToken,
     CognitoOAuth,
@@ -115,7 +122,15 @@ from atesta_api.modules.identity.for_operator import (
     start_operator_closure,
     suspend,
 )
-from atesta_api.modules.identity.invitations import QueryFreeRoute, normalize_email, token_hash
+from atesta_api.modules.identity.invitations import (
+    InvitationToEmail,
+    QueryFreeRoute,
+    invitation_emailed,
+    invitation_to_email,
+    normalize_email,
+    token_hash,
+)
+from atesta_api.modules.identity.members import detach_member
 from atesta_api.modules.identity.models import Role
 from atesta_api.modules.identity.org_profile import (
     OrganizationProfile,
@@ -136,7 +151,8 @@ from atesta_api.modules.identity.staff import (
     staff_by_email,
     staff_list,
 )
-from atesta_api.modules.identity.standing import is_suspended
+from atesta_api.modules.identity.standing import is_stopped, is_suspended
+from atesta_api.modules.identity.trial import Trial, trial
 
 
 def wire_identity(app: FastAPI, client: httpx.Client) -> None:
@@ -215,6 +231,13 @@ def install_identity(app: FastAPI) -> None:
 
 
 __all__ = [
+    "Trial",
+    "trial",
+    "CLOSURE_TASK",
+    "Certificate",
+    "certificate_sent",
+    "expire_certificates",
+    "pending_certificates",
     "AgentOAuth",
     "AgentToken",
     # the operator service's staff sign-in (ADR-017, "Staff identity")
@@ -297,9 +320,14 @@ __all__ = [
     "require_scope",
     "install_identity",
     "can_contribute",
+    "detach_member",
+    "InvitationToEmail",
+    "invitation_emailed",
+    "invitation_to_email",
     "contributors",
     "current_emails",
     "is_member",
+    "is_stopped",
     "is_suspended",
     "member_read",
     "chat_account_read",

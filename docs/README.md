@@ -76,6 +76,7 @@ Start with the question you have.
 - [control-model-schema](specs/control-model-schema.md)
 - [control-regressions](specs/control-regressions.md)
 - [cookie-information](specs/cookie-information.md)
+- [customer-experience](specs/customer-experience.md)
 - [dashboard-overview](specs/dashboard-overview.md)
 - [design-pass](specs/design-pass.md)
 - [device-agent](specs/device-agent.md)
@@ -167,6 +168,7 @@ Start with the question you have.
   its domain.
 - [plans-and-trials](runbooks/plans-and-trials.md): set a plan, end a trial, handle non-payment.
 - [operator-staff](runbooks/operator-staff.md): give, change and remove access to the operator portal.
+- [service-status](runbooks/service-status.md): publish an incident on the status page, and what to write.
 - [chat-apps](runbooks/chat-apps.md): registering, trying and publishing the Slack and Teams apps.
 
 Restore drills come with the first applied environment.

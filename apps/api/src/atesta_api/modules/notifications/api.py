@@ -49,6 +49,11 @@ from atesta_api.modules.notifications.clocks import (
     schedule_clock_notices,
     send_clock_notices,
 )
+from atesta_api.modules.notifications.closure import (
+    email_closure,
+    remind_closure,
+    send_certificate,
+)
 from atesta_api.modules.notifications.config import (
     MailConfig,
     configure_mail,
@@ -73,6 +78,7 @@ from atesta_api.modules.notifications.digest import (
     week_key,
 )
 from atesta_api.modules.notifications.events import NOTIFIABLE, handle_event, queue_event
+from atesta_api.modules.notifications.invitations import INVITATION_TASK, send_invitation
 from atesta_api.modules.notifications.kinds import CRITICAL, OPTIONAL, Kind, receivable
 from atesta_api.modules.notifications.law import LawNotice, send_law_notices
 from atesta_api.modules.notifications.mail import (
@@ -100,7 +106,34 @@ from atesta_api.modules.notifications.service import (
     queue_service_notice,
     send_service_notice,
 )
+from atesta_api.modules.notifications.service_status import (
+    MAX_BODY as STATUS_MAX_BODY,
+)
+from atesta_api.modules.notifications.service_status import Part as ServicePart
+from atesta_api.modules.notifications.service_status import (
+    Said,
+    StatusOut,
+    open_service_incident,
+    service_status,
+    update_service_incident,
+)
+from atesta_api.modules.notifications.service_status import Severity as ServiceSeverity
+from atesta_api.modules.notifications.service_status import UpdateState as ServiceUpdateState
+from atesta_api.modules.notifications.service_status import router as status_router
+from atesta_api.modules.notifications.support import (
+    MAX_BODY as SUPPORT_MAX_BODY,
+)
+from atesta_api.modules.notifications.support import (
+    SUPPORT_TASK,
+    SupportConversation,
+    answer_support,
+    email_support_team,
+    support_conversation,
+    support_inbox,
+)
+from atesta_api.modules.notifications.support import router as support_router
 from atesta_api.modules.notifications.tokens import TokenError, Unsubscribe, UnsubscribeTokens
+from atesta_api.modules.notifications.trial import remind_trial
 from atesta_api.modules.notifications.webhook_routes import router as webhook_router
 from atesta_api.modules.notifications.webhook_send import (
     WebhookKeys,
@@ -122,6 +155,8 @@ def install_notifications(app: FastAPI) -> None:
     app.include_router(router)
     app.include_router(public_router)
     app.include_router(chat_router)
+    app.include_router(support_router)
+    app.include_router(status_router)
     app.include_router(chat_link_router)
     app.include_router(chat_inbound_router)
     configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
@@ -129,6 +164,28 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "STATUS_MAX_BODY",
+    "Said",
+    "ServicePart",
+    "ServiceSeverity",
+    "ServiceUpdateState",
+    "StatusOut",
+    "open_service_incident",
+    "service_status",
+    "update_service_incident",
+    "remind_trial",
+    "email_closure",
+    "remind_closure",
+    "send_certificate",
+    "SUPPORT_MAX_BODY",
+    "SUPPORT_TASK",
+    "SupportConversation",
+    "answer_support",
+    "email_support_team",
+    "support_conversation",
+    "support_inbox",
+    "INVITATION_TASK",
+    "send_invitation",
     "AssignedMeasure",
     "ChatConfig",
     "ChatDesk",

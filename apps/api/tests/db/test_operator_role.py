@@ -383,6 +383,8 @@ def test_the_app_role_only_reads_billing_profiles(superuser: Engine) -> None:
         ("suspended_at", False),
         ("suspension_reason", False),
         ("trial_ends_at", False),
+        ("trial_extended_at", True),
+        ("paused_at", True),
         ("closure_origin", False),
     ],
 )

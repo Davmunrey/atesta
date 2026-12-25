@@ -13,7 +13,9 @@
       "organizations": "Organizaciones",
       "erased": "Organizaciones borradas",
       "team": "Equipo",
-      "log": "Registro de operaciones"
+      "log": "Registro de operaciones",
+      "messages": "Mensajes",
+      "status": "Estado del servicio"
     },
     "role": {
       "label": "Rol",
@@ -340,7 +342,12 @@
       "staff_role_changed": "Cambió el rol de una persona del equipo",
       "staff_disabled": "Desactivó a una persona del equipo",
       "staff_enabled": "Reactivó a una persona del equipo",
-      "erasure_executed": "Se ejecutó el borrado"
+      "erasure_executed": "Se ejecutó el borrado",
+      "support_listed": "Vio la lista de mensajes",
+      "support_read": "Leyó una conversación con un cliente",
+      "operator_support_answered": "Respondió a un cliente",
+      "status_incident_opened": "Abrió una incidencia del servicio",
+      "status_incident_updated": "Actualizó una incidencia del servicio"
     }
   },
   "erased": {
@@ -406,6 +413,66 @@
     },
     "server": {
       "error": "Algo ha fallado por nuestra parte. Vuelve a intentarlo y, si se repite, avisa en el canal del equipo."
+    }
+  },
+  "messages": {
+    "title": "Mensajes",
+    "description": "Lo que los clientes escriben al equipo desde la aplicación. Primero, lo que espera respuesta.",
+    "empty": "Ningún cliente ha escrito todavía.",
+    "list": "Conversaciones",
+    "organization": "Organización",
+    "state": "Estado",
+    "answerBy": "Responder antes del final del",
+    "last": "Último mensaje",
+    "states": {
+      "waiting": "Espera respuesta",
+      "answered": "Respondida",
+      "solved": "Resuelta"
+    },
+    "turns": {
+      "question": "Cliente",
+      "answer": "Equipo de Atesta",
+      "solved": "El cliente la marcó como resuelta"
+    },
+    "conversation": "Conversación",
+    "answer": "Tu respuesta",
+    "answerHint": "La lee quien preguntó y las personas propietarias y administradoras. Firma como equipo de Atesta y avisa por correo, sin el texto.",
+    "send": "Enviar respuesta",
+    "context": "Contexto",
+    "page": "Página",
+    "error": "Último error que vio",
+    "openOrganization": "Abrir la ficha"
+  },
+  "serviceStatus": {
+    "title": "Estado del servicio",
+    "description": "Lo que ve cualquiera en la página pública de estado y, si hay una incidencia abierta, dentro de la aplicación.",
+    "openTitle": "Abrir una incidencia",
+    "openHint": "Se publica al momento. No nombres a ningún cliente.",
+    "partLabel": "Qué parte falla",
+    "severityLabel": "Cómo está",
+    "stateLabel": "En qué punto está",
+    "body": {
+      "es": "Texto en español",
+      "en": "Texto en inglés"
+    },
+    "publish": "Publicar la incidencia",
+    "publishUpdate": "Publicar la actualización",
+    "solved": "Resueltas en los últimos 30 días",
+    "noneSolved": "Ninguna.",
+    "degraded": "Con problemas",
+    "down": "No funciona",
+    "part": {
+      "app": "Aplicación",
+      "sign_in": "Inicio de sesión",
+      "files": "Archivos y evidencias",
+      "scans": "Escaneos de Microsoft 365 y Google Workspace",
+      "email": "Correos y avisos",
+      "api": "API y webhooks"
+    },
+    "state": {
+      "investigating": "Investigándolo",
+      "fixing": "Arreglándolo",
+      "solved": "Resuelta"
     }
   }
 }

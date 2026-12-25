@@ -131,6 +131,9 @@ class Invitation(TenantMixin, Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _now()
     access_expires_on: Mapped[date | None] = mapped_column(Date)
+    # Whether Atesta emails it (the day's limit, #716), and when it did.
+    email_due: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 # API key scopes (api-keys-v2 and api-integrators specs). Reads never imply writes; there is no
@@ -246,6 +249,10 @@ class OperatorStaff(Base):
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+# Beside the tables in a receipt's row_counts: stored versions, never table names (issue 690).
+FILE_COUNTS = ("files_erased", "files_left")
+
+
 class ErasureReceipt(Base):
     """Row counts of an erased organization (organization-closure spec). Written as atesta_owner."""
 
@@ -318,3 +325,20 @@ class ErasureRequest(Base):
     receipt_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("erasure_receipts.id", ondelete="RESTRICT")
     )
+
+
+class ErasureCertificate(Base):
+    """Whom the erasure command emails once an erasure is complete (customer-experience spec).
+
+    The owners' addresses outlive their organization only here: atesta_owner alone reads them, and
+    the row goes once everybody has been emailed, or 30 days after the erasure."""
+
+    __tablename__ = "erasure_certificates"
+    __table_args__ = (CheckConstraint("locale IN ('es', 'en')", name="locale"),)
+
+    request_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("erasure_requests.id", ondelete="RESTRICT"), primary_key=True
+    )
+    organization_name: Mapped[str] = mapped_column(Text)
+    locale: Mapped[str] = mapped_column(Text)
+    recipients: Mapped[list[str]] = mapped_column(ARRAY(Text))

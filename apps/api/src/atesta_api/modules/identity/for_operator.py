@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.identity.closure import GRACE, erase_after
 from atesta_api.modules.identity.models import ApiToken, ApiTokenUsage, Invitation, Membership
 from atesta_api.platform.audit import AuditEvent
-from atesta_api.platform.tenancy import Organization
+from atesta_api.platform.tenancy import Organization, trial_end
 
 PAGE_SIZE = 50
 SUSPENSION_REASONS = (
@@ -54,7 +54,7 @@ class OrganizationMetadata:
     name: str
     locale: str
     created_at: datetime
-    trial_ends_at: datetime
+    trial_ends_at: datetime  # with the owner's 7 more days, when they asked for them
     suspended_at: datetime | None
     suspension_reason: str | None
     closure_requested_at: datetime | None
@@ -100,7 +100,7 @@ _META = (
     Organization.name,
     Organization.locale,
     Organization.created_at,
-    Organization.trial_ends_at,
+    trial_end(),
     Organization.suspended_at,
     Organization.suspension_reason,
     Organization.closure_requested_at,

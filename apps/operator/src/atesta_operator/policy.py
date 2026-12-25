@@ -13,6 +13,7 @@ from atesta_api.modules.identity.api import STAFF_ROLES, StaffRole
 ALL: frozenset[StaffRole] = frozenset(STAFF_ROLES)
 BILLING: frozenset[StaffRole] = frozenset({"admin", "billing"})
 ADMIN: frozenset[StaffRole] = frozenset({"admin"})
+SUPPORT: frozenset[StaffRole] = frozenset({"admin", "support"})  # what customers write to the team
 RECENT_SIGN_IN_SECONDS = 15 * 60
 # Matrix row "View tax ID, address and billing email": a field rule inside a route all may read.
 FULL_BILLING_DETAILS = BILLING
@@ -43,6 +44,12 @@ POLICY: dict[tuple[str, str], Rule] = {
     ("POST", f"{_V1}/erasure-requests/{{erasure_id}}/approval"): Rule(ADMIN, recent_sign_in=True),
     ("DELETE", f"{_V1}/erasure-requests/{{erasure_id}}"): Rule(ADMIN),
     ("GET", f"{_V1}/erasure-receipts"): Rule(ADMIN),
+    ("GET", f"{_V1}/support"): Rule(SUPPORT),
+    ("GET", f"{_V1}/support/{{thread_id}}"): Rule(SUPPORT),
+    ("POST", f"{_V1}/support/{{thread_id}}/answers"): Rule(SUPPORT),
+    ("GET", f"{_V1}/service-status"): Rule(SUPPORT),
+    ("POST", f"{_V1}/service-status/incidents"): Rule(SUPPORT),
+    ("POST", f"{_V1}/service-status/incidents/{{incident_id}}/updates"): Rule(SUPPORT),
     ("GET", f"{_V1}/staff"): Rule(ADMIN),
     ("PATCH", f"{_V1}/staff/{{staff_id}}"): Rule(ADMIN),
     ("GET", f"{_V1}/operator-events"): Rule(ADMIN),

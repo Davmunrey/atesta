@@ -329,3 +329,24 @@ trail are the controls against password spraying.
 - **Customer-facing documents:** the DPA and the security page must state that Atesta staff see
   organization metadata, never content, and that operator actions appear in the customer's
   activity. That is a follow-up for the legal pages, not part of this ADR.
+
+## Amendment 1 (accepted by the owner 2026-12-25, customer-experience spec, #718)
+
+Status: accepted. On 2026-12-25 the owner was asked on a card
+"¿Aceptas las reglas de datos que necesita la experiencia del cliente?" and chose "Aceptar las dos": "Tu equipo lee solo los
+mensajes que un cliente le envía, y Atesta guarda el correo de los propietarios hasta mandarles el certificado de borrado."
+
+- **What changes:** owner decision 1 above says staff see metadata only. A customer can now write to the team from the app, and
+  staff with the role `admin` or `support` read those messages and answer them in the portal. Nothing else of the
+  customer's content becomes readable.
+- **What travels:** the text the person writes, the path of the page they were on without its parameters, and the code of the
+  last error they saw. The person reads that list before sending. The portal never shows who wrote.
+- **Limits held by the database:** column grants on `support_threads` and `support_messages` that leave out the author, and
+  policies by which the operator's role can only add an answer and the application's role can never add one (ADR-012
+  amendment 17).
+- **Trail:** opening the list or a conversation, and every answer, is recorded in the operator trail; the answer is also in the
+  customer's activity, without its text.
+- **Email:** the team is told that somebody waits, without the customer's name or text. The customer is told that there is an
+  answer, without its text.
+- **Residual risk:** a person can paste into a message something they should not. The form says not to, and the message is
+  erased with the organization.

@@ -1,5 +1,7 @@
 # Spec: assistant without an AI model
 
+- Amended by [customer-experience](customer-experience.md) (#718): in the app the assistant opens from "Ayuda", and the
+  same panel is where a person writes to the Atesta team. The public assistant does not change.
 - Requirement ids: none yet (owner request, 23/11/2026, #357; engine #359)
 - Status: approved (owner decisions of 23/11/2026, relayed by the coordinator)
 - ADRs: ADR-010 amendment 2 (proposed: v1 uses no generative model), ADR-005 (nothing here

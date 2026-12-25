@@ -75,6 +75,11 @@ MISCONFIGURATIONS: dict[str, tuple[str, str, tuple[str, ...]]] = {
         f" FROM {APP}",
         ("can write an append-only",),
     ),
+    "insert on the service status": (
+        f"GRANT INSERT ON service_incidents TO {APP}",
+        f"REVOKE INSERT ON service_incidents FROM {APP}",
+        ("can write an append-only",),
+    ),
     "select on alembic_version": (
         f"GRANT SELECT ON alembic_version TO {APP}",
         f"REVOKE SELECT ON alembic_version FROM {APP}",  # noqa: S608
