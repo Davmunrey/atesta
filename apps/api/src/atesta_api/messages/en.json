@@ -168,7 +168,8 @@
       "impact_review": "Impact assessment of “{title}”: review on {date}",
       "objective": "Objective \"{title}\": due on {date}",
       "objective_check": "Objective \"{title}\": a new value is due on {date}",
-      "meeting": "Meeting \"{title}\": planned for {date}"
+      "meeting": "Meeting \"{title}\": planned for {date}",
+      "client_questionnaire": "Questionnaire from “{title}”: answer by {date}"
     },
     "weekly": {
       "subject": "Atesta: weekly summary",
@@ -606,6 +607,25 @@
       "owner_names": "Responsible|Asset owner|Person responsible",
       "depends_on": "Depends on",
       "depends_on_names": "Dependencies|Depends on assets|Dependency"
+    },
+    "client_question": {
+      "question": "Question",
+      "question_names": "Questions|Requirement|Requirements|Control question|Security question|Query|Description|Control description|Question text|Control",
+      "answer": "Answer",
+      "answer_names": "Answers|Response|Responses|Vendor response|Supplier response|Vendor answer|Yes/No|Yes / No|Yes/No/NA|Compliant|Compliance|Status|Value|Selection|Your answer|Your response",
+      "comment": "Comment",
+      "comment_names": "Comments|Notes|Note|Remarks|Details|Detail|Explanation|Justification|Additional information|Vendor comments|Supplier comments|Additional comments|Evidence|Please explain",
+      "reference": "No.",
+      "reference_names": "Number|ID|Ref|Reference|Code|Question ID|Question number|Question no|Control ID|Q#|#|Item",
+      "section": "Section",
+      "section_names": "Category|Domain|Area|Topic|Chapter|Block|Group|Subcategory|Control domain"
+    },
+    "client_answer": {
+      "yes_names": "Y|Compliant|Fully|Fully compliant|Implemented|Fully implemented|In place|Complete|True",
+      "partly_names": "Partial|Partially|Partially implemented|Partially compliant|In progress|Partial compliance",
+      "no_names": "N|Not compliant|Non compliant|Not implemented|Not in place|False",
+      "not_applicable_names": "NA|N/A|N.A.|Does not apply",
+      "prompt_names": "Select|Select one|Select an option|Select an answer|Please select|Please select one|Choose|Choose one|Choose an item|Choose an option|Choose an answer|Yes/No|Yes/No/NA|Yes/No/N/A|Yes/No/Partial|Y/N|Answer|Your answer|To be completed|TBC|TBD|Pending"
     }
   },
   "privacy": {
@@ -719,5 +739,18 @@
     "attendees": "Attendees: {text}.",
     "decisions": "Decisions: {text}.",
     "no_decisions": "No decisions were recorded."
+  },
+  "client_answers": {
+    "yes": "Yes",
+    "partly": "Partly",
+    "no": "No",
+    "not_applicable": "Not applicable",
+    "implemented": "According to our self-assessment, we have in place: {measures}",
+    "partially_implemented": "Partly in place: {measures}",
+    "not_implemented": "Not in place yet: {measures}",
+    "more": " and {count} more",
+    "policy": "Approved policy: “{title}”, version {version}, {date}",
+    "reviewed": "Last internal review: {date}",
+    "checked": "Last automated check passed: {date}"
   }
 }

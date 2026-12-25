@@ -8,7 +8,7 @@ import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
 import { useMembers, useMyId } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -22,7 +22,7 @@ export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export";
  * One task on the home (console-unification spec). `group` orders the list: 0 running legal
  * clocks, 1 overdue, 2 my measures due this week, 3 the rest; `due` (epoch ms) orders a group.
  */
-type Area = "frameworks" | "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people" | "audits" | "continuity" | "risks" | "governance" | "privacy";
+type Area = "frameworks" | "measures" | "policies" | "access" | "training" | "incidents" | "suppliers" | "people" | "audits" | "continuity" | "risks" | "governance" | "privacy" | "clients";
 export type Attention = {
   key: string; severity: "clock" | "overdue" | "missing" | "pending"; text: ReactNode; href: string;
   group: 0 | 1 | 2 | 3; due: number; dueAt?: string; label?: string;
@@ -86,13 +86,14 @@ export function useRoutineTasks(id: string): Attention[] {
     objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
     privacy_request: (d: string) => orgPrivacyRequest(id, d), privacy_register_review: () => orgPrivacy(id),
     impact_assessment: (d: string) => orgActivityRecord(id, d), impact_review: (d: string) => orgActivityRecord(id, d), incident_breach: (d: string) => orgIncident(id, d),
+    client_questionnaire: (d: string) => orgClientQuestionnaire(id, d),
   } as const;
   const areas = { policy_review: "policies", policy_unapproved: "policies", access_review: "access", access_review_overdue: "access", training_open: "training", training_unclosed: "training",
     incident_clock: "incidents", supplier_unreviewed: "suppliers", supplier_review: "suppliers", supplier_document: "suppliers",
     supplier_assessment: "suppliers", supplier_evaluation: "suppliers", supplier_followup: "suppliers", law_change: "frameworks",
     internal_audit: "audits", audit_finding: "audits", continuity_unapproved: "continuity", continuity_review: "continuity", continuity_untested: "continuity", continuity_test: "continuity",
     risk_review: "risks", register_risk_review: "risks", register_risk_unevaluated: "risks", objective: "governance", objective_check: "governance", meeting: "governance",
-    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy" } as const satisfies Record<keyof typeof hrefs, Area>;
+    privacy_request: "privacy", privacy_register_review: "privacy", impact_assessment: "privacy", impact_review: "privacy", incident_breach: "privacy", client_questionnaire: "clients" } as const satisfies Record<keyof typeof hrefs, Area>;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {
       const title = english ? d.title_en ?? d.title : d.title;

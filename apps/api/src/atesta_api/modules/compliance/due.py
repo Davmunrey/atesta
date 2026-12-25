@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.audits import audit_dues
+from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
 from atesta_api.modules.compliance.goals import followed_frameworks, not_followed
@@ -406,6 +407,22 @@ def _privacy(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _client_questionnaires(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind="client_questionnaire",
+            title_es=f"{q.client}: {q.title}",
+            title_en=None,
+            due_on=q.due_on,
+            owner_user_id=None,
+            path=f"/app/client-questionnaire?org={org}&id={q.id}",
+            record=("client_questionnaire", q.id),
+        )
+        for q in open_questionnaires(session, org)
+        if q.due_on is not None
+    ]
+
+
 def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
     """What falls due in the records, each with the person in charge of it, if any."""
     items = [
@@ -417,6 +434,7 @@ def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_register_reviews(session, org),
         *_suppliers(session, org),
         *_internal_audits(session, org),
+        *_client_questionnaires(session, org),
         *_continuity(session, org),
         *_governance(session, org),
         *_privacy(session, org),

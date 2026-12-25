@@ -56,6 +56,7 @@ type DueKind = Literal[
     "task",
     "risk_review",
     "register_risk_review",
+    "client_questionnaire",
 ]
 
 

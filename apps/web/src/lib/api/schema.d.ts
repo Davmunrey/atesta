@@ -1130,6 +1130,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/client-questionnaires": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Client Questionnaires
+         * @description Newest first.
+         */
+        get: operations["list_client_questionnaires_api_v1_orgs__org_id__client_questionnaires_get"];
+        put?: never;
+        /** Create Client Questionnaire */
+        post: operations["create_client_questionnaire_api_v1_orgs__org_id__client_questionnaires_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/pasted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Pasted Questionnaire */
+        post: operations["create_pasted_questionnaire_api_v1_orgs__org_id__client_questionnaires_pasted_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Client File
+         * @description What would be read from the file. Nothing is recorded or kept.
+         */
+        post: operations["read_client_file_api_v1_orgs__org_id__client_questionnaires_read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Client Questionnaire */
+        get: operations["read_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__get"];
+        /** Update Client Questionnaire */
+        put: operations["update_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/answers/reuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reuse Client Answers */
+        post: operations["reuse_client_answers_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__answers_reuse_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fill Client File
+         * @description The client's own workbook, chosen again by the person, with the answers in its cells. It is
+         *     neither kept nor logged. `x-atesta-shortened` counts the answers that did not fit whole.
+         */
+        post: operations["fill_client_file_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Client Question */
+        post: operations["answer_client_question_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/questions/{question_id}/topic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose Question Topic
+         * @description Which records answer it, when Atesta recognised others or none.
+         */
+        post: operations["choose_question_topic_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__topic_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/client-questionnaires/{questionnaire_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set Client Questionnaire Status
+         * @description Sent, dropped, or open again. Atesta sends nothing: a person says that they did.
+         */
+        post: operations["set_client_questionnaire_status_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/closure": {
         parameters: {
             query?: never;
@@ -5741,6 +5912,23 @@ export interface components {
         };
         /** @enum {string} */
         AnswerValue: "yes" | "partial" | "no" | "not_applicable";
+        /** AnsweredBefore */
+        AnsweredBefore: {
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /** Client */
+            client: string;
+            /** Question */
+            question: string;
+            /**
+             * Questionnaire Id
+             * Format: uuid
+             */
+            questionnaire_id: string;
+        };
         /**
          * AnswersIn
          * @description Every answer of the report, by field code. A blank one clears the field.
@@ -6796,6 +6984,152 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** CitedMeasure */
+        CitedMeasure: {
+            /** Against */
+            against: ("check_fails" | "review_says_no")[];
+            /** Code */
+            code: string;
+            /** Doubts */
+            doubts: components["schemas"]["Doubt"][];
+            /** Framework Key */
+            framework_key: string;
+            /** Framework Name */
+            framework_name: string;
+            implementation: components["schemas"]["Implementation"] | null;
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string | null;
+        };
+        /** CitedPolicy */
+        CitedPolicy: {
+            /**
+             * Approved On
+             * Format: date
+             */
+            approved_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
+        /** ClientAnswerIn */
+        ClientAnswerIn: {
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            value?: components["schemas"]["ClientValue"] | null;
+        };
+        /** ClientAnswerOut */
+        ClientAnswerOut: {
+            /**
+             * Answered At
+             * Format: date-time
+             */
+            answered_at: string;
+            /** Answered By */
+            answered_by: string | null;
+            /** Contradicted */
+            contradicted: boolean;
+            /** Text */
+            text: string;
+            value: components["schemas"]["ClientValue"] | null;
+        };
+        /** ClientProposal */
+        ClientProposal: {
+            before?: components["schemas"]["AnsweredBefore"] | null;
+            /**
+             * Contradicted
+             * @default false
+             */
+            contradicted: boolean;
+            /**
+             * Cut
+             * @default false
+             */
+            cut: boolean;
+            source: components["schemas"]["Source"];
+            /** Text */
+            text: string;
+            value: components["schemas"]["ClientValue"] | null;
+        };
+        /** ClientQuestionOut */
+        ClientQuestionOut: {
+            answer: components["schemas"]["ClientAnswerOut"] | null;
+            /** Details */
+            details: string[];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            proposal: components["schemas"]["ClientProposal"] | null;
+            /** Reasons */
+            reasons: components["schemas"]["NoValueReason"][];
+            /** Reference */
+            reference: string;
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+            /** Topic Chosen */
+            topic_chosen: boolean;
+            /** Topics */
+            topics: string[];
+        };
+        /** ClientQuestionnaireOut */
+        ClientQuestionnaireOut: {
+            /** Answered */
+            answered: number;
+            /** Asked */
+            asked: components["schemas"]["ClientQuestionOut"][];
+            /** Can Fill */
+            can_fill: boolean;
+            /** Client */
+            client: string;
+            /** Contradicted */
+            contradicted: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Due On */
+            due_on?: string | null;
+            /** File Name */
+            file_name: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** @default es */
+            lang: components["schemas"]["Locale"];
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Questions */
+            questions: number;
+            /** Records */
+            records: components["schemas"]["TopicRecords"][];
+            reusable: components["schemas"]["Reusable"];
+            /** Sent On */
+            sent_on: string | null;
+            status: components["schemas"]["QuestionnaireStatus"];
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: components["schemas"]["TopicName"][];
+        };
+        /** @enum {string} */
+        ClientValue: "yes" | "partly" | "no" | "not_applicable";
         /** ClockLabel */
         ClockLabel: {
             /** En */
@@ -6907,6 +7241,8 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** @enum {string} */
+        ColumnRole: "question" | "answer" | "comment" | "reference" | "section";
         /** @enum {string} */
         ColumnType: "text" | "date" | "integer" | "money" | "choice" | "reference";
         /** CommitteeChangeIn */
@@ -8097,6 +8433,8 @@ export interface components {
             review: components["schemas"]["AssessmentReviewOut"] | null;
             routines: components["schemas"]["RoutineState"];
         };
+        /** @enum {string} */
+        Doubt: "no_evidence" | "only_words" | "old_evidence" | "review_expired";
         /** DueItem */
         DueItem: {
             clock?: components["schemas"]["ClockLabel"] | null;
@@ -8119,7 +8457,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "supplier_followup" | "client_questionnaire";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -8999,6 +9337,13 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Heading */
+        Heading: {
+            /** Index */
+            index: number;
+            /** Label */
+            label: string;
         };
         /** HistoryPoint */
         HistoryPoint: {
@@ -10468,6 +10813,8 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** @enum {string} */
+        NoValueReason: "no_topic" | "several_topics" | "open_question" | "wording" | "details" | "no_measures" | "not_assessed" | "contradicted" | "no_policy" | "broader";
         /** NotStarted */
         NotStarted: {
             /** Key */
@@ -11049,7 +11396,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity";
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire";
         };
         /** @enum {string} */
         Platform: "slack" | "teams";
@@ -11699,7 +12046,7 @@ export interface components {
             /** Record Id */
             record_id?: string | null;
             /** Record Kind */
-            record_kind?: ("policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity") | null;
+            record_kind?: ("policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire") | null;
             /** Title */
             title?: string | null;
         };
@@ -11733,6 +12080,11 @@ export interface components {
         };
         /** @enum {string} */
         QuestionStatus: "waiting_organization" | "waiting_auditor" | "resolved";
+        /** QuestionTopicIn */
+        QuestionTopicIn: {
+            /** Topic */
+            topic: string | null;
+        };
         /** QuestionnaireChangeIn */
         QuestionnaireChangeIn: {
             /**
@@ -11769,6 +12121,17 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** QuestionnaireNames */
+        QuestionnaireNames: {
+            /** Client */
+            client: string;
+            /** Due On */
+            due_on?: string | null;
+            /** @default es */
+            lang: components["schemas"]["Locale"];
+            /** Title */
+            title: string;
+        };
         /** QuestionnaireOut */
         QuestionnaireOut: {
             /**
@@ -11791,6 +12154,59 @@ export interface components {
             title: string;
             /** Versions */
             versions: number;
+        };
+        /** QuestionnairePastedIn */
+        QuestionnairePastedIn: {
+            /** Client */
+            client: string;
+            /** Due On */
+            due_on?: string | null;
+            /** @default es */
+            lang: components["schemas"]["Locale"];
+            /** Questions */
+            questions: string;
+            /** Title */
+            title: string;
+        };
+        /** @enum {string} */
+        QuestionnaireStatus: "open" | "sent" | "dropped";
+        /** QuestionnaireStatusIn */
+        QuestionnaireStatusIn: {
+            /** Sent On */
+            sent_on?: string | null;
+            status: components["schemas"]["QuestionnaireStatus"];
+        };
+        /** QuestionnaireSummary */
+        QuestionnaireSummary: {
+            /** Answered */
+            answered: number;
+            /** Client */
+            client: string;
+            /** Contradicted */
+            contradicted: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Due On */
+            due_on?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** @default es */
+            lang: components["schemas"]["Locale"];
+            /** Owner User Id */
+            owner_user_id: string | null;
+            /** Questions */
+            questions: number;
+            /** Sent On */
+            sent_on: string | null;
+            status: components["schemas"]["QuestionnaireStatus"];
+            /** Title */
+            title: string;
         };
         /** RaisedQuestion */
         RaisedQuestion: {
@@ -11819,6 +12235,38 @@ export interface components {
             impact: string;
             /** Incident Class */
             incident_class: string;
+        };
+        /** ReadFile */
+        ReadFile: {
+            /** Sheets */
+            sheets: components["schemas"]["ReadSheet"][];
+        };
+        /** ReadSheet */
+        ReadSheet: {
+            /** Answered */
+            answered: number;
+            /** Columns */
+            columns: {
+                [key: string]: number;
+            };
+            /** Header Row */
+            header_row: number | null;
+            /** Headings */
+            headings: boolean;
+            /** Name */
+            name: string;
+            /** Questions */
+            questions: number;
+            /** Recognised */
+            recognised: boolean;
+            /** Sections */
+            sections: string[];
+            /** Shown */
+            shown: components["schemas"]["ShownQuestion"][];
+            /** Ticks */
+            ticks: boolean;
+            /** Titles */
+            titles: components["schemas"]["Heading"][];
         };
         /**
          * ReadingControl
@@ -11933,7 +12381,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity";
+            kind: "policy" | "access_review" | "training" | "supplier" | "internal_audit" | "continuity" | "risk_analysis" | "incident" | "meeting" | "privacy_request" | "processing_activity" | "client_questionnaire";
             /** Owner User Id */
             owner_user_id: string | null;
             /**
@@ -12561,6 +13009,29 @@ export interface components {
              * Format: date-time
              */
             retired_at: string;
+        };
+        /**
+         * Reusable
+         * @description Answers a person can accept at once.
+         */
+        Reusable: {
+            /** File */
+            file: number;
+            /** Previous */
+            previous: number;
+        };
+        /** ReuseIn */
+        ReuseIn: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "previous" | "file";
+        };
+        /** Reused */
+        Reused: {
+            /** Answered */
+            answered: number;
         };
         /**
          * ReviewFigures
@@ -13256,6 +13727,17 @@ export interface components {
         };
         /** @enum {string} */
         Severity: "degraded" | "down";
+        /** ShownQuestion */
+        ShownQuestion: {
+            /** Answer */
+            answer: string;
+            /** Reference */
+            reference: string;
+            /** Section */
+            section: string;
+            /** Text */
+            text: string;
+        };
         /**
          * SignedCopy
          * @description A flattened JSON Web Signature (RFC 7515, 7.2.2): the file itself.
@@ -13312,6 +13794,8 @@ export interface components {
             /** Score */
             score: number | null;
         };
+        /** @enum {string} */
+        Source: "previous" | "file" | "similar" | "records";
         /** StartAnswerIn */
         StartAnswerIn: {
             /** Options */
@@ -14272,6 +14756,32 @@ export interface components {
             revoked_at: string | null;
             /** Scopes */
             scopes: string[];
+        };
+        /** TopicName */
+        TopicName: {
+            /** Key */
+            key: string;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
+        /** TopicRecords */
+        TopicRecords: {
+            /** Checked On */
+            checked_on: string | null;
+            /** Key */
+            key: string;
+            /** Measures */
+            measures: components["schemas"]["CitedMeasure"][];
+            /** Policies */
+            policies: components["schemas"]["CitedPolicy"][];
+            /** Reviewed On */
+            reviewed_on: string | null;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
         };
         /**
          * Transposition
@@ -16609,6 +17119,405 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatDestinationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_client_questionnaires_api_v1_orgs__org_id__client_questionnaires_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionnaireSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_client_questionnaire_api_v1_orgs__org_id__client_questionnaires_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON: see the import spec */
+                    options?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_pasted_questionnaire_api_v1_orgs__org_id__client_questionnaires_pasted_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionnairePastedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_client_file_api_v1_orgs__org_id__client_questionnaires_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON: see the import spec */
+                    options?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadFile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_client_questionnaire_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionnaireNames"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reuse_client_answers_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__answers_reuse_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReuseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Reused"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fill_client_file_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON: see the import spec */
+                    options?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_client_question_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_question_topic_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__questions__question_id__topic_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                question_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionTopicIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_client_questionnaire_status_api_v1_orgs__org_id__client_questionnaires__questionnaire_id__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                questionnaire_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionnaireStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuestionnaireOut"];
                 };
             };
             /** @description Validation Error */

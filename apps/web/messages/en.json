@@ -524,7 +524,21 @@
       "rehearsal_not_found": "We cannot find that rehearsal.",
       "rehearsal_question_not_found": "This question is not part of this rehearsal. Reload the page.",
       "rehearsal_question_has_action": "This question already has a task.",
-      "rehearsal_nothing_to_ask": "No measure can come up: check that you follow this framework and which measures you left out."
+      "rehearsal_nothing_to_ask": "No measure can come up: check that you follow this framework and which measures you left out.",
+      "client_questionnaire_not_found": "We couldn't find that questionnaire.",
+      "client_question_not_found": "This question is not in this questionnaire. Reload the page.",
+      "client_topic_unknown": "That topic no longer exists. Reload the page.",
+      "client_questionnaire_not_open": "This questionnaire is no longer open. Reopen it to change its answers.",
+      "client_questionnaire_no_questions": "There are no questions to read. Say which column they are in, or paste them.",
+      "client_questionnaire_too_many": "There are more than 1,000 questions or too many rows. Leave a sheet out, or split the file.",
+      "client_questionnaire_question_too_long": "A question is longer than 4,000 characters. Check that you chose the column with the questions.",
+      "client_questionnaire_other_file": "This is not the file you brought in, or it has changed since. Choose the original.",
+      "client_questionnaire_file_formula": "One of the cells for the answers holds a formula. We wrote nothing: download the table and copy the answers.",
+      "client_questionnaire_file_unreadable": "We couldn't write in this file. We changed nothing: download the table and copy the answers.",
+      "client_questionnaire_no_file": "This questionnaire did not come from an Excel file with a column for the answers. Download the table.",
+      "client_questionnaire_status": "The questionnaire changed state in the meantime. Reload the page.",
+      "client_questionnaire_sent_later": "The date it was sent cannot be in the future.",
+      "client_questionnaire_unanswered": "You can't mark it as sent with no answers."
     },
     "unknown": "Something went wrong. Try again, and contact support if it keeps happening.",
     "auth": {
@@ -1492,7 +1506,14 @@
       "support_solved": "Marked a conversation with Atesta as solved",
       "organization_paused": "Paused the organization",
       "organization_pause_ended": "Resumed the organization",
-      "organization_trial_extended": "Extended the trial by 7 days"
+      "organization_trial_extended": "Extended the trial by 7 days",
+      "client_questionnaire_created": "Brought in a client's questionnaire",
+      "client_questionnaire_updated": "Changed a client's questionnaire",
+      "client_questionnaire_answered": "Answered questions of a client's questionnaire",
+      "client_questionnaire_sent": "Marked a client's questionnaire as sent",
+      "client_questionnaire_reopened": "Reopened a client's questionnaire",
+      "client_questionnaire_dropped": "Dropped a client's questionnaire",
+      "client_questionnaire_exported": "Filled in the file of a client's questionnaire"
     },
     "day": "Day",
     "unknown": "Other action",
@@ -1690,7 +1711,8 @@
         "objective": "Close or extend the objective “{title}”, due {date}",
         "objective_check": "Record the value of the objective “{title}”, expected on {date}",
         "meeting": "Hold “{title}”, on {date}, and approve its minutes",
-        "law_change": "Review the regulatory change “{title}”"
+        "law_change": "Review the regulatory change “{title}”",
+        "client_questionnaire": "Answer the questionnaire “{title}” by {date}"
       },
       "overdueOthers": "{count, plural, one {# more measure past its due date} other {# more measures past their due date}} in {framework}",
       "mineOverdue": "was due on {date}",
@@ -1748,7 +1770,8 @@
       "continuity": "Continuity",
       "risks": "Risks",
       "governance": "Governance",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "clients": "Clients"
     },
     "audit": {
       "label": "Audit date",
@@ -1850,7 +1873,8 @@
     "audits": "Internal audits",
     "continuity": "Continuity",
     "governance": "Governance",
-    "rehearsals": "Rehearsal"
+    "rehearsals": "Rehearsal",
+    "clientQuestionnaires": "Client questionnaires"
   },
   "routines": {
     "access": {
@@ -5914,7 +5938,8 @@
       "privacy_register_review": "Review of the record of processing",
       "impact_assessment": "Impact assessment",
       "impact_review": "Impact assessment review",
-      "incident_breach": "Data breach to document"
+      "incident_breach": "Data breach to document",
+      "client_questionnaire": "Client's questionnaire"
     },
     "owner": "Owner",
     "due": "Date",
@@ -6552,5 +6577,205 @@
       "missingBody": "No document in the copy matches “{name}”. It may be another version, or not among the 20 newest of its measure.",
       "unreadable": "We could not read the document. Choose it again."
     }
+  },
+  "clientQuestionnaires": {
+    "title": "Client questionnaires",
+    "loading": "Loading…",
+    "intro": "The security questionnaires your clients ask you to fill in. Atesta proposes each answer from what you answered before and what you have on record, and tells you where it comes from. You decide, and you send it. External auditors do not see them.",
+    "lead": "Atesta proposes, a person answers. Nothing is sent to the client.",
+    "bring": "Bring in a questionnaire",
+    "bringHelp": "The file is not stored: Atesta keeps the questions and where each answer goes.",
+    "empty": "No questionnaires yet.",
+    "emptyHelp": "Bring in the Excel file a client sent you, or paste its questions.",
+    "questionnaire": "Questionnaire",
+    "client": "Client",
+    "name": "Questionnaire name",
+    "state": "State",
+    "due": "Due date",
+    "dueOptional": "Due date (optional)",
+    "answered": "Answered",
+    "toReview": "To review",
+    "lang": "Language of the answers",
+    "langs": {
+      "es": "Spanish",
+      "en": "English"
+    },
+    "states": {
+      "open": "Open",
+      "late": "Overdue",
+      "sent": "Sent",
+      "dropped": "Dropped"
+    },
+    "noDue": "No date",
+    "of": "{total, plural, one {{answered} of #} other {{answered} of #}}",
+    "way": "How it arrives",
+    "ways": {
+      "file": "An Excel or CSV file",
+      "paste": "Paste the questions"
+    },
+    "file": "Client's file",
+    "fileHelp": ".xlsx or .csv, up to {size} and 1,000 questions.",
+    "reading": "Reading the file…",
+    "questions": "Questions",
+    "questionsHelp": "One per line, up to 1,000.",
+    "found": "{count, plural, one {# question} other {# questions}}",
+    "foundAnswered": "{count, plural, one {# already has an answer} other {# already have an answer}}",
+    "noneFound": "We find no questions in this sheet.",
+    "include": "Bring in the sheet “{name}”",
+    "first": "The first ones",
+    "adjust": "Change how it is read",
+    "headerRow": "Row with the titles",
+    "noHeader": "Leave it empty if there are no titles.",
+    "noColumn": "Not there",
+    "columns": {
+      "question": "Question",
+      "answer": "Answer",
+      "comment": "Comment",
+      "reference": "Number",
+      "section": "Section"
+    },
+    "readAgain": "Read the sheet again",
+    "stale": "You changed the columns. Read the sheet again to continue.",
+    "create": "{count, plural, =0 {Bring in} one {Bring in # question} other {Bring in # questions}}",
+    "creating": "Bringing it in…",
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "owner": "Person in charge",
+    "noOwner": "Nobody in charge",
+    "sentOn": "Sent on {date}",
+    "dueOn": "Due {date}",
+    "drop": "Drop",
+    "dropHelp": "It leaves your open work and its answers are no longer proposed. You can take it back.",
+    "restore": "Take back",
+    "reopen": "Reopen",
+    "reopenHelp": "It is open again and the date it was sent is removed.",
+    "giveBack": "Give it back to the client",
+    "giveBackHelp": "Atesta sends nothing: download the answers and send them yourself.",
+    "left": "{count, plural, one {# question has no answer. It will be blank.} other {# questions have no answer. They will be blank.}}",
+    "beyond": "{count, plural, one {# answer says more than your records.} other {# answers say more than your records.}}",
+    "fill": "Fill in their file",
+    "fillHelp": "Choose “{name}” again, unchanged. Atesta writes the answers in its cells and touches nothing else.",
+    "fillAction": "Fill in and download",
+    "filling": "Filling in…",
+    "filled": "Downloaded: {name}",
+    "filledName": "{name} (answered)",
+    "shortened": "{count, plural, one {# answer is not complete in its cell: the cell only takes its list or is merged with another. Check it before you send it.} other {# answers are not complete in their cells: the cell only takes its list or is merged with another. Check them before you send it.}}",
+    "noFill": "This questionnaire did not come from an Excel file with a column for the answers.",
+    "table": "Download a table",
+    "tableHelp": "Questions and answers, for a portal or an email.",
+    "markSent": "Mark as sent",
+    "markSentHelp": "The answers are fixed until you reopen it.",
+    "sentDay": "Date sent",
+    "needsAnswer": "Answer a question before marking it as sent.",
+    "reuse": {
+      "title": "To start with",
+      "previous": "{count, plural, one {# question is identical to one you already answered.} other {# questions are identical to others you already answered.}}",
+      "file": "{count, plural, one {# question already had an answer in the file.} other {# questions already had an answer in the file.}}",
+      "accept": "{count, plural, one {Accept it} other {Accept all #}}",
+      "help": "They count as answered by you, and you can change any of them later. Those that say more than your records are left out: review them one by one.",
+      "done": "{count, plural, one {# answer accepted} other {# answers accepted}}"
+    },
+    "filters": "Which questions to see",
+    "only": {
+      "unanswered": "{count, plural, one {# unanswered} other {# unanswered}}",
+      "blank": "{count, plural, one {# with no proposal} other {# with no proposal}}",
+      "contradicted": "{count, plural, one {# to review} other {# to review}}"
+    },
+    "shown": "{count, plural, one {# question} other {# questions}}",
+    "values": {
+      "yes": "Yes",
+      "partly": "Partly",
+      "no": "No",
+      "not_applicable": "Not applicable",
+      "text": "Text only"
+    },
+    "row": {
+      "proposed": "Proposal: {value}",
+      "draft": "Text proposed",
+      "blank": "No proposal",
+      "contradicted": "Review"
+    },
+    "answer": "Answer",
+    "text": "Text for the client",
+    "saveNext": "Save and go on",
+    "saveOnly": "Save the answer",
+    "saved": "Answer saved",
+    "savedBy": "Answered by {who} on {date}.",
+    "someoneGone": "someone who has left",
+    "savedNothing": "Unanswered.",
+    "source": {
+      "previous": "It is what you answered to {client} on {date} to this same question.",
+      "file": "It is the answer the file already had.",
+      "similar": "It is what you answered to {client} on {date} to a similar question: “{question}”",
+      "records": "It comes from your records in Atesta."
+    },
+    "openBefore": "Open that questionnaire",
+    "nothing": "Atesta has nothing to propose an answer from. Write it once and it will be proposed in the next questionnaires.",
+    "against": "Your records do not support this answer.",
+    "againstProposal": "Your records do not support this proposal.",
+    "noValue": "Atesta proposes no yes or no:",
+    "reasons": {
+      "no_topic": "it does not recognise what the question is about",
+      "several_topics": "the question is about several topics at once",
+      "open_question": "the question asks for an explanation",
+      "wording": "the way it is written, a “yes” could mean the opposite",
+      "details": "the question asks for something your records do not say: {details}",
+      "no_measures": "no measure of your frameworks is about this topic",
+      "not_assessed": "some measures of this topic are not assessed",
+      "contradicted": "your records contradict each other",
+      "no_policy": "it asks for a document and no approved policy in force covers this topic",
+      "broader": "the measures of this topic cover more than what is asked"
+    },
+    "records": "What is on record",
+    "noRecords": "Nothing on record about this topic.",
+    "measuresOf": "Measures",
+    "policiesOf": "Approved policies",
+    "states_measure": {
+      "implemented": "Implemented",
+      "partially_implemented": "Partly implemented",
+      "not_implemented": "Not implemented",
+      "none": "Not assessed"
+    },
+    "flags": {
+      "check_fails": "an automated check fails",
+      "review_says_no": "the manual review says otherwise",
+      "no_evidence": "it has no evidence",
+      "only_words": "its evidence cannot be opened",
+      "old_evidence": "its evidence is over a year old",
+      "review_expired": "its review has expired"
+    },
+    "mayAsk": "{count, plural, one {The client may ask for the proof: # implemented measure of this topic does not have it up to date.} other {The client may ask for the proof: # implemented measures of this topic do not have it up to date.}}",
+    "policy": "{title}, version {version}, approved on {date}",
+    "reviewedOn": "Last manual review passed: {date}.",
+    "checkedOn": "Last automated check passed: {date}.",
+    "topic": "Topic of the question",
+    "topicAuto": "The one Atesta recognises",
+    "topicFound": "The one Atesta recognises: {topics}",
+    "topicNoneFound": "none",
+    "topicNone": "None",
+    "topicHelp": "It decides which records are read to propose the answer.",
+    "doc": {
+      "title": "Security questionnaire: {title}",
+      "subtitle": "Answers from {organization} for {client}",
+      "notice": "{organization} gives these answers and stands behind them.",
+      "reference": "No.",
+      "section": "Section",
+      "question": "Question",
+      "answer": "Answer",
+      "comment": "Comment",
+      "sheet": "Answers",
+      "values": {
+        "yes": "Yes",
+        "partly": "Partly",
+        "no": "No",
+        "not_applicable": "Not applicable"
+      }
+    },
+    "ticksComment": "This sheet has a column to tick for each answer. Atesta does not tick them: it will write each answer in the comments.",
+    "ticks": "This sheet has a column to tick for each answer. Atesta does not tick them: take the table of answers and tick them yourself.",
+    "sections": "{count, plural, one {# line may be a section title} other {# lines may be section titles}}",
+    "sectionsAsk": "They are questions",
+    "cut": "The file has a longer text: only its first 4,000 characters are here."
   }
 }

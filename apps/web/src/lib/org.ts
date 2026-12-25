@@ -73,6 +73,10 @@ export const orgMeeting = (orgId: string, id: string): string =>
 export const orgRehearsals = (orgId: string): string => `/app/rehearsals?org=${encodeURIComponent(orgId)}`;
 export const orgRehearsal = (orgId: string, id: string): string =>
   `/app/rehearsal?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** The security questionnaires that the organization's own clients send it (client-questionnaires spec). */
+export const orgClientQuestionnaires = (orgId: string): string => `/app/client-questionnaires?org=${encodeURIComponent(orgId)}`;
+export const orgClientQuestionnaire = (orgId: string, id: string): string =>
+  `/app/client-questionnaire?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

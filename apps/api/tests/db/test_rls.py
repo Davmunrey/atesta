@@ -208,6 +208,12 @@ WITH r AS (INSERT INTO audit_rehearsals (id, organization_id, framework_key, fra
   VALUES (gen_random_uuid(), :o, 'f', '1', gen_random_uuid(), '[]', :u) RETURNING id)
 INSERT INTO audit_rehearsal_questions (id, organization_id, rehearsal_id, position, kind, detail)
   SELECT gen_random_uuid(), :o, id, 0, 'unanswered', '{}' FROM r;
+WITH c AS (INSERT INTO client_questionnaires (id, organization_id, client, title, lang, created_by)
+  VALUES (gen_random_uuid(), :o, 'c', 't', 'es', :u) RETURNING id),
+q AS (INSERT INTO client_questions (id, organization_id, questionnaire_id, position, text)
+  SELECT gen_random_uuid(), :o, id, 0, 'q' FROM c RETURNING id)
+INSERT INTO client_answers (id, organization_id, question_id, value, answered_by)
+  SELECT gen_random_uuid(), :o, id, 'yes', :u FROM q;
 WITH s AS (INSERT INTO continuity_services (id, organization_id, created_by)
   VALUES (gen_random_uuid(), :o, :u) RETURNING id),
 v AS (INSERT INTO continuity_service_versions (id, organization_id, service_id, name, purpose,

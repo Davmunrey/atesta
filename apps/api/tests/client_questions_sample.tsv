@@ -1,0 +1,168 @@
+# Questions as clients write them. Invented, written before the rules that read them (issue 727).
+# Where a topic is not "implied", or the wording leaves something open, no value is right: "no".
+# topic<TAB>value may be proposed (yes/no)<TAB>question. "-" is no topic.
+backups	yes	¿Se realizan copias de seguridad?
+backups	no	¿Con qué frecuencia se realizan las copias de seguridad?
+backups	no	¿Las copias de seguridad se almacenan en una ubicación geográfica distinta?
+backups	yes	Do you perform backups?
+backups	no	Are backups tested at least annually?
+backups	no	Describe your backup and restore procedures.
+mfa	no	¿Dispone de autenticación multifactor?
+mfa	no	¿Exigen MFA para el acceso remoto a los sistemas de producción?
+mfa	no	Is multi-factor authentication enforced?
+mfa	no	Is MFA required for all privileged accounts?
+passwords	no	¿Existe una política de contraseñas?
+passwords	no	¿Cuál es la longitud mínima de las contraseñas?
+passwords	no	Do users share passwords?
+access	yes	¿Se revisan periódicamente los permisos de acceso de los usuarios?
+access	no	¿En qué plazo se revocan los accesos de un empleado que causa baja?
+access	yes	Are user access rights reviewed?
+access	no	Do you apply the principle of least privilege to third-party contractors?
+encryption	no	¿Los datos se cifran en reposo con AES-256?
+encryption	no	¿Se cifra la información?
+encryption	no	Is data encrypted in transit using TLS 1.2 or higher?
+encryption	no	How do you manage encryption keys?
+incidents	yes	¿Dispone de un procedimiento de gestión de incidentes de seguridad?
+incidents	no	¿Ha sufrido algún incidente de seguridad en los últimos 24 meses?
+incidents	no	¿En cuántas horas notifican una brecha de seguridad a sus clientes?
+incidents	yes	Do you have an incident response plan?
+incidents	no	Have you experienced a security breach in the past three years?
+continuity	yes	¿Tienen un plan de continuidad de negocio?
+continuity	no	¿Cuál es su RTO y RPO?
+continuity	yes	Do you have a business continuity plan?
+continuity	no	When was your disaster recovery plan last tested?
+suppliers	yes	¿Evalúan la seguridad de sus proveedores?
+suppliers	no	¿Subcontratan algún servicio que implique acceso a nuestros datos?
+suppliers	yes	Do you assess the security of your suppliers?
+suppliers	no	List all subprocessors with access to customer data.
+training	yes	¿Reciben los empleados formación en seguridad?
+training	yes	Do employees receive security awareness training?
+training	no	What percentage of employees completed phishing training last year?
+policy	yes	¿Dispone la empresa de una política de seguridad de la información aprobada por la dirección?
+policy	yes	Do you have an information security policy?
+policy	no	Please attach your information security policy.
+risk	yes	¿Realizan análisis de riesgos?
+risk	yes	Do you conduct risk assessments?
+risk	no	Who is responsible for accepting residual risk?
+vulnerabilities	yes	¿Aplican los parches de seguridad?
+vulnerabilities	no	¿En cuántos días corrigen las vulnerabilidades críticas?
+vulnerabilities	yes	Do you have a patch management process?
+testing	no	¿Realizan pruebas de penetración anuales por un tercero independiente?
+testing	no	Do you perform penetration testing?
+logging	yes	¿Se registran los accesos y la actividad de los usuarios?
+logging	no	How long are logs retained?
+malware	yes	¿Los equipos disponen de antivirus?
+malware	yes	Is anti-malware software installed on all endpoints?
+devices	yes	¿Se protegen los portátiles y dispositivos móviles?
+devices	no	Are laptops encrypted with BitLocker?
+network	yes	¿Está segmentada la red?
+network	yes	Do you use firewalls?
+network	no	¿Permiten conexiones entrantes desde Internet sin VPN?
+physical	yes	¿Se controla el acceso físico a las oficinas?
+physical	no	Is there 24x7 CCTV in your data centre?
+assets	yes	¿Mantienen un inventario de activos?
+assets	yes	Do you maintain an asset inventory?
+development	yes	Do you follow a secure software development lifecycle?
+development	no	¿Separan los entornos de desarrollo, pruebas y producción?
+privacy	no	¿Han designado un delegado de protección de datos?
+privacy	no	Where is personal data stored?
+classification	no	¿Clasifican la información según su sensibilidad?
+disposal	yes	¿Se destruyen los soportes de forma segura?
+audit	yes	¿Se realizan auditorías internas de seguridad?
+-	no	¿Cuántos empleados tiene la empresa?
+-	no	¿Está certificada en ISO 27001?
+-	no	Do you hold cyber insurance?
+-	no	Please provide your company's registered address.
+-	no	¿Cuál es el nombre y correo del responsable de seguridad?
+-	no	Do you use artificial intelligence in the service?
+# Second set, written after the rules and read by them once: 36 of 52 right, none with a value it should not have.
+backups	no	Are backup copies of customer data encrypted and stored offsite?
+backups	yes	La empresa hace backups de sus sistemas (Sí/No/N/A)
+backups	no	Indique la periodicidad y retención de las copias de respaldo
+continuity	yes	Is there a documented business continuity and disaster recovery programme?
+continuity	no	¿Se prueba el plan de contingencia al menos una vez al año?
+mfa	no	Is MFA used for remote access and for administrator accounts?
+mfa	no	¿Está activado el doble factor de autenticación para todos los usuarios?
+mfa	no	¿Hay usuarios sin MFA?
+passwords	no	Are passwords stored hashed and salted?
+passwords	no	Passwords must have at least 12 characters and expire every 90 days
+access	no	Are terminated employees' accounts disabled within 24 hours?
+access	yes	¿Existe un proceso formal de gestión de accesos?
+access	no	¿Tendrán sus empleados acceso a nuestros sistemas?
+access	no	Is access to customer data logged and reviewed?
+encryption	no	¿Están cifrados los discos duros de los portátiles?
+encryption	no	Do you use end-to-end encryption?
+incidents	no	Will you notify us of a data breach within 72 hours?
+incidents	no	¿Se registran y gestionan los incidentes de seguridad?
+incidents	no	Número de incidentes graves en el último año
+suppliers	no	¿Sus proveedores están certificados en ENS?
+suppliers	yes	Do you have a vendor risk management program?
+confidentiality	no	¿Los empleados firman un acuerdo de confidencialidad?
+training	yes	¿Se imparte formación en ciberseguridad al personal?
+background	no	Do you carry out background checks on new employees?
+policy	no	Is your information security policy reviewed annually and communicated to all staff?
+policy	yes	¿Tienen una Política de Seguridad aprobada?
+risk	no	¿Utilizan la metodología MAGERIT para el análisis de riesgos?
+risk	yes	Is a risk assessment process in place?
+vulnerabilities	no	Are critical patches applied within 30 days?
+vulnerabilities	yes	¿Se gestionan las vulnerabilidades técnicas?
+testing	no	Can you share the results of your latest penetration test?
+testing	no	¿Quedan vulnerabilidades críticas pendientes del último pentest?
+logging	no	Are logs centralised in a SIEM and monitored 24/7?
+logging	yes	Do you maintain audit logs?
+malware	no	¿El antivirus se actualiza a diario?
+malware	no	Do you use an EDR solution?
+devices	no	Can employees use personal devices (BYOD)?
+network	yes	¿La red está protegida por un cortafuegos?
+network	no	Is guest Wi-Fi separated from the corporate network?
+physical	no	Are visitors escorted at all times in secure areas?
+physical	yes	Is physical access to your premises controlled?
+-	no	Is there an owner for each information asset?
+development	no	Do you perform static code analysis (SAST) before each release?
+changes	yes	¿Existe un procedimiento de gestión de cambios?
+privacy	no	Do you act as data processor under the GDPR?
+privacy	no	¿Se transfieren datos personales fuera del Espacio Económico Europeo?
+classification	yes	Is information classified?
+disposal	no	Do you provide certificates of data destruction?
+audit	no	When was your last external security audit?
+-	no	Do you support SSO through SAML?
+-	no	What is your uptime SLA?
+-	no	¿Dispone de seguro de responsabilidad civil?
+-	no	¿Cumple con el Esquema Nacional de Seguridad?
+-	no	Is the service multi-tenant?
+# Where "yes" is bad news (found in review).
+incidents	no	Have there been any security incidents?
+incidents	no	Have there been any data breaches?
+incidents	no	Do you have any security incidents?
+incidents	no	¿Tienen incidentes de seguridad?
+incidents	no	¿Se han detectado incidentes de seguridad?
+incidents	yes	Do you have a security incident response process?
+vulnerabilities	no	¿Existen vulnerabilidades?
+vulnerabilities	no	Do you have vulnerabilities?
+risk	no	¿Hay riesgos residuales?
+risk	no	Are there any residual risks?
+access	no	Do all employees have privileged access?
+# Having something is not taking care of it (second review).
+suppliers	no	Do you use subprocessors?
+suppliers	no	¿Tenéis proveedores?
+suppliers	no	Do you have subcontractors?
+devices	no	Do you use BYOD?
+devices	no	Do employees use personal devices?
+physical	no	Do you have visitors?
+development	no	Do you do software development?
+access	no	¿Tienen los usuarios acceso a los sistemas?
+# What a general measure does not prove, and words read by mistake (third review).
+backups	no	Yes/No/NA Do you outsource your backups?
+backups	yes	Yes/No/NA Do you perform backups?
+backups	yes	Do you perform backups? (Yes/No/Not applicable)
+development	no	Do you use SAST?
+development	no	Do you perform code reviews?
+continuity	no	Do you have a defined RTO and RPO?
+malware	no	Do you protect endpoints with EDR?
+devices	no	Do you have MDM management?
+physical	no	Do you have CCTV monitoring?
+# "Provide" in a question is not an order (fourth review).
+training	yes	Do you provide security awareness training?
+training	yes	¿Proporcionan formación en seguridad a los empleados?
+backups	yes	Please confirm that you perform backups.
+backups	no	Please provide your backup procedure.

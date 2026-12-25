@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { unwrap } from "@atesta/ui/api-error";
 import { api } from "./client";
+import { multipart } from "./multipart";
 import { useMutation } from "./use-mutation";
 
 type Schemas = components["schemas"];
@@ -23,19 +24,6 @@ export type ImportOptions = {
 /** The API's limits, said before a file is chosen. The API decides. */
 export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 export const MAX_IMPORT_ROWS = 2000;
-
-/** The file travels with the preview and again with the confirmation: the API keeps no copy. */
-function multipart(file: File, options: object) {
-  return {
-    body: { file: file as unknown as string },
-    bodySerializer: () => {
-      const form = new FormData();
-      form.set("options", JSON.stringify(options));
-      form.set("file", file, file.name);
-      return form;
-    },
-  };
-}
 
 export function usePreviewImport(orgId: string, target: ImportTarget, lang: string) {
   return useMutation({

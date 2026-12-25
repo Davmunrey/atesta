@@ -8,6 +8,7 @@ import {
   importTemplateUrl, MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, useApplyImport, usePreviewImport,
 } from "@/lib/api/imports";
 import { useSingleMutate } from "@/lib/api/routines";
+import { refusedSheet } from "@/lib/import-file";
 import { type Membership, orgFramework, orgHome, orgRiskAnalysis, orgSuppliers } from "@/lib/org";
 import { isContributor } from "@/lib/permissions";
 import { ApiError } from "@atesta/ui/api-error";
@@ -17,13 +18,6 @@ import { Icon } from "@atesta/ui/icons";
 import { Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 
 const SHOWN_ROWS = 50;
-
-/** Said before the file is sent; the API checks it again. */
-function refusal(file: File): ApiError | null {
-  if (!/\.(xlsx|csv)$/i.test(file.name)) return new ApiError(415, "import.file_type");
-  if (file.size === 0) return new ApiError(422, "import.file_empty");
-  return file.size > MAX_IMPORT_BYTES ? new ApiError(413, "import.file_too_large") : null;
-}
 
 /** Bring a spreadsheet into a register (spreadsheet-import spec): file, preview, confirmation. */
 export function ImportView({ org, target }: { org: Membership; target: ImportTarget }) {
@@ -44,7 +38,7 @@ export function ImportView({ org, target }: { org: Membership; target: ImportTar
 
   const check = (chosen: File, next: ImportOptions) => { apply.reset(); setOptions(next); preview.mutate({ file: chosen, options: next }); };
   const choose = (chosen: File | null) => {
-    const problem = chosen ? refusal(chosen) : null;
+    const problem = chosen ? refusedSheet(chosen) : null;
     setFile(chosen && !problem ? chosen : null);
     setRefused(problem);
     preview.reset();

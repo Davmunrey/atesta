@@ -25,7 +25,7 @@ test("a supplier answers a questionnaire without an account, and a person evalua
 
   // Write it from the template and leave three questions, one of them open.
   await page.goto(`/app/suppliers?org=${org}`);
-  await page.getByRole("link", { name: "Cuestionarios" }).click();
+  await page.getByRole("link", { name: "Cuestionarios", exact: true }).click();
   await page.getByRole("link", { name: "Nuevo cuestionario" }).click();
   await page.getByRole("button", { name: "Plantilla en español" }).click();
   await expect(page.getByRole("heading", { name: "16 preguntas" })).toBeVisible();

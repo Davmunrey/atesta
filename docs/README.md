@@ -65,6 +65,7 @@ Start with the question you have.
 - [chat-desk](specs/chat-desk.md)
 - [chat-notices](specs/chat-notices.md)
 - [claims-honesty](specs/claims-honesty.md)
+- [client-questionnaires](specs/client-questionnaires.md)
 - [company-sign-in](specs/company-sign-in.md)
 - [console-navigation](specs/console-navigation.md)
 - [console-redesign](specs/console-redesign.md)

@@ -115,3 +115,88 @@ def test_a_row_far_below_the_answers_costs_nothing() -> None:
     tracemalloc.stop()
     assert '<row r="9999999"></row>' in parts["xl/worksheets/a.xml"]
     assert peak < 5_000_000
+
+
+# --- a client's questionnaire (client-questionnaires spec) ------------------------------------
+
+LISTS = (
+    '<dataValidations count="3"><dataValidation type="list" allowBlank="1" sqref="C2:C9 E2">'
+    '<formula1>"Yes, No,N/A"</formula1></dataValidation>'
+    '<dataValidation type="whole" sqref="D2"><formula1>1</formula1></dataValidation>'
+    '<dataValidation type="list" sqref="F2"><formula1>Options</formula1></dataValidation>'
+    '</dataValidations><extLst><x14:dataValidations><x14:dataValidation type="list">'
+    "<x14:formula1><xm:f>'A &amp; B '!$A$2:$B$2</xm:f></x14:formula1><xm:sqref>G2</xm:sqref>"
+    "</x14:dataValidation></x14:dataValidations></extLst>"
+)
+BOOK = PARTS["xl/workbook.xml"].replace(
+    "</workbook>",
+    "<definedNames><definedName name=\"Options\">'A &amp; B '!$B$4:$B$5</definedName>"
+    "</definedNames>"
+    '<calcPr calcId="1"/></workbook>',
+)
+
+
+def opened(content: bytes) -> dict[str, str]:
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        return {n: archive.read(n).decode() for n in archive.namelist()}
+
+
+def test_put_writes_only_the_named_cells() -> None:
+    before = PARTS["xl/worksheets/a.xml"]
+    cells = {("B", 4): "=1+1 <b>\x07", ("C", 3): "new row", ("A", 9): "last", ("Z", 5): "new cell"}
+    parts = opened(workbook.put(pack(**{"xl/workbook.xml": BOOK}), {"A & B": cells}))
+    after = parts.pop("xl/worksheets/a.xml")
+    assert 'fullCalcOnLoad="1"' in parts.pop("xl/workbook.xml")
+    assert parts == {
+        n: t for n, t in PARTS.items() if n not in ("xl/worksheets/a.xml", "xl/workbook.xml")
+    }
+
+    def text(cell: str, style: str, value: str) -> str:
+        shown = f'<is><t xml:space="preserve">{value}</t></is>'
+        return f'<c r="{cell}"{style} t="inlineStr">{shown}</c>'
+
+    expected = before.replace(
+        '<c r="B4" s="8" t="s"><v>3</v></c>', text("B4", ' s="8"', "=1+1 &lt;b&gt;")
+    )
+    expected = expected.replace(
+        '<row r="4"', f'<row r="3">{text("C3", "", "new row")}</row><row r="4"'
+    )
+    expected = expected.replace(
+        "</row></sheetData>",
+        f'{text("Z5", "", "new cell")}</row><row r="9">{text("A9", "", "last")}</row></sheetData>',
+    )
+    assert after == expected
+
+
+@pytest.mark.parametrize(
+    ("sheet", "why"),
+    [
+        ('<sheetData><row r="4"><c r="B4"><f>A1</f><v>2</v></c></row></sheetData>', "formula"),
+        ('<sheetData><row spans="1:2" r="4"><c r="B4"/></row></sheetData>', "sheet"),
+        ('<sheetData><row r="4"><c s="1" r="A4"/></row></sheetData>', "sheet"),
+        ("<sheetData/>", "sheet"),
+    ],
+)
+def test_put_refuses_what_it_would_damage(sheet: str, why: str) -> None:
+    with pytest.raises(WorkbookError, match=why):
+        workbook.put(pack(**{"xl/worksheets/a.xml": sheet}), {"A & B": {("B", 4): "x"}})
+    with pytest.raises(WorkbookError, match="sheet"):
+        workbook.put(pack(), {"Other": {("B", 4): "x"}})
+
+
+def test_the_words_each_cell_admits() -> None:
+    sheet = PARTS["xl/worksheets/n.xml"].replace("</worksheet>", f"{LISTS}</worksheet>")
+    found = workbook.lists(pack(**{"xl/worksheets/n.xml": sheet, "xl/workbook.xml": BOOK}))
+    assert list(found) == ["Notes"]
+    by_cell = {
+        cell: [x.words for x in found["Notes"] if x.covers(*cell)]
+        for cell in [("C", 2), ("E", 2), ("C", 10), ("D", 2), ("F", 2), ("G", 2)]
+    }
+    assert by_cell == {
+        ("C", 2): [["Yes", "No", "N/A"]],
+        ("E", 2): [["Yes", "No", "N/A"]],
+        ("C", 10): [],
+        ("D", 2): [],
+        ("F", 2): [["Prefilled", "Prefilled"]],
+        ("G", 2): [["1.1", "1.2"]],
+    }

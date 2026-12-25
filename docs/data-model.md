@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0060`.
+Tables as of migration `0070`.
 
 ## Kinds of table
 
@@ -53,6 +53,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Questions from an auditor | `audit_questions`, `audit_question_messages` |
 | Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
+| Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
 | Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
 | Training | `training_campaigns`, `training_acknowledgements` |

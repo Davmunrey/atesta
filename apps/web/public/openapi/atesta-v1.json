@@ -1074,7 +1074,8 @@
               "incident_breach",
               "supplier_assessment",
               "supplier_evaluation",
-              "supplier_followup"
+              "supplier_followup",
+              "client_questionnaire"
             ],
             "title": "Kind",
             "type": "string"

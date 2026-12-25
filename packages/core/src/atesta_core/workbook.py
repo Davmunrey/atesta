@@ -1,4 +1,5 @@
-"""Write answers into an authority's own workbook (incident-reports spec).
+"""Write answers into somebody else's workbook: an authority's (incident-reports spec) with `fill`,
+or a client's questionnaire (client-questionnaires spec) with `put` and `lists`.
 
 The file comes from outside, so it is read as text and never handed to an XML parser or a
 spreadsheet library: only the cells asked for change, and its lists, protection and styles stay
@@ -11,6 +12,7 @@ import io
 import re
 import zipfile
 import zlib
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
@@ -56,6 +58,10 @@ def fill(content: bytes, columns: Sequence[Column], *, code_row: int, first_row:
         parts[path] = _fill_sheet(
             _text(parts[path]), wanted, strings, known, code_row, first_row
         ).encode()
+    return _pack(parts, order)
+
+
+def _pack(parts: Mapping[str, bytes], order: Sequence[zipfile.ZipInfo]) -> bytes:
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
         for info in order:
@@ -65,15 +71,17 @@ def fill(content: bytes, columns: Sequence[Column], *, code_row: int, first_row:
     return out.getvalue()
 
 
-def _unpack(content: bytes) -> tuple[dict[str, bytes], list[zipfile.ZipInfo]]:
-    if len(content) > MAX_BYTES:
+def _unpack(
+    content: bytes, most: int = MAX_BYTES, unpacked: int = MAX_UNPACKED, count: int = MAX_PARTS
+) -> tuple[dict[str, bytes], list[zipfile.ZipInfo]]:
+    if len(content) > most:
         raise WorkbookError("size")
     parts: dict[str, bytes] = {}
-    left = MAX_UNPACKED
+    left = unpacked
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             order = [i for i in archive.infolist() if not i.is_dir()]
-            if len(order) > MAX_PARTS or len({i.filename for i in order}) != len(order):
+            if len(order) > count or len({i.filename for i in order}) != len(order):
                 raise WorkbookError("parts")
             for info in order:
                 # The declared size may lie, so what is read is what is counted.
@@ -106,8 +114,12 @@ def _sheets(parts: Mapping[str, bytes]) -> dict[str, str]:
         _attribute(tag, "Id"): _attribute(tag, "Target") or ""
         for tag in re.findall(r"<Relationship\s[^<>]*>", _text(parts.get(_LINKS, b"")))
     }
+
+    def part(target: str) -> str:
+        return target[1:] if target.startswith("/") else f"xl/{target}"
+
     return {
-        (_attribute(tag, "name") or "").strip(): "xl/" + links.get(_attribute(tag, "r:id"), "")
+        (_attribute(tag, "name") or "").strip(): part(links.get(_attribute(tag, "r:id"), ""))
         for tag in re.findall(r"<sheet\s[^<>]*>", _text(parts.get(_WORKBOOK, b"")))
     }
 
@@ -205,3 +217,213 @@ def _is_code(held: str, code: str) -> bool:
         return "." in held and abs(float(held) - float(code)) < 1e-9 and len(held) > len(code)
     except ValueError:
         return False
+
+
+# --- a client's questionnaire ----------------------------------------------------------------
+
+_BOUNDS = (5 * 1024 * 1024, 15 * 1024 * 1024, 2000)  # what the spreadsheet import takes
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")  # no place in XML
+_LIST = re.compile(
+    r"<((?:x14:)?dataValidation)\s([^<>]*)>((?:[^<]|<(?!/?(?:x14:)?dataVal))*+)</\1>"
+)
+_FORMULA = re.compile(r"<(?:x14:)?formula1>(?:<xm:f>)?([^<]*)<")
+_PLACES = re.compile(r"<xm:sqref>([^<]*)</xm:sqref>")
+_AREA = re.compile(r"\$?([A-Z]{1,3})\$?(\d{1,7})(?::\$?([A-Z]{1,3})\$?(\d{1,7}))?")
+_MOST_WORDS = 50  # of a list worth reading
+_MOST_AREAS = 5000  # lists or merged cells in a file: more would hold a server for too long
+_WHOLE = re.compile(r"\$?([A-Z]{1,3}):\$?([A-Z]{1,3})")
+_LAST_ROW = 1_048_576
+
+
+def put(content: bytes, cells: Mapping[str, Mapping[tuple[str, int], str | None]]) -> bytes:
+    """The same workbook with a text in each named cell, by sheet, and nothing else changed. None
+    empties the cell, unless it has a formula. The formulas that read those cells are calculated
+    again when it is opened."""
+    parts, order = _unpack(content, *_BOUNDS)
+    paths = _sheets(parts)
+    for sheet, wanted in cells.items():
+        path = paths.get(sheet.strip())
+        if path is None or path not in parts:
+            raise WorkbookError("sheet")
+        parts[path] = _put_sheet(_text(parts[path]), wanted).encode()
+    book = _text(parts.get(_WORKBOOK, b""))
+    parts[_WORKBOOK] = re.sub(
+        r"<calcPr(?![^<>]*fullCalcOnLoad)", '<calcPr fullCalcOnLoad="1"', book, count=1
+    ).encode()
+    return _pack(parts, order)
+
+
+def _put_sheet(text: str, wanted: Mapping[tuple[str, int], str | None]) -> str:
+    start, end = text.find("<sheetData>"), text.find("</sheetData>")
+    if start < 0 or end < start:
+        raise WorkbookError("sheet")
+    start += len("<sheetData>")
+    by_row: dict[int, dict[str, str | None]] = {}
+    for (letters, number), value in wanted.items():
+        by_row.setdefault(number, {})[letters] = _CONTROL.sub("", value) if value else None
+    rows = list(_ROW.finditer(text, start, end))
+    if len(rows) != len(re.findall(r"<row[\s/>]", text[start:end])):
+        raise WorkbookError("sheet")  # written in a way this does not read: never lose a row
+    out: list[str] = []
+    done = start
+    for row in rows:
+        number = int(row[1])
+        for new in sorted(n for n in by_row if n < number):
+            out += [text[done : row.start()], _new_row(new, by_row.pop(new))]
+            done = row.start()
+        if number in by_row:
+            held = row[3] or ""
+            found = {m[1]: m[4] or "" for m in _CELL.finditer(held)}
+            if len(found) != len(re.findall(r"<c[\s/>]", held)):
+                raise WorkbookError("sheet")
+            values = by_row.pop(number)
+            formulas = {letters for letters in values if "<f" in found.get(letters, "")}
+            if any(values[letters] for letters in formulas):
+                raise WorkbookError("formula")
+            values = {k: v for k, v in values.items() if k not in formulas}
+            out += [
+                text[done : row.start()],
+                f'<row r="{number}"{row[2]}>{_fill_row(held, number, values)}</row>',
+            ]
+            done = row.end()
+    out.append(text[done:end])
+    out += [_new_row(n, by_row[n]) for n in sorted(by_row)]
+    return text[:start] + "".join(out) + text[end:]
+
+
+def _new_row(number: int, values: Mapping[str, str | None]) -> str:
+    return f'<row r="{number}">{_fill_row("", number, values)}</row>'
+
+
+type Area = tuple[int, int, int, int]  # first and last column, first and last row
+
+
+@dataclass(frozen=True, slots=True)
+class Admitted:
+    """The words a list lets a person choose in some cells. No words: it could not be read."""
+
+    areas: Sequence[Area]
+    words: Sequence[str]
+
+    def covers(self, letters: str, row: int) -> bool:
+        column = _column(letters)
+        return any(a <= column <= b and c <= row <= d for a, b, c, d in self.areas)
+
+
+@dataclass(frozen=True, slots=True)
+class Merged:
+    """The merged cells of a sheet. Only the first of each one is ever seen."""
+
+    areas: Sequence[Area]
+
+    def hides(self, letters: str, row: int) -> bool:
+        column = _column(letters)
+        return any(
+            a <= column <= b and c <= row <= d and (column, row) != (a, c)
+            for a, b, c, d in self.areas
+        )
+
+
+def merges(content: bytes) -> dict[str, Merged]:
+    parts, _ = _unpack(content, *_BOUNDS)
+    out: dict[str, Merged] = {}
+    for sheet, path in _sheets(parts).items():
+        found = re.findall(r"<mergeCell\s([^<>]*)>", _text(parts.get(path, b"")))
+        if len(found) > _MOST_AREAS:
+            raise WorkbookError("sheet")
+        areas = (_area(_attribute(f" {tag}", "ref") or "") for tag in found)
+        out[sheet] = Merged([a for a in areas if a])
+    return out
+
+
+def lists(content: bytes) -> dict[str, list[Admitted]]:
+    """The lists of each sheet, by its name. One this cannot read has no words."""
+    parts, _ = _unpack(content, *_BOUNDS)
+    paths = _sheets(parts)
+    strings = _strings(parts.get(_STRINGS, b""))
+    names = {
+        _attribute(f" {m[1]}", "name"): html.unescape(m[2])
+        for m in re.finditer(
+            r"<definedName\s([^<>]*)>([^<]*)</definedName>", _text(parts.get(_WORKBOOK, b""))
+        )
+    }
+    out: dict[str, list[Admitted]] = {}
+    source = _Source(paths, parts, strings)
+    seen = 0
+    for sheet, path in paths.items():
+        text = _text(parts.get(path, b""))
+        for found in _LIST.finditer(text):
+            formula = _FORMULA.search(found[3])
+            places = _PLACES.search(found[3])
+            where = places[1] if places else _attribute(f" {found[2]}", "sqref")
+            if _attribute(f" {found[2]}", "type") != "list" or formula is None or not where:
+                continue
+            asked = html.unescape(formula[1]).strip()
+            areas = [a for place in where.split() if (a := _area(place))]
+            seen += len(areas)
+            if seen > _MOST_AREAS:
+                raise WorkbookError("sheet")
+            if areas:
+                words = source.words(names.get(asked, asked), sheet)
+                out.setdefault(sheet, []).append(Admitted(areas, words))
+    return out
+
+
+def _column(letters: str) -> int:
+    out = 0
+    for letter in letters:
+        out = out * 26 + ord(letter) - 64
+    return out
+
+
+def _area(place: str) -> Area | None:
+    if whole := _WHOLE.fullmatch(place):
+        return _column(whole[1]), _column(whole[2]), 1, _LAST_ROW
+    found = _AREA.fullmatch(place)
+    if found is None:
+        return None
+    first, top, last, bottom = found[1], int(found[2]), found[3] or found[1], found[4] or found[2]
+    return _column(first), _column(last), top, int(bottom)
+
+
+class _Source:
+    """The cells that lists point to. Each sheet is read once, however many lists point to it."""
+
+    def __init__(
+        self, paths: Mapping[str, str], parts: Mapping[str, bytes], strings: Sequence[str]
+    ) -> None:
+        self._paths, self._parts, self._strings = paths, parts, strings
+        self._columns: dict[str, dict[int, list[tuple[int, str]]]] = {}
+
+    def _read(self, path: str) -> dict[int, list[tuple[int, str]]]:
+        """Each column's cells with something in them, from top to bottom."""
+        if path not in self._columns:
+            columns: dict[int, list[tuple[int, str]]] = {}
+            for row in _ROW.finditer(_text(self._parts.get(path, b""))):
+                for cell in _CELL.finditer(row[3] or ""):
+                    if held := _held(cell[3], cell[4] or "", self._strings).strip():
+                        columns.setdefault(_column(cell[1]), []).append((int(row[1]), held))
+            for cells in columns.values():
+                cells.sort(key=lambda cell: cell[0])
+            self._columns[path] = columns
+        return self._columns[path]
+
+    def words(self, formula: str, sheet: str) -> list[str]:
+        """What a list says: written in it, or in the cells it points to."""
+        if formula.startswith('"') and formula.endswith('"'):
+            said = (part.strip() for part in formula[1:-1].split(","))
+            return [w for w in said if w][:_MOST_WORDS]
+        source, _, place = formula.removeprefix("=").rpartition("!")
+        area = _area(place)
+        path = self._paths.get(source.strip("'").replace("''", "'").strip() or sheet)
+        if area is None or path is None:
+            return []
+        left, right, top, bottom = area
+        found: list[tuple[int, int, str]] = []
+        columns = self._read(path)
+        for column in range(left, min(right, left + _MOST_WORDS) + 1):
+            cells = columns.get(column, [])
+            first = bisect_left(cells, top, key=lambda cell: cell[0])
+            inside = cells[first : first + _MOST_WORDS]
+            found += [(row, column, held) for row, held in inside if row <= bottom]
+        return [held for _, _, held in sorted(found)[:_MOST_WORDS]]
