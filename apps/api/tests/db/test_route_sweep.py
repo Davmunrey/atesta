@@ -117,6 +117,7 @@ PERSON_ONLY = {
     ("GET", f"{ORG}/controls/{{control_key}}/reviews"),
     ("POST", f"{ORG}/access-reviews/{{review_id}}/decisions"),
     ("POST", f"{ORG}/access-reviews/{{review_id}}/close"),
+    ("POST", f"{ORG}/access-reviews/{{review_id}}/removals"),
     ("POST", f"{ORG}/policies"),
     ("POST", f"{ORG}/policies/{{policy_id}}/approvals"),
     # a policy's text: a person writes, approves and retires it, and keys get no document (#584)

@@ -19,6 +19,8 @@
   "compliance.access_review_closed",
   "compliance.access_review_entry_not_found",
   "compliance.access_review_not_found",
+  "compliance.access_review_not_to_remove",
+  "compliance.access_review_open",
   "compliance.access_review_pending",
   "compliance.action_closed",
   "compliance.action_not_found",

@@ -33,6 +33,7 @@
   "routines": {
     "access_review_title": "Revisión de accesos: {title}",
     "access_review_closed": "Revisión de accesos «{title}» ({system}). Cuentas revisadas: {total}; mantener: {keep}; retirar: {revoke}. Cerrada el {date} por {email}.",
+    "access_removed": "Revisión de accesos «{title}» ({system}). Cuentas a retirar: {revoke}; retiradas: {removed}; mantenidas al final, con su motivo: {kept}. Todas tienen registro, el último con fecha {date}. Registrado por {email}.",
     "policy_title": "Aprobación de política: {title}",
     "policy_approved": "Política «{title}», versión {version}, aprobada por {approver} el {date}. Registrada por {email}.",
     "policy_text": " Texto guardado en Grulla, número {number}.",

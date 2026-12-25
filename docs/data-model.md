@@ -54,7 +54,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Correction and work | `corrective_actions` (also general tasks, which belong to neither a framework nor a risk; one that a failure proposed keeps its `control_key` or `continuity_test_id`), `corrective_action_updates`, `record_owners` (who is in charge of a policy, a supplier, an audit and the like) |
 | Audit rehearsals | `audit_rehearsals`, `audit_rehearsal_questions` |
 | Clients' questionnaires | `client_questionnaires` (the file is never kept: its name, its hash and where each answer goes), `client_questions`, `client_answers` |
-| Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions` |
+| Access reviews | `access_reviews`, `access_review_entries`, `access_review_decisions`, `access_removals` |
 | Policies | `policies`, `policy_texts`, `policy_approvals`, `policy_retirements` |
 | Training | `training_campaigns`, `training_acknowledgements`, `training_people` (employees, without an account), `training_recipients` (whom a training is for, and what was emailed), `training_attempts` |
 | Incidents | `incidents`, `incident_updates` |

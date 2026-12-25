@@ -35,6 +35,8 @@ export function reviewSummary(reviews: AccessReviewSummary[], today: string) {
   return {
     total: reviews.length, open: open.length, closed: reviews.length - open.length,
     pending: open.reduce((n, r) => n + r.pending, 0),
+    /** Decided to be removed in a closed review, with no record of what became of them (issue 815). */
+    unproved: reviews.reduce((n, r) => n + r.removals_pending, 0),
     lastClosed: lastClosed(reviews),
     late: open.filter((r) => r.due_on !== null && r.due_on !== undefined && r.due_on < today).length,
   };

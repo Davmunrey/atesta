@@ -163,6 +163,9 @@ e AS (INSERT INTO access_review_entries (id, organization_id, review_id, account
   SELECT gen_random_uuid(), :o, id, 'a' FROM r RETURNING id)
 INSERT INTO access_review_decisions (id, organization_id, entry_id, decision, decided_by)
   SELECT gen_random_uuid(), :o, id, 'keep', :u FROM e;
+INSERT INTO access_removals (id, organization_id, entry_id, outcome, done_on, note, recorded_by)
+  SELECT gen_random_uuid(), :o, id, 'removed', current_date, 'n', :u FROM access_review_entries
+  WHERE organization_id = :o;
 WITH p AS (INSERT INTO policies (id, organization_id, title, location_url, review_months,
   created_by)
   VALUES (gen_random_uuid(), :o, 't', 'https://example.com/p', 12, :u) RETURNING id)

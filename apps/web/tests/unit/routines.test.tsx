@@ -23,7 +23,7 @@ it("reads accounts from pasted lines or a CSV, skipping a header, blanks and dup
 const review = (decisions: (null | "keep" | "revoke")[], closed = false) => ({
   id: "r1", title: "Q4", system: "Microsoft 365", due_on: null, created_at: "2026-11-23T10:00:00Z", closed_at: closed ? "2026-11-23T12:00:00Z" : null,
   total: decisions.length, keep: decisions.filter((d) => d === "keep").length, revoke: decisions.filter((d) => d === "revoke").length,
-  pending: decisions.filter((d) => d === null).length,
+  pending: decisions.filter((d) => d === null).length, removed: 0, kept_after_all: 0, removals_pending: closed ? decisions.filter((d) => d === "revoke").length : 0,
   entries: decisions.map((d, i) => ({ id: `e${i}`, account: `user${i}@example.com`, detail: "", decision: d, note: "", decided_at: null })),
 });
 
@@ -55,4 +55,36 @@ it("shows a policy's approval state and computes no hash unless a file is chosen
   expect(screen.getByText(/Version 1\.0, approved by Committee/)).toBeTruthy();
   fireEvent.click(screen.getAllByRole("button", { name: "Record approval" })[0]!);
   expect(screen.getByText("Its SHA-256 is computed in your browser; the document is not uploaded.")).toBeTruthy();
+});
+
+it("asks what became of each account to remove, and records several at once (issue 815)", async () => {
+  const closed = review(["revoke", "keep", "revoke"], true);
+  const removal = { outcome: "removed", done_on: "2026-11-24", note: "Not in today's export.", reference_url: "https://files.example.test/users", recorded_by: "u1", recorded_at: "2026-11-24T10:00:00Z" };
+  const done = { ...closed, removed: 2, removals_pending: 0, entries: closed.entries.map((e) => e.decision === "revoke" ? { ...e, removal } : e) };
+  const requests = stubApi({ [`GET ${base}/access-reviews/r1`]: [[200, closed], [200, done]], [`POST ${base}/access-reviews/r1/removals`]: [201, done] });
+  renderWithProviders(<AccessReviewView org={owner} reviewId="r1" />);
+  expect(await screen.findByText(/^2 accounts were to be removed and nothing says that they were\./)).toBeTruthy();
+  expect(screen.getAllByText("No record")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Record removals" }));
+  const panel = within(screen.getByRole("dialog"));
+  const save = panel.getByRole<HTMLButtonElement>("button", { name: "Save" });
+  expect(panel.getAllByRole("checkbox")).toHaveLength(2); // never the account that stays
+  expect(save.disabled).toBe(true); // nobody has said which
+  fireEvent.click(panel.getByRole("button", { name: "Select all" }));
+  fireEvent.change(panel.getByLabelText("Removed on"), { target: { value: "2026-11-24" } });
+  fireEvent.change(panel.getByLabelText("How it was checked"), { target: { value: "Not in today's export." } });
+  fireEvent.click(save);
+  await vi.waitFor(() => { if (!requests.some((r) => r.method === "POST")) throw new Error("not sent"); });
+  expect(await requests.find((r) => r.method === "POST")!.json()).toEqual({ entry_ids: ["e0", "e2"], outcome: "removed", done_on: "2026-11-24", note: "Not in today's export.", reference_url: null });
+  expect(await screen.findAllByText("Removed on 24 Nov 2026")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Record removals" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Correct the record of user2@example.com" }));
+  expect(within(screen.getByRole("dialog")).getByRole<HTMLInputElement>("checkbox").checked).toBe(true);
+});
+
+it("shows an auditor the records and no way to change them", async () => {
+  stubApi({ [`GET ${base}/access-reviews/r1`]: [200, review(["revoke"], true)] });
+  renderWithProviders(<AccessReviewView org={{ ...owner, role: "auditor" as const }} reviewId="r1" />);
+  expect(await screen.findByText("No record")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Record removals" })).toBeNull();
 });

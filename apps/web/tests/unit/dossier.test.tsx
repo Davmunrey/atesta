@@ -302,3 +302,13 @@ it("marks an implemented measure whose newest evidence was over a year old that 
   expect(within(evidence).getByText(/implemented measure whose newest/).parentElement!.textContent).toBe("1 implemented measure whose newest evidence is over a year old: op.acc.6");
   expect(evidence.querySelector(".dossier-pieces")!.textContent).toBe("1 piece of evidence · latest, 22 Nov 2026 · over a year old");
 });
+
+it("says what became of the accounts to remove (issue 815)", async () => {
+  const review = { id: "r1", title: "Q4", system: "Microsoft 365", due_on: null, created_at: "2026-11-01T00:00:00Z", closed_at: "2026-11-10T12:00:00Z", total: 12, keep: 8, revoke: 4, pending: 0, removed: 2, kept_after_all: 1, removals_pending: 1 };
+  const summary = { ...dossier.summary, routines: { ...dossier.summary.routines, access_removals_pending: 1 } };
+  stubApi({ [`GET ${url}`]: [200, { ...dossier, summary, routines: { ...dossier.routines, access_reviews: [review] } }] });
+  renderWithProviders(<DossierView org={auditor} frameworkKey="ens" />);
+  const item = (await screen.findByText("Q4 (Microsoft 365)")).closest("li")!;
+  expect(item.textContent).toBe("Q4 (Microsoft 365): 12 accounts reviewed (keep: 8; revoke: 4); closed on 10 Nov 2026 · 2 of 4 removals recorded · 1 kept after all, with its reason · 1 with no record");
+  expect(screen.getByText("1 account to remove with no record of what became of it")).toBeTruthy();
+});

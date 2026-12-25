@@ -21,9 +21,9 @@ it("counts a text newer than the approved one, and never a link or a policy with
 });
 
 it("counts open and closed access reviews, accounts still to decide and reviews past their date", () => {
-  const review = (id: string, pending: number, closed: boolean, due: string | null) => ({ id, title: id, system: "M365", due_on: due, created_at: "2026-11-01T00:00:00Z", closed_at: closed ? "2026-11-02T00:00:00Z" : null, total: 3, keep: 3 - pending, revoke: 0, pending });
+  const review = (id: string, pending: number, closed: boolean, due: string | null) => ({ id, title: id, system: "M365", due_on: due, created_at: "2026-11-01T00:00:00Z", closed_at: closed ? "2026-11-02T00:00:00Z" : null, total: 3, keep: 3 - pending, revoke: 0, pending, removed: 0, kept_after_all: 0, removals_pending: closed ? 2 : 0 });
   expect(reviewSummary([review("a", 2, false, "2026-11-01"), review("b", 1, false, null), review("c", 0, true, "2026-10-01")], today))
-    .toEqual({ total: 3, open: 2, closed: 1, pending: 3, lastClosed: "2026-11-02T00:00:00Z", late: 1 });
+    .toEqual({ total: 3, open: 2, closed: 1, pending: 3, unproved: 2, lastClosed: "2026-11-02T00:00:00Z", late: 1 });
 });
 
 it("counts open trainings and every confirmation", () => {

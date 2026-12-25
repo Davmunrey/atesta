@@ -85,6 +85,7 @@ class RoutineState(BaseModel):
     policies_due: int
     policies_unapproved: int
     access_reviews_overdue: int
+    access_removals_pending: int = 0  # accounts to remove, with no record of what became of them
     trainings_unclosed: int
     risk_reviews_due: int
     register_risks_due: int
@@ -368,6 +369,9 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         statement.rows,
     )
     since = datetime.now(UTC) - RECENT
+    reviews = [
+        r for r in list_access_reviews(member, session) if r.closed_at and r.closed_at >= since
+    ]
     review = _review(session, org, framework_key)
     return Dossier(
         framework_key=detail.key,
@@ -386,6 +390,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
                 policies_due=due["policy_review"],
                 policies_unapproved=due["policy_unapproved"],
                 access_reviews_overdue=due["access_review_overdue"],
+                access_removals_pending=sum(r.removals_pending for r in reviews),
                 trainings_unclosed=due["training_unclosed"],
                 risk_reviews_due=due["risk_review"],
                 register_risks_due=due["register_risk_review"],
@@ -413,11 +418,7 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         requirements=requirements,
         routines=DossierRoutines(
             policies=list_policies(member, session),
-            access_reviews=[
-                r
-                for r in list_access_reviews(member, session)
-                if r.closed_at and r.closed_at >= since
-            ],
+            access_reviews=reviews,
             trainings=[
                 c for c in list_campaigns(member, session) if c.closed_at and c.closed_at >= since
             ],

@@ -88,7 +88,18 @@ _ROUTINES = _of(
     policies=_each(
         "id", "title", "next_review_on", latest=_of("version", "approver_name", "approved_on")
     ),
-    access_reviews=_each("id", "title", "system", "total", "keep", "revoke", "closed_at"),
+    access_reviews=_each(
+        "id",
+        "title",
+        "system",
+        "total",
+        "keep",
+        "revoke",
+        "closed_at",
+        "removed",
+        "kept_after_all",
+        "removals_pending",
+    ),
     trainings=_each("id", "title", "acknowledged", "completed", "closed_at"),
     incidents=_each("id", "title", "aware_at", "closed_at"),
     suppliers=_each(

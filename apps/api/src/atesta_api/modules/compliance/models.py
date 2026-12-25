@@ -713,6 +713,38 @@ class AccessReviewDecision(TenantMixin, Base):
     decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class AccessRemoval(TenantMixin, Base):
+    """What became of an account that a closed review decided to remove. Append-only."""
+
+    __tablename__ = "access_removals"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "entry_id"],
+            ["access_review_entries.organization_id", "access_review_entries.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("outcome IN ('removed', 'kept')", name="outcome"),
+        CheckConstraint("length(btrim(note)) BETWEEN 1 AND 1000", name="note_length"),
+        CheckConstraint(
+            "left(reference_url, 8) = 'https://' AND length(reference_url) <= 2000",
+            name="reference_https",
+        ),
+        Index("ix_access_removals_latest", "organization_id", "entry_id", "recorded_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    entry_id: Mapped[uuid.UUID]
+    outcome: Mapped[str] = mapped_column(Text)
+    done_on: Mapped[date] = mapped_column(Date)
+    note: Mapped[str] = mapped_column(Text)
+    reference_url: Mapped[str | None] = mapped_column(Text)
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class Policy(TenantMixin, Base):
     __tablename__ = "policies"
     __table_args__ = (

@@ -86,6 +86,11 @@ export function useCloseReview(orgId: string, reviewId: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/access-reviews/{review_id}/close", { params: { path: { org_id: orgId, review_id: reviewId } } })));
 }
 
+export function useRecordRemovals(orgId: string, reviewId: string) {
+  return useRoutineMutation(orgId, (body: components["schemas"]["RemovalIn"]) =>
+    unwrap(api.POST("/api/v1/orgs/{org_id}/access-reviews/{review_id}/removals", { params: { path: { org_id: orgId, review_id: reviewId } }, body })));
+}
+
 export function usePolicies(orgId: string) {
   return useQuery({ queryKey: ["policies", orgId], queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/policies", org(orgId))) });
 }

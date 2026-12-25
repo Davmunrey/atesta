@@ -389,6 +389,8 @@
       "access_review_entry_not_found": "This account is not part of the review.",
       "access_review_closed": "The review is closed and takes no more decisions.",
       "access_review_pending": "Some accounts have no decision yet; decide them all before closing.",
+      "access_review_open": "Close the review first, then record its removals.",
+      "access_review_not_to_remove": "One of these accounts was not to be removed. Reload the page.",
       "policy_not_found": "This policy does not exist.",
       "policy_section_not_found": "That section is no longer in the text. Reload the page.",
       "policy_section_too_long": "This section is too long for a draft by AI. Split it into two sections, or edit it by hand.",
@@ -1443,6 +1445,7 @@
       "access_review_created": "Opened an access review",
       "access_review_decided": "Decided on an account in an access review",
       "access_review_closed": "Closed an access review",
+      "access_review_removals_recorded": "Recorded what became of accounts to remove",
       "api_token_created": "Created an integration token",
       "api_token_revoked": "Revoked an integration token",
       "connection_verified": "Connection verified as read-only",
@@ -1817,6 +1820,7 @@
         "policy_unapproved": "Record the approval of the policy “{title}”",
         "access_review": "Finish the access review “{title}” by {date}",
         "access_review_overdue": "Finish the access review “{title}” (due {date})",
+        "access_removal": "Record that the accounts to remove in “{title}” were removed",
         "training_open": "Get everyone to complete the training “{title}” by {date}",
         "training_unclosed": "Close the training “{title}” and record the evidence (it ended on {date})",
         "incident_clock": "{clock} ({framework}) for the incident “{title}”: {when}",
@@ -2032,6 +2036,7 @@
       "state": "Status",
       "decided": "{decided} of {total, plural, one {# account decided} other {# accounts decided}}",
       "closedOn": "Closed on {date}",
+      "removalsPending": "{count, plural, one {# account to remove with no record} other {# accounts to remove with no record}}",
       "dueOn": "Due {date}",
       "open": "Open",
       "create": "New review",
@@ -2051,7 +2056,42 @@
       "decisionFor": "Decision for {account}",
       "keep": "Keep",
       "revoke": "Revoke",
-      "pending": "Not decided"
+      "pending": "Not decided",
+      "removals": {
+        "record": "Record removals",
+        "column": "Removal",
+        "missing": "No record",
+        "pending": "{count, plural, one {# account was to be removed and nothing says that it was.} other {# accounts were to be removed and nothing says that they were.}} Remove them in your system, check it, and record it here: an auditor will ask.",
+        "help": "Grulla removes nothing in your systems. It keeps what you record and who recorded it.",
+        "which": "Accounts",
+        "all": "Select all",
+        "outcome": "What happened",
+        "outcomes": {
+          "removed": "Access removed",
+          "kept": "It stays after all"
+        },
+        "on": {
+          "removed": "Removed on",
+          "kept": "Decided on"
+        },
+        "note": {
+          "removed": "How it was checked",
+          "kept": "Why it stays"
+        },
+        "noteHelp": {
+          "removed": "For example: the account no longer appears in the list of users exported today.",
+          "kept": "For example: the backups need it, and its password has changed."
+        },
+        "link": "Link to the proof (optional)",
+        "save": "Save",
+        "done": {
+          "removed": "Removed on {date}",
+          "kept": "Kept after all, {date}"
+        },
+        "proof": "Open the proof",
+        "correct": "Correct",
+        "correctFor": "Correct the record of {account}"
+      }
     },
     "policies": {
       "title": "Policies",
@@ -3105,6 +3145,7 @@
       "policiesDue": "{count, plural, one {# policy to review} other {# policies to review}}",
       "policiesUnapproved": "{count, plural, one {# policy not approved} other {# policies not approved}}",
       "accessReviewsOverdue": "{count, plural, one {# overdue access review} other {# overdue access reviews}}",
+      "accessRemovals": "{count, plural, one {# account to remove with no record of what became of it} other {# accounts to remove with no record of what became of them}}",
       "trainingsUnclosed": "{count, plural, one {# training course to close} other {# training courses to close}}",
       "incidentClocksOverdue": "{count, plural, one {# missed reporting deadline} other {# missed reporting deadlines}}",
       "suppliersDue": "{count, plural, one {# supplier to review} other {# suppliers to review}}",
@@ -3185,6 +3226,9 @@
     "policyUnapproved": "not approved",
     "nextReview": "next review: {date}",
     "accessReviewClosed": "{total, plural, one {# account reviewed} other {# accounts reviewed}} (keep: {keep}; revoke: {revoke}); closed on {date}",
+    "accessRemovals": "{removed} of {revoke} removals recorded",
+    "accessKept": "{count, plural, one {# kept after all, with its reason} other {# kept after all, with their reasons}}",
+    "accessUnproved": "{count, plural, other {# with no record}}",
     "trainingClosed": "{count, plural, one {# confirmation} other {# confirmations}}{shared, plural, =0 {} other {, # through a shared link, where the name is typed and not verified}}; closed on {date}",
     "incidentClosed": "became aware on {aware}; closed on {date}",
     "reviewCites": "{count, plural, one {Cites one item of evidence: {titles}.} other {Cites # items of evidence: {titles}.}}",
@@ -3417,7 +3461,8 @@
       "pending": "{count, plural, one {# account to decide} other {# accounts to decide}}",
       "late": "{count, plural, one {# review past its date} other {# reviews past their date}}",
       "calm": "No open reviews. The last one closed on {date}.",
-      "calmOpen": "Every account in the open reviews has a decision."
+      "calmOpen": "Every account in the open reviews has a decision.",
+      "unproved": "{count, plural, one {# account to remove with no record that it was} other {# accounts to remove with no record that they were}}"
     },
     "training": {
       "late": "{count, plural, one {# training course ended but not closed} other {# training courses ended but not closed}}",
@@ -6401,6 +6446,7 @@
       "policy_unapproved": "Unapproved policy",
       "access_review": "Access review",
       "access_review_overdue": "Access review",
+      "access_removal": "Accounts to remove",
       "training_open": "Training under way",
       "incident_open": "Open incident",
       "risk_analysis_open": "Risk analysis not accepted",
@@ -6527,7 +6573,7 @@
       "review_says_no": "It is declared as implemented, but the current review of one of its controls says otherwise.",
       "review_expired": "The review of one of its controls expired on {date}.",
       "check_fails": "It is declared as implemented, but an automated check was not passed.",
-      "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account} other {# accounts}}. What shows that {count, plural, one {it no longer has} other {they no longer have}} access?",
+      "accounts_to_remove": "The access review “{title}”, closed on {date}, decided to remove {count, plural, one {# account with no record of what became of it. What shows that it no longer has access?} other {# accounts with no record of what became of them. What shows that they no longer have access?}}",
       "training_reach": "The training “{title}” closed on {date} with {count, plural, one {# confirmation} other {# confirmations}}. How many people were meant to complete it?",
       "training_missing": "The training “{title}” closed on {date} with {count, plural, one {# person who had} other {# people who had}} not completed it. What did you do about them?",
       "policy_unapproved": "The policy “{title}” is not approved.",

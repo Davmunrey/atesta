@@ -6,6 +6,7 @@ import pytest
 from atesta_api.platform import clock
 from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
+from httpx import Response
 from sqlalchemy import Engine, text
 
 from .conftest import auth
@@ -244,7 +245,14 @@ def test_what_fell_due_yesterday_is_overdue_from_midnight_in_spain(
 
 
 @pytest.mark.parametrize(
-    "table", ["access_review_entries", "access_review_decisions", "policies", "policy_approvals"]
+    "table",
+    [
+        "access_review_entries",
+        "access_review_decisions",
+        "access_removals",
+        "policies",
+        "policy_approvals",
+    ],
 )
 def test_routine_records_are_append_only(superuser: Engine, table: str) -> None:
     with superuser.begin() as conn:
@@ -272,3 +280,73 @@ def test_a_policy_link_that_is_itself_a_credential_is_refused(
     }
     result = client.post(f"/api/v1/orgs/{org}/policies", json=body, headers=auth(subs["owner"]))
     assert result.status_code == 422
+
+
+def test_a_closed_review_follows_each_account_until_its_removal_is_recorded(
+    client: TestClient, superuser: Engine
+) -> None:
+    """Issue #815: a decision is not a removal; the review asks until every account has a record."""
+    org, subs = org_with(client, superuser, ana="member")
+    owner, ana = auth(subs["owner"]), auth(subs["ana"])
+    review = _review(client, org, subs["owner"])
+    url = f"/api/v1/orgs/{org}/access-reviews/{review['id']}"
+    first, second = (e["id"] for e in review["entries"])
+    today = local_today()
+
+    def removal(*entries: str, **over: object) -> Response:
+        body = {"entry_ids": entries, "outcome": "removed", "done_on": today.isoformat()}
+        body |= {"note": "Checked in the list of accounts.", **over}
+        return client.post(url + "/removals", json=body, headers=ana)
+
+    def due() -> list[str]:
+        items = client.get(f"/api/v1/orgs/{org}/routines/due", headers=owner).json()
+        return [d["id"] for d in items if d["kind"] == "access_removal"]
+
+    for entry in (first, second):
+        client.post(url + "/decisions", json={"entry_id": entry, "decision": "revoke"}, headers=ana)
+    assert removal(first).json()["detail"]["code"] == "compliance.access_review_open"
+    assert due() == []
+    closed = client.post(url + "/close", headers=owner).json()
+    assert (closed["revoke"], closed["removals_pending"]) == (2, 2)
+    assert due() == [review["id"]]
+
+    tomorrow = (today + timedelta(days=1)).isoformat()
+    link = "https://files.example.test/x?X-Amz-Signature=abc"
+    for wrong in ({"done_on": tomorrow}, {"note": " "}, {"reference_url": link}):
+        assert removal(first, **wrong).status_code == 422, wrong
+    unknown = removal("00000000-0000-0000-0000-000000000001")
+    assert unknown.json()["detail"]["code"] == "compliance.access_review_not_to_remove"
+
+    one = removal(first)
+    assert one.status_code == 201, one.text
+    assert (one.json()["removed"], one.json()["removals_pending"]) == (1, 1)
+    assert len(_statements(superuser, org, "ctl.access_review")) == 1  # the closing's own
+    done = removal(second, outcome="kept", note="It runs the backups.").json()
+    assert (done["removed"], done["kept_after_all"], done["removals_pending"]) == (1, 1, 0)
+    assert done["entries"][1]["removal"]["note"] == "It runs the backups."
+    assert due() == []
+    (listed,) = client.get(f"/api/v1/orgs/{org}/access-reviews", headers=owner).json()
+    assert (listed["removed"], listed["kept_after_all"], listed["removals_pending"]) == (1, 1, 0)
+    statement = _statements(superuser, org, "ctl.access_review")[-1]
+    assert "Accounts to remove: 2; removed: 1; kept after all, with a reason: 1." in statement
+    assert removal(second).json()["removed"] == 2  # the latest counts, with no second statement
+    assert len(_statements(superuser, org, "ctl.access_review")) == 2
+    assert events(superuser, org, "access_review.removals_recorded") == 3
+
+
+def test_only_the_organizations_people_record_a_removal(
+    client: TestClient, superuser: Engine
+) -> None:
+    org, subs = org_with(client, superuser)
+    _, strangers = org_with(client, superuser)
+    review = _review(client, org, subs["owner"])
+    auditor = _add(superuser, client, org, "auditor", _future())
+    url = f"/api/v1/orgs/{org}/access-reviews/{review['id']}/removals"
+    body = {
+        "entry_ids": [review["entries"][0]["id"]],
+        "outcome": "removed",
+        "done_on": local_today().isoformat(),
+        "note": "Checked.",
+    }
+    assert client.post(url, json=body, headers=auth(auditor)).status_code == 403
+    assert client.post(url, json=body, headers=auth(strangers["owner"])).status_code == 404

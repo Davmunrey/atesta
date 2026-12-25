@@ -34,7 +34,7 @@ export function useRecordStates() {
     },
     access: (list: AccessReviewSummary[]): RecordState => {
       const s = reviewSummary(list, today);
-      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
+      return { needs: some(s.late > 0 && t("access.late", { count: s.late }), s.pending > 0 && t("access.pending", { count: s.pending }), s.unproved > 0 && t("access.unproved", { count: s.unproved })), late: s.late > 0, open: s.open > 0, calm: s.open > 0 || !s.lastClosed ? t("access.calmOpen") : t("access.calm", { date: day(s.lastClosed) }) };
     },
     training: (list: TrainingCampaign[]): RecordState => {
       const late = overdueTrainings(list, today);

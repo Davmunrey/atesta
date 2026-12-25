@@ -30,6 +30,10 @@ export function useDossierText() {
     format.dateTime(new Date(v.length === 10 ? `${v}T00:00:00Z` : v), { dateStyle, ...(v.length === 10 ? { timeZone: "UTC" } : {}) });
   /** Whoever recorded something, with their role today (issue 812). Whoever left has no name here. */
   const who = (p: Control["reviewed_by"]) => !p ? null : p.name && p.role ? t("person", { name: p.name, role: t(`people.${p.role}`) }) : t("someoneGone");
+  /** What became of the accounts to remove (issue 815). A copy issued before says nothing about it. */
+  const removals = (r: Routines["access_reviews"][number]) => r.revoke === 0 || (r.removals_pending as number | undefined) === undefined ? [] : [
+    t("accessRemovals", { removed: r.removed, revoke: r.revoke }), r.kept_after_all > 0 ? t("accessKept", { count: r.kept_after_all }) : null,
+    r.removals_pending > 0 ? t("accessUnproved", { count: r.removals_pending }) : null].filter((x) => x !== null);
   const next = (on: string | null) => on ? ` · ${t("nextReview", { date: day(on) })}` : "";
   return {
     day,
@@ -41,7 +45,7 @@ export function useDossierText() {
       ["notImplemented", c.not_implemented], ["notApplicable", c.not_applicable], ["toConfirm", c.to_confirm], ["overdue", c.overdue]] as const)
       .filter(([k, v]) => k !== "toConfirm" || v > 0).map(([k, v]) => [t(`counts.${k}`), v]),
     pending: (r: Dossier["summary"]["routines"]): string[] => ([
-      ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue],
+      ["policiesDue", r.policies_due], ["policiesUnapproved", r.policies_unapproved], ["accessReviewsOverdue", r.access_reviews_overdue], ["accessRemovals", r.access_removals_pending ?? 0],
       ["trainingsUnclosed", r.trainings_unclosed], ["incidentClocksOverdue", r.incident_clocks_overdue],
       ["suppliersDue", r.suppliers_due], ["suppliersUnreviewed", r.suppliers_unreviewed], ["supplierDocumentsDue", r.supplier_documents_due],
       ["auditsDue", r.audits_due], ["auditFindingsWithoutAction", r.audit_findings_without_action],
@@ -89,7 +93,7 @@ export function useDossierText() {
       { heading: t("policies"), none: t("none"), entries: policies.map((p) => ({ id: p.id, entry: [p.title,
         (p.latest ? t("policyApproved", { version: p.latest.version, approver: p.latest.approver_name, date: day(p.latest.approved_on) }) : t("policyUnapproved")) + next(p.next_review_on)] })) },
       { heading: t("accessReviews"), none: t("none"), entries: access_reviews.map((r) => ({ id: r.id, entry: [`${r.title} (${r.system})`,
-        t("accessReviewClosed", { total: r.total, keep: r.keep, revoke: r.revoke, date: day(r.closed_at!) })] })) },
+        [t("accessReviewClosed", { total: r.total, keep: r.keep, revoke: r.revoke, date: day(r.closed_at!) }), ...removals(r)].join(" · ")] })) },
       { heading: t("trainings"), none: t("none"), entries: trainings.map((c) => ({ id: c.id, entry: [c.title, t("trainingClosed", { count: c.acknowledged, shared: c.completed === undefined ? 0 : c.acknowledged - (c.completed ?? 0), date: day(c.closed_at!) })] })) },
       { heading: t("incidents"), none: t("none"), entries: incidents.map((i) => ({ id: i.id, entry: [i.title, t("incidentClosed", { aware: day(i.aware_at), date: day(i.closed_at!) })] })) },
       { heading: t("suppliers"), none: t("noSuppliers"), entries: suppliers.map((x) => ({ id: x.id, entry: [`${x.name} (${x.service})`, [

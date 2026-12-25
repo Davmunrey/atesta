@@ -1,6 +1,6 @@
 # Spec: recorded routines
 
-- Issues: #165 (part A), #166 (part B). Builds on `control-evidence-statements.md`, `rbac.md` and `readiness-cockpit.md`.
+- Issues: #165 (part A), #166 (part B), #815 (removals). Builds on `control-evidence-statements.md`, `rbac.md` and `readiness-cockpit.md`.
 - Status: built (2026-11-23: every acceptance criterion is implemented and covered by the tests its test plan names)
 - Training: `employee-training.md` extends the "Training acknowledgements" part and, where they differ, replaces it.
 - Policies: `written-policies.md` (#584) extends and, where they differ, replaces the "Policies" part below.
@@ -13,7 +13,7 @@ control, so it shows wherever evidence is read.
 **What Atesta never does:**
 - decide whether a measure is met (ADR-005);
 - change a customer system (rule 1). Revoking an account happens in the customer's own system;
-  Atesta records the decision.
+  Atesta records the decision, and what a person says became of it.
 
 ## Part A (#165)
 
@@ -30,6 +30,17 @@ control, so it shows wherever evidence is read.
   Cerrada el 23 nov 2026 por ana@…". The statement is written in the language of the person who
   closes the review.
 - [ ] **Locked once closed:** a closed review takes no more decisions (409).
+- [x] **What became of the accounts to remove (contributors and admins, #815):** once the review is
+  closed, each one takes a record: removed, with the day and how it was checked, or kept after all, with
+  the day and the reason; and an optional HTTPS link. One record may cover several accounts, and nobody
+  is chosen beforehand. Records are append-only and the latest counts. Atesta keeps what a person
+  recorded: it does not look at the system and does not say that the account is gone.
+  - **It asks until every one has a record:** a review closed in the last 12 months with an account
+    without one is a task in the queue, the plan and the register's summary (`access_removal`, with no
+    date, because nobody set one). An older review still takes records and no longer asks.
+  - **Evidence:** the record that leaves none pending writes a statement on `ctl.access_review` with the counts.
+  - **The dossier** says how many removals are recorded, how many accounts stayed and how many have no
+    record; the audit rehearsal asks only about the last ones.
 
 **Policies**
 - [ ] **Register (admins):** a title, an HTTPS link to where the document lives, and a review
