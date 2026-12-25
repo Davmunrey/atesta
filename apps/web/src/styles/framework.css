@@ -299,8 +299,8 @@
   .action-list > li { display: grid; gap: 0.25rem; min-width: 0; padding-block: 0.75rem; border-block-start: 1px solid var(--color-border-subtle); }
   /* The auditor's questions (auditor-questions spec): a row opens its thread at the side. */
   .question-list > li:first-child { padding-block-start: 0; border-block-start: 0; }
-  .question-row { display: grid; gap: 0.25rem; width: 100%; min-height: 2.75rem; text-align: start; cursor: pointer; border-radius: var(--radius-md); }
-  .question-row:hover .question-text { text-decoration: underline; }
+  .audit-question-row { display: grid; gap: 0.25rem; width: 100%; min-height: 2.75rem; text-align: start; cursor: pointer; border-radius: var(--radius-md); }
+  .audit-question-row:hover .question-text { text-decoration: underline; }
   .question-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; overflow-wrap: anywhere; }
   .question-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.75rem; }
   .question-panel { display: grid; gap: 1rem; }

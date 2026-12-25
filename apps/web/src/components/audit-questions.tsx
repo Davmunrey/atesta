@@ -55,7 +55,7 @@ function QuestionList({ questions, onOpen, bare = false }: { questions: AuditQue
     const asked = q.messages.findLast((m) => m.turn === "question")!;
     const last = q.messages.at(-1)!;
     return <li key={q.id}>
-      <button type="button" className="question-row" onClick={() => onOpen(q.id)}>
+      <button type="button" className="audit-question-row" onClick={() => onOpen(q.id)}>
         {bare ? null : <span className="text-sm text-muted">{q.framework_name} · <span className="requirement-code">{q.requirement_code}</span> <MeasureTitle question={q} /></span>}
         <span className="question-text">{asked.body}</span>
         <span className="question-meta"><Badge state={BADGE[q.status]}>{t(`status.${q.status}`)}</Badge>

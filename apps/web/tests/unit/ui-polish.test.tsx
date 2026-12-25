@@ -109,3 +109,14 @@ it("never nests a panel: evidence totals are a ruled row inside the collections 
   expect(panels).toContain(".collection-summary");
   expect(panels).not.toContain(".evidence-summary");
 });
+
+// Two lists that share a class share its rules: the auditor's question took the three columns of the
+// supplier questionnaire's (#749).
+it("defines each list row's class in one stylesheet only", () => {
+  const styles = join(__dirname, "../../src/styles");
+  for (const name of ["question-row", "audit-question-row"]) {
+    const files = readdirSync(styles).filter((f) => new RegExp(`\\.${name}(?![-\\w])`).test(readFileSync(join(styles, f), "utf8")));
+    expect(files, name).toHaveLength(1);
+  }
+  expect(source("audit-questions.tsx")).not.toContain('"question-row"');
+});
