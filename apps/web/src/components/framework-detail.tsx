@@ -7,6 +7,7 @@ import { useFrameworkDetail } from "@/lib/api/hooks";
 import { percent } from "@atesta/ui/format";
 import { groupByPrefix, orderGroups, toConfirm, useCrosswalks, useRegister, type Crosswalk, type Register } from "@/lib/api/register-hooks";
 import type { components } from "@/lib/api/schema";
+import { usePageShown } from "@/lib/late-answers";
 import { ASSESS_HASH, ASSIGN_HASH, EVIDENCE_HASH, GROUP_HASH, orgForm, orgFramework, orgFrameworks, orgHome, orgIncidents } from "@/lib/org";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { type Role, canAssess, canReviewControls, isContributor } from "@/lib/permissions";
@@ -180,7 +181,8 @@ function RequirementRegister({ detail, register, crosswalks, review }: { detail:
     setFromHome(false);
     setAssessing(queue.find(pending) ?? null);
   }
-  const ready = register !== null;
+  const shown = usePageShown();
+  const ready = register !== null && shown;
   useEffect(() => { // the groups arrive after the page, so the browser cannot scroll to one by itself
     if (ready && window.location.hash === EVIDENCE_HASH) document.getElementById("requirements-heading")?.scrollIntoView({ block: "start" });
     if (ready && window.location.hash.startsWith(GROUP_HASH)) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ block: "start" });
@@ -242,9 +244,10 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
   const english = useLocale() === "en";
   const title = titleOf(r, english) ?? t("historicalTitle");
   const row = useRef<HTMLDetailsElement>(null);
+  const shown = usePageShown();
   useEffect(() => { // a link (#req-<code>), from Mi trabajo or this page, opens the measure and its group
     const show = () => {
-      if (window.location.hash !== `#req-${r.code}` || !row.current) return;
+      if (!shown || window.location.hash !== `#req-${r.code}` || !row.current) return;
       openWithParents(row.current);
       row.current.scrollIntoView({ block: "start" });
       row.current.querySelector("summary")?.focus({ preventScroll: true });
@@ -252,14 +255,14 @@ function RequirementRow({ requirement: r, initiallyOpen, page = false, review, c
     show();
     window.addEventListener("hashchange", show);
     return () => window.removeEventListener("hashchange", show);
-  }, [r.code]);
+  }, [r.code, shown]);
   const [opened, setOpened] = useState(initiallyOpen);
   useEffect(() => { // its turn in the queue: open, in view and focused
-    if (!assessing || !row.current) return;
+    if (!shown || !assessing || !row.current) return;
     openWithParents(row.current);
     row.current.scrollIntoView({ block: "start" });
     row.current.querySelector("summary")?.focus({ preventScroll: true });
-  }, [assessing]);
+  }, [assessing, shown]);
   // Recorded results explain the scan; with the register leading they sit with the configurations.
   const status = !item || recorded ? <><p className="requirement-explanation">{t(`meaning.${r.status}`)}</p>
     <h3>{t("nextStep")}</h3><p>{t(`next.${r.status}`)}</p></> : null;

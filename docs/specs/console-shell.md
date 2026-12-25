@@ -37,6 +37,7 @@ trademark is used.
 
 **Page frame**
 - [ ] **Every page** starts with breadcrumbs (organization › section › item) and a page header: an h1 in the display face, a one-line description, and actions on the right.
+- [ ] **Nothing moves from under a click** (issue 723): a page of an organization is shown once everything it asks for on opening has answered, or after 5 seconds. Until then it keeps its place, unseen and out of reach of the pointer, and "Cargando…" is shown. What is asked for later hides nothing. The menu waits only for its own answers (issue 700), and the page does not wait for the menu's.
 
 ## Global search
 

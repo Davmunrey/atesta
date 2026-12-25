@@ -5,6 +5,7 @@ import { type FormEvent, useId, useRef, useState } from "react";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 import { type Brand, type BrandIn, type Write, useBrand, useBrandWrites } from "@/lib/api/brand";
+import { FOR_FRAME } from "@/lib/late-answers";
 import { toLogo } from "@/lib/logo";
 import type { Membership } from "@/lib/org";
 
@@ -30,7 +31,7 @@ export function PreparedWith({ orgId }: { orgId: string }) {
 /** In the top bar, after the organization: who helps with it, beside the Atesta name. */
 export function TopbarBrand({ orgId }: { orgId: string }) {
   const t = useTranslations("consultancyBrand");
-  const brand = useBrand(orgId).data;
+  const brand = useBrand(orgId, true, FOR_FRAME).data;
   if (!brand) return null;
   return <span className="topbar-org topbar-brand"><span className="sr-only">{t("preparedWith")} {brand.logo ? brand.name : null}</span>
     {brand.logo ? <Logo logo={brand.logo} /> : <span>{brand.name}</span>}</span>;

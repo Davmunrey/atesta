@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
 import { type Register, toConfirm, useConfirmExclusions } from "@/lib/api/register-hooks";
 import { useGuideReference } from "./expected-evidence";
+import { usePageShown } from "@/lib/late-answers";
 import { EXCLUSIONS_HASH } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { SidePanel } from "@atesta/ui/overlay";
@@ -27,6 +28,7 @@ export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { 
   const id = useId();
   // The home links here: the review opens by itself.
   const [open, setOpen] = useState(() => window.location.hash === EXCLUSIONS_HASH);
+  const shown = usePageShown();
   const cite = useGuideReference();
   const items = register.items.filter(toConfirm);
   if (items.length === 0) return save.isSuccess ? <p role="status" tabIndex={-1} ref={focused} className="confirm-exclusions">{t("done", { count: save.data.confirmed })}</p> : null;
@@ -40,7 +42,7 @@ export function ConfirmExclusions({ register, orgId, frameworkKey, canEdit }: { 
   return <div id={EXCLUSIONS_HASH.slice(1)} className="confirm-exclusions">
     <p>{t("title", { count })}</p>
     <button type="button" className="dashboard-button" aria-haspopup="dialog" onClick={() => setOpen(true)}>{t(canEdit ? "open" : "view")}</button>
-    {open ? <SidePanel title={t("title", { count })} onClose={() => setOpen(false)}>
+    {open && shown ? <SidePanel title={t("title", { count })} onClose={() => setOpen(false)}>
       <p className="text-sm text-muted">{t("help")}{profile ? <> {t("profile", { reference: cite(profile) })}</> : null}</p>
       <details className="exclusion-list" open={count <= LISTED}><summary>{t("list", { count })}</summary>
         <ul>{items.map((i) => {

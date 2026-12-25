@@ -40,9 +40,9 @@ test("the page is drawn once its notices are known, so the trial notice pushes n
   const release = await hold(page, /\/trial$/);
   await page.goto(`/app/suppliers?org=${org}`);
   await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Nuevo proveedor" })).toHaveCount(0);
+  await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
   release();
-  await expect(page.getByRole("button", { name: "Nuevo proveedor" })).toBeVisible();
+  await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
   await expect(page.getByText(/^Prueba de 14 días/)).toBeVisible();
 });
 
@@ -53,6 +53,7 @@ test("the menu is shown once its entries are known, and the page does not wait f
     await page.goto(`/app/suppliers?org=${org}`);
     const open = page.getByRole("button", { name: "Nuevo proveedor" });
     await expect(open).toBeVisible();
+    await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
     await expect(page.getByRole("link", { name: "Informe mensual" })).toHaveCount(0);
     await pressWhile(page, open, async () => {
       release();
@@ -93,18 +94,50 @@ test("an incident is drawn once the panels above its actions are known", async (
     data: { title: "Caída del portal", aware_at: new Date().toISOString(), significant: false, personal_data: false } });
   expect(made.status()).toBe(201);
   const { id } = await made.json();
-  const add = page.getByRole("button", { name: "Añadir la anotación" });
   for (const answer of [/\/breach$/, /\/privacy\/rules$/, /\/incidents\/exchanges$/, /\/authority-reports$/]) {
     const release = await hold(page, answer);
     const asked = page.waitForRequest(answer);
     await page.goto(`/app/incident?org=${org}&id=${id}`);
     await asked;
     await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
-    await expect(add).toHaveCount(0);
+    await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
     release();
-    await expect(add).toBeVisible();
+    await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
     await page.unrouteAll({ behavior: "ignoreErrors" });
   }
+});
+
+test("a page is shown once everything it asks for on opening has answered, and a later answer hides nothing", async ({ page }) => {
+  const org = await organization(page);
+  const cases: [string, RegExp, string][] = [
+    ["frameworks", /\/readiness$/, "Marcos"], ["policies", /\/policies$/, "Políticas"], ["governance", /\/meetings$/, "Gobierno"],
+    ["privacy", /\/privacy\/requests$/, "Privacidad"], ["integrations", /\/api-tokens$/, "Integraciones"], ["settings", /\/brand$/, "Ajustes"],
+  ];
+  for (const [path, answer, title] of cases) {
+    const release = await hold(page, answer);
+    const asked = page.waitForRequest(answer);
+    await page.goto(`/app/${path}?org=${org}`);
+    await asked;
+    const heading = page.locator(".page-content", { hasText: title });
+    await expect(heading, path).toHaveCSS("visibility", "hidden");
+    await expect(page.locator(".page-loading")).toBeVisible();
+    await expect(heading, "out of reach of the keyboard").toHaveAttribute("inert");
+    release();
+    await expect(heading, path).toHaveCSS("visibility", "visible");
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+  }
+});
+
+test("a panel that a link opens waits for its page, so nothing unseen holds the menu", async ({ page }) => {
+  const org = await organization(page);
+  const release = await hold(page, /\/plan$/);
+  const asked = page.waitForRequest(/\/plan$/);
+  await page.goto(`/app/plan?org=${org}&task=${crypto.randomUUID()}`);
+  await asked;
+  await expect(page.locator(".page-loading")).toBeVisible();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  release();
+  await expect(page.getByRole("dialog")).toBeVisible();
 });
 
 test("the page is drawn with its typeface, which would move the text below, or without it after a while", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
@@ -11,8 +11,8 @@ const path = (orgId: string) => ({ params: { path: { org_id: orgId } } });
 const key = (orgId: string) => ["brand", orgId];
 
 /** Who prepares the organization's compliance work (consultancy-brand spec); null when nobody is set. */
-export function useBrand(orgId: string, enabled = true) {
-  return useQuery({ queryKey: key(orgId), retry: false, enabled, staleTime: 300_000,
+export function useBrand(orgId: string, enabled = true, options: { meta?: QueryMeta } = {}) {
+  return useQuery({ queryKey: key(orgId), retry: false, enabled, staleTime: 300_000, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/brand", path(orgId))) });
 }
 

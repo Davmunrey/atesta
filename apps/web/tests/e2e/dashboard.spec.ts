@@ -43,6 +43,7 @@ test("recorded-result design supports filters, keyboard disclosure, both locales
   await expect(page.locator(".evidence-count")).toHaveCSS("font-size", "32px");
   const row = page.locator("details").filter({ hasText: "Synthetic Alpha" });
   await expect(row).toHaveJSProperty("open", true);
+  await expect(page.locator(".page-content")).toHaveAttribute("data-phase", "shown"); // a key press does not wait for the page to be shown (issue 723)
   await row.locator("summary").press("Enter");
   await expect(row).toHaveJSProperty("open", false);
   await row.locator("summary").press("Enter");

@@ -9,6 +9,7 @@ import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org
 import { AskQuestion } from "./audit-questions";
 import { DownloadDocument } from "./download-document";
 import { useBrand } from "@/lib/api/brand";
+import { usePageShown } from "@/lib/late-answers";
 import { PreparedWith } from "./brand";
 import { ExpectedEvidence } from "./expected-evidence";
 import { AssessmentState } from "./measure-sheet";
@@ -145,12 +146,14 @@ function MeasureLink({ code, label }: { code: string; label?: string }) {
 function Evidence({ groups, ask }: { groups: EvidenceGroup[]; ask?: (code: string) => ReactNode }) {
   const t = useTranslations("dossier");
   const section = useRef<HTMLElement>(null);
+  const shown = usePageShown();
   const [all, setAll] = useState(false);
   const doubted = doubts(groups.flatMap((g) => g.requirements));
   useEffect(() => { // the document arrives after the page, so the browser cannot follow the address by itself
+    if (!shown) return;
     const prefix = `#${measureId("")}`;
     if (window.location.hash.startsWith(prefix)) reveal(decodeURIComponent(window.location.hash.slice(prefix.length)))?.scrollIntoView({ block: "start" });
-  }, []);
+  }, [shown]);
   const toggle = () => {
     for (const row of section.current!.querySelectorAll<HTMLDetailsElement>(".dossier-requirement")) row.open = !all;
     setAll(!all);

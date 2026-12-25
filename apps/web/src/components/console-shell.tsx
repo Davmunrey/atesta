@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useWaitOver } from "@/lib/late-answers";
+import { FOR_FRAME, PageShownProvider, usePagePhase, useWaitOver } from "@/lib/late-answers";
 import { signOutDrafts } from "@/lib/measure-draft";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
@@ -61,7 +61,7 @@ function useMenuSettled(org: Membership | null): boolean {
   const id = org?.organization_id ?? "";
   const asks = org !== null && org.role !== "auditor";
   const use = useRecordUse(id, org !== null);
-  const questions = useAuditQuestions(id, asks);
+  const questions = useAuditQuestions(id, asks, FOR_FRAME);
   const waitOver = useWaitOver(id);
   return org === null || waitOver || (use.isFetched && (!asks || questions.isFetched));
 }
@@ -73,7 +73,7 @@ export function useSections(org: Membership | null): NavGroup[] {
   const c = useTranslations("console");
   const use = useRecordUse(org?.organization_id ?? "", org !== null);
   // The auditor always has it; the rest of the organization, once there is a question.
-  const questions = useAuditQuestions(org?.organization_id ?? "", org !== null && org.role !== "auditor");
+  const questions = useAuditQuestions(org?.organization_id ?? "", org !== null && org.role !== "auditor", FOR_FRAME);
   if (!org) return [];
   const asked = org.role === "auditor" || (questions.data?.length ?? 0) > 0;
   const id = org.organization_id;
@@ -144,10 +144,11 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const menuSettled = useMenuSettled(navigable ? org : null);
-  // The notices are above the page: it is drawn once they are known, so that they never push it down (issue 700).
-  const trial = useTrial(org?.organization_id ?? "", navigable);
-  const waitOver = useWaitOver(org?.organization_id ?? "");
-  const noticesKnown = !navigable || trial.isFetched || waitOver;
+  // The page keeps its place, unseen, until its panels and the notices above it are known: nothing
+  // moves from under the person who is about to press it (issues 700 and 723).
+  const record = ["id", "framework", "measure"].map((name) => params.get(name) ?? "");
+  const opened = usePagePhase([pathname, org?.organization_id ?? "", ...record].join("|"));
+  const phase = navigable ? opened : "shown";
   const account = org && navigable && isContributor(org.role) ? org : null;
   return <AppShell home="/app" nav={navigable ? groups : null} navSettled={menuSettled} navLabel={t("sections")} current={current}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
@@ -157,7 +158,12 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
       {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
-    {org && replaced ? <SuspendedView org={org} /> : noticesKnown ? children : <Loading />}
+    {org && replaced ? <SuspendedView org={org} /> : <>
+      {phase === "waiting" ? <div className="page-loading"><Loading /></div> : null}
+      <PageShownProvider value={phase === "shown"}>
+        <div className="page-content" data-phase={phase} inert={phase === "waiting"}>{children}</div>
+      </PageShownProvider>
+    </>}
   </AppShell>;
 }
 
@@ -214,7 +220,7 @@ function GlobalSearch({ org }: { org: Membership }) {
   const router = useRouter();
   const sections = [...useSections(org).flatMap((g) => g.items),
     ...(canInvite(org.role) ? [{ key: "/app/invitations", label: t("invitations"), href: orgInvitations(org.organization_id) }] : [])];
-  const overview = useOverview(org.organization_id);
+  const overview = useOverview(org.organization_id, FOR_FRAME);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

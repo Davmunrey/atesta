@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import { expectOk, unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
 import type { Role } from "@/lib/permissions";
@@ -41,9 +41,9 @@ export function useMembers(orgId: string, enabled = true) {
   });
 }
 
-export function useOverview(orgId: string) {
+export function useOverview(orgId: string, options: { meta?: QueryMeta } = {}) {
   return useQuery({
-    queryKey: ["overview", orgId], retry: false,
+    queryKey: ["overview", orgId], retry: false, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/overview", { params: { path: { org_id: orgId } } })),
   });
 }

@@ -8,6 +8,7 @@ import { type Membership, orgSupplierAssessment } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
+import { usePageShown } from "@/lib/late-answers";
 import { useMe } from "./auth-gate";
 import { PlanFields, TrackedItem, planOf } from "./corrective-actions";
 
@@ -17,7 +18,8 @@ export function SupplierFollowups({ supplierId, org, open }: { supplierId: strin
   const query = useSupplierFollowups(org.organization_id, supplierId);
   const [adding, setAdding] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
-  const loaded = !query.isPending;
+  const shown = usePageShown();
+  const loaded = !query.isPending && shown;
   useEffect(() => { // a link from "Ahora" lands here once the list has its height
     if (loaded && window.location.hash === "#followups") anchor.current?.scrollIntoView({ block: "start" });
   }, [loaded]);

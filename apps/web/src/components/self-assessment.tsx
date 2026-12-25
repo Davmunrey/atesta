@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePageShown } from "@/lib/late-answers";
 import { orgDossier, orgImport } from "@/lib/org";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
@@ -42,6 +43,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
   const maturity = useMaturity(ctx.orgId, ctx.frameworkKey, Boolean(register.maturity_scale)).data?.maturity;
   // A link from Mi trabajo asks for the corrective actions.
   const [open, setOpen] = useState<Part | null>(() => (window.location.hash === "#corrective-actions" ? "actions" : null));
+  const shown = usePageShown();
   const hasAxes = Object.keys(register.axes).length > 0;
   const category = Object.entries(register.axes).find(([, def]) => !def.keys?.length)?.[0];
   const level = category ? (register.scope?.axis_values as Record<string, unknown> | undefined)?.[category] : undefined;
@@ -65,7 +67,7 @@ export function SelfAssessmentPanel({ register, role, userId, ...ctx }: Ctx & { 
       {step("export", t("step.exportFormats"))}
     </ul>
     <ConfirmExclusions register={register} {...ctx} />
-    {open ? <SidePanel title={titles[open]} onClose={() => setOpen(null)}>
+    {open && shown ? <SidePanel title={titles[open]} onClose={() => setOpen(null)}>
       {open === "scope" ? <ScopeStep register={register} {...ctx} />
         : open === "review" ? <ReviewStep register={register} {...ctx} />
         : open === "maturity" ? register.maturity_scale ? <MaturityStep orgId={ctx.orgId} frameworkKey={ctx.frameworkKey} scale={register.maturity_scale} /> : null

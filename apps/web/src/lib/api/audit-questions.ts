@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { useMutation } from "./use-mutation";
@@ -14,9 +14,9 @@ const LIST = "/api/v1/orgs/{org_id}/audit-questions";
 const key = (orgId: string) => ["audit-questions", orgId] as const;
 
 /** Every question of the organization, those that wait for it first (auditor-questions spec). */
-export function useAuditQuestions(orgId: string, enabled = true) {
+export function useAuditQuestions(orgId: string, enabled = true, options: { meta?: QueryMeta } = {}) {
   return useQuery({
-    queryKey: key(orgId), retry: false, enabled,
+    queryKey: key(orgId), retry: false, enabled, ...options,
     queryFn: () => unwrap(api.GET(LIST, { params: { path: { org_id: orgId } } })),
   });
 }

@@ -2,10 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { useAuthorityReports } from "@/lib/api/authority-reports";
-import { useBreach, usePrivacyRules } from "@/lib/api/privacy";
-import { type IncidentClock, useIncident, useIncidentExchanges, useIncidentUpdate } from "@/lib/api/routines";
-import { useWaitOver } from "@/lib/late-answers";
+import { type IncidentClock, useIncident, useIncidentUpdate } from "@/lib/api/routines";
 import { BreachPanel } from "./breach-panel";
 import { AuthorityReportsPanel } from "./authority-reports-panel";
 import { IncidentRatings } from "./incident-exchange";
@@ -19,28 +16,19 @@ import { Icon } from "@atesta/ui/icons";
 import { SidePanel } from "@atesta/ui/overlay";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 
-/** Whether every panel of the page knows its height: one that answers late pushes down the buttons
- *  below it, and a click under way misses (issue 703). The panels read the same answers. */
-function usePanelsKnown(orgId: string, incidentId: string): boolean {
-  const answers = [useBreach(orgId, incidentId), usePrivacyRules(orgId), useIncidentExchanges(orgId), useAuthorityReports(orgId)];
-  const waitOver = useWaitOver(incidentId);
-  return waitOver || answers.every((a) => a.isFetched);
-}
-
 /** One incident: its reporting deadlines from pack content, its entries, and closing it. */
 export function IncidentView({ org, incidentId }: { org: Membership; incidentId: string }) {
   const t = useTranslations("routines.incidents");
   const format = useFormatter();
   const locale = useLocale();
   const query = useIncident(org.organization_id, incidentId);
-  const panelsKnown = usePanelsKnown(org.organization_id, incidentId);
   const update = useIncidentUpdate(org.organization_id, incidentId);
   const noteId = useId();
   const classifyId = useId();
   const [confirming, setConfirming] = useState(false);
   const [classifying, setClassifying] = useState(false);
   const crumbs = [{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title"), href: orgIncidents(org.organization_id) }];
-  if (query.isPending || (query.isSuccess && !panelsKnown)) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
+  if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const incident = query.data;
   const open = incident.closed_at === null;
