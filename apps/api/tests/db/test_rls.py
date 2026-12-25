@@ -221,7 +221,9 @@ v AS (INSERT INTO internal_audit_versions (id, organization_id, audit_id, title,
   planned_on, recorded_by)
   SELECT gen_random_uuid(), :o, id, 't', 's', 'c', current_date, :u FROM a),
 f AS (INSERT INTO internal_audit_findings (id, organization_id, audit_id, kind, title, detail,
-  recorded_by) SELECT gen_random_uuid(), :o, id, 'minor', 't', 'd', :u FROM a)
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'minor', 't', 'd', :u FROM a RETURNING id),
+w AS (INSERT INTO internal_audit_followups (id, organization_id, finding_id, kind, note,
+  recorded_by) SELECT gen_random_uuid(), :o, id, 'cause', 'n', :u FROM f)
 INSERT INTO internal_audit_reports (id, organization_id, audit_id, finished_on, auditor,
   independence, conclusion, recorded_by)
   SELECT gen_random_uuid(), :o, id, current_date, 'a', 'i', 'c', :u FROM a;

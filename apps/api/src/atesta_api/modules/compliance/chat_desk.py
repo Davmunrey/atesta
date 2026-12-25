@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
-from atesta_api.modules.compliance.due import _all
+from atesta_api.modules.compliance.due import all_dues
 from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.incidents import IncidentIn, record_incident
 from atesta_api.modules.compliance.readiness import awaiting_confirmation
@@ -46,7 +46,7 @@ def _frameworks(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
 class ComplianceDesk:
     def due(self, session: Session, member: Member, today: date) -> list[DueItem]:
         """Overdue, or due in the next 30 days; a member sees their own."""
-        items = [i for i in _all(session, member.organization_id) if i.due_on <= today + AHEAD]
+        items = [i for i in all_dues(session, member.organization_id) if i.due_on <= today + AHEAD]
         mine = due_for(items, member.user_id, member.role)
         return sorted(mine, key=lambda i: (i.due_on, i.kind, i.title_es))
 

@@ -13,7 +13,7 @@ import { AuditForm } from "./audit-form";
 import { RecordSummary, useRecordStates } from "./record-summary";
 import { isoToday } from "@/lib/today";
 
-/** Internal audits (internal-audits spec): what is audited and when, what was found and who answers it. */
+/** Audits, internal and external (internal-audits and external-audits specs): what is audited and when, what was found and who answers it. */
 export function AuditsView({ org }: { org: Membership }) {
   const t = useTranslations("routines.audits");
   const list = useAudits(org.organization_id);
@@ -34,10 +34,11 @@ export function AuditsView({ org }: { org: Membership }) {
         : <div className="table-region" role="region" aria-label={t("list")} tabIndex={0}><table className="w-full text-left">
           <thead><tr><th scope="col">{t("audit")}</th><th scope="col">{t("auditor")}</th><th scope="col">{t("findings")}</th><th scope="col">{t("status")}</th></tr></thead>
           <tbody>{list.data.map((a) => <tr key={a.id}>
-            <td data-label={t("audit")}><Link href={orgAudit(org.organization_id, a.id)} className="text-link underline">{a.title}</Link><span className="block text-sm text-muted">{a.scope}</span></td>
+            <td data-label={t("audit")}><Link href={orgAudit(org.organization_id, a.id)} className="text-link underline">{a.title}</Link><span className="block text-sm text-muted">{t(`types.${a.kind}`)}</span><span className="block text-sm text-muted">{a.scope}</span></td>
             <td data-label={t("auditor")}>{a.report?.auditor || a.auditor || <span className="text-muted">{t("undecided")}</span>}</td>
             <td data-label={t("findings")}>{t("findingCounts", { major: a.major, minor: a.minor, observations: a.observations })}
-              {a.report && a.without_action > 0 ? <span className="block"><Badge state="auditUnanswered">{t("withoutAction", { count: a.without_action })}</Badge></span> : null}</td>
+              {a.report && a.without_action > 0 ? <span className="block"><Badge state="auditUnanswered">{t("unanswered", { count: a.without_action })}</Badge></span> : null}
+              {a.report && a.to_check > 0 ? <span className="block"><Badge state="auditToCheck">{t("toCheck", { count: a.to_check })}</Badge></span> : null}</td>
             <td data-label={t("status")}><AuditStatus audit={a} /></td>
           </tr>)}</tbody>
         </table></div>}

@@ -70,13 +70,14 @@ export function supplierSummary(suppliers: SupplierSummary[], today: string) {
   };
 }
 
-/** Internal audits: those still to be done, and nonconformities of concluded ones that nobody answered. */
+/** Audits: those still to be done, and nonconformities of concluded ones that nobody answered or checked. */
 export function auditSummary(audits: AuditSummary[], today: string) {
   const planned = audits.filter((a) => !a.report && !a.cancelled_reason);
   return {
     planned: planned.length,
     overdue: planned.filter((a) => a.planned_on < today).length,
     unanswered: audits.reduce((n, a) => n + (a.report ? a.without_action : 0), 0),
+    toCheck: audits.reduce((n, a) => n + (a.report ? a.to_check : 0), 0),
   };
 }
 

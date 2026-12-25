@@ -3161,6 +3161,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/cause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Finding Cause
+         * @description Before or after the conclusion. A new cause replaces the last one, and both are kept.
+         */
+        post: operations["record_finding_cause_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__cause_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Finding
+         * @description Whether the correction worked, once it is done. If it did not, the work opens again.
+         */
+        post: operations["check_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
         parameters: {
             query?: never;
@@ -3172,6 +3212,23 @@ export interface paths {
         put?: never;
         /** Withdraw Finding */
         post: operations["withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit Preparation */
+        get: operations["audit_preparation_api_v1_orgs__org_id__internal_audits__audit_id__preparation_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7388,11 +7445,7 @@ export interface components {
             criteria: string;
             /** Frameworks */
             frameworks?: string[];
-            /**
-             * Planned On
-             * Format: date
-             */
-            planned_on: string;
+            planned_on: components["schemas"]["AuditDate"];
             /** Scope */
             scope: string;
             /** Title */
@@ -7403,6 +7456,8 @@ export interface components {
              */
             version_id: string;
         };
+        /** Format: date */
+        AuditDate: string;
         /** AuditFigure */
         AuditFigure: {
             /**
@@ -7452,6 +7507,26 @@ export interface components {
             /** Starts On */
             starts_on?: string | null;
         };
+        /**
+         * AuditFindingFollowup
+         * @description The cause somebody gave, or a check of whether the correction worked.
+         */
+        AuditFindingFollowup: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "cause" | "check";
+            /** Note */
+            note: string;
+            /**
+             * Recorded At
+             * Format: date-time
+             */
+            recorded_at: string;
+            /** Worked */
+            worked: boolean | null;
+        };
         /** AuditFindingIn */
         AuditFindingIn: {
             /** Detail */
@@ -7467,6 +7542,8 @@ export interface components {
             action: components["schemas"]["AuditFindingAction"] | null;
             /** Detail */
             detail: string;
+            /** Followups */
+            followups: components["schemas"]["AuditFindingFollowup"][];
             /**
              * Id
              * Format: uuid
@@ -7478,13 +7555,15 @@ export interface components {
              * Format: date-time
              */
             recorded_at: string;
+            state: components["schemas"]["FindingState"] | null;
             /** Title */
             title: string;
             /** Withdrawn At */
             withdrawn_at: string | null;
         };
-        /** AuditPlanIn */
-        AuditPlanIn: {
+        AuditKind: "internal" | components["schemas"]["ExternalKind"];
+        /** AuditNewIn */
+        AuditNewIn: {
             /**
              * Auditor
              * @default
@@ -7499,11 +7578,9 @@ export interface components {
             criteria: string;
             /** Frameworks */
             frameworks?: string[];
-            /**
-             * Planned On
-             * Format: date
-             */
-            planned_on: string;
+            /** @default internal */
+            kind: components["schemas"]["AuditKind"];
+            planned_on: components["schemas"]["AuditDate"];
             /** Scope */
             scope: string;
             /** Title */
@@ -7543,24 +7620,32 @@ export interface components {
         };
         /** AuditReportIn */
         AuditReportIn: {
+            /** Answers Due On */
+            answers_due_on?: string | null;
             /** Auditor */
             auditor: string;
+            /** Certificate Until */
+            certificate_until?: string | null;
             /** Conclusion */
             conclusion: string;
+            finished_on: components["schemas"]["AuditDate"];
             /**
-             * Finished On
-             * Format: date
+             * Independence
+             * @default
              */
-            finished_on: string;
-            /** Independence */
             independence: string;
+            next_audit?: components["schemas"]["NextAuditIn"] | null;
             /** Report Url */
             report_url?: string | null;
         };
         /** AuditReportOut */
         AuditReportOut: {
+            /** Answers Due On */
+            answers_due_on: string | null;
             /** Auditor */
             auditor: string;
+            /** Certificate Until */
+            certificate_until: string | null;
             /** Conclusion */
             conclusion: string;
             /**
@@ -9636,6 +9721,8 @@ export interface components {
             /** Withdrawn At */
             withdrawn_at: string | null;
         };
+        /** @enum {string} */
+        Declared: "implemented" | "partially_implemented" | "not_implemented" | "not_applicable";
         /** DeletionIn */
         DeletionIn: {
             /** Confirm Email */
@@ -9949,7 +10036,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "audit_finding" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
+            kind: "policy_review" | "policy_unapproved" | "access_review" | "access_review_overdue" | "access_removal" | "training_open" | "training_unclosed" | "incident_clock" | "supplier_unreviewed" | "supplier_review" | "supplier_document" | "law_change" | "internal_audit" | "external_audit" | "audit_finding" | "audit_finding_check" | "audit_next" | "audit_certificate" | "audit_step" | "continuity_unapproved" | "continuity_review" | "continuity_untested" | "continuity_test" | "control_worsened" | "risk_review" | "register_risk_review" | "register_risk_unevaluated" | "objective" | "objective_check" | "meeting" | "privacy_request" | "privacy_register_review" | "impact_assessment" | "impact_review" | "incident_breach" | "supplier_assessment" | "supplier_evaluation" | "evidence_answer" | "evidence_unanswered" | "supplier_followup" | "client_questionnaire" | "employee_report";
             /** Overdue */
             overdue: boolean;
             /** Owner User Id */
@@ -10425,6 +10512,8 @@ export interface components {
             /** Risk */
             risk: string;
         };
+        /** @enum {string} */
+        ExternalKind: "certification" | "surveillance" | "renewal";
         /** FeedEvent */
         FeedEvent: {
             /** Action */
@@ -10535,6 +10624,18 @@ export interface components {
             options: components["schemas"]["Candidate"][];
             value: components["schemas"]["Candidate"] | null;
         };
+        /** FindingCauseIn */
+        FindingCauseIn: {
+            /** Cause */
+            cause: string;
+        };
+        /** FindingCheckIn */
+        FindingCheckIn: {
+            /** Note */
+            note: string;
+            /** Worked */
+            worked: boolean;
+        };
         /** FindingOut */
         FindingOut: {
             /** Check Id */
@@ -10582,6 +10683,8 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** @enum {string} */
+        FindingState: "unanswered" | "correcting" | "to_check" | "closed" | "dropped";
         /** FollowupIn */
         FollowupIn: {
             /** Assessment Id */
@@ -11525,10 +11628,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["AuditKind"];
             /** Major */
             major: number;
             /** Minor */
             minor: number;
+            /** Not Closed */
+            not_closed: number;
             /** Observations */
             observations: number;
             /**
@@ -11541,6 +11647,8 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /** To Check */
+            to_check: number;
             /**
              * Version Id
              * Format: uuid
@@ -11571,10 +11679,13 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["AuditKind"];
             /** Major */
             major: number;
             /** Minor */
             minor: number;
+            /** Not Closed */
+            not_closed: number;
             /** Observations */
             observations: number;
             /**
@@ -11587,6 +11698,8 @@ export interface components {
             scope: string;
             /** Title */
             title: string;
+            /** To Check */
+            to_check: number;
             /**
              * Version Id
              * Format: uuid
@@ -12082,6 +12195,19 @@ export interface components {
              * @enum {string}
              */
             sign_in: "email" | "microsoft" | "google";
+        };
+        /** MeasureChange */
+        MeasureChange: {
+            before: components["schemas"]["Declared"];
+            /** Code */
+            code: string;
+            /** Framework Key */
+            framework_key: string;
+            now: components["schemas"]["Declared"];
+            /** Title En */
+            title_en: string | null;
+            /** Title Es */
+            title_es: string;
         };
         /** MeasureDetail */
         MeasureDetail: {
@@ -12708,6 +12834,14 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** @enum {string} */
+        NewKey: "policies" | "suppliers" | "assets" | "risks" | "incidents";
+        /** NewRecords */
+        NewRecords: {
+            /** Count */
+            count: number;
+            key: components["schemas"]["NewKey"];
+        };
         /** NewReportIn */
         NewReportIn: {
             /** Incident Id */
@@ -12728,6 +12862,13 @@ export interface components {
             owner_user_id?: string | null;
             /** Starts On */
             starts_on?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** NextAuditIn */
+        NextAuditIn: {
+            kind: components["schemas"]["ExternalKind"];
+            planned_on: components["schemas"]["AuditDate"];
             /** Title */
             title: string;
         };
@@ -13035,6 +13176,8 @@ export interface components {
         OrganizationReadiness: {
             /** Assessed */
             assessed: number;
+            /** Audit Id */
+            audit_id: string | null;
             /** Audit On */
             audit_on: string | null;
             /** Followed */
@@ -13646,6 +13789,30 @@ export interface components {
             enabled: boolean;
             kind: components["schemas"]["Kind"];
         };
+        /** Preparation */
+        Preparation: {
+            /** Changed */
+            changed: components["schemas"]["MeasureChange"][];
+            /** First Assessed */
+            first_assessed: number;
+            /** New */
+            new: components["schemas"]["NewRecords"][];
+            previous: components["schemas"]["PreviousAudit"] | null;
+            /** Shown */
+            shown: components["schemas"]["Shown"][];
+            /**
+             * Since
+             * Format: date
+             */
+            since: string;
+            /** Steps */
+            steps: components["schemas"]["PreparationStep"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** PreparationControl */
         PreparationControl: {
             /** Checks */
@@ -13665,6 +13832,25 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        /** PreparationStep */
+        PreparationStep: {
+            /**
+             * By
+             * Format: date
+             */
+            by: string;
+            /** Count */
+            count: number;
+            /** Done */
+            done: boolean;
+            /** Frameworks */
+            frameworks: string[];
+            key: components["schemas"]["StepKey"];
+            /** Planned On */
+            planned_on: string | null;
+            /** Unevidenced */
+            unevidenced: number;
+        };
         /** Preview */
         Preview: {
             /** Access Expires On */
@@ -13674,6 +13860,22 @@ export interface components {
             /** Organization Name */
             organization_name: string;
             role: components["schemas"]["Role"];
+        };
+        /** PreviousAudit */
+        PreviousAudit: {
+            /**
+             * Finished On
+             * Format: date
+             */
+            finished_on: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["AuditKind"];
+            /** Title */
+            title: string;
         };
         /** PrivacyProfileIn */
         PrivacyProfileIn: {
@@ -16036,6 +16238,21 @@ export interface components {
         };
         /** @enum {string} */
         Severity: "degraded" | "down";
+        /**
+         * Shown
+         * @description What was recorded as done in one register since the last audit.
+         */
+        Shown: {
+            /** Count */
+            count: number;
+            key: components["schemas"]["ShownKey"];
+            /** Last On */
+            last_on: string | null;
+            /** Months */
+            months: number;
+        };
+        /** @enum {string} */
+        ShownKey: "access_reviews" | "policies" | "training" | "suppliers" | "continuity" | "risk_analyses" | "internal_audits" | "minutes" | "incidents" | "corrective_actions";
         /** ShownQuestion */
         ShownQuestion: {
             /** Answer */
@@ -16211,6 +16428,8 @@ export interface components {
              */
             written_at: string;
         };
+        /** @enum {string} */
+        StepKey: "nonconformities" | "internal_audit" | "risk_analysis" | "measures" | "rehearsal" | "management_review" | "falls_due";
         /** StoppedService */
         StoppedService: {
             /** Approved */
@@ -24095,7 +24314,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AuditPlanIn"];
+                "application/json": components["schemas"]["AuditNewIn"];
             };
         };
         responses: {
@@ -24332,6 +24551,80 @@ export interface operations {
             };
         };
     };
+    record_finding_cause_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__cause_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingCauseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                finding_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingCheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post: {
         parameters: {
             query?: never;
@@ -24352,6 +24645,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InternalAuditOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_preparation_api_v1_orgs__org_id__internal_audits__audit_id__preparation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                audit_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preparation"];
                 };
             };
             /** @description Validation Error */

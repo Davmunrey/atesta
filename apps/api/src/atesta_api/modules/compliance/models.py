@@ -1412,13 +1412,21 @@ class SupplierReview(TenantMixin, Base):
 FINDING_KINDS = ("major", "minor", "observation")
 
 
+AUDIT_KINDS = ("internal", "certification", "surveillance", "renewal")
+
+
 class InternalAudit(TenantMixin, Base):
-    """An internal audit's identity; its plan is in its versions and its outcome in its report."""
+    """An audit's identity, internal or external (external-audits spec); its plan is in its
+    versions and its outcome in its report."""
 
     __tablename__ = "internal_audits"
-    __table_args__ = (UniqueConstraint("organization_id", "id"),)
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(f"kind IN ({_sql_list(AUDIT_KINDS)})", name="kind"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    kind: Mapped[str] = mapped_column(Text, server_default="internal")  # never changes
     created_by: Mapped[uuid.UUID]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -1498,6 +1506,37 @@ class InternalAuditFinding(TenantMixin, Base):
     withdrawn_by: Mapped[uuid.UUID | None]
 
 
+class InternalAuditFollowup(TenantMixin, Base):
+    """Append-only: the cause of a nonconformity, or a check of whether its correction worked. A
+    person states both; the latest of each kind is current (external-audits spec)."""
+
+    __tablename__ = "internal_audit_followups"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        ForeignKeyConstraint(
+            ["organization_id", "finding_id"],
+            ["internal_audit_findings.organization_id", "internal_audit_findings.id"],
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("kind IN ('cause', 'check')", name="kind"),
+        CheckConstraint("length(btrim(note)) BETWEEN 1 AND 2000", name="note_length"),
+        CheckConstraint("(kind = 'check') = (worked IS NOT NULL)", name="check_has_result"),
+        Index(
+            "ix_internal_audit_followups_finding", "organization_id", "finding_id", "recorded_at"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    finding_id: Mapped[uuid.UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text)
+    worked: Mapped[bool | None]
+    recorded_by: Mapped[uuid.UUID]
+    recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class InternalAuditReport(TenantMixin, Base):
     """Append-only, one per audit: who audited, why they are independent, and the conclusion.
     A person states it; Atesta never grades an audit or an auditor (ADR-005)."""
@@ -1508,9 +1547,7 @@ class InternalAuditReport(TenantMixin, Base):
         UniqueConstraint("organization_id", "audit_id"),
         _of_audit(),
         CheckConstraint("length(btrim(auditor)) BETWEEN 1 AND 200", name="auditor_length"),
-        CheckConstraint(
-            "length(btrim(independence)) BETWEEN 1 AND 1000", name="independence_length"
-        ),
+        CheckConstraint("length(independence) <= 1000", name="independence_length"),
         CheckConstraint("length(btrim(conclusion)) BETWEEN 1 AND 3000", name="conclusion_length"),
         CheckConstraint(
             "report_url IS NULL"
@@ -1523,9 +1560,11 @@ class InternalAuditReport(TenantMixin, Base):
     audit_id: Mapped[uuid.UUID]
     finished_on: Mapped[date] = mapped_column(Date)
     auditor: Mapped[str] = mapped_column(Text)
-    independence: Mapped[str] = mapped_column(Text)
+    independence: Mapped[str] = mapped_column(Text)  # empty only for an external audit
     conclusion: Mapped[str] = mapped_column(Text)
     report_url: Mapped[str | None] = mapped_column(Text)
+    answers_due_on: Mapped[date | None] = mapped_column(Date)  # external audits only
+    certificate_until: Mapped[date | None] = mapped_column(Date)  # external audits only
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

@@ -151,7 +151,7 @@ describe("the menu", () => {
   it("leaves an auditor's menu as it was, and asks for no queue", async () => {
     show("/app/org?org=primary", { role: "auditor" });
     const nav = await menu();
-    await waitFor(() => expect(within(nav).getByRole("link", { name: "Internal audits" })).toBeTruthy());
+    await waitFor(() => expect(within(nav).getByRole("link", { name: "Audits" })).toBeTruthy());
     expect(within(nav).getByRole("link", { name: "Overview" })).toBeTruthy();
     expect(within(nav).queryByRole("button", { name: "Queue" })).toBeNull();
     expect(requests.filter((r) => /routines\/due|\/plan|my-work|readiness/.test(r.url))).toEqual([]);

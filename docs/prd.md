@@ -113,6 +113,8 @@ have no requirement id; each has a spec and a row in
   [an MCP server for AI agents](specs/mcp-server.md) and
   [Slack and Teams notices](specs/chat-notices.md), where a linked person can also
   [see what is due, assign and report an incident](specs/chat-desk.md).
+- **From one external audit to the next:** [its date, the steps before it, what changed and its nonconformities until they are
+  closed](specs/external-audits.md).
 - **Before the auditor comes:** [an audit rehearsal](specs/audit-rehearsal.md): a sample Grulla picks and what an
   auditor would ask about it, beside the sentence of the dossier it objects to. It gives no grade and does not say an audit would be passed.
 - **Watching the law:** [amendments to the texts behind each framework](specs/law-watch.md).

@@ -88,7 +88,7 @@ key, and no table, column or code path names one.
 
 - Audit checklists per requirement, and sampling.
 - Recurring audits created automatically: a person plans each one.
-- Turning the external certification audit into a record of its own.
+- The external certification audit: [external-audits](external-audits.md) added it to this register.
 - Writing audits through API keys or the MCP server.
 - Attaching files to an audit. The report is linked, or attached to the control as evidence.
 

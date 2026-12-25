@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.ai.api import MAX_PASSAGE, AiDraft, Ask, draft, require_ai
 from atesta_api.modules.billing.api import require_framework
-from atesta_api.modules.compliance.audits import _row as audit_row
+from atesta_api.modules.compliance.audits import audit_row
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.client_questionnaires import (
     MAX_ANSWER,

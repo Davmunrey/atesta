@@ -62,7 +62,7 @@ it("lists only what needs something, in order, and marks only what is late (#756
     ["Training", "1 training course ended but not closed.", "Needs action"],
     ["Incidents", "Could not load.", ""],
   ]);
-  expect(quiet("No records")).toEqual(["Access reviews", "Suppliers", "Internal audits", "Business continuity", "Risks", "Privacy"]);
+  expect(quiet("No records")).toEqual(["Access reviews", "Suppliers", "Audits", "Business continuity", "Risks", "Privacy"]);
   expect(screen.queryByText("Nothing pending")).toBeNull();
   expect(within(table).getByRole("link", { name: "Policies" }).getAttribute("href")).toBe("/app/policies?org=primary");
   expect(within(table).getByRole("link", { name: "Incidents" }).getAttribute("href")).toBe("/app/incidents?org=primary");

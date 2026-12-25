@@ -17,7 +17,13 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import framework_shapes
-from atesta_api.modules.compliance.goals import GoalIn, goals, record_goal
+from atesta_api.modules.compliance.goals import (
+    GoalIn,
+    check_audit_date,
+    goals,
+    lock_audit_dates,
+    record_goal,
+)
 from atesta_api.modules.compliance.models import (
     FrameworkGoal,
     FrameworkScope,
@@ -206,12 +212,14 @@ def choose_frameworks(
     known = [f.key for f in active_frameworks(session)]
     if not set(body.followed) <= set(known):
         raise HTTPException(404, detail={"code": "compliance.not_found"})
+    lock_audit_dates(session, member.organization_id)  # before reading: the dates are written back
     current = goals(session, member.organization_id)
     for key in known:
         before = current.get(key)
         audit_on = before.audit_on if before else None
         if key == body.audit_framework:
             audit_on = body.audit_on
+            check_audit_date(session, member.organization_id, key, audit_on)
         goal = GoalIn(followed=key in body.followed, audit_on=audit_on)
         if before is None or (before.followed, before.audit_on) != (goal.followed, audit_on):
             record_goal(session, member, key, goal)

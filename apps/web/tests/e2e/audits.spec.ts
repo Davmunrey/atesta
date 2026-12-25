@@ -54,5 +54,5 @@ test("an audit is planned, finds something, is concluded and asks for its correc
   await expectSound(page, "corrective action");
 
   await page.goto(`/app/audits?org=${org}`);
-  await expect(page.getByText("1 nonconformity with no corrective action.")).toBeVisible();
+  await expect(page.getByText("1 nonconformity unanswered.")).toBeVisible();
 });

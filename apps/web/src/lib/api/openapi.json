@@ -3327,9 +3327,7 @@
             "type": "array"
           },
           "planned_on": {
-            "format": "date",
-            "title": "Planned On",
-            "type": "string"
+            "$ref": "#/components/schemas/AuditDate"
           },
           "scope": {
             "maxLength": 2000,
@@ -3358,6 +3356,10 @@
         ],
         "title": "AuditChangeIn",
         "type": "object"
+      },
+      "AuditDate": {
+        "format": "date",
+        "type": "string"
       },
       "AuditFigure": {
         "properties": {
@@ -3510,6 +3512,47 @@
         "title": "AuditFindingActionIn",
         "type": "object"
       },
+      "AuditFindingFollowup": {
+        "description": "The cause somebody gave, or a check of whether the correction worked.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "cause",
+              "check"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "worked": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worked"
+          }
+        },
+        "required": [
+          "kind",
+          "note",
+          "worked",
+          "recorded_at"
+        ],
+        "title": "AuditFindingFollowup",
+        "type": "object"
+      },
       "AuditFindingIn": {
         "properties": {
           "detail": {
@@ -3560,6 +3603,13 @@
             "title": "Detail",
             "type": "string"
           },
+          "followups": {
+            "items": {
+              "$ref": "#/components/schemas/AuditFindingFollowup"
+            },
+            "title": "Followups",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -3572,6 +3622,16 @@
             "format": "date-time",
             "title": "Recorded At",
             "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FindingState"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "title": "Title",
@@ -3597,12 +3657,25 @@
           "detail",
           "recorded_at",
           "withdrawn_at",
-          "action"
+          "action",
+          "state",
+          "followups"
         ],
         "title": "AuditFindingOut",
         "type": "object"
       },
-      "AuditPlanIn": {
+      "AuditKind": {
+        "anyOf": [
+          {
+            "const": "internal",
+            "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/ExternalKind"
+          }
+        ]
+      },
+      "AuditNewIn": {
         "properties": {
           "auditor": {
             "default": "",
@@ -3631,10 +3704,12 @@
             "title": "Frameworks",
             "type": "array"
           },
+          "kind": {
+            "$ref": "#/components/schemas/AuditKind",
+            "default": "internal"
+          },
           "planned_on": {
-            "format": "date",
-            "title": "Planned On",
-            "type": "string"
+            "$ref": "#/components/schemas/AuditDate"
           },
           "scope": {
             "maxLength": 2000,
@@ -3655,7 +3730,7 @@
           "criteria",
           "planned_on"
         ],
-        "title": "AuditPlanIn",
+        "title": "AuditNewIn",
         "type": "object"
       },
       "AuditPointsIn": {
@@ -3763,11 +3838,35 @@
       },
       "AuditReportIn": {
         "properties": {
+          "answers_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers Due On"
+          },
           "auditor": {
             "maxLength": 200,
             "minLength": 1,
             "title": "Auditor",
             "type": "string"
+          },
+          "certificate_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Until"
           },
           "conclusion": {
             "maxLength": 3000,
@@ -3776,15 +3875,23 @@
             "type": "string"
           },
           "finished_on": {
-            "format": "date",
-            "title": "Finished On",
-            "type": "string"
+            "$ref": "#/components/schemas/AuditDate"
           },
           "independence": {
+            "default": "",
             "maxLength": 1000,
-            "minLength": 1,
             "title": "Independence",
             "type": "string"
+          },
+          "next_audit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextAuditIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "report_url": {
             "anyOf": [
@@ -3804,7 +3911,6 @@
         "required": [
           "finished_on",
           "auditor",
-          "independence",
           "conclusion"
         ],
         "title": "AuditReportIn",
@@ -3812,9 +3918,33 @@
       },
       "AuditReportOut": {
         "properties": {
+          "answers_due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers Due On"
+          },
           "auditor": {
             "title": "Auditor",
             "type": "string"
+          },
+          "certificate_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificate Until"
           },
           "conclusion": {
             "title": "Conclusion",
@@ -3852,6 +3982,8 @@
           "independence",
           "conclusion",
           "report_url",
+          "answers_due_on",
+          "certificate_until",
           "recorded_at"
         ],
         "title": "AuditReportOut",
@@ -9610,6 +9742,15 @@
         "title": "DecisionOut",
         "type": "object"
       },
+      "Declared": {
+        "enum": [
+          "implemented",
+          "partially_implemented",
+          "not_implemented",
+          "not_applicable"
+        ],
+        "type": "string"
+      },
       "DeletionIn": {
         "properties": {
           "confirm_email": {
@@ -10654,7 +10795,12 @@
               "supplier_document",
               "law_change",
               "internal_audit",
+              "external_audit",
               "audit_finding",
+              "audit_finding_check",
+              "audit_next",
+              "audit_certificate",
+              "audit_step",
               "continuity_unapproved",
               "continuity_review",
               "continuity_untested",
@@ -11999,6 +12145,14 @@
         "title": "ExposureOut",
         "type": "object"
       },
+      "ExternalKind": {
+        "enum": [
+          "certification",
+          "surveillance",
+          "renewal"
+        ],
+        "type": "string"
+      },
       "FeedEvent": {
         "properties": {
           "action": {
@@ -12288,6 +12442,41 @@
         "title": "Finding",
         "type": "object"
       },
+      "FindingCauseIn": {
+        "properties": {
+          "cause": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Cause",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cause"
+        ],
+        "title": "FindingCauseIn",
+        "type": "object"
+      },
+      "FindingCheckIn": {
+        "properties": {
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "worked": {
+            "title": "Worked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "worked",
+          "note"
+        ],
+        "title": "FindingCheckIn",
+        "type": "object"
+      },
       "FindingOut": {
         "properties": {
           "check_id": {
@@ -12393,6 +12582,16 @@
         ],
         "title": "FindingPage",
         "type": "object"
+      },
+      "FindingState": {
+        "enum": [
+          "unanswered",
+          "correcting",
+          "to_check",
+          "closed",
+          "dropped"
+        ],
+        "type": "string"
       },
       "FollowupIn": {
         "properties": {
@@ -15093,12 +15292,19 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "$ref": "#/components/schemas/AuditKind"
+          },
           "major": {
             "title": "Major",
             "type": "integer"
           },
           "minor": {
             "title": "Minor",
+            "type": "integer"
+          },
+          "not_closed": {
+            "title": "Not Closed",
             "type": "integer"
           },
           "observations": {
@@ -15128,6 +15334,10 @@
             "title": "Title",
             "type": "string"
           },
+          "to_check": {
+            "title": "To Check",
+            "type": "integer"
+          },
           "version_id": {
             "format": "uuid",
             "title": "Version Id",
@@ -15154,6 +15364,7 @@
           "planned_on",
           "cancelled_reason",
           "id",
+          "kind",
           "version_id",
           "created_at",
           "report",
@@ -15161,6 +15372,8 @@
           "minor",
           "observations",
           "without_action",
+          "to_check",
+          "not_closed",
           "findings",
           "versions"
         ],
@@ -15198,12 +15411,19 @@
             "title": "Id",
             "type": "string"
           },
+          "kind": {
+            "$ref": "#/components/schemas/AuditKind"
+          },
           "major": {
             "title": "Major",
             "type": "integer"
           },
           "minor": {
             "title": "Minor",
+            "type": "integer"
+          },
+          "not_closed": {
+            "title": "Not Closed",
             "type": "integer"
           },
           "observations": {
@@ -15233,6 +15453,10 @@
             "title": "Title",
             "type": "string"
           },
+          "to_check": {
+            "title": "To Check",
+            "type": "integer"
+          },
           "version_id": {
             "format": "uuid",
             "title": "Version Id",
@@ -15252,13 +15476,16 @@
           "planned_on",
           "cancelled_reason",
           "id",
+          "kind",
           "version_id",
           "created_at",
           "report",
           "major",
           "minor",
           "observations",
-          "without_action"
+          "without_action",
+          "to_check",
+          "not_closed"
         ],
         "title": "InternalAuditSummary",
         "type": "object"
@@ -16619,6 +16846,49 @@
           "memberships"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MeasureChange": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/Declared"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "now": {
+            "$ref": "#/components/schemas/Declared"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "title_es": {
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "framework_key",
+          "code",
+          "title_es",
+          "title_en",
+          "before",
+          "now"
+        ],
+        "title": "MeasureChange",
         "type": "object"
       },
       "MeasureDetail": {
@@ -18346,6 +18616,33 @@
         "title": "NewFormRowIn",
         "type": "object"
       },
+      "NewKey": {
+        "enum": [
+          "policies",
+          "suppliers",
+          "assets",
+          "risks",
+          "incidents"
+        ],
+        "type": "string"
+      },
+      "NewRecords": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "$ref": "#/components/schemas/NewKey"
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "NewRecords",
+        "type": "object"
+      },
       "NewReportIn": {
         "properties": {
           "incident_id": {
@@ -18424,6 +18721,29 @@
           "title"
         ],
         "title": "NewTaskIn",
+        "type": "object"
+      },
+      "NextAuditIn": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ExternalKind"
+          },
+          "planned_on": {
+            "$ref": "#/components/schemas/AuditDate"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "planned_on"
+        ],
+        "title": "NextAuditIn",
         "type": "object"
       },
       "NoValueReason": {
@@ -19355,6 +19675,18 @@
             "title": "Assessed",
             "type": "integer"
           },
+          "audit_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Id"
+          },
           "audit_on": {
             "anyOf": [
               {
@@ -19489,6 +19821,7 @@
           "last_assessed_at",
           "followed",
           "audit_on",
+          "audit_id",
           "unevidenced",
           "groups"
         ],
@@ -21286,6 +21619,74 @@
         "title": "PreferenceOut",
         "type": "object"
       },
+      "Preparation": {
+        "properties": {
+          "changed": {
+            "items": {
+              "$ref": "#/components/schemas/MeasureChange"
+            },
+            "title": "Changed",
+            "type": "array"
+          },
+          "first_assessed": {
+            "title": "First Assessed",
+            "type": "integer"
+          },
+          "new": {
+            "items": {
+              "$ref": "#/components/schemas/NewRecords"
+            },
+            "title": "New",
+            "type": "array"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousAudit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "shown": {
+            "items": {
+              "$ref": "#/components/schemas/Shown"
+            },
+            "title": "Shown",
+            "type": "array"
+          },
+          "since": {
+            "format": "date",
+            "title": "Since",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/PreparationStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "since",
+          "previous",
+          "steps",
+          "changed",
+          "first_assessed",
+          "new",
+          "shown"
+        ],
+        "title": "Preparation",
+        "type": "object"
+      },
       "PreparationControl": {
         "properties": {
           "checks": {
@@ -21340,6 +21741,60 @@
         "title": "PreparationControl",
         "type": "object"
       },
+      "PreparationStep": {
+        "properties": {
+          "by": {
+            "format": "date",
+            "title": "By",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Frameworks",
+            "type": "array"
+          },
+          "key": {
+            "$ref": "#/components/schemas/StepKey"
+          },
+          "planned_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned On"
+          },
+          "unevidenced": {
+            "title": "Unevidenced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "by",
+          "done",
+          "count",
+          "unevidenced",
+          "frameworks",
+          "planned_on"
+        ],
+        "title": "PreparationStep",
+        "type": "object"
+      },
       "Preview": {
         "properties": {
           "access_expires_on": {
@@ -21373,6 +21828,35 @@
           "access_expires_on"
         ],
         "title": "Preview",
+        "type": "object"
+      },
+      "PreviousAudit": {
+        "properties": {
+          "finished_on": {
+            "format": "date",
+            "title": "Finished On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AuditKind"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "finished_on"
+        ],
+        "title": "PreviousAudit",
         "type": "object"
       },
       "PrivacyProfileIn": {
@@ -27958,6 +28442,57 @@
         ],
         "type": "string"
       },
+      "Shown": {
+        "description": "What was recorded as done in one register since the last audit.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ShownKey"
+          },
+          "last_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last On"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "count",
+          "months",
+          "last_on"
+        ],
+        "title": "Shown",
+        "type": "object"
+      },
+      "ShownKey": {
+        "enum": [
+          "access_reviews",
+          "policies",
+          "training",
+          "suppliers",
+          "continuity",
+          "risk_analyses",
+          "internal_audits",
+          "minutes",
+          "incidents",
+          "corrective_actions"
+        ],
+        "type": "string"
+      },
       "ShownQuestion": {
         "properties": {
           "answer": {
@@ -28426,6 +28961,18 @@
         ],
         "title": "StatusUpdateOut",
         "type": "object"
+      },
+      "StepKey": {
+        "enum": [
+          "nonconformities",
+          "internal_audit",
+          "risk_analysis",
+          "measures",
+          "rehearsal",
+          "management_review",
+          "falls_due"
+        ],
+        "type": "string"
       },
       "StoppedService": {
         "properties": {
@@ -43693,7 +44240,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuditPlanIn"
+                "$ref": "#/components/schemas/AuditNewIn"
               }
             }
           },
@@ -44141,6 +44688,164 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/cause": {
+      "post": {
+        "description": "Before or after the conclusion. A new cause replaces the last one, and both are kept.",
+        "operationId": "record_finding_cause_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__cause_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingCauseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Finding Cause",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/check": {
+      "post": {
+        "description": "Whether the correction worked, once it is done. If it did not, the work opens again.",
+        "operationId": "check_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingCheckIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalAuditOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Finding",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/findings/{finding_id}/withdraw": {
       "post": {
         "operationId": "withdraw_finding_api_v1_orgs__org_id__internal_audits__audit_id__findings__finding_id__withdraw_post",
@@ -44204,6 +44909,64 @@
           }
         ],
         "summary": "Withdraw Finding",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/internal-audits/{audit_id}/preparation": {
+      "get": {
+        "operationId": "audit_preparation_api_v1_orgs__org_id__internal_audits__audit_id__preparation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "audit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Audit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preparation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Audit Preparation",
         "tags": [
           "compliance"
         ]

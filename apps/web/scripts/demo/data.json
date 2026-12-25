@@ -493,6 +493,20 @@
       "findings": []
     }
   ],
+  "external_audit": {
+    "plan": { "kind": "certification", "title": "ENS certification", "scope": "Citizen portal and file management service", "criteria": "ENS, medium category", "auditor": "Example Certification" },
+    "finished_days_ago": 215,
+    "findings": [
+      { "finding": { "kind": "minor", "title": "Restores are not tested every quarter", "detail": "The log shows one restore test in twelve months." },
+        "cause": "Nobody had the test in their calendar.", "correction": "A restore test every quarter, with a person in charge.",
+        "check": { "worked": true, "note": "The last two quarterly tests and their logs." } },
+      { "finding": { "kind": "minor", "title": "The network diagram does not show the new site", "detail": "The diagram is dated before the move." },
+        "cause": "The move did not include the documents.", "correction": "Diagram redrawn with the new site." }
+    ],
+    "report": { "auditor": "Example Certification", "conclusion": "Certificate issued, with two minor nonconformities to correct." },
+    "certificate_in_days": 515,
+    "next_audit": { "kind": "surveillance", "title": "ENS yearly audit" }
+  },
   "continuity": [
     {
       "service": {

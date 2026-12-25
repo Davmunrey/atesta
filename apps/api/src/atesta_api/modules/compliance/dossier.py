@@ -352,11 +352,12 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
     )
     counts = next(iter(framework_counts(session, org, shapes, today)), None)
     due_items = routines_due(member, session)
-    # Audits of this framework, or of none in particular: the counts and the list speak of the same.
+    # Internal audits of this framework, or of none in particular (external-audits spec): the
+    # counts and the list speak of the same.
     audits = [
         a
         for a in list_internal_audits(member, session)
-        if not a.frameworks or framework_key in a.frameworks
+        if a.kind == "internal" and (not a.frameworks or framework_key in a.frameworks)
     ]
     covering = {a.id for a in audits}
     due = Counter(

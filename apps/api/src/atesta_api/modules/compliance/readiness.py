@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
 from atesta_api.modules.compliance.coverage import evidence_since
-from atesta_api.modules.compliance.goals import goals
+from atesta_api.modules.compliance.goals import goals, open_external_audits
 from atesta_api.modules.compliance.models import (
     AssessmentReview,
     FrameworkScope,
@@ -69,6 +69,7 @@ class GroupReadiness(BaseModel):
 class OrganizationReadiness(FrameworkReadiness):
     followed: bool  # false: the organization chose not to follow it (home-goals spec)
     audit_on: date | None
+    audit_id: uuid.UUID | None  # the external audit that sets the date (external-audits spec)
     unevidenced: int  # implemented measures with no evidence recorded (home-roles spec)
     groups: list[GroupReadiness]  # the source's order; empty when the pack names none
 
@@ -108,6 +109,7 @@ def organization_readiness(
     assessed = _latest_assessments(session, org, [s.key for s in shapes])
     counts = framework_counts(session, org, shapes, local_today(), assessed=assessed)
     goal = goals(session, org)
+    audits = open_external_audits(session, org)
     scopes = _latest_scopes(session, org, [s.key for s in shapes])
     evidenced = evidence_since(session, org, [s.key for s in shapes])
     return [
@@ -115,6 +117,7 @@ def organization_readiness(
             **found.model_dump(),
             followed=current.followed if (current := goal.get(shape.key)) else True,
             audit_on=current.audit_on if current else None,
+            audit_id=audits[shape.key][1] if shape.key in audits else None,
             unevidenced=sum(
                 1
                 for code, a in assessed[shape.key].items()

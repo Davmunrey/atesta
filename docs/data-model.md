@@ -63,7 +63,7 @@ work, with a checked logo). The base layer keeps `audit_events`.
 | Supplier assessments | `supplier_questionnaires`, `supplier_questionnaire_versions`, `supplier_assessments` (the link's token only as its SHA-256), `supplier_responses`, `supplier_evaluations`, `supplier_followups`, `supplier_followup_updates` |
 | Public trust page | `trust_pages` (one row per organization: what was picked, and its public address) |
 | Official forms and reports | `form_rows`, `form_row_versions`, `authority_reports`, `authority_report_versions` |
-| Internal audits | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_reports` |
+| Audits, internal and external | `internal_audits`, `internal_audit_versions`, `internal_audit_findings`, `internal_audit_followups`, `internal_audit_reports` |
 | Continuity | `continuity_services`, `continuity_service_versions`, `continuity_approvals`, `continuity_tests` |
 | Governance | `objectives`, `objective_versions`, `objective_measurements`, `committees`, `committee_versions`, `meetings`, `meeting_versions`, `meeting_decisions`, `meeting_approvals` |
 | Privacy | `privacy_profiles`, `privacy_reviews`, `processing_activities`, `processing_activity_versions`, `supplier_processing`, `impact_screenings`, `impact_assessments`, `impact_decisions`, `privacy_requests`, `privacy_request_updates`, `incident_breaches` |

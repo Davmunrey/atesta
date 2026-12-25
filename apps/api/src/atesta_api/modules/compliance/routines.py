@@ -27,6 +27,7 @@ from atesta_api.modules.compliance.access_removals import (
     record_removals,
     removals_of,
 )
+from atesta_api.modules.compliance.audit_steps import step_dues
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
@@ -518,7 +519,12 @@ class DueItem(BaseModel):
         "supplier_document",
         "law_change",
         "internal_audit",
+        "external_audit",
         "audit_finding",
+        "audit_finding_check",
+        "audit_next",
+        "audit_certificate",
+        "audit_step",
         "continuity_unapproved",
         "continuity_review",
         "continuity_untested",
@@ -573,7 +579,12 @@ RECORD_OF: dict[str, RecordKind] = {
     "supplier_review": "supplier",
     "supplier_document": "supplier",
     "internal_audit": "internal_audit",
+    "external_audit": "internal_audit",
     "audit_finding": "internal_audit",
+    "audit_finding_check": "internal_audit",
+    "audit_next": "internal_audit",
+    "audit_certificate": "internal_audit",
+    "audit_step": "internal_audit",
     "continuity_unapproved": "continuity",
     "continuity_review": "continuity",
     "continuity_untested": "continuity",
@@ -606,7 +617,8 @@ def due_items(
     """What falls due in the organization, overdue first (the app and API keys share it). The
     portfolio passes the catalog's `clocks`, read once for all its organizations.
     `for_staff` adds what only people of the organization act on, not an auditor or an API key:
-    clients' questionnaires, evidence asked for by link and employees' reports (their specs)."""
+    clients' questionnaires, evidence asked for by link, employees' reports and the steps before an
+    external audit (their specs)."""
     today = local_today()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = latest_approvals(session, org)
@@ -699,8 +711,21 @@ def due_items(
             overdue=a.due_on is not None and a.due_on < today,
         )
         for a in audit_dues(session, org)
-        if a.due_on is None or a.due_on <= soon
+        if a.due_on is None or a.due_on <= soon or a.kind == "audit_finding"
     ]
+    if for_staff:
+        items += [
+            DueItem(
+                kind="audit_step",
+                id=s.audit_id,
+                item_id=s.id,
+                title=s.title,
+                due_on=s.by,
+                overdue=s.by < today,
+            )
+            for s in step_dues(session, org)
+            if s.by <= soon
+        ]
     items += [
         DueItem(
             kind=c.kind,

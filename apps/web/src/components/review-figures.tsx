@@ -46,7 +46,7 @@ export function ReviewFiguresPanel({ figures: f, kept }: { figures: ReviewFigure
     <h3>{t("audits")}</h3>
     {f.audits.length === 0 ? <p className="text-muted">{t("noAudits")}</p>
       : <ul className="dossier-list">{f.audits.map((x, i) => <li key={i}><strong>{x.title}</strong> ({day(x.finished_on)}): {a("findingCounts", { major: x.major, minor: x.minor, observations: x.observations })}
-        {x.without_action > 0 ? <> · {a("withoutAction", { count: x.without_action })}</> : null}</li>)}</ul>}
+        {x.without_action > 0 ? <> · {a("unanswered", { count: x.without_action })}</> : null}</li>)}</ul>}
     <h3>{t("risks")}</h3>
     {f.risks.length === 0 && !f.register_risks ? <p className="text-muted">{t("noRisks")}</p> : <RiskSection register={f.register_risks ?? null} risks={f.risks} />}
     {f.continuity.length > 0 ? <><h3>{t("continuity")}</h3><ul className="dossier-list">{f.continuity.map((x, i) => <li key={i}><strong>{x.name}</strong>: {t(x.approved ? "planApproved" : "planUnapproved")} · {x.tested_on && x.outcome

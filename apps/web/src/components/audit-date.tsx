@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { type Readiness, useSetGoal } from "@/lib/api/register-hooks";
+import { orgAudit } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { isoToday } from "@/lib/today";
 
@@ -15,7 +17,8 @@ export function auditPace(open: number, auditOn: string, today: string): { days:
   return { days, perWeek: Math.ceil(open / Math.max(days / 7, 1)) };
 }
 
-/** The audit's date on the lead framework: how long is left and the pace it takes. */
+/** The audit's date on the lead framework: how long is left and the pace it takes. One that an external audit sets is
+ *  changed there, where its preparation is (external-audits spec). */
 export function AuditDate({ r, orgId, canEdit }: { r: Readiness; orgId: string; canEdit: boolean }) {
   const t = useTranslations("cockpit.audit");
   const format = useFormatter();
@@ -42,7 +45,8 @@ export function AuditDate({ r, orgId, canEdit }: { r: Readiness; orgId: string; 
   const date = format.dateTime(new Date(`${r.audit_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" });
   return <div className="audit-date">
     <p><strong>{days < 0 ? t("past", { date }) : t("left", { date, days })}</strong>
-      {canEdit ? <> <button ref={button} type="button" className="text-link text-sm action-link" onClick={() => { setValue(r.audit_on ?? ""); setEditing(true); }}>{t("change")}</button></> : null}</p>
+      {r.audit_id ? <> <Link className="text-link text-sm action-link" href={orgAudit(orgId, r.audit_id)}>{t(canEdit ? "prepare" : "see")}</Link></>
+        : canEdit ? <> <button ref={button} type="button" className="text-link text-sm action-link" onClick={() => { setValue(r.audit_on ?? ""); setEditing(true); }}>{t("change")}</button></> : null}</p>
     <p className="text-sm text-muted">{open === 0 ? t("none") : days < 0 ? t("open", { count: open }) : t("pace", { count: open, perWeek })}</p>
   </div>;
 }

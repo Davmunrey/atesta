@@ -18,6 +18,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import grants_framework
+from atesta_api.modules.compliance.audit_steps import step_dues
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.client_questionnaires import open_questionnaires
 from atesta_api.modules.compliance.continuity import continuity_dues
@@ -320,19 +321,32 @@ def law_notices(session: Session, org: uuid.UUID) -> list[LawNotice]:
     ]
 
 
-def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
+def _audits(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         DueItem(
-            kind="internal_audit",
+            kind=a.kind,
             title_es=a.title,
             title_en=None,
             due_on=a.due_on,
             owner_user_id=None,
             path=f"/app/audit?org={org}&id={a.audit_id}",
             record=("internal_audit", a.audit_id),
+            item_id=a.finding_id,
         )
         for a in audit_dues(session, org)
         if a.due_on is not None
+    ] + [
+        DueItem(
+            kind="audit_step",
+            title_es=s.title,
+            title_en=None,
+            due_on=s.by,
+            owner_user_id=None,
+            path=f"/app/audit?org={org}&id={s.audit_id}",
+            record=("internal_audit", s.audit_id),
+            item_id=s.id,
+        )
+        for s in step_dues(session, org)
     ]
 
 
@@ -434,7 +448,7 @@ def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_risk_reviews(session, org),
         *_register_reviews(session, org),
         *_suppliers(session, org),
-        *_internal_audits(session, org),
+        *_audits(session, org),
         *_client_questionnaires(session, org),
         *_continuity(session, org),
         *_governance(session, org),
@@ -451,7 +465,8 @@ def record_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
-def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
+def all_dues(session: Session, org: uuid.UUID) -> list[DueItem]:
+    """The records, the measures given to somebody and the corrective actions, with their dates."""
     return [
         *record_dues(session, org),
         *_assignments(session, org),
@@ -461,13 +476,13 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 def due_items(session: Session, org: uuid.UUID, dates: frozenset[date]) -> list[DueItem]:
     """Items due on exactly one of these dates (30, 7 and 1 day ahead for the digest)."""
-    return [i for i in _all(session, org) if i.due_on in dates]
+    return [i for i in all_dues(session, org) if i.due_on in dates]
 
 
 def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> ComplianceWeek:
     frameworks = followed_frameworks(session, org)
     snapshots = latest_snapshots(session, org, [f.key for f in frameworks])
-    items = _all(session, org)
+    items = all_dues(session, org)
     soon = today + timedelta(days=SOON_DAYS)
     return ComplianceWeek(
         frameworks=[

@@ -175,6 +175,12 @@
       "risk_review": "Risk analysis “{title}”: review on {date}",
       "register_risk_review": "Risk “{title}”: review on {date}",
       "internal_audit": "Internal audit “{title}”: planned for {date}",
+      "external_audit": "External audit “{title}”: planned for {date}",
+      "audit_finding": "Nonconformity “{title}”: answer due by {date}",
+      "audit_finding_check": "Nonconformity “{title}”: check the correction by {date}",
+      "audit_next": "After “{title}”: plan the next audit by {date}",
+      "audit_certificate": "Certificate of “{title}”: ends on {date}",
+      "audit_step": "Before the audit: {title}, by {date}",
       "continuity_review": "Continuity of “{title}”: review on {date}",
       "continuity_test": "Continuity of “{title}”: test on {date}",
       "privacy_request": "Rights request “{title}”: time limit {date}",
@@ -412,6 +418,11 @@
     "organization_suspended": "This organization is suspended.",
     "trial_ended": "The trial has ended: the organization is read-only until Grulla sets a plan.",
     "organization_paused": "This organization is paused: it is read-only until an owner resumes it."
+  },
+  "audit_steps": {
+    "internal_audit": "Finish an internal audit ({title})",
+    "rehearsal": "Rehearse the audit ({title})",
+    "management_review": "Approve a management review ({title})"
   },
   "internal_audits": {
     "title": "Internal audit: {title}",

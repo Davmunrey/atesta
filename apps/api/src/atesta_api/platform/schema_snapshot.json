@@ -667,6 +667,15 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "internal_audit_followups",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "internal_audit_reports",
    "tenant_isolation",
    "ALL",
@@ -1849,6 +1858,12 @@
    "",
    "atesta_app",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "internal_audit_followups",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
   ],
   [
    "internal_audit_reports",
