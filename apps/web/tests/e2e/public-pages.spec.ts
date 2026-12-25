@@ -114,16 +114,15 @@ test("the self-diagnosis goes from five answers to a list, on a phone and a lapt
   }
 });
 
-test("each register of the landing is polished on a phone and a laptop (A7, #685)", async ({ page }) => {
+// One test per width: fifteen registers with an axe pass each take WebKit about half a minute.
+for (const width of [375, 1280]) test(`each register of the landing is polished at ${width} px (A7, #685)`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [375, 1280]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
-    for (const tab of await page.locator(".breadth").getByRole("tab").all()) {
-      await tab.click();
-      await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
-      await expectPolished(page, `${await tab.textContent()} ${width}`);
-    }
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto("/");
+  for (const tab of await page.locator(".breadth").getByRole("tab").all()) {
+    await tab.click();
+    await expect(page.locator(".breadth").getByRole("tabpanel")).toHaveCount(1);
+    await expectPolished(page, `${await tab.textContent()} ${width}`);
   }
 });
 

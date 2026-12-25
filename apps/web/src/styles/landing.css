@@ -238,6 +238,9 @@
     .story-stage .rehearsal-asks:is([data-tight="2"], [data-tight="3"]) .story-card-record { display: none; }
     .story-stage .rehearsal-answers:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) li + li { display: none; }
     .story-stage .rehearsal-answers:is([data-tight="2"], [data-tight="3"]) .rehearsal-task > :not(strong) { display: none; }
+    /* The sheets above already show in red what is missing: the question takes the whole line. */
+    .story-stage .rehearsal-answers[data-tight="3"] .rehearsal-answer { display: none; }
+    .story-stage .rehearsal-answers[data-tight="3"] li { grid-template-columns: minmax(0, 1fr); }
     .story-stage .rehearsal-again:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) .story-card-record { display: none; }
     .story-stage .rehearsal-again:is([data-tight="2"], [data-tight="3"]) li + li { display: none; }
     .story-stage .story-card:is([data-tight="1"], [data-tight="2"], [data-tight="3"]) .story-card-owner { display: none; }

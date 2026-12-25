@@ -187,9 +187,12 @@ export function useStage<Scene extends string>(root: RefObject<HTMLElement | nul
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(settle);
     observer?.observe(heroCopy);
     observer?.observe(el);
+    // A font that arrives late can also rewrap a card, which neither of the two shows.
+    document.fonts?.addEventListener("loadingdone", settle);
     return () => {
       cancelAnimationFrame(frame);
       observer?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", settle);
       query.removeEventListener("change", start);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", resize);
