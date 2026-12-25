@@ -1,4 +1,4 @@
-import { type UseMutationResult, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, type UseMutationResult, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
@@ -136,8 +136,8 @@ export function useRetirePolicy(orgId: string, policyId: string) {
     unwrap(api.POST("/api/v1/orgs/{org_id}/policies/{policy_id}/retirement", { ...onePolicy(orgId, policyId), body })));
 }
 
-export function useRoutinesDue(orgId: string) {
-  return useQuery({ queryKey: ["routines-due", orgId], retry: false, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/routines/due", org(orgId))) });
+export function useRoutinesDue(orgId: string, options: { meta?: QueryMeta; enabled?: boolean } = {}) {
+  return useQuery({ queryKey: ["routines-due", orgId], retry: false, ...options, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/routines/due", org(orgId))) });
 }
 
 export function useTrainingCampaigns(orgId: string) {

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { FOR_FRAME, PageShownProvider, usePagePhase, useWaitOver } from "@/lib/late-answers";
+import { following, isHeld } from "@/lib/queue";
 import { signOutDrafts } from "@/lib/measure-draft";
-import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
+import { type ReactNode, useCallback, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { AccountMenu, AppShell, type NavGroup, type NavItem, type NavTabs, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
 import { useServiceStatus } from "@/lib/api/service-status";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
@@ -20,7 +21,10 @@ import { useMe } from "./auth-gate";
 import { Icon } from "@atesta/ui/icons";
 import { SiteFooter } from "./site-footer";
 import { PausedNotice } from "./leaving";
+import { NextInQueue, QueueList, useQueue } from "./queue";
+import { FromQueueProvider, type Opened } from "./queue-place";
 import { SuspendedView } from "./suspended-view";
+import { addressOf, useQueuePlace } from "./use-queue-place";
 import { legalEntity } from "@/content/legal-entity";
 
 // A detail page lights up its list in the menu.
@@ -54,6 +58,11 @@ const DETAIL_PAGES: Record<string, string> = {
   "/app/privacy-register": "/app/privacy",
 };
 const ORG_PAGES = ["/app/org", "/app/framework", "/app/form", "/app/frameworks", "/app/members", "/app/invitations", "/app/activity", "/app/my-work", "/app/plan", "/app/settings", "/app/access-reviews", "/app/access-review", "/app/policies", "/app/policy", "/app/training-campaigns", "/app/training-campaign", "/app/incidents", "/app/incident", "/app/authority-report", "/app/risks", "/app/risk", "/app/risk-analyses", "/app/risk-analysis", "/app/suppliers", "/app/supplier-questionnaires", "/app/supplier-questionnaire", "/app/supplier-assessment", "/app/supplier", "/app/read-document", "/app/audits", "/app/rehearsals", "/app/rehearsal", "/app/client-questionnaires", "/app/client-questionnaire", "/app/audit", "/app/continuity", "/app/continuity-service", "/app/privacy", "/app/privacy-register", "/app/processing-activity", "/app/privacy-request", "/app/governance", "/app/objective", "/app/meeting", "/app/law-changes", "/app/import", "/app/integrations", "/app/connections", "/app/notifications", "/app/dossier", "/app/report", "/app/audit-questions"];
+/** The entry of the menu that a page belongs to. */
+function sectionOf(pathname: string, params: { has: (name: string) => boolean; get: (name: string) => string | null }): string {
+  if (pathname === "/app/import") return params.has("framework") ? "/app/frameworks" : params.has("analysis") ? "/app/risk-analyses" : "/app/suppliers";
+  return pathname === "/app/read-document" && params.get("for") === "policy" ? "/app/policies" : DETAIL_PAGES[pathname] ?? pathname;
+}
 type Section = NavItem & { record?: RecordKey };
 
 /** Whether what decides the entries of the menu has answered once, even with an error. Until then it is
@@ -68,9 +77,12 @@ function useMenuSettled(org: Membership | null): boolean {
   return org === null || waitOver || (use.isFetched && (!asks || questions.isFetched));
 }
 
+/** The three places of the menu (queue spec). */
+export type Tab = "queue" | "records" | "audit";
+
 /** The menu (console-navigation spec, which keeps the table of entries): three loose entries, five
  *  sections, and the records nobody needs yet folded at the end. */
-export function useSections(org: Membership | null): NavGroup[] {
+export function useSections(org: Membership | null): (NavGroup & { tab: Tab })[] {
   const t = useTranslations("org");
   const c = useTranslations("console");
   const use = useRecordUse(org?.organization_id ?? "", org !== null);
@@ -81,30 +93,30 @@ export function useSections(org: Membership | null): NavGroup[] {
   const id = org.organization_id;
   const contributor = isContributor(org.role);
   const admin = canReviewControls(org.role);
-  const groups: { group: string; items: Section[] }[] = [
-    { group: "", items: [
+  const groups: { group: string; tab: Tab; items: Section[] }[] = [
+    { group: "", tab: "queue", items: [
       { key: "/app/org", label: t("overview"), href: orgHome(id), icon: "home" },
       ...(contributor ? [{ key: "/app/my-work", label: t("myWork"), href: orgMyWork(id), icon: "work" },
         { key: "/app/plan", label: t("plan"), href: orgPlan(id), icon: "plan" }] : []),
     ] },
-    { group: c("groups.compliance"), items: [
+    { group: c("groups.compliance"), tab: "records", items: [
       { key: "/app/frameworks", label: c("frameworks"), href: orgFrameworks(id), icon: "frameworks" },
       { key: "/app/policies", label: c("policies"), href: orgPolicies(id), icon: "policies", record: "policies" },
       { key: "/app/governance", label: c("governance"), href: orgGovernance(id), icon: "governance", record: "governance" },
       { key: "/app/privacy", label: c("privacy"), href: orgPrivacy(id), icon: "privacy", record: "privacy" },
     ] },
-    { group: c("groups.risks"), items: [
+    { group: c("groups.risks"), tab: "records", items: [
       { key: "/app/risks", label: c("risks"), href: orgRisks(id), icon: "risks", record: "risks" },
       { key: "/app/suppliers", label: c("suppliers"), href: orgSuppliers(id), icon: "suppliers", record: "suppliers" },
       { key: "/app/continuity", label: c("continuity"), href: orgContinuity(id), icon: "continuity", record: "continuity" },
       { key: "/app/incidents", label: c("incidents"), href: orgIncidents(id), icon: "incidents", record: "incidents" },
     ] },
-    { group: c("groups.people"), items: [
+    { group: c("groups.people"), tab: "records", items: [
       ...(contributor ? [{ key: "/app/members", label: t("members"), href: orgMembers(id), icon: "members" }] : []),
       { key: "/app/training-campaigns", label: c("training"), href: orgTraining(id), icon: "training", record: "training" },
       { key: "/app/access-reviews", label: c("accessReviews"), href: orgAccessReviews(id), icon: "reviews", record: "access_reviews" },
     ] },
-    { group: c("groups.audit"), items: [
+    { group: c("groups.audit"), tab: "audit", items: [
       { key: "/app/audits", label: c("audits"), href: orgAudits(id), icon: "audits", record: "audits" },
       ...(contributor ? [{ key: "/app/rehearsals", label: c("rehearsals"), href: orgRehearsals(id), icon: "rehearsals" },
         { key: "/app/client-questionnaires", label: c("clientQuestionnaires"), href: orgClientQuestionnaires(id), icon: "clientQuestionnaires" }] : []),
@@ -112,7 +124,7 @@ export function useSections(org: Membership | null): NavGroup[] {
       ...(asked ? [{ key: "/app/audit-questions", label: c("auditQuestions"), href: orgAuditQuestions(id), icon: "assistant" }] : []),
       ...(admin ? [{ key: "/app/activity", label: t("activity"), href: orgActivity(id), icon: "activity" }] : []),
     ] },
-    { group: c("groups.organization"), items: [
+    { group: c("groups.organization"), tab: "records", items: [
       ...(contributor ? [{ key: "/app/connections", label: c("connections"), href: orgConnections(id), icon: "connections" }] : []),
       ...(admin ? [{ key: "/app/integrations", label: c("integrations"), href: orgIntegrations(id), icon: "integrations" }] : []),
       ...(org.role === "owner" ? [{ key: "/app/settings", label: t("settings"), href: orgSettings(id), icon: "settings" }] : []),
@@ -124,7 +136,7 @@ export function useSections(org: Membership | null): NavGroup[] {
   const folded = groups.flatMap((g) => g.items.filter(folds));
   return [
     ...groups.map((g) => ({ ...g, items: g.items.filter((s) => !folds(s)) })).filter((g) => g.items.length > 0),
-    ...(folded.length > 0 ? [{ group: c("groups.more", { count: folded.length }), items: folded, folded: true }] : []),
+    ...(folded.length > 0 ? [{ group: c("groups.more", { count: folded.length }), tab: "records" as const, items: folded, folded: true }] : []),
   ];
 }
 
@@ -133,12 +145,12 @@ export function useSections(org: Membership | null): NavGroup[] {
 export function ConsoleShell({ children }: { children: ReactNode }) {
   const t = useTranslations("org");
   const a = useTranslations("app");
+  const q = useTranslations("queue");
   const { memberships, email } = useMe();
   const pathname = usePathname();
   const params = useSearchParams();
   const org = selectOrg(memberships, params.get("org"));
-  const current = pathname === "/app/import" ? (params.has("framework") ? "/app/frameworks" : params.has("analysis") ? "/app/risk-analyses" : "/app/suppliers")
-    : pathname === "/app/read-document" && params.get("for") === "policy" ? "/app/policies" : DETAIL_PAGES[pathname] ?? pathname;
+  const current = sectionOf(pathname, params);
   const inOrg = org !== null && ORG_PAGES.includes(pathname);
   // A suspended organization (operator-portal spec): one page in place of every other, with no
   // organization navigation; its owners keep Ajustes for export and closure.
@@ -147,18 +159,43 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
   const replaced = suspended && !(org.role === "owner" && pathname === "/app/settings");
   const groups = useSections(navigable ? org : null);
   const menuSettled = useMenuSettled(navigable ? org : null);
+  // Whoever works has a queue; an auditor reads, and keeps one menu (queue spec).
+  const worker = org && navigable && isContributor(org.role) ? org : null;
+  const queue = useQueue(worker);
+  const holds = groups.find((g) => g.items.some((i) => i.key === current))?.tab ?? "records";
+  const place = useQueuePlace(worker?.organization_id ?? "", current, addressOf(pathname, params), holds, queue.items);
+  const { open } = place;
+  const [visit, setVisit] = useState(0);
+  const openFromQueue = useCallback((opened: Opened, again: boolean) => {
+    const to = new URL(opened.href, window.location.origin);
+    if (again) setVisit((n) => n + 1);
+    open(opened, { section: sectionOf(to.pathname, to.searchParams), at: addressOf(to.pathname, to.searchParams) });
+  }, [open]);
+  const after = place.held ? following(queue.items, place.held) : null;
+  const fromQueue = { open: openFromQueue, next: after?.done ? after.next : null, visit };
+  const inQueue = place.tab === "queue";
+  const tabs: NavTabs | undefined = worker ? {
+    label: q("tabs"), value: place.tab, onChange: (key) => place.choose(key as Tab),
+    items: [
+      { key: "queue", label: q("tab.queue"), icon: "work", href: orgHome(worker.organization_id), count: queue.settled ? { value: queue.items.length, label: q("waiting", { count: queue.items.length }) } : undefined },
+      { key: "records", label: q("tab.records"), icon: "records" },
+      { key: "audit", label: q("tab.audit"), icon: "audits" },
+    ],
+    marked: queue.items.some((i) => place.held !== null && isHeld(i, place.held)),
+    panel: inQueue ? (onNavigate) => <QueueList queue={queue} current={place.held?.key ?? null} onNavigate={onNavigate} /> : undefined,
+  } : undefined;
   // The page keeps its place, unseen, until its panels and the notices above it are known: nothing
   // moves from under the person who is about to press it (issues 700 and 723).
   const record = ["id", "framework", "measure"].map((name) => params.get(name) ?? "");
   const opened = usePagePhase([pathname, org?.organization_id ?? "", ...record].join("|"));
   const phase = navigable ? opened : "shown";
-  const account = org && navigable && isContributor(org.role) ? org : null;
-  return <AppShell home="/app" nav={navigable ? groups : null} navSettled={menuSettled} navLabel={t("sections")} current={current}
+  return <FromQueueProvider value={fromQueue}><AppShell home="/app" nav={navigable ? groups.filter((g) => !worker || g.tab === place.tab) : null} navSettled={worker && inQueue ? queue.settled : menuSettled}
+    navLabel={t("sections")} tabs={tabs} current={current} bar={worker && after ? <NextInQueue org={worker} {...after} /> : null}
     topbar={<>{org && inOrg ? <OrgSwitcher org={org} memberships={memberships} /> : null}
       {org && navigable ? <TopbarBrand orgId={org.organization_id} /> : null}
       {org && navigable ? <GlobalSearch org={org} /> : <span className="topbar-spacer" />}</>}
     end={<><AccountMenu email={email} signOutHref={LOGOUT_URL} onSignOut={signOutDrafts}>
-      {account ? <Link href={orgNotifications(account.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
+      {worker ? <Link href={orgNotifications(worker.organization_id)} className="account-link">{a("notificationsLink")}</Link> : null}
     </AccountMenu></>}
     notices={org && inOrg ? <Notices org={org} /> : null} footer={<SiteFooter />}>
     {org && replaced ? <SuspendedView org={org} /> : <>
@@ -167,7 +204,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
         <div className="page-content" data-phase={phase} inert={phase === "waiting"}>{children}</div>
       </PageShownProvider>
     </>}
-  </AppShell>;
+  </AppShell></FromQueueProvider>;
 }
 
 function OrgSwitcher({ org, memberships }: { org: Membership; memberships: Membership[] }) {

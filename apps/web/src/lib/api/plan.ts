@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import { unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
@@ -7,8 +7,8 @@ import { useMutation } from "./use-mutation";
 const inOrg = (orgId: string) => ({ params: { path: { org_id: orgId } } });
 
 /** Every open piece of work, who has it and by when (work-plan spec). It draws on every register, so each visit asks again. */
-export function usePlan(orgId: string) {
-  return useQuery({ queryKey: ["plan", orgId], retry: false, staleTime: 0, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/plan", inOrg(orgId))) });
+export function usePlan(orgId: string, options: { meta?: QueryMeta; enabled?: boolean } = {}) {
+  return useQuery({ queryKey: ["plan", orgId], retry: false, staleTime: 0, ...options, queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/plan", inOrg(orgId))) });
 }
 
 /** One task or corrective action with its history, open or closed. */

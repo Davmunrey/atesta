@@ -14,3 +14,6 @@ export function countdown(dueAt: string, now: Date): Countdown {
   if (hours < 72) return { past, unit: "hours", value: hours };
   return { past, unit: "days", value: past ? Math.floor(hours / 24) : Math.ceil(ms / (24 * HOUR)) };
 }
+
+/** How often what is said against the clock is read again, on a page left open. */
+export const MINUTE = 60_000;

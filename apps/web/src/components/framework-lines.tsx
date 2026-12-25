@@ -78,13 +78,14 @@ export function FrameworkLines({ frameworks, readiness, orgId, role }: { framewo
 
 const LEGEND = ["implemented", "partial", "not_implemented", "not_applicable", "unassessed", "to_confirm"] as const;
 
-/** The one main action, for what this person can do (home-roles spec). */
+/** What to do with the framework, for what this person can do (home-roles spec). Secondary: the first task of the
+ *  queue has the home's one main button. An auditor has no queue, so theirs is the dossier. */
 function LeadAction({ r, orgId, role }: { r: Readiness; orgId: string; role: Role }) {
   const t = useTranslations("cockpit.leadStep");
   if (!isContributor(role)) return <Link href={orgDossier(orgId, r.key)} className="button-primary">{t("dossier")}</Link>;
   if (!canReviewControls(role)) return <Link href={orgMyWork(orgId)} className="dashboard-button">{t("myWork")}</Link>;
   const step = nextStep(r);
-  return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : step.kind === "confirm" ? EXCLUSIONS_HASH : ""}`} className="button-primary">{t(step.kind, { count: step.count })}</Link>;
+  return <Link href={`${orgFramework(orgId, r.key)}${step.kind === "assess" ? ASSESS_HASH : step.kind === "confirm" ? EXCLUSIONS_HASH : ""}`} className="dashboard-button">{t(step.kind, { count: step.count })}</Link>;
 }
 
 function LeadFramework({ name, r, orgId, role = "admin" }: { name: string; r: Readiness; orgId: string; role?: Role }) {

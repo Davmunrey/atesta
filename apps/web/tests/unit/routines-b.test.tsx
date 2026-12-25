@@ -192,7 +192,7 @@ it("lists running incident deadlines and unclosed trainings in Ahora, with links
     { kind: "training_unclosed", id: "c1", title: "Phishing", due_on: "2026-11-20", overdue: true, due_at: null, clock: null },
   ]] });
   renderWithProviders(<Attention />);
-  const clockItem = await screen.findByRole("link", { name: "Early warning (NIS2) for the incident “Ransomware”: was due on 21 Nov 2026, 09:30" });
+  const clockItem = await screen.findByRole("link", { name: "Early warning (NIS2): Ransomware" });
   expect(clockItem.getAttribute("href")).toBe("/app/incident?org=primary&id=i1");
   const training = screen.getByRole("link", { name: "Close the training “Phishing” and record the evidence (it ended on 20 November 2026)" });
   expect(training.getAttribute("href")).toBe("/app/training-campaign?org=primary&id=c1");

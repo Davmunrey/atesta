@@ -1671,6 +1671,7 @@
       "clock": "Legal deadline"
     },
     "attention": {
+      "clock": "{clock} ({framework}): {title}",
       "overdue": "{count, plural, one {# measure past its due date} other {# measures past their due date}} in {framework}",
       "review": "Security officer's review of {framework}: the whole self-assessment is complete",
       "unowned": "{count, plural, one {# open measure without an owner} other {# open measures without an owner}} in {framework}",
@@ -1796,7 +1797,9 @@
       "help": "Any you untick disappear from the home page and the task lists. Nothing recorded is deleted, and you can follow them again at any time.",
       "count": "{count, plural, one {You follow # framework} other {You follow # frameworks}} of {total}.",
       "open": "Choose frameworks"
-    }
+    },
+    "open": "Open",
+    "after": "After that"
   },
   "myStart": {
     "title": "Next for you",
@@ -6780,5 +6783,28 @@
       "missingBody": "No document in the copy matches “{name}”. It may be another version, or not among the 20 newest of its measure.",
       "unreadable": "We could not read the document. Choose it again."
     }
+  },
+  "queue": {
+    "tabs": "Places",
+    "tab": {
+      "queue": "Queue",
+      "records": "Records",
+      "audit": "Audit"
+    },
+    "waiting": "{count, plural, one {# task waiting} other {# tasks waiting}}",
+    "when": {
+      "now": "Now ({count, plural, one {#} other {#}})",
+      "week": "This week ({count, plural, one {#} other {#}})",
+      "later": "Later ({count, plural, one {#} other {#}})"
+    },
+    "empty": "Nothing is waiting for you.",
+    "failed": "Part of the queue did not load.",
+    "retry": "Try again",
+    "bar": "Next in the queue",
+    "next": "Next:",
+    "go": "Next task",
+    "left": "This task has left your queue.",
+    "nothingLeft": "Nothing else is waiting.",
+    "home": "Go to Home"
   }
 }

@@ -17446,6 +17446,18 @@
             ],
             "title": "Given By"
           },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"

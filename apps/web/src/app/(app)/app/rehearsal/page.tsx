@@ -17,5 +17,5 @@ function Page() {
   const org = selectOrg(useMe().memberships, params.get("org"));
   const id = params.get("id");
   if (org === null || !id) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
-  return <RehearsalView org={org} rehearsalId={id} />;
+  return <RehearsalView key={id} org={org} rehearsalId={id} />;
 }

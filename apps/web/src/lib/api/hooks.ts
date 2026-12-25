@@ -32,11 +32,11 @@ export function useMyId(): string | null {
 }
 
 /** Auditors never see the people list (rbac spec), so their browser does not ask for it. */
-export function useMembers(orgId: string, enabled = true) {
+export function useMembers(orgId: string, enabled = true, options: { meta?: QueryMeta } = {}) {
   const me = useQueryClient().getQueryData<components["schemas"]["MeOut"]>(ME);
   const auditor = me?.memberships.find((m) => m.organization_id === orgId)?.role === "auditor";
   return useQuery({
-    queryKey: members(orgId), enabled: enabled && !auditor,
+    queryKey: members(orgId), enabled: enabled && !auditor, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/members", { params: { path: { org_id: orgId } } })),
   });
 }

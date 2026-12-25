@@ -38,11 +38,8 @@ it("states progress once, on the lead framework, and lists only what truly needs
   expect(line.querySelector(".lead-figure")!.textContent).toBe("6 of 10 measures assessed");
   expect(document.querySelectorAll(".key-figure")).toHaveLength(1);
   const now = within(screen.getByRole("region", { name: "Now" }));
-  const items = now.getAllByRole("listitem").map((li) => li.textContent);
-  expect(items).toEqual([
-    "Overdue2 measures past their due date in Synthetic Alpha",
-    "Measures3 open measures without an owner in Synthetic Alpha",
-  ]);
+  expect(now.getByRole("heading", { level: 3, name: "2 measures past their due date in Synthetic Alpha" })).toBeTruthy(); // the first one, on its own
+  expect(now.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Measures3 open measures without an owner in Synthetic Alpha"]);
   expect(now.getByRole("link", { name: /past their due date/ }).getAttribute("href")).toBe("/app/framework?org=primary&framework=synthetic_alpha");
 });
 

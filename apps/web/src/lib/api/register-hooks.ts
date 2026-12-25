@@ -1,4 +1,4 @@
-import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { FOR_FRAME } from "@/lib/late-answers";
 import { api } from "./client";
@@ -185,9 +185,9 @@ export function workload(items: RegisterItem[]): Map<string | null, number> {
 export type MyWorkItem = components["schemas"]["MyWorkItem"];
 
 /** Mi trabajo: the measures assigned to the signed-in person, across frameworks (rbac spec). */
-export function useMyWork(orgId: string, enabled = true) {
+export function useMyWork(orgId: string, enabled = true, options: { meta?: QueryMeta } = {}) {
   return useQuery({
-    queryKey: ["my-work", orgId], retry: false, enabled,
+    queryKey: ["my-work", orgId], retry: false, enabled, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work", { params: { path: { org_id: orgId } } })),
   });
 }
@@ -203,9 +203,9 @@ type OrganizationReadiness = components["schemas"]["OrganizationReadiness"];
 export type Readiness = components["schemas"]["FrameworkReadiness"] & Partial<Pick<OrganizationReadiness, "followed" | "audit_on" | "groups" | "unevidenced">>;
 
 /** Self-assessment counts per framework for the dashboard cockpit (readiness-cockpit spec). */
-export function useReadiness(orgId: string) {
+export function useReadiness(orgId: string, options: { meta?: QueryMeta; enabled?: boolean } = {}) {
   return useQuery({
-    queryKey: ["readiness", orgId], retry: false,
+    queryKey: ["readiness", orgId], retry: false, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/readiness", { params: { path: { org_id: orgId } } })),
   });
 }

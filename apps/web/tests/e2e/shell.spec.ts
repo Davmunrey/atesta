@@ -45,6 +45,7 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   const orgHome = ownerPage.url();
   await expectAccessible(ownerPage, "organization home");
 
+  await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Records" }).click();
   await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Members", exact: true }).click();
   await ownerPage.getByRole("main").getByRole("link", { name: "Invitations" }).click();
   await ownerPage.getByLabel("Email").fill(guest);
@@ -84,6 +85,7 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBeNull();
 
   await ownerPage.goto(orgHome);
+  await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Records" }).click();
   await ownerPage.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Members", exact: true }).click();
   const role = ownerPage.getByLabel(`Role of ${guest}`);
   await expect(role).toHaveValue("member");
@@ -172,8 +174,14 @@ test("organization navigation, local fonts and long content work across sizes an
       for (const name of ["Overview", "Members"]) {
         const nav = page.getByRole("navigation", { name: "Organization sections" });
         // Below 64rem the navigation is a drawer behind the menu button (console-shell spec).
-        if (width < 1024) await page.getByRole("button", { name: "Show the menu" }).click();
-        await nav.getByRole("link", { name, exact: true }).click();
+        const tab = name === "Overview" ? "Queue" : "Records";
+        const places = page.getByRole(width < 1024 ? "navigation" : "group", { name: "Places" });
+        // Below 64rem the places are at the foot of the screen: Queue is the home itself, the others open the menu (queue spec).
+        if (width < 1024 && name === "Overview") await places.getByRole("link", { name: tab }).click();
+        else {
+          await places.getByRole("button", { name: tab }).click();
+          await nav.getByRole("link", { name, exact: true }).click();
+        }
         if (width < 1024) await page.getByRole("button", { name: "Show the menu" }).click();
         await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
         const title = name === "Overview" ? longName : name;

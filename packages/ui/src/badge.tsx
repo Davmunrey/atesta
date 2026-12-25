@@ -2,7 +2,7 @@
 
 import { useNow, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { countdown } from "./deadline";
+import { countdown, MINUTE } from "./deadline";
 import { type Severity, type State, STATE_SEVERITY } from "./severity";
 import { Icon } from "./icons";
 
@@ -19,6 +19,6 @@ export function Badge({ state, severity, children, className }: { state?: State;
 /** A running regulatory clock: "Quedan 32 h", or "Vencido hace 5 h" once past (console-unification spec). */
 export function ClockBadge({ dueAt, className }: { dueAt: string; className?: string }) {
   const t = useTranslations("deadline");
-  const c = countdown(dueAt, useNow());
+  const c = countdown(dueAt, useNow({ updateInterval: MINUTE }));
   return <Badge state={c.past ? "clockOverdue" : "clockRunning"} className={className}>{t(c.past ? "past" : "left", { unit: c.unit, value: c.value })}</Badge>;
 }

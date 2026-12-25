@@ -84,7 +84,8 @@ it("says what an empty register is for", async () => {
 const task = (n: number, group: Attention["group"]): Attention => ({ key: `t${n}`, severity: group === 1 ? "overdue" : "pending", area: "measures", group, due: n, text: `Tarea ${n}`, href: "#" });
 it.each([[7, 0, 5], [7, 6, 6], [5, 0, 5]])("of %i tasks with %i overdue, shows %i and folds the rest", (total, overdue, shown) => {
   renderWithProviders(<AttentionList items={Array.from({ length: total }, (_, i) => task(i, i < overdue ? 1 : 3))} readiness={[]} org={org} />);
-  expect(document.querySelectorAll(".attention .panel-body > .attention-list > li")).toHaveLength(shown);
+  expect(document.querySelectorAll(".next-task")).toHaveLength(1);
+  expect(document.querySelectorAll(".queue-rest > .attention-list > li")).toHaveLength(shown - 1);
   const more = document.querySelector(".attention-more > summary");
   expect(more?.textContent).toBe(total > shown ? `See ${total - shown === 1 ? "1 more task" : `${total - shown} more tasks`}` : undefined);
 });

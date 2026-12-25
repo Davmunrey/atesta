@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryMeta, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
@@ -69,9 +69,9 @@ export function useChangeCorrectiveAction(orgId: string, parent: ActionParent, a
 }
 
 /** The open actions the signed-in person owns, across frameworks and risks (Mi trabajo). */
-export function useMyCorrectiveActions(orgId: string, enabled = true) {
+export function useMyCorrectiveActions(orgId: string, enabled = true, options: { meta?: QueryMeta } = {}) {
   return useQuery({
-    queryKey: mine(orgId), retry: false, enabled,
+    queryKey: mine(orgId), retry: false, enabled, ...options,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/my-work/corrective-actions", { params: { path: { org_id: orgId } } })),
   });
 }

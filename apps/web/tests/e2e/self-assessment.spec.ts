@@ -183,6 +183,7 @@ test("an agent's proposal reads as one block a person decides, at every width", 
 
 test("an admin reads the organization's real activity, accessibly", async ({ page }) => {
   const org = await createOrganization(page);
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Audit" }).click();
   await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Activity", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Created the organization" })).toBeVisible();
@@ -335,6 +336,7 @@ test("what is typed in a measure and not saved survives leaving the page, until 
     await row.getByLabel("Justification").fill("Lo prestamos desde marzo.");
   };
   await write();
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Audit" }).click();
   await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Activity", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Activity", level: 1 })).toBeVisible();
   await page.goBack();
