@@ -11,7 +11,7 @@ import json
 import tempfile
 import uuid
 import zipfile
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import chain
@@ -38,9 +38,11 @@ from atesta_api.modules.evidence.store import (
 )
 from atesta_api.modules.identity.api import (
     ContextReason,
+    CurrentCaller,
     Member,
     Role,
     enter_org_context,
+    member_read,
     require_role,
 )
 from atesta_api.platform.audit import record
@@ -96,15 +98,23 @@ def _verified(store: EvidenceStore, file: _File) -> IO[bytes]:
 
 
 def _zip(
-    store: EvidenceStore, files: list[_File], org: uuid.UUID, user: uuid.UUID
+    store: EvidenceStore,
+    files: list[_File],
+    org: uuid.UUID,
+    user: uuid.UUID,
+    still_owner: Callable[[], None],
 ) -> Iterator[bytes]:
+    """The request checks its owner before the first file. Each later part checks again."""
     sent = _Sent()
     listed: list[dict[str, object]] = []
-    included = refused = 0
+    included = refused = read = 0
     with zipfile.ZipFile(sent, "w", zipfile.ZIP_DEFLATED) as archive:
         for file in files:
             left_out = file.left_out
             if left_out is None:
+                if read:
+                    still_owner()
+                read += 1
                 try:
                     stored = _verified(store, file)
                 except ObjectRefusedError:  # the others can still be taken
@@ -141,6 +151,8 @@ def _zip(
                 yield sent.take()
         if refused and not included:  # nothing is sent yet: an outage, not a ZIP without files
             raise StoreUnavailableError("every object refused")
+        if read:
+            still_owner()
         contents = {
             "format": FORMAT,
             "exported_at": datetime.now(UTC).isoformat(),
@@ -153,6 +165,7 @@ def _zip(
 @router.get("/export/files", response_class=StreamingResponse)
 def export_files(
     request: Request,
+    caller: CurrentCaller,
     member: Annotated[Member, Depends(require_role(Role.OWNER))],
     session: DbSession,
 ) -> StreamingResponse:
@@ -191,21 +204,30 @@ def export_files(
             )
         )
     left_out = sum(1 for file in files if file.left_out)
-    record(
-        session,
-        organization_id=org,
-        action="organization.files_exported",
-        target_type="organization",
-        target_id=str(org),
-        actor_user_id=member.user_id,
-        # Asked for: a file that then cannot be delivered has an event of its own.
-        metadata={"files_requested": len(files) - left_out, "left_out": left_out},
-    )
-    parts = _zip(store, files, org, member.user_id)
+    session.commit()  # the store can be slow, and the parts below take a connection of their own
+    path = request.url.path
+
+    def still_owner() -> None:
+        with member_read(caller.sub, caller.user_id, org, path=path, minimum=Role.OWNER):
+            pass
+
+    parts = _zip(store, files, org, member.user_id, still_owner)
     try:  # an outage at the first file is an answer; a later one breaks the download
         first = next(parts)
     except StoreUnavailableError:
         raise HTTPException(503, detail={"code": "evidence.storage_unavailable"}) from None
+    with transaction() as audit:  # an outage at the first file delivers nothing, so it is no export
+        enter_org_context(audit, org, ContextReason.MEMBERSHIP)
+        record(
+            audit,
+            organization_id=org,
+            action="organization.files_exported",
+            target_type="organization",
+            target_id=str(org),
+            actor_user_id=member.user_id,
+            # Asked for: a file that then cannot be delivered has an event of its own.
+            metadata={"files_requested": len(files) - left_out, "left_out": left_out},
+        )
     stamp = datetime.now(UTC).strftime("%Y%m%d")
     return StreamingResponse(
         chain([first], parts),

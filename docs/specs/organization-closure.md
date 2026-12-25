@@ -21,6 +21,7 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - [ ] **Files (issue 705):** `GET /api/v1/orgs/{org}/export/files` returns a ZIP of every uploaded evidence file, under `files/<evidence id>/<name>`, and `files.json`, its last entry: each file's id, title, SHA-256, size and path, and the reason for each one left out.
   - A file passes the same checks as a single download: scanned clean, and its bytes match the recorded SHA-256. One that does not match is audited too. A file the store refuses is listed, audited and does not stop the others; when it refuses all of them the answer is 503.
   - The ZIP is built while it is sent, one file at a time, held on disk. If the store fails midway, the download breaks and the ZIP does not open, so nobody takes a partial copy for a whole one.
+  - Each file after the first, and the final list, checks again that the person is still an owner. If not, the answer is 404 or 403, or the download breaks if it has begun.
   - The audit event `organization.files_exported` carries how many files were asked for and left out, and no names.
   - A suspended organization's owner keeps it, like the export.
 - [ ] **Other roles:** 403 for every role but owner.
