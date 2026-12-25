@@ -12634,6 +12634,13 @@
             "title": "Title",
             "type": "string"
           },
+          "unfollowed": {
+            "items": {
+              "$ref": "#/components/schemas/UnfollowedFramework"
+            },
+            "title": "Unfollowed",
+            "type": "array"
+          },
           "updates": {
             "items": {
               "$ref": "#/components/schemas/UpdateOut"
@@ -12654,6 +12661,7 @@
           "closed_at",
           "next_due_at",
           "overdue",
+          "unfollowed",
           "clocks",
           "updates"
         ],
@@ -12732,6 +12740,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "unfollowed": {
+            "items": {
+              "$ref": "#/components/schemas/UnfollowedFramework"
+            },
+            "title": "Unfollowed",
+            "type": "array"
           }
         },
         "required": [
@@ -12745,7 +12760,8 @@
           "created_at",
           "closed_at",
           "next_due_at",
-          "overdue"
+          "overdue",
+          "unfollowed"
         ],
         "title": "IncidentSummary",
         "type": "object"
@@ -27293,6 +27309,24 @@
           "extendable"
         ],
         "title": "TrialOut",
+        "type": "object"
+      },
+      "UnfollowedFramework": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "UnfollowedFramework",
         "type": "object"
       },
       "UnknownValue": {

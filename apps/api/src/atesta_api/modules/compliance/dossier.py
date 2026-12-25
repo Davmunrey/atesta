@@ -20,7 +20,11 @@ from atesta_api.modules.compliance.continuity import ContinuitySummary, list_con
 from atesta_api.modules.compliance.corrective import CorrectiveActionOut, Parent, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
-from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
+from atesta_api.modules.compliance.incidents import (
+    IncidentSummary,
+    list_incidents,
+    open_incidents,
+)
 from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
 from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
@@ -212,7 +216,9 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
         for item in due_items
         if item.kind not in ("internal_audit", "audit_finding") or item.id in covering
     )
-    clocks_overdue = sum(1 for i in due_items if i.kind == "incident_clock" and i.overdue)
+    clocks_overdue = sum(
+        i.overdue for i in open_incidents(session, org, framework_key=framework_key)
+    )
     requests_overdue = sum(1 for i in due_items if i.kind == "privacy_request" and i.overdue)
     assessments_pending = due["supplier_evaluation"] + sum(
         1 for i in due_items if i.kind == "supplier_assessment" and i.overdue

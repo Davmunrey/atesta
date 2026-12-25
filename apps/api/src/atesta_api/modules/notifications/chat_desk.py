@@ -104,8 +104,9 @@ class ChatDesk(Protocol):
         significant: bool,
         personal_data: bool,
         platform: Platform,
-    ) -> tuple[uuid.UUID, datetime | None]:
-        """Its id and its first reporting deadline, if any. The same id twice is one incident."""
+    ) -> tuple[uuid.UUID, datetime | None, list[str]]:
+        """Its id, its first reporting deadline, if any, and the names of the frameworks the
+        organization does not follow that also set deadlines. The same id twice is one incident."""
 
 
 _desk: ChatDesk | None = None
@@ -460,7 +461,7 @@ def _reported(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: dat
     # The same form with the same answers is one incident; with others, it is another.
     answers = f"{title}:{aware_at.isoformat()}:{significant}:{personal_data}"
     sent = f"{visit.destination.id}:{ask.key or uuid.uuid4().hex}:{answers}"
-    _, first = desk.report_incident(
+    _, first, unfollowed = desk.report_incident(
         session,
         visit.member,
         uuid.uuid5(visit.member.organization_id, sent),
@@ -473,6 +474,8 @@ def _reported(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: dat
     done = text("desk.reported")
     if first is not None:
         done = text("desk.reported_due", due=when(first))
+    if unfollowed:
+        done += " " + text("desk.reported_unfollowed", frameworks=", ".join(unfollowed))
     return _panel(session, desk, visit, now, done)
 
 

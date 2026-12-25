@@ -2066,6 +2066,13 @@
             "title": "Title",
             "type": "string"
           },
+          "unfollowed": {
+            "items": {
+              "$ref": "#/components/schemas/UnfollowedFramework"
+            },
+            "title": "Unfollowed",
+            "type": "array"
+          },
           "updates": {
             "items": {
               "$ref": "#/components/schemas/UpdateOut"
@@ -2086,6 +2093,7 @@
           "closed_at",
           "next_due_at",
           "overdue",
+          "unfollowed",
           "clocks",
           "updates"
         ],
@@ -3729,6 +3737,24 @@
           "accept"
         ],
         "type": "string"
+      },
+      "UnfollowedFramework": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "UnfollowedFramework",
+        "type": "object"
       },
       "UpdateIn": {
         "properties": {

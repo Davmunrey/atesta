@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import type { components } from "@/lib/api/schema";
 import type { Readiness } from "@/lib/api/register-hooks";
+import { isoToday } from "@/lib/today";
 import { percent } from "@atesta/ui/format";
 import { ASSESS_HASH, EXCLUSIONS_HASH, GROUP_HASH, orgDossier, orgFramework, orgFrameworks, orgMyWork } from "@/lib/org";
 import { canReviewControls, isContributor, type Role } from "@/lib/permissions";
@@ -15,11 +16,14 @@ import { measures, nextStep, ReadinessBar } from "./readiness";
 
 type Framework = components["schemas"]["FrameworkSummary"];
 
-/** The framework the home leads with: the one with recorded work that is furthest along. */
-export function leadOf(frameworks: Framework[], readiness: Readiness[]): Readiness | undefined {
+/** The framework the home leads with, among those with recorded work: the one audited next or, with no
+ *  audit to come, the one furthest along (home-goals spec). */
+export function leadOf(frameworks: Framework[], readiness: Readiness[], today = isoToday()): Readiness | undefined {
   const usable = new Map(frameworks.filter((f) => f.requirements > 0).map((f) => [f.key, f.requirements]));
+  const share = (r: Readiness) => r.assessed / usable.get(r.key)!;
+  const audit = (r: Readiness) => (r.audit_on && r.audit_on >= today ? r.audit_on : "9999-12-31");
   return readiness.filter((r) => r.assessed > 0 && usable.has(r.key))
-    .sort((a, b) => b.assessed / usable.get(b.key)! - a.assessed / usable.get(a.key)!)[0];
+    .sort((a, b) => audit(a).localeCompare(audit(b)) || share(b) - share(a))[0];
 }
 
 /** On a phone the figure comes before the tasks, in one line; the panel below has the rest. */
@@ -47,7 +51,8 @@ export function FrameworkLines({ frameworks, readiness, orgId, role }: { framewo
   const usable = frameworks.filter((f) => f.requirements > 0);
   const lines = usable.map((f, i) => [f, i] as const)
     .sort(([a, i], [b, j]) => Number(recorded(b)) - Number(recorded(a)) || share(b) - share(a) || i - j).map(([f]) => f);
-  const lead = lines.find((f) => assessed(f) > 0);
+  const leading = leadOf(frameworks, readiness)?.key;
+  const lead = lines.find((f) => f.key === leading);
   const underway = lines.filter((f) => f !== lead && recorded(f));
   const untouched = lines.filter((f) => !recorded(f));
   // Before any work there is nothing to rank: the checklist's framework first, then the rest.
@@ -62,7 +67,7 @@ export function FrameworkLines({ frameworks, readiness, orgId, role }: { framewo
   return <Panel title={t("frameworks")} className="home-frameworks" actions={frameworks.length > 0
     ? <Link href={orgFrameworks(orgId)} className="text-link text-sm action-link">{t("allFrameworks")}</Link> : null}>
     {frameworks.length === 0 ? <div className="dashboard-empty"><h3>{d("emptyFrameworks")}</h3><p>{d("emptyFrameworksHelp")}</p></div> : <>
-      {lead ? <LeadFramework name={lead.name} r={progress.get(lead.key)!} orgId={orgId} role={role} /> : null}
+      {lead ? <LeadFramework key={lead.key} name={lead.name} r={progress.get(lead.key)!} orgId={orgId} role={role} /> : null}
       {underway.length > 0 ? <ul className="framework-lines">{underway.map((f) => <li key={f.key}>
         <Link href={orgFramework(orgId, f.key)}>{f.name}</Link><span className="framework-line-state">{state(f)}</span></li>)}</ul> : null}
       {started ? untouched.length > 0 ? <p className="framework-untouched">{t("untouched", { count: untouched.length })}</p> : null

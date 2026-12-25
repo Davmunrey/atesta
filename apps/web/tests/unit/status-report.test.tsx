@@ -77,7 +77,7 @@ it("shows no maturity for a framework without a scale", async () => {
 
 const exchange = { framework_key: "synthetic_alpha", framework_name: "Marco sintético", platform: "PLATAFORMA", classification_guide: "Guía 2", classes: ["Código dañino", "Otros"], impacts: ["I0 – Irrelevante", "I4 - Muy Alto"], refused_names: [], refs,
   years: [{ year: 2026, incidents: 2, rated: 1 }, { year: 2025, incidents: 1, rated: 1 }] };
-const incident = { id: "i1", title: "Correo caído", aware_at: "2026-11-20T09:30:00Z", classified_at: null, significant: false, personal_data: false, created_at: "2026-11-20T10:00:00Z", closed_at: "2026-11-21T10:00:00Z", next_due_at: null, overdue: 0, clocks: [],
+const incident = { id: "i1", title: "Correo caído", aware_at: "2026-11-20T09:30:00Z", classified_at: null, significant: false, personal_data: false, created_at: "2026-11-20T10:00:00Z", closed_at: "2026-11-21T10:00:00Z", next_due_at: null, overdue: 0, unfollowed: [], clocks: [],
   updates: [
     { kind: "rated", clock: null, note: "", recorded_at: "2026-11-22T10:00:00Z", rating: { framework_key: "synthetic_alpha", incident_class: "Otros", impact: "I0 – Irrelevante" } },
     { kind: "rated", clock: null, note: "", recorded_at: "2026-11-23T10:00:00Z", rating: { framework_key: "synthetic_alpha", incident_class: "Código dañino", impact: "I0 – Irrelevante" } },

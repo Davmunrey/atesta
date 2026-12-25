@@ -514,3 +514,92 @@ def test_inline_official_criteria_are_served_as_written(
     finally:
         with superuser.begin() as conn:
             conn.execute(text("DELETE FROM frameworks WHERE key = :k"), {"k": key})
+
+
+def _follow(client: TestClient, org: str, sub: str, pack: str, followed: bool) -> None:
+    url = f"/api/v1/orgs/{org}/frameworks/{pack}/goal"
+    response = client.post(url, json={"followed": followed}, headers=auth(sub))
+    assert response.status_code == 201, response.text
+
+
+def _of(incident: dict, pack: str) -> list[str]:  # type: ignore[type-arg]  # JSON body
+    return [c["ref"].split(":")[1] for c in incident["clocks"] if c["ref"].startswith(pack)]
+
+
+def test_a_significant_incident_starts_only_the_clocks_of_followed_frameworks(
+    client: TestClient, superuser: Engine, clock_pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    base = f"/api/v1/orgs/{org}"
+    _follow(client, org, owner, clock_pack, False)
+    incident = _incident(client, org, owner, 1, significant=True, personal_data=True)
+    assert _of(incident, clock_pack) == ["breach"]  # that duty depends on no choice
+    named = {"key": clock_pack, "name": "Synthetic"}
+    assert named in incident["unfollowed"]
+    due = client.get(f"{base}/routines/due", headers=auth(owner)).json()
+    ours = [d["clock"]["es"] for d in due if d["kind"] == "incident_clock"]
+    assert "Alerta temprana" not in ours and "Violación de datos" in ours
+    url = f"{base}/incidents/{incident['id']}"
+    hidden = {"kind": "clock", "clock": f"{clock_pack}:early"}
+    refused = client.post(f"{url}/updates", json=hidden, headers=auth(owner))
+    assert refused.json()["detail"]["code"] == "compliance.clock_unknown"
+
+    _follow(client, org, owner, clock_pack, True)
+    back = client.get(url, headers=auth(owner)).json()
+    assert _of(back, clock_pack) == ["early", "notice", "final", "breach", "initial"]
+    assert named not in back["unfollowed"]
+
+
+def test_a_notice_already_sent_stays_when_the_framework_is_dropped(
+    client: TestClient, superuser: Engine, clock_pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    incident = _incident(client, org, owner, 1, significant=True)
+    url = f"/api/v1/orgs/{org}/incidents/{incident['id']}"
+    sent = {"kind": "clock", "clock": f"{clock_pack}:early"}
+    assert client.post(f"{url}/updates", json=sent, headers=auth(owner)).status_code == 201
+    _follow(client, org, owner, clock_pack, False)
+    assert _of(client.get(url, headers=auth(owner)).json(), clock_pack) == ["early"]
+
+
+def test_a_plain_incident_names_no_framework(
+    client: TestClient, superuser: Engine, clock_pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    _follow(client, org, subs["owner"], clock_pack, False)
+    assert _incident(client, org, subs["owner"], 1)["unfollowed"] == []
+
+
+def test_what_is_closed_or_exported_names_the_frameworks_left_out(
+    client: TestClient, superuser: Engine, clock_pack: str
+) -> None:
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    incident = _incident(client, org, owner, 100, significant=True)
+    dossier = f"/api/v1/orgs/{org}/frameworks/{clock_pack}/dossier"
+
+    def overdue() -> int:
+        read = client.get(dossier, headers=auth(owner))
+        assert read.status_code == 200, read.text
+        count: int = read.json()["summary"]["routines"]["incident_clocks_overdue"]
+        return count
+
+    before = overdue()
+    assert before > 0
+    _follow(client, org, owner, clock_pack, False)
+    assert overdue() == before  # the dossier of a framework speaks of that framework
+    url = f"/api/v1/orgs/{org}/incidents/{incident['id']}"
+    closed = client.post(f"{url}/updates", json={"kind": "closed"}, headers=auth(owner))
+    assert closed.status_code == 201, closed.text
+    named = {"key": clock_pack, "name": "Synthetic"}
+    assert named in client.get(url, headers=auth(owner)).json()["unfollowed"]
+    (statement,) = _statements(superuser, org, "ctl.incident_response")
+    left_out = statement.split("the organization does not follow: ")[1]
+    assert "Synthetic" in left_out
+    _follow(client, org, owner, clock_pack, True)  # later choices do not rewrite what was closed
+    after = client.get(url, headers=auth(owner)).json()
+    assert named in after["unfollowed"] and _of(after, clock_pack) == []
+    (listed,) = client.get(f"/api/v1/orgs/{org}/incidents", headers=auth(owner)).json()
+    assert named in listed["unfollowed"]

@@ -43,7 +43,8 @@
     "incident_clock_met": "{clock} ({framework}): registrado el {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): sin registrar.",
     "incident_on_time": "dentro de plazo",
-    "incident_late": "fuera de plazo"
+    "incident_late": "fuera de plazo",
+    "incident_unfollowed": "Marcos que también fijan plazos de notificación para este incidente y que la organización no sigue: {frameworks}."
   },
   "suppliers": {
     "title": "Revisión de proveedor: {name}",

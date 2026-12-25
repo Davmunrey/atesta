@@ -78,8 +78,42 @@ const incident = {
     clock({ ref: "nis2:notification", requirement: "art23.4b", title_es: "Incident notification", title_en: "Incident notification", state: "met", met_at: "2026-11-22T08:00:00Z", due_at: "2026-11-23T09:30:00Z" }),
     clock({ ref: "nis2:final_report", requirement: "art23.4d", title_es: "Informe final", title_en: "Final report", state: "waiting", due_at: null }),
   ],
+  unfollowed: [] as { key: string; name: string }[],
   updates: [{ kind: "clock", clock: "nis2:notification", note: "", recorded_at: "2026-11-22T08:00:00Z" }],
 };
+
+const alphaBeta = [{ key: "alpha", name: "Alpha" }, { key: "beta", name: "Beta" }];
+
+it("names the frameworks that also set deadlines and are not followed", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: alphaBeta }] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  const link = await screen.findByRole("link", { name: "choose what to follow in Frameworks" });
+  expect(link.closest("p")!.textContent).toBe("Alpha and Beta also set deadlines for a significant incident, but the organization does not follow them. If they apply to you, choose what to follow in Frameworks.");
+  expect(link.getAttribute("href")).toBe("/app/frameworks?org=" + owner.organization_id);
+});
+
+it("sends who cannot choose the frameworks to an administrator", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, unfollowed: alphaBeta }] });
+  renderWithProviders(<IncidentView org={{ ...owner, role: "member" }} incidentId="i1" />);
+  expect(await screen.findByText(/ask an administrator to follow them\.$/)).toBeTruthy();
+  expect(screen.queryByRole("link", { name: /choose what to follow/ })).toBeNull();
+});
+
+it("asks before closing when only frameworks not followed set deadlines", async () => {
+  const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, { ...incident, clocks: [], unfollowed: alphaBeta }] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Close the incident" }));
+  expect(screen.getByText("Alpha and Beta also set deadlines, and the organization does not follow them. Close anyway?")).toBeTruthy();
+  expect(requests.filter((r) => r.method === "POST")).toHaveLength(0);
+});
+
+it("puts the deadlines before what is missing about the classification (#748)", async () => {
+  stubApi({ [`GET ${base}/incidents/i1`]: [200, incident] });
+  renderWithProviders(<IncidentView org={owner} incidentId="i1" />);
+  const table = await screen.findByRole("table");
+  const after = [screen.getByRole("note"), screen.getByRole("heading", { name: "Classification as significant" })];
+  for (const later of after) expect(table.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
 
 it("shows each reporting deadline from pack content and marks one as sent", async () => {
   const requests = stubApi({ [`GET ${base}/incidents/i1`]: [200, incident], [`POST ${base}/incidents/i1/updates`]: [201, incident] });

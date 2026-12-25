@@ -71,7 +71,7 @@ control, so it shows wherever evidence is read.
   incident, and two flags: significant, and affects personal data. Incidents are append-only;
   their history is their updates.
 - [ ] **Reporting clocks:** they come from framework packs as content (rule 9), in
-  `reporting_clocks`. Each clock has:
+  `reporting_clocks`. An organization sees those of the frameworks it follows (#738, `home-goals.md`). Each clock has:
   - a key, unique in its pack, and a title in ES and EN;
   - a duration in hours or in months;
   - what it starts from: becoming aware, the incident's classification as significant
@@ -93,6 +93,8 @@ control, so it shows wherever evidence is read.
     after the initial notification, final report one month after that.
 - [ ] **Updates (append-only, contributors and admins):** a note, a clock met (once per clock),
   or closing. A closed incident takes no more updates (409).
+- [x] **Deadlines first (#748):** in the panel of an incident, its deadlines come before the warning that the classification
+  time is missing and before the form that records it.
 - [ ] **Classification time (#224):** when the organization classified the incident as
   significant (major). It is given when the incident is recorded as significant
   (`classified_at`, optional), or later by an update of kind `classified` with its time, which

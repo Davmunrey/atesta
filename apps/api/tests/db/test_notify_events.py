@@ -35,7 +35,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .conftest import auth
 from .test_members import events, org_with, uid
-from .test_routines_b import clock_pack  # noqa: F401 - fixture
+from .test_routines_b import (
+    _follow,
+    _incident,
+    clock_pack,  # noqa: F401 - fixture
+)
 
 PREFS = "/api/v1/orgs/{org}/notifications/preferences"
 
@@ -456,3 +460,42 @@ def test_reporting_an_incident_schedules_its_clock_notices(
             {"i": made.json()["id"], "o": org},
         ).scalar_one()
     assert jobs >= 3  # now, then each future milestone of the running clocks
+
+
+def test_the_emails_follow_the_choice_too(
+    client: TestClient,
+    superuser: Engine,
+    db_commit: sessionmaker[Session],
+    clock_pack: str,  # noqa: F811
+) -> None:
+    """A dropped framework sends nothing; followed again, one job tells what fell due meanwhile."""
+    org, subs = org_with(client, superuser)
+    owner = subs["owner"]
+    _follow(client, org, owner, clock_pack, False)
+    incident = _incident(client, org, owner, 1, significant=True)["id"]
+
+    def told() -> set[str]:
+        with in_org(db_commit, org) as session:
+            read = incident_clocks(session, uuid.UUID(org), uuid.UUID(incident))
+        assert read is not None
+        return {c.timing.ref for c in read.clocks if c.timing.ref.startswith(clock_pack)}
+
+    def jobs() -> int:
+        with superuser.connect() as conn:
+            found: int = conn.execute(
+                text(
+                    "SELECT count(*) FROM procrastinate_jobs WHERE args->>'incident_id' = :i"
+                    " AND task_name = 'atesta:notify_clock'"
+                ),
+                {"i": incident},
+            ).scalar_one()
+        return found
+
+    assert told() == set()
+    before = jobs()
+    assert before > 1  # one now and one at each milestone still to come
+    _follow(client, org, owner, clock_pack, True)
+    assert f"{clock_pack}:early" in told()
+    assert jobs() == before + 1  # what fell due meanwhile is told now
+    _follow(client, org, owner, clock_pack, True)
+    assert jobs() == before + 1

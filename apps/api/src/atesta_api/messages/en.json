@@ -60,7 +60,8 @@
     "incident_clock_met": "{clock} ({framework}): recorded on {at}, {timing}.",
     "incident_clock_open": "{clock} ({framework}): not recorded.",
     "incident_on_time": "on time",
-    "incident_late": "late"
+    "incident_late": "late",
+    "incident_unfollowed": "Frameworks that also set reporting deadlines for this incident and that the organization does not follow: {frameworks}."
   },
   "suppliers": {
     "title": "Supplier review: {name}",
@@ -295,8 +296,9 @@
       "assigned": "Saved. The owner will see it in My work.",
       "incident_title": "Report an incident",
       "incident_intro": "{org}: when you report it, Atesta works out the legal reporting deadlines. Do not write personal data in the title.",
-      "reported": "Incident reported. No active framework sets a reporting deadline for what you entered.",
-      "reported_due": "Incident reported. First reporting deadline: {due} (Madrid time)."
+      "reported": "Incident reported. No framework your organization follows sets a reporting deadline for what you entered.",
+      "reported_due": "Incident reported. First reporting deadline: {due} (Madrid time).",
+      "reported_unfollowed": "Not followed by your organization, but with deadlines for a significant incident: {frameworks}. If they apply to you, an administrator can choose them in Frameworks."
     },
     "monthly": {
       "subject": "Atesta: {month} report",

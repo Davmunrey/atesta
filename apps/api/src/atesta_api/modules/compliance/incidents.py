@@ -19,6 +19,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.compliance.goals import NotFollowed, not_followed_history
 from atesta_api.modules.compliance.models import Framework, Incident, IncidentUpdate, Requirement
 from atesta_api.modules.compliance.privacy_models import IncidentBreach
 from atesta_api.modules.compliance.privacy_rules import find, privacy_rules
@@ -182,6 +183,11 @@ class UpdateOut(BaseModel):
     rating: RatingOut | None = None
 
 
+class UnfollowedFramework(BaseModel):
+    key: str
+    name: str
+
+
 class IncidentSummary(BaseModel):
     id: uuid.UUID
     title: str
@@ -194,6 +200,8 @@ class IncidentSummary(BaseModel):
     closed_at: datetime | None
     next_due_at: datetime | None
     overdue: int
+    # Frameworks the organization does not follow that also set deadlines for this incident.
+    unfollowed: list[UnfollowedFramework]
 
 
 class IncidentOut(IncidentSummary):
@@ -286,6 +294,24 @@ def _clocks(
     ]
 
 
+def _followed(
+    clocks: list[ClockOut], defs: list[ClockDef], hidden: Collection[str]
+) -> tuple[list[ClockOut], list[UnfollowedFramework]]:
+    """The clocks to show and the frameworks left out. The clocks of a significant incident are
+    those of the frameworks the organization follows. A personal data breach keeps its clock:
+    that duty does not depend on choosing a framework. One already met is a record and stays."""
+    significant = {d.rule.ref for d in defs if d.rule.needs == "significant"}
+    left_out = [
+        c for c in clocks if c.framework_key in hidden and c.ref in significant and c.state != "met"
+    ]
+    refs = {c.ref for c in left_out}
+    names = {c.framework_key: c.framework_name for c in left_out}
+    return (
+        [c for c in clocks if c.ref not in refs],
+        [UnfollowedFramework(key=key, name=name) for key, name in names.items()],
+    )
+
+
 def _rating(update: IncidentUpdate) -> RatingOut | None:
     if update.kind != "rated":
         return None
@@ -297,9 +323,12 @@ def _out(
     updates: list[IncidentUpdate],
     defs: list[ClockDef],
     breach: IncidentBreach | None,
+    dropped: NotFollowed = lambda _: set(),
 ) -> IncidentOut:
-    clocks = _clocks(incident, updates, defs, breach)
+    """`dropped` says which frameworks the organization chose not to follow (home-goals spec). A
+    closed incident keeps the choice of the day it was closed, as its evidence does."""
     closed = next((u.recorded_at for u in updates if u.kind == "closed"), None)
+    clocks, unfollowed = _followed(_clocks(incident, updates, defs, breach), defs, dropped(closed))
     pending = [c.due_at for c in clocks if c.state in ("running", "overdue") and c.due_at]
     classified = _classification(updates)
     return IncidentOut(
@@ -315,6 +344,7 @@ def _out(
         next_due_at=None if closed else min(pending, default=None),
         overdue=0 if closed else sum(c.state == "overdue" for c in clocks),
         clocks=clocks,
+        unfollowed=unfollowed,
         updates=[
             UpdateOut(
                 kind=cast(RecordedKind, u.kind),
@@ -346,6 +376,7 @@ def incident_state(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> 
         _updates(session, org, [incident_id]),
         clock_defs(session),
         current_breaches(session, org, [incident_id]).get(incident_id),
+        not_followed_history(session, org),
     )
 
 
@@ -356,10 +387,14 @@ def classified_at(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> d
 
 
 def open_incidents(
-    session: Session, org: uuid.UUID, defs: list[ClockDef] | None = None
+    session: Session,
+    org: uuid.UUID,
+    defs: list[ClockDef] | None = None,
+    framework_key: str | None = None,
 ) -> list[IncidentOut]:
     """Open incidents with their clocks, for "Ahora". Closed ones are never read: they pile up
-    with the years. `defs` are the catalog's clocks, when the caller already holds them."""
+    with the years. `defs` are the catalog's clocks, when the caller already holds them. The
+    clocks of `framework_key` count even when the organization does not follow it."""
     closed = select(IncidentUpdate.id).where(
         IncidentUpdate.organization_id == org,
         IncidentUpdate.incident_id == Incident.id,
@@ -372,7 +407,10 @@ def open_incidents(
     breaches = current_breaches(session, org, [i.id for i in incidents])
     if defs is None:
         defs = clock_defs(session)
-    return [_out(i, updates[i.id], defs, breaches.get(i.id)) for i in incidents]
+    if not incidents:
+        return []
+    hidden = not_followed_history(session, org)(None) - {framework_key}
+    return [_out(i, updates[i.id], defs, breaches.get(i.id), lambda _: hidden) for i in incidents]
 
 
 def late_notices(
@@ -412,16 +450,35 @@ def _timings(out: IncidentOut, defs: list[ClockDef]) -> list[ClockTiming]:
 
 
 def _schedule_notices(
-    session: Session, org: uuid.UUID, out: IncidentOut, defs: list[ClockDef]
+    session: Session,
+    incident: Incident,
+    updates: list[IncidentUpdate],
+    defs: list[ClockDef],
+    breach: IncidentBreach | None,
 ) -> None:
-    """Email owners and admins at each clock's milestones (notifications spec PR 2)."""
-    if out.closed_at is None:
-        schedule_clock_notices(session, org, out.id, _timings(out, defs), now=datetime.now(UTC))
+    """Email owners and admins at each clock's milestones (notifications spec PR 2). The clocks of
+    frameworks not followed are scheduled too: their job finds them hidden and sends nothing,
+    unless the organization follows the framework again by then."""
+    every = _out(incident, updates, defs, breach)
+    if every.closed_at is None:
+        schedule_clock_notices(
+            session,
+            incident.organization_id,
+            incident.id,
+            _timings(every, defs),
+            now=datetime.now(UTC),
+        )
 
 
 def refresh_notices(session: Session, org: uuid.UUID, incident_id: uuid.UUID) -> None:
     """After a change that may start a clock; stopped clocks are dropped when their job runs."""
-    _schedule_notices(session, org, incident_state(session, org, incident_id), clock_defs(session))
+    _schedule_notices(
+        session,
+        _incident(session, org, incident_id),
+        _updates(session, org, [incident_id]),
+        clock_defs(session),
+        current_breaches(session, org, [incident_id]).get(incident_id),
+    )
 
 
 def incident_clocks(
@@ -511,9 +568,8 @@ def record_incident(
         },
     )
     defs = clock_defs(session)
-    out = _out(incident, updates, defs, None)
-    _schedule_notices(session, org, out, defs)
-    return out
+    _schedule_notices(session, incident, updates, defs, None)
+    return _out(incident, updates, defs, None, not_followed_history(session, org))
 
 
 def _classify(
@@ -551,9 +607,10 @@ def list_incidents(
     updates = _updates_by_incident(session, org, incidents)
     breaches = current_breaches(session, org, [i.id for i in incidents])
     defs = clock_defs(session)
+    dropped = not_followed_history(session, org)
     return [
         IncidentSummary(
-            **_out(i, updates[i.id], defs, breaches.get(i.id)).model_dump(
+            **_out(i, updates[i.id], defs, breaches.get(i.id), dropped).model_dump(
                 exclude={"clocks", "updates"}
             )
         )
@@ -655,7 +712,7 @@ def _breach_sentence(lang: Language, breach: IncidentBreach) -> str:
 def _closing_statement(
     lang: Language,
     incident: Incident,
-    clocks: list[ClockOut],
+    state: IncidentOut,
     at: datetime,
     email: str,
     breach: IncidentBreach | None,
@@ -668,7 +725,7 @@ def _closing_statement(
             email=email,
         )
     ]
-    for clock in clocks:
+    for clock in state.clocks:
         title = clock.title_en if lang == "en" else clock.title_es
         if clock.met_at is None:
             parts.append(
@@ -686,6 +743,12 @@ def _closing_statement(
                 framework=clock.framework_name,
                 at=clock.met_at.isoformat(timespec="minutes"),
                 timing=timing,
+            )
+        )
+    if state.unfollowed:
+        parts.append(
+            words(lang, "routines.incident_unfollowed").format(
+                frameworks=", ".join(f.name for f in state.unfollowed)
             )
         )
     if breach is not None:
@@ -714,7 +777,8 @@ def add_incident_update(
     incident = _incident(session, org, incident_id)
     defs = clock_defs(session)
     breach = current_breaches(session, org, [incident_id]).get(incident_id)
-    before = _out(incident, _updates(session, org, [incident_id]), defs, breach)
+    dropped = not_followed_history(session, org)
+    before = _out(incident, _updates(session, org, [incident_id]), defs, breach, dropped)
     if before.closed_at is not None:
         raise _error(409, "compliance.incident_closed")
     if body.kind == "clock":
@@ -742,7 +806,8 @@ def add_incident_update(
         session.add(update)
         session.flush()
         session.refresh(update)
-    after = _out(incident, _updates(session, org, [incident_id]), defs, breach)
+    updates = _updates(session, org, [incident_id])
+    after = _out(incident, updates, defs, breach, dropped)
     if body.kind == "closed":
         email, lang = signer(session, org, author)
         record_attestation(
@@ -751,9 +816,7 @@ def add_incident_update(
             author=author,
             control_key=INCIDENT_CONTROL,
             title=words(lang, "routines.incident_title").format(title=incident.title),
-            statement=_closing_statement(
-                lang, incident, after.clocks, update.recorded_at, email, breach
-            ),
+            statement=_closing_statement(lang, incident, after, update.recorded_at, email, breach),
         )
     record(
         session,
@@ -764,5 +827,5 @@ def add_incident_update(
         actor_user_id=author,
         metadata={**({"clock": body.clock} if body.clock else {}), **(via or {})},
     )
-    _schedule_notices(session, org, after, defs)
+    _schedule_notices(session, incident, updates, defs, breach)
     return after

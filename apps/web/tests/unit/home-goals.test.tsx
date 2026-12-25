@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AuditDate, auditPace } from "@/components/audit-date";
 import { FrameworkChoice } from "@/components/framework-choice";
-import { FrameworkLines } from "@/components/framework-lines";
+import { FrameworkLines, leadOf } from "@/components/framework-lines";
 import { MyWorkView } from "@/components/my-work-view";
 import type { MyWorkItem, Readiness } from "@/lib/api/register-hooks";
 import { overview } from "../fixtures/overview";
@@ -101,4 +102,43 @@ it("does not say that nothing is pending when the registers' tasks could not be 
   const tasks = within((await screen.findByRole("heading", { name: "Records with something pending" })).closest("section")!);
   expect(await tasks.findByRole("button", { name: /Try again|Retry/ })).toBeTruthy();
   expect(tasks.queryByText("Nothing is pending in the records.")).toBeNull();
+});
+
+it("leads with the framework audited next, else with the one furthest along", () => {
+  const frameworks = ["done", "soon", "later"].map((key) => ({ ...overview.frameworks[0]!, key, name: key, requirements: 10 }));
+  const lead = (soon: string | null, later: string | null, assessed = 3) => leadOf(frameworks, [
+    r({ key: "done", assessed: 10 }), r({ key: "later", assessed: 5, audit_on: later }), r({ key: "soon", assessed, audit_on: soon }),
+  ], "2026-12-25")?.key;
+  expect(lead(null, null)).toBe("done");
+  expect(lead("2027-02-15", "2027-06-01")).toBe("soon");
+  expect(lead("2026-12-25", "2027-06-01")).toBe("soon"); // today still counts
+  expect(lead("2026-12-24", "2027-06-01")).toBe("later"); // a past date does not
+  expect(lead("2027-02-15", null, 0)).toBe("done"); // nothing recorded yet: no figure to show
+});
+
+it("shows the figure of the framework it leads with", () => {
+  stubApi({});
+  const frameworks = ["done", "soon"].map((key) => ({ ...overview.frameworks[0]!, key, name: key, requirements: 10, snapshot: null }));
+  renderWithProviders(<FrameworkLines frameworks={frameworks} orgId="primary" role="owner"
+    readiness={[r({ key: "done", name: "done", assessed: 10 }), r({ key: "soon", name: "soon", assessed: 3, audit_on: inDays(52) })]} />);
+  expect(document.querySelector(".lead-framework")!.textContent).toContain("soon");
+  expect(screen.getByText(/^52 days left until the audit/)).toBeTruthy();
+});
+
+it("does not carry a date being typed over to the next lead", () => {
+  stubApi({});
+  const frameworks = ["done", "soon"].map((key) => ({ ...overview.frameworks[0]!, key, name: key, requirements: 10, snapshot: null }));
+  let answer: (soon: string) => void = () => {};
+  function Home() {
+    const [soon, setSoon] = useState<string | null>(null);
+    answer = setSoon;
+    return <FrameworkLines frameworks={frameworks} orgId="primary" role="owner"
+      readiness={[r({ key: "done", name: "done", assessed: 10 }), r({ key: "soon", name: "soon", assessed: 3, audit_on: soon })]} />;
+  }
+  renderWithProviders(<Home />);
+  fireEvent.click(screen.getByRole("button", { name: /date/i }));
+  expect(document.querySelector("input[type=date]")).toBeTruthy();
+  act(() => answer(inDays(52)));
+  expect(document.querySelector(".lead-framework")!.textContent).toContain("soon");
+  expect(document.querySelector("input[type=date]")).toBeNull();
 });

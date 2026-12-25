@@ -222,7 +222,7 @@ export function useRecordUse(orgId: string, enabled: boolean) {
 
 /** Everything that reads only the followed frameworks, after one is followed or dropped. */
 export const refreshFollowed = (client: QueryClient, orgId: string) =>
-  Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] })));
+  Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes", "incidents"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] })));
 
 /** Whether the organization follows a framework, and when its audit is (home-goals spec). */
 export function useSetGoal(orgId: string) {
