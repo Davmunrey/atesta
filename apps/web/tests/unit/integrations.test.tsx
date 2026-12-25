@@ -31,6 +31,10 @@ it("shows a new token once, with a curl example, and never lists it again", asyn
   const table = await screen.findByRole("table");
   expect(within(table).queryByText(TOKEN)).toBeNull();
   expect(within(table).getByText("atesta_kkkkk…")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Cerrar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Nuevo token" }));
+  expect(screen.queryByDisplayValue(TOKEN)).toBeNull(); // forgotten once closed
+  expect((screen.getByLabelText("Nombre") as HTMLInputElement).value).toBe("");
 });
 
 it("shows revoked and expired tokens, and revokes an active one", async () => {

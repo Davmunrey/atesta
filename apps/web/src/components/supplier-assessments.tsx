@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useId } from "react";
 import type { Supplier } from "@/lib/api/suppliers";
-import { type AssessmentSummary, type CreatedAssessment, MAX_ANSWER_DAYS, useCreateAssessment, useQuestionnaires, useSupplierAssessments } from "@/lib/api/supplier-assessments";
+import { type AssessmentSummary, type CreatedAssessment, MAX_ANSWER_DAYS, type Questionnaire, useCreateAssessment, useQuestionnaires, useSupplierAssessments } from "@/lib/api/supplier-assessments";
 import { type Membership, orgQuestionnaire, orgQuestionnaires, orgSupplierAssessment } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
+import { CreateButton, CreatePanel, type CreateState, shownOnce, useCreatePanel } from "./create-panel";
 import { LinkOnce } from "./link-once";
 import { RiskBadge } from "./supplier-risk";
 import { addDays, isoToday } from "@/lib/today";
@@ -47,8 +48,13 @@ export function SupplierAssessments({ supplier, org }: { supplier: Supplier; org
   const day = useAssessmentDay();
   const orgId = org.organization_id;
   const list = useSupplierAssessments(orgId, supplier.id);
+  const sending = useCreatePanel();
+  const questionnaires = useQuestionnaires(orgId);
+  const canSend = !supplier.ended_on && canReviewControls(org.role);
+  const usable = questionnaires.data?.filter((q) => !q.retired) ?? [];
   return <Panel title={t("title")} help={t("help")}
-    actions={supplier.risk ? <RiskBadge level={supplier.risk} named /> : null}>
+    actions={<>{supplier.risk ? <RiskBadge level={supplier.risk} named /> : null}
+      {canSend && usable.length > 0 ? <CreateButton panel={sending} secondary>{t("send")}</CreateButton> : null}</>}>
     {supplier.risk_outdated ? <p className="notice">{t("outdated")}</p> : null}
     {list.isPending ? <Loading label={t("loading")} /> : list.isError ? <LoadError error={list.error} onRetry={() => void list.refetch()} />
       : list.data.length === 0 ? <p className="text-muted">{t("empty")}</p>
@@ -60,37 +66,31 @@ export function SupplierAssessments({ supplier, org }: { supplier: Supplier; org
         <AssessmentStatus assessment={a} />
         {a.level ? <RiskBadge level={a.level} named /> : null}
       </div></li>)}</ul>}
-    {!supplier.ended_on && canReviewControls(org.role) ? <SendQuestionnaire supplierId={supplier.id} orgId={orgId} /> : null}
+    {!canSend || questionnaires.isPending ? null : !questionnaires.data ? <LoadError error={questionnaires.error} onRetry={() => void questionnaires.refetch()} />
+      : usable.length === 0 ? <p className="panel-followup">{t("noQuestionnaire")} <Link href={orgQuestionnaire(orgId)} className="text-link underline">{t("writeOne")}</Link></p> : null}
+    {/* Always here: it holds a link shown once, whatever is read again behind it. */}
+    <SendQuestionnaire panel={sending} supplierId={supplier.id} orgId={orgId} usable={usable} />
   </Panel>;
 }
 
-function SendQuestionnaire({ supplierId, orgId }: { supplierId: string; orgId: string }) {
+/** The link is shown once, so it takes the form's place and only the panel's own button closes it. */
+function SendQuestionnaire({ panel, supplierId, orgId, usable }: { panel: CreateState; supplierId: string; orgId: string; usable: Questionnaire[] }) {
   const t = useTranslations("assessments");
   const id = useId();
-  const questionnaires = useQuestionnaires(orgId);
   const create = useCreateAssessment(orgId, supplierId);
-  const [created, setCreated] = useState<CreatedAssessment | null>(null);
-  if (questionnaires.isPending) return null;
-  if (questionnaires.isError) return <LoadError error={questionnaires.error} onRetry={() => void questionnaires.refetch()} />;
-  const usable = questionnaires.data.filter((q) => !q.retired);
-  if (usable.length === 0) {
-    return <p className="panel-followup">{t("noQuestionnaire")} <Link href={orgQuestionnaire(orgId)} className="text-link underline">{t("writeOne")}</Link></p>;
-  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    create.mutate({ questionnaire_id: String(data.get("questionnaire") ?? ""), answer_by: String(data.get("answer_by") ?? "") }, { onSuccess: setCreated });
+    create.mutate({ questionnaire_id: String(data.get("questionnaire") ?? ""), answer_by: String(data.get("answer_by") ?? "") }, { onSettled: panel.show });
   }
-  return <div className="panel-followup">
-    <h3>{t("send")}</h3>
-    <p className="text-sm text-muted">{t("sendHelp")} <Link href={orgQuestionnaires(orgId)} className="text-link underline">{t("seeQuestionnaires")}</Link></p>
-    <form onSubmit={submit} className="routine-form" aria-label={t("send")}>
+  return <CreatePanel {...shownOnce(panel, create)} title={t("send")}
+    description={create.data ? undefined : <>{t("sendHelp")} <Link href={orgQuestionnaires(orgId)} className="text-link underline">{t("seeQuestionnaires")}</Link></>}>
+    {create.data ? <AssessmentLink created={create.data} /> : <form onSubmit={submit} className="routine-form">
       <span><label htmlFor={`${id}-q`}>{t("questionnaire")}</label>
         <select id={`${id}-q`} name="questionnaire" required>{usable.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select></span>
       <AnswerDate id={`${id}-by`} />
       <div className="form-actions"><button type="submit" className="button-primary" disabled={create.isPending}>{t("createLink")}</button></div>
       {create.isError ? <ErrorMessage error={create.error} /> : null}
-    </form>
-    {created ? <AssessmentLink created={created} /> : null}
-  </div>;
+    </form>}
+  </CreatePanel>;
 }
