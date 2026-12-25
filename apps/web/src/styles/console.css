@@ -621,7 +621,8 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
   .risk-matrix caption { display: block; }
   .risk-matrix :is(th, td) { border: 0; }
   .risk-matrix td { height: auto; padding: 0.5rem; border-radius: var(--radius-sm); }
-  .risk-matrix [data-empty="true"] { display: none; }
+  /* As specific as the stacked table's own cell rule, which would show them again. */
+  .console-page .table-region.risk-matrix-region .risk-matrix [data-empty="true"] { display: none; }
 }
 .risk-matrix-region .risk-matrix td[data-tone] { padding-inline: 0.5rem; }
 
