@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { overview } from "../fixtures/overview";
+import { settled } from "@atesta/ui/e2e-polish";
 
 /** The guided start (guided-start spec): the real questions of catalog/start.yaml, keyboard only.
  *  The e2e database holds no packs, so the overview is synthetic and the proposal is stubbed. */
@@ -22,6 +23,7 @@ for (const [width, colorScheme] of [[1280, "light"], [375, "dark"]] as const) {
     await page.getByLabel("Organization name").fill("Empresa nueva de ejemplo");
     await page.getByRole("button", { name: "Create organization" }).click();
     const check = async (label: string) => {
+      await settled(page);
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(violations.map((v) => v.id), label).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label).toBe(true);

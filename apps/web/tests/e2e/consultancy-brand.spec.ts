@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
+import { settled } from "@atesta/ui/e2e-polish";
 
 /** The consultancy's brand (consultancy-brand spec): set from the portfolio, read on the report and
  *  removed in Settings, through the real API, which checks the picture that the browser made. */
@@ -8,6 +9,7 @@ async function check(page: Page, where: string) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} ${width}`).toBe(true);
+    await settled(page); // a button just enabled is still fading in
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(violations.map((v) => v.id), `${where} ${width}`).toEqual([]);
   }
