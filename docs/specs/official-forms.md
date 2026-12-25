@@ -19,7 +19,7 @@ An authority asks for some records in its own tables and file format. The first 
 - [x] A definition with an unknown table, column or option list does not load.
 
 **Rows (contributors and admins; members and auditors read)**
-- [x] Add, edit and remove rows, table by table. Every change is a new version.
+- [x] Add, edit and remove rows, table by table. Every change is a new version. Saving over a version of the row somebody else has replaced is refused (409), and changes to one form run one at a time, so two people at once never bring a supplier in twice.
 - [x] A reference column points to a row, not to a typed code: changing a provider's code changes it everywhere. A column that repeats data of the row it points to is shown and not asked.
 - [x] A draft may be incomplete. Text that is not of the column's type is refused (422): a date that does not exist, a code outside the list, a negative amount.
 - [x] A row that others point to cannot be removed (409).

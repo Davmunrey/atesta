@@ -9548,8 +9548,7 @@
         "title": "FormRecordOut",
         "type": "object"
       },
-      "FormRowIn": {
-        "description": "Text by column; a reference holds a row's id, or \"self\". An empty text clears a column.",
+      "FormRowChangeIn": {
         "properties": {
           "values": {
             "additionalProperties": {
@@ -9558,12 +9557,17 @@
             "maxProperties": 60,
             "title": "Values",
             "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
-          "values"
+          "values",
+          "version"
         ],
-        "title": "FormRowIn",
+        "title": "FormRowChangeIn",
         "type": "object"
       },
       "FormRowOut": {
@@ -9616,11 +9620,16 @@
             },
             "title": "Values",
             "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
           "id",
           "table",
+          "version",
           "values",
           "shown",
           "origin",
@@ -17233,6 +17242,44 @@
           "text"
         ],
         "title": "Question",
+        "type": "object"
+      },
+      "QuestionnaireChangeIn": {
+        "properties": {
+          "intro": {
+            "default": "",
+            "title": "Intro",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "retired": {
+            "default": false,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "questions",
+          "version"
+        ],
+        "title": "QuestionnaireChangeIn",
         "type": "object"
       },
       "QuestionnaireIn": {
@@ -28863,7 +28910,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FormRowIn"
+                "$ref": "#/components/schemas/FormRowChangeIn"
               }
             }
           },
@@ -37089,7 +37136,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/QuestionnaireIn"
+                "$ref": "#/components/schemas/QuestionnaireChangeIn"
               }
             }
           },

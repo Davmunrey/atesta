@@ -163,7 +163,7 @@
 .routine-form .form-group > span { display: grid; gap: 0.375rem; min-width: 0; align-content: start; }
 .routine-form .form-group > .checkbox-row { display: flex; }
 @media (min-width: 48rem) { .routine-form .form-group { grid-template-columns: repeat(3, minmax(0, 1fr)); } .routine-form .form-group > :is(legend, .routine-form-wide) { grid-column: 1 / -1; } }
-/* Label beside its value; with .dossier-facts the label goes above, in columns (#692). */
+/* Label beside its value; with .dossier-facts the label goes above, in columns. */
 .record-facts:not(.dossier-facts) { display: grid; }
 .record-facts:not(.dossier-facts) > div { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 0.625rem; }
 .record-facts:not(.dossier-facts) > div + div { border-top: 1px solid var(--color-border-subtle); }

@@ -19,6 +19,6 @@ export const form = {
   ],
 } as unknown as OfficialForm;
 
-export const row = { id: "r1", table: "T.01", values: { c2: "Nube Ejemplo", c5: "x:1" }, shown: { c2: "Nube Ejemplo", c5: "x:1" }, origin: "supplier" as const, origin_name: "Nube Ejemplo", recorded_at: "2026-12-24T10:00:00Z" };
+export const row = { id: "r1", table: "T.01", version: 3, values: { c2: "Nube Ejemplo", c5: "x:1" }, shown: { c2: "Nube Ejemplo", c5: "x:1" }, origin: "supplier" as const, origin_name: "Nube Ejemplo", recorded_at: "2026-12-24T10:00:00Z" };
 export const blocked: FormRecord = { rows: [row], findings: [
   { table: "T.01", problem: "missing", blocking: true, row_id: "r1", column: "c1" }, { table: "T.02", problem: "missing", blocking: false, row_id: "r9", column: "c4" }] };

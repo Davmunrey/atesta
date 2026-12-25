@@ -135,25 +135,32 @@ def _fill_sheet(  # noqa: PLR0913, PLR0917 - one private step of `fill`
     }
     if any(not _is_code(heads.get(c.letters, ""), c.code) for c in columns):
         raise WorkbookError("codes")
-    new: dict[int, dict[str, str | Decimal | None]] = {}
-    deepest = max((r for r in rows if r >= first_row), default=first_row)
-    for column in columns:
-        for number in range(first_row, max(deepest + 1, first_row + len(column.cells))):
-            index = number - first_row
-            value = column.cells[index] if index < len(column.cells) else None
-            if isinstance(value, str):
-                value = known.get(value, value)  # the lists compare text exactly, spaces included
-            new.setdefault(number, {})[column.letters] = value
-    for number, cells in new.items():
-        if number in rows:
-            rows[number] = (rows[number][0], _fill_row(rows[number][1], number, cells))
-        elif written := _fill_row("", number, cells):
-            rows[number] = ("", written)
+    answered = range(first_row, first_row + max((len(c.cells) for c in columns), default=0))
+    # Only the rows with an answer and those the file has: a row number says nothing of its size.
+    for number in {*answered, *(r for r in rows if r >= first_row)}:
+        attributes, held = rows.get(number, ("", ""))
+        if not held and number not in answered:
+            continue
+        written = _fill_row(held, number, _answers(columns, known, number - first_row))
+        if number in rows or written:
+            rows[number] = (attributes, written)
     body = "".join(
         f'<row r="{number}"{attributes}>{cells}</row>'
         for number, (attributes, cells) in sorted(rows.items())
     )
     return text[:start] + body + text[end:]
+
+
+def _answers(
+    columns: Sequence[Column], known: Mapping[str, str], index: int
+) -> dict[str, str | Decimal | None]:
+    """What each column holds in one row; None leaves its cell empty."""
+    out: dict[str, str | Decimal | None] = {}
+    for column in columns:
+        value = column.cells[index] if index < len(column.cells) else None
+        # The lists compare text exactly, spaces included.
+        out[column.letters] = known.get(value, value) if isinstance(value, str) else value
+    return out
 
 
 def _fill_row(row: str, number: int, new: Mapping[str, str | Decimal | None]) -> str:

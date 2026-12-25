@@ -28,6 +28,9 @@ FORMAT = "atesta-organization-export/1"
 # Columns that only reference secrets, or hash them: never leave the database (CLAUDE.md rule 2).
 EXCLUDED = {
     "invitations": {"token_sha256"},
+    "api_tokens": {"token_sha256"},
+    "training_campaigns": {"token_sha256"},
+    "supplier_assessments": {"token_sha256"},
     "connections": {"credential_ref", "verifier_credential_ref"},
 }
 

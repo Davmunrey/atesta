@@ -44,13 +44,13 @@ export function useQuestionnaire(orgId: string, id: string) {
   });
 }
 
-/** Creates a questionnaire, or saves a new version of the one named. */
+/** Creates a questionnaire, or saves a new version over the `version` of the one named. */
 export function useSaveQuestionnaire(orgId: string, id: string | null) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: QuestionnaireInput) => id === null
+    mutationFn: ({ version, ...body }: QuestionnaireInput & { version: number }) => id === null
       ? unwrap(api.POST(`${ORG}/supplier-questionnaires`, { ...org(orgId), body }))
-      : unwrap(api.PUT(`${ORG}/supplier-questionnaires/{questionnaire_id}`, { params: { path: { org_id: orgId, questionnaire_id: id } }, body })),
+      : unwrap(api.PUT(`${ORG}/supplier-questionnaires/{questionnaire_id}`, { params: { path: { org_id: orgId, questionnaire_id: id } }, body: { ...body, version } })),
     onSuccess: () => client.invalidateQueries({ queryKey: ["questionnaires", orgId] }),
   });
 }

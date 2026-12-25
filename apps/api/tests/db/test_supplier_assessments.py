@@ -94,10 +94,16 @@ def test_questionnaires_are_versioned_and_an_assessment_keeps_its_own(
     org, owner, supplier, assessment, token = sent
     form = ok(call(client, "GET", org, owner, "supplier-questionnaires", None), 200)[0]
     path = f"supplier-questionnaires/{form['id']}"
-    same = {k: form[k] for k in ("title", "intro", "questions", "retired")}
+    same = {k: form[k] for k in ("title", "intro", "questions", "retired")} | {"version": 1}
     assert ok(call(client, "PUT", org, owner, path, same), 200)["versions"] == 1
     changed = {**same, "questions": QUESTIONS[:1], "retired": True}
     assert ok(call(client, "PUT", org, owner, path, changed), 200)["versions"] == 2
+    # Typed over the first version, which somebody has replaced since.
+    refused(
+        call(client, "PUT", org, owner, path, {**same, "title": "Otro"}),
+        409,
+        "compliance.questionnaire_changed",
+    )
     assert len(opened(client, token).json()["questions"]) == 4
     again = {"questionnaire_id": form["id"], "answer_by": day(5)}
     refused(

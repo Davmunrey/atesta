@@ -47,7 +47,7 @@ export function useAddFormRow(orgId: string, key: string) {
 }
 
 export function useUpdateFormRow(orgId: string, key: string, rowId: string) {
-  return useFormMutation(orgId, key, (body: Schemas["FormRowIn"]) =>
+  return useFormMutation(orgId, key, (body: Schemas["FormRowChangeIn"]) =>
     unwrap(api.PUT("/api/v1/orgs/{org_id}/frameworks/{framework_key}/form/rows/{row_id}", { params: { path: { ...path(orgId, key), row_id: rowId } }, body })));
 }
 

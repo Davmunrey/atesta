@@ -3,6 +3,7 @@
 import io
 import re
 import time
+import tracemalloc
 import zipfile
 from decimal import Decimal
 
@@ -103,3 +104,14 @@ def test_a_hostile_sheet_costs_one_pass(piece: str) -> None:
     with pytest.raises(WorkbookError):
         write(pack(**{"xl/worksheets/a.xml": head}), column("Z", "1.1"))
     assert time.perf_counter() - started < 5
+
+
+def test_a_row_far_below_the_answers_costs_nothing() -> None:
+    """Excel numbers its last formatted row 1,048,576, and a hostile file whatever it likes."""
+    sheet = PARTS["xl/worksheets/a.xml"].replace("</sheetData>", '<row r="9999999"/></sheetData>')
+    tracemalloc.start()
+    parts = write(pack(**{"xl/worksheets/a.xml": sheet}), column("A", "1.1", "x"))
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert '<row r="9999999"></row>' in parts["xl/worksheets/a.xml"]
+    assert peak < 5_000_000

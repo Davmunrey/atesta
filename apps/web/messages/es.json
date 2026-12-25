@@ -317,6 +317,8 @@
       "form_values": "Algún campo no es válido. Revisa las fechas, los importes y las opciones elegidas.",
       "form_full": "El formulario ha llegado al máximo de filas.",
       "form_single_row": "Esta plantilla solo admite una fila.",
+      "form_row_changed": "Otra persona ha cambiado esta fila después de que la abrieras. Copia lo que hayas escrito, cancela y vuelve a editarla para no borrar sus cambios.",
+      "questionnaire_changed": "Otra persona ha cambiado este cuestionario después de que lo abrieras. Copia lo que hayas escrito y recarga la página para no borrar sus cambios.",
       "form_row_in_use": "Otras filas apuntan a esta. Cámbialas o quítalas antes.",
       "form_blocked": "Hay datos que impiden generar el archivo. Están marcados en cada plantilla.",
       "report_not_found": "No encontramos ese informe.",

@@ -69,7 +69,7 @@ it("edits a row where it is, with its problem beside the field", async () => {
   fireEvent.change(within(edit).getByLabelText("Matriz"), { target: { value: "self" } });
   fireEvent.click(within(edit).getByRole("button", { name: "Guardar" }));
   expect(await screen.findByText("ES1 · Nube Ejemplo", { selector: ".policy-row span" })).toBeTruthy();
-  expect(await requests.find((r) => r.method === "PUT")!.json()).toEqual({ values: { c1: "ES1", c2: "Nube Ejemplo", c4: "self", c5: "x:1" } });
+  expect(await requests.find((r) => r.method === "PUT")!.json()).toEqual({ version: 3, values: { c1: "ES1", c2: "Nube Ejemplo", c4: "self", c5: "x:1" } });
 });
 
 it("does not ask for what it copies, and asks before removing", async () => {

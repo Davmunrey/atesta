@@ -28,7 +28,7 @@ spreadsheet sent by email, and nobody can say later why a supplier was called "h
   English. It names no framework and quotes no official text. It is a draft to edit.
 - [x] **Short editor:** one line per question (number, text, weight), and only the one being edited
       is open. Saving with an empty question opens it and says so.
-- [x] **History:** each change is a new version. An assessment keeps the version it was sent with.
+- [x] **History:** each change is a new version. An assessment keeps the version it was sent with. Saving over a version somebody else has replaced is refused (409).
 - [x] **Retire (admins):** a retired questionnaire sends no new assessments, and can be restored.
 
 **Sending**

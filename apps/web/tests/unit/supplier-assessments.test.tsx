@@ -246,3 +246,17 @@ it("links what falls due to the assessment, and a follow-up to its supplier", as
   expect(screen.getByRole("link", { name: /Evaluar las respuestas/ }).getAttribute("href")).toBe("/app/supplier-assessment?org=primary&id=a2");
   expect(screen.getByRole("link", { name: /Conseguir del proveedor/ }).getAttribute("href")).toBe("/app/supplier?org=primary&id=s1#followups");
 });
+
+it("saves over the version it was opened with, and says when somebody else changed it", async () => {
+  const url = `${base}/supplier-questionnaires/q1`;
+  const q = { id: "q1", title: "En uso", intro: "", questions, retired: false, recorded_at: "2026-12-01T00:00:00Z", versions: 2 };
+  const requests = stubApi({ [`GET ${url}`]: [200, q], [`PUT ${url}`]: [[200, { ...q, versions: 3 }], [409, { detail: { code: "compliance.questionnaire_changed" } }]] });
+  show(<QuestionnaireView org={org("owner")} questionnaireId="q1" />);
+  const save = await screen.findByRole("button", { name: "Guardar cuestionario" });
+  fireEvent.click(save);
+  expect(await screen.findByText("Guardado.")).toBeTruthy();
+  fireEvent.click(save);
+  expect(await screen.findByText(/^Otra persona ha cambiado este cuestionario/)).toBeTruthy();
+  const sent = await Promise.all(requests.filter((r) => r.method === "PUT").map((r) => r.json()));
+  expect(sent.map((b) => b.version)).toEqual([2, 3]);
+});

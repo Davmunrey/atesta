@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import starter from "@/content/supplier-questionnaire-starter.json";
-import { MAX_QUESTIONS, type Question, type Questionnaire, type QuestionnaireInput, useQuestionnaire, useSaveQuestionnaire } from "@/lib/api/supplier-assessments";
+import { MAX_QUESTIONS, type Question, type Questionnaire, useQuestionnaire, useSaveQuestionnaire } from "@/lib/api/supplier-assessments";
 import { goTo } from "@/lib/navigation";
 import { type Membership, orgHome, orgQuestionnaire, orgQuestionnaires, orgSuppliers } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
@@ -53,6 +53,7 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
   const [intro, setIntro] = useState(saved?.intro ?? "");
   const [questions, setQuestions] = useState<Draft[]>(() => (saved ? saved.questions : [EMPTY]).map((q, key) => ({ ...EMPTY, ...q, key })));
   const [dirty, setDirty] = useState(false);
+  const version = useRef(saved?.versions ?? 0); // what this text was typed over, whatever is read again later
   const list = useRef<HTMLOListElement>(null);
   const [focus, setFocus] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(saved ? null : 0); // one question is edited at a time
@@ -96,9 +97,9 @@ function Editor({ orgId, saved }: { orgId: string; saved: Questionnaire | null }
     change(() => { setTitle(s.title); setIntro(s.intro); setQuestions(keyed(s.questions.map((q) => ({ ...EMPTY, ...q }) as Question))); setOpen(null); });
   }
   function write(retired: boolean) {
-    const body: QuestionnaireInput = { title, intro, retired,
+    const body = { version: version.current, title, intro, retired,
       questions: questions.map(({ kind, text, help, topic, weight }) => ({ kind, text, help, topic, weight: kind === "open" ? 1 : weight })) };
-    save.mutate(body, { onSuccess: (q) => { unsaved.current = false; setDirty(false); if (!saved) goTo(orgQuestionnaire(orgId, q.id)); } });
+    save.mutate(body, { onSuccess: (q) => { version.current = q.versions; unsaved.current = false; setDirty(false); if (!saved) goTo(orgQuestionnaire(orgId, q.id)); } });
   }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

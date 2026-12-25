@@ -5,6 +5,7 @@ import json
 import uuid
 import zipfile
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import pytest
@@ -60,6 +61,12 @@ class Form:
         assert response.status_code == 201, response.text
         return str([r for r in response.json()["rows"] if r["table"] == table][-1]["id"])
 
+    def save(self, row: str, version: int, **values: str) -> Response:
+        return self.call("PUT", f"/rows/{row}", {"version": version, "values": values})
+
+    def version(self, row: str) -> int:
+        return int(next(r["version"] for r in self.rows()["rows"] if r["id"] == row))
+
 
 def code(response: Response) -> object:
     return response.json()["detail"]["code"]
@@ -80,9 +87,10 @@ def test_a_code_typed_once_follows_everywhere(
     assert shown(signed) == {"c0010": "C-1", "c0020": LEI, "c0030": "eba_qCO:qx2000"}
     assert shown(provider)["c0110"] == LEI
     changed = {"c0010": "ES.0001", "c0020": "eba_qCO:qx2002", "c0050": "Nube", "c0110": "self"}
-    assert ana.call("PUT", f"/rows/{provider}", {"values": changed}).status_code == 200
+    first = ana.version(provider)
+    assert ana.save(provider, first, **changed).status_code == 200
     assert shown(signed)["c0020"] == "ES.0001"
-    assert ana.call("PUT", f"/rows/{provider}", {"values": changed}).status_code == 200
+    assert ana.save(provider, first, **changed).status_code == 200  # sent twice, saved once
     assert events(superuser, org, "form.row_updated") == 1
 
     in_use = ana.call("DELETE", f"/rows/{provider}")
@@ -96,6 +104,34 @@ def test_a_code_typed_once_follows_everywhere(
             text("SELECT count(*) FROM form_row_versions WHERE row_id = :r"), {"r": provider}
         ).scalar_one()
     assert kept == 3
+
+
+def test_a_row_somebody_else_changed_is_not_overwritten(
+    client: TestClient, superuser: Engine, form: str
+) -> None:
+    org, subs = org_with(client, superuser, ana="member", luis="member")
+    ana, luis = (Form(client, org, form, subs[who]) for who in ("ana", "luis"))
+    row = ana.add("B_02.01", c0010="C-1")
+    opened = luis.version(row)
+    assert ana.save(row, opened, c0010="C-2").status_code == 200
+    stale = luis.save(row, opened, c0010="C-9")
+    assert (stale.status_code, code(stale)) == (409, "compliance.form_row_changed")
+    assert luis.save(row, luis.version(row), c0010="C-9").status_code == 200
+
+
+def test_two_people_at_once_leave_one_row_each(
+    client: TestClient, superuser: Engine, form: str
+) -> None:
+    org, subs = org_with(client, superuser, ana="member", luis="member")
+    ana, luis = (Form(client, org, form, subs[who]) for who in ("ana", "luis"))
+    add(client, org, subs["owner"])
+    with ThreadPoolExecutor(4) as pool:
+        brought = [pool.submit(who.call, "POST", "/bring-in") for who in (ana, luis) * 2]
+    assert sorted(b.result().json()["suppliers"] for b in brought) == [0, 0, 0, 1]
+    body = {"table": "B_01.01", "values": ENTITY}
+    with ThreadPoolExecutor(4) as pool:
+        added = [pool.submit(who.call, "POST", "/rows", body) for who in (ana, luis) * 2]
+    assert sorted(a.result().status_code for a in added) == [201, 409, 409, 409]
 
 
 @pytest.mark.parametrize(
@@ -174,7 +210,7 @@ def test_the_file_is_refused_until_nothing_blocks_it(
     assert (second.status_code, code(second)) == (409, "compliance.form_single_row")
 
     row = next(r["id"] for r in ana.rows()["rows"] if r["table"] == "B_01.01")
-    ana.call("PUT", f"/rows/{row}", {"values": ENTITY})
+    ana.save(row, ana.version(row), **ENTITY)
     findings = ana.rows()["findings"]
     assert findings and not any(f["blocking"] for f in findings)
     assert ana.call("POST", "/package", {**body, "reference_date": day(1)}).status_code == 422
@@ -209,7 +245,7 @@ def test_only_contributors_write_and_another_organization_sees_nothing(
     assert raul.call("GET", "").json()["tables"][0]["code"] == "B_01.01"
     for method, path, body in (
         ("POST", "/rows", {"table": "B_02.01", "values": {}}),
-        ("PUT", f"/rows/{row}", {"values": {}}),
+        ("PUT", f"/rows/{row}", {"version": 1, "values": {}}),
         ("DELETE", f"/rows/{row}", None),
         ("POST", "/bring-in", None),
         ("POST", "/package", {"reference_date": "2025-12-31", "level": "individual"}),

@@ -17,7 +17,7 @@ from atesta_core.forms import ITSELF, Problem, Register, Row, malformed
 from atesta_core.forms import Table as FormTable
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -56,6 +56,10 @@ class FormRowIn(BaseModel):
         return {code: text.strip() for code, text in values.items() if text.strip()}
 
 
+class FormRowChangeIn(FormRowIn):
+    version: int  # the row's version it was typed over
+
+
 class NewFormRowIn(FormRowIn):
     table: str = Field(max_length=100)
 
@@ -63,6 +67,7 @@ class NewFormRowIn(FormRowIn):
 class FormRowOut(BaseModel):
     id: uuid.UUID
     table: str
+    version: int  # changes with each save of the row
     values: dict[str, str]  # as stored: a reference is a row's id
     shown: dict[str, str]  # as the authority reads it; a blank column is absent
     origin: Origin | None
@@ -120,6 +125,15 @@ def _form(session: Session, framework_key: str) -> OfficialForm:
 type _Current = tuple[FormRow, FormRowVersion]
 
 
+def _lock(session: Session, org: uuid.UUID, framework_key: str) -> None:
+    """Changes to one form run one at a time: its rows point to each other and some tables hold
+    a single one, so each change is checked on what the last one left."""
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"form:{org}:{framework_key}"},
+    )
+
+
 def _current(session: Session, org: uuid.UUID, framework_key: str) -> list[_Current]:
     latest = (
         select(FormRowVersion)
@@ -161,6 +175,7 @@ def _record(
             FormRowOut(
                 id=row.id,
                 table=row.table_code,
+                version=version.number,
                 values=version.cells,
                 shown={code: value for code, value in values.items() if value is not None},
                 origin=origin,
@@ -288,6 +303,7 @@ def add_form_row(
     table = next((t for t in form.tables if t.code == body.table), None)
     if table is None:
         raise _error(404, "compliance.form_table_not_found")
+    _lock(session, org, framework_key)
     current = _current(session, org, framework_key)
     if len(current) >= MAX_ROWS:
         raise _error(409, "compliance.form_full")
@@ -310,18 +326,21 @@ def _found(current: list[_Current], row_id: uuid.UUID) -> _Current:
 def update_form_row(
     framework_key: str,
     row_id: uuid.UUID,
-    body: FormRowIn,
+    body: FormRowChangeIn,
     member: Annotated[Member, Depends(require_role(Role.MEMBER))],
     session: DbSession,
 ) -> FormRecordOut:
     """The whole row, as a new version; saving without a change records nothing."""
     org = member.organization_id
     form = _form(session, framework_key)
+    _lock(session, org, framework_key)
     current = _current(session, org, framework_key)
     row, version = _found(current, row_id)
     table = next(t for t in form.tables if t.code == row.table_code)
     cells = _checked(form, table, body.values, current)
     if cells != version.cells:
+        if body.version != version.number:
+            raise _error(409, "compliance.form_row_changed")
         _store(session, member, row_id, cells)
         _audit(
             session, member, "form.row_updated", framework_key, table=table.code, row=str(row_id)
@@ -339,6 +358,7 @@ def remove_form_row(
 ) -> FormRecordOut:
     org = member.organization_id
     form = _form(session, framework_key)
+    _lock(session, org, framework_key)
     current = _current(session, org, framework_key)
     row, version = _found(current, row_id)
     references = {(t.code, c.code) for t in form.tables for c in t.columns if c.type == "reference"}
@@ -370,6 +390,7 @@ def bring_in(
     """Rows for the suppliers and contracts of the supplier register that have none yet."""
     org = member.organization_id
     form = _form(session, framework_key)
+    _lock(session, org, framework_key)
     current = _current(session, org, framework_key)
     options = {name: frozenset(o.code for o in items) for name, items in form.options.items()}
     tables = {t.code: t for t in form.tables}

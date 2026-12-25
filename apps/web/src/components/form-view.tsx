@@ -183,6 +183,7 @@ function TableRow({ org, frameworkKey, form, record, table, row }: Context & { t
   const update = useUpdateFormRow(org.organization_id, frameworkKey, row.id);
   const remove = useRemoveFormRow(org.organization_id, frameworkKey, row.id);
   const [mode, setMode] = useState<"read" | "edit" | "remove">("read");
+  const [version, setVersion] = useState(row.version); // the one being edited, even if the row is read again meanwhile
   const findings = record.findings.filter((f) => f.row_id === row.id);
   const name = rowName(row);
   const which = <span className="sr-only">{t("which", { name })}</span>;
@@ -192,7 +193,7 @@ function TableRow({ org, frameworkKey, form, record, table, row }: Context & { t
         {row.origin ? <p className="text-sm text-muted">{t(`origins.${row.origin}`)}</p> : null}</div>
       <State findings={findings} />
       {isContributor(org.role) && mode === "read" ? <span className="official-form-actions">
-        <button type="button" className="dashboard-button" onClick={() => setMode("edit")}>{t("edit")} {which}</button>
+        <button type="button" className="dashboard-button" onClick={() => { setVersion(row.version); setMode("edit"); }}>{t("edit")} {which}</button>
         <button type="button" className="dashboard-button" onClick={() => { remove.reset(); setMode("remove"); }}>{t("remove")} {which}</button>
       </span> : null}
     </div>
@@ -204,7 +205,7 @@ function TableRow({ org, frameworkKey, form, record, table, row }: Context & { t
     {remove.isError ? <ErrorMessage error={remove.error} /> : null}
     {mode === "edit" ? <div className="official-form-edit"><RowForm form={form} record={record} table={table} row={row} findings={findings} href={(code) => orgForm(org.organization_id, frameworkKey, code)}
       pending={update.isPending} error={update.error} submitLabel={t("save")}
-      onSubmit={(values) => update.mutate({ values }, { onSuccess: () => setMode("read") })}
+      onSubmit={(values) => update.mutate({ values, version }, { onSuccess: () => setMode("read") })}
       onCancel={() => { update.reset(); setMode("read"); }} /></div>
       : <details className="row-section"><summary>{t("data")} {which}</summary>
         <Facts>{table.columns.map((column) => {

@@ -317,6 +317,8 @@
       "form_values": "Some field is not valid. Check the dates, the amounts and the options chosen.",
       "form_full": "The form has reached the maximum number of rows.",
       "form_single_row": "This template takes only one row.",
+      "form_row_changed": "Someone else changed this row after you opened it. Copy what you typed, cancel and edit it again so their changes are not lost.",
+      "questionnaire_changed": "Someone else changed this questionnaire after you opened it. Copy what you typed and reload the page so their changes are not lost.",
       "form_row_in_use": "Other rows point to this one. Change or remove them first.",
       "form_blocked": "Some data stops the file. It is marked in each template.",
       "report_not_found": "We could not find that report.",

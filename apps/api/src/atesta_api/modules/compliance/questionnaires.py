@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -81,6 +81,10 @@ class QuestionnaireIn(BaseModel):
         if all(q.kind == "open" for q in self.questions):
             raise ValueError("at least one question must be a control question")
         return self
+
+
+class QuestionnaireChangeIn(QuestionnaireIn):
+    version: int  # how many versions it had when the change was typed
 
 
 class QuestionnaireOut(BaseModel):
@@ -213,15 +217,21 @@ def create_questionnaire(
 @router.put("/{questionnaire_id}")
 def update_questionnaire(
     questionnaire_id: uuid.UUID,
-    body: QuestionnaireIn,
+    body: QuestionnaireChangeIn,
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> QuestionnaireOut:
     """The whole questionnaire, as a new version; saving without a change records nothing."""
     org = member.organization_id
+    session.execute(
+        text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+        {"key": f"questionnaire:{questionnaire_id}"},
+    )
     now = _out(
         current_version(session, org, questionnaire_id), _count(session, org)[questionnaire_id]
     )
     if all(getattr(now, k) == getattr(body, k) for k in QuestionnaireIn.model_fields):
         return now
+    if body.version != now.versions:
+        raise _error(409, "compliance.questionnaire_changed")
     return _write(session, member, questionnaire_id, body, "updated")

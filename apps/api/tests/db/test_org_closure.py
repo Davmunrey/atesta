@@ -9,6 +9,9 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.modules.identity.closure import EXCLUDED
+from atesta_api.platform.db import Base
+from atesta_api.platform.tables import TENANT
 from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, Uuid, column, func, select, table, text
 from sqlalchemy.exc import ProgrammingError
@@ -58,6 +61,12 @@ def test_the_owner_exports_only_their_organization_without_secrets(
         for m in client.get(f"/api/v1/orgs/{org}/members", headers=auth(subs["owner"])).json()
     }
     assert events(superuser, org, "organization.exported") == 1
+
+
+def test_no_hash_of_a_token_is_exported() -> None:
+    hashed = {n for n in TENANT if "token_sha256" in Base.metadata.tables[n].columns}
+    assert {"invitations", "api_tokens", "supplier_assessments"} <= hashed
+    assert {n for n in hashed if "token_sha256" not in EXCLUDED.get(n, set())} == set()
 
 
 @pytest.mark.parametrize("role", ["admin", "member", "auditor"])

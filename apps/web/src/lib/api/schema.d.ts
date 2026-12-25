@@ -7642,15 +7642,14 @@ export interface components {
             /** Rows */
             rows: components["schemas"]["FormRowOut"][];
         };
-        /**
-         * FormRowIn
-         * @description Text by column; a reference holds a row's id, or "self". An empty text clears a column.
-         */
-        FormRowIn: {
+        /** FormRowChangeIn */
+        FormRowChangeIn: {
             /** Values */
             values: {
                 [key: string]: string;
             };
+            /** Version */
+            version: number;
         };
         /** FormRowOut */
         FormRowOut: {
@@ -7677,6 +7676,8 @@ export interface components {
             values: {
                 [key: string]: string;
             };
+            /** Version */
+            version: number;
         };
         /** FormSource */
         FormSource: {
@@ -10353,6 +10354,25 @@ export interface components {
              * @enum {integer}
              */
             weight: 1 | 2 | 3;
+        };
+        /** QuestionnaireChangeIn */
+        QuestionnaireChangeIn: {
+            /**
+             * Intro
+             * @default
+             */
+            intro: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /**
+             * Retired
+             * @default false
+             */
+            retired: boolean;
+            /** Title */
+            title: string;
+            /** Version */
+            version: number;
         };
         /** QuestionnaireIn */
         QuestionnaireIn: {
@@ -15719,7 +15739,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FormRowIn"];
+                "application/json": components["schemas"]["FormRowChangeIn"];
             };
         };
         responses: {
@@ -20222,7 +20242,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["QuestionnaireIn"];
+                "application/json": components["schemas"]["QuestionnaireChangeIn"];
             };
         };
         responses: {
