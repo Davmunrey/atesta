@@ -334,7 +334,7 @@ request and the deploy workflow. To go back, set `ALERT` and deploy again.
 |---|---|
 | New tasks unhealthy | Nothing: the circuit breaker rolls back. Check the service events in the ECS console |
 | A bad release that is healthy | Revert the commit on `main`, then run the deploy |
-| A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, restore the database to a point in time (RDS keeps 14 days in dev and 35 in prod) into a new instance, then switch the URL secrets |
+| A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, follow [restore](restore.md): RDS keeps 14 days in dev and 35 in prod |
 | The web app only | Revert and deploy. The site bucket is versioned, so an older object can also be restored by hand |
 
 ## 9. Cost estimate (monthly, USD, on-demand)

@@ -112,6 +112,7 @@ Start with the question you have.
 - [internal-audits](specs/internal-audits.md)
 - [keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)
 - [landing-legal](specs/landing-legal.md)
+- [launch-readiness](specs/launch-readiness.md)
 - [law-watch](specs/law-watch.md)
 - [less-text](specs/less-text.md)
 - [linked-records](specs/linked-records.md)
@@ -172,6 +173,7 @@ Start with the question you have.
 - [security-incident](runbooks/security-incident.md): triage, containment, fix and notification.
 - [deploy](runbooks/deploy.md): from no AWS account to a running environment, rollback, and the
   monthly cost estimate.
+- [restore](runbooks/restore.md): bring the database back to a moment, check it, switch to it.
 - [company-sign-in](runbooks/company-sign-in.md): register Grulla with Microsoft and Google and turn
   on their sign-in buttons.
 - [real-account](runbooks/real-account.md): running a connector against a real account for the
