@@ -17,9 +17,8 @@ it("puts a control that got worse before the rest, linked to its measure", async
   renderWithProviders(<Tasks />);
   const link = await screen.findByRole("link", { name: "“Two factors” no longer passes its check (seen on 20 Dec 2026)" });
   expect(link.getAttribute("href")).toBe("/app/framework?org=primary&framework=alpha&measure=A.1");
-  expect(link.closest("li")!.textContent).toContain("Got worse");
+  expect(link.closest(".next-task")!.textContent).toContain("Got worse"); // the first of the list
   expect(screen.getByRole("link", { name: /No framework/ }).getAttribute("href")).toBe("/app/frameworks?org=primary");
-  expect(screen.getAllByRole("listitem")[0]!.contains(link)).toBe(true);
 });
 
 it("reads in English with the control's English title", async () => {

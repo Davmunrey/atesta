@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { QueryMeta } from "@tanstack/react-query";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { useMyCorrectiveActions } from "@/lib/api/corrective-actions";
@@ -10,11 +11,14 @@ import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/l
 import { useRoutinesDue } from "@/lib/api/routines";
 import { ASSIGN_HASH, EVIDENCE_HASH, EXCLUSIONS_HASH, type Membership, orgAccessReview, orgActivityRecord, orgAudit, orgAuditQuestions, orgClientQuestionnaire, orgContinuityService, orgDossier, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeasure, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPlan, orgPolicy, orgPrivacy, orgPrivacyRequest, orgRisk, orgRiskAnalysis, orgSupplier, orgSupplierAssessment, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
+import { MINUTE } from "@atesta/ui/deadline";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
 import { Panel } from "@atesta/ui/page-frame";
 import { waitingForMe } from "./audit-questions";
+import { JOIN_FROM } from "@/lib/plan";
 import { LeaveOrganization } from "./departure-panel";
+import { useOpenFromQueue } from "./queue-place";
 import { isoToday } from "@/lib/today";
 
 export type Step = { kind: "scope" | "assess" | "confirm" | "review" | "export"; count: number };
@@ -30,6 +34,8 @@ export type Attention = {
   area?: Area;
   /** Who is in charge of the record, if anyone (work-plan spec). */
   owner?: string | null;
+  /** The keys of the tasks it stands for, when many alike are one line. */
+  covers?: string[];
 };
 
 const AUDITOR_WARNING_DAYS = 14;
@@ -60,14 +66,16 @@ export function orderTasks(items: Attention[]): Attention[] {
 
 export const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
 
+const mineKey = (i: MyWorkItem) => `mine:${i.framework_key}:${i.code}`;
+
 /** Due items with no date, because nobody has done them yet. */
 const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "supplier_evaluation", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested", "impact_assessment", "incident_breach"]);
 
 /** The organization's routines that need someone: policies, access reviews, trainings and legal clocks. */
-export function useRoutineTasks(id: string): Attention[] {
+export function useRoutineTasks(id: string, options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
   const t = useTranslations("cockpit.attention");
   const format = useFormatter();
-  const due = useRoutinesDue(id);
+  const due = useRoutinesDue(id, options);
   const items: Attention[] = [];
   const hrefs = {
     policy_review: (d: string) => orgPolicy(id, d), policy_unapproved: (d: string) => orgPolicy(id, d),
@@ -104,10 +112,9 @@ export function useRoutineTasks(id: string): Attention[] {
     const date = d.due_on ? format.dateTime(new Date(`${d.due_on}T00:00:00Z`), { dateStyle: "long", timeZone: "UTC" }) : "";
     const href = hrefs[d.kind](d.id, d.item_id ?? d.id);
     if (d.kind === "incident_clock" && d.clock && d.due_at) {
-      const when = t(d.overdue ? "due.clockOverdue" : "due.clockRunning", { time: format.dateTime(new Date(d.due_at), { dateStyle: "medium", timeStyle: "short" }) });
       items.push({ key: `due:${d.kind}:${d.id}:${d.clock.en}:${d.clock.framework}`, owner: d.owner_user_id, severity: d.overdue ? "overdue" : "clock", group: 0,
         due: new Date(d.due_at).getTime(), dueAt: d.due_at, href,
-        text: t("due.incident_clock", { clock: d.clock.en, framework: d.clock.framework, title: d.title, when }) });
+        text: t("clock", { clock: d.clock.en, framework: d.clock.framework, title: d.title }) }); // by when, in its badge
       continue;
     }
     const unconfirmed = d.kind === "privacy_register_review" && !d.due_on;
@@ -121,42 +128,54 @@ export function useRoutineTasks(id: string): Attention[] {
 /**
  * What this person can do now, as one ordered list; only true items, each with where it is solved.
  * An admin sees the organization's tasks; a member, their own work and the legal clocks, since
- * the other routines wait in Mi trabajo; an auditor only reads (home-roles spec).
+ * the other routines wait in Mi trabajo; an auditor only reads (home-roles spec). Work of their own
+ * that is due later, or has no date, closes the list: in one line when many are alike (queue spec).
  */
-export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
+export function useAttention(org: Membership, readiness: Readiness[], options: { meta?: QueryMeta; enabled?: boolean } = {}): Attention[] {
+  const { enabled = true, ...ask } = options;
+  const p = useTranslations("plan");
   const t = useTranslations("cockpit.attention");
   const format = useFormatter();
-  const now = useNow();
+  const now = useNow({ updateInterval: MINUTE }); // the menu stays on the screen for days
   const id = org.organization_id;
   const admin = canReviewControls(org.role);
-  const members = useMembers(id, admin);
+  const members = useMembers(id, admin, ask);
   const contributor = isContributor(org.role);
-  const work = useMyWork(id, contributor);
-  const tasks = useMyCorrectiveActions(id, contributor);
+  const work = useMyWork(id, contributor, ask);
+  const tasks = useMyCorrectiveActions(id, contributor, ask);
   const me = useMyId();
-  const routines = useRoutineTasks(id);
-  const questions = useAuditQuestions(id);
+  const routines = useRoutineTasks(id, options);
+  const questions = useAuditQuestions(id, enabled, ask);
   const items: Attention[] = [];
   const at = (r: Readiness) => orgFramework(id, r.key);
   const today = isoToday(now);
   const day = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   const mine = contributor ? (work.data ?? []).filter(open) : [];
   const weekEnd = dayStart(today) + WEEK_DAYS * DAY;
+  const isLater = (due: string | null) => !due || dayStart(due) > weekEnd;
+  const later = new Map<string, MyWorkItem[]>();
+  for (const i of mine.filter((m) => isLater(m.due_on))) {
+    const key = `${i.framework_key}:${i.due_on}`;
+    later.set(key, [...(later.get(key) ?? []), i]);
+  }
+  for (const [key, [first, ...rest]] of later) {
+    const due = first!.due_on;
+    if (rest.length + 1 >= JOIN_FROM) items.push({ key: `mine-later:${key}`, covers: [first!, ...rest].map(mineKey), severity: "pending", group: 3, due: due ? dayStart(due) : LATER,
+      label: due ? day(due) : p("undated"), href: orgMyWork(id), text: p("measures", { count: rest.length + 1, framework: first!.framework_name }) });
+  }
   for (const i of mine) {
-    if (!i.due_on) continue;
     const overdue = isMyWorkOverdue(i, today);
-    if (!overdue && dayStart(i.due_on) > weekEnd) continue; // later work lives in Mi trabajo
+    const ahead = !overdue && isLater(i.due_on);
+    if (ahead && later.get(`${i.framework_key}:${i.due_on}`)!.length >= JOIN_FROM) continue;
     const title = i.title_en ?? i.title_es;
-    items.push({ key: `mine:${i.framework_key}:${i.code}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(i.due_on),
-      label: overdue ? undefined : day(i.due_on), href: orgMeasure(id, i.framework_key, i.code),
-      text: <><span className="requirement-code">{i.code}</span> <span lang={!i.title_en ? "es" : undefined}>{title}</span>{overdue ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
+    items.push({ key: mineKey(i), severity: overdue ? "overdue" : "pending", group: overdue ? 1 : ahead ? 3 : 2, due: i.due_on ? dayStart(i.due_on) : LATER,
+      label: overdue ? undefined : i.due_on ? day(i.due_on) : p("undated"), href: orgMeasure(id, i.framework_key, i.code),
+      text: <><span className="requirement-code">{i.code}</span> <span lang={!i.title_en ? "es" : undefined}>{title}</span>{overdue && i.due_on ? ` · ${t("mineOverdue", { date: day(i.due_on) })}` : null}</> });
   }
   for (const a of contributor ? tasks.data ?? [] : []) {
-    if (!a.due_on) continue;
-    const overdue = a.due_on < today;
-    if (!overdue && dayStart(a.due_on) > weekEnd) continue;
-    items.push({ key: `task:${a.id}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : 2, due: dayStart(a.due_on),
-      label: overdue ? undefined : day(a.due_on), href: orgPlan(id, a.id), text: `${a.title}${overdue ? ` · ${t("mineOverdue", { date: day(a.due_on) })}` : ""}` });
+    const overdue = Boolean(a.due_on && a.due_on < today);
+    items.push({ key: `task:${a.id}`, severity: overdue ? "overdue" : "pending", group: overdue ? 1 : isLater(a.due_on) ? 3 : 2, due: a.due_on ? dayStart(a.due_on) : LATER,
+      label: overdue ? undefined : a.due_on ? day(a.due_on) : p("undated"), href: orgPlan(id, a.id), text: `${a.title}${overdue && a.due_on ? ` · ${t("mineOverdue", { date: day(a.due_on) })}` : ""}` });
   }
   const waiting = waitingForMe(questions.data, org.role);
   if (waiting.length > 0) {
@@ -205,16 +224,17 @@ export function AttentionList({ items, readiness, org }: { items: Attention[]; r
   const orgId = org.organization_id;
   // What has a deadline running or past is never folded.
   const cut = Math.max(HOME_TASKS, items.filter((i) => i.group === 0 || i.group === 1).length);
-  const [shown, rest] = [items.slice(0, cut), items.slice(cut)];
+  const [first, shown, rest] = [items[0], items.slice(1, cut), items.slice(cut)];
   const next = !canReviewControls(org.role) ? undefined : readiness.filter(started).concat(readiness).find((r) => nextStep(r).kind !== "export");
   return <Panel title={t("now")} className="attention"
     actions={isContributor(org.role) ? <Link href={orgMyWork(orgId)} className="text-link text-sm action-link">{t("allMyWork")}</Link> : null}>
-    {items.length === 0 ? <p className="text-muted">
+    {!first ? <p className="text-muted">
       {t(next ? "calm" : "calmMine")}{" "}
       {next ? <Link href={orgFramework(orgId, next.key)} className="text-link underline">{t(`step.${nextStep(next).kind}`, { count: nextStep(next).count, framework: next.name })}</Link> : null}
     </p> : <>
-      <AttentionItems items={shown} />
-      {rest.length > 0 ? <details className="attention-more"><summary>{t("moreTasks", { count: rest.length })}</summary><AttentionItems items={rest} /></details> : null}
+      <NextTask item={first} />
+      {shown.length > 0 ? <div className="queue-rest"><h3 className="my-start-after">{t("after")}</h3><AttentionItems items={shown} />
+      {rest.length > 0 ? <details className="attention-more"><summary>{t("moreTasks", { count: rest.length })}</summary><AttentionItems items={rest} /></details> : null}</div> : null}
     </>}
   </Panel>;
 }
@@ -232,14 +252,31 @@ export function AuditorStart({ readiness, org }: { readiness: Readiness[]; org: 
   </Panel>;
 }
 
-export function AttentionItems({ items }: { items: Attention[] }) {
+/** The first of the queue: one link, drawn as a task with its button. The rest is in the menu, or below when the menu does not show it (queue spec). */
+function NextTask({ item }: { item: Attention }) {
   const t = useTranslations("cockpit");
+  const open = useOpenFromQueue();
+  return <div className="my-start-next next-task">
+    <h3><Link href={item.href} onClick={open(item)}>{item.text}</Link></h3>
+    <p><AttentionTag item={item} /></p>
+    <div className="form-actions" aria-hidden="true"><span className="button-primary">{t("open")}</span></div>
+  </div>;
+}
+
+/** By when, what it is about, or how urgent it is: the first of them that says something. */
+export function AttentionTag({ item }: { item: Attention }) {
+  const t = useTranslations("cockpit");
+  return item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
+    : item.area && item.severity !== "overdue" ? <span className="tag attention-tag">{t(`area.${item.area}`)}</span>
+    : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>;
+}
+
+export function AttentionItems({ items }: { items: Attention[] }) {
+  const open = useOpenFromQueue();
   return <ul className="attention-list">
       {items.map((item) => <li key={item.key} data-severity={item.severity}>
-        {item.dueAt ? <ClockBadge dueAt={item.dueAt} className="attention-tag" />
-          : item.area && item.severity !== "overdue" ? <span className="tag attention-tag">{t(`area.${item.area}`)}</span>
-          : <Badge severity={item.severity} className="attention-tag">{item.label ?? t(`severity.${item.severity}`)}</Badge>}
-        <Link href={item.href}>{item.text}</Link>
+        <AttentionTag item={item} />
+        <Link href={item.href} onClick={open(item)}>{item.text}</Link>
         <Icon name="chevron" size={16} />
       </li>)}
     </ul>;

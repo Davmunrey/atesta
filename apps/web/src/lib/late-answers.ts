@@ -27,6 +27,9 @@ export function useWaitOver(key: string): boolean {
 /** For what the menu and the top bar ask for: the page does not wait for it, unless it asks for it too. */
 export const FOR_FRAME = { meta: { frame: true } };
 
+/** The same, for the queue: what it asks for again after anything is saved (queue spec). */
+export const FOR_QUEUE = { meta: { frame: true, queue: true } };
+
 /** Asked for by the page and never answered yet; one that waits for the connection counts too. */
 const unanswered = (q: Query) => q.state.data === undefined && q.state.fetchStatus !== "idle" && q.observers.some((o) => !o.options.meta?.frame);
 

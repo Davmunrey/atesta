@@ -27,9 +27,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 it.each(["owner", "admin"] as const)("keeps all organization sections reachable for %s", async (role) => {
   renderShell(role);
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getByRole("link", { name: "Overview" }).getAttribute("href")).toBe("/app/org?org=primary");
   expect(within(nav).getByRole("link", { name: "Members" }).getAttribute("aria-current")).toBe("page");
   expect(within(nav).getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page")).toHaveLength(1);
+  fireEvent.click(within(nav).getByRole("button", { name: "Queue" }));
+  expect((await within(nav).findByRole("link", { name: "Overview" })).getAttribute("href")).toBe("/app/org?org=primary");
 });
 
 it("lights up Miembros on the invitations page, which it leads to", async () => {
@@ -43,7 +44,8 @@ it("lights up Miembros on the invitations page, which it leads to", async () => 
 it("gives contributors Mi trabajo", async () => {
   renderShell("member");
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getByRole("link", { name: "My work" }).getAttribute("href")).toBe("/app/my-work?org=primary");
+  fireEvent.click(within(nav).getByRole("button", { name: "Queue" }));
+  expect((await within(nav).findByRole("link", { name: "My work" })).getAttribute("href")).toBe("/app/my-work?org=primary");
 });
 
 it("shows an auditor only what they may read, with the end of their access", async () => {
@@ -62,6 +64,7 @@ it("gives owners the settings and warns every member of a closing organization",
   }] });
   renderWithProviders(<AppLayout><h1>Page content</h1></AppLayout>);
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
+  fireEvent.click(within(nav).getByRole("button", { name: "Records" }));
   expect(within(nav).getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/app/settings?org=primary");
   expect(screen.getByRole("note").textContent).toContain("will be erased on 23 December 2026");
 });
@@ -88,7 +91,7 @@ it.each(["/app", "/app/new", "/app/members?org=unknown"])("shows no organization
 });
 
 const use = (spare: string[]) => ["access_reviews", "audits", "continuity", "governance", "privacy", "risks", "policies", "training", "incidents", "suppliers"].map((key) => ({ key, needed: !spare.includes(key), used: false }));
-function renderUse(answer: [number, unknown], url = "/app/org?org=primary") {
+function renderUse(answer: [number, unknown], url = "/app/frameworks?org=primary") {
   window.history.replaceState(null, "", url);
   stubApi({
     "GET /api/v1/me": [200, { id: "synthetic-user", email: "navigation@example.test", email_verified: true, memberships: [{ ...primary, access_expires_on: null }] }],
@@ -114,11 +117,11 @@ it("keeps the folded group open on the page the person is on", async () => {
 it("folds nothing that has been used, nor anything when the answer fails", async () => {
   renderUse([200, use(["suppliers"]).map((r) => ({ ...r, used: true }))]);
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(22));
+  await waitFor(() => expect(within(nav).getAllByRole("link")).toHaveLength(14));
   expect(screen.queryByText(/More records/)).toBeNull();
   cleanup();
   renderUse([503, {}]);
-  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(22);
+  expect(within(await screen.findByRole("navigation", { name: "Organization sections" })).getAllByRole("link")).toHaveLength(14);
 });
 
 it("provides a skip link to the main content", async () => {

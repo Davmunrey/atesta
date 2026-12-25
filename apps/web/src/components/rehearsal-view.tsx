@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { type FormEvent, useId, useState } from "react";
-import { type RaisedQuestion, type Rehearsal, type RehearsalQuestion, useAnswerQuestion, useOpenQuestionAction, useRehearsal, useStartRehearsal } from "@/lib/api/rehearsals";
+import { type RaisedQuestion, type Rehearsal, type RehearsalQuestion, useAnswerQuestion, useOpenQuestionAction, useRehearsal, useRehearsalDocument, useStartRehearsal } from "@/lib/api/rehearsals";
 import { goTo } from "@/lib/navigation";
 import { type Membership, orgHome, orgMeasure, orgPlan, orgRehearsal, orgRehearsals } from "@/lib/org";
 import { canReviewControls } from "@/lib/permissions";
 import { recordPage } from "@/lib/plan";
+import { type DocumentMeasure, readMargin } from "@/lib/rehearsal-margin";
 import { isoToday } from "@/lib/today";
 import { Badge } from "@atesta/ui/badge";
 import { ErrorMessage } from "@atesta/ui/error-message";
@@ -16,6 +17,7 @@ import { SidePanel } from "@atesta/ui/overlay";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { PlanFields, planOf } from "./corrective-actions";
 import { useGuideReference } from "./expected-evidence";
+import { MarginDocument } from "./margin-document";
 import { MeasureRow } from "./measure-sheet";
 import { useRehearsalDate } from "./rehearsals-view";
 
@@ -44,14 +46,17 @@ const LEFT: Record<Left, (q: RehearsalQuestion) => boolean> = {
   tasks: (q) => q.action?.status === "open",
 };
 
-/** One rehearsal (audit-rehearsal spec): measure by measure, what an auditor would object to and ask for. */
+/** One rehearsal (audit-rehearsal spec): measure by measure, what an auditor would object to and ask for,
+ *  read on the document (queue spec, part 3). */
 export function RehearsalView({ org, rehearsalId }: { org: Membership; rehearsalId: string }) {
   const t = useTranslations("rehearsals");
   const orgId = org.organization_id;
   const query = useRehearsal(orgId, rehearsalId);
+  const document = useRehearsalDocument(orgId, rehearsalId);
   const dateOf = useRehearsalDate();
   const crumbs = [{ label: org.organization_name, href: orgHome(orgId) }, { label: t("title"), href: orgRehearsals(orgId) }];
-  if (query.isPending) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
+  // Both together: the questions do not jump to the margin once the document arrives.
+  if (query.isPending || (document.isPending && !query.isError)) return <><PageHeader crumbs={crumbs} title={t("title")} /><Loading label={t("loading")} /></>;
   if (query.isError) return <><PageHeader crumbs={crumbs} title={t("title")} /><LoadError error={query.error} onRetry={() => void query.refetch()} /></>;
   const r = query.data;
   return <div className="panel-grid">
@@ -59,7 +64,8 @@ export function RehearsalView({ org, rehearsalId }: { org: Membership; rehearsal
       description={<>{r.framework_name} · {t("counts", { measures: r.measures, raised: r.raised, requests: r.requests })}</>}
       actions={<Repeat orgId={orgId} rehearsal={r} />} />
     {r.repeats_id ? <NoLongerRaised orgId={orgId} rehearsal={r} /> : null}
-    <Questions key={r.id} org={org} rehearsal={r} />
+    {document.isError ? <LoadError error={document.error} onRetry={() => void document.refetch()} /> : null}
+    <Questions key={r.id} org={org} rehearsal={r} document={document.data?.requirements ?? []} />
   </div>;
 }
 
@@ -83,14 +89,16 @@ function NoLongerRaised({ orgId, rehearsal: r }: { orgId: string; rehearsal: Reh
   </Panel>;
 }
 
-function Questions({ org, rehearsal: r }: { org: Membership; rehearsal: Rehearsal }) {
+function Questions({ org, rehearsal: r, document }: { org: Membership; rehearsal: Rehearsal; document: DocumentMeasure[] }) {
   const t = useTranslations("rehearsals");
   // The questions a filter found when it was pressed: one answered since stays where it was, ready for its task.
   const [left, setLeft] = useState<{ key: Left; ids: Set<string> } | null>(null);
   const counts = (Object.keys(LEFT) as Left[]).map((key) => ({ key, count: r.questions.filter(LEFT[key]).length }));
   const shown = left ? r.questions.filter((q) => left.ids.has(q.id)) : r.questions;
   const whole = shown.filter((q) => q.requirement_code === null);
-  const measures = r.sample.map((m) => ({ ...m, questions: shown.filter((q) => q.requirement_code === m.code) })).filter((m) => !left || m.questions.length > 0);
+  const visible = new Set(shown.map((q) => q.id));
+  const measures = r.sample.map((m) => ({ ...m, all: r.questions.filter((q) => q.requirement_code === m.code), questions: shown.filter((q) => q.requirement_code === m.code) })).filter((m) => !left || m.questions.length > 0);
+  const [first] = useState(() => Math.max(0, r.sample.findIndex((m) => r.questions.some((q) => q.requirement_code === m.code && q.kind !== "expected"))));
   return <Panel title={t("sample")}>
     <div role="group" aria-label={t("left")} className="requirement-filters rehearsal-left">
       {counts.filter(({ key, count }) => count > 0 || left?.key === key).map(({ key, count }) =>
@@ -99,30 +107,36 @@ function Questions({ org, rehearsal: r }: { org: Membership; rehearsal: Rehearsa
     </div>
     <p className="sr-only" role="status">{t("shown", { count: shown.length })}</p>
     {whole.length > 0 ? <ul className="policy-list">{whole.map((q) => <Question key={q.id} org={org} rehearsal={r} question={q} />)}</ul> : null}
-    {/* A filter opens what it finds; without one, only the first measure, so the page can be read at a glance. */}
-    {measures.map((m, i) => <Measure key={`${left?.key}:${m.code}`} org={org} rehearsal={r} measure={m} open={left !== null || i === 0} />)}
+    {/* A filter opens what it finds; without one, only the first measure objected to, so the page can be read at a glance. */}
+    {measures.map((m, i) => <Measure key={`${left?.key}:${m.code}`} org={org} rehearsal={r} measure={m} visible={visible} page={document.find((p) => p.code === m.code)} open={left !== null || i === first} />)}
   </Panel>;
 }
 
-function Measure({ org, rehearsal, measure: m, open: initially }: {
-  org: Membership; rehearsal: Rehearsal; measure: Rehearsal["sample"][number] & { questions: RehearsalQuestion[] }; open: boolean;
+function Measure({ org, rehearsal, measure: m, visible, page, open: initially }: {
+  org: Membership; rehearsal: Rehearsal; measure: Rehearsal["sample"][number] & { all: RehearsalQuestion[]; questions: RehearsalQuestion[] }; visible: Set<string>; page: DocumentMeasure | undefined; open: boolean;
 }) {
   const t = useTranslations("rehearsals");
   const [open, setOpen] = useState(initially);
-  const raised = m.questions.filter((q) => q.kind !== "expected");
+  // Numbered over every objection of the measure, so a filter hides some and renames none.
+  const raised = m.all.filter((q) => q.kind !== "expected");
+  const margin = page ? readMargin(raised, page) : { notes: [], rest: raised };
+  const notes = margin.notes.filter((n) => visible.has(n.question.id));
+  const rest = margin.rest.filter((q) => visible.has(q.id));
   const requests = m.questions.filter((q) => q.kind === "expected");
   const waiting = m.questions.filter(LEFT.unanswered).length;
   return <MeasureRow code={m.code} title={m.title_en ?? m.title_es ?? m.code} titleLang={!m.title_en ? "es" : undefined} open={open} onToggle={setOpen}
     state={<span className="requirement-state">{waiting > 0 ? t("waiting", { count: waiting }) : m.questions.length > 0 ? <><Icon name="done" size={16} />{t("allAnswered")}</> : t("nothingToAsk")}</span>}>
       <p className="text-sm text-muted">{t(`reason.${m.reason}`)} <Link href={orgMeasure(org.organization_id, rehearsal.framework_key, m.code)} className="text-link underline">{t("openMeasure")}</Link></p>
-      {raised.length > 0 ? <><h3>{t("objections")}</h3>
-        <ul className="policy-list">{raised.map((q) => <Question key={q.id} org={org} rehearsal={rehearsal} question={q} />)}</ul></> : null}
+      {page ? <MarginDocument measure={page} notes={notes} note={(n) => <Question key={n.question.id} org={org} rehearsal={rehearsal} question={n.question} number={n.number} />} /> : null}
+      {rest.length > 0 ? <><h3>{t(page ? "otherRecords" : "objections")}</h3>
+        <ul className="policy-list">{rest.map((q) => <Question key={q.id} org={org} rehearsal={rehearsal} question={q} />)}</ul></> : null}
       {requests.length > 0 ? <><h3>{t("requests")}</h3>
         <ul className="policy-list">{requests.map((q) => <Question key={q.id} org={org} rehearsal={rehearsal} question={q} />)}</ul></> : null}
   </MeasureRow>;
 }
 
-function Question({ org, rehearsal, question: q }: { org: Membership; rehearsal: Rehearsal; question: RehearsalQuestion }) {
+/** With `number`, it stands in the margin of the document beside the sentence that carries the same number. */
+function Question({ org, rehearsal, question: q, number }: { org: Membership; rehearsal: Rehearsal; question: RehearsalQuestion; number?: number }) {
   const t = useTranslations("rehearsals");
   const c = useTranslations("correctiveActions");
   const orgId = org.organization_id;
@@ -134,7 +148,8 @@ function Question({ org, rehearsal, question: q }: { org: Membership; rehearsal:
   const x = q.action;
   const late = x?.status === "open" && x.due_on !== null && x.due_on < isoToday();
   return <li>
-    <div className="policy-row rehearsal-question">
+    {number ? <span className="margin-number"><span className="sr-only">{t("objection")} </span>{number}</span> : null}
+    <div className={number ? "margin-note" : "policy-row rehearsal-question"}>
       <div className="min-w-0 wrap-anywhere"><p id={id}>{text}</p>
         {source ? <p className="text-sm text-muted">{source}</p> : null}
         {kind && record ? <p className="text-sm"><Link href={recordPage(orgId, kind, record)} className="text-link underline" aria-describedby={id}>{t("openRecord")}</Link></p> : null}

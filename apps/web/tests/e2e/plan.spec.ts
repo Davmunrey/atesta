@@ -83,7 +83,7 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
   const ana = people.ana!;
   await ana.goto(`/app/my-work?org=${org}`);
   await expect(ana.getByRole("link", { name: /Uso aceptable/ })).toHaveCount(0); // it is Leo's now
-  await ana.getByRole("link", { name: "Pedir el informe de copias" }).click();
+  await ana.getByRole("main").getByRole("link", { name: "Pedir el informe de copias" }).click();
   await ana.getByRole("button", { name: /^Hand over/ }).click();
   await ana.getByLabel("Owner", { exact: true }).selectOption({ label: emails.leo });
   await ana.getByLabel("Note (optional)").fill("Lo lleva sistemas");
@@ -94,8 +94,8 @@ test("a task goes from who gives it to who does it, by keyboard, through the rea
   // Leo finishes it, and it leaves everybody's plan.
   const leo = people.leo!;
   await leo.goto(`/app/my-work?org=${org}`);
-  await expect(leo.getByRole("link", { name: /Uso aceptable/ })).toBeVisible();
-  await leo.getByRole("link", { name: "Pedir el informe de copias" }).click();
+  await expect(leo.getByRole("main").getByRole("link", { name: /Uso aceptable/ })).toBeVisible();
+  await leo.getByRole("main").getByRole("link", { name: "Pedir el informe de copias" }).click();
   await expect(leo.getByText("Lo lleva sistemas").first()).toBeVisible(); // why it is his now
   await leo.getByRole("button", { name: /^Finish/ }).click();
   await leo.getByLabel("What was done, or why it was dropped").fill("Recibido");

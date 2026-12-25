@@ -1,6 +1,7 @@
 # Spec: the console menu (2026-12-24)
 
 - Issue: #616. Builds on `console-shell.md`, `home-goals.md` and ADR-011.
+- Since #733 these sections sit under three places, Queue, Records and Audit: see `queue.md`.
 - Status: approved. The owner asked for "todo lo que queda para ser GRC tool" and "facilitación, como si fueras un
   cliente" on 2026-12-24, and left the decisions to the project ("tú siempre decides").
 

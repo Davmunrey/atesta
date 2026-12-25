@@ -303,6 +303,7 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
             # A follow-up has its own person and date.
             record=None if d.kind == "supplier_followup" else ("supplier", d.supplier_id),
             owned_in=("followup", d.supplier_id) if d.kind == "supplier_followup" else None,
+            item_id=d.item_id,
         )
         for d in supplier_dues(session, org)
         if d.kind != "supplier_unreviewed"

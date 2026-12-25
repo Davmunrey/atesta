@@ -37,6 +37,7 @@ from atesta_api.modules.compliance.corrective import (
 )
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import RequirementDetail
+from atesta_api.modules.compliance.dossier import DossierRequirement, dossier_requirements
 from atesta_api.modules.compliance.goals import followed_frameworks
 from atesta_api.modules.compliance.measure_records import applicable_codes, read_measures
 from atesta_api.modules.compliance.models import AuditRehearsal, AuditRehearsalQuestion
@@ -46,6 +47,7 @@ from atesta_api.modules.compliance.register import (
     AssessmentOut,
     _assessments,
     _framework,
+    applicability_statement,
     official_order,
 )
 from atesta_api.modules.compliance.rehearsal_threads import follow
@@ -177,6 +179,12 @@ class RehearsalOut(RehearsalSummary):
     questions: list[RehearsalQuestion]
     no_longer_raised: list[RaisedQuestion]  # by the records, in the rehearsal it repeats
     not_checked_again: int  # raised then, by a measure or a register this one did not look at
+
+
+class RehearsalDocument(BaseModel):
+    """The sample's measures as the dossier shows them today; the questions keep their own day."""
+
+    requirements: list[DossierRequirement]
 
 
 class RehearsableFramework(BaseModel):
@@ -476,6 +484,27 @@ def read_rehearsal(
     row = _row(session, member.organization_id, rehearsal_id)
     framework_in_plan(row.framework_key, member, session)
     return _out(session, member, rehearsal_id)
+
+
+@router.get("/{rehearsal_id}/document")
+def read_rehearsal_document(
+    rehearsal_id: uuid.UUID, member: Contributor, session: DbSession
+) -> RehearsalDocument:
+    """What the objections are read against (queue spec, part 3). It is not the dossier: only the
+    sample, for the organization's own people, so it is not recorded as a reading of it."""
+    org = member.organization_id
+    row = _row(session, org, rehearsal_id)
+    framework_in_plan(row.framework_key, member, session)
+    detail = {r.code: r for r in framework_detail(row.framework_key, member, session).requirements}
+    picked = [
+        detail[s["code"]]
+        for s in row.sample
+        if s["code"] in detail and detail[s["code"]].in_current_catalog
+    ]
+    statement = applicability_statement(session, org, row.framework_key)
+    return RehearsalDocument(
+        requirements=dossier_requirements(session, org, row.framework_key, picked, statement.rows)
+    )
 
 
 @router.post("", status_code=201)

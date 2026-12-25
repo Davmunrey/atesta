@@ -17,5 +17,5 @@ function Page() {
   const org = selectOrg(useMe().memberships, params.get("org"));
   const id = params.get("id");
   if (org === null || !id) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
-  return <AccessReviewView org={org} reviewId={id} />;
+  return <AccessReviewView key={id} org={org} reviewId={id} />;
 }

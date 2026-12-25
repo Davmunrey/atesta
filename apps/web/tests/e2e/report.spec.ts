@@ -12,6 +12,7 @@ test("the monthly report reads well on a phone and a laptop, and prints clean", 
   await page.getByLabel("Organization name").fill("Organización del informe");
   await page.getByRole("button", { name: "Create organization" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Organización del informe");
+  await page.getByRole("button", { name: "Audit", exact: true }).click();
   await page.getByRole("link", { name: "Monthly report" }).first().click();
   await expect(page.getByRole("heading", { name: /^Done in / })).toBeVisible();
   await expect(page.getByText("This is today's status; the change is against the end of the month before.")).toBeVisible();

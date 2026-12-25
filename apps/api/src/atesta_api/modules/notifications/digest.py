@@ -70,6 +70,7 @@ class DueItem:
     record: tuple[str, uuid.UUID] | None = None  # the record it belongs to, which has one in charge
     # What names its own person, and where: a risk, an objective, or a supplier's follow-up.
     owned_in: tuple[str, uuid.UUID] | None = None
+    item_id: uuid.UUID | None = None  # which one, when its record can have several due
 
 
 @dataclass(frozen=True, slots=True)

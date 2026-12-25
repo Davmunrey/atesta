@@ -26,8 +26,9 @@ test("dashboard reads a real empty organization and recovers after an API failur
   await page.reload();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
   await page.unroute("**/api/v1/orgs/*/overview");
-  await page.getByRole("button", { name: /^(Retry|Try again)$/ }).click();
+  await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("No published frameworks yet")).toBeVisible();
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Records" }).click();
   await expect(page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Members", exact: true })).toBeVisible();
 });
 
@@ -38,12 +39,13 @@ test("recorded-result design supports filters, keyboard disclosure and responsiv
   const many = { ...overview, frameworks: [...overview.frameworks, ...Array.from({ length: 5 }, (_, i) => ({ ...overview.frameworks[3]!, key: `synthetic_extra_${i}`, name: `Synthetic Extra ${i}` }))] };
   await page.route("**/api/v1/orgs/*/overview", (route) => route.fulfill({ json: many }));
   await createOrganization(page);
-  // The ledger and the latest scans live on the Frameworks page; the home lists tasks (console-unification spec).
+  // The ledger and the latest scans live on the Marcos page; the home lists tasks (console-unification spec).
+  await page.getByRole("navigation", { name: "Organization sections" }).getByRole("button", { name: "Records" }).click();
   await page.getByRole("navigation", { name: "Organization sections" }).getByRole("link", { name: "Frameworks", exact: true }).click();
   await expect(page.locator(".evidence-count")).toHaveCSS("font-size", "32px");
   const row = page.locator("details").filter({ hasText: "Synthetic Alpha" });
   await expect(row).toHaveJSProperty("open", true);
-  await expect(page.locator(".page-content")).toHaveAttribute("data-phase", "shown"); // a key press does not wait for the page to be shown (issue 723)
+  await expect(page.locator(".page-content")).toHaveAttribute("data-phase", "shown"); // a key press does not wait for it
   await row.locator("summary").press("Enter");
   await expect(row).toHaveJSProperty("open", false);
   await row.locator("summary").press("Enter");

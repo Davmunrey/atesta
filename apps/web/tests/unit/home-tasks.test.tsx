@@ -53,17 +53,16 @@ it("puts one ordered task list first: legal clocks, overdue, my week, then the r
   renderWithProviders(<OverviewDashboard orgId="primary" org={owner} />);
   const now = within(await screen.findByRole("region", { name: "Now" }));
   await vi.waitFor(() => { if (now.getAllByRole("listitem").length < 7) throw new Error("loading"); });
+  expect(document.querySelector(".next-task")!.textContent).toBe("Notification to the supervisory authority (GDPR): Phishing32 h leftOpen");
   expect(now.getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-    "32 h leftNotification to the supervisory authority (GDPR) for the incident “Phishing”: due on 25 Nov 2026, 17:00",
     "OverdueFinish the access review “Cuentas M365” (due 10 November 2026)",
     "Overdueop.1 Measure op.1 · was due on 20 Nov 2026",
     "Overdue1 more measure past its due date in Synthetic Alpha",
     "27 Nov 2026op.2 Measure op.2",
+    "20 Dec 2026op.3 Measure op.3",
     "Measures3 open measures without an owner in Synthetic Alpha",
     "PoliciesRecord the approval of the policy “Uso aceptable”",
   ]);
-  // My later measures live in Mi trabajo, linked from the panel.
-  expect(now.queryByText(/op\.3/)).toBeNull();
   expect(now.getByRole("link", { name: "See everything in My work" }).getAttribute("href")).toBe("/app/my-work?org=primary");
   // The running clock has its own severity, never a grey "Pending".
   expect(now.getByText("32 h left").closest(".badge")?.getAttribute("data-severity")).toBe("clock");
@@ -86,7 +85,7 @@ it("leaves the KPI strip, team, activity and scans off the home, and shows each 
   // The bar is decorative: every segment is written in the legend, and the next step is a button.
   expect([...document.querySelectorAll(".readiness-legend > div")].map((d) => d.textContent)).toEqual([
     "Implemented4", "Partially implemented1", "Not implemented1", "Not applicable0", "Not assessed4"]);
-  expect(frameworks.getByRole("link", { name: "Assess the 4 pending measures" }).className).toBe("button-primary");
+  expect(frameworks.getByRole("link", { name: "Assess the 4 pending measures" }).className).toBe("dashboard-button");
   expect(frameworks.getByText("Latest scan: 0%")).toBeTruthy();
   // The lead framework's measures assessed is the one key figure; templates stay on the Marcos page.
   const key = document.querySelectorAll(".key-figure");

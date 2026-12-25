@@ -17,5 +17,5 @@ function Page() {
   const org = selectOrg(useMe().memberships, params.get("org"));
   const id = params.get("id");
   if (org === null || !id) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
-  return <ObjectiveView org={org} objectiveId={id} />;
+  return <ObjectiveView key={id} org={org} objectiveId={id} />;
 }

@@ -15,6 +15,7 @@ import { LoadError, Loading } from "@atesta/ui/page-frame";
 import { useMe } from "./auth-gate";
 import { ActionItem, OwnerField } from "./corrective-actions";
 import { useDates, useLineText } from "./plan-view";
+import { useNextTask, useOpenFromQueue } from "./queue-place";
 import { usePerson } from "./risks-view";
 
 /** What the panel shows: a line of the plan, or a task by its id (a link from Mi trabajo). */
@@ -29,6 +30,9 @@ export function PlanPanel({ org, opened, close }: { org: Membership; opened: Ope
 
 function TaskPanel({ org, id, close }: { org: Membership; id: string; close: () => void }) {
   const t = useTranslations("plan");
+  const q = useTranslations("queue");
+  const next = useNextTask();
+  const open = useOpenFromQueue();
   const me = useMe().id;
   const query = useTask(org.organization_id, id);
   const task = query.data;
@@ -41,6 +45,7 @@ function TaskPanel({ org, id, close }: { org: Membership; id: string; close: () 
       // Shown as long as there is a task: a failed refresh does not take away the note somebody is writing.
       : <ul className="action-list plan-task"><ActionItem action={task} orgId={org.organization_id} parent={parent} canEdit={decides} role={org.role} userId={me}
         measureHref={(code) => orgMeasure(org.organization_id, task.framework_key!, code)} /></ul>}
+    {task && task.status !== "open" && next ? <p><Link href={next.href} className="button-primary" onClick={open(next)}>{q("go")}</Link> <span className="text-sm">{next.text}</span></p> : null}
     {place ? <p><Link href={place} className="text-link underline">{t("openPlace", { place: task?.framework_name ?? task?.risk_title ?? "" })}</Link></p> : null}
   </SidePanel>;
 }

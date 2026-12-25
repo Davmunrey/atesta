@@ -39,7 +39,7 @@ test("the page is drawn once its notices are known, so the trial notice pushes n
   const org = await organization(page);
   const release = await hold(page, /\/trial$/);
   await page.goto(`/app/suppliers?org=${org}`);
-  await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Integrations" })).toBeVisible();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
   release();
   await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
@@ -57,10 +57,10 @@ test("the menu is shown once its entries are known, and the page does not wait f
     const open = page.getByRole("button", { name: "New supplier" });
     await expect(open).toBeVisible();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");
-    await expect(page.getByRole("link", { name: "Monthly report" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Integrations" })).toHaveCount(0);
     await pressWhile(page, open, async () => {
       release();
-      await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Integrations" })).toBeVisible();
       await expect(page.getByText(/^More records/)).toBeVisible();
     });
     await expect(page.getByRole("dialog", { name: "New supplier" })).toBeVisible();
@@ -102,7 +102,7 @@ test("an incident is drawn once the panels above its actions are known", async (
     const asked = page.waitForRequest(answer);
     await page.goto(`/app/incident?org=${org}&id=${id}`);
     await asked;
-    await expect(page.getByRole("link", { name: "Monthly report" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Integrations" })).toBeVisible();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "hidden");
     release();
     await expect(page.locator(".page-content")).toHaveCSS("visibility", "visible");

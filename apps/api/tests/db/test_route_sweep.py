@@ -170,6 +170,7 @@ PERSON_ONLY = {
     # an audit rehearsal: where the organization is weak, answered by its people (#688)
     ("GET", f"{ORG}/audit-rehearsals"),
     ("GET", f"{ORG}/audit-rehearsals/{{rehearsal_id}}"),
+    ("GET", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/document"),
     ("POST", f"{ORG}/audit-rehearsals"),
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/action"),
     ("POST", f"{ORG}/audit-rehearsals/{{rehearsal_id}}/questions/{{question_id}}/answer"),

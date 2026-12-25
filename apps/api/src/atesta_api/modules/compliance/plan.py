@@ -75,6 +75,7 @@ class PlanItem(BaseModel):
     due_at: datetime | None = None  # its exact time
     overdue: bool = False  # past that time; for the rest, `due_on` says it
     owned_in: OwnedIn | None = None  # what names its own person: there it is changed
+    item_id: uuid.UUID | None = None  # which one, when its record can have several due
 
 
 class Milestone(BaseModel):
@@ -231,6 +232,7 @@ def _records(session: Session, member: Member) -> list[PlanItem]:
             may=_may(member, d.owner_user_id, sets) if d.record else None,
             record=_record(d.record),
             owned_in=_owned_in(d.owned_in),
+            item_id=d.item_id,
         )
         for d in record_dues(session, org)
     ]
@@ -251,6 +253,7 @@ def _records(session: Session, member: Member) -> list[PlanItem]:
                 may=_may(member, r.owner_user_id, sets) if kind else None,
                 record=_record((kind, r.id) if kind else None),
                 owned_in=OwnedIn(kind="risk", id=r.id) if r.kind in _RISK_ONLY else None,
+                item_id=r.item_id,
             )
         )
     items += _open_records(session, member, {i.record.id for i in items if i.record})

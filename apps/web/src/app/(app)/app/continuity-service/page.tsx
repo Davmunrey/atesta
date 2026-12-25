@@ -17,5 +17,5 @@ function Page() {
   const org = selectOrg(useMe().memberships, params.get("org"));
   const id = params.get("id");
   if (org === null || !id) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
-  return <ContinuityServiceView org={org} serviceId={id} />;
+  return <ContinuityServiceView key={id} org={org} serviceId={id} />;
 }

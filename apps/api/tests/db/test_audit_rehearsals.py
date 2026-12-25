@@ -553,6 +553,35 @@ def test_the_same_sample_again_says_what_is_no_longer_raised(org: Org, superuser
     )
 
 
+def test_the_document_is_the_sample_as_the_dossier_shows_it(org: Org, superuser: Engine) -> None:
+    org.declare("doc.1", implementation="implemented")
+    org.evidence(control_of(superuser, org.pack, "doc.1"))
+    found = org.rehearse(5)
+    read = "framework.dossier_viewed"
+    before = events(superuser, org.id, read)
+    document = org.ok(f"/audit-rehearsals/{found['id']}/document", method="GET")
+    assert events(superuser, org.id, read) == before  # rehearsing is not reading the dossier
+    dossier = org.ok(f"/frameworks/{org.pack}/dossier", method="GET")
+    whole = {r["code"]: r for r in dossier["requirements"]}
+    assert document["requirements"] == [whole[m["code"]] for m in found["sample"]]
+    # Today's state, not that of the day it started; a measure that left the framework is not there.
+    first, gone = found["sample"][0]["code"], found["sample"][1]["code"]
+    org.declare(first, implementation="partially_implemented", justification="Falta probarlo")
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE requirements SET retired_at = now() WHERE framework_key = :f AND code = :c"
+            ),
+            {"f": org.pack, "c": gone},
+        )
+    after = org.ok(f"/audit-rehearsals/{found['id']}/document", method="GET")["requirements"]
+    assert [m["code"] for m in after] == [m["code"] for m in found["sample"] if m["code"] != gone]
+    assert (after[0]["implementation"], after[0]["justification"]) == (
+        "partially_implemented",
+        "Falta probarlo",
+    )
+
+
 def test_who_may_and_whose_it_is(client: TestClient, superuser: Engine, pack: str) -> None:
     made, subs = org_with(client, superuser, ana="member")
     org = Org(client, made, subs["owner"], pack)
@@ -568,6 +597,7 @@ def test_who_may_and_whose_it_is(client: TestClient, superuser: Engine, pack: st
     for path, body, method in (
         ("/audit-rehearsals", None, "GET"),
         (one, None, "GET"),
+        (f"{one}/document", None, "GET"),
         ("/audit-rehearsals", start, "POST"),
         (answer, {"answer": "shown"}, "POST"),
     ):
@@ -575,6 +605,8 @@ def test_who_may_and_whose_it_is(client: TestClient, superuser: Engine, pack: st
     assert theirs.ok("/audit-rehearsals", method="GET")["rehearsals"] == []
     gone = (404, "compliance.rehearsal_not_found")
     assert theirs.send(one, method="GET").status_code == 404
+    assert theirs.send(f"{one}/document", method="GET").status_code == 404
+    org.ok(f"{one}/document", method="GET", sub=subs["ana"])
     assert theirs.refused(answer, {"answer": "shown"}) == gone
     assert theirs.refused(action, {"title": "t"}) == gone
     assert theirs.refused("/audit-rehearsals", {"repeats_id": found["id"]}) == gone

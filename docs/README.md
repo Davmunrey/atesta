@@ -68,6 +68,7 @@ Start with the question you have.
 - [client-questionnaires](specs/client-questionnaires.md)
 - [company-sign-in](specs/company-sign-in.md)
 - [console-navigation](specs/console-navigation.md)
+- [queue](specs/queue.md)
 - [console-redesign](specs/console-redesign.md)
 - [console-shell](specs/console-shell.md)
 - [console-unification](specs/console-unification.md)

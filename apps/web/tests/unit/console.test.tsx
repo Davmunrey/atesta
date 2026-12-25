@@ -32,9 +32,10 @@ function render() {
 it("groups the navigation with drawn icons and marks the current page", async () => {
   render();
   const nav = await screen.findByRole("navigation", { name: "Organization sections" });
-  expect(within(nav).getAllByRole("link").map((l) => l.textContent)).toEqual(["Overview", "My work", "Plan", "Frameworks", "Policies", "Governance", "Privacy", "Risks", "Suppliers", "Continuity", "Incidents", "Members", "Training", "Access reviews", "Internal audits", "Rehearsal", "Client questionnaires", "Monthly report", "Activity", "Connections", "Integrations", "Settings"]);
+  const entries = (tab: string) => { fireEvent.click(within(nav).getByRole("button", { name: tab })); return within(nav).getAllByRole("link").map((l) => l.textContent); };
   expect(within(nav).getByRole("link", { name: "Overview" }).getAttribute("aria-current")).toBe("page");
-  expect(nav.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(22);
+  expect([...entries("Records"), ...entries("Audit")]).toEqual(["Frameworks", "Policies", "Governance", "Privacy", "Risks", "Suppliers", "Continuity", "Incidents", "Members", "Training", "Access reviews", "Connections", "Integrations", "Settings", "Internal audits", "Rehearsal", "Client questionnaires", "Monthly report", "Activity"]);
+  expect(nav.querySelectorAll("a > svg[aria-hidden='true']")).toHaveLength(5);
 });
 
 it("collapses the navigation to icons and remembers it", async () => {
@@ -45,7 +46,7 @@ it("collapses the navigation to icons and remembers it", async () => {
   expect(localStorage.getItem("atesta_nav")).toBe("collapsed");
   expect(screen.getByRole("button", { name: "Show the menu" }).getAttribute("aria-expanded")).toBe("false");
   // Labels stay as accessible names when only icons show.
-  expect(within(screen.getByRole("navigation", { name: "Organization sections" })).getByRole("link", { name: "Frameworks" })).toBeTruthy();
+  expect(within(screen.getByRole("navigation", { name: "Organization sections" })).getByRole("link", { name: "Overview" })).toBeTruthy();
 });
 
 it("searches pages, frameworks and measures, and opens a measure with the keyboard", async () => {

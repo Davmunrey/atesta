@@ -98,7 +98,21 @@
   .attention-list .tag.attention-tag { margin-inline-start: 0; color: var(--color-muted); }
   .my-start-next { display: grid; gap: 0.5rem; }
   .my-start-next h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .next-task { position: relative; }
+  .next-task a::after { content: ""; position: absolute; inset: 0; }
+  .next-task:hover a { text-decoration: underline; text-underline-offset: 0.2em; }
   .my-start-after { margin-top: 1.5rem; margin-bottom: 0.75rem; font-size: 0.875rem; font-weight: 500; color: var(--color-muted); }
+  /* The queue (queue spec): in the menu, a task is a link of up to three lines and what it is about. */
+  .queue { display: grid; align-content: start; gap: 1rem; }
+  .queue-note { padding-inline: 0.625rem; font-size: 0.875rem; color: var(--color-muted); }
+  .sidenav .queue li a { display: grid; gap: 0.25rem; min-height: 2.75rem; padding: 0.5rem 0.625rem; font-size: 0.875rem; line-height: 1.35; }
+  .queue-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+  .queue .attention-tag { font-size: 0.8125rem; margin-inline-start: 0; }
+  .queue .badge { padding: 0; background: none; }
+  .queue .badge svg { width: 0.875rem; height: 0.875rem; }
+  .queue a[aria-current="page"] .attention-tag { color: inherit; }
+  /* The menu already shows the rest of the list beside the home. */
+  @media (min-width: 64rem) { .console[data-nav="expanded"][data-tab="queue"] .queue-rest { display: none; } }
   .attention-more { margin-top: 1rem; border-top: 1px solid var(--color-border-subtle); }
   .attention-more > summary { display: flex; align-items: center; min-height: 2.75rem; color: var(--color-link); font-size: 0.875rem; font-weight: 500; cursor: pointer; }
   .attention-more > .attention-list { margin-block: 0 -0.5rem; }

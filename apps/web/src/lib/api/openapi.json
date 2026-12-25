@@ -17446,6 +17446,18 @@
             ],
             "title": "Given By"
           },
+          "item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          },
           "kind": {
             "title": "Kind",
             "type": "string"
@@ -20851,6 +20863,23 @@
           "answer"
         ],
         "title": "RehearsalAnswerIn",
+        "type": "object"
+      },
+      "RehearsalDocument": {
+        "description": "The sample's measures as the dossier shows them today; the questions keep their own day.",
+        "properties": {
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/DossierRequirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requirements"
+        ],
+        "title": "RehearsalDocument",
         "type": "object"
       },
       "RehearsalIn": {
@@ -30332,6 +30361,65 @@
           }
         ],
         "summary": "Read Rehearsal",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/document": {
+      "get": {
+        "description": "What the objections are read against (queue spec, part 3). It is not the dossier: only the\nsample, for the organization's own people, so it is not recorded as a reading of it.",
+        "operationId": "read_rehearsal_document_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__document_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rehearsal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rehearsal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RehearsalDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Rehearsal Document",
         "tags": [
           "compliance"
         ]

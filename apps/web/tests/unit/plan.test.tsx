@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PlanView } from "@/components/plan-view";
+import { FromQueueProvider } from "@/components/queue-place";
 import { type PlanItem, at, byMonth, byPerson, fits, isFor, join, markOf, placeOf, spanOf, titleOf } from "@/lib/plan";
 import type { Role } from "@/lib/permissions";
 import { renderWithProviders, stubApi } from "./render";
@@ -224,4 +225,17 @@ it("keeps what somebody is writing when a refresh fails", async () => {
 it("says in the row what it is and that it is overdue", async () => {
   show([item({ due_on: "2026-12-01" })], "admin", null);
   expect(await screen.findByRole("button", { name: /Pedir el informe.*Overdue.*Task · until 1 Dec 2026/ })).toBeTruthy();
+});
+
+it("offers the next task of the queue beside a finished one, never beside one still open", async () => {
+  stubApi({ [`GET ${api}/plan`]: [200, { today: TODAY, items: [], milestones: [] }], [`GET ${api}/members`]: [200, people],
+    [`GET ${api}/tasks/t1`]: [200, detail], [`GET ${api}/tasks/t2`]: [200, { ...detail, id: "t2", status: "closed" }] });
+  const org = { organization_id: "primary", organization_name: "Synthetic Team", role: "admin" as const, access_expires_on: null, closure_erase_after: null };
+  const plan = (task: string) => <FromQueueProvider value={{ open: () => {}, next: { key: "n", href: "/app/org", text: "Another" }, visit: 0 }}><PlanView org={org} task={task} /></FromQueueProvider>;
+  const { unmount } = renderWithProviders(plan("t1"));
+  await screen.findByRole("button", { name: "Finish: Pedir el informe" });
+  expect(screen.queryByRole("link", { name: "Next task" })).toBeNull();
+  unmount();
+  renderWithProviders(plan("t2"));
+  expect(await screen.findByRole("link", { name: "Next task" })).toBeTruthy();
 });

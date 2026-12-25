@@ -48,6 +48,7 @@ test("a consultancy puts its logo on two clients, and one of them removes it", a
 
   await page.goto("/app");
   await page.getByRole("table").getByRole("link", { name: "Cliente Uno S.L." }).click();
+  await page.getByRole("button", { name: "Audit", exact: true }).click();
   await page.getByRole("link", { name: "Monthly report" }).click();
   const cover = page.getByRole("region", { name: /Cliente Uno S\.L\. ·/ });
   await expect(cover.getByText("Consultora Norte")).toBeVisible();
@@ -56,6 +57,7 @@ test("a consultancy puts its logo on two clients, and one of them removes it", a
   await expect(page.getByRole("banner").getByText("Prepared with Consultora Norte")).toBeAttached();
   await check(page, "report");
 
+  await page.getByRole("button", { name: "Records", exact: true }).click();
   await page.getByRole("link", { name: "Settings" }).click();
   await check(page, "settings");
   await page.getByRole("button", { name: "Remove Consultora Norte" }).click();

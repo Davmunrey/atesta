@@ -362,6 +362,9 @@ def test_the_other_registers_are_in_the_plan_with_the_person_each_one_names(
     supplier = work.post(owner, "/suppliers", PROFILE)["id"]
     followup = {"title": "Copias diarias", "owner_user_id": ana, "due_on": SOON}
     work.post(owner, f"/suppliers/{supplier}/followups", followup)
+    work.post(owner, f"/suppliers/{supplier}/followups", followup)
+    twins = [i for i in work.get(owner, "/plan")["items"] if i["kind"] == "supplier_followup"]
+    assert len({i["item_id"] for i in twins} - {None}) == 2  # alike, and still told apart
 
     def found() -> dict[str, Any]:
         return {i["kind"]: i for i in work.get(owner, "/plan")["items"]}

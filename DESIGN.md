@@ -233,6 +233,12 @@ Controls and navigation use the small radius; shared primary actions and the col
 
 **Fields.** Search and organization selection use a one-pixel border, paper background and small rounding. Labels remain visible above the field. Search spans its available width; its caret uses the link color. Fields in console forms, selects included, share one style (`.field` in the package; `.routine-form` fields in the console carry the same declarations, kept equal by a test): one-pixel border, paper background, small rounding, link-coloured caret. A select is never left with the browser's default look. Placeholders inside the page use `muted` (7.0:1 on light `bg`, 9.3:1 on dark). Month pickers are selects labelled in the interface language, not `<input type="month">`, which follows the browser's language. Error messages use danger text and a danger border with an alert role.
 
+**Places and the queue (#733, `docs/specs/queue.md`).** `AppShell` takes optional `tabs`. The console has three, Queue, Records and Audit, and an auditor has none.
+- **Desktop:** three buttons, icon over label, at the top of an 18rem menu, with the surface behind the one that is on. The highlighter stays for the page or the task a person is on. In the rail they are icons.
+- **Below 64rem:** `.tab-bar`, 3.75rem at the foot of the screen. Queue is the home; Records and Audit open the drawer. The highlighter is behind the icon that is on.
+- **A task in the menu:** up to three lines, then its date, countdown or area. "Later" is folded behind anything nearer. Overview, My work and Plan are one row at the foot.
+- **`.next-bar`:** at the foot of a page opened from the queue, the next task and "Next task". When the open task is gone it says "This task has left your queue.", never that something is met.
+
 **Navigation.** Organization links wrap horizontally on small screens and form a vertical rail on desktop. Current location uses the highlighter pair and medium weight, with `aria-current="page"`; hover uses the supporting surface. A visible-on-focus skip link reaches the main content.
 
 **Framework ledger.** Native `details` and `summary` expose each recorded result in place; the first result starts expanded. Name, version and pending review text precede the right-aligned score and SVG chevron. Hover underlines the name; opening rotates the chevron. Expanded content contains labeled counts, a decorative distribution bar and readable scope/date/catalog provenance. Missing assessment and unavailable score remain explicit text states.
@@ -296,7 +302,7 @@ The home's "Records" reads each register with the same function (`useRecordState
 
 **Home (console-unification spec, owner decision 2026-11-24: "Lista de tareas").** The organization's home answers "what do I do now":
 1. the page header, with the organization name and the refresh action, and no summary sentence;
-2. "Now", the one task list and the first full-width region. Legal clocks come first, then overdue items, then my measures due this week, then the rest; within each group, soonest first;
+2. "Now", the queue: its first task large, as one link drawn with its button, then the rest, which gives way to the menu when the menu shows the queue (`queue.md`). Legal clocks come first, then overdue items, then my measures due this week, then the rest; within each group, soonest first;
 3. getting started: the full checklist below 5 of 7 steps, one line ("6 of 7 · Invite your team →") from 5, nothing at 7;
 4. "Frameworks": one ruled line per framework, its name as a link and its state. The lead framework's measures assessed is the key figure;
 5. "Records".
@@ -317,6 +323,8 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 - **`/product`, `/audit-rehearsal`, `/auditors`, `/contact`, `/help` (A9):** the subpage frame, with its index and bands. On `/product` a register's table always sits on the right, wide enough for its columns. Help answers are the landing's disclosures, one topic per band.
 - **Sample data:** one "Sample data" per product view group. Official text is not sample data.
 - **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
+
+**Objections in the margin (`components/margin-document.tsx`, `queue.md` part 3).** An audit rehearsal is read on the measure's page of the dossier. The page is a bordered sheet; the sentence objected to is marked with the accent and a number, and the objection with the same number stands beside it, answered there. The sheet is cut after each marked sentence, so below 46rem of its own width the objection follows the sentence. The mark says "asked about", never "wrong": no danger colour. What no sentence says goes below the sheet, as rows.
 
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 

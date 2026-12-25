@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, type Ref, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { Announcer } from "./announcer";
 import { BrandMark } from "./brand-mark";
 import { focusIsLost } from "./focus";
@@ -12,6 +12,16 @@ import { Icon, type IconName } from "./icons";
 export type NavItem = { key: string; label: string; href: string; icon: IconName };
 /** `group` empty: entries with no heading. `folded`: behind a disclosure that says how many it holds. */
 export type NavGroup = { group: string; items: NavItem[]; folded?: boolean };
+
+/** The places above the entries of the menu (queue spec). `nav` holds the entries of the one that is on. */
+export type NavTabs = {
+  label: string; value: string; onChange: (key: string) => void;
+  /** `href`: on a phone it is a page, not a part of the menu. `count`: what waits there, with its words. */
+  items: { key: string; label: string; icon: IconName; href?: string; count?: { value: number; label: string } }[];
+  /** What the place shows before its entries, which then close the menu in one row. */
+  panel?: (onNavigate: () => void) => ReactNode;
+  /** The panel already marks where the person is, so no entry does. */ marked?: boolean;
+};
 
 const DESKTOP = "(min-width: 64rem)";
 
@@ -37,11 +47,12 @@ export const isDesktop = () => !hasMedia() || window.matchMedia(DESKTOP).matches
  * the page. Each app passes its own navigation, top-bar content and account menu. An app other than
  * the console names itself beside the lockup (`label`, with a short form for phones), so staff never
  * mistake it for the console
- * (ADR-017, "Environment marker").
+ * (ADR-017, "Environment marker"). `tabs` splits the menu into places, which a phone has at the foot of the
+ * screen; `bar` stays at the foot of the page (queue spec).
  */
-export function AppShell({ home, label, nav, navSettled = true, navLabel, current, topbar, end, notices, footer, children }: {
-  home: string; label?: { full: string; short: string }; nav: NavGroup[] | null; /** False while its entries may still change: it keeps its place, unseen. */ navSettled?: boolean; navLabel: string; current?: string;
-  topbar?: ReactNode; end: ReactNode; notices?: ReactNode; footer?: ReactNode; children: ReactNode;
+export function AppShell({ home, label, nav, navSettled = true, navLabel, tabs, current, topbar, end, notices, bar, footer, children }: {
+  home: string; label?: { full: string; short: string }; nav: NavGroup[] | null; /** False while its entries may still change: it keeps its place, unseen. */ navSettled?: boolean; navLabel: string; tabs?: NavTabs; current?: string;
+  topbar?: ReactNode; end: ReactNode; notices?: ReactNode; bar?: ReactNode; footer?: ReactNode; children: ReactNode;
 }) {
   const c = useTranslations("console");
   const brand = useTranslations("brand");
@@ -49,6 +60,9 @@ export function AppShell({ home, label, nav, navSettled = true, navLabel, curren
   const desktop = useSyncExternalStore(subscribeMedia, isDesktop, () => true);
   const [drawer, setDrawer] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const before = useRef<string>(undefined); // the place that was on when the drawer opened
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const sidenav = useRef<HTMLElement>(null);
   const navId = useId();
   const main = useRef<HTMLElement>(null);
   const pathname = usePathname();
@@ -75,14 +89,34 @@ export function AppShell({ home, label, nav, navSettled = true, navLabel, curren
     shownPath.current = pathname;
     if (focusIsLost()) main.current?.focus({ preventScroll: true });
   }, [pathname]);
-  const closeDrawer = () => { setDrawer(false); menuButton.current?.focus(); };
+  const place = tabs?.value;
+  useEffect(() => { // opened from the foot of the screen, which comes after it: the reader goes on inside
+    if (drawer && opener.current !== menuButton.current) sidenav.current?.focus({ preventScroll: true });
+  }, [drawer, place]);
+  const changePlace = tabs?.onChange;
+  const closeDrawer = useCallback(() => { // without going anywhere: the menu is again where the page is
+    setDrawer(false);
+    if (before.current && before.current !== place) changePlace?.(before.current);
+    (opener.current ?? menuButton.current)?.focus();
+  }, [place, changePlace]);
+  useEffect(() => { // wherever the focus is: the button that opened it may still have it
+    if (!drawer || desktop) return;
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") closeDrawer(); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [drawer, desktop, closeDrawer]);
+  const toggleDrawer = (from: HTMLButtonElement, open: boolean) => {
+    if (open && !drawer) before.current = place;
+    opener.current = from;
+    if (open) setDrawer(true); else closeDrawer();
+  };
   const expanded = desktop ? !collapsed : drawer;
-  return <div className="console" data-nav={nav ? (collapsed ? "collapsed" : "expanded") : "none"} data-drawer={drawer ? "open" : "closed"}>
+  return <div className="console" data-nav={nav ? (collapsed ? "collapsed" : "expanded") : "none"} data-drawer={drawer ? "open" : "closed"} data-tab={nav && tabs ? tabs.value : undefined}>
     <a href="#main-content" className="skip-link">{c("skip")}</a>
     <header className="topbar">
       {nav ? <button ref={menuButton} type="button" className="topbar-icon" aria-controls={navId} aria-expanded={expanded}
         aria-label={c(expanded ? "menuHide" : "menuShow")} title={c(expanded ? "menuHide" : "menuShow")}
-        onClick={() => (desktop ? setCollapsed(!collapsed) : setDrawer(!drawer))}>
+        onClick={(e) => (desktop ? setCollapsed(!collapsed) : toggleDrawer(e.currentTarget, !drawer))}>
         <Icon name="menu" />
       </button> : null}
       <Link href={home} className="topbar-brand" aria-label={label ? `${brand("name")} · ${label.full}` : brand("name")}><BrandMark /><span>{brand("name")}</span></Link>
@@ -92,35 +126,55 @@ export function AppShell({ home, label, nav, navSettled = true, navLabel, curren
       <div className="topbar-end">{end}</div>
     </header>
     <div className="console-body">
-      {nav ? <SideNav id={navId} label={navLabel} groups={nav} settled={navSettled} current={current} collapsed={desktop && collapsed}
-        onNavigate={() => !desktop && setDrawer(false)} onEscape={closeDrawer} /> : null}
+      {nav ? <SideNav ref={sidenav} id={navId} label={navLabel} groups={nav} tabs={tabs} phone={!desktop} settled={navSettled} current={current} collapsed={desktop && collapsed}
+        onNavigate={() => !desktop && setDrawer(false)} /> : null}
       {/* Pointer-only backdrop: keyboards close the drawer with Esc or the menu button. */}
       {drawer && !desktop ? <div className="drawer-scrim" aria-hidden="true" onClick={closeDrawer} /> : null}
       <div className="console-main">
         {notices}
         <main ref={main} id="main-content" tabIndex={-1} className="console-page">{children}</main>
+        {bar}
         {footer}
       </div>
     </div>
+    {nav && tabs && !desktop ? <nav className="tab-bar" aria-label={tabs.label}>
+      {tabs.items.map((tab) => {
+        const on = tab.key === tabs.value;
+        const inside = <><Icon name={tab.icon} /><span>{tab.label}</span><TabCount count={tab.count} /></>;
+        return tab.href ? <Link key={tab.key} href={tab.href} data-on={on} aria-current={on ? "true" : undefined} onClick={() => { tabs.onChange(tab.key); setDrawer(false); }}>{inside}</Link>
+          : <button key={tab.key} type="button" data-on={on} aria-controls={navId} aria-expanded={drawer && on}
+            onClick={(e) => { const close = drawer && on; toggleDrawer(e.currentTarget, !close); if (!close) tabs.onChange(tab.key); }}>{inside}</button>;
+      })}
+    </nav> : null}
     <Announcer />
   </div>;
 }
 
-function SideNav({ id, label, groups, settled, current, collapsed, onNavigate, onEscape }: {
-  id: string; label: string; groups: NavGroup[]; settled: boolean; current?: string; collapsed: boolean; onNavigate: () => void; onEscape: () => void;
+function TabCount({ count }: { count?: { value: number; label: string } }) {
+  return count?.value ? <span className="tab-count"><span aria-hidden="true">{count.value}</span><span className="sr-only">{count.label}</span></span> : null;
+}
+
+function SideNav({ ref, id, label, groups, tabs, phone, settled, current, collapsed, onNavigate }: {
+  ref: Ref<HTMLElement>; id: string; label: string; groups: NavGroup[]; tabs?: NavTabs; phone: boolean; settled: boolean; current?: string; collapsed: boolean; onNavigate: () => void;
 }) {
-  return <nav id={id} aria-label={label} className="sidenav" data-collapsed={collapsed ? "true" : "false"} data-settled={settled} aria-busy={!settled}
-    onKeyDown={(e) => { if (e.key === "Escape") onEscape(); }}>
+  // The rail has room for the icons of the entries only.
+  const panel = collapsed ? undefined : tabs?.panel;
+  return <nav ref={ref} id={id} tabIndex={phone ? -1 : undefined} aria-label={label} className="sidenav" data-collapsed={collapsed ? "true" : "false"} data-settled={settled} aria-busy={!settled}>
+    {tabs && !phone ? <div className="sidenav-tabs" role="group" aria-label={tabs.label}>{tabs.items.map((tab) =>
+      <button key={tab.key} type="button" aria-pressed={tab.key === tabs.value} title={collapsed ? tab.label : undefined} onClick={() => tabs.onChange(tab.key)}>
+        <Icon name={tab.icon} /><span className="sidenav-text">{tab.label}</span><TabCount count={tab.count} />
+      </button>)}</div> : null}
+    {panel?.(onNavigate)}
     {groups.map(({ group, items, folded }) => {
       const list = <ul>{items.map((s) => <li key={s.key}>
-        <Link href={s.href} aria-current={s.key === current ? "page" : undefined} title={collapsed ? s.label : undefined} onClick={onNavigate}>
+        <Link href={s.href} aria-current={s.key === current && !(panel && tabs?.marked) ? "page" : undefined} title={collapsed ? s.label : undefined} onClick={onNavigate}>
           <Icon name={s.icon} /><span className="sidenav-text">{s.label}</span>
         </Link>
       </li>)}</ul>;
       // The rail has no room for a disclosure: its icons stay in sight.
       return folded && !collapsed ? <details key={group} className="sidenav-group" open={items.some((s) => s.key === current)}>
         <summary className="sidenav-label"><Icon name="chevron" size={16} />{group}</summary>{list}
-      </details> : <div key={group || "top"} className="sidenav-group">
+      </details> : <div key={group || "top"} className={panel ? "sidenav-foot" : "sidenav-group"}>
         {group ? <p className="sidenav-label" aria-hidden={collapsed}>{group}</p> : null}{list}
       </div>;
     })}
