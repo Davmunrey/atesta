@@ -208,13 +208,23 @@ def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
 
 
 def test_a_framework_outside_the_plan_is_neither_shown_nor_written(desk: Chat, pack: str) -> None:
+    dated = {
+        "requirement_codes": ["m.dim"],
+        "owner_user_id": uid(desk.client, desk.subs["owner"]),
+        "due_on": (local_today() + timedelta(days=7)).isoformat(),
+    }
+    url = register(desk.org, pack) + "/assignments"
+    made = desk.client.post(url, json=dated, headers=auth(desk.subs["owner"]))
+    assert made.status_code == 201, made.text
+    assert "m.dim" in fake_chat.words(answered(desk, "ana"))
     press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")  # open meanwhile
     _plan(desk.superuser, desk.org, "starter")
     owner = uid(desk.client, desk.subs["owner"])
     refused = desk.sim.submit_slack("ana", {"measure": f"{pack}|m.cat", "owner": owner})
     assert "No queda ninguna medida" in json.dumps(refused, ensure_ascii=False)
-    assert assignments(desk) == []
-    assert "Aún no hay ningún marco" in fake_chat.words(answered(desk, "ana"))
+    assert [r.requirement_code for r in assignments(desk)] == ["m.dim"]
+    seen = fake_chat.words(answered(desk, "ana"))
+    assert "Aún no hay ningún marco" in seen and "m.dim" not in seen
     desk.sim.modals.pop("ana", None)
     press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
     assert "ana" not in desk.sim.modals

@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from atesta_api.modules.billing.api import grants_framework
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
@@ -178,7 +179,8 @@ def _register_reviews(session: Session, org: uuid.UUID) -> list[DueItem]:
 
 def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAssignment]:
     """Who owns each measure now. A measure nobody owns is left out, and so is what asks for no
-    work: a framework not followed, or a measure the scope excludes and nobody has assessed."""
+    work: a framework not followed or outside the plan, or a measure the scope excludes and nobody
+    has assessed."""
     latest = session.scalars(
         select(RequirementAssignment)
         .where(RequirementAssignment.organization_id == org)
@@ -193,6 +195,10 @@ def _latest_assignments(session: Session, org: uuid.UUID) -> list[RequirementAss
     )
     hidden = not_followed(session, org)
     owned = [a for a in latest if a.owner_user_id is not None and a.framework_key not in hidden]
+    granted = {
+        key for key in {a.framework_key for a in owned} if grants_framework(session, org, key)
+    }
+    owned = [a for a in owned if a.framework_key in granted]
     if not owned:
         return []
     waiting = awaiting_confirmation(session, org, followed_frameworks(session, org))
