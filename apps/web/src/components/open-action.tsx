@@ -48,7 +48,7 @@ export function OpenAction({ title, prefer = [], orgId, open, close }: {
       {frameworks.map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
     </select>
     {framework ? <Measure key={framework} id={`${id}-code`} orgId={orgId} framework={framework} /> : null}
-    <PlanFields orgId={orgId} id={id} owner="" due="" />
+    <PlanFields orgId={orgId} id={id} owner="" start="" due="" />
     {open.error ? <ErrorMessage error={open.error} /> : null}
     <div className="form-actions"><button type="submit" className="button-primary" disabled={open.isPending}>{t("openAction")}</button>
       <button type="button" className="dashboard-button" onClick={close}>{t("cancel")}</button></div>

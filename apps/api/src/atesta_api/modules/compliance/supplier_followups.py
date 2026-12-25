@@ -18,9 +18,9 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.corrective import (
     ActionCloseIn,
     ActionNoteIn,
-    ActionPlanIn,
     ActionStatus,
     ActionUpdateOut,
+    OwnerAndDateIn,
     check_owner,
 )
 from atesta_api.modules.compliance.models import (
@@ -40,7 +40,7 @@ router = APIRouter(
 )
 
 
-class FollowupIn(ActionPlanIn):
+class FollowupIn(OwnerAndDateIn):
     title: str
     detail: str = ""
     assessment_id: uuid.UUID | None = None
@@ -144,7 +144,7 @@ def _write(  # noqa: PLR0913 - one row: what changed, by whom, and its audit ver
     verb: str,
     *,
     status: ActionStatus,
-    plan: ActionPlanIn,
+    plan: OwnerAndDateIn,
     note: str = "",
 ) -> list[FollowupOut]:
     session.add(
@@ -235,7 +235,7 @@ def create_followup(
 def plan_followup(
     supplier_id: uuid.UUID,
     followup_id: uuid.UUID,
-    body: ActionPlanIn,
+    body: OwnerAndDateIn,
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
     session: DbSession,
 ) -> list[FollowupOut]:
@@ -264,7 +264,7 @@ def close_followup(
         raise _error(403, "compliance.followup_not_yours")
     if now.status != "open":
         raise _error(409, "compliance.followup_closed")
-    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
+    plan = OwnerAndDateIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
     return _write(
         session,
         member,
@@ -288,7 +288,7 @@ def reopen_followup(
     now = _get(session, member.organization_id, supplier_id, followup_id)
     if now.status == "open":
         raise _error(409, "compliance.followup_open")
-    plan = ActionPlanIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
+    plan = OwnerAndDateIn(owner_user_id=now.owner_user_id, due_on=now.due_on)
     return _write(
         session,
         member,

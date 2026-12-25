@@ -58,7 +58,8 @@ receive every type by default and can turn off each non-critical type.
 | `incident_clock` | A reporting clock of an open incident reaches a milestone (see Owner decisions) | Owners, admins | No |
 | `control_worsened` | Audit event `scan.controls_worsened`: how many controls stopped passing, never which (`control-regressions.md`) | Owners, admins | Yes |
 | `scan_problem` | Audit events `scan.failed`, `scan.blocked` of a non-activation scan, once per connection and day | Owners, admins | Yes |
-| `due_digest` | Daily at 08:00 Europe/Madrid, when at least one item hits 30, 7 or 1 day before its date | Owners and admins: every item. Members: items of their assigned measures | Yes |
+| `due_digest` | Daily at 08:00 Europe/Madrid, when at least one item hits 30, 7 or 1 day before its date | Owners and admins: every item. Members: items of their assigned measures, their tasks and actions, and the records they are in charge of | Yes |
+| `work_assigned` | Somebody else gives a person a measure, a task, an action or a record; at most one a day, without its title (`work-plan.md`) | That person | Yes |
 | `weekly_summary` | Monday 08:00 Europe/Madrid | Owners, admins | Yes |
 | `auditor_question` | An auditor asks about a measure (auditor-questions spec, issue #648), at most once a day | Owners, admins | Yes |
 | `monthly_report` | First of the month, 08:00 Europe/Madrid, about the month that ended (#607; replaces the monthly link of the weekly summary) | Owners, admins | Yes |

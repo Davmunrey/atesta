@@ -26,6 +26,11 @@ export function useCreateOrg() {
   });
 }
 
+/** The signed-in person, once known. */
+export function useMyId(): string | null {
+  return useQueryClient().getQueryData<components["schemas"]["MeOut"]>(ME)?.id ?? null;
+}
+
 /** Auditors never see the people list (rbac spec), so their browser does not ask for it. */
 export function useMembers(orgId: string, enabled = true) {
   const me = useQueryClient().getQueryData<components["schemas"]["MeOut"]>(ME);

@@ -375,12 +375,13 @@ def test_the_export_is_safe_and_hides_addresses_from_auditors(
     assert events(superuser, register.org, "risk_register.exported") == 2
 
 
-def test_an_action_has_exactly_one_parent(superuser: Engine, register: Register) -> None:
+def test_an_action_has_one_parent_at_most(superuser: Engine, register: Register) -> None:
     insert = text(
         "INSERT INTO corrective_actions (id, organization_id, framework_key, risk_id, title,"
         " created_by) VALUES (gen_random_uuid(), :o, :f, :r, 't', gen_random_uuid())"
     )
-    risk = register.risk()
-    for framework, parent in ((None, None), ("f", risk)):
-        with pytest.raises(DBAPIError, match="one_parent"), superuser.begin() as conn:
-            conn.execute(insert, {"o": register.org, "f": framework, "r": parent})
+    both = {"o": register.org, "f": "f", "r": register.risk()}
+    with pytest.raises(DBAPIError, match="one_parent"), superuser.begin() as conn:
+        conn.execute(insert, both)
+    with superuser.begin() as conn:  # a general task has none (work-plan spec)
+        conn.execute(insert, {"o": register.org, "f": None, "r": None})

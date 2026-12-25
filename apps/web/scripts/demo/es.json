@@ -538,5 +538,35 @@
     {
       "title": "Mantener la revisión trimestral de accesos"
     }
-  ]
+  ],
+  "plan": {
+    "assign": {
+      "from": 40,
+      "count": 12,
+      "due_in_days": 45
+    },
+    "audit_in_days": 150,
+    "tasks": [
+      {
+        "title": "Pedir al proveedor de nube el informe de copias",
+        "detail": "El del último trimestre, con las pruebas de restauración.",
+        "mine": true,
+        "starts_in_days": 0,
+        "due_in_days": 6
+      },
+      {
+        "title": "Inventariar los portátiles de obra",
+        "detail": "",
+        "mine": true,
+        "starts_in_days": 14,
+        "due_in_days": 60
+      },
+      {
+        "title": "Reunir los contratos de mantenimiento",
+        "detail": "",
+        "mine": false,
+        "due_in_days": 30
+      }
+    ]
+  }
 }

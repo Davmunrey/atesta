@@ -145,6 +145,8 @@ WITH a AS (INSERT INTO corrective_actions (id, organization_id, framework_key, t
   VALUES (gen_random_uuid(), :o, 'fw_rls', 't', :u) RETURNING id)
 INSERT INTO corrective_action_updates (id, organization_id, action_id, status, recorded_by)
   SELECT gen_random_uuid(), :o, id, 'open', :u FROM a;
+INSERT INTO record_owners (id, organization_id, record_kind, record_id, set_by)
+  VALUES (gen_random_uuid(), :o, 'policy', gen_random_uuid(), :u);
 WITH q AS (INSERT INTO audit_questions (id, organization_id, framework_key, requirement_code,
   asked_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'r1', :u) RETURNING id)
 INSERT INTO audit_question_messages (id, organization_id, question_id, turn, body, written_by)

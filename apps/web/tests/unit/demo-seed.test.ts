@@ -69,6 +69,11 @@ it("sends objective and meeting bodies the contract accepts", () => {
   for (const d of demo.decisions) conforms(Object.fromEntries(Object.entries(d).filter(([k]) => k !== "action_in_days")), "MeetingDecisionIn"); // the seed turns it into a date
 });
 
+it("sends task bodies the contract accepts", () => {
+  const seeds = new Set(["mine", "starts_in_days", "due_in_days"]); // the seed turns them into a person and dates
+  for (const task of demo.plan.tasks) conforms({ ...Object.fromEntries(Object.entries(task).filter(([k]) => !seeds.has(k))), owner_user_id: null, starts_on: null, due_on: "2026-12-31" }, "NewTaskIn");
+});
+
 it("sends an ingestion body the contract accepts", () => {
   conforms({ ...demo.evidence, external_id: "demo-2026-11-23" }, "IngestIn");
 });

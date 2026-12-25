@@ -496,16 +496,16 @@ class RequirementAssignment(TenantMixin, Base):
 
 
 class CorrectiveAction(TenantMixin, Base):
-    """What a review asks to be corrected (requirement-register spec, "Corrective actions"), or
-    what is to be done about a risk (risk-register spec). Fixed once written; its state is the
-    latest CorrectiveActionUpdate."""
+    """What a review asks to be corrected (requirement-register spec, "Corrective actions"), what
+    is to be done about a risk (risk-register spec), or, with neither, a task given to a person
+    (work-plan spec). Fixed once written; its state is the latest CorrectiveActionUpdate."""
 
     __tablename__ = "corrective_actions"
     __table_args__ = (
         UniqueConstraint("organization_id", "id"),
         CheckConstraint("char_length(title) BETWEEN 1 AND 200", name="title"),
         CheckConstraint("char_length(detail) <= 2000", name="detail"),
-        CheckConstraint("num_nonnulls(framework_key, risk_id) = 1", name="one_parent"),
+        CheckConstraint("num_nonnulls(framework_key, risk_id) <= 1", name="one_parent"),
         CheckConstraint(
             "requirement_code IS NULL OR framework_key IS NOT NULL", name="code_of_framework"
         ),
@@ -543,6 +543,7 @@ class CorrectiveActionUpdate(TenantMixin, Base):
         CheckConstraint("status IN ('open', 'done', 'dropped')", name="status"),
         CheckConstraint("char_length(note) <= 2000", name="note"),
         CheckConstraint("status = 'open' OR char_length(note) > 0", name="closed_with_note"),
+        CheckConstraint("starts_on <= due_on", name="starts_before_due"),
         Index("ix_corrective_action_updates_latest", "organization_id", "action_id", "recorded_at"),
     )
 
@@ -550,12 +551,42 @@ class CorrectiveActionUpdate(TenantMixin, Base):
     action_id: Mapped[uuid.UUID]
     status: Mapped[str] = mapped_column(Text)
     owner_user_id: Mapped[uuid.UUID | None]
+    starts_on: Mapped[date | None] = mapped_column(Date)
     due_on: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str] = mapped_column(Text, server_default="")
     recorded_by: Mapped[uuid.UUID]
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+RECORD_KIND_SQL = (
+    "record_kind IN ('policy', 'access_review', 'training', 'supplier', 'internal_audit',"
+    " 'continuity', 'risk_analysis', 'incident', 'meeting', 'privacy_request',"
+    " 'processing_activity')"
+)
+
+
+class RecordOwner(TenantMixin, Base):
+    """Who is in charge of a record (work-plan spec). Append-only; the latest row of each record is
+    current, and one with no person clears it. The record's existence is checked when it is
+    written: it lives in one of several tables. No FK to users (ADR-008)."""
+
+    __tablename__ = "record_owners"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint(RECORD_KIND_SQL, name="record_kind"),
+        Index(
+            "ix_record_owners_latest", "organization_id", "record_kind", "record_id", "set_at", "id"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    record_kind: Mapped[str] = mapped_column(Text)
+    record_id: Mapped[uuid.UUID]
+    owner_user_id: Mapped[uuid.UUID | None]
+    set_by: Mapped[uuid.UUID]
+    set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class AuditQuestion(TenantMixin, Base):

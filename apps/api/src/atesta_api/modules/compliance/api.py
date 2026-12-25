@@ -109,6 +109,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.my_work import router as my_work_router
     from atesta_api.modules.compliance.objectives import router as objectives_router
     from atesta_api.modules.compliance.overview import router
+    from atesta_api.modules.compliance.plan import router as plan_router
     from atesta_api.modules.compliance.policies import router as policies_router
     from atesta_api.modules.compliance.portfolio import router as portfolio_router
     from atesta_api.modules.compliance.privacy import router as privacy_router
@@ -119,6 +120,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.proposals import token_router as proposals_token_router
     from atesta_api.modules.compliance.questionnaires import router as questionnaires_router
     from atesta_api.modules.compliance.readiness import router as readiness_router
+    from atesta_api.modules.compliance.record_owners import router as record_owners_router
     from atesta_api.modules.compliance.records import router as records_router
     from atesta_api.modules.compliance.register import router as register_router
     from atesta_api.modules.compliance.register_import import router as register_import_router
@@ -132,6 +134,7 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.supplier_followups import router as followups_router
     from atesta_api.modules.compliance.supplier_import import router as supplier_import_router
     from atesta_api.modules.compliance.suppliers import router as suppliers_router
+    from atesta_api.modules.compliance.tasks import router as tasks_router
     from atesta_api.modules.compliance.token_routes import router as token_router
     from atesta_api.modules.compliance.training import public_router as training_link_router
     from atesta_api.modules.compliance.training import router as training_router
@@ -148,6 +151,9 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(my_work_router)
     app.include_router(corrective_router)
     app.include_router(my_actions_router)
+    app.include_router(tasks_router)
+    app.include_router(record_owners_router)
+    app.include_router(plan_router)
     app.include_router(audit_questions_router)
     app.include_router(readiness_router)
     app.include_router(portfolio_router)

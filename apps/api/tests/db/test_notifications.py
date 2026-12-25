@@ -69,12 +69,13 @@ def test_owners_and_admins_get_every_type_on_and_only_optional_ones_can_be_turne
         "auditor_question": (True, True),
         "weekly_summary": (True, True),
         "monthly_report": (True, True),
+        "work_assigned": (True, True),
     }
     assert prefs(client, org, subs["owner"]) == expected
     assert prefs(client, org, subs["adm"]) == expected
 
 
-def test_members_get_only_the_due_digest_and_auditors_nothing(
+def test_members_get_only_what_concerns_their_work_and_auditors_nothing(
     client: TestClient, superuser: Engine
 ) -> None:
     org, subs = org_with(client, superuser, mem="member", aud="member")
@@ -86,7 +87,10 @@ def test_members_get_only_the_due_digest_and_auditors_nothing(
             ),
             {"d": local_today() + timedelta(days=30), "o": org, "u": uid(client, subs["aud"])},
         )
-    assert prefs(client, org, subs["mem"]) == {"due_digest": (True, True)}
+    assert prefs(client, org, subs["mem"]) == {
+        "due_digest": (True, True),
+        "work_assigned": (True, True),
+    }
     denied = client.get(PREFS.format(org=org), headers=auth(subs["aud"]))
     assert code_of(denied) == (403, "identity.forbidden")
 

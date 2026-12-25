@@ -126,6 +126,10 @@
       "subject": "Atesta: un escaneo no ha terminado",
       "body": "{org}: un escaneo de {provider} no ha terminado tras sus reintentos. Las evidencias automáticas de esa conexión no se actualizan hasta que se resuelva."
     },
+    "work_assigned": {
+      "subject": "Atesta: te han asignado trabajo",
+      "body": "{org}: te han asignado trabajo. En «Plan» está qué es y para cuándo."
+    },
     "auditor_question": {
       "subject": "Atesta: el auditor ha preguntado",
       "body": "{org}: el auditor ha preguntado por una medida y espera respuesta. En la lista de preguntas están todas las que esperan a tu organización."
@@ -146,8 +150,10 @@
       "control_review": "Revisión del control «{title}»: caduca el {date}",
       "policy_review": "Política «{title}»: revisión el {date}",
       "access_review": "Revisión de accesos «{title}»: vence el {date}",
+      "training_open": "Formación «{title}»: termina el {date}",
       "assignment": "Medida {title}: fecha límite el {date}",
       "corrective_action": "Acción correctora «{title}»: fecha límite el {date}",
+      "task": "Tarea «{title}»: fecha límite el {date}",
       "supplier_review": "Proveedor «{title}»: revisión el {date}",
       "supplier_document": "Documento de proveedor «{title}»: vence el {date}",
       "supplier_assessment": "Cuestionario de proveedor «{title}»: responde hasta el {date}",

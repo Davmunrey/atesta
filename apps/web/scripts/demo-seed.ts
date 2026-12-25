@@ -145,6 +145,15 @@ for (const { received_days_ago, answer, ...fields } of privacy.requests) {
   if (answer) await call(api, "POST", `${o}/privacy/requests/${request.id}/entries`, { kind: "answered", happened_on: daysFromNow(-answer.days_ago), outcome: answer.outcome, note: answer.note });
 }
 await call(api, "PUT", `${o}/incidents/${incident.id}/breach`, privacy.breach);
+// The plan: an audit date, measures given to a person and general tasks (work-plan spec).
+const me = (await call(api, "GET", "/api/v1/me")).id as string;
+const { assign, audit_in_days, tasks } = demo.plan;
+await call(api, "POST", `${f}/goal`, { followed: true, audit_on: daysFromNow(audit_in_days) });
+const given = (register.items as { code: string }[]).slice(assign.from, assign.from + assign.count).map((i) => i.code);
+await call(api, "POST", `${f}/assignments`, { requirement_codes: given, owner_user_id: me, due_on: daysFromNow(assign.due_in_days) });
+for (const { mine, starts_in_days, due_in_days, ...task } of tasks) {
+  await call(api, "POST", `${o}/tasks`, { ...task, owner_user_id: mine ? me : null, starts_on: starts_in_days === undefined ? null : daysFromNow(starts_in_days), due_on: daysFromNow(due_in_days) });
+}
 
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });

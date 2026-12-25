@@ -145,6 +145,15 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/followups/{{followup_id}}/plan"),
     ("POST", f"{ORG}/suppliers/{{supplier_id}}/followups/{{followup_id}}/reopen"),
     ("PUT", f"{ORG}/supplier-questionnaires/{{questionnaire_id}}"),
+    # the plan (work-plan spec): people give work to people
+    ("GET", f"{ORG}/plan"),
+    ("GET", f"{ORG}/tasks"),
+    ("GET", f"{ORG}/tasks/{{task_id}}"),
+    ("POST", f"{ORG}/record-owners"),
+    ("POST", f"{ORG}/tasks"),
+    ("POST", f"{ORG}/tasks/{{task_id}}/close"),
+    ("POST", f"{ORG}/tasks/{{task_id}}/plan"),
+    ("POST", f"{ORG}/tasks/{{task_id}}/reopen"),
     # internal audits and continuity: no scope yet, as suppliers
     ("GET", f"{ORG}/continuity"),
     ("GET", f"{ORG}/continuity/{{service_id}}"),

@@ -11,6 +11,7 @@ class Kind(StrEnum):
     INCIDENT_CLOCK = "incident_clock"
     CONTROL_WORSENED = "control_worsened"
     SCAN_PROBLEM = "scan_problem"
+    WORK_ASSIGNED = "work_assigned"  # at most one a day (work-plan spec)
     AUDITOR_QUESTION = "auditor_question"  # at most one a day (auditor-questions spec)
     LAW_CHANGE = "law_change"
     DUE_DIGEST = "due_digest"
@@ -34,5 +35,5 @@ def receivable(role: Role) -> tuple[Kind, ...]:
     if role in (Role.OWNER, Role.ADMIN):
         return tuple(k for k in Kind if k not in SERVICE)
     if role == Role.MEMBER:
-        return (Kind.DUE_DIGEST,)  # only the due items of their own measures
+        return (Kind.WORK_ASSIGNED, Kind.DUE_DIGEST)  # only about what they have
     return ()
