@@ -129,3 +129,9 @@ it("paints a measure that is not implemented as the charts do, and tells every l
   expect(swatches).not.toContain(undefined);
   expect(new Set(swatches).size).toBe(6);
 });
+
+it("gives every button's text one size at any width, and every disclosure one mark (#757, #758)", () => {
+  const css = readFileSync(join(__dirname, "../../../../packages/ui/src/styles/components.css"), "utf8");
+  expect(css).toMatch(/\n\.console-page :is\(\.button-primary, \.button-danger\) \{ font-size: 0\.875rem; \}/); // outside any media query
+  expect(css).toContain(".console-page summary:not(:has(> svg))::before");
+});

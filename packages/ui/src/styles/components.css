@@ -145,6 +145,13 @@
   summary.sidenav-label::-webkit-details-marker { display: none; }
   summary.sidenav-label:hover { background: var(--color-surface); }
   .sidenav-group[open] > summary svg { rotate: 90deg; }
+
+  /* What unfolds has one mark in the signed-in apps (issue 758): a chevron that turns, in place of the
+     browser's triangle. A summary that draws its own icon keeps it. */
+  .console-page summary:not(:has(> svg)) { list-style: none; }
+  .console-page summary:not(:has(> svg))::-webkit-details-marker { display: none; }
+  .console-page summary:not(:has(> svg))::before { content: ""; display: inline-block; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; vertical-align: 0.15em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 180ms ease-out; }
+  .console-page details[open] > summary:not(:has(> svg))::before { transform: rotate(45deg); }
   .sidenav ul { display: grid; gap: 0.125rem; }
   .sidenav a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.5rem; padding-inline: 0.625rem; border-radius: var(--radius-sm); font-size: 0.9375rem; }
   .sidenav a:hover { background: var(--color-surface); }
