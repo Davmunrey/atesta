@@ -483,3 +483,17 @@ un administrador lo publica, y puede retirarlo."
 - **The address is stored as it is.** It is made to be shared, and an admin copies it again. It has
   128 random bits, so that nobody finds out who uses Grulla by trying addresses.
 - **What becomes public is the admin's choice,** item by item. No default publishes anything.
+
+## Amendment 19 (accepted 2026-12-25, account-deletion spec, issue 778)
+
+Status: accepted. On 2026-12-25 the owner was asked "¿Aceptas que Atesta borre la cuenta de quien lo pida?" and
+chose "Aceptar la regla", described there as: "La cuenta se borra en unas 6 horas y sin vuelta atrás; si una
+organización aún la cita, queda sin nombre ni correo."
+
+- **`users.deletion_requested_at`:** a person with no organization asks for their account to be deleted. `atesta_app` may
+  already update a person's own row, so no grant changes. From then on the API refuses every request of that account.
+- **The erasure command deletes accounts:** as `atesta_owner`, it deletes the account in the customers' Cognito pool and then the
+  row. While an organization's record still references the row, it stays without email, name or subject. The erasure of an
+  organization sets the same column for the people it leaves with none, where it used to delete the row only.
+- **One new right:** the erasure task's role may call `cognito-idp:AdminDeleteUser` on the customers' pool. No service that
+  answers requests can.

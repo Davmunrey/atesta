@@ -8737,6 +8737,20 @@
         "title": "DecisionOut",
         "type": "object"
       },
+      "DeletionIn": {
+        "properties": {
+          "confirm_email": {
+            "maxLength": 320,
+            "title": "Confirm Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_email"
+        ],
+        "title": "DeletionIn",
+        "type": "object"
+      },
       "DeliveryOut": {
         "properties": {
           "attempts": {
@@ -31355,6 +31369,45 @@
         ]
       }
     },
+    "/api/v1/me/deletion": {
+      "post": {
+        "operationId": "delete_account_api_v1_me_deletion_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Account",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/me/invitations": {
       "get": {
         "description": "The open invitations sent to the person's verified email. Each is read in a transaction of\nits own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.",
@@ -41631,7 +41684,7 @@
     },
     "/api/v1/orgs/{org_id}/members/{user_id}": {
       "delete": {
-        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).",
+        "description": "Their open work is left without an owner; `/departure` hands it over first. An auditor\nmay leave too: ending their own access is the one other thing they write (issue 715).\nNothing keeps a person in: not an expired access, nor a suspended organization.",
         "operationId": "remove_member_api_v1_orgs__org_id__members__user_id__delete",
         "parameters": [
           {

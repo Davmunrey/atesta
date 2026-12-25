@@ -224,6 +224,13 @@ export function useBillingProfile(orgId: string) {
   });
 }
 
+/** Deletes the person's own account (account-deletion spec). From then on the API refuses it. */
+export function useDeleteAccount() {
+  return useMutation({
+    mutationFn: (confirmEmail: string) => expectOk(api.POST("/api/v1/me/deletion", { body: { confirm_email: confirmEmail } })),
+  });
+}
+
 /** Closure (organization-closure spec): the erase date reaches every member through /me. */
 export function useRequestClosure(orgId: string) {
   const client = useQueryClient();

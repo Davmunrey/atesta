@@ -32,6 +32,7 @@ from atesta_api.modules.notifications.chat_desk import (
 )
 from atesta_api.modules.notifications.chat_http import ChatOutcome
 from atesta_api.modules.notifications.chat_inbound import router as chat_inbound_router
+from atesta_api.modules.notifications.chat_links import forget_person
 from atesta_api.modules.notifications.chat_routes import link_router as chat_link_router
 from atesta_api.modules.notifications.chat_routes import router as chat_router
 from atesta_api.modules.notifications.chat_text import (
@@ -183,6 +184,7 @@ __all__ = [
     "SupportConversation",
     "answer_support",
     "email_support_team",
+    "forget_person",
     "support_conversation",
     "support_inbox",
     "INVITATION_TASK",

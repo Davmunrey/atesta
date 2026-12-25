@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from atesta_api.modules.identity.closure import EXCLUDED
+from atesta_api.modules.identity.models import NOT_ROWS
 from atesta_api.platform.db import Base
 from atesta_api.platform.tables import TENANT
 from fastapi.testclient import TestClient
@@ -195,7 +196,7 @@ def test_erasure_refuses_an_organization_that_did_not_ask_or_is_not_due(
         erase_organization(operator, uuid.UUID(org), note="test", execute=True)
 
 
-def test_erasure_deletes_one_organization_and_its_orphaned_users_with_a_receipt(
+def test_erasure_deletes_one_organization_and_marks_its_orphaned_users_with_a_receipt(
     client: TestClient, superuser: Engine, operator: Connection
 ) -> None:
     from atesta_api.modules.identity.erasure import erase_organization
@@ -230,8 +231,9 @@ def test_erasure_deletes_one_organization_and_its_orphaned_users_with_a_receipt(
     assert (
         operator.scalar(text("SELECT count(*) FROM organizations WHERE id = :o"), {"o": org}) == 0
     )
-    assert operator.scalar(text("SELECT count(*) FROM users WHERE id = :u"), {"u": ana}) == 0
-    assert operator.scalar(text("SELECT count(*) FROM users WHERE id = :u"), {"u": shared}) == 1
+    marked = text("SELECT deletion_requested_at IS NOT NULL FROM users WHERE id = :u")
+    assert operator.scalar(marked, {"u": ana}) is True  # test_account_deletion.py deletes it
+    assert operator.scalar(marked, {"u": shared}) is False
     for name, expected in (("memberships", 2), ("evidence", 1), ("evidence_statements", 1)):
         assert _rows(operator, name, other) == expected, name
     receipt = operator.execute(
@@ -239,6 +241,9 @@ def test_erasure_deletes_one_organization_and_its_orphaned_users_with_a_receipt(
     ).one()
     assert receipt.note == "contract ended"
     assert receipt.row_counts["memberships"] == 3
+    # The accounts are deleted later, or only emptied: the certificate counts none as a deleted row.
+    assert receipt.row_counts["accounts_marked"] > 0 and "users" not in receipt.row_counts
+    assert "accounts_marked" in NOT_ROWS
     assert "name" not in json.dumps(receipt.row_counts)
     _ = other_subs
 

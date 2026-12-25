@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import Connection, delete, insert, select, update
 
 from atesta_api.modules.identity.models import (
-    FILE_COUNTS,
+    NOT_ROWS,
     ErasureCertificate,
     ErasureReceipt,
     ErasureRequest,
@@ -84,7 +84,7 @@ def pending_certificates(conn: Connection) -> list[Certificate]:
             closure_requested_at=closed,
             erased_at=erased,
             confirmed_at=confirmed,
-            rows=sum(int(n) for table, n in counts.items() if table not in FILE_COUNTS),
+            rows=sum(int(n) for table, n in counts.items() if table not in NOT_ROWS),
             files=int(counts.get("files_erased") or 0),
         )
         for request, receipt, name, recipients, closed, erased, confirmed, counts in rows

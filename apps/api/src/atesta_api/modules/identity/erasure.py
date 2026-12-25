@@ -23,12 +23,13 @@ from sqlalchemy import (
     select,
     table,
     text,
+    update,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.exc import IntegrityError
 
 from atesta_api.modules.identity.certificates import keep_certificate
 from atesta_api.modules.identity.closure import GRACE
+from atesta_api.modules.identity.models import ACCOUNTS_MARKED, User
 from atesta_api.platform.audit import OperatorAuditEvent
 from atesta_api.platform.tables import TENANT, TENANT_ROOT
 
@@ -92,18 +93,13 @@ def erase_organization(
         ).scalar_one()
         if execute and counts[name]:
             conn.execute(delete(target).where(owned))
-    erased_users = 0
-    for user_id in user_ids:
-        if not execute:
-            erased_users += 1
-            continue
-        try:
-            with conn.begin_nested():
-                conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": user_id})
-            erased_users += 1
-        except IntegrityError:
-            pass  # still referenced elsewhere: kept, and absent from the count
-    counts["users"] = erased_users
+    if execute and user_ids:  # `ops.erase` deletes these accounts next (account-deletion spec)
+        conn.execute(
+            update(User)
+            .where(User.id.in_(user_ids), User.deletion_requested_at.is_(None))
+            .values(deletion_requested_at=func.now())
+        )
+    counts[ACCOUNTS_MARKED] = len(user_ids)  # not rows of this erasure: none is deleted yet
     if execute:
         conn.execute(
             text(

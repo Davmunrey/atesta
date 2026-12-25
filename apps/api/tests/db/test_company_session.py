@@ -205,9 +205,15 @@ def test_sign_out_ends_a_copied_cookie_on_the_server_and_any_cognito_cookie(
 
 
 def test_the_session_ends_after_twelve_hours_whatever_the_browser_keeps(
-    client: TestClient, idp: TestClient
+    client: TestClient, idp: TestClient, superuser: Engine
 ) -> None:
-    sign_in(client, idp, "google", address())
+    email = address()
+    sign_in(client, idp, "google", email)
+    with superuser.begin() as conn:  # an account older than its session
+        conn.execute(
+            text("UPDATE users SET created_at = now() - interval '1 day' WHERE email = :e"),
+            {"e": email},
+        )
     held = json.loads(CRYPTO.open(ACCESS_COOKIE, client.cookies[ACCESS_COOKIE]))
     for age, status in ((SESSION_SECONDS - 60, 200), (SESSION_SECONDS + 1, 401)):
         old = json.dumps({**held, "started": time.time() - age})
@@ -324,3 +330,19 @@ def test_nothing_about_the_person_is_logged(
     client.get("/auth/logout", follow_redirects=False)
     logged = " ".join(r.getMessage() for r in caplog.records if r.name.startswith("atesta_api"))
     assert email not in logged and "microsoft:" not in logged and "code=" not in logged
+
+
+@pytest.mark.parametrize("provider", ["microsoft", "google"])
+def test_a_session_of_a_deleted_account_does_not_open_the_one_made_after_it(
+    client: TestClient, idp: TestClient, superuser: Engine, provider: str
+) -> None:
+    """The provider's subject is the same for both accounts (account-deletion spec, #778)."""
+    sign_in(client, idp, provider, address())
+    me = client.get("/api/v1/me").json()
+    with superuser.begin() as conn:  # as if they had signed up again ten minutes after this session
+        conn.execute(
+            text("UPDATE users SET created_at = now() + interval '10 minutes' WHERE id = :u"),
+            {"u": me["id"]},
+        )
+    refused = client.get("/api/v1/me")
+    assert (refused.status_code, refused.json()["detail"]["code"]) == (401, "auth.invalid_token")

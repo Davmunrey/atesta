@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, update
 
 from atesta_api.modules.identity.access import end_date
+from atesta_api.modules.identity.accounts import router as accounts_router
 from atesta_api.modules.identity.activity import router as activity_router
 from atesta_api.modules.identity.api_tokens import router as api_tokens_router
 from atesta_api.modules.identity.brand import router as brand_router
@@ -36,6 +37,7 @@ from atesta_api.platform.tenancy import Organization
 
 router = APIRouter(prefix="/api/v1", tags=["identity"])
 DAILY_NOTICE_TASK = "atesta:notify_daily"  # notifications.api.DAILY_TASK; a test keeps them equal
+router.include_router(accounts_router)
 router.include_router(members_router)
 router.include_router(activity_router)
 router.include_router(closure_router)

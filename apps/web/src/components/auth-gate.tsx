@@ -6,7 +6,7 @@ import { type ReactNode, createContext, use, useEffect } from "react";
 import { ApiError } from "@atesta/ui/api-error";
 import { useMeQuery } from "@/lib/api/hooks";
 import type { components } from "@/lib/api/schema";
-import { loginUrl } from "@atesta/ui/auth";
+import { LOGOUT_URL, loginUrl } from "@atesta/ui/auth";
 import { keepChatLink } from "@/lib/chat-return";
 import { goTo } from "@/lib/navigation";
 import { useTypefaceReady } from "@/lib/typeface";
@@ -40,6 +40,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(forgetOnSignOut, []);
 
   if (me.data && typeface) return <MeContext value={me.data}>{children}</MeContext>;
-  if (me.error && !signedOut) return <ErrorMessage error={me.error} />;
+  if (me.error && !signedOut) return <>
+    <ErrorMessage error={me.error} />
+    {me.error instanceof ApiError && me.error.code === "identity.account_deleted" ? <p><a href={LOGOUT_URL} className="text-link underline">{t("signOut")}</a></p> : null}
+  </>;
   return <p role="status">{t("loading")}</p>;
 }

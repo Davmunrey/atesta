@@ -15,6 +15,15 @@ An administrator removes them in *Members → Remove*. The panel counts the open
 kind, or nobody. Anyone can also leave on their own from the same page, and an external auditor from their home. What they
 recorded keeps their name. Their API keys and agents' grants are revoked for good. The last owner cannot leave: make somebody else an owner first, or close the organization.
 
+## A person deletes their account
+
+Whoever belongs to no organization can delete their account in *Account menu → Your account*. The erasure runner does it, within
+6 hours: the account in Cognito, then the row in `users`. If a customer's records still name the person, the row stays without
+email or name. The log says how many: `erasure.accounts`, with `deleted`, `emptied`, `kept` (they joined an organization
+meanwhile) and `failed`. A failure fails the run and is tried again on the next one; check the erasure task's role and Cognito's
+state. A person who writes to ask for it instead: ask them to leave their organizations and delete it there, so that nobody but
+the holder of the account can.
+
 ## A pause, before a closure
 
 An owner can pause the organization in *Settings → Leave Grulla*. It is then read-only for everybody: no scan runs and no notice is
@@ -55,7 +64,7 @@ The same page, or the notice above every page, ends the pause. Staff can neither
    - **Cancel:** until it runs, any admin can choose *Cancel the erasure request*.
 7. **Execution.** The erasure runner starts every 6 hours. It erases each approved, uncancelled
    request whose erase date has passed. Every tenant row of the organization is deleted, then
-   the users left without any organization, then its stored files. A run a day later checks that
+   the users left without any organization, with their accounts in Cognito, and its stored files. A run a day later checks that
    no file came in meanwhile, and only then is the request *Executed*; until then the log says
    `erasure.to_confirm`. If the owner cancelled the closure, the runner refuses
    the request.

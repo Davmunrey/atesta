@@ -603,6 +603,23 @@ export interface paths {
         patch: operations["set_name_api_v1_me_patch"];
         trace?: never;
     };
+    "/api/v1/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete Account */
+        post: operations["delete_account_api_v1_me_deletion_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/invitations": {
         parameters: {
             query?: never;
@@ -3140,6 +3157,7 @@ export interface paths {
          * Remove Member
          * @description Their open work is left without an owner; `/departure` hands it over first. An auditor
          *     may leave too: ending their own access is the one other thing they write (issue 715).
+         *     Nothing keeps a person in: not an expired access, nor a suspended organization.
          */
         delete: operations["remove_member_api_v1_orgs__org_id__members__user_id__delete"];
         options?: never;
@@ -8916,6 +8934,11 @@ export interface components {
             title: string;
             /** Withdrawn At */
             withdrawn_at: string | null;
+        };
+        /** DeletionIn */
+        DeletionIn: {
+            /** Confirm Email */
+            confirm_email: string;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -17309,6 +17332,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["NameOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_account_api_v1_me_deletion_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeletionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

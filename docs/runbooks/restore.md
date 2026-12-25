@@ -71,8 +71,14 @@ name. Each rename restarts the instance and takes about ten minutes.
 1. `<env>` becomes `<env>-damaged`: `aws rds modify-db-instance --db-instance-identifier <env>
    --new-db-instance-identifier <env>-damaged --apply-immediately`.
 2. `<env>-restored` becomes `<env>`, in the same way.
-3. Start the services again with their usual counts, and enable the erasure schedule.
-4. Sign in, open an organization and its last activity, and close the incident.
+3. Start the services again with their usual counts. **Not the erasure schedule yet.**
+4. Look for closures cancelled after the chosen moment: the restore undid the cancellation, and the erasure
+   runner would delete a customer who stayed. In both instances run `SELECT id, organization_id, cancelled_at FROM
+   erasure_requests` and `SELECT id, closure_requested_at FROM organizations`. Cancel again, in the operator
+   portal, each request that `<env>-damaged` shows as cancelled or whose organization has no closure there. If
+   `<env>-damaged` cannot be read, ask the owners of every organization with an approved request first.
+5. Enable the erasure schedule.
+6. Sign in, open an organization and its last activity, and close the incident.
 
 **OpenTofu** still follows the old instance. Before the next deploy, make the state follow the new
 one (`tofu state rm`, then `tofu import`, on the database instance) and read the plan: it must not replace the
@@ -83,6 +89,12 @@ database. These two commands are a candidate until the first drill confirms them
 - **Erased organizations and accounts.** Whatever was erased after the chosen moment exists again.
   The erasure runner repeats the requests approved before it. For those approved after it, take the
   list from the log group `/atesta/<env>/erasure` and approve them again the same day.
+- **Accounts people deleted.** The same log has `erasure.accounts` lines with the ids in `accounts`. For the lines after
+  the chosen moment, run as `atesta_owner`:
+  `UPDATE users SET deletion_requested_at = now() WHERE id = ANY('{<ids>}') AND deletion_requested_at IS NULL;`
+  The next erasure run deletes them again. One that it counts as `kept` had left an organization after the moment:
+  end that membership first, then repeat. A request made after the moment and not yet run is lost, and nobody
+  can list those: say so when you tell customers.
 - **Files** are not in the database. Evidence uploaded after the moment stays in the bucket with no
   record; ask each customer to upload it again.
 - **Emails and webhooks** may go out twice, since the record that they were sent is gone.

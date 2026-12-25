@@ -16,6 +16,9 @@ after the rows are gone. Without an evidence store, nothing is erased.
 Each owner is then emailed a certificate (customer-experience spec, #719). Mail that is down keeps
 the address for the next run, for 30 days at most.
 
+The run also deletes the accounts of people who asked for it, and of those an erasure leaves with no
+organization: in the sign-in service, then their row (account-deletion spec, #778).
+
 The last line is the run's outcome, `{"event": "erasure.run", "status": "finished" | "failed"}`,
 which the alarm counts (infra, modules/ecs/runner.tf); a refusal or an error exits non-zero.
 """
@@ -25,6 +28,7 @@ import json
 import os
 import sys
 import uuid
+from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -37,17 +41,22 @@ from atesta_api.modules.connections.api import (
 )
 from atesta_api.modules.evidence.api import EvidenceStore, store_from_env
 from atesta_api.modules.identity.api import (
+    AccountEnd,
     ErasureRefusedError,
     ErasureRun,
+    accounts_to_delete,
     certificate_sent,
     due_erasure_requests,
     expire_certificates,
+    finish_account_deletion,
     pending_certificates,
     run_erasure_request,
     settle_erasure_files,
+    sign_in_accounts_from_env,
 )
 from atesta_api.modules.notifications.api import (
     MailSendError,
+    forget_person,
     mail_config_from_env,
     send_certificate,
 )
@@ -109,6 +118,35 @@ def _erase_rows(
     return run
 
 
+def _delete_accounts(engine: Engine) -> bool:
+    """The accounts people deleted, and those of the people an erasure left with no organization.
+    False when one failed: it is tried again on the next run."""
+    with _as_owner(engine) as conn:
+        found = accounts_to_delete(conn)
+    if not found:
+        return True
+    accounts = sign_in_accounts_from_env()
+    ends: Counter[AccountEnd] = Counter()
+    failed = 0
+    gone: list[str] = []
+    for user_id in found:  # one that fails never holds back the next
+        try:
+            with _as_owner(engine) as conn:
+                end = finish_account_deletion(conn, user_id, accounts)
+                if end != AccountEnd.KEPT:
+                    forget_person(conn, user_id)
+            ends[end] += 1
+            if end != AccountEnd.KEPT:
+                gone.append(str(user_id))
+        except Exception as error:  # without the message: it may name the account
+            print(f"error: account: {type(error).__name__}", file=sys.stderr)
+            failed += 1
+    counts = {end.value: ends[end] for end in AccountEnd}
+    # Ids that name nobody any more: after a restore, they say whom to delete again (restore.md).
+    _emit(event="erasure.accounts", **counts, failed=failed, accounts=gone)
+    return not failed
+
+
 def _erase(engine: Engine, store: EvidenceStore, request: uuid.UUID, *, execute: bool) -> bool:
     """One request: its rows, then its files. False when files are left or may be."""
     keys = credential_store_from_env(os.environ)
@@ -161,8 +199,9 @@ def main() -> None:
             except Exception as error:  # without the message: it may hold data
                 print(f"error: {request}: {type(error).__name__}", file=sys.stderr)
                 code = max(code, 1)
-        if args.execute and not _certify(engine):
-            code = max(code, 1)
+        for step in (_delete_accounts, _certify) if args.execute else ():
+            if not step(engine):
+                code = max(code, 1)
     except ErasureRefusedError as refused:
         print(f"refused: {refused}", file=sys.stderr)
         code = 2

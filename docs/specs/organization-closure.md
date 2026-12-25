@@ -40,7 +40,7 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - [ ] **Dry run by default:** it prints the rows it would delete per table. `--execute` deletes them.
 - [ ] **Refusals:** it refuses an organization with no closure request, or one whose erase date has not passed.
 - [ ] **Order:** it deletes every tenant table's rows for that organization, children first (FK order from the metadata), then the organization row.
-- [ ] **Users:** it then deletes users left with no membership in any organization. Users who belong to other organizations stay.
+- [ ] **Users:** it then deletes users left with no membership in any organization, with their sign-in account ([account-deletion](account-deletion.md)). Users who belong to other organizations stay.
 - [ ] **Isolation:** another organization's rows are untouched.
 - [ ] **Files (issue 690):** after the rows, it deletes every stored version under the organization's prefix, scan outputs included, and lifts their one-year lock (owner, 2026-12-25). Only the erasure task may do that (hosted-environment spec). While a version is left, the run counts as failed, which raises the alarm, and the next run tries again. One organization that fails never holds back the next.
 - [ ] **Confirmed a day later:** the request is executed when a run at least 24 hours after the rows were erased still finds nothing. A scan or an upload under way can write a file after the rows are gone, and 24 hours is the longest scan the worker accepts. Without an evidence store the command erases nothing.

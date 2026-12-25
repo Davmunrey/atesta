@@ -581,6 +581,9 @@
       "credentials_unavailable": "We could not store or delete the key. Nothing was changed; try again later."
     },
     "identity": {
+      "account_deleted": "This account is being deleted, which takes up to 6 hours. After that you can sign up again with the same email.",
+      "account_email_mismatch": "The email does not match. Type it exactly as shown.",
+      "account_in_use": "You still belong to an organization. Leave it first.",
       "already_member": "This person is already a member of the organization.",
       "email_mismatch": "This invitation is for a different email. Sign in with the invited email.",
       "email_unverified": "Verify your email before continuing.",
@@ -721,7 +724,23 @@
     "signedInAs": "Signed in as {email}",
     "account": "Account",
     "signedInLabel": "Signed in as",
-    "notificationsLink": "Email notifications"
+    "notificationsLink": "Email notifications",
+    "accountLink": "Your account"
+  },
+  "account": {
+    "title": "Your account",
+    "whoTitle": "How you sign in",
+    "signIn": "{email}, {method, select, microsoft {with Microsoft} google {with Google} other {with email and password}}.",
+    "name": "The others see you as {name}.",
+    "noName": "The others see your email, because you have not added a name.",
+    "deleteTitle": "Delete your account",
+    "deleteWhat": "Your email, your name and your way in are deleted within 6 hours. It cannot be undone.",
+    "leaveFirst": "{count, plural, one {You belong to one organization. Leave it first; if you are its only owner, make someone else an owner or close it.} other {You belong to # organizations. Leave them first; where you are the only owner, make someone else an owner or close it.}}",
+    "deleteAction": "Delete account",
+    "deleteHelp": "You will be signed out now, and nobody can get back into this account, not even you. You can sign up again later with the same email: it will be a new, empty account.",
+    "deleteKept": "What you recorded in an organization belongs to it and stays there. To have it erased, write to that organization.",
+    "confirmLabel": "To confirm, type {email}",
+    "cancel": "Cancel"
   },
   "home": {
     "title": "Your organizations",

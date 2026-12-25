@@ -752,7 +752,7 @@ the service itself:
 
 **Suspension**
 - [ ] **What suspend does:** sets `suspended_at` and `suspension_reason`, and writes both
-  trails. Members then get 403 `identity.organization_suspended` on every route but the
+  trails. Members then get 403 `identity.organization_suspended` on every route but leaving (#778) and the
   allowlist, through the web, API keys and MCP alike.
 - [ ] **Owners while suspended:** an owner of a suspended organization can export, request or
   cancel an owner closure, and read billing details.
