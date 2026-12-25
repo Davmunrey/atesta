@@ -73,6 +73,7 @@ test("a management review is held and approved, and reaches the report, through 
   await page.getByLabel("Qué se trató").fill("Se revisan las cifras.");
   await expectSound(page, "minutes form");
   await page.getByRole("button", { name: "Guardar acta" }).click();
+  await expect(page.getByRole("button", { name: "Editar el acta" })).toBeVisible(); // saved: its form closes and what is below moves up
   await page.getByRole("button", { name: "Anotar decisión" }).click();
   await page.getByLabel("Decisión", { exact: true }).fill("Contratar una prueba de restauración");
   await page.getByRole("button", { name: "Anotar decisión" }).click();
