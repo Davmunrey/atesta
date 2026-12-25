@@ -38,11 +38,13 @@ summary.
       for one organization is refused if its link is gone. An organization the person can no longer
       enter does not stop them from using the others.
 - [ ] Slack's Home tab keeps what was last written on it, so it is emptied when the link is removed,
-      and when somebody who lost access opens it.
+      when the person links another account, and when somebody who lost access opens it. Atesta tries
+      three times.
 
 ### Seeing
 
-- [ ] What is due: overdue and the next 30 days, from `due_items`. Ten lines, and how many more.
+- [ ] What is due: overdue and the next 30 days, from `due_items`. Ten lines, and how many more. A
+      finished measure is not due (#691), here or in the digest.
 - [ ] Each started framework: how many of its measures are assessed and implemented.
 - [ ] The answer is seen only by who asked. A mention in a Teams channel is answered without data.
 
@@ -60,7 +62,8 @@ summary.
       characters. Nothing is stored until the person sends it, and then only what the form says.
 - [ ] The moment of awareness cannot be in the future. The answer gives the first legal deadline.
 - [ ] The form says not to write personal data in the title.
-- [ ] The same form sent twice, because the platform did not see the first answer, is one incident.
+- [ ] The same form sent twice, because the platform did not see the first answer, is one incident;
+      with other answers it is another.
 
 ### Weekly summary
 
@@ -98,6 +101,9 @@ a form, or the one message they choose. The owner declined reading files on 2026
 - Slack gives 3 seconds to open a form, so the form is opened inside the request.
 
 ## Limits
+
+If Slack takes none of the three tries, or the channel's token no longer works, what was on a Home tab
+stays there. Atesta logs that it could not empty it.
 
 Checked end to end against a simulator that follows the published documentation, not against real
 accounts. What to try first is in `docs/runbooks/chat-apps.md`, step 4.

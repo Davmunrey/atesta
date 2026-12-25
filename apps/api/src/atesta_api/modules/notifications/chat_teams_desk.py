@@ -61,6 +61,8 @@ def teams_person(activity: Mapping[str, Any]) -> ChatLink | None:
     """Who sent it, by their object id in the customer's directory."""
     sender = mapping(activity.get("from"))
     conversation, personal = conversation_of(activity)
+    # An action on a message names the chat of that message, which may be with somebody else.
+    with_bot = not str(activity.get("name", "")).startswith("composeExtension/")
     tenant = mapping(mapping(activity.get("channelData")).get("tenant")).get("id")
     account = str(sender.get("aadObjectId", ""))
     if not (tenant and account):
@@ -71,7 +73,7 @@ def teams_person(activity: Mapping[str, Any]) -> ChatLink | None:
         workspace_id=str(tenant),
         workspace_name="Microsoft Teams",
         label=tidy(sender.get("name"), account),
-        conversation_id=conversation if personal else None,
+        conversation_id=conversation if personal and with_bot else None,
         external_user_id=account,
         external_address=str(sender.get("id", "")),
         service_url=str(activity["serviceUrl"]),

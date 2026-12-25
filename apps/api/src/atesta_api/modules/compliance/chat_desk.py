@@ -19,6 +19,7 @@ from atesta_api.modules.compliance.register import (
     _assessments,
     _assign,
     _assignments,
+    _lock,
     _requirements,
     _scope,
 )
@@ -98,6 +99,7 @@ class ComplianceDesk:
         framework_key, _, code = ref.partition(SEPARATOR)
         if code not in {r.code for r in _requirements(session, framework_key)}:
             raise DeskError("measure", "unknown")
+        _lock(session, member.organization_id, framework_key)  # nobody changes it meanwhile
         current = _assignments(session, member.organization_id, framework_key).get(code)
         body = AssignmentIn(
             owner_user_id=owner_user_id or (current.owner_user_id if current else None),

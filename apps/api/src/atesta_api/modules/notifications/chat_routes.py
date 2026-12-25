@@ -261,12 +261,22 @@ def read_link(body: ChatLinkIn, caller: CurrentCaller) -> ChatLinkOut:
 
 
 @router.post("/links", status_code=201)
-def connect_link(body: ChatLinkIn, member: Contributor, session: DbSession) -> ChatDestinationOut:
+def connect_link(
+    body: ChatLinkIn, member: Contributor, session: DbSession, tasks: BackgroundTasks
+) -> ChatDestinationOut:
     link = _opened(body.link)
     if link.organization_id not in (None, str(member.organization_id)):
         raise _error(400, "notifications.chat_link_invalid")
     if link.scope == "channel" and member.role not in MANAGERS:
         raise _error(403, "identity.forbidden")
+    if link.scope == "person":  # it takes the place of the account linked before, if another
+        old = [
+            p
+            for p in kept(session, member.organization_id, "person")
+            if (p.user_id, p.platform) == (member.user_id, link.platform)
+            and (p.workspace_id, p.external_user_id) != (link.workspace_id, link.external_user_id)
+        ]
+        slack_forget(session, _config(), old, tasks)
     connect = connect_channel if link.scope == "channel" else link_person
     try:
         found = connect(session, member.organization_id, member.user_id, link)

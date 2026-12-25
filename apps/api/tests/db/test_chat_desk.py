@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
+from atesta_api.modules.notifications import chat_slack_desk
 from atesta_api.modules.notifications.chat import queue_weekly_chat
 from atesta_api.modules.notifications.chat_desk import Field, Form, Option
 from atesta_api.modules.notifications.chat_forms import (
@@ -18,17 +19,18 @@ from atesta_api.modules.notifications.chat_forms import (
     slack_words,
     teams_form,
 )
+from atesta_api.platform import db
 from atesta_api.platform.clock import local_today
 from atesta_core.dates import MADRID
 from chat_support import fake_chat, link_in, press
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 
 from .conftest import auth
 from .test_chat import SLACK_CHANNEL, TEAMS_CHANNEL, Chat, review
 from .test_chat import chat as chat
 from .test_members import events, org_with, uid
 from .test_overview import overview_catalog as overview_catalog
-from .test_requirement_register import BASIC, SCOPE
+from .test_requirement_register import BASIC, SCOPE, assessment
 from .test_requirement_register import base as register
 from .test_requirement_register import pack as pack
 from .test_routines_b import clock_pack as clock_pack
@@ -169,6 +171,22 @@ def test_an_admin_assigns_from_a_form_and_what_is_empty_stays(desk: Chat, pack: 
     assert "m.cat" in json.dumps(desk.sim.homes["ana"])  # the Home tab is up to date
 
 
+def test_a_finished_measure_is_no_longer_due(desk: Chat, pack: str) -> None:
+    owner, base = auth(desk.subs["owner"]), register(desk.org, pack)
+    body = {
+        "requirement_codes": ["m.cat"],
+        "owner_user_id": uid(desk.client, desk.subs["owner"]),
+        "due_on": (local_today() - timedelta(days=40)).isoformat(),
+    }
+    assert desk.client.post(base + "/assignments", json=body, headers=owner).status_code == 201
+    assert "m.cat" in fake_chat.words(answered(desk, "ana"))
+    for implementation, due in (("implemented", False), ("not_implemented", True)):
+        done = assessment(implementation=implementation)
+        made = desk.client.post(base + "/register/m.cat", json=done, headers=owner)
+        assert made.status_code == 201, made.text
+        assert ("m.cat" in fake_chat.words(answered(desk, "ana"))) is due
+
+
 def test_only_what_is_left_to_do_is_offered(desk: Chat, pack: str) -> None:
     def offered() -> str:
         press(desk.sim, answered(desk, "ana"), "Asignar o cambiar fecha", "ana")
@@ -258,6 +276,13 @@ def test_a_form_sent_twice_is_one_incident(desk: Chat, clock_pack: str) -> None:
     desk.sim.slash("luis", "incidente")
     desk.sim.submit_slack("luis", values)
     assert len(incidents(desk)) == 2  # a new form is a new incident
+    other = {**values, "title": "Correo sospechoso"}
+    desk.sim.modals["luis"] = {**form, "id": "VOLD"}
+    desk.sim.submit_slack("luis", values)
+    desk.sim.modals["luis"] = {**form, "id": "VOLD"}
+    desk.sim.submit_slack("luis", other)  # the same form with other answers is another incident
+    assert [i.title for i in incidents(desk)][-1] == "Correo sospechoso"
+    assert len(incidents(desk)) == 4
 
 
 def test_the_time_of_an_incident_is_checked(desk: Chat) -> None:
@@ -321,6 +346,21 @@ def test_teams_reports_an_incident_from_a_message(chat: Chat, clock_pack: str) -
     (row,) = incidents(chat)
     assert (row.title, row.significant, row.personal_data) == ("Phishing", True, False)
     assert abs(row.aware_at - local) < timedelta(minutes=1)
+
+
+def test_linking_from_a_message_does_not_keep_the_chat_it_was_in(chat: Chat) -> None:
+    """The message may be in a chat with somebody else, where no notice can go."""
+    chat.teams()
+    opened = chat.sim.choose_teams("luis", "Correo sospechoso", place="a:ana")
+    card = json.dumps(opened, ensure_ascii=False)
+    link = re.search(r'/app/chat#link=([^"]+)', card)
+    assert link is not None, card
+    assert chat.call("POST", "/links", "mem", {"link": link[1]}).status_code == 201
+    (row,) = chat.rows(
+        "SELECT conversation_id FROM chat_destinations WHERE scope = 'person'"
+        " AND organization_id = :o"
+    )
+    assert row.conversation_id is None
 
 
 def test_a_mention_in_a_teams_channel_is_answered_without_data(chat: Chat) -> None:
@@ -425,13 +465,38 @@ def test_the_home_tab_is_emptied_when_access_is_lost(desk: Chat) -> None:
 
 
 @pytest.mark.parametrize("scope", ["person", "channel"])
-def test_the_home_tab_is_emptied_when_the_link_is_removed(desk: Chat, scope: str) -> None:
+def test_the_home_tab_is_emptied_when_the_link_is_removed(
+    desk: Chat, scope: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(chat_slack_desk, "FORGET_WAITS", (0, 0))
     desk.sim.open_home("ana")
+    desk.sim.fail_once["slack_home"] = True  # Slack is busy the first time
     assert "Accesos Q4" in json.dumps(desk.sim.homes["ana"], ensure_ascii=False)
     linked = desk.rows("SELECT id, scope, label FROM chat_destinations WHERE organization_id = :o")
     row = next(r for r in linked if r.scope == scope and r.label != "luis")
     assert desk.call("DELETE", f"/{row.id}", "owner").status_code == 204
     assert "Accesos Q4" not in json.dumps(desk.sim.homes["ana"], ensure_ascii=False)
+
+
+def test_the_home_tab_of_an_account_left_for_another_is_emptied(desk: Chat) -> None:
+    desk.sim.open_home("ana")
+    with desk.superuser.begin() as conn:  # Luis leaves his account free
+        gone = "UPDATE chat_destinations SET removed_at = now() WHERE label = 'luis'"
+        conn.execute(text(gone))
+    link_slack(desk, "owner", "luis")
+    assert "Accesos Q4" not in json.dumps(desk.sim.homes["ana"], ensure_ascii=False)
+
+
+def test_who_has_two_organizations_never_needs_two_connections(desk: Chat) -> None:
+    link_second(desk)
+    engine = create_engine(desk.factory.kw["bind"].url, pool_size=1, max_overflow=0, pool_timeout=1)
+    before = db._factory
+    db.configure(engine)
+    try:
+        assert "Accesos" in fake_chat.words(answered(desk, "ana"))
+    finally:
+        db._factory = before
+        engine.dispose()
 
 
 def link_second(desk: Chat) -> str:

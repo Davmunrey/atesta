@@ -386,8 +386,8 @@ Status: proposed. Accepting it is the owner's decision.
   `app.chat_account`. A signed request from Slack or Teams names an account and no organization. The
   policy shows the rows where a person linked exactly that account, and that are not removed. It
   shows no channel, no other account and no other table.
-- The setting is written only after the platform's signature is verified, and is cleared before the
-  organization's context is entered with the reason `chat_action`. Membership, role and standing are
-  then checked as for any request.
+- The setting is written only after the platform's signature is verified, in a read-only transaction
+  of its own that ends there. The request then enters one organization's context with the reason
+  `chat_action`, and membership, role and standing are checked as for any request.
 - **This replaces "no table from workspace to organization" of amendment 14** for people's own links
   only: a command carries no sealed value, so there is no other way to know who is asking.

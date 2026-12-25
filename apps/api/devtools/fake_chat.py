@@ -108,6 +108,7 @@ class Simulator:
         self.hooks: dict[str, str] = {}
         self.responses: dict[str, tuple[Posted, str]] = {}
         self.fail: dict[str, tuple[int, str]] = {}
+        self.fail_once: dict[str, bool] = {}
         self.triggers: dict[str, str] = {}  # who may see the form a trigger opens
         self.homes: dict[str, dict[str, Any]] = {}  # the app's Home tab, by person
         self.modals: dict[str, dict[str, Any]] = {}  # the form each person has open
@@ -293,7 +294,11 @@ class Simulator:
         return self.send_teams(self.activity(person, where, type="message", text=text))
 
     def choose_teams(
-        self, person: str, content: str, data: Mapping[str, Any] | None = None
+        self,
+        person: str,
+        content: str,
+        data: Mapping[str, Any] | None = None,
+        place: str | None = None,
     ) -> dict[str, Any]:
         """ "Registrar un incidente" on a message: its dialog, or with `data` what it sends."""
         value: dict[str, Any] = {"commandId": "incident", "commandContext": "message"}
@@ -305,7 +310,7 @@ class Simulator:
         name = "composeExtension/fetchTask"
         if data is not None:
             name, value["data"] = "composeExtension/submitAction", dict(data)
-        place = next(iter(TEAMS_CHANNELS))
+        place = place or next(iter(TEAMS_CHANNELS))
         answer = self.send_teams(
             self.activity(person, place, type="invoke", name=name, value=value)
         )
@@ -537,6 +542,8 @@ def _slack(app: FastAPI, sim: Simulator) -> None:
         person = next((k for k, p in PEOPLE.items() if p.slack == body.get("user_id")), None)
         if authorization != f"Bearer {sim.slack_token}" or person is None:
             return {"ok": False, "error": "invalid_auth"}
+        if sim.fail_once.pop("slack_home", None):
+            raise HTTPException(429)
         if wrong := _invalid_view(body["view"]):
             return {"ok": False, "error": "invalid_arguments", "messages": wrong}
         sim.homes[person] = body["view"]

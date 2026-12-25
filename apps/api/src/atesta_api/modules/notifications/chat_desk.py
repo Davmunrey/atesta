@@ -23,10 +23,9 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.identity.api import (
     Member,
     OrganizationProfile,
+    chat_account_read,
     chat_member,
     chat_reads,
-    enter_chat_account_context,
-    leave_chat_account_context,
     organization_profile,
     recipients,
 )
@@ -224,10 +223,11 @@ def enter(
     With `org`, that organization or none: what somebody writes for one never lands in another.
     Without it, the one linked last among those that still let them in. Several organizations of
     the same consultancy can share a workspace."""
-    enter_chat_account_context(session, account.key)
+    # Read in transactions of their own, one after another, before `session` holds a connection.
     linked = [
         (organization_id, user_id)
-        for organization_id, user_id in session.execute(
+        for organization_id, user_id in chat_account_read(
+            account.key,
             select(ChatDestination.organization_id, ChatDestination.user_id)
             .where(
                 ChatDestination.scope == "person",
@@ -236,11 +236,10 @@ def enter(
                 ChatDestination.external_user_id == account.external_user_id,
                 ChatDestination.removed_at.is_(None),
             )
-            .order_by(ChatDestination.created_at.desc(), ChatDestination.id)
+            .order_by(ChatDestination.created_at.desc(), ChatDestination.id),
         )
         if user_id is not None  # the table's own check forbids it
     ]
-    leave_chat_account_context(session)
     usable = linked if len(linked) < 2 else [r for r in linked if chat_reads(*r)]
     asked = [r for r in linked if str(r[0]) == org] if org else [*usable, *linked]
     if not asked:
@@ -467,7 +466,9 @@ def _reported(session: Session, desk: ChatDesk, visit: Visit, ask: Ask, now: dat
     significant, personal_data = (
         values.get(name) == "true" for name in ("significant", "personal_data")
     )
-    sent = f"{visit.destination.id}:{ask.key or uuid.uuid4().hex}"
+    # The same form with the same answers is one incident; with others, it is another.
+    answers = f"{title}:{aware_at.isoformat()}:{significant}:{personal_data}"
+    sent = f"{visit.destination.id}:{ask.key or uuid.uuid4().hex}:{answers}"
     _, first = desk.report_incident(
         session,
         visit.member,

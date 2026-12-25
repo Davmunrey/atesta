@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import Row, Select, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -35,6 +35,7 @@ from atesta_api.modules.identity.cognito import (
 from atesta_api.modules.identity.company_sign_in import sign_in_method
 from atesta_api.modules.identity.context import (
     ContextReason,
+    enter_chat_account_context,
     enter_org_context,
     enter_user_context,
 )
@@ -268,6 +269,14 @@ def chat_member(
         raise error(403, "identity.forbidden")
     enforce(session, org_id, method="POST" if writing else "GET", path="", owner=False)
     return Member(user_id=user_id, organization_id=org_id, role=Role(row.role))
+
+
+def chat_account_read[*Ts](account: str, links: Select[*Ts]) -> list[Row[*Ts]]:
+    """The links of one Slack or Teams account, in a transaction of its own that reads nothing
+    else: the request's own transaction only ever sees the organization it enters."""
+    with read_only_transaction() as session:
+        enter_chat_account_context(session, account)
+        return list(session.execute(links))
 
 
 def chat_reads(org_id: uuid.UUID, user_id: uuid.UUID) -> bool:

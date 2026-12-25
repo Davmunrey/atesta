@@ -5,6 +5,8 @@ Slack sends what a person typed after the command, or the one message they chose
 Its text becomes a title to correct and is not kept unless they send the form.
 """
 
+import logging
+import time
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
@@ -45,6 +47,9 @@ from atesta_api.modules.notifications.models import ChatDestination
 from atesta_api.modules.notifications.texts import text
 from atesta_api.platform.i18n import Locale
 
+logger = logging.getLogger(__name__)
+
+FORGET_WAITS = (0, 2, 10)  # seconds before each try to empty a Home tab
 INCIDENT_WORDS = ("incidente", "incident")
 
 
@@ -231,8 +236,22 @@ def slack_forget(
 ) -> None:
     """Empty the Home tab of whoever is about to be unlinked: later there is no token for it."""
     for person in people:
-        if person.platform == "slack" and person.scope == "person":
-            _publish(session, config, person, Unlinked(), tasks)
+        if person.platform != "slack" or person.scope != "person":
+            continue
+        token = workspace_token(session, config, person)
+        if token is not None:
+            view = slack_home_said(_line(Unlinked()))
+            body = {"user_id": person.external_user_id, "view": view}
+            tasks.add_task(_empty, config, token, body)
+
+
+def _empty(config: ChatConfig, token: str, body: dict[str, Any]) -> None:
+    """Tried again: what stays on the tab can be read by somebody who no longer has access."""
+    for wait in FORGET_WAITS:
+        time.sleep(wait)
+        if config.slack.show(token, "views.publish", body):
+            return
+    logger.warning("a Slack Home tab could not be emptied after its account was unlinked")
 
 
 def _submitted(

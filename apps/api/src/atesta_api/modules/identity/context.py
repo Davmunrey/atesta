@@ -56,11 +56,6 @@ def enter_chat_account_context(session: Session, account: str) -> None:
     set_tenant_context(session, TenantContext(chat_account=account))
 
 
-def leave_chat_account_context(session: Session) -> None:
-    """From here on, the transaction reads only the organization it enters."""
-    set_tenant_context(session, TenantContext(chat_account=""))
-
-
 def ensure_dev_organization(session: Session, org_id: uuid.UUID, name: str) -> None:
     """Dev tooling only: the bare org row of a fixed dev org, created once, in its own context."""
     require_dev("ensure_dev_organization")

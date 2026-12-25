@@ -807,6 +807,7 @@ def _assign(
     _framework(session, framework_key)
     if not set(codes) <= {r.code for r in _requirements(session, framework_key)}:
         raise HTTPException(404, detail={"code": "compliance.requirement_not_found"})
+    _lock(session, member.organization_id, framework_key)  # chat reads the current row first
     if body.owner_user_id is not None and not is_member(
         session, member.organization_id, body.owner_user_id
     ):
@@ -823,6 +824,8 @@ def _assign(
             owner_user_id=body.owner_user_id,
             due_on=body.due_on,
             assigned_by=member.user_id,
+            # Under the lock, as an assessment: the last one written is the current one.
+            assigned_at=func.clock_timestamp(),
         )
         for code in codes
     ]
