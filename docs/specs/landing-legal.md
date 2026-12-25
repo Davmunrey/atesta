@@ -460,6 +460,67 @@ honesty rules stay.
 
 **Copy budget:** the landing has at most 900 words, product views excluded; `/diagnostico` has 200.
 
+Amendment A8: a home for the whole product, the ENS story on its own page and a page per framework
+(#706, #707, #708). Status: **accepted** (owner, 25/12/2026: "En la landing vendes ENS, pero quizás toque
+modificar todo al ser ahora GRC?", and "Dale dale" to the proposal). A6's look, motion and honesty rules stay.
+
+**The home (#706)**
+- [x] The story is an audit rehearsal (`audit-rehearsal.md`) in six scenes: hero, sample, question, answer, repeat,
+      frameworks. Eighty sheets carry real requirement codes of five frameworks; ten of them are the sample.
+- [x] The sample is the one that `atesta_core.rehearsal.draw` gives for the fixture's seed over the ENS measures of category MEDIA; a test checks it. The questions and answers use the console's own messages.
+- [x] It says that a rehearsal does not predict the audit's result, uses no AI and gives no grade, and that the
+      requests of an official guide exist only for the ENS.
+- [x] The last scene lights up the requirements mapped to one common control. Those mappings are drafts and the scene
+      says so. This replaces A4's table of signed mappings on the home.
+- [x] Then one row per framework with a link to its page, the registers (A7) with three more (plan, policies, privacy),
+      why Atesta, the questions and the close.
+
+**/ens (#706)**
+- [x] It opens with A6's story, whole: the same seven scenes, texts and still version, and the request keeps carrying the
+      category. The audit cycle (art. 31.1) follows it. A3's categories, questions and list stay.
+
+**A page per framework, `/marcos/<slug>` (#707)**
+- [x] ISO 27001, NIS2, DORA and the GDPR. One component: the slug, the pack and the related packs are content
+      (`content/frameworks.json`), the requirements come from the pack at build time (rules 9 and 10).
+- [x] Each page has: what Atesta does for it (only what is in `main`), the requirements under their groups, what one
+      record shares with the other frameworks, and the pack's own scope and limits.
+- [x] Each says that the framework is a draft, and that its rehearsal raises objections to the records and has no
+      requests from an official guide. The ISO page says that it holds no text of the standard.
+- [x] The header has a "Normas" menu with the five and the self-diagnosis; the footer lists the same.
+
+**/consultoras (#708)**
+- [x] Several clients and any framework, the sample portfolio (A3), and a sample report cover with the consultancy's
+      name and logo beside the Atesta name (`consultancy-brand.md`), with where they appear and who can remove them.
+
+**Copy budget:** the home 1,100 words, product views excluded; `/ens` 800; each framework page 200 of its own; `/consultoras` 300.
+
+Amendment A9: the whole site map (#711, #712, #713, #714, #722). Status: **accepted** (owner, 25/12/2026: "en la landing,
+todas las páginas a poner, sitemap, absolutamente todo lo necesario"; what the pages say follows the specs they name).
+
+- [x] **`/producto` (#711):** every module in `main`, in five chapters, each with its product view and sample data. A
+      register takes its name and its line from the home's (A7). The Producto menu links the main ones.
+- [x] **`/simulacro` (#712):** how the sample is drawn, what is objected to, the answers and what a rehearsal never does,
+      as `audit-rehearsal.md` states them.
+- [x] **Try one (#722):** `/simulacro` lets a visitor answer the sample company's four questions. What is missing becomes a
+      task, in the console's own words. The answers stay in the page: nothing is stored or sent, and there is no score.
+- [x] **`/auditores` (#712):** what the external auditor's role reads, asks and cannot do (`rbac.md`, `auditor-questions.md`).
+- [x] **`/contacto` (#713):** four reasons, each with its mailbox: see Atesta, already a customer, a security flaw, my
+      personal data. It says what the staff console does not show (ADR-017). Customers are
+      told a reply takes 1 working day, Monday to Friday, Spanish time (owner, 25/12/2026); no other reason promises a time.
+      The mailboxes must work before the page is public.
+- [x] **`/ayuda` (#713):** seven topics at stable anchors (`empezar`, `personas`, `medidas`, `evidencias`, `auditor`, `prueba`,
+      `salir`), so the console can link to them. Only what the product does today.
+- [x] **Found and named (#714):** each page has its own title, description and canonical address; the title follows the
+      language chosen. `sitemap.xml` and `robots.txt` are generated from `content/pages.json`. A page opened from a private
+      link is `noindex`, and `robots.txt` does not block it, because a search engine must open it to read that.
+- [ ] **Waiting for the owner:** prices, who is behind Atesta, the data processing agreement with its sub-processors, the
+      service status page and customer cases. None is linked or announced until it exists.
+- **Not planned:** a blog with nobody to write it, comparisons with competitors, and a page per integration before the
+  connectors work.
+- **Limit:** both languages share one address, so a search engine reads the Spanish one.
+
+**Copy budget:** `/producto` 550 words.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

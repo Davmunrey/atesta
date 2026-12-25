@@ -4,8 +4,9 @@ import { fontVariables } from "@atesta/ui/fonts";
 import messages from "../../messages/es.json";
 import "./globals.css";
 import { Providers } from "./providers";
+import { ORIGIN } from "@/lib/site";
 
-export const metadata: Metadata = { title: messages.brand.name };
+export const metadata: Metadata = { metadataBase: new URL(ORIGIN), title: messages.brand.name };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

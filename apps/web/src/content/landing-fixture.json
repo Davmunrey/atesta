@@ -189,6 +189,57 @@
         "now": 1,
         "before": 0
       }
+    },
+    "plan": {
+      "accounts": "2026-12-11",
+      "supplier": "2026-11-16",
+      "restore": "2027-01-15"
+    },
+    "policies": {
+      "security": {
+        "version": "2.1",
+        "approved": "2026-09-14",
+        "review": "2027-09-14"
+      }
+    },
+    "privacy": {
+      "payroll": 2
     }
+  },
+  "rehearsal": {
+    "seed": "7de5ede4-001b-5319-8013-075e642ce146",
+    "sample": [
+      "mp.info.5",
+      "mp.if.7",
+      "op.ext.2",
+      "mp.s.2",
+      "op.exp.6",
+      "mp.per.4",
+      "mp.com.4",
+      "op.acc.4",
+      "mp.eq.1",
+      "op.pl.1"
+    ],
+    "focus": "op.acc.4",
+    "control": "ctl.access_review",
+    "access": {
+      "on": "2026-10-30",
+      "count": 2
+    },
+    "training": {
+      "on": "2026-11-10",
+      "count": 18
+    },
+    "due": "2026-12-11",
+    "asked": {
+      "op.acc.4": "missing",
+      "op.ext.2": "missing",
+      "mp.info.5": "missing",
+      "mp.per.4": "shown"
+    },
+    "solved": [
+      "op.ext.2",
+      "mp.info.5"
+    ]
   }
 }

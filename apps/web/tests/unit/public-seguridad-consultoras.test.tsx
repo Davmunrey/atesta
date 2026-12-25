@@ -21,9 +21,9 @@ function words(value: unknown): number {
 /** What these pages must never claim (owner and coordinator, 2026-11-23 and 2026-11-24). */
 const OVERCLAIMS = /certificad|certified|pentest|penetration|auditad[oa] por|audited by|partner|socio|nuestros clientes|our customers|confían|trusted by|\d+\s?%|99[.,]9/i;
 
-it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /seguridad 400 words, /consultoras 250", (_, messages) => {
+it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /seguridad 400 words, /consultoras 300", (_, messages) => {
   expect(words(messages.seguridad)).toBeLessThanOrEqual(400);
-  expect(words(messages.consultoras)).toBeLessThanOrEqual(250);
+  expect(words(messages.consultoras)).toBeLessThanOrEqual(300);
   expect(words(messages.seguridad)).toBeGreaterThan(150);
   expect(words(messages.consultoras)).toBeGreaterThan(60);
 });
@@ -63,11 +63,19 @@ it("/seguridad names both residency exceptions of ADR-007", () => {
 it("/consultoras shows a sample portfolio with the console's own column names and fictitious clients", () => {
   renderWithProviders(<Consultoras />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  const view = screen.getByRole("figure");
+  const view = screen.getByRole("figure", { name: es.consultoras.view });
   expect(view.textContent).toContain("Datos de ejemplo");
   const headers = within(view).getAllByRole("columnheader").map((th) => th.textContent);
   expect(headers).toEqual([es.portfolio.organization, es.portfolio.assessed, es.portfolio.overdue, es.portfolio.routines, es.portfolio.lastAssessed]);
   const names = within(view).getAllByRole("rowheader").map((th) => th.textContent);
   expect(names.length).toBeGreaterThanOrEqual(3);
   for (const name of names) expect(name).toMatch(/Ejemplo/);
+});
+
+it("/consultoras prints a sample cover with the consultancy beside the Atesta mark, and says who can remove it (A8)", () => {
+  renderWithProviders(<Consultoras />);
+  const cover = screen.getByRole("figure", { name: es.consultoras.brand.view });
+  expect(cover.textContent).toContain("Datos de ejemplo");
+  expect(cover.textContent).toContain(`${es.consultancyBrand.preparedWith} Consultora Ejemplo`);
+  expect(screen.getByText(/junto al nombre de Atesta, no en su lugar.*puede quitarlo/)).toBeTruthy();
 });

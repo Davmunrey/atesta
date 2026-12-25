@@ -8,11 +8,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildIndex } from "../../scripts/assistant-index";
 import Producto from "@/app/(public)/producto/page";
 import { EnsPage } from "@/components/public/ens-page";
-import { LINKS, PAGES, PRODUCT } from "@/components/public/site-map";
+import { FRAMEWORKS, PAGES, PRODUCT } from "@/components/public/site-map";
 import { MCP_TOOLS } from "@/components/mcp-guide";
 import fixture from "@/content/landing-fixture.json";
 import faq from "@/content/assistant-faq.json";
 import { loadEnsCatalog } from "@/lib/catalog/ens";
+import { loadEnsStory } from "@/lib/catalog/ens-story";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
 import { renderWithProviders } from "./render";
@@ -29,9 +30,9 @@ function words(value: unknown): number {
   return 0;
 }
 
-it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /producto 450 words, /ens 500", (_, messages) => {
-  expect(words(messages.producto)).toBeLessThanOrEqual(450);
-  expect(words(messages.ens)).toBeLessThanOrEqual(500);
+it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /producto 550 words (A9), /ens 800 (A8)", (_, messages) => {
+  expect(words(messages.producto)).toBeLessThanOrEqual(550);
+  expect(words(messages.ens)).toBeLessThanOrEqual(800);
   expect(words(messages.producto)).toBeGreaterThan(150);
   expect(words(messages.ens)).toBeGreaterThan(120);
 });
@@ -39,7 +40,7 @@ it.each([["es", es], ["en", en]])("keeps the %s copy within the A3 budgets: /pro
 it("turns both pages on in the site map, so menus link to them and never to a 404", () => {
   expect(PAGES.producto).toBe(true);
   expect(PAGES.ens).toBe(true);
-  expect(LINKS.map((l) => l.href)).toContain("/ens");
+  expect(FRAMEWORKS.map((l) => l.href)).toContain("/ens");
   const hrefs = PRODUCT.flatMap((g) => g.items.map((i) => i.href));
   for (const anchor of ["autoevaluacion", "registros", "incidentes", "dossier", "asistente"]) expect(hrefs).toContain(`/producto#${anchor}`);
 });
@@ -47,7 +48,7 @@ it("turns both pages on in the site map, so menus link to them and never to a 40
 it("/producto has one section per capability at the menu anchors, each with a sample product view", () => {
   renderWithProviders(<Producto />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  for (const id of ["autoevaluacion", "registros", "incidentes", "dossier", "asistente", "api"]) {
+  for (const id of ["autoevaluacion", "plan", "riesgos", "proveedores", "registros", "continuidad", "auditorias", "gobierno", "privacidad", "incidentes", "simulacro", "dossier", "informe", "asistente", "api"]) {
     const section = document.getElementById(id);
     expect(section?.tagName, id).toBe("SECTION");
     expect(within(section as HTMLElement).getByRole("heading", { level: 2 })).toBeTruthy();
@@ -93,7 +94,7 @@ it("reads the 73 ENS measures, their group titles and rules from the catalog pac
 });
 
 it("/ens lists all 73 measures with Spanish titles, BOE links and scrollable, labelled tables", async () => {
-  renderWithProviders(<EnsPage catalog={loadEnsCatalog(CATALOG)} />);
+  renderWithProviders(<EnsPage catalog={loadEnsCatalog(CATALOG)} story={loadEnsStory(CATALOG)} />);
   expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   const rows = document.querySelectorAll(".ens-measures tbody tr");
   expect(rows).toHaveLength(73);
@@ -109,7 +110,7 @@ it("/ens lists all 73 measures with Spanish titles, BOE links and scrollable, la
 });
 
 it("/ens embeds the assistant's category flow, which answers with its citations", async () => {
-  renderWithProviders(<EnsPage catalog={loadEnsCatalog(CATALOG)} />);
+  renderWithProviders(<EnsPage catalog={loadEnsCatalog(CATALOG)} story={loadEnsStory(CATALOG)} />);
   const groups = await screen.findAllByRole("radiogroup");
   expect(groups).toHaveLength(5);
   for (const group of groups) fireEvent.click(within(group).getAllByRole("radio")[1]!);

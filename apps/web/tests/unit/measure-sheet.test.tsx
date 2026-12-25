@@ -7,7 +7,7 @@ import { ExpectedEvidence } from "@/components/expected-evidence";
 import { FrameworkDetailView } from "@/components/framework-detail";
 import { MeasureView } from "@/components/landing/moment-views";
 import type { Register } from "@/lib/api/register-hooks";
-import { loadLandingCatalog } from "@/lib/catalog/landing";
+import { loadEnsStory } from "@/lib/catalog/ens-story";
 import type { Role } from "@/lib/permissions";
 import { framework, requirementGuidance } from "../fixtures/framework";
 import { renderWithProviders, stubApi } from "./render";
@@ -18,7 +18,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.location.hash = ""; }
 
 const base = "/api/v1/orgs/primary/frameworks/synthetic_alpha";
 const WEB = join(import.meta.dirname, "../..");
-const catalog = loadLandingCatalog(join(WEB, "../../catalog"));
+const catalog = loadEnsStory(join(WEB, "../../catalog"));
 const evidence = { reviewed_by: null, items: [
   { es: "Registro de altas y bajas de cuentas.", en: "Record of accounts created and removed.", ref: { guide: "CCN-STIC 808", edition: "2026-04", section: "6.2.2.2", page: 32 } },
 ] };

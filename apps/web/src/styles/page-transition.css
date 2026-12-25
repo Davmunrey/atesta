@@ -1,0 +1,11 @@
+/* The change of page on the public site (DESIGN.md "Public site"). Only its layout loads this file: `@view-transition`
+ * has no selector, and while one runs the browser gives every press to the root element, so in the console the first
+ * press after a change of page was lost (issue 709). Here only the lockup and the title take part: the rest of the
+ * page is live from the start, and presses go through what moves. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+:root { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+.public-site-header .brand-lockup { view-transition-name: atesta-lockup; }
+.public-surface main h1 { view-transition-name: page-title; }

@@ -7,7 +7,7 @@ import fixture from "@/content/landing-fixture.json";
 import { useSpan } from "../duration";
 import { SampleLabelled, ViewFrame } from "./view-frame";
 
-/** The registers beyond the ENS (landing-legal amendment A7, issue 685): each view uses the
+/** The registers (landing-legal amendments A7 and A8, issues 685 and 706): each view uses the
  *  console's own column names, states and sentences, over sample rows. */
 
 type Row = { key: string; name: string; detail: string; cells: ReactNode[]; state: ReactNode };
@@ -27,6 +27,42 @@ function Register({ title, head, rows }: { title: string; head: string[]; rows: 
 function useDay() {
   const format = useFormatter();
   return (day: string) => format.dateTime(new Date(`${day}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
+}
+
+/** The plan of tasks (work-plan spec): the same action the rehearsal opened, and two more. */
+function Plan() {
+  const t = useTranslations("plan");
+  const c = useTranslations("correctiveActions");
+  const s = useTranslations("landing.view.breadth.plan");
+  const day = useDay();
+  const { plan } = fixture.breadth;
+  const row = (key: keyof typeof plan, owner: "systems" | "buying" | "direction", kind: "corrective_action" | "supplier_unreviewed" | "continuity_test", late = false): Row => ({
+    key, name: s(key), detail: t(`kinds.${kind}`), cells: [s(owner), day(plan[key])],
+    state: <Badge state={late ? "actionOverdue" : "actionOpen"}>{late ? t("late") : c("status.open")}</Badge>,
+  });
+  return <Register title={t("title")} head={[t("what"), t("person"), c("due"), s("state")]}
+    rows={[row("supplier", "buying", "supplier_unreviewed", true), row("accounts", "systems", "corrective_action"), row("restore", "direction", "continuity_test")]} />;
+}
+
+function Policies() {
+  const t = useTranslations("routines.policies");
+  const s = useTranslations("landing.view.breadth.policies");
+  const day = useDay();
+  const { security } = fixture.breadth.policies;
+  return <Register title={t("title")} head={[t("policyTitle"), t("version"), s("state")]} rows={[
+    { key: "security", name: s("security"), detail: t("whereAtesta"), cells: [t("latest", { version: security.version, approver: s("approver"), date: day(security.approved) })], state: <Badge state="policyCurrent">{t("reviewBy", { date: day(security.review) })}</Badge> },
+    { key: "remote", name: s("remote"), detail: t("whereLink"), cells: [t("never")], state: <Badge state="policyUnapproved">{t("unapproved")}</Badge> },
+  ]} />;
+}
+
+function Privacy() {
+  const t = useTranslations("privacy");
+  const s = useTranslations("landing.view.breadth.privacy");
+  const { payroll } = fixture.breadth.privacy;
+  return <Register title={t("activities")} head={[t("activityColumn"), t("roleColumn"), t("impactColumn"), t("state")]} rows={[
+    { key: "payroll", name: s("payroll"), detail: s("payrollWhy"), cells: [t("roles.controller"), t("impactStates.not_screened")], state: <Badge state="activityIncomplete">{t("missingCount", { count: payroll })}</Badge> },
+    { key: "cameras", name: s("cameras"), detail: s("camerasWhy"), cells: [t("roles.controller"), t("impactStates.not_needed")], state: <Badge state="activityComplete">{t("nothingMissing")}</Badge> },
+  ]} />;
 }
 
 function Risks() {
@@ -89,7 +125,7 @@ function Governance() {
   ]} />;
 }
 
-/** The three statements a director reads first. The figures agree with the other five views. */
+/** The three statements a director reads first. The figures agree with the other views. */
 function MonthlyReport() {
   const t = useTranslations("report");
   const link = (chunks: ReactNode) => <strong>{chunks}</strong>;
@@ -107,7 +143,7 @@ function Decisions({ link }: { link: (chunks: ReactNode) => ReactNode }) {
   return <>{format.list([<span key="plans">{t.rich("decidePlans", { value: 1, link })}</span>, <span key="above">{t.rich("decideAbove", { value: 1, link })}</span>], { type: "conjunction" })}</>;
 }
 
-const VIEWS = { risks: Risks, suppliers: Suppliers, audits: Audits, continuity: Continuity, governance: Governance, report: MonthlyReport } as const;
+export const VIEWS = { plan: Plan, risks: Risks, suppliers: Suppliers, policies: Policies, audits: Audits, continuity: Continuity, governance: Governance, privacy: Privacy, report: MonthlyReport } as const;
 export const REGISTERS = Object.keys(VIEWS) as (keyof typeof VIEWS)[];
 
 export function Breadth() {
@@ -151,6 +187,6 @@ export function Breadth() {
         </div>;
       })}</SampleLabelled.Provider>
     </div>
-    <p className="breadth-also">{t("also")} {t("frameworks")}</p>
+    <p className="breadth-also">{t("also")}</p>
   </section>;
 }
