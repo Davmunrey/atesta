@@ -1,36 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { AssistantLauncher } from "@/components/assistant/launcher";
-import { CategoryFlow } from "@/components/assistant/flows";
 import { BrandMark } from "@atesta/ui/brand-mark";
+import { CategoryQuestions } from "@/components/public/category-questions";
 import { PageIndex } from "@/components/public/page-index";
 import { legalEntity } from "@/content/legal-entity";
-import { loadIndex } from "@/lib/assistant/flows";
-import type { Index } from "@/lib/assistant/types";
 import type { EnsCatalog } from "@/lib/catalog/ens";
-
-type Load = { kind: "loading" } | { kind: "ready"; index: Index } | { kind: "error" };
-
-/** The assistant's own category flow, inline (A3, issue 377): same static index, same citations.
- *  A failed load leaves the rest of the page usable. */
-function CategoryChooser() {
-  const t = useTranslations("ens.chooser");
-  const [state, setState] = useState<Load>({ kind: "loading" });
-  const [status, setStatus] = useState("");
-  useEffect(() => {
-    let live = true;
-    loadIndex().then((index) => live && setState({ kind: "ready", index }), () => live && setState({ kind: "error" }));
-    return () => { live = false; };
-  }, []);
-  return <div className="assistant-body ens-flow">
-    {state.kind === "ready" ? <CategoryFlow index={state.index} announce={setStatus} />
-      : state.kind === "error" ? <p role="alert">{t("error")}</p>
-        : <p className="text-muted">{t("loading")}</p>}
-    <p className="sr-only" role="status">{status}</p>
-  </div>;
-}
+import { toFragment } from "@/lib/diagnosis";
 
 const rule = (value: string) => (value === "aplica" ? "applies" : value === "n.a." ? "none" : "reinforced");
 
@@ -39,6 +17,7 @@ const rule = (value: string) => (value === "aplica" ? "applies" : value === "n.a
 export function EnsPage({ catalog }: { catalog: EnsCatalog }) {
   const t = useTranslations("ens");
   const landing = useTranslations("landing");
+  const [levels, setLevels] = useState("");
   const mail = `mailto:${legalEntity.email}`;
   const total = catalog.frameworks.reduce((n, f) => n + f.groups.reduce((m, g) => m + g.measures.length, 0), 0);
   const es = (chunks: ReactNode) => <strong lang="es">{chunks}</strong>;
@@ -70,7 +49,7 @@ export function EnsPage({ catalog }: { catalog: EnsCatalog }) {
           <p className="product-body">{t("chooser.body")}</p>
           <p className="lv-legend">{t("chooser.note")}</p>
         </div>
-        <CategoryChooser />
+        <CategoryQuestions onAnswers={({ picked }) => setLevels(toFragment(picked))} after={<a href={`/diagnostico#${levels}`} className="text-link underline">{t("chooser.measures")}</a>} />
       </section>
 
       <section id="medidas" className="page-band ens-measures" aria-labelledby="measures-title">

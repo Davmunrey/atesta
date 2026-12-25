@@ -56,13 +56,12 @@
     "soon": "Coming soon",
     "frameworks": {
       "title": "The same evidence, for NIS2, GDPR and DORA too",
-      "body": "It is kept once, on a common control: a check several frameworks ask for. Each additional framework is a separate module.",
-      "consultancies": "Do you run the ENS for several clients? One organization per client, and one sign-in for you.",
-      "consultanciesLink": "Atesta for consultancies"
+      "body": "It is kept once, on a common control: a check several frameworks ask for. Each additional framework is a separate module."
     },
     "close": {
       "title": "Bring the tender and leave with your list of measures",
-      "body": "On a call we go through your category, the measures that apply to you and how you would keep them in Atesta."
+      "body": "On a call we go through your category, the measures that apply to you and how you would keep them in Atesta.",
+      "diagnosis": "Do the self-diagnosis first"
     },
     "sample": "Sample data",
     "view": {
@@ -123,6 +122,67 @@
           "nis2": "NIS2",
           "gdpr_art32": "GDPR",
           "dora": "DORA"
+        }
+      },
+      "breadth": {
+        "risks": {
+          "ransomware": {
+            "name": "An attack encrypts the servers",
+            "level": "Important"
+          },
+          "client": {
+            "name": "The main client stops paying",
+            "level": "Appreciable"
+          },
+          "law": {
+            "name": "The rules behind a contract change",
+            "level": "Low"
+          }
+        },
+        "suppliers": {
+          "table": "Suppliers",
+          "cloud": {
+            "name": "Nube Ejemplo",
+            "service": "Email and files in the cloud"
+          },
+          "payroll": {
+            "name": "Gestoría Ejemplo",
+            "service": "Payroll and accounting"
+          }
+        },
+        "audits": {
+          "table": "Internal audits",
+          "access": {
+            "name": "User accounts and permissions",
+            "scope": "Email and ERP accounts",
+            "auditor": "Consultora Ejemplo"
+          },
+          "backups": {
+            "name": "Backups and restores",
+            "scope": "File server and ERP"
+          }
+        },
+        "continuity": {
+          "table": "Business continuity",
+          "erp": {
+            "name": "ERP",
+            "purpose": "Orders, invoices and warehouse"
+          },
+          "mail": {
+            "name": "Email",
+            "purpose": "Contact with clients and suppliers"
+          }
+        },
+        "governance": {
+          "incidents": {
+            "name": "Contain incidents sooner",
+            "indicator": "Hours to contain an incident"
+          },
+          "training": {
+            "name": "Train the staff",
+            "indicator": "People who confirmed the training",
+            "value": "{value, plural, one {# person} other {# people}}"
+          }
         }
       }
     },
@@ -204,6 +264,59 @@
       "today": {
         "q": "Can I use it today?",
         "a": "It is not open to the public yet. Write to us and we will show it to you on a call, with sample data."
+      },
+      "excel": {
+        "q": "Can I bring what I already have in Excel?",
+        "a": "Yes. You import your self-assessment and your suppliers from Excel or CSV, and see what will go in before you save it."
+      }
+    },
+    "breadth": {
+      "title": "Not only the ENS: risks, suppliers, audits and management",
+      "body": "Each has its own register. What you review or approve for suppliers, audits, continuity and governance is kept as evidence.",
+      "risks": {
+        "title": "Risks",
+        "line": "How much each one weighs, what you do about it and which exceeds management's limit."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "line": "Who you depend on, what covers it and when to review it."
+      },
+      "audits": {
+        "title": "Internal audits",
+        "line": "What you audit, what was found and how it gets corrected."
+      },
+      "continuity": {
+        "title": "Continuity",
+        "line": "How soon each service must return and how its last test went."
+      },
+      "governance": {
+        "title": "Governance",
+        "line": "Objectives with their target, committees and decisions, with each meeting's minutes."
+      },
+      "report": {
+        "title": "Monthly report",
+        "line": "For management: where you stand, what got worse and what needs a decision."
+      },
+      "also": "You also keep policies, training, access reviews and incidents.",
+      "frameworks": "The catalog has seven frameworks, all of them drafts: ENS, NIS2, DORA, GDPR, LOPDGDD, ISO 27001 and SOC 2."
+    },
+    "why": {
+      "title": "Why Atesta, depending on who you are",
+      "company": {
+        "who": "You run your company's ENS",
+        "claim": "You work on the official text, not a summary",
+        "body": "Each measure says what the law asks for, which evidence is expected and its page in the CCN guide. Atesta points to the next one."
+      },
+      "consultancy": {
+        "who": "You run it for your clients",
+        "claim": "One sign-in for all, and each client kept apart",
+        "body": "The portfolio shows which client has overdue tasks. Each one gets its own dossier, under its own name.",
+        "link": "Atesta for consultancies"
+      },
+      "auditor": {
+        "who": "You audit others",
+        "claim": "You come in to read, with no folders by email",
+        "body": "Your access changes nobody's assessment and has an end date. You see the official text beside the organization's decision, date and evidence."
       }
     }
   },
@@ -3245,7 +3358,8 @@
           "desc": "Connect an agent with read access"
         }
       },
-      "feature": "One piece of evidence serves several frameworks: ENS, NIS2, GDPR."
+      "feature": "One piece of evidence serves several frameworks: ENS, NIS2, GDPR.",
+      "diagnosis": "Self-diagnosis"
     },
     "footer": {
       "tagline": "Audit readiness. It does not certify compliance.",
@@ -3326,7 +3440,8 @@
       "body": "Five questions, one per dimension. Each cites the CCN guide it relies on.",
       "note": "It guides, it does not decide: your organization rates and documents its category.",
       "loading": "Loading the assistant…",
-      "error": "The assistant could not load. The rest of the page is still available."
+      "error": "The assistant could not load. The rest of the page is still available.",
+      "measures": "See the measures that apply to you"
     },
     "measures": {
       "title": "{count, plural, one {# measure} other {The # measures}}",
@@ -3338,6 +3453,35 @@
     },
     "close": "Prepare the ENS with Atesta.",
     "product": "See the product"
+  },
+  "diagnostico": {
+    "title": "Which <hl>ENS</hl> measures apply to you?",
+    "sub": "Five questions and you have your list. Free, with no sign-up and no email: your answers stay in your browser.",
+    "scale": {
+      "low": {
+        "level": "Low",
+        "harm": "Limited harm"
+      },
+      "medium": {
+        "level": "Medium",
+        "harm": "Serious harm"
+      },
+      "high": {
+        "level": "High",
+        "harm": "Very serious harm"
+      },
+      "source": "Scale of harm: CCN-STIC 803 (2025-06), section 2.1, p. 7."
+    },
+    "see": "{count, plural, one {See # measure} other {See the # measures}}",
+    "result": "{count, plural, one {# measure applies} other {# measures apply}} to you, of {total}",
+    "category": "Your system would be in category <c>{category}</c>. Beside each measure is what the official table asks for: “aplica” (it applies) or the reinforcements it adds.",
+    "note": "This is guidance. Your risks, your assets or a compliance profile can change the list, and your organization approves the valuation.",
+    "rule": "Requirement",
+    "copy": "Copy the list for Excel",
+    "close": {
+      "title": "Now you know what. Let's look at how",
+      "body": "On a call we go through your list and how you would keep it in Atesta."
+    }
   },
   "connections": {
     "title": "Connections",

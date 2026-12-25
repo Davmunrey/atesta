@@ -309,7 +309,9 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 - **Stage:** one sticky stage behind seven scenes (hero, tender, order, category, measure, progress, dossier). The tiles never change identity: loose, sorted into their official groups, filtered by category, one opened, coloured by state, gathered into the dossier.
 - **Code:** the geometry is pure (`components/landing/story-layout.ts`); the engine (`use-story.ts`) follows the page's own scroll and writes only transform and opacity.
 - **Still version:** without motion, scripting or 30rem of height, each scene shows its own static figure. The stage is hidden from assistive technology.
-- **Then:** the audit cycle, the mapping table, the questions, and the close on the CTA yellow, the one place the page is all colour.
+- **Then:** the audit cycle, the other registers, the mapping table, why Atesta for each reader, the questions, and the close on the CTA yellow, the one place the page is all colour.
+- **Other registers (A7, #685):** tabs beside one product view, a column on a desktop and one scrolling row on a phone. The views take their columns, states and sentences from the console's messages. The selected tab has the highlighter and a rule.
+- **`/diagnostico` (A7, #686):** the assistant's five questions beside the scale of harm, then the measures under their official groups.
 - **Sample data:** one "Datos de ejemplo" per product view group. Official text is not sample data.
 - **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
 

@@ -419,6 +419,45 @@ L5's display face on public pages, and A3's 260-word budget for the landing. The
 - [ ] **Subpages:** `/producto`, `/ens`, `/seguridad` and `/consultoras` take the palette and the
       type; their structure does not change.
 
+Amendment A7: the whole product, who it is for, and a self-diagnosis (#685, #686). Status:
+**accepted** (owner, 25/12/2026: "La landing está preparada para vender como lo están las
+rivales?"; on product and design, "Adelante con todo, tú siempre decides"). A6's story, look and
+honesty rules stay.
+
+**The registers beyond the ENS (#685)**
+- [ ] After the audit cycle, one section shows six registers that are in `main`: risks, suppliers,
+      internal audits, continuity, governance and the monthly report. Each is a product view (L7)
+      with the console's own column names, states and sentences, read from the console's messages,
+      over sample data. The section says "Datos de ejemplo" once.
+- [ ] They are tabs: one row that scrolls on a phone, a column on a desktop. Selection follows focus
+      with the arrow keys, Home and End. Without scripting the first view and every title are there.
+- [ ] The section names the other registers in one line, and the seven frameworks as drafts.
+- [ ] A piece that is not in `main` is not shown or announced.
+
+**Why Atesta (#685)**
+- [ ] One section with a row for a company, a consultancy and an auditor: their situation, what they
+      get, and the fact behind it. It takes the consultancies line out of the frameworks section.
+- [ ] No comparison with a named product, no superlative, no invented figure.
+- [ ] The questions add one about bringing an existing spreadsheet.
+
+**Self-diagnosis, `/diagnostico` (#686)**
+- [ ] The five questions of the pack's `scope_guide` (CCN-STIC 803), the same component and
+      citations as the assistant and `/ens`, with the scale of harm beside them.
+- [ ] The answers give one level per dimension. A measure whose basis is the category reads its rule
+      at the category; one whose basis names dimensions reads it at the highest of those. It is the
+      rule of `atesta_core.applicability.propose`, so the page and the console propose the same list.
+- [ ] The result is the count, the category and the measures under their official groups, with the
+      official title, a link to the BOE and the rule of the table ("aplica", "+ R1"). It can be copied
+      as tab-separated text for a spreadsheet, and the access request carries the category.
+- [ ] It says that it is orientative and that risks, assets or a profile can change the list. The
+      page never says that the ENS applies to the visitor (that needs a legal reading).
+- [ ] Nothing is stored or sent, and no account or email is asked for. `/ens` hands its five answers over
+      in the URL fragment, which the browser does not send, so nobody answers twice.
+- [ ] The hero's "Ver cuáles me tocan", the category scene's "No sé mi categoría", the close and
+      the site's menu lead there. `/ens` keeps its five questions and links to it.
+
+**Copy budget:** the landing has at most 900 words, product views excluded; `/diagnostico` has 200.
+
 Legal pages (Spanish is the binding version)
 
 - [ ] Until the owner supplies the identity and a lawyer reviews the texts, both pages open with a

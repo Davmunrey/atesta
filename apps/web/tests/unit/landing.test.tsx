@@ -26,6 +26,7 @@ const WEB = join(import.meta.dirname, "../..");
 const CATALOG = join(WEB, "../../catalog");
 const catalog = loadLandingCatalog(CATALOG);
 const landing = (locale: "es" | "en" = "es") => renderWithProviders(<LandingPage catalog={catalog} />, locale);
+const mappingTable = () => within(document.querySelector<HTMLElement>('[aria-labelledby="frameworks-title"]')!).getByRole("table");
 const yaml = <T,>(path: string) => load(readFileSync(join(CATALOG, path), "utf8")) as T;
 type Requirement = { id: string; title_es: string; source: string; attributes: Record<string, unknown> };
 const requirement = (pack: string, id: string) => yaml<{ requirements: Requirement[] }>(`frameworks/${pack}/requirements.yaml`).requirements.find((r) => r.id === id)!;
@@ -36,9 +37,9 @@ function words(value: unknown): number {
   return 0;
 }
 
-// Amendment A6: the story and the buyer's questions need more words than A3's 260.
-it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 630 words, product views excluded", (_, messages) => {
-  expect(words(messages.landing)).toBeLessThanOrEqual(630);
+// Amendment A7: the other registers and the three readers need more words than A6's 630.
+it.each([["es", es], ["en", en]])("keeps the %s marketing copy within 900 words, product views excluded", (_, messages) => {
+  expect(words(messages.landing)).toBeLessThanOrEqual(900);
   expect(words(messages.landing)).toBeGreaterThan(300);
 });
 
@@ -47,8 +48,8 @@ it("tells the story of the 73 measures, then answers and asks", () => {
   expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
     "El ENS llega con el pliego", "Las 73, cada una en su sitio", "Quizá no te toquen todas",
     "Lo que pide la ley, junto a lo que haces tú", "Qué falta y quién lo lleva", "El auditor recibe un solo dossier",
-    "La auditoría vuelve, al menos cada dos años", "La misma evidencia, también para NIS2, RGPD y DORA",
-    "Lo que conviene saber antes de escribirnos", "Trae el pliego y sales con tu lista de medidas",
+    "La auditoría vuelve, al menos cada dos años", "No solo el ENS: riesgos, proveedores, auditorías y dirección", "La misma evidencia, también para NIS2, RGPD y DORA",
+    "Por qué Atesta, según quién seas", "Lo que conviene saber antes de escribirnos", "Trae el pliego y sales con tu lista de medidas",
   ]);
   expect([...document.querySelectorAll<HTMLElement>("[data-scene]")].map((el) => el.dataset.scene)).toEqual([...SCENES]);
 });
@@ -143,7 +144,7 @@ it("maps one common control to ENS, NIS2, RGPD and DORA from signed mappings onl
     expect(row.source).toBe(source.source);
   });
   landing();
-  const table = screen.getByRole("table");
+  const table = mappingTable();
   expect(within(table).getByText(catalog.mapping.control.title_es, { exact: false })).toBeTruthy();
   const rows = within(table).getAllByRole("row").slice(1);
   expect(rows.map((r) => within(r).getByRole("rowheader").textContent)).toEqual(["ENS", "NIS2", "RGPD", "DORA"]);
@@ -177,8 +178,8 @@ it("closes by saying what happens after writing to us", () => {
 it("renders the English landing completely", () => {
   landing("en");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The ENS is 73 measures. Atesta puts them in order.");
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(10);
-  expect(within(screen.getByRole("table")).getAllByRole("rowheader").map((h) => h.textContent)).toEqual(["ENS", "NIS2", "GDPR", "DORA"]);
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(12);
+  expect(within(mappingTable()).getAllByRole("rowheader").map((h) => h.textContent)).toEqual(["ENS", "NIS2", "GDPR", "DORA"]);
 });
 
 // The critique's lines (A4): a sober, direct tone has no taglines, puns or plan wording.
@@ -229,4 +230,66 @@ it("blocks a release while any legal field is still a placeholder", () => {
   expect(legalIssues(legalEntity)).toEqual(["name", "nif", "address", "registry"]);
   expect(legalEntity.email).toBe("hello@atesta.cloud");
   expect(legalIssues({ name: "A", nif: "B", address: "C", registry: "D", email: "pendiente@atesta.invalid" })).toEqual(["email"]);
+});
+
+it("shows the other registers with the console's own columns and states, labelled once (A7, issue 685)", () => {
+  landing();
+  const section = document.querySelector<HTMLElement>(".landing-breadth")!;
+  expect(within(section).getAllByText("Datos de ejemplo")).toHaveLength(1);
+  const tabs = within(section).getAllByRole("tab");
+  expect(tabs.map((x) => x.textContent)).toEqual(["Riesgos", "Proveedores", "Auditorías internas", "Continuidad", "Gobierno", "Informe mensual"]);
+  // Every view is in the page, the first one showing, so nothing depends on a script but the choice.
+  const panels = [...section.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+  expect(panels.map((p) => p.hidden)).toEqual([false, true, true, true, true, true]);
+  const columns = { 0: es.risks.residual, 1: es.routines.suppliers.criticality, 2: es.routines.audits.findings, 3: es.routines.continuity.rto, 4: es.governance.objectives.target, 5: es.report.worse };
+  for (const [i, column] of Object.entries(columns)) expect(panels[Number(i)]!.textContent).toContain(column);
+  // The risk levels are the method's own words.
+  const levels = yaml<{ risks: { es: string; en: string }[] }>("risk_methods/magerit_v3.yaml").risks;
+  for (const [m, lang] of [[es, "es"], [en, "en"]] as const) for (const risk of Object.values(m.landing.view.breadth.risks)) expect(levels.map((l) => l[lang])).toContain(risk.level);
+});
+
+it("moves between the registers with the keyboard, selection following focus", () => {
+  landing();
+  const tab = (name: string) => screen.getByRole("tab", { name });
+  tab("Riesgos").focus();
+  for (const [key, name] of [["ArrowRight", "Proveedores"], ["ArrowDown", "Auditorías internas"], ["End", "Informe mensual"], ["ArrowDown", "Riesgos"], ["ArrowUp", "Informe mensual"], ["Home", "Riesgos"]] as const) {
+    fireEvent.keyDown(document.activeElement!, { key });
+    expect(document.activeElement).toBe(tab(name));
+    expect(tab(name).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(tab(name).id);
+    expect(screen.getAllByRole("tab").filter((x) => x.tabIndex === 0)).toEqual([tab(name)]);
+  }
+  fireEvent.keyDown(document.activeElement!, { key: "a" });
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft", altKey: true }); // the browser's "back"
+  expect(tab("Riesgos").getAttribute("aria-selected")).toBe("true");
+  fireEvent.click(tab("Continuidad"));
+  expect(screen.getByRole("tabpanel").textContent).toContain("La última prueba tuvo problemas");
+});
+
+it("keeps the sample report in step with the other views", () => {
+  landing();
+  fireEvent.click(screen.getByRole("tab", { name: "Informe mensual" }));
+  const text = screen.getByRole("tabpanel").textContent!;
+  expect(text).toContain(`${fixture.counts.implemented} de ${fixture.counts.total} medidas implantadas`);
+  expect(text).toContain("aprobar 1 plan de continuidad y tratar o aceptar 1 riesgo por encima del límite");
+});
+
+it("names every framework of the catalog as a draft, and announces nothing that is not in it", () => {
+  const packs = { ENS: "ens_rd311_2022", NIS2: "nis2", DORA: "dora", RGPD: "gdpr_art32", LOPDGDD: "lopdgdd", "ISO 27001": "iso27001_2022", "SOC 2": "soc2" };
+  for (const [name, pack] of Object.entries(packs)) {
+    expect(es.landing.breadth.frameworks).toContain(name);
+    expect(yaml<{ status: string }>(`frameworks/${pack}/pack.yaml`).status, `${pack} is no longer a draft: change the landing's line`).toBe("draft");
+  }
+});
+
+it("says why Atesta to a company, a consultancy and an auditor", () => {
+  landing();
+  const section = screen.getByRole("heading", { level: 2, name: "Por qué Atesta, según quién seas" }).closest("section")!;
+  expect(within(section).getAllByRole("heading", { level: 3 })).toHaveLength(3);
+  expect(within(section).getByRole("link", { name: "Atesta para consultoras" }).getAttribute("href")).toBe("/consultoras");
+});
+
+it("sends every «which ones apply to me» to the self-diagnosis (issue 686)", () => {
+  landing();
+  for (const name of ["Ver cuáles me tocan", "No sé mi categoría", "Hacer antes el autodiagnóstico"]) expect(screen.getByRole("link", { name }).getAttribute("href")).toBe("/diagnostico");
 });

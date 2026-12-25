@@ -248,13 +248,44 @@
   /* After the story. */
   .landing-cycle-views { display: grid; gap: 1.5rem; }
   .landing-cycle .story-source { margin-top: 0.5rem; }
-  .landing-consultancies { padding-top: 0; }
-  .landing-consultancies a { color: var(--color-fg); }
   @media (min-width: 64rem) {
     .landing-cycle .landing-band-copy { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: end; }
     .landing-cycle .landing-h2 { max-width: 18ch; }
     .landing-cycle-views { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   }
+  /* The other registers (A7): tabs beside one product view; a single scrolling row on a phone. */
+  .landing-breadth .landing-h2 { max-width: 20ch; }
+  .breadth-sample { margin-top: 1rem; }
+  .breadth { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 3rem; }
+  .breadth-tabs { display: flex; gap: 0.25rem; margin-inline: -1.25rem; padding: 0.25rem 1.25rem; overflow-x: auto; scrollbar-width: none; }
+  .breadth-tabs [role="tab"] { position: relative; flex: none; min-height: 2.75rem; padding: 0.625rem 1rem; border-radius: var(--radius-sm); font-weight: 600; text-align: left; color: var(--color-muted); }
+  .breadth-tabs [role="tab"]:hover { color: var(--color-fg); }
+  .breadth-tabs [aria-selected="true"] { background: var(--color-accent); color: var(--color-accent-fg); }
+  .breadth-tabs [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 1rem 0.25rem; border-bottom: 2px solid currentColor; }
+  .breadth-line { max-width: 56ch; margin-bottom: 1.25rem; font-size: 1.125rem; font-weight: 500; text-wrap: balance; }
+  .breadth-detail { display: block; font-size: 0.875rem; font-weight: 400; color: var(--color-muted); }
+  .breadth-report { display: grid; gap: 1.25rem; }
+  .breadth-report div + div { padding-top: 1.25rem; border-top: 1px solid var(--color-border-subtle); }
+  .breadth-report dt { font-size: 0.875rem; color: var(--color-muted); }
+  .breadth-report dd { max-width: 58ch; margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.5; }
+  .breadth-also { max-width: 80ch; color: var(--color-muted); }
+  @media (min-width: 64rem) {
+    .landing-breadth .landing-band-copy { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: end; }
+    .breadth { grid-template-columns: 14rem minmax(0, 1fr); align-items: start; }
+    .breadth-tabs { flex-direction: column; margin-inline: 0; padding: 0; overflow: visible; }
+    .breadth-tabs [aria-selected="true"]::after { inset: 0.75rem auto 0.75rem 0; border-bottom: 0; border-left: 3px solid currentColor; }
+    .breadth > [role="tabpanel"] { grid-column: 2; grid-row: 1; }
+  }
+
+  /* Why Atesta (A7): one row per reader, their situation beside what they get. */
+  .landing-why ul { border-top: 1px solid var(--color-border-subtle); }
+  .landing-why li { display: grid; gap: 0.5rem 4rem; padding-block: clamp(1.5rem, 3vw, 2.25rem); border-bottom: 1px solid var(--color-border-subtle); }
+  .why-who { font-weight: 500; color: var(--color-muted); }
+  .why-claim { max-width: 26ch; font-family: var(--font-display); font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+  .why-body { max-width: 60ch; margin-top: 0.75rem; color: var(--color-muted); }
+  .why-body a { color: var(--color-fg); text-decoration: underline; }
+  @media (min-width: 64rem) { .landing-why li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+
   .landing-questions details { border-bottom: 1px solid var(--color-border-subtle); }
   .landing-questions details:first-child { border-top: 1px solid var(--color-border-subtle); }
   .landing-questions summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; padding-block: 0.75rem; font-size: 1.125rem; font-weight: 500; list-style: none; cursor: pointer; }
@@ -268,7 +299,17 @@
   .landing-close-accent { border-bottom: 0; background: var(--color-cta); color: var(--color-ink); }
   .landing-close-accent .landing-close-body { margin-top: 0; color: var(--color-ink); }
   .landing-close-accent :focus-visible { outline-color: var(--color-ink); }
-  .landing-close-accent .landing-cta { margin-top: 1.75rem; }
+  .landing-close-accent .landing-cta { margin-top: 0; }
+  .landing-close-accent .landing-actions { margin-top: 1.75rem; }
   .landing-close-mail { margin-top: 0.75rem; }
   @media (min-width: 64rem) { .landing-close-accent { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 4rem; align-items: end; } }
+}
+
+/* A register's row on a phone: each label beside its value, so three rows fit a screen. Unlayered,
+   like the shared stacking rules it refines (components.css). */
+@container (width < 36rem) {
+  .breadth .table-region td[data-label] { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 0.75rem; margin-top: 0.25rem; }
+  .breadth .table-region td[data-label]:not(:first-child)::before { grid-row: 1 / span 2; font-size: 0.875rem; line-height: 1.5; }
+  .breadth .breadth-detail { grid-column: 2; }
+  .breadth .table-region .badge { white-space: normal; }
 }

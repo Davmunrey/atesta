@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useId, useState } from "react";
 import { categoryFor, pick } from "@/lib/assistant/flows";
 import type { Locale } from "@atesta/ui/i18n/locale";
-import type { Doc, Index, Text } from "@/lib/assistant/types";
+import type { Doc, FlowData, Index, Text } from "@/lib/assistant/types";
 import { AnswerCard, Cites, Quote } from "./card";
 
 export const FLOWS = ["category", "evidence", "profile", "clocks", "faq"] as const;
@@ -26,10 +26,11 @@ function Choice({ legend, options, value, onChange }: { legend: ReactNode; optio
 
 const shown = (text: Text, locale: Locale) => { const p = pick(text, locale); return p ? <span lang={p.lang}>{p.value}</span> : null; };
 
-export function CategoryFlow({ index, announce }: Props) {
+/** `initial` preselects the levels, `onAnswers` hears each choice and `after` follows the category: the self-diagnosis builds on both (A7). */
+export function CategoryFlow({ index, announce, initial, onAnswers, after }: Props & { initial?: Record<string, string> | null; onAnswers?: (answers: { picked: Record<string, string>; category: string | null; flow: NonNullable<FlowData["valuation"]> }) => void; after?: ReactNode }) {
   const t = useTranslations("assistant.flows.category");
   const locale = useLocale() as Locale;
-  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<Record<string, string>>(initial ?? {});
   const flow = index.flows.valuation;
   if (!flow) return null;
   const category = categoryFor(flow, picked);
@@ -38,6 +39,7 @@ export function CategoryFlow({ index, announce }: Props) {
     const next = { ...picked, [key]: level };
     setPicked(next);
     const result = categoryFor(flow, next);
+    onAnswers?.({ picked: next, category: result, flow });
     if (result) announce(t("result", { category: pick(flow.labels[result] ?? { es: result, en: null }, locale)?.value ?? result }));
   };
   return (
@@ -50,6 +52,7 @@ export function CategoryFlow({ index, announce }: Props) {
         <section className="assistant-result" aria-label={t("title")}>
           <p className="assistant-result-title">{t("result", { category: pick(flow.labels[category] ?? { es: category, en: null }, locale)?.value ?? category })}</p>
           <p className="text-muted">{t("basis")}</p>
+          {after}
           <ul className="assistant-notes">{flow.notes.map((note, n) => <li key={n}><Quote text={note.text} as="span" /><Cites cites={[note.cite]} /></li>)}</ul>
         </section>
       ) : <p className="text-muted">{t("waiting")}</p>}
