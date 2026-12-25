@@ -3,6 +3,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, expect, it } from "vitest";
 import LegalNotice from "@/app/(public)/legal-notice/page";
 import Privacy from "@/app/(public)/privacy/page";
+import Terms from "@/app/(public)/terms/page";
 import { SiteFooter } from "@/components/site-footer";
 import { legalEntity } from "@/content/legal-entity";
 import { renderWithProviders } from "./render";
@@ -29,9 +30,20 @@ it("drafts the privacy policy with one section per RGPD article 13 item", () => 
   for (const section of document.querySelectorAll("main section")) expect(within(section as HTMLElement).getByText("Draft")).toBeTruthy();
 });
 
+it("drafts the terms without a price, and leaves to the owner what only they decide", () => {
+  renderWithProviders(<Terms />);
+  expect(screen.getByRole("heading", { level: 1, name: "Terms of service" })).toBeTruthy();
+  expect(screen.getByRole("note").textContent).toContain("Draft pending legal review");
+  const sections = [...document.querySelectorAll<HTMLElement>("main section")];
+  expect(sections).toHaveLength(12);
+  for (const section of sections) expect(within(section).getByText("Draft")).toBeTruthy();
+  for (const id of ["liability", "changes", "law"]) expect(document.getElementById(id)!.textContent).toContain("[PENDING]");
+  expect(document.querySelector("main")!.textContent).not.toMatch(/€|EUR|USD|\$/);
+});
 
-it("links both legal pages from the footer", () => {
+it("links the legal pages from the footer", () => {
   renderWithProviders(<SiteFooter />);
   expect(screen.getByRole("link", { name: "Legal notice" }).getAttribute("href")).toBe("/legal-notice");
   expect(screen.getByRole("link", { name: "Privacy" }).getAttribute("href")).toBe("/privacy");
+  expect(screen.getByRole("link", { name: "Terms" }).getAttribute("href")).toBe("/terms");
 });

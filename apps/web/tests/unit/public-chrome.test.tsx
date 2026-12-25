@@ -35,7 +35,7 @@ it("links only to public pages that exist", () => {
 it("maps the public site in the footer, with the honest proof and no person's name", () => {
   renderWithProviders(<PublicFooter />);
   const footer = screen.getByRole("contentinfo");
-  for (const href of ["/legal-notice", "/privacy", "/cookies", "/docs/api", "/docs/mcp"]) expect(footer.querySelector(`a[href="${href}"]`)).toBeTruthy();
+  for (const href of ["/legal-notice", "/privacy", "/terms", "/cookies", "/docs/api", "/docs/mcp"]) expect(footer.querySelector(`a[href="${href}"]`)).toBeTruthy();
   expect(within(footer).getByText("It does not certify compliance.", { exact: false })).toBeTruthy();
   expect(footer.textContent).not.toMatch(/Muñoz/);
 });

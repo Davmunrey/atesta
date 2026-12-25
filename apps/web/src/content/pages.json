@@ -80,6 +80,10 @@
     "key": "privacy"
   },
   {
+    "path": "/terms",
+    "key": "terms"
+  },
+  {
     "path": "/cookies",
     "key": "cookies"
   }

@@ -8,7 +8,8 @@
     "label": "Site information",
     "readiness": "Audit readiness. It does not certify compliance.",
     "notice": "Legal notice",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "cookies": {
     "title": "Cookies and storage",
@@ -3320,6 +3321,58 @@
         "body": "The site shows no prices. If it did, this section would say whether they include taxes and delivery costs."
       }
     },
+    "terms": {
+      "title": "Terms of service",
+      "intro": "What a customer and Atesta agree to when an organization uses the app.",
+      "parties": {
+        "title": "Who agrees",
+        "body": "The organization that creates an account, through the person who creates it, and the company behind Atesta. [PENDING] How that person confirms they may act for the organization."
+      },
+      "service": {
+        "title": "What Atesta does",
+        "body": "It helps an organization prepare for audits: it keeps its assessments, evidence and records, says what is missing, and builds the dossier for the auditor. It does not certify, it is not legal advice, and no score proves compliance. The organization decides what it records and answers for it."
+      },
+      "accounts": {
+        "title": "Accounts",
+        "body": "Each person signs in with their own account and does not share it. Owners and administrators decide who enters the organization and with which role. A person with no organization can delete their account in Your account."
+      },
+      "use": {
+        "title": "Acceptable use",
+        "body": "Do not upload malware, try to reach another organization's data, or overload the service. Atesta can suspend an organization, and its owners then read the reason and can still export everything. [PENDING] Notice given before a suspension."
+      },
+      "access": {
+        "title": "Access to the customer's systems",
+        "body": "Connections to other services only read. The customer grants that access and can remove it at any time in its own console. In a chat, Atesta only posts its own messages and receives what a person sends to it."
+      },
+      "data": {
+        "title": "The customer's data",
+        "body": "What an organization records belongs to it, and Atesta processes it on its behalf. [PENDING] The data processing agreement of article 28 of the GDPR, which goes with these terms."
+      },
+      "trial": {
+        "title": "Trial and payment",
+        "body": "The trial gives full access for 14 days, and an owner can add 7 more, once. Without a plan the organization then becomes read-only: nothing is deleted. [PENDING] Plans, payment, taxes and renewal."
+      },
+      "availability": {
+        "title": "Availability and support",
+        "body": "The status page shows how each part is working. Messages sent from Help are answered within one working day, Monday to Friday, in Spain's hours. [PENDING] Whether an availability level is promised, and what follows if it is not met."
+      },
+      "liability": {
+        "title": "Liability",
+        "body": "[PENDING] Limits of liability of each party."
+      },
+      "ending": {
+        "title": "Leaving",
+        "body": "An owner can download everything, pause the organization or close it. A closed organization keeps working for 30 days, during which its owner can cancel, and its data and files are then erased. Each owner gets a certificate. [PENDING] When and how Atesta can end the agreement."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "body": "[PENDING] How a change is announced and from when it applies."
+      },
+      "law": {
+        "title": "Applicable law",
+        "body": "[PENDING] Applicable law and courts."
+      }
+    },
     "privacy": {
       "title": "Privacy policy",
       "intro": "How personal data is processed on the site and in the app, under article 13 of the GDPR.",
@@ -6578,6 +6631,10 @@
     "privacy": {
       "title": "Privacy policy · Grulla",
       "description": "Which personal data Grulla processes, what for and what rights you have."
+    },
+    "terms": {
+      "title": "Terms of service · Atesta",
+      "description": "What an organization and Atesta agree to when it uses the app: accounts, data, trial and leaving."
     },
     "cookies": {
       "title": "Cookies and storage · Grulla",
