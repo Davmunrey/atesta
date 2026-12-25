@@ -32,7 +32,17 @@ for (const kind of ["record-use", "audit-questions"]) test(`probe ${kind}`, asyn
   const open = page.getByRole("button", { name: "Nuevo proveedor" });
   await expect(open).toBeVisible();
   const before = (await open.boundingBox())!;
-  await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+  const [x, y] = [before.x + before.width / 2, before.y + before.height / 2];
+  let tries = 0;
+  await expect(async () => {
+    tries += 1;
+    await page.mouse.move(x - 1, y);
+    await page.mouse.move(x, y);
+    const seen = await open.evaluate((node, [px, py]) => ({ hover: node.matches(":hover"), laidOut: node.contains(document.elementFromPoint(px!, py!)) }), [x, y]);
+    if (!seen.hover) console.log(`OUTRUN ${kind} try=${tries} laidOut=${seen.laidOut}`);
+    expect(seen.hover).toBe(true);
+  }).toPass({ timeout: 5000 });
+  if (tries > 1) console.log(`SAVED ${kind} after ${tries} tries`);
   await page.mouse.down();
   release();
   await expect(page.getByRole("link", { name: "Informe mensual" })).toBeVisible();
