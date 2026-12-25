@@ -11,6 +11,7 @@ from typing import Any
 
 import hcl2
 import yaml
+from atesta_api.main import create_app
 
 INFRA = Path(__file__).resolve().parents[1]
 
@@ -618,10 +619,13 @@ def test_cognito_email_in_prod_uses_ses_in_paris_and_nothing_else_leaves_spain()
     aliases = {
         p["aws"]["alias"]: p["aws"]["region"] for p in prod["provider"] if "alias" in p["aws"]
     }
-    assert aliases == {"paris": "eu-west-3"}  # ADR-007 amendment 1, the only EU exception
+    # Paris is ADR-007 amendment 1's only exception for customer data. Virginia has none: only the
+    # check from outside, whose contents test_only_the_check_from_outside_... lists.
+    assert aliases == {"paris": "eu-west-3", "virginia": "us-east-1"}
     modules = _modules("prod")
     assert modules["ses_cognito"]["providers"] == {"aws": "${aws.paris}"}
-    assert [k for k, v in modules.items() if "providers" in v] == ["ses_cognito"]
+    assert modules["uptime"]["providers"] == {"aws": "${aws.virginia}"}
+    assert [k for k, v in modules.items() if "providers" in v] == ["ses_cognito", "uptime"]
     assert modules["cognito"]["email_sending_account"] == "DEVELOPER"
     assert modules["cognito"]["ses_source_arn"] == "${module.ses_cognito.identity_arn}"
 
@@ -1606,6 +1610,76 @@ def test_operator_5xx_or_no_healthy_task_alarms() -> None:
         assert target_group == "${aws_lb_target_group.operator.arn_suffix}"
 
 
+def test_customer_api_5xx_or_no_healthy_task_alarms() -> None:
+    alarm = resources("modules/ecs/api_alarm.tf")["aws_cloudwatch_metric_alarm.api"]
+    assert alarm["alarm_actions"] == ["${var.alert_topic_arn}"]
+    assert alarm["treat_missing_data"] == "breaching"  # a load balancer that reports nothing
+    problem, *rest = alarm["metric_query"]
+    assert problem["expression"] == "IF(FILL(errors, 0) >= 5 OR FILL(healthy, 0) < 1, 1, 0)"
+    metrics = {q["id"]: q["metric"][0] for q in rest}
+    assert metrics["errors"]["metric_name"] == "HTTPCode_Target_5XX_Count"
+    assert metrics["healthy"]["metric_name"] == "HealthyHostCount"
+    for metric in metrics.values():
+        assert metric["dimensions"]["TargetGroup"] == "${aws_lb_target_group.api.arn_suffix}"
+
+
+def test_only_the_check_from_outside_lives_in_virginia_and_it_asks_a_public_route() -> None:
+    uptime = resources("modules/uptime/main.tf")
+    assert set(uptime) == {
+        "aws_route53_health_check.service",
+        "aws_sns_topic.uptime",
+        "aws_sns_topic_subscription.uptime",
+        "aws_cloudwatch_metric_alarm.uptime",
+    }
+    check = uptime["aws_route53_health_check.service"]
+    assert (check["type"], check["resource_path"], check["enable_sni"]) == (
+        "HTTPS",
+        "/api/v1/status",  # public, and it reads the database
+        True,
+    )
+    assert "/api/v1/status" in create_app().openapi()["paths"]
+    alarm = uptime["aws_cloudwatch_metric_alarm.uptime"]
+    assert alarm["metric_name"] == "HealthCheckStatus"
+    assert alarm["treat_missing_data"] == "breaching"
+    assert alarm["alarm_actions"] == alarm["ok_actions"] == ["${aws_sns_topic.uptime.arn}"]
+
+
+def test_slow_answers_alarm_at_the_limit_of_nfr_07() -> None:
+    slow = resources("modules/ecs/api_alarm.tf")["aws_cloudwatch_metric_alarm.api_slow"]
+    assert (slow["metric_name"], slow["extended_statistic"], slow["threshold"]) == (
+        "TargetResponseTime",
+        "p95",
+        1.5,
+    )
+    assert slow["alarm_actions"] == ["${var.alert_topic_arn}"]
+
+
+def test_a_page_that_broke_in_a_browser_alarms() -> None:
+    api = resources("modules/ecs/api_alarm.tf")
+    counted = api["aws_cloudwatch_log_metric_filter.page_faults"]
+    assert counted["log_group_name"] == '${aws_cloudwatch_log_group.this["api"].name}'
+    assert "$.event" in counted["pattern"] and "page.fault" in counted["pattern"]
+    [metric] = counted["metric_transformation"]
+    alarm = api["aws_cloudwatch_metric_alarm.page_faults"]
+    assert (alarm["namespace"], alarm["metric_name"]) == (metric["namespace"], metric["name"])
+    assert alarm["alarm_actions"] == ["${var.alert_topic_arn}"]
+
+
+def test_a_database_running_out_of_space_and_a_dead_scan_result_alarm() -> None:
+    alarms = resources("modules/platform/alarms.tf")
+    storage = alarms["aws_cloudwatch_metric_alarm.database_storage"]
+    assert (storage["metric_name"], storage["threshold"]) == ("FreeStorageSpace", 2 * 1024**3)
+    assert storage["comparison_operator"] == "LessThanThreshold"
+    # The instance's identifier is the module's name (modules/rds).
+    assert storage["dimensions"] == {"DBInstanceIdentifier": "${var.name}"}
+    assert RDS["aws_db_instance.this"]["identifier"] == "${var.name}"
+    dead = alarms["aws_cloudwatch_metric_alarm.file_scans_dead"]
+    assert dead["dimensions"] == {"QueueName": "${aws_sqs_queue.file_scans_dead.name}"}
+    assert (dead["comparison_operator"], dead["threshold"]) == ("GreaterThanThreshold", 0)
+    for alarm in (storage, dead):
+        assert alarm["alarm_actions"] == ["${aws_sns_topic.alerts.arn}"]
+
+
 # --- notification email (notifications spec PR 4, #223) ----------------------------------------
 
 
@@ -1755,6 +1829,7 @@ SERVICES = {
     "aws_cloudfront_": "cloudfront",
     "aws_cloudwatch_event_": "events",
     "aws_cloudwatch_log_": "logs",
+    "aws_cloudwatch_dashboard": "cloudwatch",
     "aws_cloudwatch_metric_alarm": "cloudwatch",
     "aws_cognito_": "cognito-idp",
     "aws_db_": "rds",
@@ -1768,6 +1843,7 @@ SERVICES = {
     "aws_kms_": "kms",
     "aws_lb": "elasticloadbalancing",
     "aws_nat_gateway": "ec2",
+    "aws_route53_health_check": "route53",
     "aws_route53_resolver_": "route53resolver",
     "aws_route_table": "ec2",
     "aws_s3_": "s3",

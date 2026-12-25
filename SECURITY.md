@@ -134,8 +134,8 @@ for a control.
 - **Malware scanning has the limits of its scanner.** GuardDuty reports a file it cannot scan
   (password-protected, over its quotas) as unsupported, and Grulla then refuses the download;
   it cannot catch a threat its engine does not know. The local development stack has no scanner
-  and marks files `not_scanned`. Results that cannot be placed wait in a dead-letter queue that
-  nothing alarms on yet (evidence-malware-scanning spec, Out of scope).
+  and marks files `not_scanned`. Results that cannot be placed wait in a dead-letter queue, with
+  an alarm written in `infra/` and not applied yet (#773).
 - **Evidence lock in governance mode.** Stored evidence is retained 365 days under S3 Object
   Lock in governance mode, and the bucket policy denies the bypass to every principal (#263) but
   the erasure task, which deletes a closed organization's files 30 days after the closure (#690).

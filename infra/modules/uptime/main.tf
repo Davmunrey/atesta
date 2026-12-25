@@ -55,7 +55,7 @@ resource "aws_sns_topic_subscription" "uptime" {
 # It also tells when the service is back: whoever is up at night wants to know.
 resource "aws_cloudwatch_metric_alarm" "uptime" {
   alarm_name          = "${var.name}-uptime"
-  alarm_description   = "The service does not answer from outside: customers cannot use Atesta."
+  alarm_description   = "The service does not answer from outside: customers cannot use Grulla."
   namespace           = "AWS/Route53"
   metric_name         = "HealthCheckStatus"
   dimensions          = { HealthCheckId = aws_route53_health_check.service.id }

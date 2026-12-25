@@ -261,7 +261,9 @@ apply. Before relying on it:
    6 hours the log group `/atesta/<env>/erasure` has a line
    `{"event": "erasure.run", "status": "finished"}`, and the alarm `<env>-erasure-runner` is OK.
 6. **Alarms reach someone:** the alerts subscription is confirmed (step 4, "Alerts"). The alarms
-   `<env>-operator` and `<env>-erasure-runner` are in OK state.
+   `<env>-operator`, `<env>-erasure-runner`, `<env>-api`, `<env>-api-slow`,
+   `<env>-page-faults`, `<env>-database-storage` and `<env>-file-scans-dead` are in OK state. In prod, confirm the second subscription email, from
+   `atesta-prod-uptime`, and check that the health check is healthy in the Route 53 console.
 7. **Malware scanning:** the GuardDuty Malware Protection plan for the evidence bucket is
    `ACTIVE`:
 
@@ -352,6 +354,26 @@ request and the deploy workflow. To go back, set `ALERT` and deploy again.
 | A bad migration | Migrations go forward only. Write a new migration that undoes it, review it, then deploy. For data loss, follow [restore](restore.md): RDS keeps 14 days in dev and 35 in prod |
 | The web app only | Revert and deploy. The site bucket is versioned, so an older object can also be restored by hand |
 
+## 8b. When an alarm arrives
+
+Each one is an email to the alerts address with the alarm's name.
+
+| Alarm | What it means | First steps |
+|---|---|---|
+| `<env>-api` | Customers cannot use Grulla, or it fails for some of them | ECS service events of `<env>-api`, then its log group. After a deploy, section 8. Publish it (`service-status.md`) |
+| `<env>-database-storage` | Under 2 GB free. A full disk stops the database | RDS console: is storage autoscaling at its maximum? Raise `max_allocated_storage_gb` in a pull request; find what grew before raising it twice |
+| `<env>-file-scans-dead` | A malware scan result failed ten times, so its file cannot be opened | Read the message in `<env>-file-scans-dead` and the worker's log for that time. Fix the cause, then redrive the queue from the SQS console |
+| `<env>-operator` | The team's portal fails. Customers do not notice | ECS service events of `<env>-operator` |
+| `<env>-erasure-runner` | An erasure failed or did not run in a day | `offboarding.md` |
+| `<env>-scan-failure-rate` | Over 5% of scans failed in a day | The worker's log: `scan.finished` lines with `failed` |
+| `<env>-page-faults` | A page of the console broke in a customer's browser | The API's log: `page.fault` lines say which page and which kind of error, never who. Open that page with synthetic data |
+| `<env>-api-slow` | 95% of answers took over 1.5 s for 15 minutes (NFR-07) | Dashboard `<env>-service` in CloudWatch: is it the database's CPU, its connections, or more requests? |
+| `atesta-prod-uptime` | The service does not answer from outside. It writes again when it does | Open the site yourself. If `atesta-prod-api` also arrived, start there; if not, look at DNS, the certificate and CloudFront. Publish it (`service-status.md`) |
+
+**The check from outside** runs in prod only, from Route 53 checkers in several regions, every 30
+seconds, against `/api/v1/status`. Its emails come from a second topic, in us-east-1: confirm that
+subscription too. It still depends on AWS: a failure of AWS itself may silence it.
+
 ## 9. Cost estimate (monthly, USD, on-demand)
 
 **Prices:** AWS Price List bulk files for eu-south-2 (CloudFront: global file), publication
@@ -378,6 +400,9 @@ handful of organizations, one scan a day each. Taxes are not included.
 | KMS keys | $1 per key-month (more after rotations) | 5: 5.00 | 5: 5.00 |
 | Secrets Manager | $0.40 per secret-month | 8: 3.20 | 13 (with connectors): 5.20 |
 | Alerts: scan failure rate, erasure runner, operator (4 custom metrics, 3 alarms on 6 metrics) | $0.30 per metric-month, $0.10 per alarm metric-month (CloudWatch file, publication `20261124145303`) | 1.80 | 1.80 |
+| Alarms: customer API, database storage, dead letters (#773), slow answers (#784); 4 alarms on 5 AWS metrics | $0.10 per alarm metric-month (same file) | 0.50 | 0.50 |
+| Alarm: a page that broke (#772); 1 custom metric, 1 alarm | same | 0.40 | 0.40 |
+| Check from outside (#784): one Route 53 health check with HTTPS, one alarm, a few emails; the dashboard | HTTPS is an optional feature: $1 a month on an AWS endpoint, $2 on another; the check itself is free up to 50 on AWS endpoints, else $0.75 (Route 53 pricing page, read 2026-12-25). Whether AWS counts a CloudFront host as its endpoint is a candidate, so this is the higher figure. The dashboard is a candidate for CloudWatch's free tier | 0 | up to 2.85 |
 | CloudWatch Logs, custom and vended (flow logs, DNS queries, Postgres) | $0.57 per GB ingested, $0.03 per GB-month stored | about 5 GB: 3.30 | about 20 GB: 12.00 |
 | Container Insights metrics | $0.07 per metric-month | about 3.50 | about 4.00 |
 | S3, ECR, SES | $0.023 and $0.10 per GB-month; SES per message | about 2.00 | about 3.00 |
@@ -423,9 +448,8 @@ files for GuardDuty (publication 2026-10-30), S3 (2026-11-21), SQS (2026-11-11) 
   (GuardDuty, "Pricing and usage cost for Malware Protection for S3"). The price list shows
   $1.00 per million custom events. Which usage type applies to these events is not confirmed,
   so read it as a candidate. At pilot volume it rounds to 0.
-- **Open work, not built:** alarms on the dead-letter queue (`<env>-file-scans-dead`) and on the
-  plan's status events. Until they exist, check the queue's depth and the plan's status in the
-  GuardDuty console after each deploy.
+- **Open work, not built:** an alarm on the malware plan's status events. Until it exists, check the
+  plan's status in the GuardDuty console after each deploy.
 
 **Not included:**
 - Cognito Essentials, for both pools (free up to its monthly active user allowance; check the

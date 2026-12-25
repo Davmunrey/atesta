@@ -141,12 +141,12 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 | NFR-03 | Encryption | TLS 1.2 or later, KMS at rest, credentials in Secrets Manager and never in logs | Written in `infra/`, not applied |
 | NFR-04 | Residency | Customer data in the EU: OVHcloud in France, Germany or Poland, with sign-in and email in AWS regions of the EU | Decided (ADR-022); not applied |
 | NFR-05 | Evidence integrity | SHA-256 per file, a manifest, S3 Object Lock | Partial. Hashes are checked before each download; scan manifests are hashed but not signed; a [verifiable copy](specs/verifiable-dossier.md) of a dossier is signed and lists the SHA-256 of each document; Object Lock is not applied |
-| NFR-06 | Availability | 99.5% a month for the web; scans retried three times | Retries built; the team publishes incidents on a status page ([customer-experience](specs/customer-experience.md)), and availability cannot be measured before hosting |
-| NFR-07 | Performance | First report within 15 minutes of connecting; dashboard p95 under 1.5 s | Local timings and load only ([volume-performance](specs/volume-performance.md)); no p95 of a real server exists |
+| NFR-06 | Availability | 99.5% a month for the web; scans retried three times | Retries built; the team publishes incidents on a status page ([customer-experience](specs/customer-experience.md)), and a check from outside is written in `infra/`, not applied |
+| NFR-07 | Performance | First report within 15 minutes of connecting; dashboard p95 under 1.5 s | Local timings and load only ([volume-performance](specs/volume-performance.md)); the alarm on the production p95 is written in `infra/`, not applied |
 | NFR-08 | Privacy | Data processing agreement, configuration rather than content, erasure within 30 days of a request | Partial. Export, closure and erasure are built for the database and the files ([organization-closure](specs/organization-closure.md)), never run in AWS, and the agreement is pending legal review |
 | NFR-09 | Accessibility | WCAG 2.1 AA | Checked with axe and by keyboard ([keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)); nobody has listened with a real screen reader |
 | NFR-10 | Language | English, with Spanish available in what an organization sends out; no text in code | Built, and tests guard it ([english-only](specs/english-only.md)) |
-| NFR-11 | Observability | Track errors, scan time and failure rate; alert above 5% of failed scans | The alarm is written in `infra/`, not applied |
+| NFR-11 | Observability | Track errors, scan time and failure rate; alert above 5% of failed scans | The alarms (scans, erasure, both APIs, database storage, dead letters, broken pages) are written in `infra/`, not applied |
 | NFR-12 | Own compliance | Grulla assesses itself against the ENS, category MEDIA | Not started |
 
 ## AI requirements
