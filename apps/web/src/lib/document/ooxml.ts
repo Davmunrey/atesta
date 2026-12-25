@@ -8,6 +8,8 @@ const OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/relationsh
 const EXCEL_CELL = 32_767;
 
 /** Without the characters XML 1.0 forbids, half surrogate pairs included. */
+// Text inside a Word or Excel part, never HTML: & < > " are all that XML text and our quoted attributes need.
+// nosemgrep: javascript.audit.detect-replaceall-sanitization.detect-replaceall-sanitization
 export const xml = (text: string) => text
   .replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
   .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
