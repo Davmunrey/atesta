@@ -1135,6 +1135,28 @@
             "title": "Erased At",
             "type": "string"
           },
+          "files_erased": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Erased"
+          },
+          "files_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files Left"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -1155,7 +1177,9 @@
           "organization_id",
           "closure_requested_at",
           "erased_at",
-          "rows"
+          "rows",
+          "files_erased",
+          "files_left"
         ],
         "title": "Receipt",
         "type": "object"

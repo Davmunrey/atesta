@@ -117,10 +117,10 @@ they open is the file that was recorded.
   upload is a new record.
 - Previews, text extraction, or giving documents to the assistant (rule 5 applies when that
   comes).
-- Files in the organization export and the auditor dossier. When they are added, they read
-  through the same integrity check.
-- Downloading scan outputs, and erasing an organization's files on closure (an owner step under
-  Object Lock, hosted-environment spec).
+- Files in the auditor dossier. When they are added, they read through the same integrity check.
+  The owner's ZIP of every file (#705) and erasing them on closure (#690) are in
+  `organization-closure.md`.
+- Downloading scan outputs.
 - A per-organization storage quota. Malware scanning moved to `evidence-malware-scanning.md` (D2).
 - Citing an uploaded file in a requirement assessment. A manual control review can already
   cite it, as it cites any evidence linked to its control; the requirement register accepts

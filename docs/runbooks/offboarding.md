@@ -17,7 +17,8 @@
 2. **Return (if asked).** In the portal, *Exportación y cierre → Pedir a los propietarios que
    exporten* emails every owner and records the request in their Activity, as done by the Atesta
    team. The
-   owner opens *Ajustes → Exportar los datos* and downloads the JSON export. Credential references
+   owner opens *Ajustes → Exportar los datos* and downloads the JSON export and, with
+   *Descargar los archivos*, a ZIP of the uploaded evidence files. Credential references
    and invitation token hashes are left out by design. **Atesta staff never download it on the
    customer's behalf**, and the portal has no way to.
 3. **Closure.** Either:
@@ -42,7 +43,9 @@
    - **Cancel:** until it runs, any admin can choose *Cancelar la solicitud de borrado*.
 7. **Execution.** The erasure runner starts every 6 hours. It erases each approved, uncancelled
    request whose erase date has passed. Every tenant row of the organization is deleted, then
-   the users left without any organization. If the owner cancelled the closure, the runner refuses
+   the users left without any organization, then its stored files. A run a day later checks that
+   no file came in meanwhile, and only then is the request *Ejecutada*; until then the log says
+   `erasure.to_confirm`. If the owner cancelled the closure, the runner refuses
    the request.
 8. **Receipt.** *Organizaciones borradas* lists the receipt: the organization id, the closure and
    erase dates, and the rows deleted. It holds no names. The request shows *Ejecutada* with the
@@ -77,9 +80,11 @@ period ends. Until the adviser answers, erasure deletes them.
 ## What erasure does not reach yet
 
 - **Backups** age out under the backup retention policy stated in the DPA; they are not edited.
-- **Evidence files and scan outputs** in the evidence bucket: erasure deletes database rows only.
-  The objects stay under the bucket's one-year lock; their deletion and the lock's retention are
-  an open decision (organization-closure spec, "Out of scope"). Note it in the ticket.
+- **A file the store refuses to delete.** The runner deletes every stored version, locked ones
+  included (issue 690). If one stays, the receipt says how many are left, the log says
+  `erasure.files_left`, the run fails, so the alarm goes off, and the request is not executed until
+  none is. Check the erasure task's
+  role and the bucket policy, and whether someone put a legal hold on the version.
 - **Queue jobs** carry ids only and expire on their own.
 - **Logs** never contain customer content (AGENTS.md rule 2) and expire with their retention.
 - **The operator trail** keeps the ids and actions of what staff did, and outlives erasure by

@@ -18,6 +18,11 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
   - one list per tenant table, holding that organization's rows, read under its RLS context;
   - the members' email and display name.
 - [ ] **Left out:** columns that only reference secrets (connection credential references) and the hashes of invitation tokens.
+- [ ] **Files (issue 705):** `GET /api/v1/orgs/{org}/export/files` returns a ZIP of every uploaded evidence file, under `files/<evidence id>/<name>`, and `files.json`, its last entry: each file's id, title, SHA-256, size and path, and the reason for each one left out.
+  - A file passes the same checks as a single download: scanned clean, and its bytes match the recorded SHA-256. One that does not match is audited too. A file the store refuses is listed, audited and does not stop the others; when it refuses all of them the answer is 503.
+  - The ZIP is built while it is sent, one file at a time, held on disk. If the store fails midway, the download breaks and the ZIP does not open, so nobody takes a partial copy for a whole one.
+  - The audit event `organization.files_exported` carries how many files were asked for and left out, and no names.
+  - A suspended organization's owner keeps it, like the export.
 - [ ] **Other roles:** 403 for every role but owner.
 - [ ] **Audit:** `organization.exported`, with the row count per table and no content.
 
@@ -34,6 +39,9 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 - [ ] **Order:** it deletes every tenant table's rows for that organization, children first (FK order from the metadata), then the organization row.
 - [ ] **Users:** it then deletes users left with no membership in any organization. Users who belong to other organizations stay.
 - [ ] **Isolation:** another organization's rows are untouched.
+- [ ] **Files (issue 690):** after the rows, it deletes every stored version under the organization's prefix, scan outputs included, and lifts their one-year lock (owner, 2026-12-25). Only the erasure task may do that (hosted-environment spec). While a version is left, the run counts as failed, which raises the alarm, and the next run tries again. One organization that fails never holds back the next.
+- [ ] **Confirmed a day later:** the request is executed when a run at least 24 hours after the rows were erased still finds nothing. A scan or an upload under way can write a file after the rows are gone, and 24 hours is the longest scan the worker accepts. Without an evidence store the command erases nothing.
+- [ ] **Files in the receipt:** `row_counts` also holds `files_erased` and `files_left` (null when the store did not answer), and the portal shows them apart from the rows.
 - [ ] **Receipt:** a row in `erasure_receipts` with organization id, requested at, erased at, the operator's note and row counts per table, and no names or content.
 - [ ] **Receipt table:** the app role has no privilege on it (ADR-012 amendment 3).
 
@@ -46,7 +54,8 @@ the end of the provision of services". That is GDPR art. 28(3)(g), Official Jour
 
 ## Out of scope
 
-- Binary evidence objects: there are none yet. When they arrive, erasure must remove them too, and their Object Lock retention needs a decision.
+- Raw scan outputs in the export: their results are in the database, which the JSON holds.
+- Keeping data that a law requires, or blocking it while liabilities may arise (LOPDGDD art. 33.3 and 33.4): a legal review decides if any applies before the first customer.
 - Queue jobs: they hold ids only and expire on their own.
 - Backups: they age out under the retention policy, which the DPA states.
 - Self-service erasure without an operator.

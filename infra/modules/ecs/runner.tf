@@ -2,7 +2,8 @@
 # one-off task of the erasure task definition (main.tf), started every 6 hours by EventBridge
 # Scheduler, which runs in eu-south-2 (AWS General Reference, "Amazon EventBridge Scheduler
 # endpoints and quotas", read 2026-11-25). Apart from deploys, it is the only holder of the
-# migration credential. It erases only approved requests whose closure date has passed.
+# migration credential. It erases only approved requests whose closure date has passed, and it is
+# the only task that may delete evidence objects, locked ones included (#690).
 #
 # Alarms (operator-portal spec, build step 6) go to the alerts topic: a failed run, or no
 # finished run in a day; and operator 5xx, or no healthy operator task.
@@ -11,8 +12,8 @@ locals {
   erasure_family_arn = "arn:aws:ecs:${local.region}:${local.account}:task-definition/${var.name}-erasure"
 }
 
-# Scheduler's execution role: start that task definition on this cluster and pass the shared
-# execution role, nothing else. Confused-deputy conditions as AWS recommends for Scheduler
+# Scheduler's execution role: start that task definition on this cluster and pass its two roles,
+# nothing else. Confused-deputy conditions as AWS recommends for Scheduler
 # ("Cross-service confused deputy prevention", read 2026-11-25).
 data "aws_iam_policy_document" "scheduler_trust" {
   statement {
@@ -46,15 +47,42 @@ data "aws_iam_policy_document" "erasure_scheduler" {
     }
   }
   statement {
-    sid       = "PassExecutionRole"
+    sid       = "PassTaskRoles"
     actions   = ["iam:PassRole"]
-    resources = [aws_iam_role.execution.arn]
+    resources = [aws_iam_role.execution.arn, aws_iam_role.erasure.arn]
     condition {
       test     = "StringEquals"
       variable = "iam:PassedToService"
       values   = ["ecs-tasks.amazonaws.com"]
     }
   }
+}
+
+# The task's own role: list the evidence bucket's versions and delete them, lifting the lock. The
+# bucket policy denies the bypass to every other principal. It can neither read nor write a file.
+# DeleteObjects always needs s3:DeleteObject, and s3:DeleteObjectVersion for a version (AWS,
+# "DeleteObjects", Permissions).
+data "aws_iam_policy_document" "erasure" {
+  statement {
+    sid       = "ListVersions"
+    actions   = ["s3:ListBucketVersions"]
+    resources = [var.evidence_bucket_arn]
+  }
+  statement {
+    sid       = "EraseVersions"
+    actions   = ["s3:DeleteObject", "s3:DeleteObjectVersion", "s3:BypassGovernanceRetention"]
+    resources = ["${var.evidence_bucket_arn}/*"]
+  }
+}
+
+resource "aws_iam_role" "erasure" {
+  name               = "${var.name}-erasure"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks.json
+}
+
+resource "aws_iam_role_policy" "erasure" {
+  role   = aws_iam_role.erasure.id
+  policy = data.aws_iam_policy_document.erasure.json
 }
 
 resource "aws_iam_role" "erasure_scheduler" {

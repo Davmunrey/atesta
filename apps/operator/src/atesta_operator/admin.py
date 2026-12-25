@@ -39,6 +39,8 @@ class Receipt(BaseModel):
     closure_requested_at: datetime
     erased_at: datetime
     rows: int
+    files_erased: int | None
+    files_left: int | None
 
 
 class Receipts(BaseModel):

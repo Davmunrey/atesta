@@ -62,10 +62,13 @@ it("reads the operator trail with staff emails, sentences, reasons and metadata,
 
 it("lists erasure receipts by id, dates and rows; other roles get nothing", async () => {
   stubApi({ "GET /api/v1/erasure-receipts": [200, { rows: [{ id: "r-1", organization_id: "7e5a5e00-0000-4000-8000-000000000001",
-    closure_requested_at: "2026-10-01T10:00:00Z", erased_at: "2026-11-01T10:00:00Z", rows: 1234 }], total: 1, page: 1, page_size: 50 }] });
+    closure_requested_at: "2026-10-01T10:00:00Z", erased_at: "2026-11-01T10:00:00Z", rows: 1234, files_erased: 5, files_left: 2 },
+    { id: "r-2", organization_id: "8e5a5e00-0000-4000-8000-000000000002", closure_requested_at: "2026-09-01T10:00:00Z", erased_at: "2026-10-01T10:00:00Z", rows: 9, files_erased: null, files_left: null }], total: 2, page: 1, page_size: 50 }] });
   renderAs("admin", <ErasedOrganizations />);
   const row = within(await screen.findByRole("row", { name: /7e5a5e00/ }));
   expect(row.getByText("1234")).toBeTruthy();
+  expect(row.getByText("Quedan 2 archivos por borrar")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /8e5a5e00/ })).getByText("Sin contar")).toBeTruthy(); // before files were counted
   cleanup();
   const requests = stubApi({});
   renderAs("billing", <ErasedOrganizations />);

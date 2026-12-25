@@ -120,8 +120,9 @@ for a control.
   and marks files `not_scanned`. Results that cannot be placed wait in a dead-letter queue that
   nothing alarms on yet (evidence-malware-scanning spec, Out of scope).
 - **Evidence lock in governance mode.** Stored evidence is retained 365 days under S3 Object
-  Lock in governance mode, and the bucket policy denies the bypass to every principal (#263).
-  Whoever can change that policy can still lift the lock; compliance mode would close this and
+  Lock in governance mode, and the bucket policy denies the bypass to every principal (#263) but
+  the erasure task, which deletes a closed organization's files 30 days after the closure (#690).
+  Whoever can change that policy or run a task as that role can still lift the lock; compliance mode would close this and
   would also block GDPR erasure for a year (hosted-environment spec).
 - **Open hardening work:** agents cannot yet be told apart from the owner on GitHub, and review is
   not enforced on the critical paths (#261). The owner creates the agents' identity first.
