@@ -254,7 +254,7 @@
       },
       "excel": {
         "q": "Can I bring what I already have in Excel?",
-        "a": "Yes. You import your self-assessment and your suppliers from Excel or CSV, and see what will go in before you save it."
+        "a": "Yes. You import your self-assessment, your suppliers and your assets from Excel or CSV, and see what will go in before you save it."
       },
       "review": {
         "q": "Who has reviewed the content?",
@@ -6040,7 +6040,7 @@
         },
         "q3": {
           "q": "Can I bring what I have in Excel?",
-          "a": "Yes, your self-assessment and your suppliers, from Excel or CSV. You see what will go in before saving it."
+          "a": "Yes, your self-assessment, your suppliers and your assets, from Excel or CSV. You see what will go in before saving it."
         }
       },
       "personas": {

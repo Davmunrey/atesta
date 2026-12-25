@@ -254,7 +254,7 @@
       },
       "excel": {
         "q": "¿Puedo traer lo que ya tengo en Excel?",
-        "a": "Sí. Importas tu autoevaluación y tus proveedores desde Excel o CSV, y ves qué va a entrar antes de guardarlo."
+        "a": "Sí. Importas tu autoevaluación, tus proveedores y tus activos desde Excel o CSV, y ves qué va a entrar antes de guardarlo."
       },
       "review": {
         "q": "¿Quién ha revisado el contenido?",
@@ -6040,7 +6040,7 @@
         },
         "q3": {
           "q": "¿Puedo traer lo que tengo en Excel?",
-          "a": "Sí, tu autoevaluación y tus proveedores, desde Excel o CSV. Ves qué va a entrar antes de guardarlo."
+          "a": "Sí, tu autoevaluación, tus proveedores y tus activos, desde Excel o CSV. Ves qué va a entrar antes de guardarlo."
         }
       },
       "personas": {
