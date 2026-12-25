@@ -9,6 +9,7 @@ import { type Hit, createEngine, search } from "@/lib/assistant/search";
 import type { Index } from "@/lib/assistant/types";
 import { AnswerCard } from "./card";
 import { FLOWS, Flow, type FlowKey } from "./flows";
+import { News } from "./news";
 import { ByEmail, TeamHelp, type TeamView } from "./support";
 
 export type Surface = "landing" | "app";
@@ -22,9 +23,10 @@ type State = { kind: "loading" } | { kind: "error" } | { kind: "ready"; index: I
  */
 export default function AssistantPanel({ surface, orgId, focusTick, startWith = "home" }: Props) {
   const t = useTranslations("assistant");
+  const news = useTranslations("news");
   const [state, setState] = useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
-  const [view, setView] = useState<FlowKey | null>(null);
+  const [view, setView] = useState<FlowKey | "news" | null>(null);
   const [team, setTeam] = useState<TeamView>(startWith);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
@@ -49,7 +51,7 @@ export default function AssistantPanel({ surface, orgId, focusTick, startWith = 
     setHits(found);
     setStatus(found.length > 0 ? t("results", { count: found.length }) : t("noAnswer"));
   };
-  const open = (flow: FlowKey | null) => { setView(flow); setStatus(""); };
+  const open = (flow: FlowKey | "news" | null) => { setView(flow); setStatus(""); };
   const org = surface === "app" ? orgId : null;
 
   const teamHelp = org ? <TeamHelp orgId={org} view={team} setView={setTeam} /> : null;
@@ -80,15 +82,16 @@ export default function AssistantPanel({ surface, orgId, focusTick, startWith = 
           {hits && hits.length === 0 && !org ? <ByEmail /> : null}
           <nav aria-labelledby={`${field}-flows`} className="assistant-flows">
             <h3 id={`${field}-flows`} className="assistant-subtitle">{t("flowsTitle")}</h3>
-            <ul>{FLOWS.map((flow) => <li key={flow}><button type="button" className="assistant-flow" onClick={() => open(flow)}>{t(`flows.${flow}.title`)}</button></li>)}</ul>
+            <ul>{FLOWS.map((flow) => <li key={flow}><button type="button" className="assistant-flow" onClick={() => open(flow)}>{t(`flows.${flow}.title`)}</button></li>)}
+              {org ? <li><button type="button" className="assistant-flow" onClick={() => open("news")}>{news("title")}</button></li> : null}</ul>
           </nav>
         </>
       ) : null}
       {state.kind === "ready" && view !== null ? (
         <section aria-labelledby={`${field}-flow`} className="assistant-flow-view">
           <button ref={first} type="button" className="assistant-button" onClick={() => open(null)}>{t("back")}</button>
-          <h3 id={`${field}-flow`} className="assistant-subtitle">{t(`flows.${view}.title`)}</h3>
-          <Flow flow={view} index={state.index} orgId={org} announce={announce} />
+          <h3 id={`${field}-flow`} className="assistant-subtitle">{view === "news" ? news("title") : t(`flows.${view}.title`)}</h3>
+          {view === "news" ? <News /> : <Flow flow={view} index={state.index} orgId={org} announce={announce} />}
         </section>
       ) : null}
       {view === null ? teamHelp : null}

@@ -16475,6 +16475,17 @@
         "title": "PageReference",
         "type": "object"
       },
+      "Part": {
+        "enum": [
+          "app",
+          "sign_in",
+          "files",
+          "scans",
+          "email",
+          "api"
+        ],
+        "type": "string"
+      },
       "Pattern": {
         "additionalProperties": false,
         "properties": {
@@ -23149,6 +23160,13 @@
         "title": "SelectionRule",
         "type": "object"
       },
+      "Severity": {
+        "enum": [
+          "degraded",
+          "down"
+        ],
+        "type": "string"
+      },
       "SlackAuthorizeOut": {
         "properties": {
           "url": {
@@ -23373,6 +23391,115 @@
           "statement"
         ],
         "title": "StatementIn",
+        "type": "object"
+      },
+      "StatusIncidentOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "part": {
+            "$ref": "#/components/schemas/Part"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "solved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solved At"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/StatusUpdateOut"
+            },
+            "title": "Updates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "part",
+          "severity",
+          "started_at",
+          "solved_at",
+          "updates"
+        ],
+        "title": "StatusIncidentOut",
+        "type": "object"
+      },
+      "StatusOut": {
+        "properties": {
+          "open": {
+            "items": {
+              "$ref": "#/components/schemas/StatusIncidentOut"
+            },
+            "title": "Open",
+            "type": "array"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "solved": {
+            "items": {
+              "$ref": "#/components/schemas/StatusIncidentOut"
+            },
+            "title": "Solved",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parts",
+          "open",
+          "solved"
+        ],
+        "title": "StatusOut",
+        "type": "object"
+      },
+      "StatusUpdateOut": {
+        "properties": {
+          "body_en": {
+            "title": "Body En",
+            "type": "string"
+          },
+          "body_es": {
+            "title": "Body Es",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/UpdateState"
+          },
+          "written_at": {
+            "format": "date-time",
+            "title": "Written At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "body_es",
+          "body_en",
+          "written_at"
+        ],
+        "title": "StatusUpdateOut",
         "type": "object"
       },
       "Subcontracting": {
@@ -26104,6 +26231,14 @@
         ],
         "title": "UpdateOut",
         "type": "object"
+      },
+      "UpdateState": {
+        "enum": [
+          "investigating",
+          "fixing",
+          "solved"
+        ],
+        "type": "string"
       },
       "UsageOut": {
         "properties": {
@@ -44798,6 +44933,27 @@
           "api-keys"
         ],
         "x-atesta-scope": "scans:read"
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "operationId": "read_status_api_v1_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Status",
+        "tags": [
+          "status"
+        ]
       }
     },
     "/api/v1/supplier-assessment/answers": {

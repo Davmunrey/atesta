@@ -14,7 +14,8 @@
       "erased": "Organizaciones borradas",
       "team": "Equipo",
       "log": "Registro de operaciones",
-      "messages": "Mensajes"
+      "messages": "Mensajes",
+      "status": "Estado del servicio"
     },
     "role": {
       "label": "Rol",
@@ -344,7 +345,9 @@
       "erasure_executed": "Se ejecutó el borrado",
       "support_listed": "Vio la lista de mensajes",
       "support_read": "Leyó una conversación con un cliente",
-      "operator_support_answered": "Respondió a un cliente"
+      "operator_support_answered": "Respondió a un cliente",
+      "status_incident_opened": "Abrió una incidencia del servicio",
+      "status_incident_updated": "Actualizó una incidencia del servicio"
     }
   },
   "erased": {
@@ -439,5 +442,37 @@
     "page": "Página",
     "error": "Último error que vio",
     "openOrganization": "Abrir la ficha"
+  },
+  "serviceStatus": {
+    "title": "Estado del servicio",
+    "description": "Lo que ve cualquiera en la página pública de estado y, si hay una incidencia abierta, dentro de la aplicación.",
+    "openTitle": "Abrir una incidencia",
+    "openHint": "Se publica al momento. No nombres a ningún cliente.",
+    "partLabel": "Qué parte falla",
+    "severityLabel": "Cómo está",
+    "stateLabel": "En qué punto está",
+    "body": {
+      "es": "Texto en español",
+      "en": "Texto en inglés"
+    },
+    "publish": "Publicar la incidencia",
+    "publishUpdate": "Publicar la actualización",
+    "solved": "Resueltas en los últimos 30 días",
+    "noneSolved": "Ninguna.",
+    "degraded": "Con problemas",
+    "down": "No funciona",
+    "part": {
+      "app": "Aplicación",
+      "sign_in": "Inicio de sesión",
+      "files": "Archivos y evidencias",
+      "scans": "Escaneos de Microsoft 365 y Google Workspace",
+      "email": "Correos y avisos",
+      "api": "API y webhooks"
+    },
+    "state": {
+      "investigating": "Investigándolo",
+      "fixing": "Arreglándolo",
+      "solved": "Resuelta"
+    }
   }
 }

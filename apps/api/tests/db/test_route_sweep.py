@@ -367,6 +367,7 @@ PUBLIC = {
     # Which company sign-ins there are, and their return address (company-sign-in spec).
     ("GET", "/auth/providers"),
     ("GET", "/auth/callback/{provider}"),
+    ("GET", "/api/v1/status"),  # how the service is, about no customer (#721)
     ("POST", "/api/v1/training/link"),
     # What an invitation's link offers, before signing in (ADR-012 amendment 17).
     ("POST", "/api/v1/invitations/link"),

@@ -8,6 +8,7 @@ import { signOutDrafts } from "@/lib/measure-draft";
 import { type ReactNode, useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AccountMenu, AppShell, type NavGroup, type NavItem, Notice, isDesktop, subscribeMedia } from "@atesta/ui/app-shell";
 import { useOverview, useTrial } from "@/lib/api/hooks";
+import { useServiceStatus } from "@/lib/api/service-status";
 import { useAuditQuestions } from "@/lib/api/audit-questions";
 import { type RecordKey, useRecordUse, useSearch } from "@/lib/api/register-hooks";
 import { LOGOUT_URL } from "@atesta/ui/auth";
@@ -194,7 +195,9 @@ function OrgSwitcher({ org, memberships }: { org: Membership; memberships: Membe
 
 function Notices({ org }: { org: Membership }) {
   const t = useTranslations("org");
+  const service = useTranslations("status");
   const format = useFormatter();
+  const troubled = useServiceStatus().data?.open ?? [];
   const trial = useTrial(org.organization_id, !org.suspended).data;
   const day = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "long" });
   // The trial's end date is for owners and admins; the read-only state is for everyone. On the home, near the end,
@@ -202,8 +205,9 @@ function Notices({ org }: { org: Membership }) {
   const told = usePathname() === "/app/org" && trial?.near === true && canReviewControls(org.role) && !org.closure_erase_after;
   const trialRunning = !told && trial?.ends_at && !trial.ended && canReviewControls(org.role) ? trial.ends_at : null;
   const trialEnded = !told && trial?.ended && trial.ends_at ? trial.ends_at : null;
-  if (!org.access_expires_on && !org.closure_erase_after && !org.paused_at && !trialRunning && !trialEnded) return null;
+  if (!org.access_expires_on && !org.closure_erase_after && !org.paused_at && troubled.length === 0 && !trialRunning && !trialEnded) return null;
   return <aside className="notices" aria-label={t("notices")}>
+    {troubled.length > 0 ? <Notice severity="overdue"><span>{service("notice", { parts: format.list(troubled.map((i) => service(`part.${i.part}`)), { type: "conjunction" }) })} <a href="/estado" className="text-link underline">{service("link")}</a></span></Notice> : null}
     <PausedNotice org={org} />
     {trialRunning ? <Notice>{t("trialEnds", { date: day(trialRunning) })}</Notice> : null}
     {trialEnded ? <Notice severity="overdue">{t("trialEnded", { date: day(trialEnded), email: legalEntity.email })}</Notice> : null}

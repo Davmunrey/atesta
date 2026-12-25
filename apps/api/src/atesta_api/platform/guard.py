@@ -10,7 +10,13 @@ are checked with has_any_column_privilege.
 from sqlalchemy import Connection, Engine, text
 
 from atesta_api.platform.context import SETTING_NAMES
-from atesta_api.platform.tables import APPEND_ONLY, CATALOG, OPERATOR_APPEND_ONLY, RETENTION_DAYS
+from atesta_api.platform.tables import (
+    APPEND_ONLY,
+    CATALOG,
+    OPERATOR_APPEND_ONLY,
+    RETENTION_DAYS,
+    SERVICE_STATUS,
+)
 
 APP_ROLE = "atesta_app"
 
@@ -68,8 +74,9 @@ _CHECKS = {
 
 def startup_problems(conn: Connection, *, require_tls: bool, role: str = APP_ROLE) -> list[str]:
     params = {
-        "append_only": sorted(APPEND_ONLY | OPERATOR_APPEND_ONLY),
-        "catalog": sorted(CATALOG),
+        "append_only": sorted(APPEND_ONLY | OPERATOR_APPEND_ONLY | SERVICE_STATUS),
+        # The operator service publishes the status of the service; the customer API only reads it.
+        "catalog": sorted(CATALOG | SERVICE_STATUS if role == APP_ROLE else CATALOG),
         "retention": sorted(RETENTION_DAYS),
     }
     problems = [

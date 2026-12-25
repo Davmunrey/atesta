@@ -123,6 +123,9 @@ have no requirement id; each has a spec and a row in
   [tasks for people and a plan with dates](specs/work-plan.md), and
   [questions from the auditor on a measure](specs/auditor-questions.md).
 
+- **From joining to leaving:** [invitations by email, help from the team, a pause, the end of the trial and a
+  certificate of erasure](specs/customer-experience.md).
+
 New work gets an issue and a spec, not a new id here, unless the owner adds a requirement.
 
 ## Quality requirements
@@ -134,7 +137,7 @@ New work gets an issue and a spec, not a new id here, unless the owner adds a re
 | NFR-03 | Encryption | TLS 1.2 or later, KMS at rest, credentials in Secrets Manager and never in logs | Written in `infra/`, not applied |
 | NFR-04 | Residency | Customer data in the EU, with AWS eu-south-2 as the main region | Decided, with its exceptions listed in ADR-007; not applied |
 | NFR-05 | Evidence integrity | SHA-256 per file, a manifest, S3 Object Lock | Partial. Hashes are checked before each download; scan manifests are hashed but not signed; Object Lock is not applied |
-| NFR-06 | Availability | 99.5% a month for the web; scans retried three times | Retries built; availability cannot be measured before hosting |
+| NFR-06 | Availability | 99.5% a month for the web; scans retried three times | Retries built; the team publishes incidents on a status page ([customer-experience](specs/customer-experience.md)), and availability cannot be measured before hosting |
 | NFR-07 | Performance | First report within 15 minutes of connecting; dashboard p95 under 1.5 s | Local timings only ([volume-performance](specs/volume-performance.md)); no p95 exists |
 | NFR-08 | Privacy | Data processing agreement, configuration rather than content, erasure within 30 days of a request | Partial. Export, closure and erasure are built for the database and the files ([organization-closure](specs/organization-closure.md)), never run in AWS, and the agreement is pending legal review |
 | NFR-09 | Accessibility | WCAG 2.1 AA | Checked with axe and by keyboard ([keyboard-and-screen-reader](specs/keyboard-and-screen-reader.md)); nobody has listened with a real screen reader |

@@ -4750,6 +4750,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Status */
+        get: operations["read_status_api_v1_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/supplier-assessment/answers": {
         parameters: {
             query?: never;
@@ -10789,6 +10806,8 @@ export interface components {
             /** Section */
             section: string;
         };
+        /** @enum {string} */
+        Part: "app" | "sign_in" | "files" | "scans" | "email" | "api";
         /** Pattern */
         Pattern: {
             /** Expression */
@@ -13117,6 +13136,8 @@ export interface components {
             /** Rule */
             rule: string;
         };
+        /** @enum {string} */
+        Severity: "degraded" | "down";
         /** SlackAuthorizeOut */
         SlackAuthorizeOut: {
             /** Url */
@@ -13198,6 +13219,47 @@ export interface components {
             submission_id: string;
             /** Title */
             title: string;
+        };
+        /** StatusIncidentOut */
+        StatusIncidentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            part: components["schemas"]["Part"];
+            severity: components["schemas"]["Severity"];
+            /** Solved At */
+            solved_at: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Updates */
+            updates: components["schemas"]["StatusUpdateOut"][];
+        };
+        /** StatusOut */
+        StatusOut: {
+            /** Open */
+            open: components["schemas"]["StatusIncidentOut"][];
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+            /** Solved */
+            solved: components["schemas"]["StatusIncidentOut"][];
+        };
+        /** StatusUpdateOut */
+        StatusUpdateOut: {
+            /** Body En */
+            body_en: string;
+            /** Body Es */
+            body_es: string;
+            state: components["schemas"]["UpdateState"];
+            /**
+             * Written At
+             * Format: date-time
+             */
+            written_at: string;
         };
         /** @enum {string} */
         Subcontracting: "specific" | "general" | "none";
@@ -14183,6 +14245,8 @@ export interface components {
              */
             recorded_at: string;
         };
+        /** @enum {string} */
+        UpdateState: "investigating" | "fixing" | "solved";
         /** UsageOut */
         UsageOut: {
             /** Last 24H */
@@ -24628,6 +24692,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_status_api_v1_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusOut"];
                 };
             };
         };

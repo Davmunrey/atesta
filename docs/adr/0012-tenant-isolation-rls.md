@@ -440,3 +440,11 @@ Status: proposed. The owner approved the screens this serves ("Adelante implemen
 - **`organizations.trial_extended_at`:** `atesta_app` may update it and `atesta_operator` reads it. The end is computed from it
   and `trial_ends_at`, which still no role but the migration role writes. The API writes it once, with the
   time of the request; the column itself would accept another date.
+
+**The state of the service (#721)**
+
+- **New global tables `service_incidents` and `service_incident_updates`:** which part of Atesta has a problem and what the team
+  wrote about it, in both languages. They hold nothing about a customer, so they have no `organization_id` and no RLS.
+- **Append-only:** `atesta_app` may only read them, `atesta_operator` may read and add, through column grants, and the moment of
+  each row is the database's. The startup guard refuses a customer service that could write them.
+- **`GET /api/v1/status` needs no session** and returns the same to everybody.

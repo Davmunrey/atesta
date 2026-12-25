@@ -117,6 +117,11 @@ system").
     - **Conversation:** the messages, the page's path, the last error code, and a field to answer. It never says who in
       the organization wrote.
 
+13. **Service status** (admin, support; customer-experience spec, #721): what the public status page says.
+    - **Open an incident:** the part, whether it has problems or does not work, and the text in Spanish and English. It is
+      public at once. A part has one open incident at most: more news about it is an update.
+    - **Update it:** investigating, fixing or solved, with the text in both languages. Nothing published is edited or deleted.
+
 ## Metadata fields and their sources
 
 These are all the fields the portal can show. Each source is a column in ADR-012 amendment 8's
@@ -187,6 +192,9 @@ The one content staff read is what a customer writes to them (ADR-017 amendment 
 | `GET /support` | admin, support | Conversations without their text, those waiting first; writes `support.listed` to the operator trail |
 | `GET /support/{thread_id}` | admin, support | One conversation; writes `support.read` with its organization |
 | `POST /support/{thread_id}/answers` `{body}` | admin, support | Adds the team's answer and queues the notice to whoever asked. It takes no `reason`: the answer is the reason |
+| `GET /service-status` | admin, support | What the status page says: parts, open incidents and those solved in the last 30 days |
+| `POST /service-status/incidents` `{part, severity, body_es, body_en}` | admin, support | Publishes an incident. 409 `operator.incident_open` when the part has one open |
+| `POST /service-status/incidents/{incident_id}/updates` `{state, body_es, body_en}` | admin, support | Adds an update. 409 `operator.incident_solved` once solved |
 | `GET /staff` | admin | Staff list |
 | `PATCH /staff/{staff_id}` `{role?, disabled?, reason}` | admin | Change role or disable. 409 `operator.last_admin`; 409 `operator.self_change` for one's own row |
 | `GET /operator-events?org_id=&staff_id=&action=&page=` | admin | Operator trail |
@@ -576,6 +584,7 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit:
 | Request, approve, cancel erasure (never approve one's own) | yes | no | no |
 | View erased-organization receipts | yes | no | no |
 | Read and answer customers' messages | yes | no | yes |
+| Publish the state of the service | yes | no | yes |
 | View the operator trail | yes | no | no |
 | Manage staff (never one's own row) | yes | no | no |
 
@@ -603,6 +612,7 @@ Amended 2026-11-25 where the text above was ambiguous or did not fit:
 | `operator.erasure_cancelled` | yes | none | yes |
 | `operator.support_answered` | yes | none | yes, with the conversation's id |
 | `support.listed`, `support.read` | no | none | yes |
+| `status.incident_opened`, `status.incident_updated` | no | none | yes, with the incident's id |
 | `organization.viewed` | no | none | yes |
 | `organizations.searched` | no | none (the search text is not stored) | yes |
 | `staff.role_changed`, `staff.disabled` | no | none | yes |

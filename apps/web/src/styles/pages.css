@@ -246,6 +246,14 @@
 /* Existing subpages in the public style (A3, issue 384). */
 @layer components {
   /* Docs code blocks: ink, mono, with a visible copy button and its status beside it. */
+  .service-status { display: grid; gap: 2.5rem; max-width: 44rem; margin-top: 2.5rem; }
+  .service-status h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .service-status section { display: grid; gap: 0.75rem; }
+  .service-parts li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; border-block-start: 1px solid var(--color-border-subtle); }
+  .service-incident { display: grid; gap: 1rem; padding: 1.25rem; border: 1px solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-panel); }
+  .service-incident-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+  .service-incident h3 { font-weight: 600; }
+  .service-incident ol { display: grid; gap: 1rem; }
   .policy-copy .code-example { display: block; margin-top: 1rem; padding: 1rem 1.25rem; border: 0; border-radius: var(--radius-md); background: var(--color-ink); color: var(--color-on-ink); line-height: 1.6; }
   .policy-copy textarea.code-example { resize: vertical; }
   .policy-copy .code-example:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

@@ -6,7 +6,7 @@ import { api } from "./client";
 export type StaffMember = components["schemas"]["StaffOut"];
 export type EventFilters = { org_id: string; staff_id: string; action: string; page: number };
 /** Every action the operator trail records (operator-portal spec, "Audit events"). */
-export const ACTIONS = ["organizations.searched", "organization.viewed", "billing_profile.viewed", "support.listed", "support.read", "operator.support_answered", "operator.plan_changed",
+export const ACTIONS = ["organizations.searched", "organization.viewed", "billing_profile.viewed", "support.listed", "support.read", "operator.support_answered", "status.incident_opened", "status.incident_updated", "operator.plan_changed",
   "operator.billing_profile_updated", "operator.suspended", "operator.reactivated", "operator.export_requested", "operator.closure_started",
   "operator.closure_cancelled", "operator.erasure_requested", "operator.erasure_approved", "operator.erasure_cancelled",
   "staff.added", "staff.role_changed", "staff.disabled", "staff.enabled", "erasure.executed"] as const;

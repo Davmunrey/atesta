@@ -11,6 +11,8 @@
       "erasure_expired": "Esta solicitud de borrado ha caducado: han pasado más de 7 días. Crea una nueva.",
       "erasure_pending": "Ya hay una solicitud de borrado abierta para esta organización.",
       "forbidden": "Tu rol no permite esta acción.",
+      "incident_open": "Esa parte ya tiene una incidencia abierta: añade una actualización.",
+      "incident_solved": "Esa incidencia ya está resuelta: abre otra si ha vuelto a pasar.",
       "invalid_field": "Revisa el campo marcado: su formato no es válido.",
       "invalid_plan": "El plan o algún complemento no existe.",
       "last_admin": "Debe quedar al menos una persona administradora activa.",

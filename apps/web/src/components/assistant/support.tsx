@@ -28,6 +28,7 @@ export function TeamHelp({ orgId, view, setView }: { orgId: string; view: TeamVi
   const { read } = useUnread(orgId, useMyId());
   const thread = typeof view === "object" ? query.data?.threads.find((x) => x.id === view.thread) : undefined;
   useEffect(() => { if (thread) read(thread); }, [thread, read]);
+  const service = useTranslations("status");
   if (view === "write") return <Write orgId={orgId} promised={query.data?.answer_by} done={(made) => setView({ thread: made.id })} back={() => setView("home")} />;
   if (thread) return <Conversation key={thread.id} orgId={orgId} thread={thread} back={() => setView("home")} />;
   return <section aria-labelledby={id} className="assistant-team">
@@ -39,6 +40,7 @@ export function TeamHelp({ orgId, view, setView }: { orgId: string; view: TeamVi
         <button type="button" className="assistant-flow" onClick={() => setView({ thread: x.id })}>
           <span className="support-first">{x.messages[0]!.body}</span> <Badge state={BADGE[x.status]}>{t(`status.${x.status}`)}</Badge></button></li>)}</ul> : null}
     </>}
+    <p><a href="/estado" className="text-link underline">{service("title")}</a></p>
   </section>;
 }
 

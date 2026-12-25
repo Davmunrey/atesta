@@ -233,11 +233,16 @@ OPERATOR_READ: dict[str, frozenset[str]] = {
         # ADR-017 amendment 1: what customers write to the team, and never who wrote it.
         "support_threads": "id organization_id page error_code opened_at",
         "support_messages": "id organization_id thread_id turn body written_at",
+        "service_incidents": "id part severity started_at",
+        "service_incident_updates": "id incident_id state body_es body_en written_at",
     }.items()
 }
 # ADR-012 amendment 12: the service notice outbox. No RLS, ids and a kind only: atesta_operator
 # inserts (no read), and the worker, as atesta_app, reads it and marks rows sent.
 OUTBOX = frozenset({"service_notices"})
+# ADR-012 amendment 17: how the service is, public and about no customer. No RLS. atesta_app only
+# reads; atesta_operator reads and adds.
+SERVICE_STATUS = frozenset({"service_incidents", "service_incident_updates"})
 CATALOG = frozenset(
     {"frameworks", "requirements", "controls", "checks", "control_checks", "mappings"}
 )
@@ -262,6 +267,7 @@ def class_sets(extra_tenant: frozenset[str] = frozenset()) -> dict[str, frozense
         "queue": QUEUE,
         "operator": OPERATOR,
         "outbox": OUTBOX,
+        "service_status": SERVICE_STATUS,
     }
 
 

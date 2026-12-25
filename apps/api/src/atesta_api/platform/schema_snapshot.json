@@ -560,6 +560,15 @@
   ],
   [
    "invitations",
+   "invited_person",
+   "SELECT",
+   "PERMISSIVE",
+   "public",
+   "((app_setting_uuid('app.organization_id'::text) IS NULL) AND (accepted_at IS NULL) AND (revoked_at IS NULL) AND (lower((email COLLATE \"C\")) = ( SELECT lower((u.email COLLATE \"C\")) AS lower\n   FROM users u\n  WHERE ((u.id = app_setting_uuid('app.user_id'::text)) AND u.email_verified))))",
+   ""
+  ],
+  [
+   "invitations",
    "operator_metadata_read",
    "SELECT",
    "PERMISSIVE",
@@ -1117,6 +1126,69 @@
    "(organization_id = app_setting_uuid('app.organization_id'::text))"
   ],
   [
+   "support_messages",
+   "customer_never_answers",
+   "INSERT",
+   "RESTRICTIVE",
+   "atesta_app",
+   "",
+   "(turn <> 'answer'::text)"
+  ],
+  [
+   "support_messages",
+   "operator_only_answers",
+   "INSERT",
+   "RESTRICTIVE",
+   "atesta_operator",
+   "",
+   "((turn = 'answer'::text) AND (written_by IS NULL))"
+  ],
+  [
+   "support_messages",
+   "operator_support_answer",
+   "INSERT",
+   "PERMISSIVE",
+   "atesta_operator",
+   "",
+   "((turn = 'answer'::text) AND (written_by IS NULL))"
+  ],
+  [
+   "support_messages",
+   "operator_support_read",
+   "SELECT",
+   "PERMISSIVE",
+   "atesta_operator",
+   "true",
+   ""
+  ],
+  [
+   "support_messages",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
+   "support_threads",
+   "operator_support_read",
+   "SELECT",
+   "PERMISSIVE",
+   "atesta_operator",
+   "true",
+   ""
+  ],
+  [
+   "support_threads",
+   "tenant_isolation",
+   "ALL",
+   "PERMISSIVE",
+   "public",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))",
+   "(organization_id = app_setting_uuid('app.organization_id'::text))"
+  ],
+  [
    "training_acknowledgements",
    "tenant_isolation",
    "ALL",
@@ -1624,6 +1696,18 @@
   ],
   [
    "organizations",
+   "paused_at",
+   "atesta_app",
+   "UPDATE"
+  ],
+  [
+   "organizations",
+   "trial_extended_at",
+   "atesta_app",
+   "UPDATE"
+  ],
+  [
+   "organizations",
    "updated_at",
    "atesta_app",
    "UPDATE"
@@ -1821,6 +1905,18 @@
    "INSERT,SELECT"
   ],
   [
+   "service_incident_updates",
+   "",
+   "atesta_app",
+   "SELECT"
+  ],
+  [
+   "service_incidents",
+   "",
+   "atesta_app",
+   "SELECT"
+  ],
+  [
    "service_notices",
    "",
    "atesta_app",
@@ -1912,6 +2008,18 @@
   ],
   [
    "suppliers",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "",
+   "atesta_app",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_threads",
    "",
    "atesta_app",
    "INSERT,SELECT"
@@ -2303,6 +2411,12 @@
    "SELECT"
   ],
   [
+   "organizations",
+   "trial_extended_at",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
    "scans",
    "finished_at",
    "atesta_operator",
@@ -2323,6 +2437,66 @@
   [
    "scans",
    "status",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "body_en",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "body_es",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "incident_id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "state",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incident_updates",
+   "written_at",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "service_incidents",
+   "id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incidents",
+   "part",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incidents",
+   "severity",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "service_incidents",
+   "started_at",
    "atesta_operator",
    "SELECT"
   ],
@@ -2373,6 +2547,72 @@
    "updated_at",
    "atesta_operator",
    "INSERT,SELECT,UPDATE"
+  ],
+  [
+   "support_messages",
+   "body",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "organization_id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "thread_id",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "turn",
+   "atesta_operator",
+   "INSERT,SELECT"
+  ],
+  [
+   "support_messages",
+   "written_at",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "support_threads",
+   "error_code",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "support_threads",
+   "id",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "support_threads",
+   "opened_at",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "support_threads",
+   "organization_id",
+   "atesta_operator",
+   "SELECT"
+  ],
+  [
+   "support_threads",
+   "page",
+   "atesta_operator",
+   "SELECT"
   ]
  ]
 }

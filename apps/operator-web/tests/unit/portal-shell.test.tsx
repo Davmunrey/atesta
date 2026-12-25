@@ -33,10 +33,10 @@ it("shows each role its sections", async () => {
   renderWithProviders(<PortalShell><Email /></PortalShell>);
   const nav = await screen.findByRole("navigation", { name: "Secciones del portal" });
   expect(within(nav).getAllByRole("link").map((a) => a.textContent)).toEqual(
-    ["Organizaciones", "Mensajes", "Organizaciones borradas", "Equipo", "Registro de operaciones"]);
+    ["Organizaciones", "Mensajes", "Estado del servicio", "Organizaciones borradas", "Equipo", "Registro de operaciones"]);
   expect(within(nav).getByRole("link", { name: "Organizaciones" }).getAttribute("aria-current")).toBe("page");
   cleanup();
-  for (const [role, sections] of [["billing", ["Organizaciones"]], ["support", ["Organizaciones", "Mensajes"]]] as const) {
+  for (const [role, sections] of [["billing", ["Organizaciones"]], ["support", ["Organizaciones", "Mensajes", "Estado del servicio"]]] as const) {
     stubApi(me(role));
     renderWithProviders(<PortalShell><Email /></PortalShell>);
     const limited = await screen.findByRole("navigation", { name: "Secciones del portal" });

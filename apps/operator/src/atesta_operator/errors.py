@@ -31,6 +31,8 @@ STATUS: dict[str, int] = {
     "operator.erasure_executed": 409,
     "operator.last_admin": 409,
     "operator.self_change": 409,
+    "operator.incident_open": 409,
+    "operator.incident_solved": 409,
 }
 
 

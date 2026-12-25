@@ -106,6 +106,20 @@ from atesta_api.modules.notifications.service import (
     queue_service_notice,
     send_service_notice,
 )
+from atesta_api.modules.notifications.service_status import (
+    MAX_BODY as STATUS_MAX_BODY,
+)
+from atesta_api.modules.notifications.service_status import Part as ServicePart
+from atesta_api.modules.notifications.service_status import (
+    Said,
+    StatusOut,
+    open_service_incident,
+    service_status,
+    update_service_incident,
+)
+from atesta_api.modules.notifications.service_status import Severity as ServiceSeverity
+from atesta_api.modules.notifications.service_status import UpdateState as ServiceUpdateState
+from atesta_api.modules.notifications.service_status import router as status_router
 from atesta_api.modules.notifications.support import (
     MAX_BODY as SUPPORT_MAX_BODY,
 )
@@ -142,6 +156,7 @@ def install_notifications(app: FastAPI) -> None:
     app.include_router(public_router)
     app.include_router(chat_router)
     app.include_router(support_router)
+    app.include_router(status_router)
     app.include_router(chat_link_router)
     app.include_router(chat_inbound_router)
     configure_webhooks(WebhookKeys.from_env())  # without ATESTA_WEBHOOK_KEY webhooks are off
@@ -149,6 +164,15 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "STATUS_MAX_BODY",
+    "Said",
+    "ServicePart",
+    "ServiceSeverity",
+    "ServiceUpdateState",
+    "StatusOut",
+    "open_service_incident",
+    "service_status",
+    "update_service_incident",
     "remind_trial",
     "email_closure",
     "remind_closure",

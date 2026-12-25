@@ -6364,5 +6364,51 @@
     "nothing": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything.",
     "nothingAdmin": "If you do nothing, nothing is deleted: the organization is read-only and you can read and download everything. An owner can add 7 days.",
     "take": "What to take with you"
+  },
+  "status": {
+    "title": "Service status",
+    "loading": "Reading the status…",
+    "calm": "There is no open incident.",
+    "open": "{count, plural, one {There is one open incident.} other {There are # open incidents.}}",
+    "unknown": "We could not read the status. Atesta may not be answering.",
+    "retry": "Try again",
+    "write": "If something does not work for you and is not here, write to <link>{email}</link>.",
+    "parts": "Parts of the service",
+    "fine": "No incidents",
+    "solvedTitle": "Solved in the last 30 days",
+    "noneSolved": "None.",
+    "sourceTitle": "Where this comes from",
+    "source": "The Atesta team publishes it when it finds a problem. It is not an automatic measurement. Times are those of mainland Spain.",
+    "notice": "Service incident: {parts}.",
+    "link": "See the status",
+    "degraded": "Having problems",
+    "down": "Not working",
+    "part": {
+      "app": "Application",
+      "sign_in": "Sign-in",
+      "files": "Files and evidence",
+      "scans": "Microsoft 365 and Google Workspace scans",
+      "email": "Emails and notices",
+      "api": "API and webhooks"
+    },
+    "state": {
+      "investigating": "Investigating",
+      "fixing": "Fixing",
+      "solved": "Solved"
+    }
+  },
+  "news": {
+    "title": "What is new",
+    "version": "{date} · version {version}",
+    "items": {
+      "policies": "Write your policies in Atesta: ten templates, approval and versions.",
+      "import": "Bring your self-assessment and your suppliers from Excel or CSV, with a preview before saving.",
+      "risks": "Keep the risks of the whole organization, with an owner, a treatment and a review.",
+      "audits": "Plan internal audits and follow each finding until it is corrected.",
+      "continuity": "Record the impact analysis, the plan and the continuity tests of each service.",
+      "governance": "Manage objectives, committees, minutes and the management review.",
+      "documents": "Upload a certificate, a contract or a policy, and Atesta proposes its data with the page it comes from.",
+      "batch": "Assess measures one after another and assign several at once."
+    }
   }
 }

@@ -6364,5 +6364,51 @@
     "nothing": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo.",
     "nothingAdmin": "Si no haces nada, no se borra nada: la organización queda en solo lectura y puedes consultarlo y descargarlo todo. Una persona propietaria puede añadir 7 días.",
     "take": "Qué llevarte"
+  },
+  "status": {
+    "title": "Estado del servicio",
+    "loading": "Leyendo el estado…",
+    "calm": "No hay ninguna incidencia abierta.",
+    "open": "{count, plural, one {Hay una incidencia abierta.} other {Hay # incidencias abiertas.}}",
+    "unknown": "No hemos podido leer el estado. Es posible que Atesta no esté respondiendo.",
+    "retry": "Volver a intentarlo",
+    "write": "Si algo no te funciona y no aparece aquí, escribe a <link>{email}</link>.",
+    "parts": "Partes del servicio",
+    "fine": "Sin incidencias",
+    "solvedTitle": "Resueltas en los últimos 30 días",
+    "noneSolved": "Ninguna.",
+    "sourceTitle": "De dónde sale",
+    "source": "Lo publica el equipo de Atesta cuando detecta un problema. No es una medición automática. Las horas son las de España peninsular.",
+    "notice": "Incidencia en el servicio: {parts}.",
+    "link": "Ver el estado",
+    "degraded": "Con problemas",
+    "down": "No funciona",
+    "part": {
+      "app": "Aplicación",
+      "sign_in": "Inicio de sesión",
+      "files": "Archivos y evidencias",
+      "scans": "Escaneos de Microsoft 365 y Google Workspace",
+      "email": "Correos y avisos",
+      "api": "API y webhooks"
+    },
+    "state": {
+      "investigating": "Investigándolo",
+      "fixing": "Arreglándolo",
+      "solved": "Resuelta"
+    }
+  },
+  "news": {
+    "title": "Novedades",
+    "version": "{date} · versión {version}",
+    "items": {
+      "policies": "Escribe tus políticas dentro de Atesta: diez plantillas, aprobación y versiones.",
+      "import": "Trae tu autoevaluación y tus proveedores desde Excel o CSV, con vista previa antes de guardar.",
+      "risks": "Lleva los riesgos de toda la organización, con responsable, tratamiento y revisión.",
+      "audits": "Planifica auditorías internas y sigue cada hallazgo hasta su corrección.",
+      "continuity": "Registra el análisis de impacto, el plan y las pruebas de continuidad de cada servicio.",
+      "governance": "Gestiona objetivos, comités, actas y la revisión por la dirección.",
+      "documents": "Sube un certificado, un contrato o una política y Atesta te propone sus datos con la página de la que salen.",
+      "batch": "Evalúa las medidas una tras otra y asigna varias a la vez."
+    }
   }
 }

@@ -30,7 +30,7 @@ function useNavigation(staff: Staff | undefined): NavGroup[] | null {
   return [
     { group: t("customers"), items: [
       { key: "/", label: t("organizations"), href: "/", icon: "home" as const },
-      ...(canAnswer(staff.role) ? [{ key: "/messages", label: t("messages"), href: "/messages", icon: "assistant" as const }] : []),
+      ...(canAnswer(staff.role) ? [{ key: "/messages", label: t("messages"), href: "/messages", icon: "assistant" as const }, { key: "/status", label: t("status"), href: "/status", icon: "incidents" as const }] : []),
       ...(admin ? [{ key: "/erased", label: t("erased"), href: "/erased", icon: "notApplicable" as const }] : []),
     ] },
     ...(admin ? [{ group: t("admin"), items: [
