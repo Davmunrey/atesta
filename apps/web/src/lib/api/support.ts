@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { unwrap } from "@atesta/ui/api-error";
 import type { components } from "@/lib/api/schema";
+import { FOR_FRAME } from "@/lib/late-answers";
 import { api } from "./client";
 import { useMutation } from "./use-mutation";
 
@@ -12,9 +13,9 @@ const PATH = "/api/v1/orgs/{org_id}/support";
 const key = (orgId: string | null) => ["support", orgId] as const;
 
 /** A person's conversations with the Atesta team (customer-experience spec, issue 718). */
-export function useSupport(orgId: string | null) {
+export function useSupport(orgId: string | null, options?: typeof FOR_FRAME) {
   return useQuery({
-    queryKey: key(orgId), retry: false, enabled: orgId !== null, staleTime: 60_000,
+    queryKey: key(orgId), retry: false, enabled: orgId !== null, staleTime: 60_000, ...options,
     queryFn: () => unwrap(api.GET(PATH, { params: { path: { org_id: orgId! } } })),
   });
 }
@@ -49,7 +50,7 @@ const answeredAt = (thread: SupportThread) => thread.status === "answered" ? thr
 
 /** The person's own conversations with an answer they have not opened here, and how to say it was opened. */
 export function useUnread(orgId: string | null, me: string | null) {
-  const threads = useSupport(orgId).data?.threads ?? [];
+  const threads = useSupport(orgId, FOR_FRAME).data?.threads ?? [];
   const raw = useSyncExternalStore(subscribe, () => orgId ? stored(orgId) : "", () => "");
   const read = useCallback((thread: SupportThread) => {
     const at = answeredAt(thread);
