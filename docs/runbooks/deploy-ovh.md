@@ -83,7 +83,7 @@ Push them, and write one file per server with the digests that `docker push` pri
 | Server | File |
 |---|---|
 | `app` | `ATESTA_WEB_HOST`, `ATESTA_ADMIN_HOST`, `ATESTA_WEB_IMAGE`, `ATESTA_API_IMAGE`, `ATESTA_OPERATOR_IMAGE` |
-| `jobs` | `ATESTA_WORKER_IMAGE`, `ATESTA_EGRESS_IMAGE`, `ATESTA_SCAN_IMAGE` |
+| `jobs` | `ATESTA_WORKER_IMAGE`, `ATESTA_API_IMAGE`, `ATESTA_EGRESS_IMAGE`, `ATESTA_SCAN_IMAGE` |
 
 `deploy.sh` refuses an image without its digest. Each server signs in to the registry once, as root,
 with a key that can only read.
@@ -100,8 +100,8 @@ DATABASE_DEVICE=/dev/sdb ./setup.sh app    # on app
 ```
 
 It can be run again at any time. It says what is still missing: the copies until their file exists, and
-the watch until its own does. Copy `/etc/atesta/database-app.env` and `/etc/atesta/db-ca.pem` from `app`
-to `jobs`, over SSH, without leaving them anywhere in between.
+the watch until its own does. Copy `database-app.env`, `database-owner.env` and `db-ca.pem` from
+`/etc/atesta` on `app` to `jobs`, over SSH, without leaving them anywhere in between.
 
 ### The files with settings and secrets
 
@@ -111,7 +111,7 @@ All in `/etc/atesta`, owned by root, mode 600. `setup.sh` writes the ones marked
 |---|---|---|
 | `shared.env` | both | `ATESTA_ENV=prod`; the `ATESTA_COGNITO_*` settings of section 4; `ATESTA_WEB_ORIGIN` and `ATESTA_WEB_BASE_URL`; `ATESTA_EVIDENCE_STORE=s3`, `ATESTA_EVIDENCE_SCANNER=clamd`; `ATESTA_EVIDENCE_BUCKET` and `ATESTA_SCAN_BUCKET`, the same bucket; `ATESTA_S3_ENDPOINT` and `ATESTA_S3_REGION`; `ATESTA_MAIL_FROM`, `ATESTA_SES_CONFIGURATION_SET`, `AWS_DEFAULT_REGION=eu-south-2`; `ATESTA_NOTIFICATIONS_KEY` |
 | `api.env` | `app` | `ATESTA_SESSION_KEY`; the `api` storage key as `ATESTA_S3_ACCESS_KEY_ID` and `ATESTA_S3_SECRET_ACCESS_KEY`; the Microsoft sign-in app |
-| `erasure.env` | `app` | The `erasure` storage key; the `erasure` AWS key as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` |
+| `erasure.env` | `jobs` | The `erasure` storage key; `ATESTA_EVIDENCE_COPY_BUCKET`, `ATESTA_EVIDENCE_COPY_ENDPOINT` and `ATESTA_EVIDENCE_COPY_REGION`, the `evidence_copy` of the `buckets` output; the `erasure` AWS key as `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` |
 | `operator.env` | `app` | `ATESTA_ENV=prod`; `ATESTA_OPERATOR_SESSION_KEY`; `ATESTA_OPERATOR_WEB_ORIGIN`; the `ATESTA_STAFF_COGNITO_*` settings; the customers' `ATESTA_COGNITO_USER_POOL_ID` and `ATESTA_COGNITO_APP_CLIENT_ID`, so that it refuses to start on their pool; `AWS_DEFAULT_REGION` and the `operator` AWS key |
 | `worker.env` | `jobs` | The `worker` storage key; the `worker` AWS key |
 | `watch.env` | both | `ATESTA_ALERT_TOPIC`, `AWS_DEFAULT_REGION` and the `watch` AWS key |
@@ -188,15 +188,62 @@ For a lost server, or for data damaged by mistake. **Measured on 2026-12-25: 10 
 empty database on a test machine.** Measure it again on OVHcloud, with real size, before promising a
 time to anyone. At most 5 minutes of work are lost.
 
-1. Stop the worker on `jobs`: `docker compose -f /opt/atesta/compose.yaml --env-file /etc/atesta/images.env stop worker`.
+1. On `jobs`, `systemctl stop atesta-erasure.timer atesta-erasure`, and stop the worker: `docker compose -f /opt/atesta/compose.yaml --env-file /etc/atesta/images.env stop worker`.
 2. The old server must be off, or it writes to the same copies.
 3. On a new server: `RESTORE=1 DATABASE_DEVICE=/dev/sdb ./setup.sh app`, then the files of section 6,
    with the same `secret.conf`.
 4. `app/restore.sh latest`, or a moment with its time zone: `app/restore.sh "2026-12-25 16:55:00+00"`.
-5. `deploy.sh`, then the restore check of `docs/runbooks/restore.md` once that runbook is in `main`.
-6. Copy `database-app.env` and `db-ca.pem` to `jobs` again: the new server has its own. Start the worker.
+5. `deploy.sh`, which also brings the schema up to date. Before anyone is let in, the restore check (it
+   only reads; `docs/runbooks/restore.md`, section 3, says what each answer means):
+   `docker compose -f /opt/atesta/compose.yaml --env-file /etc/atesta/images.env run --rm migrate python -m atesta_api.ops.restore_check`.
+6. Copy `database-app.env`, `database-owner.env` and `db-ca.pem` to `jobs` again: the new server has its
+   own.
+7. Before any erasure, the closures cancelled after the chosen moment: the restore undid the cancellation,
+   and the task would delete a customer who stayed. Compare with the old database, as in `docs/runbooks/restore.md`,
+   section 4. If it cannot be read, ask the owners of every organization with an approved request. Then
+   repeat what was erased (below).
+8. Start the worker and the timer.
 
 Rehearse it every quarter on a server that is deleted afterwards, against a copy of the backups.
+
+### Repeat what was erased after that moment
+
+Whoever was erased between the chosen moment and now exists again. The list is in the journal of `jobs`,
+which keeps a year and the copies go back 35 days, so it is always there while `jobs` itself is not lost:
+
+```bash
+journalctl -u atesta-erasure -o cat --since "<the chosen moment>" | grep -E '"erasure\.(executed|to_confirm|files_left|accounts)"'
+```
+
+- **Accounts:** each `erasure.accounts` line has the ids in `accounts`. On `app`,
+  `runuser -u postgres -- psql -d atesta`, then:
+
+  ```sql
+  SET ROLE atesta_owner;
+  UPDATE users SET deletion_requested_at = now() WHERE id = ANY('{<ids>}') AND deletion_requested_at IS NULL;
+  ```
+
+- **Organizations:** every other line has its id in `organization`. If it was approved before the moment,
+  the next run repeats it. If not, have it requested and approved again the same day
+  (`docs/runbooks/offboarding.md`).
+
+Then, with the timer still stopped, `systemctl start atesta-erasure` once and read what it did: an account it counts as
+`kept` had left an organization after the moment, so end that membership and repeat. Whoever asked after the
+moment and had not been erased yet is on no list: say so when you tell the customers what was lost.
+
+### If the region of the evidence files is lost
+
+Every file is also in `evidence_copy`, in the region of the database copies, with its lock. The API
+and the worker have no key for it, on purpose. To read from it: in `infra/ovh/storage.tf` give `api`
+and `worker` the same policy on `local.copy`, apply, and put its name, endpoint and region in
+`shared.env` on both servers, as `ATESTA_EVIDENCE_BUCKET`, `ATESTA_SCAN_BUCKET`, `ATESTA_S3_ENDPOINT`
+and `ATESTA_S3_REGION`. Then `deploy.sh` with the same images. **Never tried.**
+
+Before that, on `jobs`: `systemctl disable --now atesta-erasure.timer atesta-evidence-copy.timer`. An
+erasure must reach both places, so it waits until the region is back; tell the customers whose date
+passes. While this lasts a new file has no second copy. When the region is back, copy to it what is new,
+undo the change and enable both timers again.
+To prove first, on staging: that the copy keeps each version's id, because the API opens the version that was scanned.
 
 ## 10. When an alarm arrives
 
@@ -211,10 +258,60 @@ for up to a year: `journalctl CONTAINER_NAME=atesta-api-1 --since -1h`.
 | `the last copy … hours old`, `not reaching the copies` | `journalctl -u 'atesta-backup*'`; then `runuser -u postgres -- pgbackrest --stanza=atesta check`. The disk fills while this lasts |
 | `the database disk has … left` | The copies first (above). Then enlarge the volume: `database_gb`, apply, `resize2fs` |
 | `files have waited more than an hour`, `signatures are more than 3 days old` | On `jobs`: `systemctl status atesta-clamd clamav-freshclam`. Files stay closed meanwhile, never open unscanned |
-| `an erasure of an organization failed` | `journalctl -u atesta-erasure`. Customers were promised a date |
+| `… evidence files are not in their copy`, `cannot be checked` | On `jobs`: `journalctl -u atesta-evidence-copy`. In OVHcloud's panel: the replication rule of the evidence bucket is on. Then "Replicate existing objects" there |
+| `an erasure of an organization failed` | On `jobs`: `journalctl -u atesta-erasure`. Customers were promised a date |
+| `the worker's queues stopped` | The worker's log, after `worker.lane_failed`. Usually the database: is `app` on, and does `jobs` reach its port 5432? |
 | `scans failed in 24 hours` | The worker's log gives each scan's code (`scanner/atesta_scanner/exits.py`) |
 
-## 11. Every month
+## 11. Staging
+
+Production's own code, configuration and images, with made-up data only, on servers that exist while a
+version is being tried and are deleted afterwards (ISO/IEC 27001:2022 control 8.31). **Every version
+goes through it before production, with the same digests.**
+
+It shares nothing with production: its own Public Cloud project and tokens, state buckets, state
+passphrase, sign-in pools, storage keys and database. Its app's keys cannot reach production's.
+There are no alarms, and no copies of the database.
+
+Once: a second project (section 1), its two state buckets, and a folder outside the repository, named
+in `ATESTA_STAGING`:
+
+| File | What it holds |
+|---|---|
+| `ovh.backend`, `identity.backend` | `bucket`, `region` and `endpoints` of each state, as in sections 3 and 4 |
+| `ovh.tfvars` | `project_id`, `admin_cidrs`, `ssh_public_key` |
+| `identity.tfvars` | `app_host`, `admin_host`, `mail_domain` and the rest of section 4, with staging's own names |
+| `api.env`, optional | The Microsoft sign-in app's settings of section 6, for a test tenant |
+| `m365-scanner.json`, optional | The scanner's certificate for that tenant |
+
+Then, with the variables of section 3 for the staging project, `ATESTA_STAGING_AWS_PROFILE` with the
+name of the profile of section 4's AWS account (`AWS_*` are OVHcloud's bucket here), and `ATESTA_REGISTRY`,
+`ATESTA_REGISTRY_USER` and `ATESTA_REGISTRY_TOKEN` (a key that can only read):
+
+```bash
+infra/ovh/staging.py up app-images.env jobs-images.env   # the files of section 5, with staging's hosts
+infra/ovh/staging.py down                                # deletes the servers and all that is in them
+```
+
+- `up` shows each plan and waits for a yes. It writes the files of section 6 with new secrets, which stay on
+  the servers only, prepares both servers and puts the version in service.
+- Run again over a staging that is up, it keeps its data and its keys: that is how an update is tried.
+- The address changes each time: it says which one, and waits until the names point at it.
+- A server that is switched off costs the same as one that is on. Only `down` stops the cost.
+- Certificates come from Let's Encrypt, which gives at most 5 a week for the same name. Past that, `up`
+  puts nothing in service until the week goes by.
+- It refuses to touch a state that is not staging's.
+
+To accept a version: sign in, upload a file, see it checked, download it, run a scan against a test
+tenant, open the staff portal, and `watch.py app --print` and `watch.py jobs --print` with nothing
+unexpected. The first time, and after a change to the erasure: close a made-up organization that has a
+file, let `atesta-erasure` run on `jobs`, and see every version gone from both buckets. **Never tried
+on OVHcloud.**
+
+Rehearsed on 2026-12-25 on two Debian 13 test machines, with stand-ins for OpenTofu, the storage and
+the staff pool: 49 seconds when Debian's packages were already installed. Never on OVHcloud.
+
+## 12. Every month
 
 Debian's security updates install by themselves. A person, once a month and one server at a time:
 `apt full-upgrade`, reboot if it asks, new images from the current `main`, and a look at

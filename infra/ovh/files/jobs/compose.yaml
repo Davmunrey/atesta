@@ -1,5 +1,5 @@
-# What runs on `jobs` in containers: the worker, and the proxy every scan goes out through. The scan
-# launcher and the antivirus are the server's own services (eu-hosting spec).
+# What runs on `jobs` in containers: the worker, the proxy every scan goes out through, and the two
+# tasks that reach every version of a file. The scan launcher and the antivirus are the server's own services (eu-hosting spec).
 name: atesta
 
 x-locked: &locked
@@ -10,9 +10,20 @@ x-locked: &locked
   restart: always
   logging: { driver: journald, options: { tag: "{{.Name}}" } }
 
+x-database: &database
+  # The database is on `app`. Its authority replaces the only one the image trusts (platform/db.py).
+  extra_hosts: ["db.atesta.internal:10.20.0.10"]
+  volumes:
+    - &authority
+      type: bind
+      source: /etc/atesta/db-ca.pem
+      target: /opt/venv/lib/python3.13/site-packages/atesta_api/platform/certs/rds-eu-south-2-bundle.pem
+      read_only: true
+      bind: { create_host_path: false }
+
 services:
   worker:
-    <<: *locked
+    <<: [*locked, *database]
     image: ${ATESTA_WORKER_IMAGE:?}
     env_file: [/etc/atesta/shared.env, /etc/atesta/database-app.env, /etc/atesta/worker.env]
     environment:
@@ -22,13 +33,8 @@ services:
       ATESTA_SCANS_AT_ONCE: "1"
     # The two sockets' groups, made by setup.sh with these numbers. No Docker socket, ever.
     group_add: ["10010", "10011"]
-    extra_hosts: ["db.atesta.internal:10.20.0.10"]
     volumes:
-      - type: bind
-        source: /etc/atesta/db-ca.pem
-        target: /opt/venv/lib/python3.13/site-packages/atesta_api/platform/certs/rds-eu-south-2-bundle.pem
-        read_only: true
-        bind: { create_host_path: false }
+      - *authority
       - { type: bind, source: /run/atesta-scan, target: /run/atesta-scan, read_only: true, bind: { create_host_path: false } }
       - { type: bind, source: /run/atesta-antivirus, target: /run/atesta-antivirus, read_only: true, bind: { create_host_path: false } }
     # A Google scan is two runs of up to an hour (LauncherRunner): a deployment waits for it.
@@ -39,8 +45,30 @@ services:
   egress:
     <<: *locked
     image: ${ATESTA_EGRESS_IMAGE:?}
+    # Microsoft 365 and Google Workspace only: no other product can be connected here.
+    command: [-c, /etc/envoy/consented.yaml, --log-level, warn, --disable-hot-restart]
     mem_limit: 256m
     networks: [out, scan]
+
+  # Every 6 hours, by atesta-erasure.timer. Its storage key is the only one that lifts the lock.
+  erasure:
+    <<: [*locked, *database]
+    profiles: [once]
+    restart: "no"
+    image: ${ATESTA_API_IMAGE:?}
+    command: [python, -m, atesta_api.ops.erase, --pending, --execute]
+    env_file: [/etc/atesta/shared.env, /etc/atesta/database-owner.env, /etc/atesta/erasure.env]
+    networks: [out]
+
+  # Every 6 hours, by atesta-evidence-copy.timer: is every file in the other region too?
+  evidence-copy:
+    <<: *locked
+    profiles: [once]
+    restart: "no"
+    image: ${ATESTA_API_IMAGE:?}
+    command: [python, -m, atesta_api.ops.evidence_copy]
+    env_file: [/etc/atesta/shared.env, /etc/atesta/erasure.env]
+    networks: [out]
 
 networks:
   out:

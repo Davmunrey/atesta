@@ -2,6 +2,7 @@
 Description=Starts one scan container per request (scan-launcher)
 After=docker.service
 Requires=docker.service
+RequiresMountsFor=/run/atesta-spool
 
 [Service]
 ExecStart=/usr/bin/python3 -I /opt/atesta/launcher.py

@@ -1,6 +1,8 @@
 [Unit]
 Description=Erase the organizations whose erasure was approved (ops/erase.py)
-After=docker.service postgresql@18-main.service
+After=docker.service
+# Before the first version is in service there is nothing to run, and nothing to erase.
+ConditionPathExists=/etc/atesta/images.env
 
 [Service]
 Type=oneshot

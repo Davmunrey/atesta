@@ -3,7 +3,7 @@
 # this folder:
 #   DATABASE_DEVICE=/dev/sdb ./setup.sh app     the web, the API, the portal and PostgreSQL
 #   RESTORE=1 DATABASE_DEVICE=/dev/sdb ./setup.sh app     the same, to bring back a copy (restore.sh)
-#   ./setup.sh jobs                             the worker, the scans and the antivirus
+#   ./setup.sh jobs                             the worker, the scans, the antivirus and the erasures
 # Safe to run again: it keeps data, keys and passwords that exist, and replaces settings.
 # It creates the passwords itself and prints none.
 set -euo pipefail
@@ -22,8 +22,9 @@ put() { # mode owner source target
 repository() { # name, key address, key fingerprint, source line
   local key="/etc/apt/keyrings/$1.asc"
   curl -fsSL "$2" -o "$key.new"
-  gpg --show-keys --with-colons "$key.new" | grep -q "^fpr:::::::::$3:" || {
-    echo "the key of $1 is not the expected one" >&2
+  # apt trusts every key in the file, so it must hold this one and no other.
+  [ "$(gpg --show-keys --with-colons "$key.new" | awk -F: '$1 == "pub" { p = 1 } $1 == "fpr" && p { print $10; p = 0 }')" = "$3" ] || {
+    echo "the key of $1 is not the expected one, or it is not alone" >&2
     exit 1
   }
   mv "$key.new" "$key"
@@ -32,18 +33,29 @@ repository() { # name, key address, key fingerprint, source line
   chmod 644 "/etc/apt/sources.list.d/$1.list"
 }
 
+refresh() {
+  # Debian's own daily job may hold the lists, and apt does not wait for that lock.
+  for _ in {1..40}; do
+    if apt-get update -q; then return; fi
+    sleep 15
+  done
+  return 1
+}
+
 both() {
-  apt-get update -q
+  # A new server is still installing its own things when it first answers.
+  if command -v cloud-init >/dev/null; then cloud-init status --wait >/dev/null || true; fi
+  put 644 root:root both/apt.conf /etc/apt/apt.conf.d/60atesta
+  refresh
   apt-get install -y -q ca-certificates curl gnupg openssl python3 unattended-upgrades e2fsprogs python3-boto3
   install -d -m 755 /etc/apt/keyrings
   repository docker https://download.docker.com/linux/debian/gpg \
     9DC858229FC7DD38854AE2D88D81803C0EBFCD88 "https://download.docker.com/linux/debian trixie stable"
-  apt-get update -q
+  refresh
   apt-get install -y -q docker-ce docker-ce-cli containerd.io docker-compose-plugin
   put 644 root:root both/docker.json /etc/docker/daemon.json
   put 644 root:root both/journald.conf /etc/systemd/journald.conf.d/atesta.conf
   put 644 root:root both/sshd.conf /etc/ssh/sshd_config.d/10-atesta.conf
-  put 644 root:root both/apt.conf /etc/apt/apt.conf.d/60atesta
   systemctl restart docker systemd-journald
   systemctl try-reload-or-restart ssh
   install -d -m 700 /etc/atesta
@@ -115,7 +127,7 @@ ROLES
 app() {
   repository pgdg https://www.postgresql.org/media/keys/ACCC4CF8.asc \
     B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 "https://apt.postgresql.org/pub/repos/apt trixie-pgdg main"
-  apt-get update -q
+  refresh
   disk
   apt-get install -y -q postgresql-18 pgbackrest
   certificate
@@ -130,7 +142,6 @@ app() {
   database
   for unit in app/*.service app/*.timer; do put 644 root:root "$unit" "/etc/systemd/system/$(basename "$unit")"; done
   systemctl daemon-reload
-  systemctl enable -q --now atesta-erasure.timer
   if [ -n "${RESTORE:-}" ]; then
     # A new server for copies that exist: its own empty database must never reach them.
     echo "now write /etc/pgbackrest/conf.d/secret.conf and run app/restore.sh" >&2
@@ -151,16 +162,16 @@ jobs() {
   put 644 root:root jobs/tmpfiles.conf /etc/tmpfiles.d/atesta.conf
   systemd-tmpfiles --create /etc/tmpfiles.d/atesta.conf
   put 644 root:root jobs/clamd.conf /etc/clamav/clamd.conf
-  put 644 root:root jobs/atesta-clamd.service /etc/systemd/system/atesta-clamd.service
   put 644 root:root jobs/apparmor-clamd /etc/apparmor.d/local/usr.sbin.clamd
   ! command -v apparmor_parser >/dev/null || apparmor_parser -r /etc/apparmor.d/usr.sbin.clamd || true
   install -d -m 700 /etc/atesta/scan-credentials
   put 644 root:root launcher.py /opt/atesta/launcher.py
-  put 644 root:root jobs/atesta-launcher.service /etc/systemd/system/atesta-launcher.service
+  for unit in jobs/*.service jobs/*.timer jobs/*.mount; do put 644 root:root "$unit" "/etc/systemd/system/$(basename "$unit")"; done
   systemctl daemon-reload
   # Debian's own unit would listen on another socket, open to every user (atesta-clamd.service).
   systemctl mask -q --now clamav-daemon.service clamav-daemon.socket
   systemctl enable -q --now clamav-freshclam
+  systemctl enable -q --now 'run-atesta\x2dspool.mount' atesta-erasure.timer atesta-evidence-copy.timer
   systemctl enable -q atesta-clamd atesta-launcher
   # The first signatures can still be on their way: it keeps trying by itself.
   systemctl restart --no-block atesta-clamd

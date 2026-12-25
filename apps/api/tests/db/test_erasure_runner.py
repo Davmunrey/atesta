@@ -312,3 +312,55 @@ def test_an_organization_whose_files_stay_fails_the_run_and_holds_back_no_other(
         "erasure.to_confirm",
     )
     assert _events(captured.out)[-1]["status"] == "failed"  # the alarm counts it
+
+
+def test_a_file_only_left_in_the_copy_keeps_the_request_open(
+    client: TestClient,
+    superuser: Engine,
+    database: URL,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    tmp_path: Path,
+) -> None:
+    """eu-hosting spec: the files of an erased organization are in two places."""
+    from atesta_api.modules.evidence.api import LocalEvidenceStore
+    from atesta_api.ops import erase
+
+    org = _closed_org(client, superuser, days_ago=31)
+    request = str(_request(superuser, org))
+    places = [tmp_path / name for name in ("here", "there")]
+    for place in places:
+        (place / str(org)).mkdir(parents=True)
+        (place / str(org) / "a.pdf").write_bytes(b"%PDF")
+    stores = [LocalEvidenceStore(place) for place in places]
+    monkeypatch.setattr(erase, "erasure_stores", lambda env: stores)
+
+    def run() -> dict[str, object]:
+        assert _run(monkeypatch, database, "--request", request, "--execute") == 0
+        return next(e for e in _events(capsys.readouterr().out) if e.get("request") == request)
+
+    first = run()
+    assert (first["event"], first["files_erased"]) == ("erasure.to_confirm", 1)  # one file
+    assert not any((place / str(org)).exists() for place in places)
+    with superuser.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE erasure_receipts SET erased_at = now() - interval '25 hours'"
+                " WHERE organization_id = :o"
+            ),
+            {"o": org},
+        )
+    (places[1] / str(org)).mkdir()
+    (places[1] / str(org) / "late.pdf").write_bytes(b"%PDF")  # it was on its way to the copy
+    late = run()
+    assert (late["event"], late["files_erased"], late["copies_erased"]) == (
+        "erasure.to_confirm",
+        0,
+        1,
+    )
+    assert run()["event"] == "erasure.executed"
+    with superuser.connect() as conn:
+        counts = conn.scalar(
+            text("SELECT row_counts FROM erasure_receipts WHERE organization_id = :o"), {"o": org}
+        )
+    assert counts["files_erased"] == 1  # what the owner's certificate says

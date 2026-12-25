@@ -69,16 +69,6 @@ services:
     env_file: [/etc/atesta/database-owner.env]
     networks: [public]
 
-  # Every 6 hours, by atesta-erasure.timer. Its storage key is the only one that lifts the lock.
-  erasure:
-    <<: [*locked, *database]
-    profiles: [once]
-    restart: "no"
-    image: ${ATESTA_API_IMAGE:?}
-    command: [python, -m, atesta_api.ops.erase, --pending, --execute]
-    env_file: [/etc/atesta/shared.env, /etc/atesta/database-owner.env, /etc/atesta/erasure.env]
-    networks: [public]
-
 networks:
   public:
     ipam: { config: [{ subnet: 172.30.0.0/24 }] }

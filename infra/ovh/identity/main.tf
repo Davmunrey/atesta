@@ -48,9 +48,20 @@ variable "state_passphrase" {
   }
 }
 
-variable "name" {
-  type    = string
-  default = "atesta-prod"
+variable "environment" {
+  description = "prod or staging, each with its own state: people, keys and email of one are never the other's."
+  type        = string
+  default     = "prod"
+  validation {
+    condition     = contains(["prod", "staging"], var.environment)
+    error_message = "Use prod or staging."
+  }
+}
+
+locals {
+  name = "atesta-${var.environment}"
+  # Staging is deleted after each use, so its silence tells nothing, and a health check costs money.
+  watched = var.environment == "prod"
 }
 
 variable "app_host" {
@@ -98,7 +109,7 @@ variable "staff_passkeys" {
 provider "aws" {
   region = "eu-south-2"
   default_tags {
-    tags = { project = "atesta", env = "prod", managed_by = "opentofu" }
+    tags = { project = "atesta", env = var.environment, managed_by = "opentofu" }
   }
 }
 
@@ -106,7 +117,7 @@ provider "aws" {
   alias  = "paris"
   region = "eu-west-3"
   default_tags {
-    tags = { project = "atesta", env = "prod", managed_by = "opentofu" }
+    tags = { project = "atesta", env = var.environment, managed_by = "opentofu" }
   }
 }
 
@@ -116,28 +127,28 @@ provider "aws" {
   alias  = "virginia"
   region = "us-east-1"
   default_tags {
-    tags = { project = "atesta", env = "prod", managed_by = "opentofu" }
+    tags = { project = "atesta", env = var.environment, managed_by = "opentofu" }
   }
 }
 
 module "ses_cognito" {
   source    = "../../modules/ses"
   providers = { aws = aws.paris }
-  name      = "${var.name}-cognito"
+  name      = "${local.name}-cognito"
   domain    = var.mail_domain
 }
 
 module "ses_notifications" {
   source          = "../../modules/ses"
-  name            = "${var.name}-notifications"
+  name            = "${local.name}-notifications"
   domain          = var.mail_domain
   mail_from_label = "bounce-notifications"
 }
 
 module "cognito" {
   source                = "../../modules/cognito"
-  name                  = var.name
-  domain_prefix         = var.name
+  name                  = local.name
+  domain_prefix         = local.name
   callback_urls         = ["https://${var.app_host}/auth/callback"]
   logout_urls           = ["https://${var.app_host}/"]
   email_sending_account = "DEVELOPER"
@@ -147,8 +158,8 @@ module "cognito" {
 
 module "staff_cognito" {
   source                = "../../modules/staff-cognito"
-  name                  = "${var.name}-staff"
-  domain_prefix         = "${var.name}-staff"
+  name                  = "${local.name}-staff"
+  domain_prefix         = "${local.name}-staff"
   callback_urls         = ["https://${var.admin_host}/auth/callback"]
   logout_urls           = ["https://${var.admin_host}/"]
   passkeys              = var.staff_passkeys
@@ -165,13 +176,14 @@ locals {
     Resource  = [module.ses_notifications.identity_arn, module.ses_notifications.configuration_set_arn]
     Condition = { StringEquals = { "ses:FromAddress" = [var.notifications_from] } }
   }
-  keys = {
+  keys = { for name, key in local.every_key : name => key if name != "watch" || local.watched }
+  every_key = {
     worker = {
       servers = [var.server_addresses.jobs]
       allow   = [local.send_mail]
     }
     erasure = { # deletes the sign-in account of whoever asked for it (account-deletion spec)
-      servers = [var.server_addresses.app]
+      servers = [var.server_addresses.jobs]
       allow   = [local.send_mail, { Action = ["cognito-idp:AdminDeleteUser"], Resource = [module.cognito.user_pool_arn], Condition = {} }]
     }
     operator = {
@@ -185,7 +197,7 @@ locals {
     watch = {
       servers = [var.server_addresses.app, var.server_addresses.jobs]
       allow = [
-        { Action = ["sns:Publish"], Resource = [aws_sns_topic.alerts.arn], Condition = {} },
+        { Action = ["sns:Publish"], Resource = aws_sns_topic.alerts[*].arn, Condition = {} },
         { Action = ["cloudwatch:PutMetricData"], Resource = ["*"], Condition = { StringEquals = { "cloudwatch:namespace" = ["Atesta/ovh"] } } },
       ]
     }
@@ -194,7 +206,7 @@ locals {
 
 resource "aws_iam_user" "server" {
   for_each = local.keys
-  name     = "${var.name}-ovh-${each.key}"
+  name     = "${local.name}-ovh-${each.key}"
 }
 
 resource "aws_iam_user_policy" "server" {
@@ -222,19 +234,21 @@ resource "aws_iam_access_key" "server" {
 }
 
 resource "aws_sns_topic" "alerts" {
-  name = "${var.name}-ovh-alerts"
+  count = local.watched ? 1 : 0
+  name  = "${local.name}-ovh-alerts"
 }
 
 resource "aws_sns_topic_subscription" "alerts" {
-  topic_arn = aws_sns_topic.alerts.arn
+  count     = local.watched ? 1 : 0
+  topic_arn = aws_sns_topic.alerts[0].arn
   protocol  = "email"
   endpoint  = var.alert_email
 }
 
 # watch.py leaves a mark every 5 minutes. No mark in 15: the server, its network or watch.py is down.
 resource "aws_cloudwatch_metric_alarm" "silent" {
-  for_each            = toset(["app", "jobs"])
-  alarm_name          = "${var.name}-ovh-${each.key}-silent"
+  for_each            = toset(local.watched ? ["app", "jobs"] : [])
+  alarm_name          = "${local.name}-ovh-${each.key}-silent"
   alarm_description   = "The server ${each.key} has said nothing for 15 minutes (docs/runbooks/deploy-ovh.md)."
   namespace           = "Atesta/ovh"
   metric_name         = "Alive"
@@ -245,12 +259,13 @@ resource "aws_cloudwatch_metric_alarm" "silent" {
   comparison_operator = "LessThanThreshold"
   threshold           = 1
   treat_missing_data  = "breaching"
-  alarm_actions       = [aws_sns_topic.alerts.arn]
-  ok_actions          = [aws_sns_topic.alerts.arn]
+  alarm_actions       = aws_sns_topic.alerts[*].arn
+  ok_actions          = aws_sns_topic.alerts[*].arn
 }
 
 # The console as a visitor reaches it: name, certificate and answer, asked from outside OVHcloud.
 resource "aws_route53_health_check" "console" {
+  count             = local.watched ? 1 : 0
   type              = "HTTPS"
   fqdn              = var.app_host
   port              = 443
@@ -262,36 +277,40 @@ resource "aws_route53_health_check" "console" {
 }
 
 resource "aws_sns_topic" "outside" {
+  count    = local.watched ? 1 : 0
   provider = aws.virginia
-  name     = "${var.name}-ovh-outside"
+  name     = "${local.name}-ovh-outside"
 }
 
 resource "aws_sns_topic_subscription" "outside" {
+  count     = local.watched ? 1 : 0
   provider  = aws.virginia
-  topic_arn = aws_sns_topic.outside.arn
+  topic_arn = aws_sns_topic.outside[0].arn
   protocol  = "email"
   endpoint  = var.alert_email
 }
 
 resource "aws_cloudwatch_metric_alarm" "outside" {
+  count               = local.watched ? 1 : 0
   provider            = aws.virginia
-  alarm_name          = "${var.name}-ovh-console-unreachable"
+  alarm_name          = "${local.name}-ovh-console-unreachable"
   alarm_description   = "The console does not answer from outside OVHcloud (docs/runbooks/deploy-ovh.md)."
   namespace           = "AWS/Route53"
   metric_name         = "HealthCheckStatus"
-  dimensions          = { HealthCheckId = aws_route53_health_check.console.id }
+  dimensions          = { HealthCheckId = aws_route53_health_check.console[0].id }
   statistic           = "Minimum"
   period              = 60
   evaluation_periods  = 3
   comparison_operator = "LessThanThreshold"
   threshold           = 1
   treat_missing_data  = "breaching"
-  alarm_actions       = [aws_sns_topic.outside.arn]
-  ok_actions          = [aws_sns_topic.outside.arn]
+  alarm_actions       = aws_sns_topic.outside[*].arn
+  ok_actions          = aws_sns_topic.outside[*].arn
 }
 
 resource "aws_budgets_budget" "monthly" {
-  name         = "${var.name}-ovh-identity"
+  count        = local.watched ? 1 : 0
+  name         = "${local.name}-ovh-identity"
   budget_type  = "COST"
   limit_amount = "25"
   limit_unit   = "USD"
@@ -303,6 +322,10 @@ resource "aws_budgets_budget" "monthly" {
     notification_type          = "FORECASTED"
     subscriber_email_addresses = [var.alert_email]
   }
+}
+
+output "environment" {
+  value = var.environment
 }
 
 output "settings" {
@@ -318,7 +341,7 @@ output "settings" {
     ATESTA_STAFF_COGNITO_DOMAIN        = module.staff_cognito.domain
     ATESTA_SES_CONFIGURATION_SET       = module.ses_notifications.configuration_set
     ATESTA_MAIL_FROM                   = var.notifications_from
-    ATESTA_ALERT_TOPIC                 = aws_sns_topic.alerts.arn
+    ATESTA_ALERT_TOPIC                 = one(aws_sns_topic.alerts[*].arn)
   }
 }
 

@@ -8,29 +8,29 @@ data "openstack_networking_network_v2" "public" {
 }
 
 resource "openstack_networking_network_v2" "private" {
-  name           = var.name
+  name           = local.name
   admin_state_up = true
 }
 
 resource "openstack_networking_subnet_v2" "private" {
-  name       = var.name
+  name       = local.name
   network_id = openstack_networking_network_v2.private.id
   cidr       = "10.20.0.0/24"
   no_gateway = true
 }
 
 resource "openstack_compute_keypair_v2" "admin" {
-  name       = "${var.name}-admin"
+  name       = "${local.name}-admin"
   public_key = var.ssh_public_key
 }
 
 resource "openstack_networking_secgroup_v2" "app" {
-  name        = "${var.name}-app"
+  name        = "${local.name}-app"
   description = "HTTP and HTTPS from anywhere, SSH from the admins, the database from jobs"
 }
 
 resource "openstack_networking_secgroup_v2" "jobs" {
-  name        = "${var.name}-jobs"
+  name        = "${local.name}-jobs"
   description = "SSH from the admins; nothing else comes in"
 }
 
@@ -69,22 +69,23 @@ resource "openstack_networking_secgroup_rule_v2" "ssh" {
 }
 
 locals {
-  servers = {
-    app  = { flavor = var.flavor.app, address = "10.20.0.10", group = openstack_networking_secgroup_v2.app.id }
-    jobs = { flavor = var.flavor.jobs, address = "10.20.0.20", group = openstack_networking_secgroup_v2.jobs.id }
+  servers = { for name, server in local.both : name => server if var.servers }
+  both = {
+    app  = { flavor = local.flavor.app, address = "10.20.0.10", group = openstack_networking_secgroup_v2.app.id }
+    jobs = { flavor = local.flavor.jobs, address = "10.20.0.20", group = openstack_networking_secgroup_v2.jobs.id }
   }
 }
 
 resource "openstack_networking_port_v2" "public" {
   for_each           = local.servers
-  name               = "${var.name}-${each.key}-public"
+  name               = "${local.name}-${each.key}-public"
   network_id         = data.openstack_networking_network_v2.public.id
   security_group_ids = [each.value.group]
 }
 
 resource "openstack_networking_port_v2" "private" {
   for_each           = local.servers
-  name               = "${var.name}-${each.key}-private"
+  name               = "${local.name}-${each.key}-private"
   network_id         = openstack_networking_network_v2.private.id
   security_group_ids = [each.value.group]
   fixed_ip {
@@ -95,7 +96,7 @@ resource "openstack_networking_port_v2" "private" {
 
 resource "openstack_compute_instance_v2" "this" {
   for_each    = local.servers
-  name        = "${var.name}-${each.key}"
+  name        = "${local.name}-${each.key}"
   flavor_name = each.value.flavor
   image_name  = var.image
   key_pair    = openstack_compute_keypair_v2.admin.name
@@ -111,20 +112,22 @@ resource "openstack_compute_instance_v2" "this" {
   # A new image or key must never replace a running server by itself.
   lifecycle {
     ignore_changes  = [image_name, key_pair]
-    prevent_destroy = true
+    prevent_destroy = local.prod
   }
 }
 
 resource "openstack_blockstorage_volume_v3" "database" {
-  name        = "${var.name}-database"
+  count       = var.servers ? 1 : 0
+  name        = "${local.name}-database"
   size        = var.database_gb
   volume_type = var.volume_type
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = local.prod
   }
 }
 
 resource "openstack_compute_volume_attach_v2" "database" {
+  count       = var.servers ? 1 : 0
   instance_id = openstack_compute_instance_v2.this["app"].id
-  volume_id   = openstack_blockstorage_volume_v3.database.id
+  volume_id   = openstack_blockstorage_volume_v3.database[0].id
 }

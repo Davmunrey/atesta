@@ -70,3 +70,19 @@ run "silence_is_an_alarm" {
     error_message = "A server that is off sends nothing."
   }
 }
+
+run "staging_has_people_and_keys_of_its_own_and_no_alarms" {
+  variables { environment = "staging" }
+  assert {
+    condition     = sort(keys(aws_iam_access_key.server)) == tolist(["erasure", "operator", "worker"])
+    error_message = "No key to speak for a server that is deleted every time."
+  }
+  assert {
+    condition     = length(aws_cloudwatch_metric_alarm.silent) + length(aws_route53_health_check.console) == 0
+    error_message = "Nothing that costs while nobody uses it."
+  }
+  assert {
+    condition     = output.settings.ATESTA_ALERT_TOPIC == null
+    error_message = "Staging tells nobody."
+  }
+}

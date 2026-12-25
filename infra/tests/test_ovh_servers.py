@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 FILES = Path(__file__).parents[1] / "ovh" / "files"
+ROOT = FILES.parents[2]
 SETUP = (FILES / "setup.sh").read_text()
 ROLES = ("app", "jobs")
 
@@ -39,7 +40,7 @@ def test_every_container_is_locked_down(role: str, name: str, service: dict[str,
     assert service["security_opt"] == ["no-new-privileges:true"]
     assert not service.keys() & {"privileged", "pid", "network_mode", "devices", "user"}
     assert service["restart"] == ("no" if "once" in service.get("profiles", []) else "always")
-    image = "API" if name in ("migrate", "catalog", "erasure") else name.upper()
+    image = "API" if name in ("migrate", "catalog", "erasure", "evidence-copy") else name.upper()
     assert service["image"] == f"${{ATESTA_{image}_IMAGE:?}}"  # from the digest-pinned file
 
 
@@ -78,7 +79,9 @@ def test_each_process_has_its_own_database_login_and_storage_key() -> None:
     assert files("app", "api") == {"database-app.env", "api.env"}
     assert files("app", "operator") == {"database-operator.env", "operator.env"}
     assert files("app", "migrate") == files("app", "catalog") == {"database-owner.env"}
-    assert files("app", "erasure") == {"database-owner.env", "erasure.env"}
+    # Not on the server that is open to the internet.
+    assert files("jobs", "erasure") == {"database-owner.env", "erasure.env"}
+    assert files("jobs", "evidence-copy") == {"erasure.env"}
     assert files("jobs", "worker") == {"database-app.env", "worker.env"}
 
 
@@ -91,6 +94,22 @@ def test_a_scan_can_only_go_out_through_the_proxy() -> None:
     assert scan["driver_opts"] == isolated
     on_it = [name for name, s in jobs["services"].items() if "scan" in s["networks"]]
     assert on_it == ["egress"]
+
+
+def test_a_scan_reaches_microsoft_and_google_and_nobody_else() -> None:
+    """No other product can be connected here, so the proxy names no other host."""
+    command = compose("jobs")["services"]["egress"]["command"]
+    assert command[:2] == ["-c", "/etc/envoy/consented.yaml"]
+    assert "infra/egress/consented.yaml" in (ROOT / "infra/egress/Dockerfile").read_text()
+    config = yaml.safe_load((ROOT / "infra/egress/consented.yaml").read_text())["static_resources"]
+    [listener] = config["listeners"]
+    manager = listener["filter_chains"][0]["filters"][0]["typed_config"]
+    *named, rest = manager["route_config"]["virtual_hosts"]
+    allowed = {domain.removesuffix(":443") for host in named for domain in host["domains"]}
+    owners = {".".join(host.split(".")[-2:]) for host in allowed}
+    assert owners == {"microsoftonline.com", "microsoft.com", "azure.com", "googleapis.com"}
+    assert len(allowed) == len(named) == 6
+    assert all(route.get("direct_response") == {"status": 403} for route in rest["routes"])
 
 
 def test_the_database_lets_in_each_role_from_its_own_place_only() -> None:
@@ -106,7 +125,7 @@ def test_the_database_lets_in_each_role_from_its_own_place_only() -> None:
             "atesta_owner,atesta_app,atesta_operator",
             "scram-sha-256",
         ),
-        "10.20.0.20/32": ("hostssl", "atesta", "atesta_app", "scram-sha-256"),
+        "10.20.0.20/32": ("hostssl", "atesta", "atesta_owner,atesta_app", "scram-sha-256"),
     }
     servers = (FILES.parent / "servers.tf").read_text() + (
         FILES.parent / "variables.tf"
@@ -129,7 +148,7 @@ def test_setup_installs_every_file_there_is() -> None:
         relative = str(path.relative_to(FILES))
         by_name = relative in SETUP or relative.replace(path.parts[-2] + "/", "$ROLE/") in SETUP
         by_hand = relative in ("setup.sh", "app/restore.sh")
-        by_kind = path.parts[-2] == "app" and path.suffix in (".service", ".timer")
+        by_kind = f"{path.parts[-2]}/*{path.suffix}" in SETUP
         assert by_name or by_hand or by_kind, f"{relative} reaches no server"
 
 
@@ -143,6 +162,17 @@ def test_the_watch_knows_every_service() -> None:
             if "once" not in s.get("profiles", [])
         }
         assert set(re.findall(r'"([a-z]+)"', names)) == always
+
+
+def test_the_scans_outputs_have_a_memory_of_their_own_size() -> None:
+    mount = (FILES / "jobs" / "run-atesta\\x2dspool.mount").read_text()
+    launcher = (FILES / "jobs" / "atesta-launcher.service").read_text()
+    [where] = re.findall(r"ATESTA_SCAN_SPOOL_DIR=(\S+)", launcher)
+    assert f"Where={where}\n" in mount and f"RequiresMountsFor={where}\n" in launcher
+    [size] = re.findall(r"size=(\d+)m", mount)
+    code = (FILES.parents[1] / "scan-launcher" / "launcher.py").read_text()
+    [most] = re.findall(r"MAX_OUTPUT = (\d+) \* 1024 \* 1024", code)
+    assert int(most) < int(size) < 512
 
 
 def test_the_copies_are_encrypted_before_they_leave_and_kept_35_days() -> None:

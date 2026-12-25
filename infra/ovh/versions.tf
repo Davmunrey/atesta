@@ -1,4 +1,4 @@
-# Production on OVHcloud, inside the EU (eu-hosting spec, ADR-022). Providers are pinned exactly,
+# Production and staging on OVHcloud, inside the EU (eu-hosting spec, ADR-022). Providers are pinned exactly,
 # as in the AWS code. Credentials come from the environment only: OVH_* and OS_* for the
 # providers, AWS_* for the state bucket's own user.
 

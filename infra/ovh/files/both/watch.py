@@ -33,6 +33,7 @@ MOST_5XX = 5  # in 5 minutes
 MOST_P95 = 1.5  # seconds, over 15 minutes
 FEWEST_REQUESTS = 20  # fewer say nothing about the 95th percentile
 FEWEST_SCANS = 20
+MOST_RESTARTS = 3  # of the worker's queues, in 30 minutes: one short fault is not news
 OLDEST_COPY = 26 * 3600
 OLDEST_SIGNATURES = 3 * 86400  # the worker stops trusting them at 7 days (antivirus.py)
 OLDEST_PENDING_MINUTES = 60
@@ -84,6 +85,19 @@ def erasure_problems(lines: Iterable[str]) -> list[str]:
     return [] if "finished" in results else ["the erasure task finished no run in 24 hours"]
 
 
+def evidence_copy_problems(lines: Iterable[str]) -> list[str]:
+    """From the last 24 hours of the check of the files' copy (ops/evidence_copy.py): its newest."""
+    checks = [e for e in _events(lines) if e.get("event") == "evidence_copy.checked"]
+    if not checks:
+        return ["nobody has checked the copy of the evidence files in 24 hours"]
+    match checks[-1].get("status"):
+        case "complete":
+            return []
+        case "missing":
+            return [f"{checks[-1].get('missing')} evidence files are not in their copy"]
+    return ["the copy of the evidence files cannot be checked"]
+
+
 def worker_problems(lines: Iterable[str]) -> list[str]:
     """From the worker's last 24 hours. One scan can fail because of a customer's own settings, so
     scans count as in AWS (scan_failure_rate): more than 5% of 20 or more."""
@@ -96,6 +110,17 @@ def worker_problems(lines: Iterable[str]) -> list[str]:
     if len(scans) >= FEWEST_SCANS and scans.count("failed") > len(scans) * 0.05:
         found.append(f"{scans.count('failed')} of {len(scans)} scans failed in 24 hours")
     return found
+
+
+def queue_problems(lines: Iterable[str]) -> list[str]:
+    """From the worker's last 30 minutes. A queue that stops starts again by itself after 5 seconds
+    (lanes.py), so the container stays up while nothing is done: only the log says it."""
+    stops = sum(line.startswith(("worker.lane_failed", "worker.lane_ended")) for line in lines)
+    return (
+        [f"the worker's queues stopped {stops} times in 30 minutes"]
+        if stops >= MOST_RESTARTS
+        else []
+    )
 
 
 def _events(lines: Iterable[str]) -> Iterable[dict[str, Any]]:
@@ -207,18 +232,23 @@ CHECKS: dict[str, tuple[tuple[str, Callable[[], list[str]]], ...]] = {
         ("the copies", _copies),
         ("the changes on their way to the copies", _archive),
         ("the files waiting", _pending),
-        ("the erasures", lambda: erasure_problems(_erasures())),
     ),
     "jobs": (
         ("the worker", lambda: worker_problems(_log("atesta-worker-1", "-24h"))),
+        ("the worker's queues", lambda: queue_problems(_log("atesta-worker-1", "-30min"))),
         ("the signatures", _signatures),
+        ("the erasures", lambda: erasure_problems(_unit_log("atesta-erasure"))),
+        (
+            "the copy of the files",
+            lambda: evidence_copy_problems(_unit_log("atesta-evidence-copy")),
+        ),
     ),
 }
 
 
-def _erasures() -> list[str]:
+def _unit_log(unit: str) -> list[str]:
     since = ("--since", "-24h", "-o", "cat", "--no-pager")
-    return _run("journalctl", "-u", "atesta-erasure.service", *since).splitlines()
+    return _run("journalctl", "-u", f"{unit}.service", *since).splitlines()
 
 
 def look(role: str) -> list[str]:

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check that every evidence file is in its copy (ops/evidence_copy.py)
+After=docker.service
+ConditionPathExists=/etc/atesta/images.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/atesta
+ExecStart=/usr/bin/docker compose --env-file /etc/atesta/images.env run --rm --quiet-pull evidence-copy
+TimeoutStartSec=1h

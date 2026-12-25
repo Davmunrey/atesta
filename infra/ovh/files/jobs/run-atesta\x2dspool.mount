@@ -1,0 +1,14 @@
+[Unit]
+Description=The scans' outputs: in memory only, with a size of its own
+Before=docker.service
+
+[Mount]
+What=tmpfs
+Where=/run/atesta-spool
+Type=tmpfs
+# One scan at a time, and the launcher refuses more than 128 MB. A scan that writes without end fills
+# this and nothing else.
+Options=size=192m,mode=0700,nodev,nosuid,noexec
+
+[Install]
+WantedBy=multi-user.target

@@ -192,9 +192,11 @@ def settle_erasure_files(
     *,
     erased: int,
     left: int | None,
+    copies: int = 0,
     now: datetime | None = None,
 ) -> bool:
-    """Add a run's files to the receipt; `left` is None when the store did not say. When it
+    """Add a run's files to the receipt; `copies` were erased in another region, and are not files
+    more. `left` is None when the store did not say. When it
     found nothing, CONFIRM_AFTER the rows were erased, mark the request executed and write
     `erasure.executed` to the operator trail (no staff: the runner), in the caller's transaction.
     True once executed."""
@@ -209,7 +211,7 @@ def settle_erasure_files(
         ),
         {"e": erased, "l": left, "r": row.receipt_id},
     )
-    found_nothing = erased == 0 and left == 0
+    found_nothing = erased == copies == left == 0
     if not found_nothing or (now or datetime.now(UTC)) < erased_at + CONFIRM_AFTER:
         return False
     conn.execute(

@@ -7,8 +7,10 @@ and is never echoed in an error: it carries a file name (rule 2).
 import base64
 import shutil
 import uuid
+from collections import Counter
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
@@ -164,6 +166,19 @@ class S3EvidenceStore:
             raise StoreUnavailableError(type(error).__name__) from None
         return data, response.get("VersionId")
 
+    def versions(self, before: datetime | None = None) -> Counter[str]:
+        """How many versions older than `before` each key has in the whole bucket."""
+        found: Counter[str] = Counter()
+        for page in self._client.get_paginator("list_object_versions").paginate(
+            Bucket=self._bucket
+        ):
+            found.update(
+                v["Key"]
+                for v in page.get("Versions", [])
+                if before is None or v["LastModified"] < before
+            )
+        return found
+
     def _versions(self, organization_id: uuid.UUID) -> Iterator[list[dict[str, str]]]:
         """Pages of every version and delete marker under the prefix, a page at most 1,000."""
         pages = self._client.get_paginator("list_object_versions").paginate(
@@ -191,6 +206,27 @@ class S3EvidenceStore:
         except (BotoCoreError, ClientError):
             return FilesErased(erased, None)
         return FilesErased(erased, left)
+
+
+def erasure_stores(env: Mapping[str, str]) -> list[EvidenceStore]:
+    """Every place an erased organization's files are in: the store, and its copy in another region
+    (eu-hosting spec). Outside AWS the copy must be named, or its files would stay unnoticed."""
+    store = store_from_env(env)
+    if store is None:
+        return []
+    copy = env.get("ATESTA_EVIDENCE_COPY_BUCKET")
+    if copy is None:
+        if isinstance(store, S3EvidenceStore) and "ATESTA_S3_ENDPOINT" in env:
+            raise ValueError("ATESTA_EVIDENCE_COPY_BUCKET is not set: the copies would be left")
+        return [store]
+    if copy == env["ATESTA_EVIDENCE_BUCKET"]:
+        raise ValueError("ATESTA_EVIDENCE_COPY_BUCKET is the store itself")
+    there = {
+        **env,
+        "ATESTA_S3_ENDPOINT": env["ATESTA_EVIDENCE_COPY_ENDPOINT"],
+        "ATESTA_S3_REGION": env["ATESTA_EVIDENCE_COPY_REGION"],
+    }
+    return [store, S3EvidenceStore(copy, s3_client(there))]
 
 
 def store_from_env(env: Mapping[str, str]) -> EvidenceStore | None:

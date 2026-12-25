@@ -62,6 +62,19 @@ def test_an_erasure_that_failed_or_never_ran_speaks() -> None:
     assert len(watch.erasure_problems(["[1, 2]"])) == 1
 
 
+def test_a_file_that_is_not_in_its_copy_speaks_and_so_does_no_check() -> None:
+    def check(**result: Any) -> str:
+        return json.dumps({"event": "evidence_copy.checked", **result})
+
+    missing, done = check(status="missing", missing=3), check(status="complete", missing=0)
+    assert watch.evidence_copy_problems([missing, done]) == []  # it arrived since
+    assert watch.evidence_copy_problems([done, missing]) == [
+        "3 evidence files are not in their copy"
+    ]
+    assert len(watch.evidence_copy_problems([check(status="failed")])) == 1
+    assert len(watch.evidence_copy_problems(["not json"])) == 1
+
+
 def test_the_worker_speaks_of_files_that_changed_and_of_many_failed_scans() -> None:
     file = json.dumps({"event": "file_scans.scanned", "status": "failed"})
     bad, good = (json.dumps({"event": "scan.finished", "status": s}) for s in ("failed", "scored"))
@@ -69,6 +82,13 @@ def test_the_worker_speaks_of_files_that_changed_and_of_many_failed_scans() -> N
     assert watch.worker_problems([bad] * 3) == []
     assert watch.worker_problems([bad] + [good] * 19) == []
     assert watch.worker_problems([bad] * 2 + [good] * 18) == ["2 of 20 scans failed in 24 hours"]
+
+
+def test_the_worker_speaks_when_its_queues_keep_stopping() -> None:
+    stops = ["worker.lane_failed scans", "Traceback (most recent call last):"]
+    stops += ["worker.lane_ended other", "worker.lane_failed scans"]
+    assert watch.queue_problems(stops[:3]) == []
+    assert watch.queue_problems(stops) == ["the worker's queues stopped 3 times in 30 minutes"]
 
 
 def test_only_what_changes_is_news() -> None:

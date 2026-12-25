@@ -1,6 +1,6 @@
 # Spec: hosting in the EU, outside AWS
 
-- Issue: to open when this gets its turn. Decision: ADR-022. Replaces
+- Issues: #828 (hosting), #831 (staging and the second copy). Decision: ADR-022. Replaces
   `hosted-environment.md` for production; that spec still describes the AWS code.
 - Status: built, and rehearsed on Debian 13 test machines on 2026-12-25. Nothing is applied, and
   nothing has run at OVHcloud.
@@ -16,9 +16,9 @@ Read in the code on 2026-12-25.
 | S3 with Object Lock and KMS | `evidence/store.py`, `scanning/aws.py` | S3-compatible storage with Object Lock and encryption at rest | Buckets and users written; `platform/object_storage.py` takes the endpoint and its keys from `ATESTA_S3_*`, apart from the keys for AWS |
 | GuardDuty, EventBridge and SQS | `evidence/malware.py`, `file_scans.py` | ClamAV on `jobs` (`atesta_worker/antivirus.py`, `infra/ovh/files/jobs/clamd.conf`) | Built, tested with the real clamd; ADR-006 amendment 2 |
 | `RunTask` with a role per organization | `scanning/aws.py` | Scan launcher on `jobs` (`infra/scan-launcher`) | Built, tested with a stand-in `docker` |
-| Secrets Manager | `scanner/atesta_scanner/aws.py`, `connections/models.py` | Files readable by the launcher only | Built: `file:<name>` references, migration 0072 |
+| Secrets Manager | `scanner/atesta_scanner/aws.py`, `connections/models.py` | Files readable by the launcher only | Built for Microsoft 365 and Google: `file:<name>` references, migration 0076. The keys of other applications have no place here yet, so the console does not offer them (#832) |
 | CloudFront and the load balancer | `infra/modules/web` | Caddy, with the same headers and paths (`infra/ovh/web`) | Built, tested with the real server |
-| Egress proxy | `infra/egress` | The same Envoy image | Unchanged |
+| Egress proxy | `infra/egress` | The same Envoy image, with the hosts of Microsoft 365 and Google Workspace only (`consented.yaml`) | Built |
 | CloudWatch | `infra/modules/ecs` | `infra/ovh/files/both/watch.py` on each server, and alarms on silence (`infra/ovh/identity`) | Built; sending never tried |
 | Cognito, SES | `identity/cognito.py`, `notifications/mail.py` | Stay, in an EU region (`infra/ovh/identity`) | Written; one key per process, for its calls and from its server only |
 
@@ -34,6 +34,24 @@ Read in the code on 2026-12-25.
   security groups on the private network; conditional writes and checksums from our client. The
   provider's list of actions has none for one version of an object, so reading the scanned version
   (`api`) and deleting every version (`erasure`) are the first two calls to try.
+
+**The files' copy**
+- [x] Every version of an evidence file is copied to another region by the provider, with its lock. The
+  provider never repeats a final delete there, so an erasure deletes from both places, and it does not
+  start when the copy is not configured.
+- [x] A request stays open while a run still finds a file in either place, so one that was on its way to
+  the copy is erased by a later run.
+- [x] Every 6 hours the versions older than a day are counted in both. One that is missing, or a check
+  that does not answer, raises an alert. It never names a file.
+- [ ] Proved on a real project: a file arrives, keeps its version's id, and is erased from both.
+
+**Environments**
+- [x] Development runs on one machine (`CONTRIBUTING.md`); staging and production are
+  the same OpenTofu folders with `environment` set. Only staging may be without servers, and only
+  production has alarms, a budget and buckets that refuse to be destroyed.
+- [x] `infra/ovh/staging.py` makes staging, puts a version in service and deletes it. It refuses a state
+  that is not staging's, and no secret appears in a command or on the screen.
+- [ ] Proved on a real project: `up`, a version accepted, `down`, and nothing left that costs by the hour.
 
 **Scans**
 - [x] The launcher accepts an organization, a scan, an attempt and a mode, each checked, and nothing
@@ -94,6 +112,17 @@ Read in the code on 2026-12-25.
 
 Checked on 2026-12-25 with OpenTofu 1.13.9 and this same block on a local state: a marker value does
 not appear in the file, and another passphrase is refused.
+
+## Sizes, and when to grow
+
+`app` starts with 2 virtual CPUs and 7 GB, `jobs` with 4 shared ones and 8 GB, from the load measured on 2026-12-25: the
+API is limited by CPU, and clamd needs 1 GB. No load balancer: one web server and one database would
+still be one point of failure behind it. A lost `app` means an interruption while section 9 of the
+runbook runs.
+
+Take the next size of a server (`flavor`) when its CPU stays above 70% for an hour on several days or
+its memory is short. A second web server, a balancer and a replica of the database come together, when a
+contract asks for more availability than one server gives.
 
 ## Out of scope
 

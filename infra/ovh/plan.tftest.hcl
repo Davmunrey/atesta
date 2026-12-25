@@ -49,3 +49,54 @@ run "refuses_a_disk_in_clear" {
   variables { volume_type = "high-speed" }
   expect_failures = [var.volume_type]
 }
+
+run "staging_can_be_without_servers_and_keeps_its_buckets" {
+  command = plan
+  variables {
+    environment = "staging"
+    servers     = false
+  }
+  assert {
+    condition = (length(openstack_compute_instance_v2.this) + length(openstack_blockstorage_volume_v3.database)
+    + length(openstack_networking_port_v2.public)) == 0
+    error_message = "What costs by the hour must go."
+  }
+  assert {
+    condition     = ovh_cloud_storage_object_bucket.evidence.name == "atesta-staging-evidence"
+    error_message = "Staging has names of its own."
+  }
+}
+
+run "production_always_has_its_servers" {
+  command = plan
+  variables { servers = false }
+  expect_failures = [var.servers]
+}
+
+run "every_file_is_copied_to_another_region_and_erased_from_both" {
+  command = apply
+  variables { environment = "staging" } # what a test applies it must be able to delete
+  override_resource {
+    target = ovh_cloud_storage_object_bucket.evidence
+    values = { id = "GRA_atesta-prod-evidence" }
+  }
+  assert {
+    condition = alltrue([
+      for rule in ovh_cloud_storage_object_bucket_replication.evidence.rules :
+      rule.status == "ENABLED" && rule.filter == null && rule.destination.region != var.storage_region
+      && rule.destination.name == ovh_cloud_storage_object_bucket.evidence_copy.name
+    ])
+    error_message = "Every file goes to the copy, in another region."
+  }
+  assert {
+    condition     = ovh_cloud_storage_object_bucket.evidence_copy.object_lock == ovh_cloud_storage_object_bucket.evidence.object_lock
+    error_message = "The copy is locked as long as the original."
+  }
+  assert {
+    condition = [
+      for name, user in local.s3_users : name
+      if anytrue([for s in user : s.Effect == "Allow" && contains(s.Resource, "${local.copy}/*")])
+    ] == ["erasure"]
+    error_message = "Only the erasure task touches the copy."
+  }
+}

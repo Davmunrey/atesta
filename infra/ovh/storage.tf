@@ -3,18 +3,48 @@
 # never do (OVHcloud, "Object Storage - Identity and access management").
 #
 # Object Lock (#263, #690): every version is retained 365 days in governance mode, and only the
-# erasure user may lift it.
+# erasure user may lift it. Staging holds made-up data only and retains it one day.
 
 resource "ovh_cloud_storage_object_bucket" "evidence" {
   service_name = var.project_id
   region       = var.storage_region
-  name         = "${var.name}-evidence"
+  name         = "${local.name}-evidence"
   versioning   = { status = "ENABLED" }
   encryption   = { algorithm = "AES256" }
-  object_lock  = { status = "ENABLED", mode = "GOVERNANCE", retention_days = 365 }
+  object_lock  = { status = "ENABLED", mode = "GOVERNANCE", retention_days = local.prod ? 365 : 1 }
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = local.prod
   }
+}
+
+# The same files in another region. The provider copies each new version with its lock, but never a
+# final delete, so the erasure task deletes from both. Nobody writes here.
+resource "ovh_cloud_storage_object_bucket" "evidence_copy" {
+  service_name = var.project_id
+  region       = var.backup_region
+  name         = "${local.name}-evidence-copy"
+  versioning   = { status = "ENABLED" }
+  encryption   = { algorithm = "AES256" }
+  object_lock  = { status = "ENABLED", mode = "GOVERNANCE", retention_days = local.prod ? 365 : 1 }
+  lifecycle {
+    prevent_destroy = local.prod
+  }
+}
+
+resource "ovh_cloud_storage_object_bucket_replication" "evidence" {
+  service_name = var.project_id
+  bucket_id    = ovh_cloud_storage_object_bucket.evidence.id
+  rules = [{
+    id                        = "every-file"
+    status                    = "ENABLED"
+    priority                  = 1
+    delete_marker_replication = "DISABLED"
+    destination = {
+      name          = ovh_cloud_storage_object_bucket.evidence_copy.name
+      region        = ovh_cloud_storage_object_bucket.evidence_copy.region
+      storage_class = "STANDARD_IA"
+    }
+  }]
 }
 
 # Point-in-time copies of the database, encrypted by the backup tool before they leave the server.
@@ -22,12 +52,12 @@ resource "ovh_cloud_storage_object_bucket" "evidence" {
 resource "ovh_cloud_storage_object_bucket" "backups" {
   service_name = var.project_id
   region       = var.backup_region
-  name         = "${var.name}-backups"
+  name         = "${local.name}-backups"
   versioning   = { status = "ENABLED" }
   encryption   = { algorithm = "AES256" }
-  object_lock  = { status = "ENABLED", mode = "GOVERNANCE", retention_days = 35 }
+  object_lock  = { status = "ENABLED", mode = "GOVERNANCE", retention_days = local.prod ? 35 : 1 }
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = local.prod
   }
 }
 
@@ -48,6 +78,7 @@ resource "ovh_cloud_storage_object_bucket_lifecycle" "backups" {
 
 locals {
   evidence = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.evidence.name}"
+  copy     = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.evidence_copy.name}"
   backups  = "arn:aws:s3:::${ovh_cloud_storage_object_bucket.backups.name}"
   unlock   = ["s3:BypassGovernanceRetention", "s3:PutObjectRetention", "s3:PutObjectLegalHold", "s3:PutBucketObjectLockConfiguration"]
 
@@ -63,9 +94,9 @@ locals {
       { Sid = "Never", Effect = "Deny", Action = concat(local.unlock, ["s3:DeleteObject"]), Resource = [local.evidence, "${local.evidence}/*"] },
     ]
     erasure = [
-      { Sid = "List", Effect = "Allow", Action = ["s3:ListBucket", "s3:ListBucketVersions"], Resource = [local.evidence] },
-      { Sid = "Erase", Effect = "Allow", Action = ["s3:DeleteObject", "s3:BypassGovernanceRetention"], Resource = ["${local.evidence}/*"] },
-      { Sid = "Never", Effect = "Deny", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.evidence}/*"] },
+      { Sid = "List", Effect = "Allow", Action = ["s3:ListBucket", "s3:ListBucketVersions"], Resource = [local.evidence, local.copy] },
+      { Sid = "Erase", Effect = "Allow", Action = ["s3:DeleteObject", "s3:BypassGovernanceRetention"], Resource = ["${local.evidence}/*", "${local.copy}/*"] },
+      { Sid = "Never", Effect = "Deny", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["${local.evidence}/*", "${local.copy}/*"] },
     ]
     backup = [
       { Sid = "Copies", Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], Resource = ["${local.backups}/*"] },
@@ -78,7 +109,7 @@ locals {
 resource "ovh_cloud_project_user" "s3" {
   for_each     = local.s3_users
   service_name = var.project_id
-  description  = "${var.name}-${each.key}"
+  description  = "${local.name}-${each.key}"
   role_names   = ["objectstore_operator"]
 }
 

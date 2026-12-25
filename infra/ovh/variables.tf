@@ -8,10 +8,24 @@ variable "state_passphrase" {
   }
 }
 
-variable "name" {
-  description = "Environment prefix of every resource."
+variable "environment" {
+  description = "prod, or staging: made to try a version and deleted afterwards. Each in its own Public Cloud project, with its own state and passphrase."
   type        = string
-  default     = "atesta-prod"
+  default     = "prod"
+  validation {
+    condition     = contains(["prod", "staging"], var.environment)
+    error_message = "Use prod or staging."
+  }
+}
+
+variable "servers" {
+  description = "Whether the servers exist. A server that is switched off costs the same, so staging deletes them; its buckets and keys stay."
+  type        = bool
+  default     = true
+  validation {
+    condition     = var.servers || var.environment == "staging"
+    error_message = "Only staging can be without servers."
+  }
 }
 
 variable "project_id" {
@@ -40,7 +54,7 @@ variable "storage_region" {
 }
 
 variable "backup_region" {
-  description = "Region of the database backups: another site than the servers'."
+  description = "Region of the copies of the database and of the evidence: another site than the servers'."
   type        = string
   default     = "DE"
   validation {
@@ -72,14 +86,21 @@ variable "image" {
 }
 
 variable "flavor" {
-  description = "Per server. app: web, API, portal and database. jobs: worker, scans and antivirus."
+  description = "Per server. app: web, API, portal and database. jobs: worker, scans and antivirus. Without a value: the cheapest that is enough to start (docs/specs/eu-hosting.md, sizes)."
   type        = object({ app = string, jobs = string })
-  default     = { app = "b3-8", jobs = "b3-8" }
+  default     = null
 }
 
 variable "database_gb" {
   type    = number
   default = 30
+}
+
+locals {
+  name = "atesta-${var.environment}"
+  prod = var.environment == "prod"
+  # b2-7: 2 cores of its own, 7 GB. d2-8: 4 shared cores, 8 GB. Both can be paid by the month.
+  flavor = coalesce(var.flavor, { app = local.prod ? "b2-7" : "d2-8", jobs = "d2-8" })
 }
 
 variable "volume_type" {

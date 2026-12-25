@@ -22,7 +22,7 @@ block storage are covered is to be confirmed with OVHcloud in writing.
 - **Region.** Every store and all compute are in France, Germany or Poland. The code refuses any
   other region, also those of the provider that the certificate leaves out, such as Milan.
 - **Two servers, containers, no orchestrator.** `app`: web, API, operator portal and PostgreSQL.
-  `jobs`: worker, scans and antivirus; nothing reaches it from the internet.
+  `jobs`: worker, scans, antivirus and the erasure task; nothing reaches it from the internet.
 - **PostgreSQL is ours to run**, on an encrypted volume, with continuous copies to another region
   that the server itself cannot delete.
 - **Evidence** stays under Object Lock in governance mode, 365 days (#263). The provider's regions
