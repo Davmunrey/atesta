@@ -42,8 +42,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [consoleOut, portalOut] = process.argv.slice(2) as [string, string];
   // Each app's texts: its messages; the portal's also include the operator API's error texts.
   const apps = fileURLToPath(new URL("../../", import.meta.url));
-  const messages = (dir: string) => ["es", "en"].map((l) => JSON.parse(readFileSync(join(apps, dir, `${l}.json`), "utf8")) as Tree);
-  const [web, portal] = [messages("web/messages"), [...messages("operator-web/messages"), ...messages("operator/contract/messages")]];
+  const messages = (file: string) => JSON.parse(readFileSync(join(apps, file), "utf8")) as Tree;
+  const web = [messages("web/messages/en.json"), messages("web/messages/outgoing-es.json")];
+  const portal = [messages("operator-web/messages/en.json"), messages("operator/contract/messages/en.json")];
   const [webFiles, portalFiles] = [read(consoleOut), read(portalOut)];
   const found = [
     ...leaks(webFiles, routes(Object.keys(portalFiles)), ownTexts(portal, web)).map((l) => `console holds portal ${l}`),
