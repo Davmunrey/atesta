@@ -7,7 +7,7 @@ and the monthly report in its own email (issue 607).
 
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from atesta_api.modules.compliance.api import due_items, weekly_compliance
@@ -23,6 +23,7 @@ from atesta_api.modules.notifications.api import (
     send_due_digest,
     send_weekly_summary,
 )
+from atesta_api.platform.clock import local_today
 from atesta_core.dates import add_months
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -31,7 +32,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from .conftest import auth
 from .test_members import org_with, uid
 
-TODAY = date.today()
+TODAY = local_today()
 POLICY_DUE = TODAY + timedelta(days=30)
 # A 12-month review never falls on 29 February: add_months clamps the approval's 29 February
 # to the 28th. On the one day POLICY_DUE is 29 February, a 1-month review reaches it (issue 515).

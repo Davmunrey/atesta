@@ -93,6 +93,7 @@
   },
   "notifications": {
     "footer": {
+      "prepared_with": "Tu organización prepara su cumplimiento con {who}.",
       "why": "Atesta te envía este aviso por tu papel en la organización. Solo incluye títulos, fechas y enlaces; los detalles están en la aplicación.",
       "optional": "Para dejar de recibir este tipo de aviso: {url}",
       "critical": "Es un aviso de seguridad para propietarios y administradores; no se puede desactivar.",

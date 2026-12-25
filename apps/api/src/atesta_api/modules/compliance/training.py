@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from typing import Annotated
 
+from atesta_core.dates import local_day
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select, update
@@ -35,6 +36,7 @@ from atesta_api.modules.identity.api import (
     token_hash,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -52,10 +54,6 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-def _today() -> date:
-    return datetime.now().astimezone().date()
-
-
 class CampaignIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     material_url: str = Field(min_length=9, max_length=2000, pattern=r"^https://\S+$")
@@ -69,7 +67,7 @@ class CampaignIn(BaseModel):
     @field_validator("closes_on")
     @classmethod
     def not_past(cls, value: date) -> date:
-        if value < _today():
+        if value < local_today():
             raise ValueError("the closing date has passed")
         return value
 
@@ -251,7 +249,7 @@ def close_campaign(
         control_key=TRAINING_CONTROL,
         title=message(lang, "routines.training_title").format(title=campaign.title),
         statement=message(lang, "routines.training_closed").format(
-            title=campaign.title, count=len(people), date=now.date().isoformat(), email=email
+            title=campaign.title, count=len(people), date=local_day(now).isoformat(), email=email
         ),
         reference_url=campaign.material_url,
     )
@@ -309,7 +307,7 @@ def _open_by_token(session: Session, token: str) -> TrainingCampaign:
         raise _error(404, "compliance.training_link_invalid")
     # A suspended organization's link answers as a closed campaign (operator-portal spec).
     enter_org_context(session, campaign.organization_id, ContextReason.TRAINING_LINK)
-    closed = campaign.closed_at is not None or campaign.closes_on < _today()
+    closed = campaign.closed_at is not None or campaign.closes_on < local_today()
     if closed or is_suspended(session, campaign.organization_id):
         raise _error(410, "compliance.training_closed")
     return campaign
@@ -375,7 +373,7 @@ def unclosed_campaigns(session: Session, org: uuid.UUID) -> list[TrainingCampaig
             select(TrainingCampaign).where(
                 TrainingCampaign.organization_id == org,
                 TrainingCampaign.closed_at.is_(None),
-                TrainingCampaign.closes_on < _today(),
+                TrainingCampaign.closes_on < local_today(),
             )
         )
     )

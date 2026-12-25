@@ -36,11 +36,11 @@ from atesta_api.modules.compliance.risk_method import (
     keys,
     methods,
 )
-from atesta_api.modules.compliance.suppliers import MADRID
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -153,7 +153,7 @@ class AcceptanceIn(BaseModel):
 
     @model_validator(mode="after")
     def dates(self) -> "AcceptanceIn":
-        if self.accepted_on > datetime.now(MADRID).date():
+        if self.accepted_on > local_today():
             raise ValueError("the acceptance is in the future")
         if not self.accepted_on < self.review_on <= add_months(self.accepted_on, MAX_REVIEW_MONTHS):
             raise ValueError("the next review is within 36 months of the acceptance")

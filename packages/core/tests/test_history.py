@@ -73,3 +73,11 @@ def test_a_requirement_no_longer_implemented_leaves_the_count() -> None:
         Assessment(at(3), "a", "applies", "partially_implemented"),
     ]
     assert [c.implemented for c in counts_at(rows, [at(2), at(4)], {})] == [1, 0]
+
+
+def test_a_day_begins_at_midnight_in_spain() -> None:
+    late = datetime(2026, 12, 23, 23, 30, tzinfo=UTC)  # 00:30 on the 24th in Spain
+    points = progress_history(
+        [Assessment(late, "op.pl.1", "applies", "implemented")], today=date(2026, 12, 24)
+    )
+    assert [p.day for p in points] == [date(2026, 12, 24)]

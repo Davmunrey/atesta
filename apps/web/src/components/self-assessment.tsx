@@ -23,6 +23,7 @@ import { ScopeGuide } from "./scope-guide";
 import { percent } from "@atesta/ui/format";
 import { Icon } from "@atesta/ui/icons";
 import { SidePanel } from "@atesta/ui/overlay";
+import { isoToday } from "@/lib/today";
 
 type Ctx = { orgId: string; frameworkKey: string; canEdit: boolean };
 
@@ -106,13 +107,31 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
   const scope = useFormFocus<HTMLDivElement>(editing);
   const [values, setValues] = useState<Record<string, string | Record<string, string>>>(() => Object.fromEntries(axes.map(([axis, def]) => {
     const value = current[axis];
-    if (def.keys.length === 0) return [axis, typeof value === "string" ? value : def.levels[0] ?? ""];
+    if (def.keys.length === 0) return [axis, typeof value === "string" ? value : ""];
     const known = (value && typeof value === "object" ? value : {}) as Record<string, string>;
-    return [axis, Object.fromEntries(def.keys.map((k) => [k, known[k] ?? def.levels[0] ?? ""]))];
+    return [axis, Object.fromEntries(def.keys.map((k) => [k, known[k] ?? (register.scope ? NO_LEVEL : "")]))];
   })));
-  const submit = (e: FormEvent) => { e.preventDefault(); save.mutate((profile ? { ...values, profile } : values) as AxisValues, { onSuccess: () => { setEditing(false); announce(t("scopeSaved")); } }); };
+  const guide = register.scope_guide && register.axes[register.scope_guide.axis] ? register.scope_guide : null;
+  // With a valuation guide its questions come first; the levels open as their result, or for whoever has them.
+  const guided = guide !== null && !register.scope;
+  const [levelsOpen, setLevelsOpen] = useState(false);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const valued = Object.fromEntries(Object.entries(values).map(([axis, v]) => [axis, typeof v === "string" ? v : Object.fromEntries(Object.entries(v).filter(([, level]) => level !== NO_LEVEL))]));
+    save.mutate((profile ? { ...valued, profile } : valued) as AxisValues, { onSuccess: () => { setEditing(false); announce(t("scopeSaved")); } });
+  };
   const adopted = register.profiles.find((p) => p.key === current.profile);
-  const guide = register.scope_guide;
+  const levels = <>
+      {axes.map(([axis, def]) => def.keys.length === 0
+        ? <AxisSelect key={axis} label={axis} term={term} levels={def.levels} value={values[axis] as string} onChange={(v) => setValues({ ...values, [axis]: v })} />
+        : <fieldset key={axis}><legend lang={term(axis).lang}>{term(axis).text}</legend><div className="scope-dimensions">{def.keys.map((k) =>
+          <AxisSelect key={k} optional label={k} term={term} levels={def.levels} value={(values[axis] as Record<string, string>)[k] ?? ""}
+            onChange={(v) => setValues({ ...values, [axis]: { ...(values[axis] as Record<string, string>), [k]: v } })} />)}</div></fieldset>)}
+      {register.profiles.length ? <ProfileChoice profiles={register.profiles} value={profile} onChange={setProfile} /> : null}
+      {save.isError ? <ErrorMessage error={save.error} /> : null}
+      <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("saveScope")}</button>
+        {register.scope ? <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button> : null}</div>
+  </>;
   const show = (value: unknown) => (typeof value === "string" ? term(value).text : "—");
   const summary = axes.map(([axis, def]) => def.keys.length === 0 ? `${term(axis).text}: ${show(current[axis])}`
     : `${term(axis).text}: ${def.keys.map((k) => `${term(k).text} ${show(((current[axis] ?? {}) as Record<string, string>)[k])}`).join(" · ")}`).join(" — ");
@@ -124,20 +143,16 @@ function ScopeStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register:
       {canEdit ? <button className="dashboard-button" data-opens-form onClick={() => setEditing(true)}>{t("changeScope")}</button> : null}
     </> : canEdit ? <form onSubmit={submit} className="scope-form">
       <p className="text-sm text-muted">{t("scopeHelp")}</p>
-      {guide && register.axes[guide.axis] ? <ScopeGuide guide={guide} levels={register.axes[guide.axis]!.levels ?? []} term={term}
-        onApply={(dims, category) => setValues({ ...values, [guide.axis]: { ...(values[guide.axis] as Record<string, string>), ...dims }, ...(category ? { [guide.category_axis]: category } : {}) })} /> : null}
-      {axes.map(([axis, def]) => def.keys.length === 0
-        ? <AxisSelect key={axis} label={axis} term={term} levels={def.levels} value={values[axis] as string} onChange={(v) => setValues({ ...values, [axis]: v })} />
-        : <fieldset key={axis}><legend lang={term(axis).lang}>{term(axis).text}</legend><div className="scope-dimensions">{def.keys.map((k) =>
-          <AxisSelect key={k} label={k} term={term} levels={def.levels} value={(values[axis] as Record<string, string>)[k] ?? ""}
-            onChange={(v) => setValues({ ...values, [axis]: { ...(values[axis] as Record<string, string>), [k]: v } })} />)}</div></fieldset>)}
-      {register.profiles.length ? <ProfileChoice profiles={register.profiles} value={profile} onChange={setProfile} /> : null}
-      {save.isError ? <ErrorMessage error={save.error} /> : null}
-      <div className="form-actions"><button type="submit" className="button-primary" disabled={save.isPending}>{t("saveScope")}</button>
-        {register.scope ? <button type="button" className="dashboard-button" onClick={() => setEditing(false)}>{t("cancel")}</button> : null}</div>
+      {guide ? <ScopeGuide startOpen={guided} guide={guide} levels={register.axes[guide.axis]!.levels ?? []} term={term}
+        onApply={(dims, category) => { setLevelsOpen(true); setValues({ ...values, [guide.axis]: { ...(values[guide.axis] as Record<string, string>), ...dims }, ...(category ? { [guide.category_axis]: category } : {}) }); }} /> : null}
+      {guided ? <details className="row-section scope-levels" open={levelsOpen} onToggle={(e) => setLevelsOpen(e.currentTarget.open)}>
+        <summary>{t("haveLevels")}</summary>{levels}</details> : levels}
     </form> : <p className="text-sm text-muted">{t("scopeMissingMember")}</p>}
   </div>;
 }
+
+/** A dimension the system does not value: chosen like any level, and left out of what is saved. */
+const NO_LEVEL = "n/a";
 
 type TermLabel = (term: string) => { text: string; lang: string | undefined };
 type Profile = Register["profiles"][number];
@@ -161,10 +176,15 @@ function ProfileChoice({ profiles, value, onChange }: { profiles: Profile[]; val
 }
 
 /** Shows readable labels; the value sent stays the pack's official term. */
-function AxisSelect({ label, term, levels, value, onChange }: { label: string; term: TermLabel; levels: string[]; value: string; onChange: (v: string) => void }) {
+function AxisSelect({ label, term, levels, value, onChange, optional = false }: { optional?: boolean; label: string; term: TermLabel; levels: string[]; value: string; onChange: (v: string) => void }) {
+  const t = useTranslations("register");
   const id = useId();
   return <span className="axis-select"><label htmlFor={id} lang={term(label).lang}>{term(label).text}</label>
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>{levels.map((l) => <option key={l} value={l} lang={term(l).lang}>{term(l).text}</option>)}</select></span>;
+    <select id={id} required value={value} onChange={(e) => onChange(e.target.value)}>
+      {/* Nothing preset: one click must not record a level that nobody chose (guided-start spec). */}
+      {value ? null : <option value="" disabled>{t("chooseLevel")}</option>}
+      {levels.map((l) => <option key={l} value={l} lang={term(l).lang}>{term(l).text}</option>)}
+      {optional ? <option value={NO_LEVEL}>{t("guide.notAssigned")}</option> : null}</select></span>;
 }
 
 function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register: Register }) {
@@ -174,7 +194,7 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
   const [open, setOpen] = useState(false);
   const scope = useFormFocus<HTMLDivElement>(open);
   const ids = { name: useId(), role: useId(), date: useId(), conclusions: useId(), actions: useId() };
-  const [form, setForm] = useState({ reviewer_name: "", reviewer_role: "", reviewed_on: new Date().toISOString().slice(0, 10), conclusions: "", corrective_actions: "" });
+  const [form, setForm] = useState({ reviewer_name: "", reviewer_role: "", reviewed_on: isoToday(), conclusions: "", corrective_actions: "" });
   const submit = (e: FormEvent) => { e.preventDefault(); save.mutate(form, { onSuccess: () => { setOpen(false); announce(t("reviewSaved")); } }); };
   return <div ref={scope}>
     {register.review ? <p>{t("reviewRecorded", { name: register.review.reviewer_name, role: register.review.reviewer_role, date: format.dateTime(new Date(register.review.reviewed_on), { dateStyle: "medium" }) })}</p>
@@ -198,7 +218,7 @@ function ReviewStep({ register, orgId, frameworkKey, canEdit }: Ctx & { register
 export function AssessmentBadge({ item }: { item: RegisterItem | undefined }) {
   const t = useTranslations("register");
   if (!item) return null;
-  const overdue = isOverdue(item, new Date().toISOString().slice(0, 10));
+  const overdue = isOverdue(item, isoToday());
   return <span className="assessment-badges">{overdue ? <span className="overdue-flag"><Icon name="overdue" size={14} />{t("overdue")}</span> : null}<StateBadge item={item} /></span>;
 }
 

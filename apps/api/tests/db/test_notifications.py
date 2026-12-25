@@ -4,7 +4,7 @@
 import logging
 import uuid
 from collections.abc import Iterator
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 from atesta_api.main import app
@@ -14,6 +14,7 @@ from atesta_api.modules.notifications.api import (
     UnsubscribeTokens,
     claim_delivery,
 )
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
@@ -83,7 +84,7 @@ def test_members_get_only_the_due_digest_and_auditors_nothing(
                 "UPDATE memberships SET role = 'auditor', access_expires_at = :d"
                 " WHERE organization_id = :o AND user_id = :u"
             ),
-            {"d": date.today() + timedelta(days=30), "o": org, "u": uid(client, subs["aud"])},
+            {"d": local_today() + timedelta(days=30), "o": org, "u": uid(client, subs["aud"])},
         )
     assert prefs(client, org, subs["mem"]) == {"due_digest": (True, True)}
     denied = client.get(PREFS.format(org=org), headers=auth(subs["aud"]))
@@ -134,7 +135,7 @@ def test_one_click_unsubscribe_turns_off_exactly_one_preference_without_a_sessio
 ) -> None:
     org, subs = org_with(client, superuser, adm="admin")
     admin = uuid.UUID(uid(client, subs["adm"]))
-    token = tokens.issue(uuid.UUID(org), admin, Kind.DUE_DIGEST, today=date.today())
+    token = tokens.issue(uuid.UUID(org), admin, Kind.DUE_DIGEST, today=local_today())
     for _ in range(2):  # a second POST (a mail provider retrying) is still 200
         response = client.post(
             "/api/v1/unsubscribe",
@@ -154,9 +155,9 @@ def test_an_invalid_or_expired_link_is_refused_and_changes_nothing(
 ) -> None:
     org, subs = org_with(client, superuser)
     owner = uuid.UUID(uid(client, subs["owner"]))
-    old = tokens.issue(uuid.UUID(org), owner, Kind.DUE_DIGEST, today=date.today() - timedelta(61))
+    old = tokens.issue(uuid.UUID(org), owner, Kind.DUE_DIGEST, today=local_today() - timedelta(61))
     forged = UnsubscribeTokens(bytes(32)).issue(
-        uuid.UUID(org), owner, Kind.DUE_DIGEST, today=date.today()
+        uuid.UUID(org), owner, Kind.DUE_DIGEST, today=local_today()
     )
     for token in (old, forged, "x", ""):
         response = client.post("/api/v1/unsubscribe", params={"token": token})
@@ -170,7 +171,7 @@ def test_a_link_for_someone_no_longer_a_member_is_refused(
 ) -> None:
     org, subs = org_with(client, superuser, mem="member")
     member = uuid.UUID(uid(client, subs["mem"]))
-    token = tokens.issue(uuid.UUID(org), member, Kind.DUE_DIGEST, today=date.today())
+    token = tokens.issue(uuid.UUID(org), member, Kind.DUE_DIGEST, today=local_today())
     with superuser.begin() as conn:
         conn.execute(
             text("DELETE FROM memberships WHERE organization_id = :o AND user_id = :u"),
@@ -201,7 +202,7 @@ def test_the_token_never_reaches_a_log_record(
     caplog.set_level(logging.DEBUG)
     org, subs = org_with(client, superuser)
     owner = uuid.UUID(uid(client, subs["owner"]))
-    token = tokens.issue(uuid.UUID(org), owner, Kind.WEEKLY_SUMMARY, today=date.today())
+    token = tokens.issue(uuid.UUID(org), owner, Kind.WEEKLY_SUMMARY, today=local_today())
     client.post("/api/v1/unsubscribe", params={"token": token})
     # The test client logs the URLs it sends (httpx); in production the mail provider sends them.
     server = [

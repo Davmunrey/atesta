@@ -86,6 +86,7 @@ test("an admin scopes, assesses and exports the self-assessment", async ({ page 
   await expectAccessible(page, "workspace before scope");
 
   await page.getByLabel("tier").selectOption("HIGH");
+  for (const level of await page.locator(".scope-dimensions select").all()) await level.selectOption({ index: 1 });
   await page.getByRole("button", { name: "Guardar alcance" }).click();
   // The scope folds into its figure, and its detail opens at the side (less-text spec).
   const scope = page.getByRole("button", { name: /^Alcance/ });

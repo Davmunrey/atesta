@@ -9,9 +9,10 @@ import json
 import re
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -154,7 +155,7 @@ def _seed(client: TestClient, superuser: Engine, org: str, sub: str, title: str)
     training = {
         "title": title,
         "material_url": "https://example.test/m",
-        "closes_on": (date.today() + timedelta(days=30)).isoformat(),
+        "closes_on": (local_today() + timedelta(days=30)).isoformat(),
     }
     made = {
         path: client.post(f"{base}/{path}", json=body, headers=headers)

@@ -13,7 +13,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Loading } from "@atesta/ui/page-frame";
 import { PlanFields, planOf } from "./corrective-actions";
 import { useFrameworkName } from "./record-facts";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** The corrective action a finding or a decision opened: where it is, and how it stands there. */
 export function OpenedAction({ action: x, orgId }: { action: NonNullable<AuditFinding["action"]>; orgId: string }) {

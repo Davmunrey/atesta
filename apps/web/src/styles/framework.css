@@ -169,6 +169,7 @@
   .step-figure progress::-webkit-progress-bar { background: var(--color-border-subtle); }
   .step-figure progress::-webkit-progress-value { background: var(--color-success); }
   .step-figure progress::-moz-progress-bar { background: var(--color-success); }
+  .scope-levels[open] { display: grid; gap: 0.5rem; }
   /* Drawn from the tokens: the browser's own bar is green on some systems and blue on others. */
   .export-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 0.75rem; }
   .export-links a.dashboard-button { display: inline-flex; align-items: center; min-height: 2.75rem; }
@@ -177,7 +178,10 @@
   .scope-form legend, .register-form legend, .register-form label, .axis-select label { font-weight: 500; font-size: 0.875rem; }
   .scope-dimensions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
   .axis-select { display: grid; gap: 0.25rem; min-width: 7rem; }
-  .register-form input:not([type="radio"]):not([type="checkbox"]), .register-form select, .register-form textarea, .axis-select select {
+  .scope-guide-asset { display: grid; gap: 1rem; margin-top: 1rem; }
+  .scope-guide-asset > button { justify-self: start; }
+  .scope-form .scope-guide-asset > legend { font-size: 1rem; font-weight: 600; }
+  .register-form input:not([type="radio"]):not([type="checkbox"]), .register-form select, .register-form textarea, .axis-select :is(select, input) {
     width: 100%; min-width: 0; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: 0.375rem; background: var(--color-bg); padding: 0.5rem 0.625rem; color: var(--color-fg); caret-color: var(--color-link); }
   .register-form > span { display: grid; gap: 0.25rem; }
   .register-form textarea { resize: vertical; }

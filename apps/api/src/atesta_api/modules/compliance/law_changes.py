@@ -9,8 +9,8 @@ it becomes a corrective action of the framework, followed up like any other.
 import uuid
 from datetime import date, datetime, timedelta
 from typing import Annotated, Literal, cast
-from zoneinfo import ZoneInfo
 
+from atesta_core.dates import local_day
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import select, text
@@ -41,7 +41,6 @@ from atesta_api.platform.i18n import message
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/law-changes", tags=["compliance"])
 
-MADRID = ZoneInfo("Europe/Madrid")
 ACTION_TITLE = 200  # what a corrective action allows; official titles can be longer
 
 type Affected = Literal["listed", "none", "unknown", "elsewhere"]
@@ -168,7 +167,7 @@ def _is_pending(change: LawChange, since: date, reviewed: set[uuid.UUID]) -> boo
 
 
 def _since(session: Session, org: uuid.UUID) -> date:
-    return organization_created_at(session, org).astimezone(MADRID).date()
+    return local_day(organization_created_at(session, org))
 
 
 def pending_law_changes(session: Session, org: uuid.UUID) -> list[LawChange]:

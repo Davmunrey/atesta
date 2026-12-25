@@ -60,10 +60,11 @@ def propose(
     if not keys:
         level = value if isinstance(value, str) else None
     else:
-        if not isinstance(value, Mapping) or any(key not in value for key in keys):
+        if not isinstance(value, Mapping):
             return _UNDECIDED
-        listed = [value[key] for key in keys]
-        if any(item not in order for item in listed):
+        # A dimension that the system does not value is left out of the scope and decides nothing.
+        listed = [value[key] for key in keys if key in value]
+        if not listed or any(item not in order for item in listed):
             return _UNDECIDED
         level = max(listed, key=order.index)  # the highest listed dimension decides
     rule = next((str(r["rule"]) for r in rules if r["level"] == level), None)

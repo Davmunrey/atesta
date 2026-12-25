@@ -3,6 +3,7 @@
 from datetime import UTC, date, datetime, time, timedelta
 
 from atesta_api.modules.identity.models import Role
+from atesta_api.platform.clock import local_today
 
 MAX_DAYS = 365
 
@@ -15,7 +16,7 @@ def check_end_date(role: Role, end: date | None) -> None:
         return
     if end is None:
         raise ValueError("an auditor needs an access end date")
-    today = datetime.now(UTC).date()
+    today = local_today()
     if not today < end <= today + timedelta(days=MAX_DAYS):
         raise ValueError("the access end date must be from tomorrow to a year ahead")
 

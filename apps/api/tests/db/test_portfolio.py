@@ -6,12 +6,13 @@ own read-only transaction and tenant context. No query sees two organizations.
 
 import logging
 import uuid
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from atesta_api.modules.compliance import portfolio
 from atesta_api.modules.identity.api import ContextReason, enter_org_context, member_read
+from atesta_api.platform.clock import local_today
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
@@ -65,7 +66,7 @@ def busy(client: TestClient, org: str, sub: str, pack: str) -> None:
     owner = auth(sub)
     posted = client.post(base(org, pack) + "/register/m.cat", json=assessment(), headers=owner)
     assert posted.status_code == 201, posted.text
-    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    yesterday = (local_today() - timedelta(days=1)).isoformat()
     assigned = client.post(
         base(org, pack) + "/register/m.none/assignment",
         json={"owner_user_id": uid(client, sub), "due_on": yesterday},

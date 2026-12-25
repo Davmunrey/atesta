@@ -15,6 +15,8 @@ import { Panel } from "@atesta/ui/page-frame";
 export const FIRST_ASSESSMENTS = 10;
 /** From this many steps done, the checklist folds to one line (console-unification spec). */
 export const FOLD_FROM = 5;
+/** Work for a technical person that a small organization may never need. */
+const OPTIONAL = new Set<string>(["tool"]);
 const KEY = (orgId: string) => `atesta_getting_started_hidden:${orgId}`;
 
 function storage(): Storage | null {
@@ -36,10 +38,11 @@ export function leadFramework(readiness: Readiness[]): Readiness | undefined {
 /**
  * Getting started (owner decision, 2026-11-23: the first value is "everything"). Each step is
  * marked done from the organization's own records; admins see it until it is complete or hidden.
- * From five of seven it folds to one line that names the next step. `fallback` stands in when the
- * checklist does not show, so a person never sees two starts (console-redesign spec).
+ * From five of six it folds to one line that names the next step. `fallback` stands in when the
+ * checklist does not show, so a person never sees two starts (console-redesign spec). `line` gives
+ * only that one line, for "Mi trabajo": the same next step as the home (guided-start spec).
  */
-export function GettingStarted({ org, readiness, fallback = null }: { org: Membership; readiness: Readiness[]; fallback?: ReactNode }) {
+export function GettingStarted({ org, readiness, fallback = null, line = false }: { org: Membership; readiness: Readiness[]; fallback?: ReactNode; line?: boolean }) {
   const t = useTranslations("gettingStarted");
   const id = org.organization_id;
   const admin = canReviewControls(org.role);
@@ -61,23 +64,26 @@ export function GettingStarted({ org, readiness, fallback = null }: { org: Membe
     { key: "tool", done: (tokens.data?.length ?? 0) > 0, href: orgIntegrations(id), values: {} },
     { key: "dossier", done: Boolean(lead.review_on), href: orgDossier(id, lead.key), values: { framework: lead.name } },
   ] as const;
-  const done = steps.filter((s) => s.done).length;
-  if (done === steps.length) return null;
-  const next = steps.find((s) => !s.done)!;
-  if (done >= FOLD_FROM) return <p className="getting-started-line">
-    {t("line", { done, total: steps.length })}{" "}
+  // An optional step never holds up the rest, nor counts (guided-start spec).
+  const required = steps.filter((s) => !OPTIONAL.has(s.key));
+  const done = required.filter((s) => s.done).length;
+  if (done === required.length) return null;
+  const next = required.find((s) => !s.done)!;
+  if (line || done >= FOLD_FROM) return <p className="getting-started-line">
+    {t("line", { done, total: required.length })}{" "}
     <Link href={next.href} className="text-link underline action-link">{t(`steps.${next.key}.title`, next.values)}<span aria-hidden="true">&nbsp;→</span></Link>
   </p>;
   function hide() {
     storage()?.setItem(KEY(id), "1");
     listeners.forEach((l) => l());
   }
-  return <Panel title={t("title")} description={t("progress", { done, total: steps.length })}
+  return <Panel title={t("title")} description={t("progress", { done, total: required.length })}
     actions={<button type="button" className="dashboard-button" onClick={hide}>{t("hide")}</button>}>
     <ol className="getting-started">{steps.map((s, i) => <li key={s.key} data-done={s.done ? "true" : "false"} data-next={s === next ? "true" : undefined}>
       {s.done ? <Icon name="done" size={24} /> : <span className="step-number" aria-hidden="true">{i + 1}</span>}
       <span className="min-w-0"><Link href={s.href} className="step-link">{t(`steps.${s.key}.title`, s.values)}</Link>
-        <span className="block text-sm text-muted">{s.done ? t("done") : t(`steps.${s.key}.help`)}</span></span>
+        <span className="block text-sm text-muted">{s.done ? t("done") : `${t(`steps.${s.key}.help`)} ${t("whoLabel", { who: t(`who.${s.key}`) })}`}</span></span>
+      {OPTIONAL.has(s.key) && !s.done ? <span className="step-optional"><span className="text-sm text-muted">{t("optional")}</span> <Link href={orgInvitations(id)} className="text-link underline text-sm">{t("delegate")}</Link></span> : null}
       {s === next ? <Link href={s.href} className="button-primary" aria-label={`${t("begin")}: ${t(`steps.${s.key}.title`, s.values)}`}>{t("begin")}</Link> : null}
     </li>)}</ol>
   </Panel>;

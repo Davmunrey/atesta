@@ -4,6 +4,7 @@ import { useFormatter, useNow, useTranslations } from "next-intl";
 import { type FormEvent, useId, useRef, useState } from "react";
 import { type Readiness, useSetGoal } from "@/lib/api/register-hooks";
 import { ErrorMessage } from "@atesta/ui/error-message";
+import { isoToday } from "@/lib/today";
 
 const DAY = 86_400_000;
 
@@ -18,7 +19,7 @@ export function auditPace(open: number, auditOn: string, today: string): { days:
 export function AuditDate({ r, orgId, canEdit }: { r: Readiness; orgId: string; canEdit: boolean }) {
   const t = useTranslations("cockpit.audit");
   const format = useFormatter();
-  const today = useNow().toISOString().slice(0, 10);
+  const today = isoToday(useNow());
   const save = useSetGoal(orgId);
   const id = useId();
   const [editing, setEditing] = useState(false);

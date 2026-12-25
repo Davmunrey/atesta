@@ -10,6 +10,7 @@ import type { Membership } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import type { Locale } from "@atesta/ui/i18n/locale";
 import { legalEntity } from "@/content/legal-entity";
+import { BrandPanel } from "./brand";
 import { BillingDetails } from "./billing-details";
 
 /** Owner settings (organization-closure spec): take the data, or close the organization. */
@@ -28,6 +29,8 @@ export function SettingsView({ org }: { org: Membership }) {
     <PageHeader crumbs={[{ label: org.organization_name, href: homeOf(org.organization_id) }, { label: t("crumb") }]} title={t("crumb")} />
 
     {org.suspended ? null : <LanguagePanel org={org} />}
+
+    {org.suspended ? null : <BrandPanel org={org} />}
 
     <BillingDetails orgId={org.organization_id} />
 

@@ -11,7 +11,7 @@ checked through evidence.api. A fail may cite none. Reviews recorded before cite
 import re
 import uuid
 from collections.abc import Iterable, Mapping, Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -25,6 +25,7 @@ from atesta_api.modules.evidence.api import CitedEvidence, cited_evidence
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.modules.scanning.api import RESCORE_TASK
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.queue import defer
 
@@ -35,10 +36,6 @@ _CONTROL_CHARACTERS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")  # tab and line fe
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/controls/{control_key}", tags=["compliance"])
 
 type ReviewStatus = Literal["pass", "fail"]
-
-
-def utc_today() -> date:
-    return datetime.now(UTC).date()
 
 
 class ReviewIn(BaseModel):
@@ -63,7 +60,7 @@ class ReviewIn(BaseModel):
     @field_validator("valid_until")
     @classmethod
     def within_validity(cls, value: date) -> date:
-        today = utc_today()
+        today = local_today()
         if not today < value <= today + MAX_VALIDITY:
             raise ValueError("valid_until must be after today and at most three years ahead")
         return value
@@ -99,7 +96,7 @@ def review_out(
         valid_until=row.valid_until,
         reviewed_by=row.reviewed_by,
         reviewed_at=row.reviewed_at,
-        expired=row.valid_until < (today or utc_today()),
+        expired=row.valid_until < (today or local_today()),
         evidence=[
             CitedEvidenceOut(id=e.id, title=e.title, kind=e.kind, collected_at=e.collected_at)
             for e in (cited.get(i) for i in row.evidence_ids)
@@ -113,7 +110,7 @@ def _reviews_out(
 ) -> list[ReviewOut]:
     """Reviews with their cited evidence, read in one query."""
     cited = cited_evidence(session, organization_id, (i for r in rows for i in r.evidence_ids))
-    today = utc_today()
+    today = local_today()
     return [review_out(row, cited, today) for row in rows]
 
 

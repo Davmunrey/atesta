@@ -1,12 +1,13 @@
 """Monthly report for management (management-report spec), on real PostgreSQL with RLS."""
 
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from atesta_api.modules.compliance.report import ACTIONS
-from atesta_core.dates import add_months
+from atesta_api.platform.clock import local_today
+from atesta_core.dates import MADRID, add_months
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -22,8 +23,6 @@ from .test_risk_register import register as register
 from .test_routines_b import _incident
 from .test_routines_b import clock_pack as clock_pack
 
-MADRID = ZoneInfo("Europe/Madrid")
-
 
 def _policy(client: TestClient, org: str, sub: str) -> None:
     policy = client.post(
@@ -33,7 +32,7 @@ def _policy(client: TestClient, org: str, sub: str) -> None:
     ).json()
     response = client.post(
         f"/api/v1/orgs/{org}/policies/{policy['id']}/approvals",
-        json={"version": "1", "approver_name": "Comité", "approved_on": date.today().isoformat()},
+        json={"version": "1", "approver_name": "Comité", "approved_on": local_today().isoformat()},
         headers=auth(sub),
     )
     assert response.status_code == 201, response.text
@@ -46,7 +45,7 @@ def test_the_report_counts_the_month_and_nothing_else(
     other, other_subs = org_with(client, superuser)
     _policy(client, org, subs["owner"])
     _policy(client, other, other_subs["owner"])
-    month = date.today().strftime("%Y-%m")
+    month = local_today().strftime("%Y-%m")
     auditor = _add(superuser, client, org, "auditor", _future())
     response = client.get(f"/api/v1/orgs/{org}/report?month={month}", headers=auth(auditor))
     assert response.status_code == 200, response.text
@@ -76,12 +75,12 @@ def test_a_bad_or_future_month_is_refused(client: TestClient, superuser: Engine)
         )
         assert response.status_code == 422, month
     default = client.get(f"/api/v1/orgs/{org}/report", headers=auth(subs["owner"]))
-    assert default.json()["month"] == date.today().strftime("%Y-%m")
+    assert default.json()["month"] == local_today().strftime("%Y-%m")
 
 
 def _last_month() -> tuple[str, datetime, datetime]:
     """The previous calendar month in Madrid, and its first and following-first midnights."""
-    first_this = datetime.now(MADRID).date().replace(day=1)
+    first_this = local_today().replace(day=1)
     first_last = (first_this - timedelta(days=1)).replace(day=1)
     start = datetime(first_last.year, first_last.month, 1, tzinfo=MADRID)
     end = datetime(first_this.year, first_this.month, 1, tzinfo=MADRID)
@@ -156,7 +155,7 @@ def test_each_month_end_shows_the_measures_as_they_stood(
     owner = auth(subs["owner"])
     register = base(org, pack) + "/register/m.cat"
     client.post(register, json=assessment(), headers=owner)
-    this_month = datetime.now(MADRID).date().replace(day=1)
+    this_month = local_today().replace(day=1)
     middle = add_months(this_month, -2) + timedelta(days=14)
     with superuser.begin() as conn:
         for update in (
@@ -201,7 +200,7 @@ def test_what_the_organization_does_not_use_is_left_out(
     empty = client.get(f"{root}/report", headers=owner).json()
     assert (empty["actions"], empty["risks"], empty["objectives"]) == (None, [], [])
     assert empty["register_risks"] is None
-    today = datetime.now(MADRID).date()
+    today = local_today()
     for title, due in (("Tarde", today - timedelta(days=1)), ("A tiempo", today)):
         response = client.post(
             base(org, pack) + "/corrective-actions",
@@ -298,5 +297,5 @@ def test_the_report_and_the_review_read_the_risk_register(register: Register) ->
     register.judge(high, **HIGH, **accept)
     accepted = shown()
     assert (len(accepted["above"]), accepted["undecided"]) == (1, 0)  # still above, but decided
-    review = {"title": "Revisión", "kind": "management_review", "held_on": f"{date.today()}"}
+    review = {"title": "Revisión", "kind": "management_review", "held_on": f"{local_today()}"}
     assert register.post("/meetings", **review)["figures"]["register_risks"] == accepted

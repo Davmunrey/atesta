@@ -9,9 +9,8 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Annotated
-from zoneinfo import ZoneInfo
 
-from atesta_core.dates import add_months
+from atesta_core.dates import MADRID, add_months
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import String, func, literal_column, select
@@ -39,6 +38,7 @@ from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, due_items
 from atesta_api.modules.identity.api import Member, organization_created_at, require_member
 from atesta_api.platform.audit import AuditEvent, record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
@@ -46,7 +46,6 @@ router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 if TYPE_CHECKING:
     from atesta_api.modules.notifications.api import MonthlyFacts
 
-MADRID = ZoneInfo("Europe/Madrid")
 TREND_MONTHS = 6  # the month asked and the five before it
 _MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
@@ -132,7 +131,7 @@ class Report(BaseModel):
 
 
 def _bounds(month: str | None) -> tuple[str, datetime, datetime]:
-    today = datetime.now(MADRID).date()
+    today = local_today()
     value = month or today.strftime("%Y-%m")
     match = _MONTH.fullmatch(value)
     if match is None:
@@ -188,7 +187,7 @@ def _frameworks(
     shapes: Sequence[FrameworkShape],
     months: Sequence[tuple[str, datetime, datetime]],
 ) -> list[FrameworkStatus]:
-    today = datetime.now(MADRID).date()
+    today = local_today()
     found = [
         r
         for r in framework_counts(session, org, shapes, today)

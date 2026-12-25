@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { components } from "@/lib/api/schema";
 import { type Readiness, useSetGoal } from "@/lib/api/register-hooks";
+import { orgHome, START_HASH } from "@/lib/org";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 
@@ -13,6 +15,7 @@ type Framework = components["schemas"]["FrameworkSummary"];
  *  list in the side panel: it is chosen once and seldom changed (less-text spec). */
 export function FrameworkChoice({ frameworks, readiness, orgId }: { frameworks: Framework[]; readiness: Readiness[]; orgId: string }) {
   const t = useTranslations("cockpit.choice");
+  const start = useTranslations("guidedStart");
   const panel = useCreatePanel();
   const save = useSetGoal(orgId);
   const goals = new Map(readiness.map((r) => [r.key, r]));
@@ -31,5 +34,6 @@ export function FrameworkChoice({ frameworks, readiness, orgId }: { frameworks: 
     })}</ul>
     <p className="text-sm text-muted" role="status">{t("count", { count: followed.length, total: usable.length })}</p>
     {save.isError ? <ErrorMessage error={save.error} /> : null}
+    <p><Link href={orgHome(orgId) + START_HASH} className="text-link text-sm action-link">{start("again")}</Link></p>
   </CreatePanel></>;
 }

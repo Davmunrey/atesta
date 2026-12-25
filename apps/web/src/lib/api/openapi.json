@@ -3578,6 +3578,70 @@
         "title": "BillingProfileOut",
         "type": "object"
       },
+      "BrandIn": {
+        "properties": {
+          "contact": {
+            "$ref": "#/components/schemas/Contact",
+            "default": ""
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "BrandIn",
+        "type": "object"
+      },
+      "BrandOut": {
+        "properties": {
+          "contact": {
+            "title": "Contact",
+            "type": "string"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "set_at": {
+            "format": "date-time",
+            "title": "Set At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "contact",
+          "logo",
+          "set_at"
+        ],
+        "title": "BrandOut",
+        "type": "object"
+      },
       "BreachIn": {
         "properties": {
           "aware_at": {
@@ -4538,6 +4602,47 @@
         "title": "CheckReference",
         "type": "object"
       },
+      "ChoiceIn": {
+        "properties": {
+          "audit_framework": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Framework"
+          },
+          "audit_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit On"
+          },
+          "followed": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Followed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "followed"
+        ],
+        "title": "ChoiceIn",
+        "type": "object"
+      },
       "ChoiceOut": {
         "properties": {
           "key": {
@@ -5378,6 +5483,10 @@
         ],
         "title": "ConnectionOut",
         "type": "object"
+      },
+      "Contact": {
+        "maxLength": 120,
+        "type": "string"
       },
       "ContinuityApprovalIn": {
         "properties": {
@@ -10039,6 +10148,37 @@
         "title": "FrameworkFigure",
         "type": "object"
       },
+      "FrameworkProposalOut": {
+        "properties": {
+          "framework_key": {
+            "title": "Framework Key",
+            "type": "string"
+          },
+          "measures": {
+            "title": "Measures",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "framework_key",
+          "name",
+          "measures",
+          "reasons"
+        ],
+        "title": "FrameworkProposalOut",
+        "type": "object"
+      },
       "FrameworkReadiness": {
         "properties": {
           "assessed": {
@@ -14334,6 +14474,11 @@
         "title": "MyWorkItem",
         "type": "object"
       },
+      "Name": {
+        "maxLength": 80,
+        "minLength": 1,
+        "type": "string"
+      },
       "NationalContext": {
         "additionalProperties": false,
         "description": "What official national sources say about the act, checked on a date. The summary is\nAtesta's own words; references quote the official text.",
@@ -15306,6 +15451,38 @@
           "tables"
         ],
         "title": "OfficialForm",
+        "type": "object"
+      },
+      "Option": {
+        "additionalProperties": false,
+        "properties": {
+          "alone": {
+            "default": false,
+            "title": "Alone",
+            "type": "boolean"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "label_en": {
+            "minLength": 1,
+            "title": "Label En",
+            "type": "string"
+          },
+          "label_es": {
+            "minLength": 1,
+            "title": "Label Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label_es",
+          "label_en"
+        ],
+        "title": "Option",
         "type": "object"
       },
       "OptionItem": {
@@ -17745,6 +17922,67 @@
         "title": "QuestionIn",
         "type": "object"
       },
+      "QuestionOut": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Answer",
+            "type": "array"
+          },
+          "help_en": {
+            "minLength": 1,
+            "title": "Help En",
+            "type": "string"
+          },
+          "help_es": {
+            "minLength": 1,
+            "title": "Help Es",
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "minItems": 2,
+            "title": "Options",
+            "type": "array"
+          },
+          "several": {
+            "title": "Several",
+            "type": "boolean"
+          },
+          "title_en": {
+            "minLength": 1,
+            "title": "Title En",
+            "type": "string"
+          },
+          "title_es": {
+            "minLength": 1,
+            "title": "Title Es",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title_es",
+          "title_en",
+          "help_es",
+          "help_en",
+          "several",
+          "options",
+          "answer"
+        ],
+        "title": "QuestionOut",
+        "type": "object"
+      },
       "QuestionStatus": {
         "enum": [
           "waiting_organization",
@@ -18053,6 +18291,49 @@
           "quote"
         ],
         "title": "ReadingTerm",
+        "type": "object"
+      },
+      "Reason": {
+        "properties": {
+          "locator_en": {
+            "title": "Locator En",
+            "type": "string"
+          },
+          "locator_es": {
+            "title": "Locator Es",
+            "type": "string"
+          },
+          "option": {
+            "title": "Option",
+            "type": "string"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "reason_en": {
+            "title": "Reason En",
+            "type": "string"
+          },
+          "reason_es": {
+            "title": "Reason Es",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "option",
+          "reason_es",
+          "reason_en",
+          "source",
+          "locator_es",
+          "locator_en"
+        ],
+        "title": "Reason",
         "type": "object"
       },
       "RecordUse": {
@@ -21487,6 +21768,78 @@
           "computed_at"
         ],
         "title": "SnapshotSummary",
+        "type": "object"
+      },
+      "StartAnswerIn": {
+        "properties": {
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "options"
+        ],
+        "title": "StartAnswerIn",
+        "type": "object"
+      },
+      "StartOut": {
+        "properties": {
+          "following": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Following",
+            "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "boolean"
+          },
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/FrameworkProposalOut"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOut"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "to_find_out": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Find Out",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pending",
+          "following",
+          "reviewed",
+          "questions",
+          "proposals",
+          "to_find_out"
+        ],
+        "title": "StartOut",
         "type": "object"
       },
       "State": {
@@ -26438,6 +26791,160 @@
           }
         ],
         "summary": "Read Billing Profile",
+        "tags": [
+          "identity",
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/brand": {
+      "delete": {
+        "operationId": "remove_brand_api_v1_orgs__org_id__brand_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Brand",
+        "tags": [
+          "identity",
+          "identity"
+        ]
+      },
+      "get": {
+        "operationId": "read_brand_api_v1_orgs__org_id__brand_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrandOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Read Brand Api V1 Orgs  Org Id  Brand Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Brand",
+        "tags": [
+          "identity",
+          "identity"
+        ]
+      },
+      "put": {
+        "operationId": "set_brand_api_v1_orgs__org_id__brand_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Brand",
         "tags": [
           "identity",
           "identity"
@@ -37679,6 +38186,171 @@
           }
         ],
         "summary": "Search",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/start": {
+      "get": {
+        "operationId": "read_start_api_v1_orgs__org_id__start_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Start",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/start/answers": {
+      "post": {
+        "operationId": "record_answer_api_v1_orgs__org_id__start_answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Answer",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/start/frameworks": {
+      "post": {
+        "description": "Follow exactly these frameworks, all or nothing; dates already recorded stay.",
+        "operationId": "choose_frameworks_api_v1_orgs__org_id__start_frameworks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Choose Frameworks",
         "tags": [
           "compliance"
         ]

@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import exists, or_, select
+from sqlalchemy import ColumnElement, exists, or_, select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.compliance.audits import AUDIT_CONTROL
@@ -78,6 +78,15 @@ RECORDS: dict[RecordKey, tuple[str, tuple[Row, ...]]] = {
 }
 
 
+def _holds(org: uuid.UUID, rows: tuple[Row, ...]) -> ColumnElement[bool]:
+    return or_(*(exists().where(row.organization_id == org) for row in rows))
+
+
+def any_record(session: Session, org: uuid.UUID) -> bool:
+    """Whether any record holds, or has held, a row."""
+    return bool(session.scalar(select(or_(*(_holds(org, rows) for _, rows in RECORDS.values())))))
+
+
 class RecordUse(BaseModel):
     key: RecordKey
     needed: bool  # a followed framework maps a requirement to its common control
@@ -92,12 +101,7 @@ def record_use(
     controls = _mapped_controls(session, org, [control for control, _ in RECORDS.values()])
     # One query: whether each record holds a row, not how many.
     used = session.execute(
-        select(
-            *(
-                or_(*(exists().where(row.organization_id == org) for row in rows)).label(key)
-                for key, (_, rows) in RECORDS.items()
-            )
-        )
+        select(*(_holds(org, rows).label(key) for key, (_, rows) in RECORDS.items()))
     ).one()
     return [
         RecordUse(key=key, needed=control in controls, used=used._mapping[key])

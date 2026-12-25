@@ -22,6 +22,7 @@ from atesta_api.modules.notifications.kinds import CRITICAL, Kind, receivable
 from atesta_api.modules.notifications.models import NotificationPreference
 from atesta_api.modules.notifications.tokens import TokenError, UnsubscribeTokens
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/notifications", tags=["notifications"])
@@ -120,7 +121,7 @@ def unsubscribe(request: Request, session: DbSession, token: str = "") -> Unsubs
     if tokens is None:
         raise _error(503, "notifications.unavailable")
     try:
-        link = tokens.open(token, today=datetime.now(UTC).date())
+        link = tokens.open(token, today=local_today())
     except TokenError:
         raise _error(400, "notifications.link_invalid") from None
     enter_org_context(session, link.organization_id, ContextReason.UNSUBSCRIBE_LINK)

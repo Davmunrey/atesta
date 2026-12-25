@@ -8,13 +8,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
+from atesta_core.dates import local_day
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
 from atesta_api.modules.notifications.config import mail_config
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import day, madrid_day, text
+from atesta_api.modules.notifications.texts import day, text
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,5 +65,5 @@ def send_law_notices(
                 profile=profile,
                 subject=text(locale, "law_change.subject"),
                 lines=lines,
-                today=madrid_day(now),
+                today=local_day(now),
             )

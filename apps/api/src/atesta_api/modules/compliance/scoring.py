@@ -5,10 +5,11 @@ import uuid
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from atesta_core.dates import local_day
 from atesta_core.frameworks import Mapping as CoreMapping
 from atesta_core.frameworks import framework_results, group_scores
 from atesta_core.scoring import ControlResult, Status, score
@@ -225,7 +226,7 @@ def reviewed_control_results(
     """Human results of active manual controls as of a moment (manual-control-review spec).
 
     The latest review recorded no later than as_of decides; if it has expired by then
-    (valid_until before as_of's UTC date) the control stays without a result, even when an
+    (valid_until before as_of's day in Spain) the control stays without a result, even when an
     older review would still hold. Automated controls are never taken from a review (ADR-005).
     """
     latest = (
@@ -242,7 +243,7 @@ def reviewed_control_results(
             ControlReview.control_key, ControlReview.reviewed_at.desc(), ControlReview.id.desc()
         )
     )
-    day = as_of.astimezone(UTC).date()
+    day = local_day(as_of)
     return [
         ControlResult(key, Status(status))
         for key, status, valid_until in session.execute(latest)

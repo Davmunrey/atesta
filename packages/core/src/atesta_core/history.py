@@ -6,7 +6,9 @@ it. Days without changes carry the previous state forward. Pure: no I/O, no cloc
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, datetime, timedelta
+
+from atesta_core.dates import local_day
 
 
 @dataclass(frozen=True)
@@ -32,10 +34,10 @@ def progress_history(rows: Iterable[Assessment], *, today: date) -> list[DayPoin
         return []
     latest: dict[str, Assessment] = {}
     points: list[DayPoint] = []
-    day = ordered[0].recorded_at.astimezone(UTC).date()
+    day = local_day(ordered[0].recorded_at)
     index = 0
     while day <= today:
-        while index < len(ordered) and ordered[index].recorded_at.astimezone(UTC).date() <= day:
+        while index < len(ordered) and local_day(ordered[index].recorded_at) <= day:
             latest[ordered[index].code] = ordered[index]
             index += 1
         current = latest.values()

@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Annotated, Any, Literal, cast
 
-from atesta_core.dates import add_months
+from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -33,7 +33,7 @@ from atesta_api.modules.compliance.privacy_models import (
 from atesta_api.modules.compliance.privacy_rules import PrivacyRules, Rule, find, privacy_rules
 from atesta_api.modules.compliance.processors import ProcessorState, processor_states
 from atesta_api.modules.compliance.register import _cell
-from atesta_api.modules.compliance.suppliers import MADRID, _not_future
+from atesta_api.modules.compliance.suppliers import _not_future
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
@@ -665,7 +665,7 @@ def processing_register_csv(
             "special_basis": option(rules.special_bases, row.version.special_basis),
             "safeguard": option(rules.safeguards, row.version.safeguard),
             "processors": "; ".join(s.name for s in row.suppliers),
-            "updated_at": row.version.recorded_at.astimezone(MADRID).date().isoformat(),
+            "updated_at": local_day(row.version.recorded_at).isoformat(),
         }
         writer.writerow(_cell(values[c]) for c in CSV_COLUMNS)  # OWASP CSV injection
     return Response(

@@ -12,7 +12,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal, cast
-from zoneinfo import ZoneInfo
 
 from atesta_core.dates import add_months
 from atesta_core.supplier_risk import SupplierRiskLevel, exposure
@@ -39,13 +38,13 @@ from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}/suppliers", tags=["compliance"])
 
 SUPPLIER_CONTROL = "ctl.supplier_cloud_review"
-MADRID = ZoneInfo("Europe/Madrid")
 
 type Criticality = Literal["low", "important", "critical"]
 type Outcome = Literal["acceptable", "with_measures", "not_acceptable"]
@@ -67,12 +66,8 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-def _today() -> date:
-    return datetime.now(MADRID).date()
-
-
 def _not_future(value: date | None) -> date | None:
-    if value is not None and value > _today():
+    if value is not None and value > local_today():
         raise ValueError("the date is in the future")
     return value
 
@@ -296,7 +291,7 @@ class CurrentSupplier:
 
 
 def current_suppliers(session: Session, org: uuid.UUID) -> list[CurrentSupplier]:
-    today = _today()
+    today = local_today()
     return [
         CurrentSupplier(
             row.supplier.id,
@@ -393,7 +388,7 @@ def _out(session: Session, org: uuid.UUID, supplier_id: uuid.UUID) -> SupplierOu
         .order_by(SupplierVersion.recorded_at.desc(), SupplierVersion.id.desc())
     )
     return SupplierOut(
-        **_summary(row, _today()).model_dump(),
+        **_summary(row, local_today()).model_dump(),
         documents=[
             SupplierDocumentOut.model_validate(d, from_attributes=True) for d in row.documents
         ],
@@ -559,7 +554,7 @@ def supplier_risks(session: Session, org: uuid.UUID) -> list[SupplierRiskView]:
 def list_suppliers(
     member: Annotated[Member, Depends(require_member)], session: DbSession
 ) -> list[SupplierSummary]:
-    today = _today()
+    today = local_today()
     return [_summary(row, today) for row in _rows(session, member.organization_id)]
 
 
@@ -764,7 +759,7 @@ def record_review(
     session.add(review)
     session.flush()
     email, lang = author(session, member)
-    statement = _statement(lang, _summary(row, _today()), body, email)
+    statement = _statement(lang, _summary(row, local_today()), body, email)
     record_attestation(
         session,
         organization_id=org,

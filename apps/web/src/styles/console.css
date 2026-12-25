@@ -230,6 +230,12 @@
 .dossier { display: grid; gap: 1.5rem; }
 .dossier-section { display: grid; gap: 0.75rem; }
 @media screen { .dossier .print-only { display: none; } }
+/* A consultancy's logo (consultancy-brand spec): on a white plate, so a dark one reads on any theme. */
+.brand-plate { display: inline-flex; align-items: center; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); background: var(--color-plate); }
+.brand-plate img { display: block; max-width: 12rem; max-height: 3rem; }
+.brand-cover, .brand-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
+.topbar-brand .brand-plate { padding: 0.125rem 0.375rem; }
+.topbar-brand .brand-plate img { max-width: 7rem; max-height: 1.5rem; }
 .dossier-section h2 { font-size: 1.25rem; font-weight: 600; }
 .dossier-section h3 { font-size: 1.0625rem; font-weight: 600; margin-top: 0.5rem; }
 .dossier-section h4 { font-weight: 600; }
@@ -299,7 +305,7 @@
 @media print { .dossier-open-all, .dossier-requirement > summary > svg { display: none; } }
 .dossier-control { display: grid; gap: 0.25rem; padding-left: 0.75rem; overflow-wrap: anywhere; }
 @media print {
-  .site-footer, .dossier-toolbar, footer { display: none !important; }
+  .site-footer, .dossier-toolbar, .screen-only, footer { display: none !important; }
   .dossier-section + .dossier-section { break-before: page; }
   /* Forms record; paper reads (issue 345): the incident page prints its record, not its forms. */
   .classify-block, .routine-form { display: none !important; }
@@ -340,6 +346,19 @@
 .getting-started { display: grid; }
 /* From five of seven steps the checklist is one line (console-unification spec). */
 .getting-started-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; color: var(--color-muted); }
+.step-optional { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.75rem; }
+@media (max-width: 40rem) { .getting-started li > .step-optional { grid-column: 2; justify-content: flex-start; } }
+/* The guided start (guided-start spec): one question, large targets, then the proposal. */
+.guided-start form { display: grid; gap: 0.75rem; max-width: 44rem; }
+.guided-start h3:focus { outline: none; } /* focus moves here when the question changes */
+.start-options { display: grid; }
+.start-options label, .start-proposals > li > label { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding-block: 0.5rem; }
+.start-options label { border-bottom: 1px solid var(--color-border-subtle); }
+.start-proposals > li > label { font-weight: 500; }
+.start-proposals > li { padding-block: 0.5rem; border-bottom: 1px solid var(--color-border-subtle); }
+.start-proposals > li:last-child { border-bottom: 0; }
+.start-proposals > li > ul { display: grid; gap: 0.375rem; padding: 0 0 0.5rem 1.875rem; }
+.guided-start :is(input[type="radio"], input[type="checkbox"]) { flex: none; width: 1.125rem; height: 1.125rem; accent-color: var(--color-link); }
 /* Home: one ruled line per framework, name and state. */
 .framework-lines a { font-weight: 500; }
 .framework-lines li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.125rem 1rem; padding-block: 0.625rem; border-bottom: 1px solid var(--color-border-subtle); }

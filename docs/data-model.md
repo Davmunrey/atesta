@@ -5,7 +5,7 @@ grants are not copied here: the models are in each module's `models.py`, and
 `apps/api/src/atesta_api/platform/schema_snapshot.json` is the reviewed snapshot that CI compares
 with a real database.
 
-Tables as of migration `0058`.
+Tables as of migration `0060`.
 
 ## Kinds of table
 
@@ -39,13 +39,15 @@ ADR-012 closes this list. A table that fits none of them needs an amendment firs
 ### identity
 
 `organizations`, `users`, `memberships` (role, and an end date for auditors), `invitations`,
-`api_tokens` (stored as a hash) and `api_token_usage`. The base layer keeps `audit_events`.
+`api_tokens` (stored as a hash), `api_token_usage` and `organization_brands` (who prepares the
+work, with a checked logo). The base layer keeps `audit_events`.
 
 ### compliance
 
 | Area | Tables |
 | --- | --- |
 | Catalog | `frameworks`, `requirements`, `controls`, `checks`, `control_checks`, `mappings` |
+| Guided start | `start_answers` |
 | Assessment | `framework_scopes`, `framework_goals` (which frameworks an organization follows, and the date of its audit), `requirement_assessments`, `assessment_proposals`, `assessment_reviews`, `requirement_assignments`, `control_reviews`, `score_snapshots` |
 | Questions from an auditor | `audit_questions`, `audit_question_messages` |
 | Correction | `corrective_actions`, `corrective_action_updates` |

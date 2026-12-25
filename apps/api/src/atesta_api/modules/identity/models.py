@@ -13,6 +13,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    LargeBinary,
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
@@ -83,6 +84,29 @@ class Membership(TenantMixin, Base):
     role: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = _now()
     access_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class OrganizationBrand(TenantMixin, Base):
+    """Who prepares the organization's work: name, contact and logo (consultancy-brand spec).
+
+    Append-only; the latest row is current, and one with no name means that it was removed.
+    `set_by` has no FK to users (ADR-008)."""
+
+    __tablename__ = "organization_brands"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("char_length(name) BETWEEN 1 AND 80", name="name_length"),
+        CheckConstraint("char_length(contact) <= 120", name="contact_length"),
+        CheckConstraint("octet_length(logo) <= 100000", name="logo_size"),
+        Index("ix_organization_brands_latest", "organization_id", "set_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    name: Mapped[str | None] = mapped_column(Text)
+    contact: Mapped[str] = mapped_column(Text)
+    logo: Mapped[bytes | None] = mapped_column(LargeBinary)
+    set_by: Mapped[uuid.UUID]
+    set_at: Mapped[datetime] = _now()
 
 
 class Invitation(TenantMixin, Base):

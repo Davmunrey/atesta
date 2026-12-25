@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Literal
 
+from atesta_core.dates import MADRID, local_day
 from procrastinate.exceptions import AlreadyEnqueued
 from sqlalchemy.orm import Session
 
@@ -21,7 +22,7 @@ from atesta_api.modules.notifications.deliveries import defer_retry, retry_in
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.law import law_key
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import MADRID, day, madrid_day, text
+from atesta_api.modules.notifications.texts import day, text
 from atesta_api.platform.i18n import Locale
 from atesta_api.platform.queue import defer
 
@@ -107,7 +108,7 @@ def retry_daily_mail(
 ) -> None:
     """After the day's mail: try again later today whatever could not be sent. Tomorrow has its own
     digest and tries the amendments again, so nothing is retried past midnight."""
-    today = madrid_day(now)
+    today = local_day(now)
     waits = [
         retry_in(session, organization_id, kind, keys, now=now)
         for kind, keys in (
@@ -118,7 +119,7 @@ def retry_daily_mail(
         )
     ]
     wait = min((w for w in waits if w is not None), default=None)
-    if wait is not None and madrid_day(now + wait) == today:
+    if wait is not None and local_day(now + wait) == today:
         defer_retry(session, RETRY_TASK, wait, organization_id=str(organization_id))
 
 
@@ -176,7 +177,7 @@ def send_due_digest(
         return
     profile = organization_profile(session, organization_id)
     locale = profile.locale
-    today = madrid_day(now)
+    today = local_day(now)
     ordered = sorted(items, key=lambda i: (i.due_on, i.kind, i.title_es))
     for person in recipients(session, organization_id, EVERYONE):
         mine = [
@@ -213,7 +214,7 @@ def send_weekly_summary(
     """Owners and admins, once per ISO week."""
     profile = organization_profile(session, organization_id)
     locale = profile.locale
-    today = madrid_day(now)
+    today = local_day(now)
     lines = [text(locale, "weekly.intro", org=profile.name), ""]
     quiet = (
         not facts.frameworks

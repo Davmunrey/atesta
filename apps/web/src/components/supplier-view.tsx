@@ -14,9 +14,10 @@ import { ReadDocumentLink } from "./document-reader";
 import { SupplierAssessments } from "./supplier-assessments";
 import { SupplierFollowups } from "./supplier-followups";
 import { CreateButton, CreateFrom, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
-import { SupplierForm, isoToday } from "./supplier-form";
+import { SupplierForm } from "./supplier-form";
 import { SupplierProcessingPanel } from "./supplier-processing";
 import { SupplierStatus } from "./suppliers-view";
+import { isoToday } from "@/lib/today";
 
 function useDay() {
   const format = useFormatter();

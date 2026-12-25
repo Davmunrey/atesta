@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@/lib/api/schema";
 import { api } from "./client";
 import { unwrap } from "@atesta/ui/api-error";
@@ -219,13 +219,17 @@ export function useRecordUse(orgId: string, enabled: boolean) {
   });
 }
 
+/** Everything that reads only the followed frameworks, after one is followed or dropped. */
+export const refreshFollowed = (client: QueryClient, orgId: string) =>
+  Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] })));
+
 /** Whether the organization follows a framework, and when its audit is (home-goals spec). */
 export function useSetGoal(orgId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ frameworkKey, body }: { frameworkKey: string; body: components["schemas"]["GoalIn"] }) =>
       unwrap(api.POST("/api/v1/orgs/{org_id}/frameworks/{framework_key}/goal", { params: path(orgId, frameworkKey), body })),
-    onSuccess: () => Promise.all(["readiness", "my-work", "record-use", "routines-due", "law-changes"].map((key) => client.invalidateQueries({ queryKey: [key, orgId] }))),
+    onSuccess: () => Promise.all([refreshFollowed(client, orgId), client.resetQueries({ queryKey: ["start", orgId] })]), // reset: the questions must not open on the old choice
   });
 }
 

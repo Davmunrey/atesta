@@ -442,6 +442,29 @@ class FrameworkGoal(TenantMixin, Base):
     set_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class StartAnswer(TenantMixin, Base):
+    """One answer to a question of the guided start (guided-start spec, #631).
+
+    Append-only; the latest row per question is current, and no options means it was taken back.
+    The answers describe the company: logs and audit metadata carry the question only (rule 2).
+    """
+
+    __tablename__ = "start_answers"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
+        CheckConstraint("cardinality(options) <= 20", name="options_count"),
+        Index("ix_start_answers_latest", "organization_id", "question", "answered_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    question: Mapped[str] = mapped_column(Text)
+    options: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    answered_by: Mapped[uuid.UUID]
+    answered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class RequirementAssignment(TenantMixin, Base):
     """Who owns a requirement and by when (insights spec). Append-only; the latest row per
     requirement is current, and a row with no owner clears it. owner_user_id has no FK to users

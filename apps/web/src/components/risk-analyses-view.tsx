@@ -12,8 +12,8 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
-import { isoToday } from "./supplier-form";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { isoToday } from "@/lib/today";
 
 /** Risk analyses (risk-analysis spec): each one's size, and whether its residual risk is accepted. */
 export function RiskAnalysesView({ org }: { org: Membership }) {

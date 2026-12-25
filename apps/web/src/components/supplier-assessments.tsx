@@ -12,9 +12,10 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 import { LinkOnce } from "./link-once";
 import { RiskBadge } from "./supplier-risk";
+import { addDays, isoToday } from "@/lib/today";
 
 const STATE = { waiting: "assessmentWaiting", late: "assessmentLate", answered: "assessmentAnswered", evaluated: "assessmentEvaluated", cancelled: "assessmentCancelled" } as const;
-const daysAhead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const daysAhead = (days: number) => addDays(isoToday(), days);
 
 export function useAssessmentDay() {
   const format = useFormatter();

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { vi } from "vitest";
@@ -38,7 +38,8 @@ type Reply = [status: number, body: unknown];
 
 /**
  * Replaces fetch with canned replies keyed by "METHOD /path". A list is consumed in order and its
- * last reply repeats. Unrouted requests get 404. Returns every request made, in order.
+ * last reply repeats. Unrouted requests get 404, except
+ * the brand, which nobody has set. Returns every request made, in order.
  */
 export function stubApi(routes: Record<string, Reply | Reply[]>): Request[] {
   const requests: Request[] = [];
@@ -49,8 +50,10 @@ export function stubApi(routes: Record<string, Reply | Reply[]>): Request[] {
     "fetch",
     vi.fn(async (request: Request) => {
       requests.push(request);
-      const queue = queues.get(`${request.method} ${new URL(request.url).pathname}`);
-      const [status, body] = (queue && queue.length > 1 ? queue.shift() : queue?.[0]) ?? [404, {}];
+      const { pathname } = new URL(request.url);
+      const queue = queues.get(`${request.method} ${pathname}`);
+      const unrouted: Reply = request.method === "GET" && pathname.endsWith("/brand") ? [200, null] : [404, {}];
+      const [status, body] = (queue && queue.length > 1 ? queue.shift() : queue?.[0]) ?? unrouted;
       return new Response(status === 204 ? null : JSON.stringify(body), {
         status,
         headers: { "content-type": "application/json" },
@@ -74,7 +77,9 @@ export async function downloaded(format: string): Promise<{ name: string; text: 
   };
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { name = this.download; });
   fireEvent.change(screen.getByRole("combobox", { name: /^(Formato|Format)$/ }), { target: { value: format } });
-  fireEvent.click(screen.getByRole("button", { name: /^(Descargar|Download)$/ }));
+  const save = screen.getByRole<HTMLButtonElement>("button", { name: /^(Descargar|Download)$/ });
+  await waitFor(() => { if (save.disabled) throw new Error("still waiting for who prepared it"); });
+  fireEvent.click(save);
   click.mockRestore();
   return { name, text: await bytes };
 }

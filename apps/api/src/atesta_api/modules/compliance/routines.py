@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal, cast
 
-from atesta_core.dates import add_months
+from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import ColumnElement, Subquery, func, select, update
@@ -35,13 +35,14 @@ from atesta_api.modules.compliance.privacy import privacy_dues
 from atesta_api.modules.compliance.privacy_requests import request_dues
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
-from atesta_api.modules.compliance.suppliers import MADRID, supplier_dues
+from atesta_api.modules.compliance.suppliers import supplier_dues
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.compliance.training import unclosed_campaigns
 from atesta_api.modules.compliance.worsened import worsened_controls
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -364,7 +365,7 @@ def close_access_review(
             total=summary.total,
             keep=summary.keep,
             revoke=summary.revoke,
-            date=now.date().isoformat(),
+            date=local_day(now).isoformat(),
             email=email,
         ),
     )
@@ -450,7 +451,7 @@ def due_items(
 ) -> list[DueItem]:
     """What falls due in the organization, overdue first (the app and API keys share it). The
     portfolio passes the catalog's `clocks`, read once for all its organizations."""
-    today = datetime.now().astimezone().date()
+    today = local_today()
     soon = today + timedelta(days=DUE_SOON_DAYS)
     latest = latest_approvals(session, org)
     items: list[DueItem] = []
@@ -548,7 +549,7 @@ def due_items(
             title_en=w.title_en,
             due_on=None,
             overdue=False,
-            detected_on=w.detected_at.astimezone(MADRID).date(),
+            detected_on=local_day(w.detected_at),
             framework_key=w.framework_key,
             requirement_code=w.requirement_code,
         )
@@ -623,7 +624,7 @@ def due_items(
                     kind="incident_clock",
                     id=incident.id,
                     title=incident.title,
-                    due_on=clock.due_at.date(),
+                    due_on=local_day(clock.due_at),
                     due_at=clock.due_at,
                     overdue=clock.state == "overdue",
                     clock=ClockLabel(

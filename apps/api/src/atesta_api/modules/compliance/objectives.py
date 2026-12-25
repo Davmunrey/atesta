@@ -14,7 +14,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Literal, cast
 
-from atesta_core.dates import add_months
+from atesta_core.dates import MADRID, add_months, local_day
 from atesta_core.history import Counts
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -31,11 +31,11 @@ from atesta_api.modules.compliance.models import (
     Requirement,
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
-from atesta_api.modules.compliance.suppliers import MADRID
 from atesta_api.modules.compliance.text import collapse, filled
 from atesta_api.modules.evidence.api import record_attestation
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -55,10 +55,6 @@ type Amount = Annotated[
 
 def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
-
-
-def _today() -> date:
-    return datetime.now(MADRID).date()
 
 
 class ObjectiveIn(BaseModel):
@@ -101,7 +97,7 @@ class MeasurementIn(BaseModel):
     @field_validator("measured_on")
     @classmethod
     def not_future(cls, value: date) -> date:
-        if value > _today():
+        if value > local_today():
             raise ValueError("the date is in the future")
         return value
 
@@ -200,7 +196,7 @@ def _read_values(
     }
     out: dict[uuid.UUID, list[ObjectiveValue]] = {}
     for until in {_closed_on(p) for p in plans}:
-        days = _month_ends(until or _today(), months)
+        days = _month_ends(until or local_today(), months)
         moments = [
             datetime.combine(d + timedelta(days=1), datetime.min.time(), MADRID) for d in days
         ]
@@ -219,7 +215,7 @@ def _read_values(
 
 
 def _closed_on(plan: ObjectiveVersion) -> date | None:
-    return plan.recorded_at.astimezone(MADRID).date() if plan.outcome else None
+    return local_day(plan.recorded_at) if plan.outcome else None
 
 
 def _rows(
@@ -287,11 +283,7 @@ def _lock(session: Session, objective_id: uuid.UUID) -> None:
 def _next_check(row: _Row) -> date | None:
     if row.plan.outcome is not None or row.plan.check_months is None:
         return None
-    since = (
-        row.values[-1].measured_on
-        if row.values
-        else row.objective.created_at.astimezone(MADRID).date()
-    )
+    since = row.values[-1].measured_on if row.values else local_day(row.objective.created_at)
     return add_months(since, row.plan.check_months)
 
 
@@ -508,7 +500,7 @@ def _statement(lang: Locale, row: ObjectiveSummary, body: ObjectiveCloseIn, emai
         return shown.replace(".", ",") if lang == "es" else shown
 
     parts = [
-        say(f"closed.{body.outcome}", title=row.title, date=_today().isoformat(), email=email),
+        say(f"closed.{body.outcome}", title=row.title, date=local_today().isoformat(), email=email),
         say(
             f"target.{row.direction}",
             indicator=row.indicator,

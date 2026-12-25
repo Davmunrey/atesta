@@ -28,6 +28,7 @@ from atesta_api.modules.compliance.models import (
 )
 from atesta_api.modules.compliance.scoring import FrameworkInfo, active_frameworks
 from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
@@ -104,9 +105,7 @@ def organization_readiness(
     if shapes is None:
         shapes = framework_shapes(session, active_frameworks(session))
     assessed = _latest_assessments(session, org, [s.key for s in shapes])
-    counts = framework_counts(
-        session, org, shapes, datetime.now().astimezone().date(), assessed=assessed
-    )
+    counts = framework_counts(session, org, shapes, local_today(), assessed=assessed)
     goal = goals(session, org)
     scopes = _latest_scopes(session, org, [s.key for s in shapes])
     evidenced = evidence_since(session, org, [s.key for s in shapes])

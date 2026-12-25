@@ -72,7 +72,7 @@ it("lets a suspended owner reach Ajustes, without the language they could not sa
 
 it("tells owners and admins when the trial ends", async () => {
   shell(membership("admin"), { "GET /api/v1/orgs/primary/trial": [200, { ends_at: "2026-12-01T10:00:00Z", ended: false }] });
-  expect(await screen.findByText("Prueba de 14 días: termina el 1 de diciembre de 2026.")).toBeTruthy();
+  expect(await screen.findByText("Prueba de 14 días: termina el 1 de diciembre de 2026. Después la organización queda en solo lectura: no se borra nada y puedes exportarlo todo.")).toBeTruthy();
 });
 
 it("does not show the trial date to members while it runs", async () => {

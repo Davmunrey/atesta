@@ -13,7 +13,7 @@ Free text in answers is customer content: the MCP server frames it as data (rule
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -84,6 +84,7 @@ from atesta_api.modules.identity.api import (
     require_scope,
     via,
 )
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1", tags=["api-keys"], route_class=QueryFreeRoute)
@@ -141,10 +142,6 @@ class Gap(BaseModel):
     due_on: date | None
 
 
-def _today() -> date:
-    return datetime.now().astimezone().date()
-
-
 def _granted(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
     held = entitlements(session, org)
     return [
@@ -154,7 +151,7 @@ def _granted(session: Session, org: uuid.UUID) -> list[FrameworkInfo]:
 
 @router.get("/frameworks")
 def list_frameworks(caller: ComplianceReader, session: DbSession) -> list[FrameworkReadiness]:
-    org, today = caller.organization_id, _today()
+    org, today = caller.organization_id, local_today()
     return framework_counts(session, org, framework_shapes(session, _granted(session, org)), today)
 
 

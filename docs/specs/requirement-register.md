@@ -20,7 +20,8 @@ consultant templates. Atesta shows the measures but cannot record any of it.
       rejected.
 - [ ] For each requirement the register shows a **proposal** computed from the pack's
       `selection_basis` and `selection_rules` and the recorded scope: `applies`, `not_applicable`,
-      or `undecided` when the scope does not cover the requirement's axis. The rule text (for
+      or `undecided` when the scope does not cover the requirement's axis. A dimension the
+      system does not value is left out and decides nothing. The rule text (for
       example `+ R1+R2`) is shown verbatim. A proposal is never a decision.
 - [ ] An admin records an **assessment** per requirement:
   - applicability (`applies` or `not_applicable`);

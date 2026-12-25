@@ -15,7 +15,7 @@ import { ObjectivesTable } from "./management-facts";
 import { ObjectiveForm } from "./objective-form";
 import { useDay } from "./record-facts";
 import { RecordSummary, useRecordStates } from "./record-summary";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** Governance (governance spec): what management wants, where it meets and what it decides. One page,
  *  so a small organization has one entry in the menu and uses only the part it needs. */

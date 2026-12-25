@@ -32,6 +32,8 @@ from atesta_api.modules.notifications.chat_links import (
 )
 from atesta_api.modules.notifications.chat_slack import SlackInstall
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
+from atesta_core.dates import MADRID
 from atesta_worker import context, jobs
 from chat_support import WEB, fake_chat, link_in, press, simulated
 from fastapi.testclient import TestClient
@@ -110,7 +112,7 @@ class Chat:
         now = datetime.now(UTC)
         with self.in_org() as session:
             org = uuid.UUID(self.org)
-            items = due_items(session, org, notice_days(now.astimezone(jobs.MADRID).date()))
+            items = due_items(session, org, notice_days(now.astimezone(MADRID).date()))
             queue_due_chat(session, org, items, now=now)
             session.commit()
 
@@ -177,7 +179,7 @@ def chat(
 
 
 def review(chat: Chat, title: str = "Accesos Q4", days: int = 7) -> str:
-    today = datetime.now(jobs.MADRID).date()
+    today = local_today()
     body = {
         "title": title,
         "system": "Microsoft 365",

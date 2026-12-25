@@ -12,7 +12,7 @@ import { LineChart } from "./charts";
 import { ObjectiveStatus, useAmounts } from "./management-facts";
 import { ObjectiveForm } from "./objective-form";
 import { RecordFacts, useDay } from "./record-facts";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** One objective (governance spec): its target, its values over time, how it ended and its history. */
 export function ObjectiveView({ org, objectiveId }: { org: Membership; objectiveId: string }) {

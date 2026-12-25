@@ -14,7 +14,7 @@ import { FormField } from "@atesta/ui/form";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { useOptionName, useTitle } from "./option-name";
 import { RecordSummary } from "./record-summary";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 type Context = { org: Membership; frameworkKey: string; form: OfficialForm; record: FormRecord };
 

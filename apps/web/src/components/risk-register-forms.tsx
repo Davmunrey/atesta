@@ -10,7 +10,7 @@ import { isContributor } from "@/lib/permissions";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { FormField } from "@atesta/ui/form";
 import { ScaleSelect, TREATMENTS, useTerm } from "./risk-forms";
-import { isoToday } from "./supplier-form";
+import { addDays, isoToday } from "@/lib/today";
 
 /** The level the method's table gives for an impact and a likelihood; null while either is missing. */
 export function riskLevel(method: RiskMethod, impact: string, likelihood: string): string | null {
@@ -105,12 +105,7 @@ export function EvaluationForm({ orgId, risk, method, limit, admin, onDone }: {
   </form>;
 }
 
-function nextDay(iso: string): string | undefined {
-  if (!iso) return undefined;
-  const day = new Date(`${iso}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() + 1);
-  return day.toISOString().slice(0, 10);
-}
+const nextDay = (iso: string): string | undefined => iso ? addDays(iso, 1) : undefined;
 
 /** Twelve months later, on the same day or the last one of its month, as the API counts them. */
 function yearAfter(iso: string): string | undefined {

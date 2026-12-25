@@ -71,7 +71,7 @@ Priority is Must, Should or Could. Release is where the plan placed it: the firs
 | FR-12 | Email when a control that passed stops passing | Should, v1 | Built ([control-regressions](specs/control-regressions.md)); email has never been sent in production |
 | FR-13 | Audit log of what people do | Must, v1 | Built, append-only |
 | FR-14 | One entitlements service for plans, features and limits | Must, v1 | Built. Card payments were dropped: customers are invoiced (ADR-009 amendment 3) |
-| FR-15 | Console for consultancies: many clients, and reports under their brand | Should, v2 | Partial. The portfolio is built ([consultancy-portfolio](specs/consultancy-portfolio.md)); own-brand reports are not (#645) |
+| FR-15 | Console for consultancies: many clients, and reports under their brand | Should, v2 | Built: the portfolio ([consultancy-portfolio](specs/consultancy-portfolio.md)), and the name and logo of who prepares the work on the dossier and the report ([consultancy-brand](specs/consultancy-brand.md)). An own subdomain needs AWS |
 | FR-16 | NIS2 Article 21 view that reuses ENS evidence | Should, v2 | Built as a draft pack over the same controls |
 | FR-17 | Connectors for AWS, Azure and GitHub | Should, v2 | Not built |
 | FR-18 | Buy and activate add-ons in the app | Could, v2 | Replaced: the operator sets plans and add-ons (ADR-009 amendment 3) |

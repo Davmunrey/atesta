@@ -12,7 +12,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { LoadError, Loading, Panel } from "@atesta/ui/page-frame";
 import { localInput } from "./incidents-view";
 import { RuleSelect, ruleOf, useDay, useRule } from "./privacy-rules";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** The personal data breach of an incident (privacy-register spec, issue 611): what an authority's form
  *  asks for, recorded with the incident. The risk is a person's judgement (ADR-005). */

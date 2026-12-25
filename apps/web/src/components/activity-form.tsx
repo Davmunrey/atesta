@@ -6,7 +6,7 @@ import { type Activity, ACTIVITY_ROLES, type ActivityInput, type PrivacyRules } 
 import type { SupplierSummary } from "@/lib/api/suppliers";
 import { ErrorMessage } from "@atesta/ui/error-message";
 import { RuleSelect } from "./privacy-rules";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** One form records a processing activity and edits it (privacy-register spec, issue 608). What a role
  *  does not need is not asked: a processor has no legal basis of its own to record. */

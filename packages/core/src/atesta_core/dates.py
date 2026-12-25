@@ -1,7 +1,18 @@
-"""Calendar arithmetic for review periods (recorded-routines spec). Pure, no I/O."""
+"""Calendar arithmetic for review periods (recorded-routines spec), and the one definition of a day.
+
+Pure, no I/O and no clock.
+"""
 
 import calendar
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+MADRID = ZoneInfo("Europe/Madrid")
+
+
+def local_day(moment: datetime) -> date:
+    """The day in Spain at that moment: the UTC day is still yesterday until 01:00 or 02:00."""
+    return moment.astimezone(MADRID).date()
 
 
 def add_months(day: date, months: int) -> date:

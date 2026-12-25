@@ -7,6 +7,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { ReportView } from "@/components/report-view";
 import { ApiError } from "@atesta/ui/api-error";
 import { selectOrg } from "@/lib/org";
+import { isoToday } from "@/lib/today";
 
 export default function ReportPage() {
   return <Suspense><Page /></Suspense>;
@@ -14,7 +15,7 @@ export default function ReportPage() {
 
 /** The current month in Spain, where the report's month boundaries are drawn. */
 function currentMonth(): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit" }).format(new Date()).slice(0, 7);
+  return isoToday().slice(0, 7);
 }
 
 function Page() {

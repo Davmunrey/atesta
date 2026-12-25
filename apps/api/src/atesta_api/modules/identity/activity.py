@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Literal
 
+from atesta_core.dates import MADRID, local_day
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -85,6 +86,12 @@ def _actor_kind(event: AuditEvent) -> Literal["member", "system", "atesta"]:
     return "system" if event.actor_user_id is None else "member"
 
 
+def chart_days(since: datetime, now: datetime) -> list[date]:
+    """One bar per day in Spain, today included: a clock change can add or take one."""
+    first = local_day(since)
+    return [first + timedelta(days=i) for i in range((local_day(now) - first).days + 1)]
+
+
 @router.get("")
 def read_activity(
     member: Annotated[Member, Depends(require_role(Role.ADMIN))],
@@ -94,18 +101,15 @@ def read_activity(
     # A query string arrives as text, so the allowed periods are checked here, not as a Literal.
     if days not in PERIODS:
         raise HTTPException(422, detail={"code": "identity.period_invalid"})
-    since = datetime.now(UTC) - timedelta(days=days)
+    now = datetime.now(UTC)
+    since = now - timedelta(days=days)
     where = (AuditEvent.organization_id == member.organization_id, AuditEvent.occurred_at >= since)
-    day = func.date_trunc("day", AuditEvent.occurred_at)
+    local = func.date_trunc("day", func.timezone(MADRID.key, AuditEvent.occurred_at))
     counts = {
         d.date(): n
-        for d, n in session.execute(select(day, func.count()).where(*where).group_by(day)).all()
+        for d, n in session.execute(select(local, func.count()).where(*where).group_by(local)).all()
     }
-    first = since.date()
-    daily = [
-        DayCount(day=first + timedelta(days=i), count=counts.get(first + timedelta(days=i), 0))
-        for i in range(days + 1)
-    ]
+    daily = [DayCount(day=day, count=counts.get(day, 0)) for day in chart_days(since, now)]
     members = (
         select(Membership.user_id, User.email)
         .join(User, User.id == Membership.user_id)

@@ -782,6 +782,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Brand */
+        get: operations["read_brand_api_v1_orgs__org_id__brand_get"];
+        /** Set Brand */
+        put: operations["set_brand_api_v1_orgs__org_id__brand_put"];
+        post?: never;
+        /** Remove Brand */
+        delete: operations["remove_brand_api_v1_orgs__org_id__brand_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/chat": {
         parameters: {
             query?: never;
@@ -3457,6 +3476,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Start */
+        get: operations["read_start_api_v1_orgs__org_id__start_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/start/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record Answer */
+        post: operations["record_answer_api_v1_orgs__org_id__start_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/start/frameworks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Choose Frameworks
+         * @description Follow exactly these frameworks, all or nothing; dates already recorded stay.
+         */
+        post: operations["choose_frameworks_api_v1_orgs__org_id__start_frameworks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/supplier-assessments/{assessment_id}": {
         parameters: {
             query?: never;
@@ -5729,6 +5802,28 @@ export interface components {
              */
             updated_at: string;
         };
+        /** BrandIn */
+        BrandIn: {
+            /** @default  */
+            contact: components["schemas"]["Contact"];
+            /** Logo */
+            logo?: string | null;
+            name: components["schemas"]["Name"];
+        };
+        /** BrandOut */
+        BrandOut: {
+            /** Contact */
+            contact: string;
+            /** Logo */
+            logo: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Set At
+             * Format: date-time
+             */
+            set_at: string;
+        };
         /** BreachIn */
         BreachIn: {
             /** Aware At */
@@ -6062,6 +6157,15 @@ export interface components {
             /** Engine */
             engine: string;
         };
+        /** ChoiceIn */
+        ChoiceIn: {
+            /** Audit Framework */
+            audit_framework?: string | null;
+            /** Audit On */
+            audit_on?: string | null;
+            /** Followed */
+            followed: string[];
+        };
         /** ChoiceOut */
         ChoiceOut: {
             /** Key */
@@ -6387,6 +6491,7 @@ export interface components {
             /** Verified At */
             verified_at: string | null;
         };
+        Contact: string;
         /** ContinuityApprovalIn */
         ContinuityApprovalIn: {
             /**
@@ -7940,6 +8045,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** FrameworkProposalOut */
+        FrameworkProposalOut: {
+            /** Framework Key */
+            framework_key: string;
+            /** Measures */
+            measures: number;
+            /** Name */
+            name: string;
+            /** Reasons */
+            reasons: components["schemas"]["Reason"][];
+        };
         /** FrameworkReadiness */
         FrameworkReadiness: {
             /** Assessed */
@@ -9490,6 +9606,7 @@ export interface components {
             /** Title Es */
             title_es: string;
         };
+        Name: string;
         /**
          * NationalContext
          * @description What official national sources say about the act, checked on a date. The summary is
@@ -9813,6 +9930,20 @@ export interface components {
             title_en: string;
             /** Title Es */
             title_es: string;
+        };
+        /** Option */
+        Option: {
+            /**
+             * Alone
+             * @default false
+             */
+            alone: boolean;
+            /** Id */
+            id: string;
+            /** Label En */
+            label_en: string;
+            /** Label Es */
+            label_es: string;
         };
         /**
          * OptionItem
@@ -10668,6 +10799,25 @@ export interface components {
             /** Requirement Code */
             requirement_code: string;
         };
+        /** QuestionOut */
+        QuestionOut: {
+            /** Answer */
+            answer: string[];
+            /** Help En */
+            help_en: string;
+            /** Help Es */
+            help_es: string;
+            /** Id */
+            id: string;
+            /** Options */
+            options: components["schemas"]["Option"][];
+            /** Several */
+            several: boolean;
+            /** Title En */
+            title_en: string;
+            /** Title Es */
+            title_es: string;
+        };
         /** @enum {string} */
         QuestionStatus: "waiting_organization" | "waiting_auditor" | "resolved";
         /** QuestionnaireChangeIn */
@@ -10839,6 +10989,23 @@ export interface components {
             /** Quote */
             quote: string;
             term: components["schemas"]["Term"];
+        };
+        /** Reason */
+        Reason: {
+            /** Locator En */
+            locator_en: string;
+            /** Locator Es */
+            locator_es: string;
+            /** Option */
+            option: string;
+            /** Question */
+            question: string;
+            /** Reason En */
+            reason_en: string;
+            /** Reason Es */
+            reason_es: string;
+            /** Source */
+            source: string;
         };
         /** RecordUse */
         RecordUse: {
@@ -12033,6 +12200,28 @@ export interface components {
             scan_id: string;
             /** Score */
             score: number | null;
+        };
+        /** StartAnswerIn */
+        StartAnswerIn: {
+            /** Options */
+            options: string[];
+            /** Question */
+            question: string;
+        };
+        /** StartOut */
+        StartOut: {
+            /** Following */
+            following: string[];
+            /** Pending */
+            pending: boolean;
+            /** Proposals */
+            proposals: components["schemas"]["FrameworkProposalOut"][];
+            /** Questions */
+            questions: components["schemas"]["QuestionOut"][];
+            /** Reviewed */
+            reviewed: boolean;
+            /** To Find Out */
+            to_find_out: string[];
         };
         /** @enum {string} */
         State: "new" | "change" | "same" | "skipped" | "error";
@@ -14439,6 +14628,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BillingProfileOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_brand_api_v1_orgs__org_id__brand_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_brand_api_v1_orgs__org_id__brand_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_brand_api_v1_orgs__org_id__brand_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -20562,6 +20846,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_start_api_v1_orgs__org_id__start_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_answer_api_v1_orgs__org_id__start_answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_frameworks_api_v1_orgs__org_id__start_frameworks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartOut"];
                 };
             };
             /** @description Validation Error */

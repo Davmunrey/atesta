@@ -62,8 +62,8 @@ These pages already exist in the navigation:
 
 **Getting started**
 - [ ] **Full list:** shown while fewer than 5 of the 7 steps are done.
-- [ ] **One line from 5 of 7:** a single line, "6 de 7 · Invita a tu equipo →", linking to the first step not yet done.
-- [ ] **Hidden at 7 of 7.** It can still be hidden by hand while it shows in full.
+- [ ] **One line from 5 steps** (of 6 required since #631): a single line, "5 de 6 · Invita a tu equipo →", linking to the first step not yet done.
+- [ ] **Hidden once every required step is done.** It can still be hidden by hand while it shows in full.
 
 ### Urgency (P1)
 

@@ -11,7 +11,7 @@ import { Icon } from "@atesta/ui/icons";
 import { LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { LegalNotice, OfficialText, ruleOf, useDay, useRule } from "./privacy-rules";
 import { RequestStatus } from "./privacy-view";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 const BLOCKING = ["erasure", "rectification"]; // the rights whose answer keeps the data blocked
 

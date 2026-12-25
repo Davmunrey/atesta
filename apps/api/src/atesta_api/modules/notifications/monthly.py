@@ -9,13 +9,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from atesta_core.dates import local_day
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import Role, organization_profile, recipients
 from atesta_api.modules.notifications.digest import app_url, report_key
 from atesta_api.modules.notifications.kinds import Kind
 from atesta_api.modules.notifications.send import deliver
-from atesta_api.modules.notifications.texts import madrid_day, month_name, text
+from atesta_api.modules.notifications.texts import month_name, text
 from atesta_api.platform.i18n import Locale
 
 SEND_DAYS = 3  # a job that could not run on the first, or a mail outage, is made up for until then
@@ -103,5 +104,5 @@ def send_monthly_report(
             profile=profile,
             subject=text(locale, "monthly.subject", month=month_name(facts.month, locale)),
             lines=lines,
-            today=madrid_day(now),
+            today=local_day(now),
         )

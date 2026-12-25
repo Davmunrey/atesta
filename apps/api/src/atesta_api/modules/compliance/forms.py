@@ -10,7 +10,6 @@ from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Annotated, Literal
-from zoneinfo import ZoneInfo
 
 from atesta_core.filing import Level, build
 from atesta_core.forms import ITSELF, Problem, Register, Row, malformed
@@ -27,6 +26,7 @@ from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.suppliers import current_suppliers, origin_names
 from atesta_api.modules.identity.api import Member, Role, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(
@@ -36,7 +36,6 @@ router = APIRouter(
 )
 
 MAX_ROWS = 5000
-MADRID = ZoneInfo("Europe/Madrid")
 
 type Origin = Literal["supplier", "contract"]
 
@@ -100,7 +99,7 @@ class FormPackageIn(BaseModel):
     @field_validator("reference_date")
     @classmethod
     def not_future(cls, value: date) -> date:
-        if value > datetime.now(MADRID).date():
+        if value > local_today():
             raise ValueError("the date is in the future")
         return value
 

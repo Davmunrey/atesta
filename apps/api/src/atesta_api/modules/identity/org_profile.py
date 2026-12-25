@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from atesta_api.modules.billing.api import billing_profile, has_plan
+from atesta_api.modules.identity.brand import current_brand
 from atesta_api.modules.identity.deps import Member, error, require_member, require_role
 from atesta_api.modules.identity.models import Membership, Role, User
 from atesta_api.modules.identity.standing import standing
@@ -39,6 +40,7 @@ class LocaleOut(BaseModel):
 class OrganizationProfile:
     name: str
     locale: Locale
+    prepared_with: str = ""  # who prepares its work, with their contact; empty for nobody
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,7 +55,11 @@ def organization_profile(session: Session, organization_id: uuid.UUID) -> Organi
     row = session.execute(
         select(Organization.name, Organization.locale).where(Organization.id == organization_id)
     ).one()
-    return OrganizationProfile(name=row.name, locale="en" if row.locale == "en" else "es")
+    brand = current_brand(session, organization_id)
+    prepared = " · ".join(p for p in (brand.name, brand.contact) if p) if brand else ""
+    return OrganizationProfile(
+        name=row.name, locale="en" if row.locale == "en" else "es", prepared_with=prepared
+    )
 
 
 def organization_created_at(session: Session, organization_id: uuid.UUID) -> datetime:

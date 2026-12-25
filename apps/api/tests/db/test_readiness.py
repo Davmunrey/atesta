@@ -1,8 +1,9 @@
 """Readiness counts for the dashboard cockpit (readiness-cockpit spec), on real PostgreSQL."""
 
 import json
-from datetime import date, timedelta
+from datetime import timedelta
 
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -45,7 +46,7 @@ def test_readiness_counts_the_latest_self_assessment(
         headers=owner,
     )
     ana = uid(client, subs["ana"])
-    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    yesterday = (local_today() - timedelta(days=1)).isoformat()
     client.post(
         base(org, pack) + "/register/m.none/assignment",
         json={"owner_user_id": ana, "due_on": yesterday},
@@ -105,7 +106,7 @@ def test_a_measure_the_scope_excludes_is_not_open_work(
     scope = {"categoría": "BÁSICA", "nivel": {"C": "BAJO", "T": "BAJO"}}
     client.post(base(org, pack) + "/scope", json={"axis_values": scope}, headers=owner)
     ana = uid(client, subs["ana"])
-    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    yesterday = (local_today() - timedelta(days=1)).isoformat()
     client.post(
         base(org, pack) + "/register/m.cat/assignment",
         json={"owner_user_id": ana, "due_on": yesterday},

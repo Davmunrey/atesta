@@ -14,9 +14,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Annotated, Literal, cast
-from zoneinfo import ZoneInfo
 
-from atesta_core.dates import add_months
+from atesta_core.dates import MADRID, add_months
 from atesta_core.supplier_risk import SupplierRiskLevel
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -67,12 +66,12 @@ from atesta_api.modules.identity.api import (
     require_role,
 )
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
-MADRID = ZoneInfo("Europe/Madrid")
 MAX_RISKS = 1000
 MAX_REVIEW_MONTHS = 12
 ANALYSIS_CATEGORY = "technology"  # what a system's risk analysis is about
@@ -107,10 +106,6 @@ type Reader = Annotated[Member, Depends(require_member)]
 
 def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
-
-
-def _today() -> date:
-    return datetime.now(MADRID).date()
 
 
 # --- what goes in and out --------------------------------------------------------------------
@@ -165,7 +160,7 @@ class EvaluationIn(BaseModel):
     def coherent(self) -> "EvaluationIn":
         if (self.treatment == "accept") != (self.accepted_by is not None):
             raise ValueError("an accepted risk, and only that, names who accepts it")
-        if self.evaluated_on > _today():
+        if self.evaluated_on > local_today():
             raise ValueError("the evaluation is in the future")
         latest = add_months(self.evaluated_on, MAX_REVIEW_MONTHS)
         if not self.evaluated_on < self.review_on <= latest:
@@ -204,7 +199,7 @@ class AppetiteIn(BaseModel):
     @field_validator("approved_on")
     @classmethod
     def not_future(cls, value: date) -> date:
-        if value > _today():
+        if value > local_today():
             raise ValueError("the approval is in the future")
         return value
 
@@ -540,7 +535,7 @@ def risks(session: Session, org: uuid.UUID) -> list[RiskSummary]:
     rows.sort(
         key=lambda r: (r.versions[0].status != "open", -_height(r), r.versions[0].title.casefold())
     )
-    appetites, today = _appetites(session, org), _today()
+    appetites, today = _appetites(session, org), local_today()
     named = {r.risk.supplier_id for r in rows if r.risk.supplier_id}
     suppliers = _supplier_names(session, org, named)
     tasks = Counter(a.risk_id for a, _ in open_actions(session, org) if a.risk_id)
@@ -613,7 +608,7 @@ def _detail(session: Session, org: uuid.UUID, risk_id: uuid.UUID) -> RiskDetail:
     summary = _summary(
         row,
         appetites,
-        _today(),
+        local_today(),
         _supplier_names(session, org, [supplier] if supplier else []),
         {risk_id: sum(a.status == "open" for a in actions)},
     )
@@ -651,7 +646,7 @@ def risk_dues(session: Session, org: uuid.UUID) -> list[RiskDue]:
 
 def risk_summary(session: Session, org: uuid.UUID, on: date | None = None) -> RiskSummaryOut:
     """The open risks at the end of a day, for management. A later date reads as today."""
-    today = _today()
+    today = local_today()
     day = min(on or today, today)
     before = _end_of(day)
     appetites = _appetites(session, org, before)
@@ -719,7 +714,9 @@ def list_risks(member: Reader, session: DbSession) -> RegisterOut:
     appetites = _appetites(session, org)
     return RegisterOut(
         risks=risks(session, org),
-        analyses=[_line(a, appetites, _today()) for a in _in_force(analyses(session, org), None)],
+        analyses=[
+            _line(a, appetites, local_today()) for a in _in_force(analyses(session, org), None)
+        ],
         supplier_candidates=supplier_candidates(session, org),
         appetite=_appetite_out(_newest(appetites)),
     )

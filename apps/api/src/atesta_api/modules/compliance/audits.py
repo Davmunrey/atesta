@@ -32,11 +32,11 @@ from atesta_api.modules.compliance.models import (
     InternalAuditVersion,
 )
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
-from atesta_api.modules.compliance.suppliers import MADRID
 from atesta_api.modules.compliance.text import collapse, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -49,10 +49,6 @@ type AuditFindingKind = Literal["major", "minor", "observation"]
 
 def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
-
-
-def _today() -> date:
-    return datetime.now(MADRID).date()
 
 
 class AuditPlanIn(BaseModel):
@@ -109,7 +105,7 @@ class AuditReportIn(BaseModel):
     @field_validator("finished_on")
     @classmethod
     def not_future(cls, value: date) -> date:
-        if value > _today():
+        if value > local_today():
             raise ValueError("the date is in the future")
         return value
 

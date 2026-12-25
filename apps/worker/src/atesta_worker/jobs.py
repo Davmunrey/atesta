@@ -5,7 +5,6 @@ import logging
 import uuid
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from atesta_api.modules.compliance.api import (
     assigned_measures,
@@ -69,6 +68,7 @@ from atesta_api.modules.scanning.api import (
 )
 from atesta_api.modules.scanning.api import rescore_reviews as rescore_org
 from atesta_api.modules.scanning.api import snapshot_scores as score_scan
+from atesta_core.dates import local_day
 from procrastinate import Blueprint, JobContext, RetryStrategy
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -77,7 +77,6 @@ from atesta_worker import file_scans
 from atesta_worker.context import org_session, outbox_session
 from atesta_worker.scans import scan_config
 
-MADRID = ZoneInfo("Europe/Madrid")
 SCAN_RETRIES = 3  # after 300, 600 and 900 s (scanner-connectors spec, Retries)
 RUNNER_ERROR_EXIT = 20  # a runner that raises counts as a failed engine run: transient
 scan_events = logging.getLogger("atesta.scan")
@@ -196,7 +195,7 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
     """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
     the report on the one that ended. Whatever mail could not take is tried again: an amendment
     every day until someone reviews it, the rest later the same day."""
-    today = now.astimezone(MADRID).date()
+    today = local_day(now)
     items = due_items(session, org, notice_days(today))
     queue_due_chat(session, org, items, now=now)
     send_due_digest(session, org, items, now=now)
@@ -282,7 +281,7 @@ def _chat_notice(session: Session, work: ChatWork, now: datetime) -> ChatNotice 
     applies: another day, a deadline met, a measure passed on."""
     org, profile = work.organization_id, work.profile
     if work.kind == "due_digest":
-        today = now.astimezone(MADRID).date()
+        today = local_day(now)
         if work.key != today.isoformat():
             return None
         items = due_items(session, org, notice_days(today))

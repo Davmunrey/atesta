@@ -11,6 +11,7 @@ import { ErrorMessage } from "@atesta/ui/error-message";
 import { Empty, LoadError, Loading, PageHeader, Panel } from "@atesta/ui/page-frame";
 import { CreateButton, CreatePanel, type CreateState, useCreatePanel } from "./create-panel";
 import { RecordSummary, useRecordStates } from "./record-summary";
+import { isoToday } from "@/lib/today";
 
 /** Access reviews (recorded-routines spec): who keeps access, decided and recorded per account. */
 export function AccessReviewsView({ org }: { org: Membership }) {
@@ -20,7 +21,7 @@ export function AccessReviewsView({ org }: { org: Membership }) {
   const admin = canReviewControls(org.role);
   const states = useRecordStates();
   const form = useCreatePanel();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = isoToday();
   return <div className="panel-grid">
     <PageHeader crumbs={[{ label: org.organization_name, href: orgHome(org.organization_id) }, { label: t("title") }]} title={t("title")} help={t("intro")}
       actions={admin ? <CreateButton panel={form}>{t("create")}</CreateButton> : null} />

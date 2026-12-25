@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { addDays, isoToday } from "@/lib/today";
 
 /** UI hints only: they hide what the role cannot do. The API decides (403 is shown as a message). */
 export type Role = components["schemas"]["Role"];
@@ -27,9 +28,5 @@ export const canAssess = (caller: Role, ownerId: string | null | undefined, user
 
 /** The auditor's access window: from tomorrow to a year ahead (rbac spec). */
 export function auditorWindow(today: Date = new Date()): { min: string; max: string } {
-  const day = (offset: number) => {
-    const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset));
-    return d.toISOString().slice(0, 10);
-  };
-  return { min: day(1), max: day(365) };
+  return { min: addDays(isoToday(today), 1), max: addDays(isoToday(today), 365) };
 }

@@ -135,6 +135,10 @@ INSERT INTO assessment_reviews (id, organization_id, framework_key, reviewer_nam
   current_date, 'c', :u);
 INSERT INTO framework_goals (id, organization_id, framework_key, followed, set_by)
   VALUES (gen_random_uuid(), :o, 'fw_rls', true, :u);
+INSERT INTO start_answers (id, organization_id, question, options, answered_by)
+  VALUES (gen_random_uuid(), :o, 'q', '{a}', :u);
+INSERT INTO organization_brands (id, organization_id, name, contact, set_by)
+  VALUES (gen_random_uuid(), :o, 'Consultora', '', :u);
 INSERT INTO requirement_assignments (id, organization_id, framework_key, requirement_code,
   owner_user_id, assigned_by) VALUES (gen_random_uuid(), :o, 'fw_rls', 'r1', :u, :u);
 WITH a AS (INSERT INTO corrective_actions (id, organization_id, framework_key, title, created_by)

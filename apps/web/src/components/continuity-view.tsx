@@ -12,7 +12,7 @@ import { CreateButton, CreatePanel, useCreatePanel } from "./create-panel";
 import { ContinuityForm } from "./continuity-form";
 import { useSpan } from "./duration";
 import { RecordSummary, useRecordStates } from "./record-summary";
-import { isoToday } from "./supplier-form";
+import { isoToday } from "@/lib/today";
 
 /** Business continuity (business-continuity spec): each service, how fast it must come back and whether that was tried. */
 export function ContinuityView({ org }: { org: Membership }) {

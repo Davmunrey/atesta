@@ -4,6 +4,7 @@ The export reads every tenant table under the organization's RLS context; erasur
 operator command (erasure.py), never an API call.
 """
 
+import base64
 import json
 import uuid
 from datetime import UTC, date, datetime, timedelta
@@ -48,6 +49,8 @@ def _plain(value: object) -> Any:
         return value.isoformat()
     if isinstance(value, list):  # an array column, such as the suppliers of an activity
         return [_plain(item) for item in value]
+    if isinstance(value, bytes):  # a small picture (consultancy-brand spec)
+        return base64.b64encode(value).decode()
     return value
 
 

@@ -4,11 +4,12 @@ real PostgreSQL with RLS."""
 import json
 import uuid
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from atesta_api.modules.compliance import training
 from atesta_api.modules.identity.api import enter_training_link_context, token_hash
+from atesta_api.platform.clock import local_today
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -56,7 +57,7 @@ def _campaign(client: TestClient, org: str, sub: str) -> tuple[dict, str]:  # ty
     body = {
         "title": "Phishing 2026",
         "material_url": "https://example.com/phishing.pdf",
-        "closes_on": (date.today() + timedelta(days=14)).isoformat(),
+        "closes_on": (local_today() + timedelta(days=14)).isoformat(),
     }
     response = client.post(f"/api/v1/orgs/{org}/training-campaigns", json=body, headers=auth(sub))
     assert response.status_code == 201, response.text
@@ -129,7 +130,7 @@ def test_the_public_link_refuses_what_it_should(
     with superuser.begin() as conn:
         conn.execute(
             text("UPDATE training_campaigns SET closes_on = :d WHERE id = :i"),
-            {"d": date.today() - timedelta(days=1), "i": campaign["id"]},
+            {"d": local_today() - timedelta(days=1), "i": campaign["id"]},
         )
     assert client.post("/api/v1/training/link", json={"token": token}).status_code == 410
     due = client.get(f"/api/v1/orgs/{org}/routines/due", headers=auth(subs["owner"])).json()
@@ -142,14 +143,14 @@ def test_campaign_input_and_roles(client: TestClient, superuser: Engine) -> None
     body = {
         "title": "T",
         "material_url": "https://example.com/t",
-        "closes_on": date.today().isoformat(),
+        "closes_on": local_today().isoformat(),
     }
     assert client.post(url, json=body, headers=auth(subs["ana"])).status_code == 403
     for wrong in (
         {"material_url": "http://example.com/t"},
         # Copied into append-only evidence when the campaign closes (rule 2, #256).
         {"material_url": "https://example.com/t?X-Amz-Signature=abc"},
-        {"closes_on": (date.today() - timedelta(days=1)).isoformat()},
+        {"closes_on": (local_today() - timedelta(days=1)).isoformat()},
     ):
         assert (
             client.post(url, json={**body, **wrong}, headers=auth(subs["owner"])).status_code == 422

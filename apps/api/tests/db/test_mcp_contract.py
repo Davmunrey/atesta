@@ -7,13 +7,14 @@ import re
 import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 import httpx2
 import pytest
 from atesta_api.main import create_app
+from atesta_api.platform.clock import local_today
 from atesta_mcp.server import DATA, build_server
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -195,7 +196,7 @@ async def test_each_write_tool_writes_once_audited_with_the_key(
                 {"incident_id": incident.group(1), "kind": "note", "note": "Restaurado."},
             )
         )
-        closes = (date.today() + timedelta(days=30)).isoformat()
+        closes = (local_today() + timedelta(days=30)).isoformat()
         framed(
             await session.call_tool(
                 "start_training_campaign",

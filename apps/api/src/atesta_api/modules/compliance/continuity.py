@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Annotated, Literal, Self, cast
 
-from atesta_core.dates import add_months
+from atesta_core.dates import add_months, local_day
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, select, text
@@ -27,11 +27,11 @@ from atesta_api.modules.compliance.models import (
     ContinuityServiceVersion,
     ContinuityTest,
 )
-from atesta_api.modules.compliance.suppliers import MADRID
 from atesta_api.modules.compliance.text import collapse_lines, filled, filled_lines, sentences
 from atesta_api.modules.evidence.api import record_attestation, refuse_credential_link
 from atesta_api.modules.identity.api import Member, Role, person, require_member, require_role
 from atesta_api.platform.audit import record
+from atesta_api.platform.clock import local_today
 from atesta_api.platform.db import DbSession
 from atesta_api.platform.i18n import Locale, message
 
@@ -50,12 +50,8 @@ def _error(status: int, code: str) -> HTTPException:
     return HTTPException(status, detail={"code": code})
 
 
-def _today() -> date:
-    return datetime.now(MADRID).date()
-
-
 def _not_future(value: date) -> date:
-    if value > _today():
+    if value > local_today():
         raise ValueError("the date is in the future")
     return value
 
@@ -223,7 +219,7 @@ class _Row:
     def in_force_on(self, day: date) -> ContinuityServiceVersion:
         """The version that day ended with; the first one if the service was recorded later."""
         return next(
-            (v for v in self.versions if v.recorded_at.astimezone(MADRID).date() <= day),
+            (v for v in self.versions if local_day(v.recorded_at) <= day),
             self.versions[-1],
         )
 

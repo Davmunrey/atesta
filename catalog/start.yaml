@@ -1,0 +1,182 @@
+# The guided start's questions (guided-start spec, #631). Content, never code (rule 9).
+# A rule proposes a framework for an answer, with the official text that explains why. The copy
+# says what the text covers and what the person answered, never that a law applies.
+# `unknown` ("No lo sé") is built in for every question. Unreviewed: a qualified person signs here.
+reviewed_by: null
+reviewed_on: null
+questions:
+- id: public_sector
+  title_es: ¿Trabajáis para la Administración pública?
+  title_en: Do you work for the public sector?
+  help_es: Cuenta un ayuntamiento, un ministerio, un hospital público o una empresa pública. También si lo hacéis como proveedor de otro proveedor.
+  help_en: A town council, a ministry, a public hospital or a state-owned company all count. So does supplying another supplier.
+  several: false
+  options:
+  - {id: body, label_es: Somos una entidad pública, label_en: We are a public body}
+  - {id: supplier, label_es: Le vendemos servicios o soluciones, label_en: We sell services or solutions to it}
+  - {id: chain, label_es: Somos proveedor de quien le vende, label_en: We supply somebody who sells to it}
+  - {id: none, label_es: 'No', label_en: 'No'}
+- id: sector
+  title_es: ¿A qué os dedicáis?
+  title_en: What does your company do?
+  help_es: Marca todas las que encajen. Si vendéis tecnología, piensa también en quién la compra.
+  help_en: Tick all that fit. If you sell technology, think about who buys it too.
+  several: true
+  options:
+  - {id: ict, label_es: 'Nube, centros de datos, informática o seguridad gestionada, dominios, firma electrónica o plataformas en línea', label_en: 'Cloud, data centres, managed IT or security, domains, electronic signatures or online platforms'}
+  - {id: telecom, label_es: Telecomunicaciones, label_en: Telecommunications}
+  - {id: utilities, label_es: 'Energía, transporte, agua, residuos o mensajería', label_en: 'Energy, transport, water, waste or courier services'}
+  - {id: health, label_es: Sanidad, label_en: Health}
+  - {id: industry, label_es: 'Alimentación, química, productos sanitarios, electrónica, maquinaria o vehículos', label_en: 'Food, chemicals, medical devices, electronics, machinery or vehicles'}
+  - {id: finance, label_es: 'Banca, seguros, pagos, inversión o criptoactivos', label_en: 'Banking, insurance, payments, investment or crypto-assets'}
+  - {id: finance_ict, label_es: Tecnología para bancos o aseguradoras, label_en: Technology for banks or insurers}
+  - {id: other, label_es: Otra cosa, label_en: Something else}
+- id: personal_data
+  title_es: ¿Guardáis datos de personas?
+  title_en: Do you keep data about people?
+  help_es: Clientes, empleados, pacientes, alumnos o contactos, aunque solo sea el nombre y el correo.
+  help_en: Customers, employees, patients, students or contacts, even if it is only a name and an email.
+  several: false
+  options:
+  - {id: yes_data, label_es: 'Sí', label_en: 'Yes'}
+  - {id: no_data, label_es: 'No', label_en: 'No'}
+- id: asked_for
+  title_es: ¿Algún cliente os ha pedido un certificado o informe de seguridad?
+  title_en: Has a customer asked you for a security certificate or report?
+  help_es: Suele venir en un contrato, un pliego o un cuestionario de proveedor.
+  help_en: It usually comes in a contract, a tender or a supplier questionnaire.
+  several: true
+  options:
+  - {id: ens, label_es: 'ENS (Esquema Nacional de Seguridad)', label_en: "ENS (Spain's National Security Framework)"}
+  - {id: iso27001, label_es: ISO 27001, label_en: ISO 27001}
+  - {id: soc2, label_es: SOC 2, label_en: SOC 2}
+  - {id: none, label_es: Ninguno, label_en: None, alone: true}
+rules:
+- question: public_sector
+  option: body
+  framework: ens_rd311_2022
+  reason_es: El ENS se dirige a todo el sector público.
+  reason_en: The ENS is addressed to the whole public sector.
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191
+  locator_es: Real Decreto 311/2022, artículo 2, apartado 1
+  locator_en: Royal Decree 311/2022, Article 2(1)
+- question: public_sector
+  option: supplier
+  framework: ens_rd311_2022
+  reason_es: El ENS también incluye a empresas privadas que prestan servicios o proveen soluciones al sector público.
+  reason_en: The ENS also includes private companies that provide services or solutions to the public sector.
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191
+  locator_es: Real Decreto 311/2022, artículo 2, apartado 3
+  locator_en: Royal Decree 311/2022, Article 2(3)
+- question: public_sector
+  option: chain
+  framework: ens_rd311_2022
+  reason_es: El ENS puede extenderse a la cadena de suministro de los contratistas, según el análisis de riesgos.
+  reason_en: The ENS can extend to the contractors' supply chain, depending on the risk analysis.
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191
+  locator_es: Real Decreto 311/2022, artículo 2, apartado 3
+  locator_en: Royal Decree 311/2022, Article 2(3)
+- question: sector
+  option: ict
+  framework: nis2
+  reason_es: NIS2 nombra tu sector. La directiva se dirige a empresas medianas y grandes, y a algunas de cualquier tamaño.
+  reason_en: NIS2 names your sector. The directive is addressed to medium and large companies, and to some of any size.
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  locator_es: Directiva (UE) 2022/2555, artículo 2, apartados 1 y 2, y anexo I, puntos 8 y 9, y anexo II, punto 6
+  locator_en: Directive (EU) 2022/2555, Article 2(1) and (2), and Annex I, points 8 and 9, and Annex II, point 6
+- question: sector
+  option: telecom
+  framework: nis2
+  reason_es: NIS2 nombra tu sector. La directiva se dirige a empresas medianas y grandes, y a algunas de cualquier tamaño.
+  reason_en: NIS2 names your sector. The directive is addressed to medium and large companies, and to some of any size.
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  locator_es: Directiva (UE) 2022/2555, artículo 2, apartados 1 y 2, y anexo I, punto 8
+  locator_en: Directive (EU) 2022/2555, Article 2(1) and (2), and Annex I, point 8
+- question: sector
+  option: utilities
+  framework: nis2
+  reason_es: NIS2 nombra tu sector. La directiva se dirige a empresas medianas y grandes, y a algunas de cualquier tamaño.
+  reason_en: NIS2 names your sector. The directive is addressed to medium and large companies, and to some of any size.
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  locator_es: Directiva (UE) 2022/2555, artículo 2, apartados 1 y 2, y anexo I, puntos 1, 2, 6 y 7, y anexo II, puntos 1 y 2
+  locator_en: Directive (EU) 2022/2555, Article 2(1) and (2), and Annex I, points 1, 2, 6 and 7, and Annex II, points 1 and 2
+- question: sector
+  option: health
+  framework: nis2
+  reason_es: NIS2 nombra tu sector. La directiva se dirige a empresas medianas y grandes, y a algunas de cualquier tamaño.
+  reason_en: NIS2 names your sector. The directive is addressed to medium and large companies, and to some of any size.
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  locator_es: Directiva (UE) 2022/2555, artículo 2, apartados 1 y 2, y anexo I, punto 5
+  locator_en: Directive (EU) 2022/2555, Article 2(1) and (2), and Annex I, point 5
+- question: sector
+  option: industry
+  framework: nis2
+  reason_es: NIS2 nombra tu sector. La directiva se dirige a empresas medianas y grandes, y a algunas de cualquier tamaño.
+  reason_en: NIS2 names your sector. The directive is addressed to medium and large companies, and to some of any size.
+  source: https://eur-lex.europa.eu/eli/dir/2022/2555/oj
+  locator_es: Directiva (UE) 2022/2555, artículo 2, apartados 1 y 2, y anexo II, puntos 3, 4 y 5
+  locator_en: Directive (EU) 2022/2555, Article 2(1) and (2), and Annex II, points 3, 4 and 5
+- question: sector
+  option: ict
+  framework: nis2_ir_2024_2690
+  reason_es: Detalla las medidas de NIS2 para proveedores de nube, centros de datos, servicios gestionados y otros servicios digitales.
+  reason_en: It details the NIS2 measures for providers of cloud, data centres, managed services and other digital services.
+  source: https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj
+  locator_es: Reglamento de Ejecución (UE) 2024/2690, artículo 1
+  locator_en: Implementing Regulation (EU) 2024/2690, Article 1
+- question: sector
+  option: finance
+  framework: dora
+  reason_es: DORA nombra a las entidades financieras. Hay excepciones, por ejemplo para los mediadores de seguros pequeños.
+  reason_en: DORA names financial entities. There are exceptions, for example for small insurance intermediaries.
+  source: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+  locator_es: Reglamento (UE) 2022/2554, artículo 2, apartados 1 a 4
+  locator_en: Regulation (EU) 2022/2554, Article 2(1) to (4)
+- question: sector
+  option: finance_ict
+  framework: dora
+  reason_es: DORA nombra también a los proveedores de tecnología de las entidades financieras. Muchas de sus medidas llegan por contrato.
+  reason_en: DORA also names the technology providers of financial entities. Many of its measures arrive through a contract.
+  source: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+  locator_es: Reglamento (UE) 2022/2554, artículo 2, apartado 1, letra u)
+  locator_en: Regulation (EU) 2022/2554, Article 2(1)(u)
+- question: personal_data
+  option: yes_data
+  framework: gdpr_art32
+  reason_es: El RGPD trata del uso de datos personales, automatizado o en ficheros.
+  reason_en: The GDPR deals with the use of personal data, automated or in files.
+  source: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  locator_es: Reglamento (UE) 2016/679, artículo 2, apartado 1
+  locator_en: Regulation (EU) 2016/679, Article 2(1)
+- question: asked_for
+  option: ens
+  framework: ens_rd311_2022
+  reason_es: Los contratos del sector público recogen los requisitos del ENS, como su declaración o certificación.
+  reason_en: Public sector contracts set out the ENS requirements, such as its declaration or certification.
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191
+  locator_es: Real Decreto 311/2022, artículo 2, apartado 3
+  locator_en: Royal Decree 311/2022, Article 2(3)
+- question: personal_data
+  option: yes_data
+  framework: lopdgdd
+  reason_es: La ley española de protección de datos trata del uso de datos personales, automatizado o en ficheros.
+  reason_en: The Spanish data protection act deals with the use of personal data, automated or in files.
+  source: https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673
+  locator_es: Ley Orgánica 3/2018, artículo 2, apartado 1
+  locator_en: Organic Law 3/2018, Article 2(1)
+- question: asked_for
+  option: iso27001
+  framework: iso27001_2022
+  reason_es: Te lo ha pedido un cliente. Es una norma internacional voluntaria sobre gestión de la seguridad.
+  reason_en: A customer has asked you for it. It is a voluntary international standard on managing security.
+  source: https://www.iso.org/standard/27001
+  locator_es: ISO, página oficial de la norma ISO/IEC 27001:2022
+  locator_en: ISO, official page of the ISO/IEC 27001:2022 standard
+- question: asked_for
+  option: soc2
+  framework: soc2
+  reason_es: Te lo ha pedido un cliente. Son los criterios con los que se hace un informe SOC 2.
+  reason_en: A customer has asked you for it. These are the criteria that a SOC 2 report is made against.
+  source: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  locator_es: AICPA, criterios de los servicios de confianza de 2017, revisados en 2022
+  locator_en: AICPA, 2017 Trust Services Criteria, revised in 2022
