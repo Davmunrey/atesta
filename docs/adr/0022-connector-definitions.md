@@ -36,6 +36,6 @@ application, and the owner provisions Google's by hand.
 - The API process handles a customer secret for the length of one request. Request bodies are
   never logged, and validation errors do not repeat what was sent.
 - In AWS, the API's role gains create, put and delete on one prefix, each organization gains one
-  scan role, and the egress proxy admits each vendor's host. None of it is written yet (#743):
-  until then `ATESTA_CREDENTIAL_STORE` stays unset there and the console offers no key.
+  scan role, and the egress proxy admits each vendor's host. The code is written (#743)
+  and the owner applies it.
 - Quality depends on the definitions. Each states its sources and whether it has met a real account.

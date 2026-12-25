@@ -109,8 +109,9 @@ def files(tmp_path: Path) -> list[str]:
 
 
 def test_a_successful_run_writes_stripped_output_scrubbed_log_and_manifest_last(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.delenv("HTTPS_PROXY", raising=False)  # test_clouds.py has the run behind a proxy
     raw = with_metadata(tmp_path)
     assert scan(tmp_path, WRITE_OUTPUT.format(fixture=str(raw))) is ExitCode.DONE
     output = tmp_path / "output"

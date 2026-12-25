@@ -27,6 +27,8 @@ _CONTROL = re.compile(r"ctl\.[a-z][a-z0-9_]{0,59}")
 _HEADER = re.compile(r"[A-Za-z][A-Za-z0-9-]{0,63}")
 LABEL_PATTERN = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 _HOST_PART = r"[a-z0-9-]+(?:\.[a-z0-9-]+)*"
+# A host the engine reaches; `*` is exactly one label, and the last two are the vendor's own.
+_HOST_FAMILY = re.compile(r"(?:(?:\*|[a-z0-9-]+)\.)*[a-z0-9-]+\.[a-z0-9-]+")
 SEVERITIES = ("low", "medium", "high", "critical")
 CATEGORIES = (
     *("cloud", "code", "communication", "crm", "data", "devices", "finance", "hr", "identity"),
@@ -154,6 +156,7 @@ class CloudScan:
     provider: str
     environment: tuple[tuple[str, str], ...]  # variable and template: how the credential travels
     arguments: tuple[str, ...]  # templates over the account; a secret is never an argument
+    hosts: tuple[str, ...]  # where the engine's checks connect; `*` stands for one label
     limits: tuple[str, ...]
 
 
@@ -192,6 +195,18 @@ class Definition:
     @property
     def scan_limits(self) -> tuple[str, ...]:
         return () if self.scan is None else self.scan.limits
+
+    @property
+    def hosts(self) -> tuple[str, ...]:
+        """Every host a run connects to, for the egress allowlist. `*` is one label: what the
+        customer types, or a region or resource name the engine finds."""
+        if self.scan is not None:
+            return self.scan.hosts
+        found = [urlsplit(self.base_url).netloc]
+        for field in self.account:
+            values = field.choices or ("*",)
+            found = [host.replace("{" + field.id + "}", v) for host in found for v in values]
+        return tuple(sorted({*found, self.auth.token_host} - {""}))
 
     def engine_id(self, check_id: str) -> str:
         """The scan engine's own id of a check of this definition."""
@@ -550,7 +565,10 @@ def _cloud(
     row: Mapping[str, Any], key: str, account: set[str], secrets: set[str]
 ) -> tuple[CloudScan, ReadOnly, tuple[Check, ...]]:
     scan = _take(
-        row["scan"], "scan", ("provider", "environment", "required"), ("arguments", "limits")
+        row["scan"],
+        "scan",
+        ("provider", "environment", "hosts", "required"),
+        ("arguments", "limits"),
     )
     environment = scan["environment"]
     if not isinstance(environment, dict) or not environment:
@@ -569,6 +587,7 @@ def _cloud(
         _one_of(scan["provider"], CLOUDS, "scan provider"),
         tuple(sorted(environment.items())),
         arguments,
+        tuple(_match(_HOST_FAMILY, h, "scan hosts") for h in _texts(scan["hosts"], "scan hosts")),
         limits,
     )
     required = _texts(scan["required"], "scan required")

@@ -388,8 +388,11 @@ jobs:
           allowed=$(probe -w '%{http_connect}' https://login.microsoftonline.com/)
           denied=$(probe -w '%{http_connect}' https://example.com/)
           plain=$(probe -w '%{http_code}' http://example.com/)
-          echo "allowed=$allowed denied=$denied plain=$plain"
-          test "$allowed" = 200
+          # A family of hosts (issue 743): the service a definition names, in any region, and no other.
+          family=$(probe -w '%{http_connect}' https://ec2.eu-west-1.amazonaws.com/)
+          outside=$(probe -w '%{http_connect}' https://secretsmanager.eu-west-1.amazonaws.com/)
+          echo "allowed=$allowed denied=$denied plain=$plain family=$family outside=$outside"
+          test "$allowed" = 200 && test "$family" = 200 && test "$outside" = 403
           test "$denied" = 403 && test "$plain" = 403
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

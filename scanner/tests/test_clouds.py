@@ -12,12 +12,13 @@ import httpx
 import pytest
 from atesta_core.manifest import verify_manifest
 from atesta_core.ocsf import parse_findings
+from atesta_scanner import run as run_module
 from atesta_scanner.definitions import read_definitions
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.invocation import cloud_argv, cloud_env
 from atesta_scanner.job import Job, load_job
 from atesta_scanner.run import CONNECTOR_FILE, VERIFICATION_FILE, DirectorySink, run_cloud
-from atesta_scanner.verify_cloud import verify_aws, verify_azure, verify_github
+from atesta_scanner.verify_cloud import _aws_session, verify_aws, verify_azure, verify_github
 from botocore.exceptions import EndpointConnectionError
 from botocore.stub import Stubber
 from cryptography.hazmat.primitives import serialization
@@ -72,6 +73,35 @@ def test_github_never_runs_the_check_that_clones_the_code() -> None:
 def test_an_account_value_is_never_read_as_a_flag() -> None:
     with pytest.raises(ValueError, match="flag"):
         cloud_argv(GITHUB, {"organization": "--config-file", "app_id": "42"}, "/work")
+
+
+def test_prowler_leaves_through_the_proxy_and_gets_nothing_else_of_the_task(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In AWS the proxy is the only way out (issue 743)."""
+    out = tmp_path / "environment"
+    program = f"import json, os; open({str(out)!r}, 'w').write(json.dumps(dict(os.environ)))"
+    monkeypatch.setenv("HTTPS_PROXY", "http://egress.test.internal:3128")
+    monkeypatch.setenv("NO_PROXY", "amazonaws.com")
+    monkeypatch.setenv("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI", "/the-task-role")
+    assert run_module._prowler([sys.executable, "-c", program], {"ONLY": "this"}) == 0
+    seen = json.loads(out.read_text())
+    assert seen["HTTPS_PROXY"] == "http://egress.test.internal:3128"
+    assert seen["ONLY"] == "this"
+    assert "NO_PROXY" not in seen  # it would send the customer's AWS around the proxy
+    assert "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI" not in seen
+
+
+def test_the_aws_reading_takes_the_proxy_whatever_no_proxy_says(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("NO_PROXY", "amazonaws.com")
+    key = {"access_key_id": "AKIA" + "0" * 16, "secret_access_key": SECRET}
+    monkeypatch.setenv("HTTPS_PROXY", "http://egress.test.internal:3128")
+    client = _aws_session(key).client("iam")
+    assert client.meta.config.proxies == {"https": "http://egress.test.internal:3128"}
+    monkeypatch.delenv("HTTPS_PROXY")
+    assert _aws_session(key).client("iam").meta.config.proxies is None
 
 
 # --- AWS -----------------------------------------------------------------------------------

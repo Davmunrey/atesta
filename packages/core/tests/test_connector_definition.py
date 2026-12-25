@@ -231,6 +231,7 @@ CLOUD: dict[str, Any] = {
         "provider": "aws",
         "environment": {"CLOUD_KEY": "{pem}"},
         "arguments": ["--organization", "{org}"],
+        "hosts": ["api.acme.com", "*.vault.acme.com"],
         "required": ["ReadOnly"],
         "limits": ["resource_policies_not_readable"],
     },
@@ -263,12 +264,32 @@ def test_a_cloud_says_which_checks_of_the_engine_run_and_what_a_person_is_told()
         ("environment", {"lower": "{pem}"}),
         ("environment", {}),
         ("limits", ["anything"]),
+        ("hosts", []),
+        ("hosts", ["*.com"]),  # the vendor's own domain, never anybody's
+        ("hosts", ["*"]),
+        ("hosts", ["https://api.acme.com"]),
+        ("hosts", ["api.acme.com:8443"]),
+        ("hosts", ["ec2-*.acme.com"]),
         ("required", []),
     ],
 )
 def test_what_a_cloud_may_not_say(part: str, value: Any) -> None:
     with pytest.raises(DefinitionError):
         load_definition({**CLOUD, "scan": {**CLOUD["scan"], part: value}})
+
+
+ZONES = [
+    GOOD["account"][0],
+    {**GOOD["account"][1], "choices": ["eu.acme.example", "us.acme.example"]},
+]
+
+
+def test_the_hosts_of_a_run_are_every_one_it_may_reach_and_no_other() -> None:
+    """The egress allowlist is built from this (issue 743)."""
+    assert load_definition(CLOUD).hosts == ("api.acme.com", "*.vault.acme.com")
+    assert load_definition(GOOD).hosts == ("*.acme.example",)
+    chosen = load_definition({**GOOD, "base_url": "https://{org}.{zone}"} | {"account": ZONES})
+    assert chosen.hosts == ("*.eu.acme.example", "*.us.acme.example")
 
 
 def test_only_a_multiline_field_takes_line_breaks_and_never_a_control_character() -> None:

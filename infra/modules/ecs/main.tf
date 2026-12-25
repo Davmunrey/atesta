@@ -151,10 +151,12 @@ data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
 locals {
-  account         = data.aws_caller_identity.current.account_id
-  region          = data.aws_region.current.region
-  scan_family_arn = "arn:aws:ecs:${local.region}:${local.account}:task-definition/${var.name}-scan"
-  evidence_bucket = element(split(":", var.evidence_bucket_arn), 5) # arn:aws:s3:::<name>
+  account = data.aws_caller_identity.current.account_id
+  region  = data.aws_region.current.region
+  # One secret per application a customer connects: <organization id>/<connection id> (issue 743).
+  connector_secrets = "arn:aws:secretsmanager:${local.region}:${local.account}:secret:atesta/${var.name}/connector/*"
+  scan_family_arn   = "arn:aws:ecs:${local.region}:${local.account}:task-definition/${var.name}-scan"
+  evidence_bucket   = element(split(":", var.evidence_bucket_arn), 5) # arn:aws:s3:::<name>
   # The Fargate runner's settings (issue 453): the worker alone gets them, built from this
   # module's own resources. ATESTA_SCANNER_EXPECTED comes from the worker image.
   scan_runner = {
@@ -461,6 +463,30 @@ data "aws_iam_policy_document" "api" {
     sid       = "EvidenceKey"
     actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
     resources = [var.evidence_key_arn]
+  }
+  # The read-only keys customers type (connector-definitions spec, The credential): the API writes
+  # and deletes them and can never read one back. Encrypting needs the key (AWS, "Secret encryption
+  # and decryption in AWS Secrets Manager"), which works here only through Secrets Manager and
+  # only for these secrets.
+  statement {
+    sid       = "WriteConnectorKeys"
+    actions   = ["secretsmanager:CreateSecret", "secretsmanager:PutSecretValue", "secretsmanager:DeleteSecret"]
+    resources = [local.connector_secrets]
+  }
+  statement {
+    sid       = "EncryptConnectorKeys"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [var.secrets_key_arn]
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["secretsmanager.${local.region}.amazonaws.com"]
+    }
+    condition {
+      test     = "StringLike"
+      variable = "kms:EncryptionContext:SecretARN"
+      values   = [local.connector_secrets]
+    }
   }
 }
 

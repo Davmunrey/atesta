@@ -27,6 +27,11 @@ scan:
     AZURE_CLIENT_ID: "{client_id}"
     AZURE_CLIENT_SECRET: "{client_secret}"
   arguments: ["--sp-env-auth", "--subscription-ids", "{subscription}"]
+  hosts:
+    - login.microsoftonline.com
+    - graph.microsoft.com
+    - management.azure.com
+    - "*.vault.azure.net"
   required: [Reader, Security Reader]
 reads:
   - control: ctl.app_admin_accounts

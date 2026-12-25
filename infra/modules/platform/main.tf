@@ -48,7 +48,7 @@ variable "alert_email" {
 }
 
 variable "scan_organizations" {
-  description = "Customers whose scan roles the owner applies: organization id => connectors (m365, google_workspace)."
+  description = "Customers whose scan roles the owner applies: organization id => connectors (m365, google_workspace, application)."
   type        = map(set(string))
   default     = {}
 }
@@ -265,6 +265,10 @@ locals {
     ATESTA_EVIDENCE_BUCKET     = module.evidence.bucket_name
     ATESTA_FILE_SCAN_QUEUE_URL = aws_sqs_queue.file_scans.url
     AWS_DEFAULT_REGION         = data.aws_region.current.region
+    # Where the API writes a customer's read-only key and the erasure task deletes it (issue 743).
+    ATESTA_CREDENTIAL_STORE       = "aws"
+    ATESTA_CREDENTIAL_ENVIRONMENT = var.name
+    ATESTA_CREDENTIAL_KEY_ID      = module.kms.secrets_key_arn
   })
   # The operator's own settings (apps/operator, settings.py). The customer pool's ids go along
   # only so its startup can refuse them as the staff pool; nothing else of the API's.

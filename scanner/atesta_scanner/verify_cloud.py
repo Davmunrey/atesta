@@ -8,6 +8,7 @@ here and dropped; the report carries names of policies, roles and permissions on
 
 import base64
 import json
+import os
 import re
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -60,12 +61,19 @@ def _judged(
 
 def _aws_session(credential: Mapping[str, str]) -> Any:
     import boto3  # type: ignore[import-untyped]  # noqa: PLC0415 - only a run needs it
+    from botocore.config import Config  # type: ignore[import-untyped]  # noqa: PLC0415
+    from botocore.session import get_session  # type: ignore[import-untyped]  # noqa: PLC0415
 
-    # The customer's key and nothing else: never the task's own role.
+    # The customer's key and nothing else: never the task's own role. The proxy is given here
+    # because the task's NO_PROXY sends AWS calls to its own VPC endpoints, not to the internet.
+    core = get_session()
+    if proxy := os.environ.get("HTTPS_PROXY"):
+        core.set_default_client_config(Config(proxies={"https": proxy}))
     return boto3.Session(
         aws_access_key_id=credential["access_key_id"],
         aws_secret_access_key=credential["secret_access_key"],
         region_name="us-east-1",  # IAM and STS are global; their endpoint is there
+        botocore_session=core,
     )
 
 

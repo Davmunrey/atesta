@@ -88,7 +88,7 @@ Clouds read by Prowler (#746):
 
 AWS, Azure and GitHub have thousands of calls and an engine that already makes them. Their
 definitions say `scan`: the Prowler provider, the environment variables that carry the credential,
-the arguments, and what the credential must hold. `reads` lists Prowler's checks under the control
+the arguments, the hosts its checks connect to, and what the credential must hold. `reads` lists Prowler's checks under the control
 they feed, with one sentence for a person per group. A check is stored as `<key>_<Prowler id>`.
 
 `atesta_scanner.verify_cloud` has one reading per cloud:
@@ -115,6 +115,19 @@ store is a folder outside the repository with files of mode 0600.
 Disconnecting deletes the credential first; if the store does not answer, nothing changes and the
 person is told. Closing an organization deletes every credential it has left with its data.
 
+### Where a run may connect
+
+The hosts come from the definition: `base_url` with every choice of its closed lists, the sign-in
+host, and `scan.hosts` for a cloud. `*` stands for one label. `infra/egress/build.py` turns them
+into the proxy's allowlist and the DNS firewall's, so after adding a definition, run it:
+
+```bash
+uv run python infra/egress/build.py
+```
+
+AWS's hosts were recorded by running Prowler's 45 checks against a simulated account. Azure's
+include `*.vault.azure.net`: without it Prowler drops the whole vault from its results.
+
 ### Results
 
 A run writes `atesta.ocsf.json` with the fields `atesta_core.ocsf` reads, engine `atesta` and the
@@ -124,7 +137,9 @@ check without an answer leaves it without a result.
 
 ## Limits
 
-- **Nothing of this runs in AWS yet** (#743): the egress proxy and the roles do not admit it.
+- **Nothing of this has run in AWS.** The roles, the egress allowlist and the settings are written
+  (#743) and not applied. A customer's keys can be read only once the owner adds `application` to
+  that organization in `scan_organizations` (`docs/runbooks/deploy.md`, section 10).
 - **No definition has been run against a real account.** They were written from the vendors'
   documentation and compared with their published descriptions. The console says so on each one.
 - For the clouds, the real Prowler was run with invented credentials: it accepts the command and

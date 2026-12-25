@@ -7,7 +7,9 @@
 # organization's scan prefix and its own credentials:
 # - scan-m365-<org> reads the platform's M365 scanner credential (one app for every customer);
 # - verify-gws-<org> reads the customer's scan key and verifier key (D7);
-# - scan-gws-<org> reads the scan key only.
+# - scan-gws-<org> reads the scan key only;
+# - scan-connector-<org> reads the keys this organization typed for its applications, and no other
+#   organization's (connector-definitions spec, issue 743).
 # Secrets Manager appends six characters to a secret's name, matched by "??????" exactly.
 
 terraform {
@@ -34,11 +36,11 @@ variable "organization_id" {
 }
 
 variable "connectors" {
-  description = "Providers this organization scans: m365, google_workspace or both."
+  description = "What this organization scans: m365, google_workspace, application (any product connected with a key)."
   type        = set(string)
   validation {
-    condition     = length(var.connectors) > 0 && alltrue([for c in var.connectors : contains(["m365", "google_workspace"], c)])
-    error_message = "List m365, google_workspace or both."
+    condition     = length(var.connectors) > 0 && alltrue([for c in var.connectors : contains(["m365", "google_workspace", "application"], c)])
+    error_message = "List m365, google_workspace, application or several of them."
   }
 }
 
@@ -73,10 +75,12 @@ locals {
   prefix          = "${var.evidence_bucket_arn}/${var.organization_id}/scans/*/attempt-*"
   google          = "arn:aws:secretsmanager:${local.region}:${local.account}:secret:atesta/${var.name}/google/${var.organization_id}-??????"
   google_verifier = "arn:aws:secretsmanager:${local.region}:${local.account}:secret:atesta/${var.name}/google-verifier/${var.organization_id}-??????"
+  application     = "arn:aws:secretsmanager:${local.region}:${local.account}:secret:atesta/${var.name}/connector/${var.organization_id}/*"
   kinds = {
-    "scan-m365"  = { connector = "m365", secrets = [var.m365_secret_arn] }
-    "verify-gws" = { connector = "google_workspace", secrets = [local.google, local.google_verifier] }
-    "scan-gws"   = { connector = "google_workspace", secrets = [local.google] }
+    "scan-m365"      = { connector = "m365", secrets = [var.m365_secret_arn] }
+    "verify-gws"     = { connector = "google_workspace", secrets = [local.google, local.google_verifier] }
+    "scan-gws"       = { connector = "google_workspace", secrets = [local.google] }
+    "scan-connector" = { connector = "application", secrets = [local.application] }
   }
   roles = { for kind, role in local.kinds : kind => role.secrets if contains(var.connectors, role.connector) }
 }

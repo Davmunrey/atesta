@@ -14,19 +14,15 @@ variable "dns_firewall_action" {
 }
 
 locals {
-  # Each entry's source is in the spec. A host added to egress/envoy.yaml goes here too.
-  dns_allowlist = [
+  # Each entry's source is in the spec. dns.json holds what the scan proxy reaches: egress/build.py
+  # writes it with envoy.yaml, from the connector definitions (issue 743).
+  dns_platform = [
     "*.amazonaws.com",
     "*.auth.${data.aws_region.current.region}.amazoncognito.com",
     "egress.${var.name}.internal",
-    "login.microsoftonline.com",
-    "graph.microsoft.com",
-    "management.azure.com",
-    "oauth2.googleapis.com",
     "www.googleapis.com",
-    "admin.googleapis.com",
-    "cloudidentity.googleapis.com",
   ]
+  dns_allowlist = distinct(concat(local.dns_platform, jsondecode(file("${path.module}/../../egress/dns.json"))))
 }
 
 resource "aws_route53_resolver_firewall_domain_list" "allow" {

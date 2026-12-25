@@ -672,7 +672,13 @@ def test_budget_alerts_are_150_250_400_in_dev_and_250_350_450_in_prod() -> None:
 def test_the_api_may_only_put_uploaded_evidence_and_read_it_once_scanned_clean() -> None:
     """evidence-malware-scanning spec: the read is bound to GuardDuty's tag on that version."""
     statements = {s["sid"]: s for s in ECS_POLICIES["api"]["statement"]}
-    assert set(statements) == {"EvidenceUploads", "EvidenceReadsWhenClean", "EvidenceKey"}
+    assert set(statements) == {
+        "EvidenceUploads",
+        "EvidenceReadsWhenClean",
+        "EvidenceKey",
+        "WriteConnectorKeys",
+        "EncryptConnectorKeys",
+    }
     uploads, reads = statements["EvidenceUploads"], statements["EvidenceReadsWhenClean"]
     assert uploads["actions"] == ["s3:PutObject"]  # no delete, no list, no tagging
     assert reads["actions"] == ["s3:GetObject", "s3:GetObjectVersion"]
@@ -692,6 +698,40 @@ def test_the_api_may_only_put_uploaded_evidence_and_read_it_once_scanned_clean()
     attached = ECS["aws_iam_role_policy.api"]
     assert attached["role"] == "${aws_iam_role.api.id}"
     assert attached["policy"] == "${data.aws_iam_policy_document.api.json}"
+
+
+def test_the_api_writes_a_customers_key_and_can_never_read_one() -> None:
+    """connector-definitions spec, The credential (issue 743)."""
+    statements = {s["sid"]: s for s in ECS_POLICIES["api"]["statement"]}
+    write, encrypt = statements["WriteConnectorKeys"], statements["EncryptConnectorKeys"]
+    assert write["actions"] == [
+        "secretsmanager:CreateSecret",
+        "secretsmanager:PutSecretValue",
+        "secretsmanager:DeleteSecret",
+    ]
+    assert write["resources"] == ["${local.connector_secrets}"]
+    assert ECS_LOCALS["connector_secrets"].endswith(":secret:atesta/${var.name}/connector/*")
+    # The key opens nothing but these secrets, and only through Secrets Manager.
+    assert encrypt["resources"] == ["${var.secrets_key_arn}"]
+    assert {c["variable"]: c["values"] for c in encrypt["condition"]} == {
+        "kms:ViaService": ["secretsmanager.${local.region}.amazonaws.com"],
+        "kms:EncryptionContext:SecretARN": ["${local.connector_secrets}"],
+    }
+    # Whoever holds a role of the services: only the execution role reads, and only listed secrets.
+    for name, document in {**ECS_POLICIES, **RUNNER_POLICIES}.items():
+        reads = [a for s in document["statement"] for a in s["actions"] if "GetSecretValue" in a]
+        assert not reads or name in ("execution", "scan_boundary"), name
+
+
+def test_the_services_name_where_a_key_is_kept() -> None:
+    (environment,) = [
+        block["app_environment"]
+        for block in load("modules/platform/main.tf")["locals"]
+        if "app_environment" in block
+    ]
+    assert 'ATESTA_CREDENTIAL_STORE = "aws"' in environment
+    assert "ATESTA_CREDENTIAL_ENVIRONMENT = var.name" in environment
+    assert "ATESTA_CREDENTIAL_KEY_ID = module.kms.secrets_key_arn" in environment
 
 
 def test_the_platform_points_the_services_at_the_evidence_bucket() -> None:
@@ -890,7 +930,7 @@ def test_scan_roles_are_per_org_bounded_and_trust_only_this_accounts_ecs_tasks()
     ]
     assert "[0-9a-f]{8}-" in SCAN_ORG_VARS["organization_id"]["validation"][0]["condition"]
     allowed = SCAN_ORG_VARS["connectors"]["validation"][0]["condition"]
-    assert 'contains(["m365", "google_workspace"], c)' in allowed
+    assert 'contains(["m365", "google_workspace", "application"], c)' in allowed
 
 
 def test_each_scan_role_reads_only_its_own_credentials() -> None:
@@ -903,7 +943,12 @@ def test_each_scan_role_reads_only_its_own_credentials() -> None:
             "secrets": ["${local.google}", "${local.google_verifier}"],
         },
         "scan-gws": {"connector": "google_workspace", "secrets": ["${local.google}"]},
+        "scan-connector": {"connector": "application", "secrets": ["${local.application}"]},
     }
+    # One role for every key this organization typed, and none of another's (issue 743).
+    assert SCAN_ORG_LOCALS["application"].endswith(
+        ":secret:atesta/${var.name}/connector/${var.organization_id}/*"
+    )
     # Secrets Manager appends exactly six characters to a name; nothing else may follow.
     assert SCAN_ORG_LOCALS["google"].endswith(
         ":secret:atesta/${var.name}/google/${var.organization_id}-??????"
@@ -1453,7 +1498,10 @@ def test_the_erasure_task_deletes_evidence_versions_and_nothing_else_does() -> N
     assert RUNNER["aws_iam_role.erasure"]["name"] == "${var.name}-erasure"  # the bucket policy's
     assert RUNNER["aws_iam_role_policy.erasure"]["role"] == "${aws_iam_role.erasure.id}"
     statements = {s["sid"]: s for s in RUNNER_POLICIES["erasure"]["statement"]}
-    assert set(statements) == {"ListVersions", "EraseVersions"}
+    assert set(statements) == {"ListVersions", "EraseVersions", "EraseConnectorKeys"}
+    keys = statements["EraseConnectorKeys"]  # a closed customer's, deleted and never read (743)
+    assert keys["actions"] == ["secretsmanager:DeleteSecret"]
+    assert keys["resources"] == ["${local.connector_secrets}"]
     # The certificate of an erasure (issue 719): the worker's own statement, under another name.
     [mail] = RUNNER_POLICIES["erasure"]["dynamic"]
     [allowed] = mail["statement"]["content"]
@@ -1593,8 +1641,11 @@ DNS = resources("modules/network/dns.tf")
 
 
 def _allowed_domains() -> list[str]:
-    (names,) = [b["dns_allowlist"] for b in load("modules/network/dns.tf")["locals"]]
-    return list(names)
+    (block,) = load("modules/network/dns.tf")["locals"]
+    assert "../../egress/dns.json" in block["dns_allowlist"]
+    assert "local.dns_platform" in block["dns_allowlist"]
+    reached: list[str] = json.loads((INFRA / "egress/dns.json").read_text())
+    return sorted({*block["dns_platform"], *reached})
 
 
 def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None:
@@ -1608,7 +1659,14 @@ def test_every_provider_host_the_proxy_reaches_is_on_the_dns_allowlist() -> None
         "egress.${var.name}.internal",
         "www.googleapis.com",  # Google's sign-in keys: the API reads them, no scan task does
     ]
-    assert sorted(_allowed_domains()) == sorted([*hosts, *platform])
+    domains = _allowed_domains()
+    wide = [name[1:] for name in domains if name.startswith("*.")]
+    assert set(platform) <= set(domains)
+    # Every fixed host, by its own name or under a listed domain; test_egress.py has the families.
+    assert not [h for h in hosts if h not in domains and not h.endswith(tuple(wide))]
+    # And nothing the proxy does not reach.
+    families = {"*.amazonaws.com", "*.auth0.com", "*.vault.azure.net"}
+    assert set(domains) - hosts - set(platform) == families - {"*.amazonaws.com"}
 
 
 def test_dns_answers_the_allowlist_first_and_everything_else_meets_the_final_rule() -> None:

@@ -8,6 +8,7 @@ manifest is written last, recording the raw OCSF hash: a run without a manifest 
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
@@ -98,9 +99,13 @@ def read_credential(raw: bytes) -> dict[str, str]:
 
 
 def _prowler(argv: Sequence[str], env: Mapping[str, str]) -> int:
+    # In AWS the only way out is the egress proxy (issue 454), and Prowler's environment is built
+    # from scratch: without this it has no way to reach the vendor. NO_PROXY is not passed on, so
+    # calls to a customer's own AWS account take the proxy too.
+    proxy = {name: os.environ[name] for name in ("HTTPS_PROXY",) if name in os.environ}
     devnull = subprocess.DEVNULL  # stdout and stderr never reach the container log
     process = subprocess.run(  # noqa: S603 - fixed argv, validated check ids, no shell
-        list(argv), env=dict(env), stdin=devnull, stdout=devnull, stderr=devnull, check=False
+        list(argv), env={**env, **proxy}, stdin=devnull, stdout=devnull, stderr=devnull, check=False
     )
     return process.returncode
 

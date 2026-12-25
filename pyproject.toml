@@ -50,6 +50,7 @@ files = [
     "apps/mcp/src",
     "apps/operator/src",
     "apps/worker/src",
+    "infra/egress",
     "packages/core/src",
     "scanner/atesta_scanner",
     "scanner/tools",
