@@ -110,6 +110,19 @@ def compose(  # noqa: PLR0913 - one call site per notification type, each field 
     )
 
 
+def compose_to_outsider(
+    *, to: str, sender: str, subject: str, lines: list[str], why: str
+) -> Message:
+    """To someone who has no account yet, or no longer: `why` is the only footer, since there is
+    nothing they could turn off."""
+    return Message(
+        to=_one_line(to, "the recipient"),
+        sender=_one_line(sender, "the sender"),
+        subject=_one_line(subject, "the subject"),
+        body="\n".join([*lines, "", "--", why]) + "\n",
+    )
+
+
 class Mailer(Protocol):
     def send(self, message: Message) -> str:
         """Send one message; return the provider's message id."""

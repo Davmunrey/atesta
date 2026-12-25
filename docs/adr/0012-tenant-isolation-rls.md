@@ -393,3 +393,23 @@ leer solo el enlace de esa cuenta, en modo lectura, para saber de qué empresa e
   `chat_action`, and membership, role and standing are checked as for any request.
 - **This replaces "no table from workspace to organization" of amendment 14** for people's own links
   only: a command carries no sealed value, so there is no other way to know who is asking.
+
+## Amendment 17 (proposed 2026-12-25, customer-experience spec, issues 716, 718, 719 and 721)
+
+Status: proposed. The owner approved the screens this serves ("Adelante implementa todo, me gusta",
+2026-12-25); accepting the amendment itself is still his.
+
+**Invited people (#716)**
+
+- **New named read policy:** `invitations` gets `invited_person`, `FOR SELECT`, only outside an
+  organization's context, on open invitations whose email equals the caller's own in `users`, when
+  that email is verified. Both sides fold ASCII case only. The person sees what was sent to them and
+  accepts it without the link; accepting passes the same checks as the link.
+- **A link's holder reads what it offers before signing in:** organization, who invites, role, end
+  of access and the invited address masked to its first letter and domain. Until now a link told
+  nothing to anyone but the invited account. The token is 256 random bits, travels in the fragment
+  and in request bodies, and was sent to that person. It uses `enter_invitation_context` and the
+  existing reason `invitation`. Accepting still needs the invited, verified email.
+- **Email to someone without an account:** the worker emails the invitation in the organization's
+  context. The email holds no token. An organization emails at most 20 invitations in 24 hours, and
+  a name that a mail program would turn into a link is left out.

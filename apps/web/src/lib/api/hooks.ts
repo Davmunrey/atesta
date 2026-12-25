@@ -171,6 +171,35 @@ export function useAcceptInvitation() {
   });
 }
 
+/** What a link offers, read before signing in (issue 716). */
+export function useInvitationLink(token: string | null | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ["invitation-link"], enabled: enabled && Boolean(token), retry: false, gcTime: 0,
+    queryFn: () => unwrap(api.POST("/api/v1/invitations/link", { body: { token: token! } })),
+  });
+}
+
+/** The open invitations sent to this person's email (issue 716). */
+export function useMyInvitations() {
+  return useQuery({ queryKey: ["my-invitations"], retry: false, queryFn: () => unwrap(api.GET("/api/v1/me/invitations")) });
+}
+
+export function useAcceptMyInvitation() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.POST("/api/v1/me/invitations/{invitation_id}/accept", { params: { path: { invitation_id: id } } })),
+    onSuccess: () => client.invalidateQueries({ queryKey: ME }),
+  });
+}
+
+export function useSetName() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => unwrap(api.PATCH("/api/v1/me", { body: { display_name: name } })),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ME }), client.invalidateQueries({ queryKey: ["members"] })]),
+  });
+}
+
 /** Organization activity from the audit log (insights spec); admins and owners only. */
 export function useActivity(orgId: string, days: 30 | 90, enabled = true) {
   return useQuery({

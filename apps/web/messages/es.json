@@ -751,7 +751,7 @@
     "email": "Correo electrónico",
     "role": "Rol",
     "invite": "Invitar",
-    "created": "Invitación creada para {email}. Envíale este enlace por un canal de confianza.",
+    "created": "Invitación creada. Atesta se la envía por correo a {email}; si prefieres, mándale tú este enlace.",
     "shownOnce": "El enlace solo se muestra una vez: cópialo ahora. Caduca en 7 días.",
     "link": "Enlace de invitación",
     "copy": "Copiar enlace",
@@ -762,7 +762,9 @@
     "revoke": "Revocar",
     "accessUntil": "Acceso hasta",
     "accessHelp": "El auditor externo puede leer y preguntar sobre las medidas, nada más, y pierde el acceso al terminar ese día. Máximo un año.",
-    "accessOn": "Acceso hasta el {date}"
+    "accessOn": "Acceso hasta el {date}",
+    "createdNoEmail": "Invitación creada para {email}. Hoy ya no salen más por correo: envíale este enlace por un canal de confianza.",
+    "emailed": "Enviada por correo el {date}"
   },
   "invite": {
     "unavailable": "Invitación no disponible",
@@ -779,7 +781,21 @@
       "admin": "Puedes hacer todo, salvo cambiar roles.",
       "member": "Puedes ver el trabajo de la organización, evaluar las medidas que te asignen y aportar evidencias.",
       "auditor": "Puedes leer y descargar el trabajo de la organización y preguntar sobre sus medidas, hasta que termine tu acceso."
-    }
+    },
+    "signIn": "Entrar para aceptar",
+    "signInWith": "La invitación se envió a {email}. Entra con ese correo; si aún no tienes cuenta, la creas en el mismo paso.",
+    "signInTitle": "Tienes una invitación",
+    "signInHelp": "Entra con el correo al que te la enviaron y la verás.",
+    "yours": "{count, plural, one {Tienes una invitación} other {Tienes # invitaciones}}",
+    "ownInstead": "Prefiero crear mi propia organización"
+  },
+  "personName": {
+    "label": "Tu nombre (opcional)",
+    "help": "Así te verá tu equipo. Sin nombre, verán tu correo.",
+    "add": "Poner mi nombre",
+    "change": "Cambiar mi nombre",
+    "title": "Tu nombre",
+    "save": "Guardar"
   },
   "notFound": {
     "title": "Esta página no existe.",

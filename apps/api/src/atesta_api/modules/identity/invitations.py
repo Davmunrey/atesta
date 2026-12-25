@@ -6,14 +6,16 @@ import secrets
 import string
 import uuid
 from collections.abc import Callable, Coroutine
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Self
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy import select, update
+from sqlalchemy import ColumnElement, func, select, update
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.access import check_end_date, end_of
 from atesta_api.modules.identity.cognito import IdentityProvider
@@ -21,6 +23,7 @@ from atesta_api.modules.identity.context import (
     ContextReason,
     enter_invitation_context,
     enter_org_context,
+    enter_user_context,
 )
 from atesta_api.modules.identity.deps import (
     RANK,
@@ -34,10 +37,14 @@ from atesta_api.modules.identity.deps import (
 from atesta_api.modules.identity.models import Invitation, Membership, Role, User
 from atesta_api.modules.identity.standing import is_suspended
 from atesta_api.platform.audit import record
-from atesta_api.platform.db import DbSession
+from atesta_api.platform.db import DbSession, read_only_transaction
+from atesta_api.platform.queue import defer
 from atesta_api.platform.tenancy import Organization
 
 TTL = timedelta(days=7)
+EMAILS_A_DAY = 20  # for one organization: nobody uses Atesta to write to strangers (issue 716)
+OFFERS = 20  # a person with more open invitations accepts some first
+EMAIL_TASK = "atesta:email_invitation"  # notifications.api.INVITATION_TASK; a test keeps them equal
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 _ASCII_LOWER = str.maketrans(string.ascii_uppercase, string.ascii_lowercase)
 
@@ -98,9 +105,11 @@ class InvitationOut(BaseModel):
     role: Role
     expires_at: datetime
     access_expires_on: date | None = None
+    emailed_at: datetime | None = None  # when Atesta emailed it; None: not yet, or not by email
 
 
 class CreatedInvitation(InvitationOut):
+    by_email: bool  # false past the day's limit: the link is the only way to send it
     accept_link: str  # shown once; the API keeps only the SHA-256 of the token
 
 
@@ -123,6 +132,12 @@ def create_invitation(
     if RANK[body.role] > RANK[member.role]:
         raise error(403, "identity.role_not_allowed")
     token = secrets.token_urlsafe(32)
+    today = select(func.count()).where(
+        Invitation.organization_id == member.organization_id,
+        Invitation.email_due,
+        Invitation.created_at > datetime.now(UTC) - timedelta(days=1),
+    )
+    by_email = (session.scalar(today) or 0) < EMAILS_A_DAY
     invitation = Invitation(
         organization_id=member.organization_id,
         email=body.email,
@@ -131,9 +146,16 @@ def create_invitation(
         invited_by=member.user_id,
         expires_at=datetime.now(UTC) + TTL,
         access_expires_on=body.access_expires_on,
+        email_due=by_email,
     )
     session.add(invitation)
     session.flush()
+    if by_email:
+        org = str(member.organization_id)
+        invited = str(invitation.id)
+        defer(
+            session, EMAIL_TASK, queue="notifications", organization_id=org, invitation_id=invited
+        )
     record(
         session,
         organization_id=member.organization_id,
@@ -151,6 +173,7 @@ def create_invitation(
         expires_at=invitation.expires_at,
         access_expires_on=body.access_expires_on,
         accept_link=link,
+        by_email=by_email,
     )
 
 
@@ -173,6 +196,7 @@ def list_invitations(
             role=Role(i.role),
             expires_at=i.expires_at,
             access_expires_on=i.access_expires_on,
+            emailed_at=i.emailed_at,
         )
         for i in rows
     ]
@@ -208,20 +232,9 @@ def revoke_invitation(
     return Response(status_code=204)
 
 
-def _open_invitation(
-    token: str, caller: CurrentCaller, session: DbSession, provider: IdentityProvider
-) -> tuple[Invitation, User]:
-    """The invitation this person may accept now, and who sent it; the organization's context is
-    entered. Reading and accepting pass the same checks, so a link tells nobody else anything."""
-    # Decide on Cognito's current email; a Microsoft or Google session has the one it began with.
-    if not caller.profile_refreshed:
-        refresh_profile(session, provider, caller.sub, caller.access_token)
-    user = session.execute(select(User).where(User.id == caller.user_id)).scalar_one()
-    digest = token_hash(token)
-    enter_invitation_context(session, digest)
-    invitation = session.execute(
-        select(Invitation).where(Invitation.token_sha256 == digest)
-    ).scalar()
+def _still_open(session: Session, found: ColumnElement[bool]) -> Invitation:
+    """The invitation, whoever asks; read by the policy of the context the caller entered."""
+    invitation = session.execute(select(Invitation).where(found)).scalar()
     if invitation is None:
         raise error(404, "identity.invitation_invalid")
     if (
@@ -230,29 +243,55 @@ def _open_invitation(
         or invitation.expires_at <= datetime.now(UTC)
     ):
         raise error(410, "identity.invitation_invalid")
-    if not user.email_verified:
-        raise error(403, "identity.email_unverified")
-    if normalize_email(user.email) != normalize_email(invitation.email):
-        raise error(403, "identity.email_mismatch")
+    return invitation
+
+
+def _sent_by(session: Session, invitation: Invitation, invited: uuid.UUID | None) -> User:
+    """Who sent it, while they may still invite; the organization's context is entered."""
     org_id, role = invitation.organization_id, Role(invitation.role)
     enter_org_context(session, org_id, ContextReason.INVITATION)
     if is_suspended(session, org_id):  # the person sees the suspension notice (owner, 2026-11-24)
         raise error(403, "identity.organization_suspended")
+    people = {invitation.invited_by} if invited is None else {invitation.invited_by, invited}
     roles = dict(
         session.execute(
             select(Membership.user_id, Membership.role).where(
-                Membership.organization_id == org_id,
-                Membership.user_id.in_([caller.user_id, invitation.invited_by]),
+                Membership.organization_id == org_id, Membership.user_id.in_(people)
             )
         ).all()
     )
-    if caller.user_id in roles:
+    if invited in roles:
         raise error(409, "identity.already_member")
     inviter = roles.get(invitation.invited_by)
     if inviter is None or RANK[Role(inviter)] < max(RANK[role], RANK[Role.ADMIN]):
         raise error(410, "identity.invitation_invalid")  # inviter removed or demoted
-    sender = session.execute(select(User).where(User.id == invitation.invited_by)).scalar_one()
-    return invitation, sender
+    return session.execute(select(User).where(User.id == invitation.invited_by)).scalar_one()
+
+
+def _mine(
+    token: str | None,
+    invitation_id: uuid.UUID | None,
+    caller: CurrentCaller,
+    session: DbSession,
+    provider: IdentityProvider,
+) -> tuple[Invitation, User]:
+    """The invitation this person may accept now, and who sent it. Reading and accepting pass the
+    same checks, whether the person came with the link or by their own email."""
+    # Decide on Cognito's current email; a Microsoft or Google session has the one it began with.
+    if not caller.profile_refreshed:
+        refresh_profile(session, provider, caller.sub, caller.access_token)
+    user = session.execute(select(User).where(User.id == caller.user_id)).scalar_one()
+    if token is not None:
+        digest = token_hash(token)
+        enter_invitation_context(session, digest)
+        invitation = _still_open(session, Invitation.token_sha256 == digest)
+    else:  # policy invited_person: only what was sent to this person's verified email
+        invitation = _still_open(session, Invitation.id == invitation_id)
+    if not user.email_verified:
+        raise error(403, "identity.email_unverified")
+    if normalize_email(user.email) != normalize_email(invitation.email):
+        raise error(403, "identity.email_mismatch")
+    return invitation, _sent_by(session, invitation, caller.user_id)
 
 
 class Preview(BaseModel):
@@ -262,15 +301,15 @@ class Preview(BaseModel):
     access_expires_on: date | None
 
 
-@accept_router.post("/invitations/preview")
-def preview_invitation(
-    body: AcceptIn,
-    caller: CurrentCaller,
-    session: DbSession,
-    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
-) -> Preview:
-    """What the person is about to accept (issue 622). It changes nothing."""
-    invitation, sender = _open_invitation(body.token, caller, session, provider)
+class Offer(Preview):
+    id: uuid.UUID
+
+
+class LinkPreview(Preview):
+    sent_to: str  # masked: enough to know which account to sign in with
+
+
+def _preview(session: Session, invitation: Invitation, sender: User) -> Preview:
     organization = session.execute(
         select(Organization.name).where(Organization.id == invitation.organization_id)
     ).scalar_one()
@@ -282,20 +321,66 @@ def preview_invitation(
     )
 
 
-@accept_router.post("/invitations/accept")
-def accept_invitation(
+def _masked(email: str) -> str:
+    name, _, host = email.partition("@")
+    return f"{name[0]}***@{host}"
+
+
+@accept_router.post("/invitations/link")
+def read_invitation_link(body: AcceptIn, session: DbSession) -> LinkPreview:
+    """What a link offers, before signing in (issue 716, ADR-012 amendment 17). Whoever holds it
+    was sent it; accepting still needs the invited email."""
+    digest = token_hash(body.token)
+    enter_invitation_context(session, digest)
+    invitation = _still_open(session, Invitation.token_sha256 == digest)
+    offer = _preview(session, invitation, _sent_by(session, invitation, None))
+    return LinkPreview(**offer.model_dump(), sent_to=_masked(invitation.email))
+
+
+@accept_router.post("/invitations/preview")
+def preview_invitation(
     body: AcceptIn,
     caller: CurrentCaller,
     session: DbSession,
     provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
-) -> Accepted:
-    invitation, _ = _open_invitation(body.token, caller, session, provider)
+) -> Preview:
+    """What the person is about to accept (issue 622). It changes nothing."""
+    return _preview(session, *_mine(body.token, None, caller, session, provider))
+
+
+@accept_router.get("/me/invitations")
+def my_invitations(caller: CurrentCaller, session: DbSession) -> list[Offer]:
+    """The open invitations sent to the person's verified email. Each is read in a transaction of
+    its own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out."""
+    ids = session.scalars(
+        select(Invitation.id)
+        .where(
+            Invitation.accepted_at.is_(None),
+            Invitation.revoked_at.is_(None),
+            Invitation.expires_at > datetime.now(UTC),
+        )
+        .order_by(Invitation.created_at, Invitation.id)
+        .limit(OFFERS)
+    ).all()
+    offers: list[Offer] = []
+    for invitation_id in ids:
+        with read_only_transaction() as own:
+            enter_user_context(own, caller.sub, caller.user_id)
+            try:
+                invitation = _still_open(own, Invitation.id == invitation_id)
+                offer = _preview(own, invitation, _sent_by(own, invitation, caller.user_id))
+            except HTTPException:
+                continue
+            offers.append(Offer(id=invitation_id, **offer.model_dump()))
+    return offers
+
+
+def _join(session: Session, invitation: Invitation, user_id: uuid.UUID) -> Accepted:
     org_id, role = invitation.organization_id, Role(invitation.role)
-    digest = token_hash(body.token)
     claimed = session.execute(
         update(Invitation)
         .where(
-            Invitation.token_sha256 == digest,
+            Invitation.id == invitation.id,
             Invitation.accepted_at.is_(None),
             Invitation.revoked_at.is_(None),
             Invitation.expires_at > datetime.now(UTC),
@@ -310,7 +395,7 @@ def accept_invitation(
             session.add(
                 Membership(
                     organization_id=org_id,
-                    user_id=caller.user_id,
+                    user_id=user_id,
                     role=role,
                     access_expires_at=end_of(invitation.access_expires_on),
                 )
@@ -323,7 +408,77 @@ def accept_invitation(
         action="invitation.accepted",
         target_type="invitation",
         target_id=str(claimed),
-        actor_user_id=caller.user_id,
+        actor_user_id=user_id,
         metadata={"role": role},
     )
-    return Accepted(organization_id=org_id, role=Role(role))
+    return Accepted(organization_id=org_id, role=role)
+
+
+@accept_router.post("/invitations/accept")
+def accept_invitation(
+    body: AcceptIn,
+    caller: CurrentCaller,
+    session: DbSession,
+    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
+) -> Accepted:
+    invitation, _ = _mine(body.token, None, caller, session, provider)
+    return _join(session, invitation, caller.user_id)
+
+
+@accept_router.post("/me/invitations/{invitation_id}/accept")
+def accept_my_invitation(
+    invitation_id: uuid.UUID,
+    caller: CurrentCaller,
+    session: DbSession,
+    provider: Annotated[IdentityProvider, Depends(get_identity_provider)],
+) -> Accepted:
+    """Without the link: the invited email, verified, is what proves who it is for."""
+    invitation, _ = _mine(None, invitation_id, caller, session, provider)
+    return _join(session, invitation, caller.user_id)
+
+
+@dataclass(frozen=True, slots=True)
+class InvitationToEmail:
+    to: str
+    invited_by: str
+    role: Role
+    expires_at: datetime
+
+
+def invitation_to_email(
+    session: Session, organization_id: uuid.UUID, invitation_id: uuid.UUID
+) -> InvitationToEmail | None:
+    """In the organization's context (worker): what is still to be emailed, locked until sent."""
+    invitation = session.scalar(
+        select(Invitation)
+        .where(
+            Invitation.organization_id == organization_id,
+            Invitation.id == invitation_id,
+            Invitation.email_due,
+            Invitation.emailed_at.is_(None),
+        )
+        .with_for_update()
+    )
+    if invitation is None:
+        return None
+    try:
+        _still_open(session, Invitation.id == invitation_id)
+        sender = _sent_by(session, invitation, None)
+    except HTTPException:  # revoked, accepted or suspended since: nothing to announce
+        return None
+    return InvitationToEmail(
+        to=invitation.email,
+        invited_by=sender.display_name or sender.email,
+        role=Role(invitation.role),
+        expires_at=invitation.expires_at,
+    )
+
+
+def invitation_emailed(
+    session: Session, organization_id: uuid.UUID, invitation_id: uuid.UUID, at: datetime
+) -> None:
+    session.execute(
+        update(Invitation)
+        .where(Invitation.organization_id == organization_id, Invitation.id == invitation_id)
+        .values(emailed_at=at)
+    )

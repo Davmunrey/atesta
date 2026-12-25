@@ -137,7 +137,7 @@ helpers.
 | `organizations` | `tenant_isolation` on `id`; FOR SELECT `own_orgs_read`: `id` in the caller's visible memberships | SELECT, INSERT, UPDATE |
 | `users` | FOR SELECT `self_or_comember_read`: `cognito_sub = app.subject` or `id` in memberships of `app.organization_id`; FOR INSERT and FOR UPDATE `self_write`: `cognito_sub = app.subject` | SELECT, INSERT, UPDATE |
 | `memberships` | `tenant_isolation`; FOR SELECT `own_memberships_read`: `app.organization_id` unset and `user_id = app.user_id` | SELECT, INSERT, UPDATE, DELETE |
-| `invitations` | `tenant_isolation`; FOR SELECT `invitation_token_read`: `token_sha256 = app.invitation_token_sha256` | SELECT, INSERT, UPDATE, DELETE |
+| `invitations` | `tenant_isolation`; FOR SELECT `invitation_token_read`: `token_sha256 = app.invitation_token_sha256`; FOR SELECT `invited_person`: open, sent to the caller's verified email, outside any organization (#716) | SELECT, INSERT, UPDATE, DELETE |
 
 - Inside an org context only that org's memberships are visible, so the owner count and member
   list are correct even without an org filter.

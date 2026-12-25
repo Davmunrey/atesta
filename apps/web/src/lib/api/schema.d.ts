@@ -467,6 +467,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invitations/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read Invitation Link
+         * @description What a link offers, before signing in (issue 716, ADR-012 amendment 17). Whoever holds it
+         *     was sent it; accepting still needs the invited email.
+         */
+        post: operations["read_invitation_link_api_v1_invitations_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations/preview": {
         parameters: {
             query?: never;
@@ -515,6 +536,51 @@ export interface paths {
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Set Name
+         * @description How the others read the person, in every organization. Empty: their email again.
+         */
+        patch: operations["set_name_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Invitations
+         * @description The open invitations sent to the person's verified email. Each is read in a transaction of
+         *     its own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.
+         */
+        get: operations["my_invitations_api_v1_me_invitations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/invitations/{invitation_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept My Invitation
+         * @description Without the link: the invited email, verified, is what proves who it is for.
+         */
+        post: operations["accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -7347,8 +7413,12 @@ export interface components {
             accept_link: string;
             /** Access Expires On */
             access_expires_on?: string | null;
+            /** By Email */
+            by_email: boolean;
             /** Email */
             email: string;
+            /** Emailed At */
+            emailed_at?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -9215,6 +9285,8 @@ export interface components {
             access_expires_on?: string | null;
             /** Email */
             email: string;
+            /** Emailed At */
+            emailed_at?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -9349,6 +9421,18 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** LinkPreview */
+        LinkPreview: {
+            /** Access Expires On */
+            access_expires_on: string | null;
+            /** Invited By */
+            invited_by: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["Role"];
+            /** Sent To */
+            sent_to: string;
+        };
         /**
          * Listing
          * @description Each row must also be in `table`: `columns` pairs a column here with its column there.
@@ -9481,6 +9565,8 @@ export interface components {
         };
         /** MeOut */
         MeOut: {
+            /** Display Name */
+            display_name: string | null;
             /** Email */
             email: string;
             /** Email Verified */
@@ -10030,6 +10116,16 @@ export interface components {
             title_es: string;
         };
         Name: string;
+        /** NameIn */
+        NameIn: {
+            /** Display Name */
+            display_name: string;
+        };
+        /** NameOut */
+        NameOut: {
+            /** Display Name */
+            display_name: string | null;
+        };
         /**
          * NationalContext
          * @description What official national sources say about the act, checked on a date. The summary is
@@ -10354,6 +10450,21 @@ export interface components {
         };
         /** @enum {string} */
         Observation: "pass" | "fail" | "manual" | "not_evaluated";
+        /** Offer */
+        Offer: {
+            /** Access Expires On */
+            access_expires_on: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Invited By */
+            invited_by: string;
+            /** Organization Name */
+            organization_name: string;
+            role: components["schemas"]["Role"];
+        };
         /**
          * OfficialForm
          * @description Tables an organization fills in and exports in the authority's format (official-forms
@@ -14768,6 +14879,39 @@ export interface operations {
             };
         };
     };
+    read_invitation_link_api_v1_invitations_link_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["atesta_api__modules__identity__invitations__AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinkPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     preview_invitation_api_v1_invitations_preview_post: {
         parameters: {
             query?: never;
@@ -14837,6 +14981,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    set_name_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NameOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_invitations_api_v1_me_invitations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"][];
+                };
+            };
+        };
+    };
+    accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Accepted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

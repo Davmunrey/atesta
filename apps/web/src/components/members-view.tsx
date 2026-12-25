@@ -10,6 +10,7 @@ import type { components } from "@/lib/api/schema";
 import type { Membership } from "@/lib/org";
 import { ROLES, type Role, auditorWindow, canChangeRoles, canInvite, canRemove } from "@/lib/permissions";
 import { useMe } from "./auth-gate";
+import { ChangeName } from "./person-name";
 import { DeparturePanel, LeaveOrganization } from "./departure-panel";
 import { ErrorMessage } from "@atesta/ui/error-message";
 
@@ -100,7 +101,7 @@ export function MembersView({ org }: { org: Membership }) {
                 ) : null}
               </td>
               <td data-label={t("members.actions")} className="py-2">
-                {m.user_id === me.id ? (m.role !== "owner" || owners > 1 ? <LeaveOrganization org={org} userId={me.id} /> : null)
+                {m.user_id === me.id ? <span className="flex flex-wrap gap-2"><ChangeName current={m.display_name} />{m.role !== "owner" || owners > 1 ? <LeaveOrganization org={org} userId={me.id} /> : null}</span>
                   : canRemove(org.role, m.role) ? <button type="button" aria-haspopup="dialog" onClick={() => setLeaving(m)} className="dashboard-button">{t("members.remove")}</button> : null}
               </td>
             </tr>

@@ -359,6 +359,8 @@ PUBLIC = {
     ("GET", "/auth/providers"),
     ("GET", "/auth/callback/{provider}"),
     ("POST", "/api/v1/training/link"),
+    # What an invitation's link offers, before signing in (ADR-012 amendment 17).
+    ("POST", "/api/v1/invitations/link"),
     ("POST", "/api/v1/training/acknowledge"),
     ("POST", "/api/v1/supplier-assessment/answers"),
     ("POST", "/api/v1/supplier-assessment/link"),

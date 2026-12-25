@@ -19,6 +19,7 @@ from atesta_api.modules.identity.api import expire_key_usage
 from atesta_api.modules.notifications.api import (
     ChatNotice,
     ChatWork,
+    MailSendError,
     WeeklyFacts,
     assigned_notice,
     assignment_windows,
@@ -49,6 +50,7 @@ from atesta_api.modules.notifications.api import (
     send_chat,
     send_clock_notices,
     send_due_digest,
+    send_invitation,
     send_law_notices,
     send_monthly_report,
     send_service_notice,
@@ -181,6 +183,14 @@ def notify_event(organization_id: str, event_id: str) -> None:
     with org_session(organization_id) as session:
         handle_event(
             session, uuid.UUID(organization_id), uuid.UUID(event_id), now=datetime.now(UTC)
+        )
+
+
+def email_invitation(organization_id: str, invitation_id: str) -> None:
+    """Email one invitation (customer-experience spec). A mail error rolls back and is retried."""
+    with org_session(organization_id) as session:
+        send_invitation(
+            session, uuid.UUID(organization_id), uuid.UUID(invitation_id), now=datetime.now(UTC)
         )
 
 
@@ -379,6 +389,11 @@ def make_blueprint() -> Blueprint:
     # Each delivery is claimed once, so a retried notification job never emails twice.
     blueprint.task(name="notify_event", queue="notifications", retry=transient)(notify_event)
     blueprint.task(name="notify_clock", queue="notifications", retry=transient)(notify_clock)
+    # Mail down for a while: tried again for about an hour, then the copied link is what is left.
+    mail = RetryStrategy(
+        max_attempts=6, exponential_wait=5, retry_exceptions={MailSendError, OperationalError}
+    )
+    blueprint.task(name="email_invitation", queue="notifications", retry=mail)(email_invitation)
     # A lost daily job would end the chain: transient database errors retry, as schedule_scan.
     blueprint.task(name="notify_daily", queue="notifications", retry=transient)(notify_daily)
     blueprint.task(name="retry_daily_mail", queue="notifications", retry=transient)(retry_daily)

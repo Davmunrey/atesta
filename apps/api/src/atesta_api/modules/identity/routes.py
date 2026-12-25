@@ -5,8 +5,8 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
-from sqlalchemy import select
+from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select, update
 
 from atesta_api.modules.identity.access import end_date
 from atesta_api.modules.identity.activity import router as activity_router
@@ -63,7 +63,24 @@ class MeOut(BaseModel):
     email_verified: bool
     sign_in: SignInMethod  # how this account signs in (company-sign-in spec)
     locale: str
+    display_name: str | None
     memberships: list[MembershipOut]
+
+
+class NameIn(BaseModel):
+    display_name: str = Field(max_length=100)
+
+    @field_validator("display_name")
+    @classmethod
+    def one_line(cls, value: str) -> str:
+        found = " ".join(value.split())
+        if not all(c.isprintable() for c in found):
+            raise ValueError("a name has no control characters")
+        return found
+
+
+class NameOut(BaseModel):
+    display_name: str | None
 
 
 class OrgIn(BaseModel):
@@ -106,6 +123,7 @@ def me(
         email_verified=user.email_verified,
         sign_in=sign_in_method(user.cognito_sub),
         locale=user.locale,
+        display_name=user.display_name,
         memberships=[
             MembershipOut(
                 organization_id=o,
@@ -126,6 +144,14 @@ def me(
             for o, n, r, x, c, loc, origin, since, reason in rows
         ],
     )
+
+
+@router.patch("/me")
+def set_name(body: NameIn, caller: CurrentCaller, session: DbSession) -> NameOut:
+    """How the others read the person, in every organization. Empty: their email again."""
+    name = body.display_name or None
+    session.execute(update(User).where(User.id == caller.user_id).values(display_name=name))
+    return NameOut(display_name=name)
 
 
 @router.post("/orgs", status_code=201)

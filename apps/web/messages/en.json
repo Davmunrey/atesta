@@ -751,7 +751,7 @@
     "email": "Email",
     "role": "Role",
     "invite": "Invite",
-    "created": "Invitation created for {email}. Send them this link through a channel you trust.",
+    "created": "Invitation created. Atesta emails it to {email}; if you prefer, send them this link yourself.",
     "shownOnce": "The link is shown only once: copy it now. It expires in 7 days.",
     "link": "Invitation link",
     "copy": "Copy link",
@@ -762,7 +762,9 @@
     "revoke": "Revoke",
     "accessUntil": "Access until",
     "accessHelp": "The external auditor can read and ask about measures, nothing else, and loses access at the end of that day. One year at most.",
-    "accessOn": "Access until {date}"
+    "accessOn": "Access until {date}",
+    "createdNoEmail": "Invitation created for {email}. No more go out by email today: send them this link through a channel you trust.",
+    "emailed": "Emailed on {date}"
   },
   "invite": {
     "unavailable": "Invitation unavailable",
@@ -779,7 +781,21 @@
       "admin": "You can do everything except change roles.",
       "member": "You can see the organization's work, assess the measures assigned to you and add evidence.",
       "auditor": "You can read and download the organization's work and ask about its measures, until your access ends."
-    }
+    },
+    "signIn": "Sign in to accept",
+    "signInWith": "The invitation was sent to {email}. Sign in with that email; if you have no account yet, you create it in the same step.",
+    "signInTitle": "You have an invitation",
+    "signInHelp": "Sign in with the email it was sent to and you will see it.",
+    "yours": "{count, plural, one {You have an invitation} other {You have # invitations}}",
+    "ownInstead": "I would rather create my own organization"
+  },
+  "personName": {
+    "label": "Your name (optional)",
+    "help": "How your team will see you. Without a name, they see your email.",
+    "add": "Add my name",
+    "change": "Change my name",
+    "title": "Your name",
+    "save": "Save"
   },
   "notFound": {
     "title": "This page does not exist.",

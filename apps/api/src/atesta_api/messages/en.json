@@ -303,6 +303,21 @@
       "due": "Due in the next 30 days: {soon}. Overdue: {overdue}. Pending with no date: {undated}.",
       "not_an_assessment": "These are counts of what is recorded in Atesta, not a conformity assessment.",
       "open": "Open the full report: {url}"
+    },
+    "invitation": {
+      "subject": "You are invited to {org} on Atesta",
+      "body": "{who} invites you to work in {org} with Atesta, the tool they prepare their security audits with.",
+      "role": {
+        "owner": "Your role will be owner: you can do everything.",
+        "admin": "Your role will be administrator: you can do everything except change roles.",
+        "member": "Your role will be contributor: you will see the organization's work and do what you are given.",
+        "auditor": "Your role will be external auditor: you can read their work and ask questions, without changing anything."
+      },
+      "how": "Go to {url} and sign in with this email, {email}. You will find the invitation there and can accept it.",
+      "until": "The invitation expires on {date}.",
+      "why": "You get this email because somebody typed your address when inviting you. If you did not expect it, do nothing: it expires on its own.",
+      "some_organization": "an organization",
+      "somebody": "Somebody"
     }
   },
   "standing": {

@@ -22,12 +22,44 @@ afterEach(() => {
   vi.mocked(goTo).mockReset();
 });
 
-it("a signed-out visitor keeps the token and signs in, coming back to /invite", async () => {
-  stubApi({ "GET /api/v1/me": [401, { detail: { code: "auth.invalid_token" } }] });
+const LINK = "POST /api/v1/invitations/link";
+const OUT = { "GET /api/v1/me": [401, { detail: { code: "auth.invalid_token" } }] as [number, unknown] };
+
+it("a signed-out visitor reads who invites before signing in, and the token waits (issue 716)", async () => {
+  const requests = stubApi({ ...OUT, [LINK]: [200, { ...OFFER, sent_to: "e***@example.com" }] });
   renderWithProviders(<AcceptInvite />);
-  await vi.waitFor(() => expect(goTo).toHaveBeenCalledWith("/auth/login?lang=es&return_to=%2Finvite"));
+  expect(await screen.findByRole("heading", { name: "Únete a Acme Demo" })).toBeTruthy();
+  expect(screen.getByText(/se envió a e\*\*\*@example.com/)).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Entrar para aceptar" }).getAttribute("href")).toBe("/auth/login?lang=es&return_to=%2Finvite");
+  expect(await requests.find((r) => r.url.endsWith("/link"))!.json()).toEqual({ token: TOKEN });
   expect(sessionStorage.getItem(INVITE_KEY)).toBe(TOKEN);
   expect(window.location.hash).toBe("");
+});
+
+it("a signed-out visitor with a spent link is told, and one the server failed can still sign in", async () => {
+  stubApi({ ...OUT, [LINK]: [410, { detail: { code: "identity.invitation_invalid" } }] });
+  renderWithProviders(<AcceptInvite />);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/no es válido/);
+  await vi.waitFor(() => expect(sessionStorage.getItem(INVITE_KEY)).toBeNull());
+  cleanup();
+  window.history.replaceState(null, "", `/invite#token=${TOKEN}`);
+  stubApi({ ...OUT, [LINK]: [502, {}] });
+  renderWithProviders(<AcceptInvite />);
+  expect(await screen.findByRole("link", { name: "Entrar para aceptar" })).toBeTruthy();
+});
+
+it("saves the person's name before accepting, only when they gave one", async () => {
+  const requests = stubApi({
+    "GET /api/v1/me": [200, ME], [PREVIEW]: [200, OFFER], "PATCH /api/v1/me": [200, { display_name: "Eva" }],
+    "POST /api/v1/invitations/accept": [200, { organization_id: "org-9", role: "member" }],
+  });
+  renderWithProviders(<AcceptInvite />);
+  fireEvent.change(await screen.findByLabelText("Tu nombre (opcional)"), { target: { value: " Eva " } });
+  fireEvent.click(screen.getByRole("button", { name: "Aceptar invitación" }));
+  await vi.waitFor(() => expect(goTo).toHaveBeenCalled());
+  const writes = requests.filter((r) => r.method === "PATCH" || r.url.endsWith("/accept"));
+  expect(writes.map((r) => r.method)).toEqual(["PATCH", "POST"]);
+  expect(await writes[0]!.json()).toEqual({ display_name: "Eva" });
 });
 
 it("accepting posts the token in the body, then forgets it and opens the org", async () => {

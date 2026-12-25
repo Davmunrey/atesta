@@ -303,6 +303,21 @@
       "due": "Vencimientos en los próximos 30 días: {soon}. Vencidos: {overdue}. Pendientes sin fecha: {undated}.",
       "not_an_assessment": "Son recuentos de lo registrado en Atesta, no una evaluación de conformidad.",
       "open": "Abre el informe completo: {url}"
+    },
+    "invitation": {
+      "subject": "Te han invitado a {org} en Atesta",
+      "body": "{who} te invita a trabajar en {org} con Atesta, la herramienta con la que preparan sus auditorías de seguridad.",
+      "role": {
+        "owner": "Tu rol será propietario: puedes hacer todo.",
+        "admin": "Tu rol será administrador: puedes hacer todo, salvo cambiar roles.",
+        "member": "Tu rol será colaborador: verás el trabajo de la organización y harás el que te asignen.",
+        "auditor": "Tu rol será auditor externo: podrás leer su trabajo y preguntar, sin cambiar nada."
+      },
+      "how": "Entra en {url} con este correo, {email}. Allí verás la invitación y podrás aceptarla.",
+      "until": "La invitación caduca el {date}.",
+      "why": "Recibes este correo porque alguien escribió tu dirección al invitarte. Si no esperabas la invitación, no hagas nada: caduca sola.",
+      "some_organization": "una organización",
+      "somebody": "Alguien"
     }
   },
   "standing": {

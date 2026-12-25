@@ -68,6 +68,9 @@ test("sign in, create an org, invite, accept as a second user, change role, remo
   const token = new URL(link).hash.slice("#token=".length);
   expect(await guestPage.evaluate(() => sessionStorage.getItem("atesta_invite:v1"))).toBe(token);
   release();
+  await expect(guestPage.getByRole("heading", { name: `Únete a ${org}` })).toBeVisible();
+  await expectAccessible(guestPage, "invitation before signing in");
+  await guestPage.getByRole("link", { name: "Entrar para aceptar" }).click();
   await signIn(guestPage, guest);
   await guestPage.waitForURL("/invite");
   await expect(guestPage.getByRole("button", { name: "Aceptar invitación" })).toBeVisible();

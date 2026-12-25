@@ -6962,9 +6962,25 @@
             ],
             "title": "Access Expires On"
           },
+          "by_email": {
+            "title": "By Email",
+            "type": "boolean"
+          },
           "email": {
             "title": "Email",
             "type": "string"
+          },
+          "emailed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emailed At"
           },
           "expires_at": {
             "format": "date-time",
@@ -6985,6 +7001,7 @@
           "email",
           "role",
           "expires_at",
+          "by_email",
           "accept_link"
         ],
         "title": "CreatedInvitation",
@@ -12431,6 +12448,18 @@
             "title": "Email",
             "type": "string"
           },
+          "emailed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emailed At"
+          },
           "expires_at": {
             "format": "date-time",
             "title": "Expires At",
@@ -12770,6 +12799,46 @@
           "token"
         ],
         "title": "LinkIn",
+        "type": "object"
+      },
+      "LinkPreview": {
+        "properties": {
+          "access_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires On"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "sent_to": {
+            "title": "Sent To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_name",
+          "invited_by",
+          "role",
+          "access_expires_on",
+          "sent_to"
+        ],
+        "title": "LinkPreview",
         "type": "object"
       },
       "Listing": {
@@ -13186,6 +13255,17 @@
       },
       "MeOut": {
         "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
           "email": {
             "title": "Email",
             "type": "string"
@@ -13226,6 +13306,7 @@
           "email_verified",
           "sign_in",
           "locale",
+          "display_name",
           "memberships"
         ],
         "title": "MeOut",
@@ -14687,6 +14768,40 @@
         "minLength": 1,
         "type": "string"
       },
+      "NameIn": {
+        "properties": {
+          "display_name": {
+            "maxLength": 100,
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "NameIn",
+        "type": "object"
+      },
+      "NameOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "NameOut",
+        "type": "object"
+      },
       "NationalContext": {
         "additionalProperties": false,
         "description": "What official national sources say about the act, checked on a date. The summary is\nAtesta's own words; references quote the official text.",
@@ -15667,6 +15782,47 @@
           "not_evaluated"
         ],
         "type": "string"
+      },
+      "Offer": {
+        "properties": {
+          "access_expires_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Expires On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "invited_by": {
+            "title": "Invited By",
+            "type": "string"
+          },
+          "organization_name": {
+            "title": "Organization Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "organization_name",
+          "invited_by",
+          "role",
+          "access_expires_on",
+          "id"
+        ],
+        "title": "Offer",
+        "type": "object"
       },
       "OfficialForm": {
         "additionalProperties": false,
@@ -27137,6 +27293,48 @@
         ]
       }
     },
+    "/api/v1/invitations/link": {
+      "post": {
+        "description": "What a link offers, before signing in (issue 716, ADR-012 amendment 17). Whoever holds it\nwas sent it; accepting still needs the invited email.",
+        "operationId": "read_invitation_link_api_v1_invitations_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/atesta_api__modules__identity__invitations__AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Invitation Link",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/invitations/preview": {
       "post": {
         "description": "What the person is about to accept (issue 622). It changes nothing.",
@@ -27226,6 +27424,131 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "identity"
+        ]
+      },
+      "patch": {
+        "description": "How the others read the person, in every organization. Empty: their email again.",
+        "operationId": "set_name_api_v1_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NameOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Name",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/invitations": {
+      "get": {
+        "description": "The open invitations sent to the person's verified email. Each is read in a transaction of\nits own, as the portfolio does (ADR-012 amendment 10); one that no longer holds is left out.",
+        "operationId": "my_invitations_api_v1_me_invitations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Offer"
+                  },
+                  "title": "Response My Invitations Api V1 Me Invitations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Invitations",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/api/v1/me/invitations/{invitation_id}/accept": {
+      "post": {
+        "description": "Without the link: the invited email, verified, is what proves who it is for.",
+        "operationId": "accept_my_invitation_api_v1_me_invitations__invitation_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invitation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept My Invitation",
         "tags": [
           "identity"
         ]

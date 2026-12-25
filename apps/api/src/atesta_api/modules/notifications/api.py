@@ -73,6 +73,7 @@ from atesta_api.modules.notifications.digest import (
     week_key,
 )
 from atesta_api.modules.notifications.events import NOTIFIABLE, handle_event, queue_event
+from atesta_api.modules.notifications.invitations import INVITATION_TASK, send_invitation
 from atesta_api.modules.notifications.kinds import CRITICAL, OPTIONAL, Kind, receivable
 from atesta_api.modules.notifications.law import LawNotice, send_law_notices
 from atesta_api.modules.notifications.mail import (
@@ -129,6 +130,8 @@ def install_notifications(app: FastAPI) -> None:
 
 
 __all__ = [
+    "INVITATION_TASK",
+    "send_invitation",
     "AssignedMeasure",
     "ChatConfig",
     "ChatDesk",
