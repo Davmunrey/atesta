@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "reason": null,
+ "accounts": [
+  {
+   "id": "m1",
+   "name": "Alba Prieto",
+   "email": "alba@fixture.example",
+   "enabled": true,
+   "opened_on": "2021-02-01",
+   "roles": [
+    "Global Administrator"
+   ]
+  },
+  {
+   "id": "m2",
+   "name": "Bruno Sanz",
+   "email": "bruno@fixture.example",
+   "enabled": true,
+   "opened_on": "2021-02-01",
+   "roles": [
+    "User Administrator"
+   ]
+  },
+  {
+   "id": "m3",
+   "name": "Carla Ruiz",
+   "email": "carla@fixture.example",
+   "enabled": true,
+   "opened_on": "2024-03-01",
+   "roles": []
+  },
+  {
+   "id": "m4",
+   "name": "Diego Mora",
+   "email": "diego@fixture.example",
+   "enabled": false,
+   "opened_on": "2024-03-01",
+   "roles": []
+  },
+  {
+   "id": "m5",
+   "name": "Elena Vidal",
+   "email": "elena@fixture.example",
+   "enabled": true,
+   "opened_on": "2025-06-10",
+   "roles": []
+  },
+  {
+   "id": "m6",
+   "name": "External Auditor",
+   "email": "auditor@guest.example",
+   "enabled": true,
+   "opened_on": "2026-01-15",
+   "roles": [
+    "Guest"
+   ]
+  },
+  {
+   "id": "m7",
+   "name": "Meeting Room 1",
+   "email": "room1@fixture.example",
+   "enabled": false,
+   "opened_on": "2022-05-05",
+   "roles": []
+  }
+ ]
+}

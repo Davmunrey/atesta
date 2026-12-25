@@ -85,6 +85,13 @@ OPEN_TO_KEYS = {
 # No scope opens these: a person decides, or grants access, or takes a whole copy, or it is a
 # screen of the app with no data of its own.
 PERSON_ONLY = {
+    # names, emails and roles read from the connected systems, and what a person says of them
+    ("GET", f"{ORG}/account-systems"),
+    ("GET", f"{ORG}/account-systems/{{connection_id}}/accounts"),
+    ("POST", f"{ORG}/account-systems/{{connection_id}}/access-review"),
+    ("GET", f"{ORG}/account-changes"),
+    ("POST", f"{ORG}/account-changes/confirm"),
+    ("POST", f"{ORG}/account-changes/{{change_id}}/unexpected"),
     # a customer's read-only key and the applications it can connect (#741)
     ("GET", f"{ORG}/connectors"),
     ("GET", f"{ORG}/connectors/{{connector_key}}"),

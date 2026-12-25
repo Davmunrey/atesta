@@ -120,6 +120,15 @@ INSERT INTO connections (id, organization_id, provider, status, display_name, cr
   VALUES (gen_random_uuid(), :o, 'm365', 'pending_setup', 'rls', :u);
 INSERT INTO scans (id, organization_id, connection_id, provider, trigger, status, engine,
   engine_version) VALUES (:s, :o, gen_random_uuid(), 'm365', 'user', 'queued', 'prowler', '5.52.0');
+WITH r AS (INSERT INTO account_readings (id, organization_id, connection_id, scan_id, read_at,
+  total) VALUES (gen_random_uuid(), :o, gen_random_uuid(), :s, now(), 1)
+  RETURNING id, connection_id),
+a AS (INSERT INTO system_accounts (id, organization_id, connection_id, external_id, name, email,
+  roles, first_seen_at, last_seen_at) SELECT gen_random_uuid(), :o, connection_id, '1', 'n', '',
+  '{}', now(), now() FROM r RETURNING id)
+INSERT INTO account_changes (id, organization_id, connection_id, account_id, reading_id, kind,
+  roles, detected_at) SELECT gen_random_uuid(), :o, r.connection_id, a.id, r.id, 'joined', '{}',
+  now() FROM r, a;
 INSERT INTO scan_check_results (organization_id, scan_id, engine, check_id, status, reason)
   VALUES (:o, :s, 'prowler', 'entra_rls', 'not_evaluated', 'no_findings');
 INSERT INTO findings (id, organization_id, scan_id, engine, check_id, status, severity, service,

@@ -1,5 +1,6 @@
 """One wrapper run, end to end, with a fake Prowler (scanner-connectors spec, Wrapper)."""
 
+import base64
 import hashlib
 import io
 import json
@@ -8,9 +9,11 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
+from atesta_core.accounts import Account
 from atesta_core.manifest import verify_manifest
 from atesta_scanner import __main__ as cli
 from atesta_scanner import run as run_module
+from atesta_scanner.accounts import ACCOUNTS_FILE
 from atesta_scanner.exits import ExitCode
 from atesta_scanner.job import Job, JobError, load_job
 from atesta_scanner.run import (
@@ -21,6 +24,7 @@ from atesta_scanner.run import (
     read_credential,
     run_scan,
 )
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "synthetic" / "m365"
 GOOGLE_FIXTURES = FIXTURES.parent / "googleworkspace"
@@ -447,3 +451,25 @@ def verdict_for(tenant_id: str) -> Verifier:
         return {"verdict": "ok", "tenant_id": tenant_id}
 
     return verifier
+
+
+def test_a_scan_seals_its_accounts_and_lists_them_in_the_manifest(tmp_path: Path) -> None:
+    public = base64.b64encode(X25519PrivateKey.generate().public_key().public_bytes_raw()).decode()
+    job = load_job(json.dumps({**JOB, "accounts_key": public}).encode())
+    asked: list[str] = []
+
+    def accounts(job: Job, credential: Mapping[str, str], tenant: str) -> list[Account]:
+        asked.append(tenant)
+        return [Account("1", "Ana Gil")]
+
+    body = WRITE_OUTPUT.format(fixture=str(FIXTURES / "scan.ocsf.json"))
+    sink = DirectorySink(tmp_path / "output")
+    code = run_scan(
+        job, SECRET, sink, tmp_path / "work", fake_prowler(tmp_path, body), accounts=accounts
+    )
+    assert (code, asked) == (ExitCode.DONE, [TENANT])
+    output = tmp_path / "output"
+    listed = verify_manifest(
+        (output / "manifest.json").read_bytes(), lambda name: (output / name).read_bytes(), 10**6
+    )
+    assert ACCOUNTS_FILE in listed and b"Ana" not in listed[ACCOUNTS_FILE]

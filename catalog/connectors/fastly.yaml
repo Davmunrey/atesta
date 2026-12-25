@@ -22,6 +22,14 @@ requests:
   token_self: {path: /tokens/self, single: true}
   customer: {path: "/customer/{customer}", single: true}
   users: {path: "/customer/{customer}/users"}
+accounts:
+  request: users
+  id: id
+  name: [name]
+  email: login
+  roles: [role]
+  opened: created_at
+  where: [{field: deleted_at, present: false}]
 checks:
   - id: fastly_two_factor_required
     title: The account requires a second factor from everyone

@@ -34,6 +34,15 @@ requests:
   settings: {path: "/tailnet/{tailnet}/settings", single: true}
   users: {path: "/tailnet/{tailnet}/users", items: users}
   devices: {path: "/tailnet/{tailnet}/devices", items: devices}
+accounts:
+  request: users
+  id: id
+  name: [displayName]
+  email: loginName
+  roles: [role]
+  opened: created
+  where: [{field: status, not_in: [needs-approval]}]
+  enabled: [{field: status, not_in: [suspended]}]
 checks:
   - id: tailscale_device_approval_required
     title: A new device waits for a person's approval

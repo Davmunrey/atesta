@@ -28,6 +28,7 @@ requests:
   access_token: {path: /access-token, single: true}
   organization: {path: "/organizations/{organization}", single: true}
   members: {path: "/organizations/{organization}/members", pagination: {kind: link}}
+accounts: {request: members, id: id, name: [name], email: email, roles: [role]}
 checks:
   - id: buildkite_members_sso_required
     title: Every member signs in with the company account (SSO)

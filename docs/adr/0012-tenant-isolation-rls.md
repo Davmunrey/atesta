@@ -521,3 +521,22 @@ Employees read and answer trainings, and report what they see, without an accoun
   those pages show the training or the organization's name, and take answers and reports.
 - **`training_acknowledgements.own_link`:** only a person's own link completes a training for them. What comes through the shared
   link is recorded apart, because whoever has it types the name.
+
+## Amendment 21 (accepted by the owner 2026-12-26, account-reading spec, issues 835 and 836)
+
+Status: accepted. On 2026-12-25 the owner decided on a card what may be kept, quoted below. On 2026-12-26 the owner was asked
+"¿Aceptas la regla escrita sobre los datos de las cuentas?" and chose "Aceptarla", described there as: "Se guardan nombre,
+correo, estado, fecha de alta y rol; se borran a los 24 meses. Nunca cuándo entra cada persona."
+
+- "¿Qué datos de cada cuenta puede guardar Grulla?", "Nombre, correo, estado y rol": the name, the email, whether the account is
+  active, the date it was opened and its role (in a directory, the administrator roles; in an application, the one it gives), erased
+  24 months after the person leaves. When a person signs in is not kept, and is never asked for.
+- **New tenant tables, standard policy:** `account_readings` is append-only for `atesta_app`. `system_accounts` and
+  `account_changes` are the first of a new class, **aged out**: `atesta_app` may read, add and change them, and may delete a row
+  only 24 months after its account was last seen.
+- **Named policy `retention`** on both, restrictive and for DELETE only, as on `api_token_usage`: the job deletes, and the
+  database sets the limit. The startup guard refuses a service whose tables lack it. A trigger on each table refuses to move
+  back the day an account was last seen, or a change to another account, so nobody makes a row old in order to delete it.
+- **`scans.accounts_key`:** the private key that opens the list of one attempt. A check constraint allows it only while the scan is
+  open, so the encrypted list in the write-once store cannot be opened afterwards. It is never logged.
+- **No new context reason and no cross-tenant read.** The daily job works in one organization's context, with the reason `job`.

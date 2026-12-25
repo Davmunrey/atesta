@@ -72,6 +72,7 @@ Start with the question you have.
 - [claims-honesty](specs/claims-honesty.md)
 - [client-questionnaires](specs/client-questionnaires.md)
 - [company-sign-in](specs/company-sign-in.md)
+- [account-reading](specs/account-reading.md)
 - [connector-definitions](specs/connector-definitions.md)
 - [console-navigation](specs/console-navigation.md)
 - [external-audits](specs/external-audits.md)

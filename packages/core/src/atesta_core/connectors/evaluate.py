@@ -53,12 +53,12 @@ def read_field(row: object, path: str) -> Any:
     return row
 
 
-def _moment(value: object) -> datetime:
+def moment(value: object) -> datetime:
     """An ISO 8601 text, or seconds or milliseconds since 1970."""
     try:
         if isinstance(value, str) and not value.isdigit():
-            moment = datetime.fromisoformat(value)
-            return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+            read = datetime.fromisoformat(value)
+            return read if read.tzinfo else read.replace(tzinfo=UTC)
         if isinstance(value, bool) or not isinstance(value, int | float | str):
             raise UnansweredError("not a date")
         seconds = float(value)
@@ -107,9 +107,9 @@ def holds(condition: Condition, row: object, now: datetime) -> bool:
         case "at_most":
             return bool(_number(value) <= wanted)
         case "older_than_days":
-            return _moment(value) < now - timedelta(days=wanted)
+            return moment(value) < now - timedelta(days=wanted)
         case _:
-            return _moment(value) >= now - timedelta(days=wanted)
+            return moment(value) >= now - timedelta(days=wanted)
 
 
 def _all(conditions: Sequence[Condition], row: object, now: datetime) -> bool:

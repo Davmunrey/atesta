@@ -24,6 +24,13 @@ requests:
   organization: {path: "/organizations/{organization}", single: true}
   login: {path: "/organizations/{organization}/loginSecurity", single: true}
   admins: {path: "/organizations/{organization}/admins"}
+accounts:
+  request: admins
+  id: id
+  name: [name]
+  email: email
+  roles: [orgAccess]
+  where: [{field: accountStatus, not_in: [pending, unverified]}]
 checks:
   - id: meraki_two_factor_required
     title: The dashboard requires a second factor from every administrator

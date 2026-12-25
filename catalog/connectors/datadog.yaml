@@ -28,6 +28,14 @@ requests:
     path: /api/v2/users
     items: data
     pagination: {kind: page, parameter: "page[number]", size_parameter: "page[size]", size: 100, first: 0}
+accounts:
+  request: users
+  id: id
+  name: [attributes.name]
+  email: attributes.email
+  opened: attributes.created_at
+  where: [{field: attributes.service_account, is: false}, {field: attributes.status, not_in: [Pending]}]
+  enabled: [{field: attributes.disabled, is: false}]
 checks:
   - id: datadog_users_two_factor_enabled
     title: Every person has a second factor enabled

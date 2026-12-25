@@ -39,6 +39,12 @@ requests:
     query: {status: active}
     items: users
     pagination: {kind: cursor, parameter: next_page_token, field: next_page_token, size_parameter: page_size, size: 300}
+accounts:  # the list holds active users only: one who is deactivated reads as gone
+  request: users
+  id: id
+  name: [display_name]
+  email: email
+  opened: user_created_at
 checks:
   - id: zoom_two_factor_required
     title: The second factor is required from everyone

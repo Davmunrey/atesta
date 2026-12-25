@@ -27,6 +27,12 @@ def _answer(definition: Any, request: Any) -> dict[str, Any]:
                     put(row, name)
             for condition in (*check.where, *check.passes):
                 put(row, condition.field)
+    accounts = definition.accounts
+    if accounts is not None and accounts.request == request.id:
+        for name in (accounts.id, *accounts.name, accounts.email, *accounts.roles, accounts.opened):
+            put(row, name)
+        for condition in (*accounts.where, *accounts.enabled):
+            put(row, condition.field)
     if definition.pin_request == request.id:
         put(root, definition.pin_field)
     if definition.read_only.request == request.id and definition.read_only.field:

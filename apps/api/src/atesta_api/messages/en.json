@@ -58,6 +58,8 @@
   "routines": {
     "access_review_title": "Access review: {title}",
     "access_review_closed": "Access review “{title}” ({system}). Accounts reviewed: {total}; keep: {keep}; revoke: {revoke}. Closed on {date} by {who}.",
+    "account_changes_title": "Account changes reviewed: {system}",
+    "account_changes_reviewed": "Account changes read from {system}. Reviewed: {total}; joined: {joined}; left: {left}; disabled: {disabled}; enabled: {enabled}; role changes: {roles}; not expected, with a corrective action: {unexpected}. Finished on {date} by {who}.",
     "access_removed": "Access review “{title}” ({system}). Accounts to remove: {revoke}; removed: {removed}; kept after all, with a reason: {kept}. Every one has its record, the latest dated {date}. Recorded by {who}.",
     "policy_title": "Policy approval: {title}",
     "policy_approved": "Policy “{title}”, version {version}, approved by {approver} on {date}. Recorded by {who}.",

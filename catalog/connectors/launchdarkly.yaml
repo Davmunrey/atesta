@@ -24,6 +24,14 @@ requests:
     path: /api/v2/members
     items: items
     pagination: {kind: offset, parameter: offset, size_parameter: limit, size: 50}
+accounts:
+  request: members
+  id: _id
+  name: [firstName, lastName]
+  email: email
+  roles: [role]
+  opened: creationDate
+  where: [{field: _pendingInvite, is: false}]
 checks:
   - id: launchdarkly_owners_and_admins_limited
     title: There are between one and four owners and administrators

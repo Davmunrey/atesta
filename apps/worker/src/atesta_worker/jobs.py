@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 from atesta_api.modules.compliance.api import (
     assigned_measures,
     due_items,
+    expire_accounts,
     incident_clocks,
     law_notices,
     mail_training,
@@ -308,8 +309,9 @@ def retry_daily(organization_id: str) -> None:
 def notify_daily(organization_id: str) -> None:
     """The organization's daily job. 08:00 in Madrid: the due digest, new amendments, the weekly
     summary on Monday and the monthly report at the start of a month; then re-arm. After that, in
-    its own transaction, the key usage log loses the rows older than 90 days (issue 353), so mail
-    and retention never hold each other back."""
+    its own transaction, the key usage log loses the rows older than 90 days (issue 353), and in
+    another the accounts last seen 24 months ago go (account-reading spec), so mail and retention
+    never hold each other back."""
     org = uuid.UUID(organization_id)
     now = datetime.now(UTC)
     with org_session(organization_id) as session:
@@ -322,6 +324,15 @@ def notify_daily(organization_id: str) -> None:
         retention_events.info(
             json.dumps(
                 {"event": "key_usage.expired", "organization_id": organization_id, "rows": expired},
+                sort_keys=True,
+            )
+        )
+    with org_session(organization_id) as session:
+        erased = expire_accounts(session, org, now=now)
+    if erased:
+        retention_events.info(
+            json.dumps(
+                {"event": "accounts.expired", "organization_id": organization_id, "rows": erased},
                 sort_keys=True,
             )
         )

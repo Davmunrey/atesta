@@ -103,7 +103,7 @@ def verify(definition: Definition, rest: Rest, account: Mapping[str, str]) -> di
     )
 
 
-class _Rows:
+class Rows:
     """Each request once per run, however many checks read it."""
 
     def __init__(self, definition: Definition, rest: Rest) -> None:
@@ -155,10 +155,10 @@ def _finding(check: Check, seen: Observation, service: str, tenant: str) -> dict
 
 
 def findings(
-    definition: Definition, rest: Rest, tenant: str, now: datetime
+    definition: Definition, rows: Rows, tenant: str, now: datetime
 ) -> tuple[bytes, list[str]]:
     """The findings, and the checks that read their whole list and had nothing to look at."""
-    rows, found, empty = _Rows(definition, rest), [], []
+    found, empty = [], []
     for check in definition.checks:
         read: Sequence[object] | None = rows.of(check.request)
         if read is None:

@@ -134,6 +134,11 @@ def _fields(definition: Definition, request: Request) -> set[str]:
     for check in definition.checks:
         if check.request == request.id:
             found |= {check.resource_id, check.resource_name}
+    accounts = definition.accounts
+    if accounts is not None and accounts.request == request.id:
+        found |= {accounts.id, *accounts.name, accounts.email, *accounts.roles, accounts.opened}
+        found |= {c.field for c in (*accounts.where, *accounts.enabled)}
+        found |= {condition.field for _, condition in accounts.flags}
     return {field for field in found if field and not field.startswith(PARENT)}
 
 

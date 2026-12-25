@@ -32,6 +32,13 @@ requests:
   firewalls: {path: /networking/firewalls, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
   mysql: {path: /databases/mysql/instances, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
   postgresql: {path: /databases/postgresql/instances, items: data, pagination: {kind: page, parameter: page, size_parameter: page_size, size: 100}}
+accounts:
+  request: users
+  id: username
+  name: [username]
+  email: email
+  flags:
+    Full access: {field: restricted, is: false}
 checks:
   - id: linode_users_two_factor_enabled
     title: Every person has a second factor enabled

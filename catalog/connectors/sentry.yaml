@@ -29,6 +29,14 @@ pin: {request: organization, field: id}
 requests:
   organization: {path: "/organizations/{organization}/", single: true}
   members: {path: "/organizations/{organization}/members/", pagination: {kind: link}}
+accounts:
+  request: members
+  id: id
+  name: [name]
+  email: email
+  roles: [orgRole]
+  opened: dateCreated
+  where: [{field: pending, is: false}]
 checks:
   - id: sentry_organization_two_factor_required
     title: The organization requires a second factor from everyone

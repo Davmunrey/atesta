@@ -21,7 +21,7 @@ from atesta_core.ocsf import OcsfError, OcsfFinding, TenantMismatchError, parse_
 from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.api import active_control_checks
+from atesta_api.modules.compliance.api import active_control_checks, record_accounts
 from atesta_api.modules.connections.api import scan_target
 from atesta_api.modules.evidence.api import ScanOutputFile, register_scan_output
 from atesta_api.modules.notifications.api import queue_event
@@ -30,6 +30,7 @@ from atesta_api.modules.scanning.error_codes import OUTPUT_INVALID, TENANT_MISMA
 from atesta_api.modules.scanning.models import Finding, Scan, ScanCheckResult
 from atesta_api.modules.scanning.regressions import Comparison
 from atesta_api.modules.scanning.runners import EMPTY_FILE, MANIFEST_FILE, ScanStore
+from atesta_api.modules.scanning.sealing import ACCOUNTS_FILE, open_listing
 from atesta_api.platform.audit import record
 from atesta_api.platform.queue import defer
 
@@ -43,9 +44,10 @@ class ScanNotFoundError(LookupError):
 
 def _read_output(
     scan: Scan, store: ScanStore, max_bytes: int
-) -> tuple[list[ScanOutputFile], list[OcsfFinding], list[str]]:
-    """The verified manifest and output files, the findings, and the checks with nothing to look
-    at. Only a connector definition's run says the last: Prowler's output does not (#810)."""
+) -> tuple[list[ScanOutputFile], list[OcsfFinding], list[str], bytes | None]:
+    """The verified manifest and output files, the findings, the checks with nothing to look at,
+    and the sealed list of accounts, which is not evidence: nobody could open it later. Only a
+    connector definition's run says the third: Prowler's output does not (#810)."""
     prefix = scan.output_prefix
     if prefix is None:
         raise ManifestError("collected scan has no output prefix")
@@ -67,7 +69,7 @@ def _read_output(
         )
         for name, data in kept
     ]
-    return outputs, parse_findings(files[ocsf]), empty
+    return outputs, parse_findings(files[ocsf]), empty, files.get(ACCOUNTS_FILE)
 
 
 def _check_ids(data: bytes) -> list[str]:
@@ -105,6 +107,7 @@ def _insert(
 def _finish(session: Session, scan: Scan, status: str, metadata: Mapping[str, str | int]) -> str:
     scan.status = status
     scan.finished_at = func.now()
+    scan.accounts_key = None  # from here on, nobody opens the list of accounts
     event_id = record(
         session,
         organization_id=scan.organization_id,
@@ -145,7 +148,7 @@ def ingest_scan(
     if scan.status != "collected":  # ingested_at is set with the terminal status, never alone
         return scan.status
     try:
-        outputs, findings, empty = _read_output(scan, store, max_bytes)
+        outputs, findings, empty, sealed = _read_output(scan, store, max_bytes)
         pin_tenant(findings, scan.provider, tenant)
         results = coverage(findings, listed, excluded, empty)
     except TenantMismatchError:
@@ -196,6 +199,15 @@ def ingest_scan(
         ],
     )
     _register_evidence(session, scan, outputs, results)
+    if scan.accounts_key is not None:  # the job asked for them (account-reading spec)
+        record_accounts(
+            session,
+            org,
+            connection_id=scan.connection_id,
+            scan_id=scan.id,
+            read_at=scan.started_at or scan.queued_at,
+            found=open_listing(scan.accounts_key, scan.id, scan.attempts, sealed),
+        )
     scan.manifest_sha256 = outputs[0].sha256
     scan.expected_checks = sum(r.expected for r in results)
     scan.evaluated_checks = sum(r.evaluated for r in results)
