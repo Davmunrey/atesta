@@ -14,14 +14,14 @@ each task they go back to the home, look for the place they were at, and choose 
 
 ## The three parts
 
-Each part is its own pull request, and the console works after each one.
+Parts 1 and 3 share a pull request, one commit each. The console works after each part.
 
-1. **The queue** (this spec's criteria). Three places instead of one long menu: Queue, Records, Audit.
+1. **The queue** (#733). Three places instead of one long menu: Queue, Records, Audit.
 2. **Records.** One page for the registers, with the state of each, in place of the menu's long list.
 3. **The rehearsal on the document.** The auditor's questions sit in the margin of the dossier, next to the sentence they
-   object to, and are answered there: "I can show it" or "I am missing it".
+   object to, and are answered there: "I can show it" or "I cannot show it".
 
-Parts 2 and 3 get their criteria here before they are built.
+Part 2 gets its criteria here before it is built.
 
 ## Part 1: the queue
 
@@ -92,3 +92,41 @@ Audit open the menu on that tab.
 - Unit: the groups and their order, by role; the tab of each page; the next task, before and after the current one is
   done; the auditor's menu; the operator portal's shell unchanged.
 - Browser: from the home through two tasks without going back, at 1280 pixels and at 375 with the bottom bar; axe on both.
+
+## Part 3: the rehearsal on the document (#744)
+
+**Problem.** A rehearsal lists its questions apart from what they are about, so the person goes to another page to see
+what was declared and what was attached. An auditor reads the document and stops at a sentence.
+
+**What the page shows.** Each measure of the sample opens on its page of the dossier as it reads today: the declaration
+and its reason, then each control with its result and its evidence. An objection sits in the margin beside the sentence
+it objects to, and both carry the same number:
+
+| Objection | Sentence |
+|---|---|
+| `unanswered`, `gap_without_plan` | the declaration |
+| `review_says_no`, `review_expired`, `check_fails` | the result of the control it names |
+| `no_evidence` | "no evidence", in the first control |
+| `only_words` | the first piece with no link and no file |
+| `old_evidence` | the piece of the date it names |
+
+An objection about another record (a supplier, a training) and what the guide asks for come below: no sentence of the
+document says them. The questions stay as they were fixed when the rehearsal started; only the document is of today.
+
+### Acceptance criteria
+
+- [ ] Each measure shows its declaration, reason, controls and evidence, from the same function as the dossier.
+- [ ] An objection to something written there is beside it, with the same number as the marked sentence. If that sentence
+  is not there (a control left the framework, evidence came later, or only the assessment cites it), the objection is on the declaration; it is never lost.
+- [ ] Every question is answered where it is: "I can show it", "I cannot show it", or a task, by role as before.
+- [ ] On a phone the objection comes right after its sentence, and nothing scrolls sideways.
+- [ ] A measure whose document cannot be read, or that left the framework, still shows and takes its questions.
+- [ ] `GET /audit-rehearsals/{id}/document` answers contributors only, for the sample only, and records no
+  `framework.dossier_viewed`: rehearsing is not reading the dossier. It needs no `evidence_export`: nothing leaves.
+- [ ] The mark is never colour alone, and it never says that a measure passes or fails (ADR-005).
+
+### Test plan
+
+- Postgres: the document's measures equal the dossier's; roles, another organization, no audit event.
+- Unit: where each kind lands, the numbers, the fallback without a document.
+- Browser: answering from the margin at 1280 and 375, light and dark, axe.

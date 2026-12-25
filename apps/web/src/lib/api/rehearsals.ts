@@ -8,6 +8,7 @@ type Schemas = components["schemas"];
 export type Rehearsals = Schemas["Rehearsals"];
 export type RehearsalSummary = Schemas["RehearsalSummary"];
 export type Rehearsal = Schemas["RehearsalOut"];
+export type RehearsalDocument = Schemas["RehearsalDocument"];
 export type RehearsalInput = Schemas["RehearsalIn"];
 export type RehearsalQuestion = Schemas["RehearsalQuestion"];
 export type RaisedQuestion = Schemas["RaisedQuestion"];
@@ -26,6 +27,15 @@ export function useRehearsal(orgId: string, id: string) {
   return useQuery({
     queryKey: ["rehearsals", orgId, id], retry: false,
     queryFn: () => unwrap(api.GET(ONE, { params: { path: { org_id: orgId, rehearsal_id: id } } })),
+  });
+}
+
+/** The sample as the dossier shows it today. An answer changes nothing in it, so it has its own key.
+ *  Read again on each visit, not on the way back to the tab: an objection that moved would close the task being written. */
+export function useRehearsalDocument(orgId: string, id: string) {
+  return useQuery({
+    queryKey: ["rehearsal-document", orgId, id], retry: false, staleTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false,
+    queryFn: () => unwrap(api.GET(`${ONE}/document`, { params: { path: { org_id: orgId, rehearsal_id: id } } })),
   });
 }
 

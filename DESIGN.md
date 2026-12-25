@@ -324,6 +324,8 @@ No KPI strip, team chart, activity feed or scan list: their pages are in the nav
 - **Sample data:** one "Sample data" per product view group. Official text is not sample data.
 - **Shadow:** one soft shadow (`--color-shadow`), only under the sheets of the story. The rest of the system stays flat.
 
+**Objections in the margin (`components/margin-document.tsx`, `queue.md` part 3).** An audit rehearsal is read on the measure's page of the dossier. The page is a bordered sheet; the sentence objected to is marked with the accent and a number, and the objection with the same number stands beside it, answered there. The sheet is cut after each marked sentence, so below 46rem of its own width the objection follows the sentence. The mark says "asked about", never "wrong": no danger colour. What no sentence says goes below the sheet, as rows.
+
 **Measure sheet (shared, `components/measure-sheet.tsx`).** The one view of a measure in the product (console-unification part 4). One anatomy: the code and title with the state, then two columns that sit side by side from 48rem of the sheet's own width, the record (the organization's own assessment, then the guide's expected evidence) beside the law (the official text as a ruled quotation with `lang`, then its source link). Two modes, never a third:
 
 - *Sample* (no `row`): an open, static `article` for public pages (`/product`), inside a product frame, so its section labels are not headings. The record is sample data and names the Atesta team, never a person; the official text is an excerpt from the catalog at build time (`lib/catalog/ens-story.ts`), its last paragraph highlighted.

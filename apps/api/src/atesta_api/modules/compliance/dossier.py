@@ -2,7 +2,9 @@
 with a summary for management. Counts and dates only, never a score (ADR-005, claims-honesty).
 """
 
+import uuid
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
@@ -19,7 +21,7 @@ from atesta_api.modules.compliance.catalog_shape import framework_shapes
 from atesta_api.modules.compliance.continuity import ContinuitySummary, list_continuity
 from atesta_api.modules.compliance.corrective import CorrectiveActionOut, Parent, corrective_actions
 from atesta_api.modules.compliance.detail import framework_detail
-from atesta_api.modules.compliance.detail_schema import Observation
+from atesta_api.modules.compliance.detail_schema import Observation, RequirementDetail
 from atesta_api.modules.compliance.incidents import (
     IncidentSummary,
     list_incidents,
@@ -176,6 +178,53 @@ class Dossier(BaseModel):
     routines: DossierRoutines
 
 
+def dossier_requirements(
+    session: Session,
+    organization_id: uuid.UUID,
+    framework_key: str,
+    requirements: Sequence[RequirementDetail],
+    statement: Sequence[ApplicabilityRow],
+) -> list[DossierRequirement]:
+    """Each measure as the dossier shows it. An audit rehearsal reads its sample here too (#744)."""
+    keys = {c.key for r in requirements for c in r.controls}
+    evidence = evidence_by_control(session, organization_id, keys)
+    rows = {row.code: row for row in statement}
+    evidenced = evidenced_codes(
+        session,
+        organization_id,
+        framework_key,
+        _assessments(session, organization_id, framework_key),
+    )
+    return [
+        DossierRequirement(
+            code=r.code,
+            title_es=r.title_es,
+            title_en=r.title_en,
+            source=r.source,
+            decision=rows[r.code].decision if r.code in rows else "undecided",
+            implementation=rows[r.code].implementation if r.code in rows else None,
+            justification=rows[r.code].justification if r.code in rows else "",
+            controls=[
+                DossierControl(
+                    key=c.key,
+                    title_es=c.title_es,
+                    title_en=c.title_en,
+                    manual=c.manual,
+                    observed_status=c.observed_status,
+                    review=c.review,
+                    evidence=[EvidenceItem(**asdict(e)) for e in found.items] if found else [],
+                    evidence_total=found.total if found else 0,
+                )
+                for c in r.controls
+                for found in (evidence.get(c.key),)
+            ],
+            has_evidence=r.code in evidenced,
+            expected_evidence=r.guidance.expected_evidence if r.guidance else None,
+        )
+        for r in requirements
+    ]
+
+
 @router.get("/dossier")
 def dossier(
     framework_key: str, member: Annotated[Member, Depends(require_member)], session: DbSession
@@ -223,41 +272,13 @@ def build_dossier(framework_key: str, member: Member, session: Session) -> Dossi
     assessments_pending = due["supplier_evaluation"] + sum(
         1 for i in due_items if i.kind == "supplier_assessment" and i.overdue
     )
-    keys = {c.key for r in detail.requirements for c in r.controls}
-    evidence = evidence_by_control(session, org, keys)
-    rows = {row.code: row for row in statement.rows}
-    evidenced = evidenced_codes(
-        session, org, framework_key, _assessments(session, org, framework_key)
+    requirements = dossier_requirements(
+        session,
+        org,
+        framework_key,
+        [r for r in detail.requirements if r.in_current_catalog],
+        statement.rows,
     )
-    requirements = [
-        DossierRequirement(
-            code=r.code,
-            title_es=r.title_es,
-            title_en=r.title_en,
-            source=r.source,
-            decision=rows[r.code].decision if r.code in rows else "undecided",
-            implementation=rows[r.code].implementation if r.code in rows else None,
-            justification=rows[r.code].justification if r.code in rows else "",
-            controls=[
-                DossierControl(
-                    key=c.key,
-                    title_es=c.title_es,
-                    title_en=c.title_en,
-                    manual=c.manual,
-                    observed_status=c.observed_status,
-                    review=c.review,
-                    evidence=[EvidenceItem(**asdict(e)) for e in found.items] if found else [],
-                    evidence_total=found.total if found else 0,
-                )
-                for c in r.controls
-                for found in (evidence.get(c.key),)
-            ],
-            has_evidence=r.code in evidenced,
-            expected_evidence=r.guidance.expected_evidence if r.guidance else None,
-        )
-        for r in detail.requirements
-        if r.in_current_catalog
-    ]
     since = datetime.now(UTC) - RECENT
     return Dossier(
         framework_key=detail.key,

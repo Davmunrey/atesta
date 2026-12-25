@@ -905,6 +905,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Rehearsal Document
+         * @description What the objections are read against (queue spec, part 3). It is not the dossier: only the
+         *     sample, for the organization's own people, so it is not recorded as a reading of it.
+         */
+        get: operations["read_rehearsal_document_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/audit-rehearsals/{rehearsal_id}/questions/{question_id}/action": {
         parameters: {
             query?: never;
@@ -12528,6 +12549,14 @@ export interface components {
             answer: components["schemas"]["RehearsalAnswer"];
         };
         /**
+         * RehearsalDocument
+         * @description The sample's measures as the dossier shows them today; the questions keep their own day.
+         */
+        RehearsalDocument: {
+            /** Requirements */
+            requirements: components["schemas"]["DossierRequirement"][];
+        };
+        /**
          * RehearsalIn
          * @description How many measures of a framework, or an earlier rehearsal whose sample is asked again.
          */
@@ -16634,6 +16663,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RehearsalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_rehearsal_document_api_v1_orgs__org_id__audit_rehearsals__rehearsal_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rehearsal_id: string;
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RehearsalDocument"];
                 };
             };
             /** @description Validation Error */

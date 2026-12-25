@@ -2,6 +2,7 @@
 
 - Builds on `requirement-register.md` (statement of applicability, `expected_evidence`, corrective actions),
   `recorded-routines.md`, `work-plan.md` and `claims-honesty.md`.
+- Since #744 its questions are read on the document: `queue.md`, part 3.
 - Issue: #688. Status: approved. The owner, 2026-12-25: "Quiero ser híper diferenciador y ser el mejor", and "Dale si" to
   the proposal that starts with this piece.
 
