@@ -107,11 +107,12 @@ frameworks active, one flag can carry twenty or more criteria.
 Management reads the records an auditor asks for from the overview, without opening each page.
 
 **The panel**
-- [ ] **Rows:** when work is underway, the overview has a "Registros" / "Records" table with one row per record type, in a fixed order: policies, access reviews, training, incidents.
+- [ ] **Rows (#756):** when work is underway, the overview has a "Records" table with one row per record type that needs something or has work open within its dates (a rights request, a training course, an access review), in a fixed order: policies, access reviews, training, incidents. The rest are named and linked below it, one line for "Nothing pending" and one for "No records".
 - [ ] **Cells:** each row has three cells:
   - the record type, linking to its page;
-  - a state written as icon plus text: "Requiere acción", "Nada pendiente" or "Sin registros";
-  - the summary sentence that the records page shows.
+  - the summary sentence that the records page shows;
+  - a badge only when something is past its date ("Needs action") or an incident's legal deadline is running
+    (its countdown). A badge on every row marked nothing.
 
 **Needs action when**
 - [ ] **Policies:** a review is overdue or a policy is unapproved.

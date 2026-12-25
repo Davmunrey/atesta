@@ -489,6 +489,14 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
 .preference-row input[type="checkbox"] { flex: none; width: 1.125rem; height: 1.125rem; min-height: 0; margin: 0.1875rem 0 0; accent-color: var(--color-link); }
 @media (pointer: coarse) { .preference-row input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin-top: 0; } }
 
+/* The registers that need nothing, named in one line each under the table (issue 756). */
+.records-quiet { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.25rem 1rem; margin-top: 0.75rem; font-size: 0.875rem; }
+.records-quiet > span { color: var(--color-muted); }
+.records-quiet ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; }
+@media (max-width: 40rem), (pointer: coarse) {
+  .records-quiet { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .records-quiet a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
 /* Records at a glance on a narrow panel: name and state share a line, the sentence sits below. */
 @container (width < 36rem) {
   .records-glance tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.125rem 0.75rem; }
@@ -498,7 +506,8 @@ body:has(.console):has(.assistant-launcher) .site-footer { padding-block-end: 1.
   .console-page .activity-table td[data-label]:not(:first-child, :empty) { display: block; padding-inline-start: 0; }
   .console-page .activity-table td[data-label]:not(:first-child)::before { content: none; }
   .activity-table td:not(:last-child) { font-size: 0.875rem; color: var(--color-muted); }
-  .records-glance tbody td + td { grid-column: 1 / -1; margin-top: 0; font-size: 0.875rem; color: var(--color-muted); }
+  .records-glance tbody td { grid-column: 1 / -1; font-size: 0.875rem; color: var(--color-muted); }
+  .records-glance tbody td + td { grid-area: 1 / 2; margin-top: 0; }
 }
 
 /* Written policies (written-policies spec): the text beside its approval on a desktop, one column

@@ -3075,6 +3075,7 @@
       "record": "Record",
       "state": "Status",
       "summary": "Summary",
+      "clear": "Nothing pending",
       "none": "No records",
       "failed": "Could not load."
     },
