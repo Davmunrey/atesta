@@ -44,9 +44,16 @@ export const orgSupplier = (orgId: string, id: string): string =>
 /** Reads a document and proposes its data (document-reading spec), for a supplier or for a policy. */
 export const orgReadDocument = (orgId: string, about: { supplier?: string; policy?: true } = {}): string =>
   `/app/read-document?org=${encodeURIComponent(orgId)}${about.supplier ? `&supplier=${encodeURIComponent(about.supplier)}` : ""}${about.policy ? "&for=policy" : ""}`;
+export const orgLawChanges = (orgId: string): string => `/app/law-changes?org=${encodeURIComponent(orgId)}`;
 export const orgAudits = (orgId: string): string => `/app/audits?org=${encodeURIComponent(orgId)}`;
 export const orgAudit = (orgId: string, id: string): string =>
   `/app/audit?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+/** Objectives, committees and meetings share one page (governance spec). */
+export const orgGovernance = (orgId: string): string => `/app/governance?org=${encodeURIComponent(orgId)}`;
+export const orgObjective = (orgId: string, id: string): string =>
+  `/app/objective?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
+export const orgMeeting = (orgId: string, id: string): string =>
+  `/app/meeting?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;
 export const orgContinuity = (orgId: string): string => `/app/continuity?org=${encodeURIComponent(orgId)}`;
 export const orgContinuityService = (orgId: string, id: string): string =>
   `/app/continuity-service?org=${encodeURIComponent(orgId)}&id=${encodeURIComponent(id)}`;

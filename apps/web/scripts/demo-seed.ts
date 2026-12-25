@@ -105,6 +105,18 @@ for (const c of demo.continuity) {
   for (const { days_ago, ...test } of c.tests) await call(api, "POST", `${o}/continuity/${service.id}/tests`, { ...test, tested_on: daysFromNow(-days_ago) });
 }
 
+for (const { due_in_days, value, ...goal } of demo.objectives) {
+  const objective = await call(api, "POST", `${o}/objectives`, { ...goal, due_on: daysFromNow(due_in_days), framework_key: goal.source === "manual" ? null : FRAMEWORK });
+  if (value !== undefined) await call(api, "POST", `${o}/objectives/${objective.id}/measurements`, { value, measured_on: today });
+}
+
+const committee = await call(api, "POST", `${o}/committees`, demo.committee);
+const sitting = await call(api, "POST", `${o}/meetings`, { ...demo.management_review, held_on: today, committee_id: committee.id, attendees: demo.committee.members });
+for (const { action_in_days, ...decision } of demo.decisions) {
+  const { decision_rows } = await call(api, "POST", `${o}/meetings/${sitting.id}/decisions`, decision);
+  if (action_in_days) await call(api, "POST", `${o}/meetings/${sitting.id}/decisions/${decision_rows.at(-1).id}/action`, { framework_key: FRAMEWORK, due_on: daysFromNow(action_in_days) });
+}
+
 const apiToken = await call(api, "POST", `${o}/api-tokens`, demo.api_token); // a unit test checks it against TokenIn
 const ingest = await api.fetch(`${base}/api/v1/ingest/evidence`, { method: "POST", headers: { Authorization: `Bearer ${apiToken.token}` }, data: { ...demo.evidence, external_id: `demo-${today}` } });
 if (![200, 201, 422].includes(ingest.status())) throw new Error(`ingest -> ${ingest.status()}`);

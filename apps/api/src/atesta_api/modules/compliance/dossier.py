@@ -19,6 +19,8 @@ from atesta_api.modules.compliance.corrective import CorrectiveActionOut, Parent
 from atesta_api.modules.compliance.detail import framework_detail
 from atesta_api.modules.compliance.detail_schema import Observation
 from atesta_api.modules.compliance.incidents import IncidentSummary, list_incidents
+from atesta_api.modules.compliance.meetings import MeetingSummary, meetings
+from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
 from atesta_api.modules.compliance.plan_gate import framework_in_plan
 from atesta_api.modules.compliance.policies import PolicyOut, list_policies
 from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
@@ -117,6 +119,8 @@ class DossierRoutines(BaseModel):
     trainings: list[CampaignOut]
     incidents: list[IncidentSummary]
     suppliers: list[SupplierSummary]  # current ones; an ended supplier stays in the register
+    objectives: list[ObjectiveSummary]  # open ones
+    meetings: list[MeetingSummary]  # approved in the last year
     audits: list[
         InternalAuditSummary
     ]  # covering this framework or naming none: planned, concluded lately or still unanswered
@@ -251,6 +255,12 @@ def dossier(
                 i for i in list_incidents(member, session) if i.closed_at and i.closed_at >= since
             ],
             suppliers=[s for s in list_suppliers(member, session) if s.ended_on is None],
+            objectives=[o for o in objectives(session, org) if o.outcome is None],
+            meetings=[
+                m
+                for m in meetings(session, org)
+                if m.approval and m.approval.approved_on >= since.date()
+            ],
             audits=[
                 a
                 for a in audits

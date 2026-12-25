@@ -143,6 +143,9 @@ PERSON_ONLY = {
     ("PUT", f"{ORG}/internal-audits/{{audit_id}}"),
     # document reading: a person checks each proposal (#627, #628)
     ("POST", f"{ORG}/document-readings"),
+    # regulatory changes: no scope yet, as suppliers
+    ("GET", f"{ORG}/law-changes"),
+    ("POST", f"{ORG}/law-changes/{{change_id}}/reviews"),
     # risk analyses and the risk register: no scope yet, as suppliers
     ("GET", f"{ORG}/risk-analyses"),
     ("GET", f"{ORG}/risk-analyses/{{analysis_id}}"),
@@ -169,6 +172,25 @@ PERSON_ONLY = {
     ("POST", f"{ORG}/risks/{{risk_id}}/evaluations"),
     ("POST", f"{ORG}/risks/{{risk_id}}/reopen"),
     ("PUT", f"{ORG}/risks/{{risk_id}}"),
+    # governance: management decides, and minutes name people
+    ("GET", f"{ORG}/objectives"),
+    ("GET", f"{ORG}/objectives/{{objective_id}}"),
+    ("POST", f"{ORG}/objectives"),
+    ("PUT", f"{ORG}/objectives/{{objective_id}}"),
+    ("POST", f"{ORG}/objectives/{{objective_id}}/measurements"),
+    ("POST", f"{ORG}/objectives/{{objective_id}}/close"),
+    ("POST", f"{ORG}/objectives/{{objective_id}}/reopen"),
+    ("GET", f"{ORG}/committees"),
+    ("POST", f"{ORG}/committees"),
+    ("PUT", f"{ORG}/committees/{{committee_id}}"),
+    ("GET", f"{ORG}/meetings"),
+    ("GET", f"{ORG}/meetings/{{meeting_id}}"),
+    ("POST", f"{ORG}/meetings"),
+    ("PUT", f"{ORG}/meetings/{{meeting_id}}"),
+    ("POST", f"{ORG}/meetings/{{meeting_id}}/decisions"),
+    ("POST", f"{ORG}/meetings/{{meeting_id}}/decisions/{{decision_id}}/withdraw"),
+    ("POST", f"{ORG}/meetings/{{meeting_id}}/decisions/{{decision_id}}/action"),
+    ("POST", f"{ORG}/meetings/{{meeting_id}}/approve"),
     # spreadsheet import: a person reads the preview and confirms each row
     ("GET", f"{ORG}/frameworks/{{framework_key}}/import/template.xlsx"),
     ("POST", f"{ORG}/frameworks/{{framework_key}}/import/preview"),

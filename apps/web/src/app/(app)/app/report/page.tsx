@@ -21,5 +21,5 @@ function Page() {
   const params = useSearchParams();
   const org = selectOrg(useMe().memberships, params.get("org"));
   if (org === null) return <ErrorMessage error={new ApiError(404, "identity.not_found")} />;
-  return <ReportView org={org} initialMonth={params.get("month") ?? currentMonth()} />;
+  return <ReportView org={org} initialMonth={currentMonth()} asked={params.get("month")} />;
 }

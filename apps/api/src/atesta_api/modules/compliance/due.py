@@ -1,8 +1,8 @@
 """Due dates for email notices (notifications spec PR 3; issue 388).
 
-The same rules as Rutinas (policies, access reviews, suppliers, internal audits and continuity), Mi
-trabajo (assigned measures) and manual control reviews (valid_until), read once for the daily
-digest and the weekly summary.
+The same rules as Rutinas (policies, access reviews, suppliers, internal audits, continuity and
+governance), Mi trabajo (assigned measures) and manual control reviews (valid_until), read once for
+the daily digest and the weekly summary.
 Customer titles are returned as typed; catalog titles come in both languages.
 """
 
@@ -19,6 +19,9 @@ from sqlalchemy.orm import Session
 from atesta_api.modules.compliance.audits import audit_dues
 from atesta_api.modules.compliance.continuity import continuity_dues
 from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.law_catalog import law_watch
+from atesta_api.modules.compliance.law_changes import pending_law_changes
+from atesta_api.modules.compliance.meetings import meeting_dues
 from atesta_api.modules.compliance.models import (
     AccessReview,
     Control,
@@ -27,13 +30,14 @@ from atesta_api.modules.compliance.models import (
     Requirement,
     RequirementAssignment,
 )
+from atesta_api.modules.compliance.objectives import objective_dues
 from atesta_api.modules.compliance.overview import latest_snapshots
 from atesta_api.modules.compliance.policies import active_policies, latest_approvals
 from atesta_api.modules.compliance.risk import current_reviews
 from atesta_api.modules.compliance.risk_register import risk_dues
 from atesta_api.modules.compliance.scoring import active_frameworks
 from atesta_api.modules.compliance.suppliers import supplier_dues
-from atesta_api.modules.notifications.api import AssignedMeasure, DueItem
+from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, LawNotice
 
 SOON_DAYS = 7
 
@@ -257,6 +261,14 @@ def _suppliers(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def law_notices(session: Session, org: uuid.UUID) -> list[LawNotice]:
+    acts = {a.id: a.title for a in law_watch().acts}
+    return [
+        LawNotice(id=c.id, act=acts[c.act], amended_by=c.title, published_on=c.published_on)
+        for c in pending_law_changes(session, org)
+    ]
+
+
 def _internal_audits(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         DueItem(
@@ -287,6 +299,30 @@ def _continuity(session: Session, org: uuid.UUID) -> list[DueItem]:
     ]
 
 
+def _governance(session: Session, org: uuid.UUID) -> list[DueItem]:
+    return [
+        DueItem(
+            kind=o.kind,
+            title_es=o.title,
+            title_en=None,
+            due_on=o.due_on,
+            owner_user_id=o.owner_user_id,
+            path=f"/app/objective?org={org}&id={o.objective_id}",
+        )
+        for o in objective_dues(session, org)
+    ] + [
+        DueItem(
+            kind="meeting",
+            title_es=m.title,
+            title_en=None,
+            due_on=m.due_on,
+            owner_user_id=None,
+            path=f"/app/meeting?org={org}&id={m.meeting_id}",
+        )
+        for m in meeting_dues(session, org)
+    ]
+
+
 def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
     return [
         *_control_reviews(session, org),
@@ -299,6 +335,7 @@ def _all(session: Session, org: uuid.UUID) -> list[DueItem]:
         *_suppliers(session, org),
         *_internal_audits(session, org),
         *_continuity(session, org),
+        *_governance(session, org),
     ]
 
 

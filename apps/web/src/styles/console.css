@@ -99,6 +99,11 @@
   .policy-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.75rem 1rem; }
   /* On phones a row's action keeps its own width, leaving the launcher's corner free. */
   @media (max-width: 40rem) { .policy-row { grid-template-columns: minmax(0, 1fr); } .policy-row > :is(button, .dashboard-button) { justify-self: start; } }
+  .law-change > h3 { font-size: 1rem; max-width: 72ch; }
+  .law-change > p { margin-top: 0.375rem; max-width: 72ch; }
+  .law-change > .routine-form, .law-reviews { margin-top: 1rem; }
+  .law-provisions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-block: 0.75rem; font-size: 0.875rem; }
+  .law-note { margin-top: 1rem; max-width: 72ch; }
   .policy-list .routine-form { margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md); background: var(--color-surface); }
 }
 
@@ -130,6 +135,25 @@
 .reader-terms input { flex: none; }
 .reader-terms .reader-source { display: block; padding-left: 1.625rem; }
 @media (pointer: coarse) { .reader-terms .reader-source { padding-left: 2rem; } }
+
+/* Governance (governance spec): the minutes read as text under their headings; a review lists its inputs. */
+.minutes { display: grid; gap: 1rem; }
+.minutes dt { margin-bottom: 0.25rem; font-size: 0.8125rem; color: var(--color-muted); }
+.minutes dd { margin: 0; }
+.review-figures h3 { margin: 1.5rem 0 0.5rem; font-size: 1rem; font-weight: 600; }
+.review-figures h3:first-child { margin-top: 0; }
+/* On a phone the figures wait behind a button, so the minutes are near; paper always has them. */
+.figures-toggle { display: none; }
+@media screen and (max-width: 40rem) {
+  .figures-toggle { display: inline-flex; }
+  .figures[data-open="false"] { display: none; }
+  .figures[data-open="true"] { margin-top: 1rem; }
+}
+/* The report opens with what management must know (management-report spec, amendment 2). */
+.report-opening { display: grid; gap: 1rem; max-width: 75ch; }
+.report-opening dt { font-size: 0.8125rem; color: var(--color-muted); }
+.report-opening dd { margin: 0.125rem 0 0; font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
+.dossier-counts .report-before { font-size: 0.8125rem; font-weight: 400; color: var(--color-muted); }
 
 /* Recorded routines, part B: the one-time link, checkboxes in forms, the incident timeline. */
 .link-once { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin-top: 1rem; min-width: 0; }
@@ -178,6 +202,32 @@
   .dossier-section + .dossier-section { break-before: page; }
   /* Forms record; paper reads (issue 345): the incident page prints its record, not its forms. */
   .classify-block, .routine-form { display: none !important; }
+  /* The monthly report's sections are short: they follow each other instead of taking a page each. */
+  .report .dossier-section + .dossier-section { break-before: auto; }
+  .report .dossier-section { break-inside: avoid; }
+  .report .dossier-signature { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* On paper a figure and the month before share a line. */
+  .report .dossier-counts > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: baseline; column-gap: 0.375rem; }
+  .report .dossier-counts dt { grid-column: 1 / -1; }
+  /* One page: smaller figures, closer sections. */
+  .report-short { gap: 0.75rem; font-size: 0.8125rem; line-height: 1.4; }
+  .report-short .dossier-section { gap: 0.375rem; }
+  .report-short .page-title { max-width: none; font-size: 1.25rem; }
+  .report-short .text-sm { font-size: 0.75rem; }
+  .report-short td > .block { display: inline; }
+  .report-short td > .block::before { content: " · "; }
+  .report-short h2 { font-size: 1rem; }
+  .report-short .notice { padding: 0.375rem 0.75rem; }
+  .report-short :is(th, td) { padding-block: 0.1875rem; }
+  .report-short .dossier-signature { margin-top: 0.25rem; }
+  .report-short .report-opening { max-width: none; gap: 0.25rem; }
+  .report-short .report-opening li { display: inline; }
+  .report-short .report-opening li + li::before { content: " · "; }
+  .report-short .report-opening dd { font-size: 0.875rem; }
+  .report-short .dossier-counts { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.375rem 0.75rem; }
+  .report-short .dossier-counts dd:not(.report-before) { font-size: 1.125rem; }
+  /* A meeting prints its record, with who approved it: no buttons, no forms (governance spec). */
+  .record-print :is(button, .register-form, .print-hide) { display: none !important; }
   .dossier a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8125rem; }
 }
 /* :where lets a stacked data table's cell padding (packages/ui) win on phones. */

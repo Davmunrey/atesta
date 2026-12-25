@@ -6,9 +6,10 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useAccessReviews, useIncidents, usePolicies, useTrainingCampaigns } from "@/lib/api/routines";
 import { useAudits } from "@/lib/api/audits";
 import { useContinuity } from "@/lib/api/continuity";
+import { useMeetings, useObjectives } from "@/lib/api/governance";
 import { useRiskRegister } from "@/lib/api/risk-register";
 import { useSuppliers } from "@/lib/api/suppliers";
-import { type Membership, orgAccessReviews, orgAudits, orgContinuity, orgIncidents, orgPolicies, orgRisks, orgSuppliers, orgTraining } from "@/lib/org";
+import { type Membership, orgAccessReviews, orgAudits, orgContinuity, orgGovernance, orgIncidents, orgPolicies, orgRisks, orgSuppliers, orgTraining } from "@/lib/org";
 import { Badge } from "@atesta/ui/badge";
 import { Panel } from "@atesta/ui/page-frame";
 import { RecordBadge, type RecordState, useRecordSentence, useRecordStates } from "./record-summary";
@@ -33,6 +34,10 @@ export function RecordsGlance({ org }: { org: Membership }) {
   const continuity = useContinuity(id);
   const risks = useRiskRegister(id);
   const k = useTranslations("risks");
+  const objectives = useObjectives(id);
+  const meetings = useMeetings(id);
+  const governance = [...(objectives.data ?? []), ...(meetings.data ?? [])];
+  const g = useTranslations("governance");
   const rows: Row[] = [
     { name: r("policies.title"), href: orgPolicies(id), query: policies, none: !policies.data?.length, empty: r("policies.empty"), read: () => states.policies(policies.data ?? []) },
     { name: r("access.title"), href: orgAccessReviews(id), query: reviews, none: !reviews.data?.length, empty: r("access.empty"), read: () => states.access(reviews.data ?? []) },
@@ -42,6 +47,9 @@ export function RecordsGlance({ org }: { org: Membership }) {
     { name: r("audits.title"), href: orgAudits(id), query: audits, none: !audits.data?.length, empty: r("audits.empty"), read: () => states.audits(audits.data ?? []) },
     { name: r("continuity.title"), href: orgContinuity(id), query: continuity, none: !continuity.data?.length, empty: r("continuity.empty"), read: () => states.continuity(continuity.data ?? []) },
     { name: k("title"), href: orgRisks(id), query: risks, none: !risks.data || risks.data.risks.length + risks.data.analyses.length === 0, empty: k("empty"), read: () => states.register(risks.data ?? { risks: [], analyses: [], appetite: null }) },
+    // Optional: it joins the table once an objective or a meeting is recorded (governance spec).
+    ...(objectives.isSuccess && meetings.isSuccess && governance.length > 0 ? [{ name: g("title"), href: orgGovernance(id), query: objectives, none: false, empty: "",
+      read: () => states.governance(objectives.data, meetings.data) }] : []),
   ];
   return <Panel title={t("glance.title")} description={t("glance.help")}>
     <div className="table-region" role="group" aria-label={t("glance.title")} tabIndex={0}><table className="w-full text-left records-glance" aria-label={t("glance.title")}>

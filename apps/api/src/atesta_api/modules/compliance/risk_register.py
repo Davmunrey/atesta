@@ -321,6 +321,7 @@ class RiskSummaryOut(BaseModel):
     categories: list[CategorySummary]
     analyses: AnalysesSummary
     exceeding: list[ExceedingRisk]  # highest first
+    undecided: int  # risks and analyses above the limit that nobody has accepted under it
     appetite: AppetiteOut | None
 
 
@@ -657,6 +658,7 @@ def risk_summary(session: Session, org: uuid.UUID, on: date | None = None) -> Ri
             ),
             key=lambda r: (-scale.index(r.residual_level), r.title.casefold()),
         ),
+        undecided=sum(r.needs_decision for r in found) + sum(x.needs_decision for x in lines),
         appetite=_appetite_out(appetite),
     )
 

@@ -1,31 +1,53 @@
 """Monthly report for management (management-report spec): what was done in the month, from the
-audit log; where each framework in progress stands now; and what falls due. Counts and dates
-only, never a score (ADR-005)."""
+audit log, beside the months before; where each framework in progress stood at its end; risk,
+corrective actions and objectives; and what falls due. Counts and dates only, never a score
+(ADR-005). The page and the monthly email read the same report."""
 
 import re
 import uuid
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 from zoneinfo import ZoneInfo
 
+from atesta_core.dates import add_months
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import String, func, literal_column, select
 from sqlalchemy.orm import Session
 
-from atesta_api.modules.compliance.catalog_shape import framework_shapes
-from atesta_api.modules.compliance.readiness import FrameworkReadiness, framework_counts
+from atesta_api.modules.compliance.catalog_shape import FrameworkShape, framework_shapes
+from atesta_api.modules.compliance.corrective import open_actions
+from atesta_api.modules.compliance.management_facts import (
+    ActionFacts,
+    RegisterFacts,
+    RiskFact,
+    action_facts,
+    register_facts,
+    risk_facts,
+    states_at,
+)
+from atesta_api.modules.compliance.objectives import ObjectiveSummary, objectives
+from atesta_api.modules.compliance.readiness import (
+    FrameworkReadiness,
+    framework_counts,
+    open_dues,
+)
 from atesta_api.modules.compliance.register import NOT_A_CERTIFICATION
 from atesta_api.modules.compliance.routines import DueItem, due_items
 from atesta_api.modules.compliance.scoring import active_frameworks
-from atesta_api.modules.identity.api import Member, require_member
+from atesta_api.modules.identity.api import Member, organization_created_at, require_member
 from atesta_api.platform.audit import AuditEvent, record
 from atesta_api.platform.db import DbSession
 
 router = APIRouter(prefix="/api/v1/orgs/{org_id}", tags=["compliance"])
 
+if TYPE_CHECKING:
+    from atesta_api.modules.notifications.api import MonthlyFacts
+
 MADRID = ZoneInfo("Europe/Madrid")
+TREND_MONTHS = 6  # the month asked and the five before it
 _MONTH = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 
 # Audit actions counted for each line of the report.
@@ -43,6 +65,7 @@ ACTIONS: dict[str, tuple[str, ...]] = {
     "suppliers_reviewed": ("supplier.reviewed",),
     "audits_concluded": ("internal_audit.concluded",),
     "continuity_tests": ("continuity.tested",),
+    "minutes_approved": ("meeting.approved",),
     "people_joined": ("invitation.accepted",),
 }
 
@@ -61,7 +84,27 @@ class Done(BaseModel):
     suppliers_reviewed: int
     audits_concluded: int
     continuity_tests: int
+    minutes_approved: int
     people_joined: int
+
+
+class MonthDone(BaseModel):
+    month: str
+    done: Done
+
+
+class MeasuresAt(BaseModel):
+    month: str
+    assessed: int
+    implemented: int
+    unevidenced: int  # implemented measures with no evidence recorded by then
+
+
+class FrameworkStatus(FrameworkReadiness):
+    """The counts are today's; `months` holds the measures at each month's end, oldest first. The
+    last one is the month asked, up to now when it has not ended."""
+
+    months: list[MeasuresAt]
 
 
 class Report(BaseModel):
@@ -71,9 +114,15 @@ class Report(BaseModel):
     generated_at: datetime
     statement: str = NOT_A_CERTIFICATION
     done: Done
-    status_is_current: bool = True  # the status is today's, not the status at the end of the month
-    frameworks: list[FrameworkReadiness]
+    history: list[MonthDone]  # the months before, oldest first
+    status_is_current: bool  # the month has not ended
+    frameworks: list[FrameworkStatus]
+    actions: ActionFacts | None  # None until one is recorded
+    register_risks: RegisterFacts | None  # None until an open risk is recorded
+    risks: list[RiskFact]  # risk analyses
+    objectives: list[ObjectiveSummary]  # open ones
     due: list[DueItem]
+    work_overdue: int  # corrective actions and measures due in the month, late and still open
 
 
 def _bounds(month: str | None) -> tuple[str, datetime, datetime]:
@@ -91,6 +140,109 @@ def _bounds(month: str | None) -> tuple[str, datetime, datetime]:
     return value, start, end
 
 
+def _months(value: str) -> list[tuple[str, datetime, datetime]]:
+    """The month and the five before it, oldest first, with their limits in Madrid."""
+    first = date.fromisoformat(f"{value}-01")
+    return [
+        _bounds(add_months(first, -back).strftime("%Y-%m"))
+        for back in reversed(range(TREND_MONTHS))
+    ]
+
+
+def _done(
+    session: Session, org: uuid.UUID, months: Sequence[tuple[str, datetime, datetime]]
+) -> list[MonthDone]:
+    month = literal_column(
+        "to_char(timezone('Europe/Madrid', audit_events.occurred_at), 'YYYY-MM')", String
+    )
+    counts: dict[str, Counter[str]] = {name: Counter() for name, _, _ in months}
+    for name, action, n in session.execute(
+        select(month, AuditEvent.action, func.count())
+        .where(
+            AuditEvent.organization_id == org,
+            AuditEvent.occurred_at >= months[0][1],
+            AuditEvent.occurred_at < months[-1][2],
+            AuditEvent.action.in_([a for actions in ACTIONS.values() for a in actions]),
+        )
+        .group_by(month, AuditEvent.action)
+    ):
+        counts[name][action] = n
+    return [
+        MonthDone(
+            month=name,
+            done=Done(**{k: sum(found[a] for a in actions) for k, actions in ACTIONS.items()}),
+        )
+        for name, found in counts.items()
+    ]
+
+
+def _frameworks(
+    session: Session,
+    org: uuid.UUID,
+    shapes: Sequence[FrameworkShape],
+    months: Sequence[tuple[str, datetime, datetime]],
+) -> list[FrameworkStatus]:
+    today = datetime.now(MADRID).date()
+    found = [
+        r
+        for r in framework_counts(session, org, shapes, today)
+        if r.assessed > 0 or r.scope_defined
+    ]
+    states = states_at(session, org, [f.key for f in found], [end for _, _, end in months])
+    return [
+        FrameworkStatus(
+            **f.model_dump(),
+            months=[
+                MeasuresAt(
+                    month=name,
+                    assessed=c.assessed,
+                    implemented=c.implemented,
+                    unevidenced=c.unevidenced,
+                )
+                for (name, _, _), c in zip(months, states[f.key], strict=True)
+            ],
+        )
+        for f in found
+    ]
+
+
+def _work_overdue(
+    session: Session, org: uuid.UUID, shapes: Sequence[FrameworkShape], month: str, today: date
+) -> int:
+    dues = [state.due_on for _, state in open_actions(session, org) if state.due_on is not None]
+    dues += open_dues(session, org, shapes)
+    return sum(d < today and d.strftime("%Y-%m") == month for d in dues)
+
+
+def build_report(session: Session, org: uuid.UUID, month: str | None) -> Report:
+    value, start, end = _bounds(month)
+    months = _months(value)
+    *history, asked = _done(session, org, months)
+    now = datetime.now(MADRID)
+    actions = action_facts(session, org, today=now.date(), start=start, end=end)
+    shapes = framework_shapes(session, active_frameworks(session))
+    frameworks = _frameworks(session, org, shapes, months)
+    begun = {f.key for f in frameworks}
+    return Report(
+        month=value,
+        starts=start,
+        ends=end,
+        generated_at=now,
+        done=asked.done,
+        history=history,
+        status_is_current=now < end,
+        frameworks=frameworks,
+        actions=actions if actions.open or actions.closed else None,
+        register_risks=register_facts(session, org),
+        risks=risk_facts(session, org, today=now.date()),
+        objectives=[o for o in objectives(session, org) if o.outcome is None],
+        due=due_items(session, org),
+        work_overdue=_work_overdue(
+            session, org, [s for s in shapes if s.key in begun], value, now.date()
+        ),
+    )
+
+
 @router.get("/report")
 def monthly_report(
     member: Annotated[Member, Depends(require_member)], session: DbSession, month: str | None = None
@@ -105,27 +257,8 @@ def management_report(
     month: str | None,
     via: Mapping[str, str] | None = None,
 ) -> Report:
-    value, start, end = _bounds(month)
-    rows = session.execute(
-        select(AuditEvent.action, func.count())
-        .where(
-            AuditEvent.organization_id == org,
-            AuditEvent.occurred_at >= start,
-            AuditEvent.occurred_at < end,
-            AuditEvent.action.in_([a for actions in ACTIONS.values() for a in actions]),
-        )
-        .group_by(AuditEvent.action)
-    )
-    counts: dict[str, int] = {action: n for action, n in rows}
-    done = Done(**{key: sum(counts.get(a, 0) for a in actions) for key, actions in ACTIONS.items()})
-    today = datetime.now(MADRID).date()
-    frameworks = [
-        r
-        for r in framework_counts(
-            session, org, framework_shapes(session, active_frameworks(session)), today
-        )
-        if r.assessed > 0 or r.scope_defined
-    ]
+    """The report as someone reads it, which stays in the audit log."""
+    report = build_report(session, org, month)
     record(
         session,
         organization_id=org,
@@ -133,14 +266,55 @@ def management_report(
         target_type="organization",
         target_id=str(org),
         actor_user_id=reader,
-        metadata={"month": value, **(via or {})},
+        metadata={"month": report.month, **(via or {})},
     )
-    return Report(
-        month=value,
-        starts=start,
-        ends=end,
-        generated_at=datetime.now(MADRID),
+    return report
+
+
+def _dated(item: DueItem) -> bool:
+    return item.due_on is not None or item.due_at is not None
+
+
+def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts | None":
+    """The report's figures for the email; None for a month with nothing to tell."""
+    from atesta_api.modules.notifications.api import (  # noqa: PLC0415 - lazy, see api.py
+        FrameworkMonth,
+        MonthlyFacts,
+    )
+
+    report = build_report(session, org, month)
+    if organization_created_at(session, org) >= report.ends:
+        return None  # it was not here yet
+    done = sum(report.done.model_dump().values())
+    if done == 0 and not report.frameworks:
+        return None
+    register = report.register_risks
+    in_force = [r for r in report.risks if r.accepted_on is not None]
+    return MonthlyFacts(
+        month=date.fromisoformat(f"{month}-01"),
+        frameworks=[
+            FrameworkMonth(
+                name=f.name,
+                total=f.total,
+                assessed=f.months[-1].assessed,
+                implemented=f.months[-1].implemented,
+                change=f.months[-1].implemented - f.months[-2].implemented,
+            )
+            for f in report.frameworks
+        ],
         done=done,
-        frameworks=frameworks,
-        due=due_items(session, org),
+        done_before=sum(report.history[-1].done.model_dump().values()),
+        actions=(report.actions.open, report.actions.overdue, report.actions.closed)
+        if report.actions
+        else None,
+        risks=(len(in_force), sum(r.overdue for r in in_force)) if in_force else None,
+        register=(sum(c.open for c in register.categories), len(register.above))
+        if register and register.categories
+        else None,
+        objectives=(sum(bool(o.on_target) for o in report.objectives), len(report.objectives))
+        if report.objectives
+        else None,
+        due_soon=sum(not d.overdue and _dated(d) for d in report.due),
+        undated=sum(not d.overdue and not _dated(d) for d in report.due),
+        overdue=sum(d.overdue for d in report.due),
     )

@@ -114,7 +114,8 @@ def build_server(connect: Connect) -> MCPServer:
         """Policy reviews, overdue access reviews, unclosed training, running incident reporting
         clocks, supplier reviews, contracts and certificates that end, planned internal audits,
         audit findings with no corrective action, services whose continuity plan needs an approval,
-        a review or a test, and controls that no longer pass their check, overdue first.
+        a review or a test, objectives and meetings, and controls that no longer pass their check,
+        overdue first.
         Scope compliance:read."""
         return await run(ctx, "GET", "/api/v1/due")
 

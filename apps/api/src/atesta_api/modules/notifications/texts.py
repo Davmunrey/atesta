@@ -10,6 +10,36 @@ _MONTHS: dict[Locale, tuple[str, ...]] = {
     "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"),
     "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
 }
+_FULL_MONTHS: dict[Locale, tuple[str, ...]] = {
+    "es": (
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre",
+    ),
+    "en": (
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ),
+}
 PROVIDERS = {"m365": "Microsoft 365", "google_workspace": "Google Workspace"}
 
 
@@ -35,6 +65,12 @@ def day(value: date, locale: Locale) -> str:
         if locale == "es"
         else f"{month} {value.day}, {value.year}"
     )
+
+
+def month_name(value: date, locale: Locale) -> str:
+    """ "diciembre de 2026" or "December 2026"."""
+    name = _FULL_MONTHS[locale][value.month - 1]
+    return f"{name} de {value.year}" if locale == "es" else f"{name} {value.year}"
 
 
 def text(locale: Locale, key: str, **values: str) -> str:

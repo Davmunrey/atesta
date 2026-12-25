@@ -8,6 +8,7 @@ RAG corpus (ADR-010).
 
 ```text
 catalog/
+  law_watch.yaml            Spanish acts Atesta watches and their recorded amendments (facts only)
   controls/                 Common Atesta controls, one YAML per control
   frameworks/<pack>/
     pack.yaml               Framework metadata and version

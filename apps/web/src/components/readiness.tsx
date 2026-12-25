@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { useMembers } from "@/lib/api/hooks";
 import { isMyWorkOverdue, type MyWorkItem, type Readiness, useMyWork } from "@/lib/api/register-hooks";
 import { useRoutinesDue } from "@/lib/api/routines";
-import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgMembers, orgMyWork, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
+import { ASSIGN_HASH, type Membership, orgAccessReview, orgAudit, orgContinuityService, orgFramework, orgFrameworks, orgIncident, orgLawChanges, orgMeeting, orgMembers, orgMyWork, orgObjective, orgPolicy, orgRisk, orgRiskAnalysis, orgSupplier, orgTrainingCampaign } from "@/lib/org";
 import { canReviewControls, isContributor } from "@/lib/permissions";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { Icon } from "@atesta/ui/icons";
@@ -46,7 +46,7 @@ export function orderTasks(items: Attention[]): Attention[] {
 const open = (i: MyWorkItem) => !(i.applicability === "not_applicable" || i.implementation === "implemented");
 
 /** Due items with no date, because nobody has done them yet. */
-const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "audit_finding", "continuity_unapproved", "continuity_untested"]);
+const NEVER_DONE = new Set(["policy_unapproved", "supplier_unreviewed", "law_change", "audit_finding", "continuity_unapproved", "continuity_untested"]);
 
 /** Everything that needs someone now, as one ordered list; only true items, each with where it is solved. */
 export function useAttention(org: Membership, readiness: Readiness[]): Attention[] {
@@ -95,11 +95,13 @@ export function useAttention(org: Membership, readiness: Readiness[]): Attention
     access_review_overdue: (d: string) => orgAccessReview(id, d), training_unclosed: (d: string) => orgTrainingCampaign(id, d),
     incident_clock: (d: string) => orgIncident(id, d),
     supplier_unreviewed: (d: string) => orgSupplier(id, d), supplier_review: (d: string) => orgSupplier(id, d), supplier_document: (d: string) => orgSupplier(id, d),
+    law_change: () => orgLawChanges(id),
     internal_audit: (d: string) => orgAudit(id, d), audit_finding: (d: string) => orgAudit(id, d),
     continuity_unapproved: (d: string) => orgContinuityService(id, d), continuity_review: (d: string) => orgContinuityService(id, d),
     continuity_untested: (d: string) => orgContinuityService(id, d), continuity_test: (d: string) => orgContinuityService(id, d),
     risk_review: (d: string) => orgRiskAnalysis(id, d),
     register_risk_review: (d: string) => orgRisk(id, d), register_risk_unevaluated: (d: string) => orgRisk(id, d),
+    objective: (d: string) => orgObjective(id, d), objective_check: (d: string) => orgObjective(id, d), meeting: (d: string) => orgMeeting(id, d),
   } as const;
   for (const d of due.data ?? []) {
     if (d.kind === "control_worsened") {

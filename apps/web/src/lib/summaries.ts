@@ -4,7 +4,9 @@ import type { RiskRegister } from "@/lib/api/risk-register";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
+import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
 import type { SupplierSummary } from "@/lib/api/suppliers";
+import type { Report } from "@/lib/api/report";
 
 /**
  * Executive summaries for records pages (ui-polish spec): counts from the list the page already
@@ -95,6 +97,38 @@ export function registerSummary({ risks, analyses }: Pick<RiskRegister, "risks" 
     unevaluated: open.filter((r) => !r.evaluation).length,
     above: open.filter((r) => r.needs_decision).length + analyses.filter((a) => a.needs_decision).length,
     overdue: open.filter((r) => r.review_overdue).length + analyses.filter((a) => a.review_overdue).length,
+  };
+}
+
+/** Governance: open objectives past their date or their next value, and meetings held with no approved minutes. */
+export function governanceSummary(
+  objectives: Pick<ObjectiveSummary, "outcome" | "due_on" | "next_check_on" | "on_target">[], meetings: Pick<MeetingSummary, "approval" | "cancelled" | "held_on">[], today: string,
+) {
+  const open = objectives.filter((o) => !o.outcome);
+  const late = open.filter((o) => o.due_on < today);
+  return {
+    late: late.length,
+    unmeasured: open.filter((o) => !late.includes(o) && o.next_check_on && o.next_check_on < today).length,
+    offTarget: open.filter((o) => !late.includes(o) && o.on_target === false).length,
+    unapproved: meetings.filter((m) => !m.approval && !m.cancelled && m.held_on < today).length,
+  };
+}
+
+/** What management reads first (management-report spec, amendment 2). `worse` compares the month with the one before;
+ *  `decide` is as of today, like the records it counts. Counts only: nothing here grades anyone (ADR-005). */
+export function reportOpening(r: Report) {
+  const due = (kind: Report["due"][number]["kind"]) => r.due.filter((d) => d.kind === kind);
+  const day = (d: Report["due"][number]) => d.due_on ?? (d.due_at ? new Date(d.due_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" }) : null);
+  return {
+    fewer: r.frameworks.map((f) => ({ key: f.key, name: f.name, value: f.months.at(-2)!.implemented - f.months.at(-1)!.implemented })).filter((f) => f.value > 0),
+    incidents: { now: r.done.incidents_recorded, before: r.history.at(-1)!.done.incidents_recorded },
+    late: r.work_overdue + r.due.filter((d) => d.overdue && day(d)?.startsWith(r.month)).length,
+    policies: due("policy_unapproved").length,
+    plans: due("continuity_unapproved").length,
+    minutes: due("meeting").filter((d) => d.overdue).length,
+    above: r.register_risks?.undecided ?? 0,
+    risks: r.risks.filter((x) => !x.accepted_on && x.incomplete === 0).length,
+    objectives: due("objective").filter((d) => d.overdue).length,
   };
 }
 

@@ -11,6 +11,8 @@ from atesta_api.modules.compliance.api import (
     assigned_measures,
     due_items,
     incident_clocks,
+    law_notices,
+    monthly_facts,
     weekly_compliance,
 )
 from atesta_api.modules.connections.api import inactive_connection_count
@@ -30,6 +32,7 @@ from atesta_api.modules.notifications.api import (
     finish_chat,
     finish_delivery,
     handle_event,
+    is_report_day,
     is_retry_slot,
     is_send_slot,
     notice_days,
@@ -40,11 +43,14 @@ from atesta_api.modules.notifications.api import (
     queue_clock_chat,
     queue_due_chat,
     read_clock_key,
+    reported_month,
     retry_daily_mail,
     sample_notice,
     send_chat,
     send_clock_notices,
     send_due_digest,
+    send_law_notices,
+    send_monthly_report,
     send_service_notice,
     send_webhook,
     send_weekly_summary,
@@ -187,12 +193,15 @@ def notify_clock(organization_id: str, incident_id: str) -> None:
 
 
 def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
-    """The due digest and, on Monday, the weekly summary; whatever mail could not take is tried
-    again later the same day."""
+    """The due digest, new amendments, on Monday the weekly summary and, at the start of a month,
+    the report on the one that ended. Whatever mail could not take is tried again: an amendment
+    every day until someone reviews it, the rest later the same day."""
     today = now.astimezone(MADRID).date()
     items = due_items(session, org, notice_days(today))
     queue_due_chat(session, org, items, now=now)
     send_due_digest(session, org, items, now=now)
+    amendments = law_notices(session, org)
+    send_law_notices(session, org, amendments, now=now)
     if today.weekday() == 0:
         week = weekly_compliance(session, org, today=today)
         facts = WeeklyFacts(
@@ -203,7 +212,11 @@ def _daily_mail(session: Session, org: uuid.UUID, now: datetime) -> None:
             overdue=week.overdue,
         )
         send_weekly_summary(session, org, facts, now=now)
-    retry_daily_mail(session, org, now=now)
+    if is_report_day(today):
+        report = monthly_facts(session, org, reported_month(today))
+        if report is not None:
+            send_monthly_report(session, org, report, now=now)
+    retry_daily_mail(session, org, now=now, amendments=[a.id for a in amendments])
 
 
 def retry_daily(organization_id: str) -> None:
@@ -215,9 +228,10 @@ def retry_daily(organization_id: str) -> None:
 
 
 def notify_daily(organization_id: str) -> None:
-    """The organization's daily job. 08:00 in Madrid: the due digest, and on Monday the weekly
-    summary; then re-arm. After that, in its own transaction, the key usage log loses the rows
-    older than 90 days (issue 353), so mail and retention never hold each other back."""
+    """The organization's daily job. 08:00 in Madrid: the due digest, new amendments, the weekly
+    summary on Monday and the monthly report at the start of a month; then re-arm. After that, in
+    its own transaction, the key usage log loses the rows older than 90 days (issue 353), so mail
+    and retention never hold each other back."""
     org = uuid.UUID(organization_id)
     now = datetime.now(UTC)
     with org_session(organization_id) as session:

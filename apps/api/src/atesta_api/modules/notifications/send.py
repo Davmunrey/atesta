@@ -18,8 +18,8 @@ from sqlalchemy.orm import Session
 
 from atesta_api.modules.identity.api import OrganizationProfile, Recipient, is_suspended
 from atesta_api.modules.notifications.config import mail_config
-from atesta_api.modules.notifications.deliveries import GIVE_UP_AFTER, claim_delivery
-from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, Kind
+from atesta_api.modules.notifications.deliveries import claim_delivery, give_up_after
+from atesta_api.modules.notifications.kinds import OPTIONAL, SERVICE, UNTIL_DONE, Kind
 from atesta_api.modules.notifications.mail import MailSendError, UnsubscribeLinks, compose
 from atesta_api.modules.notifications.models import NotificationDelivery, NotificationPreference
 
@@ -62,14 +62,16 @@ def _finish(
     return status
 
 
-def _too_old(session: Session, organization_id: uuid.UUID, delivery_id: uuid.UUID) -> bool:
+def _too_old(
+    session: Session, organization_id: uuid.UUID, delivery_id: uuid.UUID, kind: Kind
+) -> bool:
     created = session.scalar(
         select(NotificationDelivery.created_at).where(
             NotificationDelivery.organization_id == organization_id,
             NotificationDelivery.id == delivery_id,
         )
     )
-    return created is not None and datetime.now(UTC) - created > GIVE_UP_AFTER
+    return created is not None and datetime.now(UTC) - created > give_up_after(kind)
 
 
 def sender(profile: OrganizationProfile, address: str) -> str:
@@ -137,6 +139,6 @@ def deliver(  # noqa: PLR0913 - one notice: who, what, where and its words
                 time.sleep(2 ** (attempt - 1) + random.random())  # noqa: S311 - spreads retries
             continue
         return _finish(session, organization_id, delivery, "sent", message_id)
-    if outage and not _too_old(session, organization_id, delivery):
+    if outage and (kind in UNTIL_DONE or not _too_old(session, organization_id, delivery, kind)):
         return "queued"
     return _finish(session, organization_id, delivery, "failed")

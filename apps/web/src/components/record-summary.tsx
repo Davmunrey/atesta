@@ -5,10 +5,11 @@ import type { ApiToken } from "@/lib/api/tokens";
 import type { AccessReviewSummary, Incident, Policy, TrainingCampaign } from "@/lib/api/routines";
 import type { AuditSummary } from "@/lib/api/audits";
 import type { ContinuitySummary } from "@/lib/api/continuity";
+import type { MeetingSummary, ObjectiveSummary } from "@/lib/api/governance";
 import type { RiskAnalysisSummary } from "@/lib/api/risk";
 import type { RiskRegister } from "@/lib/api/risk-register";
 import type { SupplierSummary } from "@/lib/api/suppliers";
-import { auditSummary, continuitySummary, incidentSummary, overdueTrainings, policySummary, registerSummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
+import { auditSummary, continuitySummary, governanceSummary, incidentSummary, overdueTrainings, policySummary, registerSummary, reviewSummary, riskSummary, supplierSummary, tokenSummary } from "@/lib/summaries";
 import { Badge, ClockBadge } from "@atesta/ui/badge";
 import { isoToday } from "./supplier-form";
 
@@ -45,6 +46,7 @@ export function useRecordStates() {
         s.unreviewed > 0 && t("suppliers.unreviewed", { count: s.unreviewed }), s.uncovered > 0 && t("suppliers.uncovered", { count: s.uncovered })),
         calm: t(s.active === 0 ? "suppliers.calmNone" : "suppliers.calm") };
     },
+    lawChanges: (pending: number): RecordState => ({ needs: some(pending > 0 && t("lawChanges.pending", { count: pending })), calm: t("lawChanges.calm") }),
     audits: (list: AuditSummary[]): RecordState => {
       const s = auditSummary(list, today);
       return { needs: some(s.overdue > 0 && t("audits.overdue", { count: s.overdue }), s.unanswered > 0 && t("audits.unanswered", { count: s.unanswered })),
@@ -65,6 +67,11 @@ export function useRecordStates() {
       const s = registerSummary(r);
       return { needs: some(s.overdue > 0 && t("register.overdue", { count: s.overdue }), s.above > 0 && t("register.above", { count: s.above }),
         s.unevaluated > 0 && t("register.unevaluated", { count: s.unevaluated })), calm: t("register.calm") };
+    },
+    governance: (objectives: ObjectiveSummary[], meetings: MeetingSummary[]): RecordState => {
+      const s = governanceSummary(objectives, meetings, today);
+      return { needs: some(s.late > 0 && t("governance.late", { count: s.late }), s.offTarget > 0 && t("governance.offTarget", { count: s.offTarget }), s.unmeasured > 0 && t("governance.unmeasured", { count: s.unmeasured }),
+        s.unapproved > 0 && t("governance.unapproved", { count: s.unapproved })), calm: t("governance.calm") };
     },
     tokens: (list: ApiToken[]): RecordState => {
       const s = tokenSummary(list, new Date());

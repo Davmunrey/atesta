@@ -5,6 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { type Dossier, useDossier } from "@/lib/api/dossier";
 import { type Membership, orgFramework, orgFrameworks, orgHome } from "@/lib/org";
 import { ExpectedEvidence } from "./expected-evidence";
+import { ObjectivesTable } from "./management-facts";
 import { LoadError, Loading, PageHeader } from "@atesta/ui/page-frame";
 
 type Requirement = Dossier["requirements"][number];
@@ -154,7 +155,7 @@ function Routines({ d }: { d: Dossier }) {
   const k = useTranslations("risks");
   const c = useTranslations("routines.continuity");
   const span = useSpan();
-  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses, risks } = d.routines;
+  const { policies, access_reviews, trainings, incidents, suppliers, audits, continuity, risk_analyses, risks, objectives, meetings } = d.routines;
   return <section className="dossier-section" aria-labelledby="dossier-routines">
     <h2 id="dossier-routines">{t("routines")}</h2>
     <h3>{t("policies")}</h3>
@@ -196,5 +197,8 @@ function Routines({ d }: { d: Dossier }) {
     <h3>{t("riskAnalyses")}</h3>
     {risk_analyses.length === 0 ? <p className="text-muted">{t("none")}</p> : <ul className="dossier-list">{risk_analyses.map((a) => <li key={a.id}>
       <strong>{a.title}</strong> ({a.method_name}): {t("riskAccepted", { threats: a.threats, approver: a.acceptance!.approver_name, date: day(a.acceptance!.accepted_on) })} · {t("nextReview", { date: day(a.acceptance!.review_on) })}</li>)}</ul>}
+    {objectives.length > 0 ? <><h3>{t("objectives")}</h3><ObjectivesTable objectives={objectives} label={t("objectives")} /></> : null}
+    {meetings.length > 0 ? <><h3>{t("meetings")}</h3><ul className="dossier-list">{meetings.map((m) => <li key={m.id}><strong>{m.title}</strong> ({day(m.held_on)}):{" "}
+      {t("meetingApproved", { approver: m.approval!.approver_name, date: day(m.approval!.approved_on) })} · {t("meetingDecisions", { count: m.decisions })}</li>)}</ul></> : null}
   </section>;
 }

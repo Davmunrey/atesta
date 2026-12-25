@@ -53,8 +53,10 @@ def test_kinds_split_into_critical_and_optional() -> None:
     assert {
         Kind.CONTROL_WORSENED,
         Kind.SCAN_PROBLEM,
+        Kind.LAW_CHANGE,
         Kind.DUE_DIGEST,
         Kind.WEEKLY_SUMMARY,
+        Kind.MONTHLY_REPORT,
     } == OPTIONAL
 
 

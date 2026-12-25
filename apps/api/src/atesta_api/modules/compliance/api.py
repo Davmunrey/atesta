@@ -26,7 +26,13 @@ from atesta_api.modules.compliance.scoring import (
 
 if TYPE_CHECKING:
     from atesta_api.modules.compliance.due import ComplianceWeek
-    from atesta_api.modules.notifications.api import AssignedMeasure, DueItem, IncidentClocks
+    from atesta_api.modules.notifications.api import (
+        AssignedMeasure,
+        DueItem,
+        IncidentClocks,
+        LawNotice,
+        MonthlyFacts,
+    )
 
 
 def incident_clocks(
@@ -63,6 +69,20 @@ def weekly_compliance(session: Session, org: uuid.UUID, *, today: date) -> "Comp
     return read(session, org, today=today)
 
 
+def law_notices(session: Session, org: uuid.UUID) -> "list[LawNotice]":
+    """Amendments nobody in the organization has reviewed yet, for the daily job (law-watch)."""
+    from atesta_api.modules.compliance.due import law_notices as read  # noqa: PLC0415 - lazy, see due_items
+
+    return read(session, org)
+
+
+def monthly_facts(session: Session, org: uuid.UUID, month: str) -> "MonthlyFacts | None":
+    """The monthly report's figures for its email; None for a month with nothing to tell."""
+    from atesta_api.modules.compliance.report import monthly_facts as read  # noqa: PLC0415 - lazy, see due_items
+
+    return read(session, org, month)
+
+
 def install_compliance(app: FastAPI) -> None:
     # Read routes compose module APIs; import after those interfaces are initialized.
     from atesta_api.modules.compliance.audits import router as audits_router
@@ -75,8 +95,11 @@ def install_compliance(app: FastAPI) -> None:
     from atesta_api.modules.compliance.dossier import router as dossier_router
     from atesta_api.modules.compliance.incident_exchange import router as exchange_router
     from atesta_api.modules.compliance.incidents import router as incidents_router
+    from atesta_api.modules.compliance.law_changes import router as law_changes_router
     from atesta_api.modules.compliance.maturity import router as maturity_router
+    from atesta_api.modules.compliance.meetings import router as meetings_router
     from atesta_api.modules.compliance.my_work import router as my_work_router
+    from atesta_api.modules.compliance.objectives import router as objectives_router
     from atesta_api.modules.compliance.overview import router
     from atesta_api.modules.compliance.policies import router as policies_router
     from atesta_api.modules.compliance.portfolio import router as portfolio_router
@@ -118,8 +141,11 @@ def install_compliance(app: FastAPI) -> None:
     app.include_router(supplier_import_router)  # before suppliers: "import" is not an id
     app.include_router(suppliers_router)
     app.include_router(documents_router)
+    app.include_router(law_changes_router)
     app.include_router(audits_router)
     app.include_router(continuity_router)
+    app.include_router(objectives_router)
+    app.include_router(meetings_router)
     app.include_router(maturity_router)
     app.include_router(risk_router)
     app.include_router(risk_register_router)
@@ -141,6 +167,8 @@ __all__ = [
     "assigned_measures",
     "due_items",
     "incident_clocks",
+    "law_notices",
+    "monthly_facts",
     "weekly_compliance",
     "import_preview",
     "install_compliance",

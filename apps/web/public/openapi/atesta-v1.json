@@ -226,6 +226,29 @@
         "title": "AccountIn",
         "type": "object"
       },
+      "ActionFacts": {
+        "properties": {
+          "closed": {
+            "title": "Closed",
+            "type": "integer"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "open",
+          "overdue",
+          "closed"
+        ],
+        "title": "ActionFacts",
+        "type": "object"
+      },
       "Applicability": {
         "enum": [
           "applies",
@@ -605,6 +628,15 @@
         "title": "CampaignOut",
         "type": "object"
       },
+      "Category": {
+        "enum": [
+          "legal",
+          "financial",
+          "operational",
+          "technology"
+        ],
+        "type": "string"
+      },
       "Citation": {
         "properties": {
           "catalog_version": {
@@ -828,6 +860,13 @@
         ],
         "type": "string"
       },
+      "Direction": {
+        "enum": [
+          "at_least",
+          "at_most"
+        ],
+        "type": "string"
+      },
       "Done": {
         "properties": {
           "access_reviews_closed": {
@@ -870,6 +909,10 @@
             "title": "Measures Assessed",
             "type": "integer"
           },
+          "minutes_approved": {
+            "title": "Minutes Approved",
+            "type": "integer"
+          },
           "people_joined": {
             "title": "People Joined",
             "type": "integer"
@@ -901,6 +944,7 @@
           "suppliers_reviewed",
           "audits_concluded",
           "continuity_tests",
+          "minutes_approved",
           "people_joined"
         ],
         "title": "Done",
@@ -992,6 +1036,7 @@
               "supplier_unreviewed",
               "supplier_review",
               "supplier_document",
+              "law_change",
               "internal_audit",
               "audit_finding",
               "continuity_unapproved",
@@ -1001,7 +1046,10 @@
               "control_worsened",
               "risk_review",
               "register_risk_review",
-              "register_risk_unevaluated"
+              "register_risk_unevaluated",
+              "objective",
+              "objective_check",
+              "meeting"
             ],
             "title": "Kind",
             "type": "string"
@@ -1567,6 +1615,120 @@
           "last_assessed_at"
         ],
         "title": "FrameworkReadiness",
+        "type": "object"
+      },
+      "FrameworkStatus": {
+        "description": "The counts are today's; `months` holds the measures at each month's end, oldest first. The\nlast one is the month asked, up to now when it has not ended.",
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "has_axes": {
+            "title": "Has Axes",
+            "type": "boolean"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "last_assessed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Assessed At"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MeasuresAt"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_applicable": {
+            "title": "Not Applicable",
+            "type": "integer"
+          },
+          "not_implemented": {
+            "title": "Not Implemented",
+            "type": "integer"
+          },
+          "open_by_owner": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Open By Owner",
+            "type": "object"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "integer"
+          },
+          "review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review On"
+          },
+          "scope_defined": {
+            "title": "Scope Defined",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unowned_open": {
+            "title": "Unowned Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "total",
+          "assessed",
+          "implemented",
+          "partial",
+          "not_implemented",
+          "not_applicable",
+          "has_axes",
+          "scope_defined",
+          "review_on",
+          "overdue",
+          "unowned_open",
+          "open_by_owner",
+          "last_assessed_at",
+          "months"
+        ],
+        "title": "FrameworkStatus",
         "type": "object"
       },
       "Gap": {
@@ -2463,6 +2625,241 @@
         "title": "MeasureOut",
         "type": "object"
       },
+      "MeasuresAt": {
+        "properties": {
+          "assessed": {
+            "title": "Assessed",
+            "type": "integer"
+          },
+          "implemented": {
+            "title": "Implemented",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "unevidenced": {
+            "title": "Unevidenced",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "assessed",
+          "implemented",
+          "unevidenced"
+        ],
+        "title": "MeasuresAt",
+        "type": "object"
+      },
+      "MonthDone": {
+        "properties": {
+          "done": {
+            "$ref": "#/components/schemas/Done"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "done"
+        ],
+        "title": "MonthDone",
+        "type": "object"
+      },
+      "ObjectiveOutcome": {
+        "enum": [
+          "achieved",
+          "not_achieved",
+          "dropped"
+        ],
+        "type": "string"
+      },
+      "ObjectiveSource": {
+        "enum": [
+          "manual",
+          "implemented",
+          "assessed"
+        ],
+        "type": "string"
+      },
+      "ObjectiveSummary": {
+        "properties": {
+          "check_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Months"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "direction": {
+            "$ref": "#/components/schemas/Direction"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "framework_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Framework Key"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicator": {
+            "title": "Indicator",
+            "type": "string"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_check_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Check On"
+          },
+          "on_target": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Target"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObjectiveOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome_note": {
+            "title": "Outcome Note",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ObjectiveSource"
+          },
+          "target": {
+            "title": "Target",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "indicator",
+          "unit",
+          "source",
+          "framework_key",
+          "direction",
+          "target",
+          "due_on",
+          "owner_user_id",
+          "check_months",
+          "outcome",
+          "outcome_note",
+          "id",
+          "created_at",
+          "last",
+          "on_target",
+          "next_check_on"
+        ],
+        "title": "ObjectiveSummary",
+        "type": "object"
+      },
+      "ObjectiveValue": {
+        "properties": {
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "measured_on"
+        ],
+        "title": "ObjectiveValue",
+        "type": "object"
+      },
       "PolicyForKey": {
         "properties": {
           "created_at": {
@@ -2773,8 +3170,48 @@
           }
         ]
       },
+      "RegisterFacts": {
+        "description": "The organization's risks of any kind (risk-register spec).",
+        "properties": {
+          "above": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAboveLimit"
+            },
+            "title": "Above",
+            "type": "array"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/RiskCategoryFact"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "undecided": {
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "categories",
+          "above",
+          "undecided"
+        ],
+        "title": "RegisterFacts",
+        "type": "object"
+      },
       "Report": {
         "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActionFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "done": {
             "$ref": "#/components/schemas/Done"
           },
@@ -2792,7 +3229,7 @@
           },
           "frameworks": {
             "items": {
-              "$ref": "#/components/schemas/FrameworkReadiness"
+              "$ref": "#/components/schemas/FrameworkStatus"
             },
             "title": "Frameworks",
             "type": "array"
@@ -2802,9 +3239,40 @@
             "title": "Generated At",
             "type": "string"
           },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MonthDone"
+            },
+            "title": "History",
+            "type": "array"
+          },
           "month": {
             "title": "Month",
             "type": "string"
+          },
+          "objectives": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveSummary"
+            },
+            "title": "Objectives",
+            "type": "array"
+          },
+          "register_risks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegisterFacts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/RiskFact"
+            },
+            "title": "Risks",
+            "type": "array"
           },
           "starts": {
             "format": "date-time",
@@ -2817,9 +3285,12 @@
             "type": "string"
           },
           "status_is_current": {
-            "default": true,
             "title": "Status Is Current",
             "type": "boolean"
+          },
+          "work_overdue": {
+            "title": "Work Overdue",
+            "type": "integer"
           }
         },
         "required": [
@@ -2828,8 +3299,15 @@
           "ends",
           "generated_at",
           "done",
+          "history",
+          "status_is_current",
           "frameworks",
-          "due"
+          "actions",
+          "register_risks",
+          "risks",
+          "objectives",
+          "due",
+          "work_overdue"
         ],
         "title": "Report",
         "type": "object"
@@ -2851,6 +3329,168 @@
           "retired_at"
         ],
         "title": "RetirementOut",
+        "type": "object"
+      },
+      "RiskAboveLimit": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "treatment": {
+            "$ref": "#/components/schemas/Treatment"
+          }
+        },
+        "required": [
+          "title",
+          "category",
+          "es",
+          "en",
+          "treatment"
+        ],
+        "title": "RiskAboveLimit",
+        "type": "object"
+      },
+      "RiskCategoryFact": {
+        "properties": {
+          "above": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Above"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "open": {
+            "title": "Open",
+            "type": "integer"
+          },
+          "review_overdue": {
+            "title": "Review Overdue",
+            "type": "integer"
+          },
+          "unevaluated": {
+            "title": "Unevaluated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "open",
+          "above",
+          "unevaluated",
+          "review_overdue"
+        ],
+        "title": "RiskCategoryFact",
+        "type": "object"
+      },
+      "RiskFact": {
+        "description": "One analysis: accepted and in force, or still open.",
+        "properties": {
+          "accepted_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted On"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "incomplete": {
+            "title": "Incomplete",
+            "type": "integer"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/RiskLevelCount"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "method_name": {
+            "title": "Method Name",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "boolean"
+          },
+          "review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review On"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "method_name",
+          "accepted_on",
+          "review_on",
+          "overdue",
+          "incomplete",
+          "levels"
+        ],
+        "title": "RiskFact",
+        "type": "object"
+      },
+      "RiskLevelCount": {
+        "properties": {
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "es": {
+            "title": "Es",
+            "type": "string"
+          },
+          "threats": {
+            "title": "Threats",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "es",
+          "en",
+          "threats"
+        ],
+        "title": "RiskLevelCount",
         "type": "object"
       },
       "ScanOut": {
@@ -2995,6 +3635,16 @@
         ],
         "title": "ScanPage",
         "type": "object"
+      },
+      "Treatment": {
+        "enum": [
+          "mitigate",
+          "avoid",
+          "share",
+          "finance",
+          "accept"
+        ],
+        "type": "string"
       },
       "UpdateIn": {
         "properties": {

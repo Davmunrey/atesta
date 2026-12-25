@@ -56,6 +56,9 @@ score, and is released only after a qualified reviewer signs it off and the owne
   only; no ISO or AICPA text is stored. In as drafts (#544, #545); qualified review pending.
 - **ISO 27001 to ENS crosswalk** for organizations that already hold ISO 27001: in as a candidate
   from CCN-STIC 825 (#553); qualified review pending.
+- **Regulatory watch** (#602): amendments of the Spanish acts behind a framework, with the
+  provisions and measures involved. EU acts are not watched. The first run against the live BOE API
+  is pending.
 
 ## Gate B: live, read-only tenant collection
 
